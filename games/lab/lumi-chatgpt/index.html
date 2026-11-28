@@ -225,7 +225,7 @@ h3 { font: 800 13px var(--font-b); letter-spacing: .08em; text-transform: upperc
 .chips { display: flex; flex-wrap: wrap; gap: 6px; }
 .pill { min-height: 48px; padding: 0 14px; border-radius: 22px; background: #fff; color: var(--text); font-weight: 800; font-size: 15px; border: 3px solid transparent; }
 .pill.on { border-color: var(--gold); box-shadow: 0 0 0 3px var(--ink); }
-#crNick, #nickIn { font: 800 22px var(--font-b); height: 52px; border-radius: 14px; border: 3px solid var(--ink); padding: 0 14px; width: 100%; box-sizing: border-box; color: var(--ink); background: #fff; -webkit-user-select: text; user-select: text; }
+#crHeroName, #crNick, #nickIn { font: 800 22px var(--font-b); height: 52px; border-radius: 14px; border: 3px solid var(--ink); padding: 0 14px; width: 100%; box-sizing: border-box; color: var(--ink); background: #fff; -webkit-user-select: text; user-select: text; }
 .nameRow { display: flex; align-items: center; gap: 12px; margin-bottom: 10px; } .nameRow canvas { flex: none; }
 .ghost.dark { color: var(--ink); border-color: var(--ink); background: transparent; }
 .row .ren { min-width: 52px !important; background: #e5dbff !important; }
@@ -1905,7 +1905,7 @@ const Portraits = (() => {
   }
   function forSpeaker(who, text) {
     if (!who) return null;
-    const kid = Object.keys(KIDS).find(k => KIDS[k].name === who);
+    const kid = (S && who === heroBaseName(S)) ? S.kid : Object.keys(KIDS).find(k => KIDS[k].name === who);
     if (kid) return { type: 'hero', kid };
     if (who === 'A voice in the fog') return { type: 'voice' };
     if (who === 'Old Tally') return { type: 'owl', mood: moodOf(text) };
@@ -2219,7 +2219,7 @@ let kid = null, S = null;
 const G = { mode: 'title', t: 0, fast: false, world: null, grid: null, ents: [], px: 0, py: 0, fx: 0, fy: 0, path: [], after: null, walking: false, facing: 1, runTime: 0, grace: 0, cam: { x: 0, y: 0 }, parts: [], B: null, intro: null, busy: false };
 
 // ---------- save ----------
-function newSave(k) { return { v: 1, kid: k, created: false, cls: 'knight', color: TUNICS[0], cape: null, hair: HAIRS[k][0][0], hairCol: HAIR_COLS[0], eyes: 'sparkle', eyeCol: '', extra: '', title: '', readBtns: false, lv: 1, xp: 0, hp: 40, gold: 30, weapon: 'wood', armor: 'cloth', weapons: ['wood'], armors: ['cloth'], potion: 2, orb: 3, party: [], active: 0, crystals: [], chests: {}, bosses: {}, quests: {}, ts: 0, seen: {}, met: {}, news: {}, elderTold: false, stats: { right: 0, asked: 0, wins: 0, first: 0 }, read: k === 'lucas', metElder: false, won: false }; }
+function newSave(k) { return { v: 1, kid: k, created: false, heroNick: '', cls: 'knight', color: TUNICS[0], cape: null, hair: HAIRS[k][0][0], hairCol: HAIR_COLS[0], eyes: 'sparkle', eyeCol: '', extra: '', title: '', readBtns: false, lv: 1, xp: 0, hp: 40, gold: 30, weapon: 'wood', armor: 'cloth', weapons: ['wood'], armors: ['cloth'], potion: 2, orb: 3, party: [], active: 0, crystals: [], chests: {}, bosses: {}, quests: {}, ts: 0, seen: {}, met: {}, news: {}, elderTold: false, stats: { right: 0, asked: 0, wins: 0, first: 0 }, read: k === 'lucas', metElder: false, won: false }; }
 function loadSave(k) { try { const r = localStorage.getItem('lumi-chatgpt.v1.' + k); if (r) { const s = JSON.parse(r); if (s && s.v === 1) { const o = Object.assign(newSave(k), s); o.lv = Math.min(MAX_LEVEL, o.lv); for (const l of o.party) l.lv = Math.min(MAX_LEVEL, l.lv); if (s.face && s.eyes === undefined) { o.eyes = s.face === 'round' ? 'round' : 'sparkle'; o.extra = ['freckles', 'glasses'].includes(s.face) ? s.face : ''; } return o; } } } catch (e) { } return newSave(k); }
 function save() { if (!S) return; S.ts = Date.now(); try { localStorage.setItem('lumi-chatgpt.v1.' + S.kid, JSON.stringify(S)); } catch (e) { } Cloud.dirty[S.kid] = JSON.stringify(S); cloudSoon(); }
 function wipe(k) { try { localStorage.removeItem('lumi-chatgpt.v1.' + k); } catch (e) { } delete Cloud.dirty[k]; if (Cloud.ready) Cloud.doc(k).delete().catch(() => { }); }
@@ -2264,7 +2264,8 @@ const lumiNeed = lv => 18 * lv;
 const isEvo = l => l.lv >= 6;
 const speciesName = l => isEvo(l) ? SPECIES[l.sp].evo : SPECIES[l.sp].name;
 const lumiName = l => l.nick || speciesName(l);
-const heroName = s => KIDS[s.kid].name + (s.title ? ' ' + s.title : '');
+const heroBaseName = s => cleanNick(s.heroNick) || KIDS[s.kid].name;
+const heroName = s => heroBaseName(s) + (s.title ? ' ' + s.title : '');
 const looksOf = s => ({ avatar: s.avatar, hair: s.hair, hairCol: s.hairCol, eyes: s.eyes, eyeCol: s.eyeCol, extra: s.extra });
 const lumiPower = l => Math.round((9 + 3 * l.lv) * (isEvo(l) ? 1.2 : 1) * (S.cls === 'mage' ? 1.2 : 1));
 const knownMoves = l => MOVE_LV.filter(lv => l.lv >= lv).length;
@@ -2279,7 +2280,7 @@ function addXP(n) {
   S.xp += n; let up = false;
   while (S.lv < MAX_LEVEL && S.xp >= xpNeed(S.lv)) { S.xp -= xpNeed(S.lv); S.lv++; up = true; }
   if (S.lv >= MAX_LEVEL) S.xp = 0;
-  if (up) { S.hp = maxHP(); setMood('happy', 3); Snd.play('level'); toast(`⭐ ${KIDS[S.kid].name} reached Level ${S.lv}! Health restored.`); burst(W / 2, 120, '#ffe066', 30); }
+  if (up) { S.hp = maxHP(); setMood('happy', 3); Snd.play('level'); toast(`⭐ ${heroBaseName(S)} reached Level ${S.lv}! Health restored.`); burst(W / 2, 120, '#ffe066', 30); }
   return up;
 }
 function addLumiXP(n) {
@@ -2358,11 +2359,11 @@ function say(lines, who) {
   return new Promise(res => { dlg = { lines: lines.slice(), who, res }; $('dialog').hidden = false; showLine(); });
 }
 function showLine() {
-  $('dlgWho').textContent = S && dlg.who === KIDS[S.kid].name ? heroName(S) : dlg.who || ''; $('dlgWho').hidden = !dlg.who; wordify($('dlgText'), dlg.lines[0]);
+  $('dlgWho').textContent = S && (dlg.who === heroBaseName(S) || dlg.who === KIDS[S.kid].name) ? heroName(S) : dlg.who || ''; $('dlgWho').hidden = !dlg.who; wordify($('dlgText'), dlg.lines[0]);
   // The speaker's portrait, which talks for a moment while the line appears.
   G.face = Portraits.forSpeaker(dlg.who, dlg.lines[0]); G.faceT0 = G.t; $('dialog').classList.toggle('has-face', !!G.face);
   // The player's own face listens and reacts in a small circle, with their name.
-  G.me = S && (G.mode === 'world' || G.mode === 'battle' || G.mode === 'ending') && dlg.who !== KIDS[S.kid].name ? Portraits.reaction(dlg.lines[0]) : null;
+  G.me = S && (G.mode === 'world' || G.mode === 'battle' || G.mode === 'ending') && dlg.who !== heroBaseName(S) && dlg.who !== KIDS[S.kid].name ? Portraits.reaction(dlg.lines[0]) : null;
   $('dlgMe').hidden = !G.me; if (G.me) $('dlgMeName').textContent = heroName(S);
 }
 function advanceDialog() { if (!dlg) return; Snd.play('tap'); dlg.lines.shift(); if (dlg.lines.length) showLine(); else { const r = dlg.res; dlg = null; $('dialog').hidden = true; r(); } }
@@ -2490,7 +2491,7 @@ async function interact(e) {
   if (e.type === 'wall') { const q = S.quests[G.world]; await say(`A wall of fog blocks the way. Defeat ${3 - q.kills} more Fog creature${3 - q.kills === 1 ? '' : 's'} to clear it.`); return; }
   if (e.type === 'fog' || e.type === 'boss') { startBattle(e); return; }
   if (e.type !== 'npc') return;
-  const w = WORLDS[G.world], n = KIDS[S.kid].name;
+  const w = WORLDS[G.world], n = heroBaseName(S);
   G.busy = true;
   if (e.role === 'chat') {
     const nw = (VILLAGER_NEWS[e.v.name] || []).find(([id]) => S.bosses[id] && !S.news[e.v.name + id]);
@@ -2522,7 +2523,7 @@ async function openChest(e, hidden) {
   setMood('happy', 3); Snd.play('chest'); burst((e.x + 0.5) * TILE - G.cam.x, (e.y + 0.4) * TILE - G.cam.y, '#ffe066', 22);
   if (l.gold) S.gold += l.gold; else if (l.weapon) { if (!S.weapons.includes(l.weapon)) S.weapons.push(l.weapon); } else S[l.item] += l.n;
   updateHUD(); save();
-  await say((hidden ? `${KIDS[S.kid].name} searched the ground and dug up ` : `${KIDS[S.kid].name} opened the chest and found `) + lootText(l) + '!');
+  await say((hidden ? `${heroBaseName(S)} searched the ground and dug up ` : `${heroBaseName(S)} opened the chest and found `) + lootText(l) + '!');
   if (l.weapon && WEAPONS[l.weapon].atk > WEAPONS[S.weapon].atk) { S.weapon = l.weapon; save(); toast(`⚔️ Equipped ${weaponLook(l.weapon, S.cls).name} (+${WEAPONS[l.weapon].atk} attack)`); }
   G.busy = false;
 }
@@ -2580,7 +2581,7 @@ const shopPanel = () => gearPanel('🛒 Brom\'s Shop', true);
 const bagPanel = () => gearPanel('🎒 Bag', false);
 function teamPanel(inBattle) {
   const render = () => {
-    let h = `<h2>🐾 ${KIDS[S.kid].name}'s Lumis</h2><div class="rows">`;
+    let h = `<h2>🐾 ${heroBaseName(S)}'s Lumis</h2><div class="rows">`;
     S.party.forEach((l, i) => { const sp = SPECIES[l.sp]; h += `<div class="row lumirow"><canvas data-lumi="${l.sp}" data-evo="${isEvo(l) ? 1 : 0}"></canvas><div><b>${lumiName(l)}${l.nick ? ` <i class="sp">the ${speciesName(l)}</i>` : ''} <span class="el el-${sp.el}">${sp.el}</span></b><small>Level ${l.lv}${isEvo(l) ? '' : ' · evolves at Level 6'}<br>${MOVES[l.sp].map((nm, t) => l.lv >= MOVE_LV[t] ? `${nm} ${movePower(l, t)}` : `🔒 Lv ${MOVE_LV[t]}`).join(' · ')}</small><div class="bar xp"><i style="width:${l.xp / lumiNeed(l.lv) * 100}%"></i></div></div><button class="ren" data-ren="${i}" aria-label="Give ${speciesName(l)} a name">✏️</button>${i === S.active ? '<em>Active</em>' : `<button data-act="${i}">Choose</button>`}</div>`; });
     h += '</div><p class="hint">Fire beats Leaf · Leaf beats Water · Water beats Fire</p>';
     $('panelBody').innerHTML = h; drawMinis($('panelBody'));
@@ -2680,7 +2681,7 @@ function drawWorld(c) {
   list.push([hy, () => Art.hero(c, hx, hy, 0.62, heroLook({ walk: G.walking, runTime: G.runTime, facing: G.facing }))]);
   list.sort((a, b) => a[0] - b[0]); for (const d of list) d[1]();
   // name badge last so nothing covers it
-  const nm = KIDS[S.kid].name.toUpperCase(); c.font = '900 11px system-ui'; c.textAlign = 'center'; const bw = c.measureText(nm).width + 12;
+  const nm = heroBaseName(S).toUpperCase(); c.font = '900 11px system-ui'; c.textAlign = 'center'; const bw = c.measureText(nm).width + 12;
   Art.rr(c, hx - bw / 2, hy - 80, bw, 16, 8, KIDS[S.kid].col, '#fff', 1.5); c.fillStyle = '#fff'; c.fillText(nm, hx, hy - 68);
   if (G.path.length) { const [tx, ty] = G.path[G.path.length - 1]; c.strokeStyle = 'rgba(255,255,255,.8)'; c.lineWidth = 3; c.beginPath(); c.ellipse(tx * TILE + TILE / 2, ty * TILE + TILE / 2 + 6, 13 + Math.sin(t * 8) * 2, 6, 0, 0, 6.283); c.stroke(); }
   c.restore();
@@ -2848,7 +2849,7 @@ async function comboAttack(B,tier) {
   await wait(.35);
 }
 async function doMove(kind, tier) {
-  const B = G.B; if (!B || B.lock) return; const e = B.e, n = KIDS[S.kid].name;
+  const B = G.B; if (!B || B.lock) return; const e = B.e, n = heroBaseName(S);
   Snd.play('tap');
   if (kind === 'swap' && B.phase === 'hero') { await teamPanel(true); renderMoves(); return; }
   if ((kind==='strike'||kind==='combo') && tier===undefined) {tier=await selectTeamMove(kind);if(tier==null||G.B!==B||B.lock)return;}
@@ -2931,7 +2932,7 @@ async function doMove(kind, tier) {
 }
 function leaveBattle() { G.B = null; $('battle').hidden = true; showHUD(true); G.mode = 'world'; G.grace = 5; G.parts = []; updateHUD(); save(); }
 async function finishBattle(how) {
-  const B = G.B, e = B.e, n = KIDS[S.kid].name, w = WORLDS[G.world];
+  const B = G.B, e = B.e, n = heroBaseName(S), w = WORLDS[G.world];
   $('bMoves').innerHTML = '';
   if (how === 'lose') {
     setMood('sad', 5); Snd.play('lose'); setLog(`${n} is out of health…`); await wait(0.8);
@@ -2961,7 +2962,7 @@ async function finishBattle(how) {
   leaveBattle();
 }
 async function bossWon() {
-  const w = WORLDS[G.world], n = KIDS[S.kid].name, id = G.world, final = id === 'w6';
+  const w = WORLDS[G.world], n = heroBaseName(S), id = G.world, final = id === 'w6';
   S.bosses[id] = 1; if (!final) S.crystals.push(id); else S.won = true; S.hp = maxHP();
   G.ents.filter(x => x.type === 'wall').forEach(x => { x.gone = true; });
   const bossEnt = G.ents.find(x => x.type === 'boss'); if (bossEnt && LORE[id].was) G.ents.push(restoredNpc(id, bossEnt.x, bossEnt.y));
@@ -3005,7 +3006,7 @@ function drawBattle(c) {
   c.restore();
   // name plates
   plate(c, 548, 22, e.name + (e.wild ? `  Lv ${e.lv}` : ''), e.hp, e.max, e.el, e.boss ? '#e03131' : '#495057');
-  plate(c, 28, 22, `${KIDS[S.kid].name} Lv ${S.lv}  +  ${lumiName(l)} Lv ${l.lv}`, S.hp, maxHP(), SPECIES[l.sp].el, KIDS[S.kid].col, true);
+  plate(c, 28, 22, `${heroBaseName(S)} Lv ${S.lv}  +  ${lumiName(l)} Lv ${l.lv}`, S.hp, maxHP(), SPECIES[l.sp].el, KIDS[S.kid].col, true);
 }
 function plate(c, x, y, name, hp, max, el, col, mine) {
   Art.rr(c, x, y, 384, 58, 14, 'rgba(21,19,31,.82)', 'rgba(255,255,255,.35)', 2);
@@ -3018,7 +3019,7 @@ function plate(c, x, y, name, hp, max, el, col, mine) {
 
 // The ending: the king turns back into a boy, and the Lantern is relit.
 async function ending() {
-  const n = KIDS[S.kid].name;
+  const n = heroBaseName(S);
   G.mode = 'ending'; G.end = { scene: 0, k: 0 }; G.parts = []; showHUD(false);
   await say('The Fog thins. The great king shrinks, smaller and smaller, until only a boy-sized wisp of fog is left.');
   await tween(1.8, k => { G.end.k = k; });
@@ -3072,12 +3073,12 @@ async function enterGame(fresh) {
 }
 
 // ---------- hero and companion selection ----------
-let pickSp = STARTERS[0], crStep = 0, crNick = '', selectedAvatar = null;
+let pickSp = STARTERS[0], crStep = 0, crNick = '', crHeroNick = '', selectedAvatar = null;
 const cleanNick = t => String(t || '').replace(/[^\p{L}\p{N} '\-]/gu, '').replace(/\s+/g, ' ').trim().slice(0, 12);
 function openMirror() {
   if (G.busy) return;
   G.mirror = true; G.path = []; G.mode = 'create'; showHUD(false);
-  $('creator').hidden = false; crStep = 0; selectedAvatar = heroAvatar(S);
+  $('creator').hidden = false; crStep = 0; crHeroNick = cleanNick(S.heroNick); selectedAvatar = heroAvatar(S);
   Snd.play('warp'); drawCreatorUI();
 }
 function closeMirror() {
@@ -3086,7 +3087,7 @@ function closeMirror() {
 }
 function showCreator() {
   G.mirror = false; G.mode = 'create'; $('creator').hidden = false;
-  pickSp = STARTERS[0]; crStep = 0; crNick = ''; selectedAvatar = heroAvatar(S); drawCreatorUI();
+  pickSp = STARTERS[0]; crStep = 0; crNick = ''; crHeroNick = cleanNick(S.heroNick); selectedAvatar = heroAvatar(S); drawCreatorUI();
 }
 function drawCreatorUI() {
   const companion = crStep === 1;
@@ -3095,7 +3096,7 @@ function drawCreatorUI() {
   $('crBody').innerHTML = companion
     ? `<div class="opts">${STARTERS.map(id => `<button class="opt lumi${pickSp === id ? ' on' : ''}" data-sp="${id}" aria-pressed="${pickSp === id}"><canvas data-lumi="${id}"></canvas><b>${SPECIES[id].name}</b><small class="el el-${SPECIES[id].el}">${SPECIES[id].el}</small></button>`).join('')}</div>
        <div class="crsec"><h3>Give it a name</h3><input id="crNick" type="text" maxlength="12" autocomplete="off" placeholder="${SPECIES[pickSp].name}" value="${crNick}" aria-label="Lumi name"></div>`
-    : `<div class="opts avatar-options">${AVATARS[kid].map(a => `<button class="opt avatar${selectedAvatar === a ? ' on' : ''}" data-avatar="${a.art}" aria-pressed="${selectedAvatar === a}"><img src="art/${a.art}.webp" alt=""><b>${a.label}</b>${S.created ? '' : `<small>${CLASSES[a.cls].name} · ${CLASSES[a.cls].perk}</small>`}</button>`).join('')}</div>`;
+    : `<div class="crsec"><label for="crHeroName" style="display:block;font-weight:900;margin-bottom:4px">Hero name · 英雄名稱（必填）</label><input id="crHeroName" type="text" maxlength="12" autocomplete="off" placeholder="e.g. Sky / 小星" value="${esc(crHeroNick)}" aria-label="Hero name" required><small id="heroNameHint" style="color:#ffe9a3">Choose your own adventure name · 選擇你的冒險名字</small></div><div class="opts avatar-options">${AVATARS[kid].map(a => `<button class="opt avatar${selectedAvatar === a ? ' on' : ''}" data-avatar="${a.art}" aria-pressed="${selectedAvatar === a}"><img src="art/${a.art}.webp" alt=""><b>${a.label}</b>${S.created ? '' : `<small>${CLASSES[a.cls].name} · ${CLASSES[a.cls].perk}</small>`}</button>`).join('')}</div>`;
   drawMinis($('creator'));
   $('crBack').hidden = false;
   $('crBack').textContent = G.mirror ? '✕ Cancel' : '◀ Back';
@@ -3104,6 +3105,7 @@ function drawCreatorUI() {
   bind('[data-avatar]', b => { selectedAvatar = AVATARS[kid].find(a => a.art === b.dataset.avatar); });
   bind('[data-sp]', b => { if (pickSp !== b.dataset.sp) crNick = ''; pickSp = b.dataset.sp; });
   const input = $('crNick'); if (input) input.oninput = () => { crNick = cleanNick(input.value); };
+  const heroInput = $('crHeroName'); if (heroInput) { heroInput.oninput = () => { crHeroNick = cleanNick(heroInput.value); }; heroInput.onkeydown = ev => { ev.stopPropagation(); if(ev.key==='Enter'&&!ev.isComposing){ev.preventDefault();$('btnBegin').click();} }; }
 }
 $('crBack').addEventListener('click', () => {
   if (G.mirror) return closeMirror();
@@ -3111,6 +3113,8 @@ $('crBack').addEventListener('click', () => {
   S = null; kid = null; G.mode = 'title'; $('creator').hidden = true; $('title').hidden = false; showMenu();
 });
 $('btnBegin').addEventListener('click', () => {
+  if (crStep === 0 || !crHeroNick) { const field = $('crHeroName'); if (field) crHeroNick = cleanNick(field.value); if (!crHeroNick) { if (!field) { crStep = 0; drawCreatorUI(); } $('heroNameHint').textContent = 'Please enter a hero name · 請輸入英雄名稱'; $('crHeroName').focus(); return; } }
+  S.heroNick = crHeroNick;
   if (G.mirror) { S.avatar = selectedAvatar.art; return closeMirror(); }
   if (S.created) { S.avatar = selectedAvatar.art; return enterGame(false); }
   if (crStep === 0) { crStep = 1; Snd.play('tap'); drawCreatorUI(); return; }
@@ -3372,6 +3376,6 @@ requestAnimationFrame(frame);
 </script>
 
 <!-- version badge: bump data-v on every update -->
-<div id="kaVer" data-v="0.5" data-d="2026-11-28" style="position:fixed;left:8px;bottom:6px;z-index:2147483000;pointer-events:none;font:700 11px/1.2 system-ui,sans-serif;color:#000;opacity:.7;background:#fffc;padding:3px 8px;font-size:12px;border-radius:999px">v0.5 · 2026-11-28</div>
+<div id="kaVer" data-v="0.6" data-d="2026-11-28" style="position:fixed;left:8px;bottom:6px;z-index:2147483000;pointer-events:none;font:700 11px/1.2 system-ui,sans-serif;color:#000;opacity:.7;background:#fffc;padding:3px 8px;font-size:12px;border-radius:999px">v0.6 · 2026-11-28</div>
 <script>(function(){var e=document.getElementById('kaVer');function go(){setTimeout(function(){if(e)e.style.display='none';},400);removeEventListener('pointerdown',go,true);}addEventListener('pointerdown',go,true);})();</script>
 </body></html>
