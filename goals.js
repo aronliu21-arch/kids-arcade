@@ -4,6 +4,7 @@
    type "rounds":  finished rounds of one 時間專家 mission at `min` stars or better.
    type "correct": answers right on the first try in any of `games` (tracker game ids). */
 window.KA_GOALS = {
+  since: Date.parse("2026-11-28T20:30:00Z"), // Baba reset: progress counts from here
   kids: {
     nora: [
       { type: "rounds", url: "games/calendar-quest/", game: "calendar-quest", mission: "clock", topic: "What Time Is It?", n: 4, min: 2 },

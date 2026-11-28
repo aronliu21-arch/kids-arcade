@@ -755,13 +755,14 @@ const starStr=n=>'★'.repeat(n)+'☆'.repeat(3-n);
 const totalStars=id=>listFor(id).concat([MIX]).reduce((a,m)=>a+(prof(id).stars[m.id]||0),0);
 
 /* ---------- weekly goal (Week 1 = Sat Nov 28 – Sun Dec 6 2026, then Monday–Sunday weeks) ---------- */
+const GOAL_SINCE=Date.parse('2026-11-28T20:30:00Z');/* Baba reset */
 const GOALS={lucas:{m:'clock',n:3,min:2},nora:{m:'clock',n:4,min:2}};
 function weekOf(d){const W1=new Date(2026,10,28),W2=new Date(2026,11,7),x=day0(d);
   if(x<W2){return{no:1,from:W1,to:new Date(2026,11,6)};}
   const k=Math.floor(daysBetween(W2,x)/7),f=new Date(2026,11,7+7*k);return{no:2+k,from:f,to:new Date(f.getFullYear(),f.getMonth(),f.getDate()+6)};}
 function goalState(id){const g=GOALS[id];if(!g)return null;const w=weekOf(new Date()),p=prof(id);
   if(!p.wk||p.wk.no!==w.no)p.wk={no:w.no,rounds:[]};
-  const done=p.wk.rounds.filter(r=>r.stars>=g.min).length;return{g:g,w:w,done:Math.min(done,g.n),met:done>=g.n,tries:p.wk.rounds.length};}
+  const done=p.wk.rounds.filter(r=>r.stars>=g.min&&(r.t||0)>=GOAL_SINCE).length;return{g:g,w:w,done:Math.min(done,g.n),met:done>=g.n,tries:p.wk.rounds.length};}
 function goalCard(id){const s=goalState(id);if(!s)return '';const m=listFor(id).find(x=>x.id===s.g.m);
   const dots=Array.from({length:s.g.n},(_,i)=>'<span aria-hidden="true" class="gd'+(i<s.done?' on':'')+'">'+(i<s.done?'★':'')+'</span>').join('');
   return '<div class="goal'+(s.met?' met':'')+'"><div class="gt">🎯 '+RB('本週目標','ㄅㄣˇ ㄓㄡ ㄇㄨˋ ㄅㄧㄠ')+' Week '+s.w.no+' goal <span class="gr">'+fmtDate(s.w.from)+' – '+fmtDate(s.w.to)+'</span></div>'+
@@ -1275,6 +1276,6 @@ fitIntro();renderHome();show('home');requestAnimationFrame(introFrame);cloudInit
 </script>
 
 <!-- version badge: bump data-v on every update -->
-<div id="kaVer" data-v="1.3" data-d="2026-11-28" style="position:fixed;left:8px;bottom:6px;z-index:2147483000;pointer-events:none;font:700 11px/1.2 system-ui,sans-serif;color:#000;opacity:.7;background:#fffc;padding:3px 8px;font-size:12px;border-radius:999px">v1.3 · 2026-11-28</div>
+<div id="kaVer" data-v="1.4" data-d="2026-11-28" style="position:fixed;left:8px;bottom:6px;z-index:2147483000;pointer-events:none;font:700 11px/1.2 system-ui,sans-serif;color:#000;opacity:.7;background:#fffc;padding:3px 8px;font-size:12px;border-radius:999px">v1.4 · 2026-11-28</div>
 <script>(function(){var e=document.getElementById('kaVer');function go(){setTimeout(function(){if(e)e.style.display='none';},400);removeEventListener('pointerdown',go,true);}addEventListener('pointerdown',go,true);})();</script>
 </body></html>

@@ -9,6 +9,7 @@
   "use strict";
   var ENDPOINT = "https://script.google.com/macros/s/AKfycbwrTV9-YyjNl4MhkiAaOho-kIm30yp65u2ea_cO44sm8pr1_bEqYYzsSf6FSqs3O5z6/exec";
   var TOKEN = "ka-liu-2026";
+  var RESET = "2026-11-28T20:30:00Z"; // Baba reset: rows from before this are never sent
   var QKEY = "ka-queue-v1", KIDKEY = "ka-kid", MAXQ = 3000;
   var IDLE_MS = 120000, TICK_MS = 5000, SEND_EVERY_MS = 60000;
   var KIDS = { nora: 1, lucas: 1, milo: 1, tester: 1 };
@@ -49,6 +50,7 @@
   }
   function readQ() { try { var a = JSON.parse(store(QKEY) || "[]"); return Array.isArray(a) ? a : []; } catch (e) { return []; } }
   function writeQ(a) { if (a.length > MAXQ) a = a.slice(a.length - MAXQ); store(QKEY, JSON.stringify(a)); }
+  safe(function () { var q = readQ(), k = q.filter(function (r) { return String(r.ts) >= RESET; }); if (k.length !== q.length) writeQ(k); })();
   var push = safe(function (row) {
     if (kid === "tester") return; // the parent's test profile is never recorded
     var q = readQ(); q.push(row); writeQ(q);
@@ -100,7 +102,7 @@
   setInterval(tick, TICK_MS);
 
   /* ---- weekly-goal tally kept on this device (the arcade menu reads it) ---- */
-  var TKEY = "ka-tally-v1";
+  var TKEY = "ka-tally-v2";
   var tally = safe(function (r) {
     if (kid === "tester" || !kid) return;
     var t = {}; try { t = JSON.parse(store(TKEY) || "{}") || {}; } catch (e) {}
@@ -136,7 +138,7 @@
     progress: safe(function (o) {
       o = o || {}; if (kid === "tester" || !kid) return;
       var pct = Math.max(0, Math.min(100, Math.round(Number(o.pct) || 0))), where = clip(o.where), detail = clip(o.detail);
-      var lk = "ka-prog-last", last = {}; try { last = JSON.parse(store(lk) || "{}") || {}; } catch (e) {}
+      var lk = "ka-prog-last-v2", last = {}; try { last = JSON.parse(store(lk) || "{}") || {}; } catch (e) {}
       var sig = where + "|" + pct + "|" + detail, k = kid + "|" + game;
       if (last[k] === sig) return;
       last[k] = sig; store(lk, JSON.stringify(last));
