@@ -740,7 +740,14 @@ const MOVES = {
   cogbit: ['Gear Grind', 'Spring Punch', 'Clockwork Storm', 'Great Clockwork'], sandflare: ['Sand Blaze', 'Dune Fang', 'Desert Sun', 'Sun Dragon'], bambu: ['Bamboo Bash', 'Leaf Tornado', 'Panda Quake', 'Bamboo Forest'],
   lampfly: ['Lantern Flash', 'Glow Swarm', 'Festival Fireworks', 'Lantern Sky'], echo: ['Brave Voice', 'Loud Answer', 'Lantern Chorus', 'Hearthome Song'],
 };
-const MOVE_LV = [1, 4, 8, 10], MOVE_MULT = [1, 1.45, 2, 2.6], MOVE_REST = [0, 2, 3, 4];
+const MOVE_LV = [1, 5, 10, 18, 30], MOVE_MULT = [1, 1.4, 1.9, 2.5, 3.2], MOVE_REST = [0, 2, 3, 4, 5];
+const MAX_LEVEL = 30;
+const HERO_MOVES = {knight:['Swift Slash','Crescent Blade','Thunder Strike','Dragon Blade','Celestial Sword'],mage:['Spark Bolt','Moon Ray','Arcane Tempest','Astral Dragon','Celestial Nova'],ranger:['Quick Shot','Crescent Volley','Thunder Arrow','Dragon Volley','Celestial Arrow']};
+const COMBOS = ['Twin Comet','Prism Storm','Guardian Light','Phoenix Revival','Celestial Unity'];
+const COMBO_LV = [3,8,15,22,30];
+const COMBO_DESC = ['Bonus damage','Weakens next hit','Blocks next hit','Heals 20% HP','Great damage and shield'];
+const ULTIMATES = ['Inferno Dragon','Ancient Forest','Ocean Sovereign','Titan Oak','Celestial Owl','Ocean Fortress','Solar Geyser','Absolute Winter','Skybreaker','Chrono Titan','Solar Dragon','Jade Guardian','Celestial Festival','Light Eternal'];
+Object.keys(MOVES).forEach((id,i)=>MOVES[id].push(ULTIMATES[i]));
 const STARTERS = ['emberpup', 'sproutle', 'bubblit'];
 // fire beats leaf, leaf beats water, water beats fire. Star is neutral.
 const BEATS = { fire: 'leaf', leaf: 'water', water: 'fire' };
@@ -2213,7 +2220,7 @@ const G = { mode: 'title', t: 0, fast: false, world: null, grid: null, ents: [],
 
 // ---------- save ----------
 function newSave(k) { return { v: 1, kid: k, created: false, cls: 'knight', color: TUNICS[0], cape: null, hair: HAIRS[k][0][0], hairCol: HAIR_COLS[0], eyes: 'sparkle', eyeCol: '', extra: '', title: '', readBtns: false, lv: 1, xp: 0, hp: 40, gold: 30, weapon: 'wood', armor: 'cloth', weapons: ['wood'], armors: ['cloth'], potion: 2, orb: 3, party: [], active: 0, crystals: [], chests: {}, bosses: {}, quests: {}, ts: 0, seen: {}, met: {}, news: {}, elderTold: false, stats: { right: 0, asked: 0, wins: 0, first: 0 }, read: k === 'lucas', metElder: false, won: false }; }
-function loadSave(k) { try { const r = localStorage.getItem('lumi-chatgpt.v1.' + k); if (r) { const s = JSON.parse(r); if (s && s.v === 1) { const o = Object.assign(newSave(k), s); if (s.face && s.eyes === undefined) { o.eyes = s.face === 'round' ? 'round' : 'sparkle'; o.extra = ['freckles', 'glasses'].includes(s.face) ? s.face : ''; } return o; } } } catch (e) { } return newSave(k); }
+function loadSave(k) { try { const r = localStorage.getItem('lumi-chatgpt.v1.' + k); if (r) { const s = JSON.parse(r); if (s && s.v === 1) { const o = Object.assign(newSave(k), s); o.lv = Math.min(MAX_LEVEL, o.lv); for (const l of o.party) l.lv = Math.min(MAX_LEVEL, l.lv); if (s.face && s.eyes === undefined) { o.eyes = s.face === 'round' ? 'round' : 'sparkle'; o.extra = ['freckles', 'glasses'].includes(s.face) ? s.face : ''; } return o; } } } catch (e) { } return newSave(k); }
 function save() { if (!S) return; S.ts = Date.now(); try { localStorage.setItem('lumi-chatgpt.v1.' + S.kid, JSON.stringify(S)); } catch (e) { } Cloud.dirty[S.kid] = JSON.stringify(S); cloudSoon(); }
 function wipe(k) { try { localStorage.removeItem('lumi-chatgpt.v1.' + k); } catch (e) { } delete Cloud.dirty[k]; if (Cloud.ready) Cloud.doc(k).delete().catch(() => { }); }
 
@@ -2270,13 +2277,15 @@ function curMood() { if (G.moodUntil > G.t) return G.mood; if (QS && !QS.done) r
 
 function addXP(n) {
   S.xp += n; let up = false;
-  while (S.xp >= xpNeed(S.lv)) { S.xp -= xpNeed(S.lv); S.lv++; up = true; }
+  while (S.lv < MAX_LEVEL && S.xp >= xpNeed(S.lv)) { S.xp -= xpNeed(S.lv); S.lv++; up = true; }
+  if (S.lv >= MAX_LEVEL) S.xp = 0;
   if (up) { S.hp = maxHP(); setMood('happy', 3); Snd.play('level'); toast(`⭐ ${KIDS[S.kid].name} reached Level ${S.lv}! Health restored.`); burst(W / 2, 120, '#ffe066', 30); }
   return up;
 }
 function addLumiXP(n) {
   const l = activeLumi(); if (!l) return; const was = isEvo(l), knew = knownMoves(l); l.xp += n;
-  while (l.xp >= lumiNeed(l.lv)) { l.xp -= lumiNeed(l.lv); l.lv++; toast(`🐾 ${lumiName(l)} grew to Level ${l.lv}!`); }
+  while (l.lv < MAX_LEVEL && l.xp >= lumiNeed(l.lv)) { l.xp -= lumiNeed(l.lv); l.lv++; toast(`🐾 ${lumiName(l)} grew to Level ${l.lv}!`); }
+  if (l.lv >= MAX_LEVEL) l.xp = 0;
   for (let t = knew; t < knownMoves(l); t++) { Snd.play('level'); toast(`💥 ${lumiName(l)} learned ${MOVES[l.sp][t]}!`); (G.learned = G.learned || []).push([lumiName(l), MOVES[l.sp][t], t]); }
   if (!was && isEvo(l)) (G.evolved = G.evolved || []).push({ sp: l.sp, nick: l.nick }); // the evolution scene plays after the battle
 }
@@ -2723,17 +2732,17 @@ function finishQ(ok) {
   btns.forEach(b => { b.disabled = true; });
   $('qWhy').hidden = false; wordify($('qWhy'), (ok ? (first ? '⭐ Perfect! ' : '👍 Got it! ') : 'The answer: ' + (q.type === 'order' ? '' : q.choices[q.answer] + '. ')) + q.why);
   setMood(ok ? 'happy' : 'sad', ok ? 1.8 : 3);
-  if (ok) { Snd.play('ok'); S.stats.right++; if (first) S.stats.first++; $('qMsg').textContent = first ? 'Full power!' : 'Half power'; }
+  if (ok) { Snd.play('ok'); S.stats.right++; if (first) S.stats.first++; $('qMsg').textContent = first ? 'Full power!' : '70% power'; }
   else { $('qMsg').textContent = 'The move fizzled'; }
-  const out = { ok, tries: QS.tries, mult: ok ? (first ? 1 : 0.5) : 0, pts: ok ? (first ? 2 : 1) : 0 };
+  const out = { ok, tries: QS.tries, mult: ok ? (first ? 1 : 0.7) : 0, pts: ok ? (first ? 2 : 1) : 0 };
   const close = () => { $('question').hidden = true; const r = QS.res; QS = null; addXP(out.pts * 2); save(); updateHUD(); r(out); };
   if (ok) setTimeout(close, G.fast ? 0 : 1500); else { $('qNext').hidden = false; $('qNext').onclick = () => { Snd.play('tap'); close(); }; }
 }
 
 // ---------- battle ----------
 const worldIndex = () => Math.max(1, WORLD_ORDER.indexOf(G.world) + 1);
-function makeFog(def) { const wi = worldIndex(), boss = !!def.boss; const hp = Math.round((22 + 17 * wi) * (boss ? 2.5 : 1)); return Object.assign({}, def, { hp, max: hp, atk: 3 + 2.5 * wi + (boss ? 2 : 0), xp: (10 + 6 * wi) * (boss ? 3 : 1), gold: (8 + 5 * wi) * (boss ? 4 : 1) }); }
-function makeWild() { const w = WORLDS[G.world], sp = w.wild[Math.floor(Math.random() * w.wild.length)], wi = G.world === 'hub' ? 0.6 : worldIndex(); const hp = Math.round(16 + 9 * wi); return { wild: true, sp, name: SPECIES[sp].name, el: SPECIES[sp].el, lv: w.wildLv, hp, max: hp, atk: 3 + 2.2 * wi, xp: Math.round(8 + 5 * wi), gold: 0 }; }
+function makeFog(def) { const wi = worldIndex(), boss = !!def.boss; const hp = Math.round((50 + 26 * wi + Math.min(30,S.lv)*4) * (boss ? 3.0 : 1)); return Object.assign({}, def, { hp, max: hp, atk: 5 + 3 * wi + Math.floor(S.lv * .6) + (boss ? 4 : 0), xp: (10 + 6 * wi) * (boss ? 3 : 1), gold: (8 + 5 * wi) * (boss ? 4 : 1) }); }
+function makeWild() { const w = WORLDS[G.world], sp = w.wild[Math.floor(Math.random() * w.wild.length)], wi = G.world === 'hub' ? 0.6 : worldIndex(); const hp = Math.round(30 + 16 * wi + Math.min(S.lv,30)*3); return { wild: true, sp, name: SPECIES[sp].name, el: SPECIES[sp].el, lv: w.wildLv, hp, max: hp, atk: 3 + 2.2 * wi, xp: Math.round(8 + 5 * wi), gold: 0 }; }
 function wildBattle() { beginBattle(makeWild(), null); }
 async function startBattle(ent) {
   // The first time you meet a boss, it speaks before the fight.
@@ -2744,7 +2753,7 @@ async function beginBattle(e, ent) {
   G.busy = true; Snd.play('battle');
   await tween(0.35, k => { G.fade = k; });
   G.mode = 'battle'; G.parts = [];
-  G.B = { e, ent, subject: WORLDS[G.world].subject, hx: -300, ex: 300, lx: 0, eHit: 0, hHit: 0, shake: 0, eScale: 1, orb: null, lock: true, swing: 0, rest: [0, 0, 0, 0], fx: null, lastAnimations: {}, comboUsed: false, chill: false, guard: (ARMORS[S.armor].perks || []).includes('guard') };
+  G.B = { e, ent, subject: WORLDS[G.world].subject, hx: -300, ex: 300, lx: 0, eHit: 0, hHit: 0, shake: 0, eScale: 1, orb: null, lock: true, swing: 0, rest: [0, 0, 0, 0, 0], heroRest: [0,0,0,0,0], phase:'hero', round:1, answer:null, comboRest:0, fx: null, lastAnimations: {}, comboUsed: false, chill: false, guard: (ARMORS[S.armor].perks || []).includes('guard') };
   setMood(e.wild ? 'surprised' : 'determined', 1.6); $('battle').hidden = false; showHUD(false); setLog(e.wild ? `A wild ${e.name} jumped out of the grass!` : e.boss ? `${e.name} blocks the way!` : `A ${e.name} drifts closer…`); renderMoves();
   tween(0.5, k => { G.B.hx = -300 * (1 - k); G.B.ex = 300 * (1 - k); });
   await tween(0.35, k => { G.fade = 1 - k; });
@@ -2788,7 +2797,7 @@ const captureLine = () => S.cls === 'ranger' ? 0.65 : 0.5;
 function renderMoves() {
   const B = G.B; if (!B) return; const e = B.e, l = activeLumi(), sp = SPECIES[l.sp], m = elemMult(sp.el, e.el);
   const canCap = e.wild && S.orb > 0 && e.hp <= e.max * captureLine();
-  const moves = [
+  const oldMoves = [
     ['strike', { knight: '⚔️', mage: '🪄', ranger: '🏹' }[S.cls] || '⚔️', weaponLook(S.weapon, S.cls).name, `Power ${heroAtk()}`, true],
     ['skill', { fire: '🔥', water: '💧', leaf: '🍃', star: '⭐' }[sp.el], knownMoves(l) > 1 ? `${lumiName(l)}'s Skills` : MOVES[l.sp][0], (knownMoves(l) > 1 ? `${knownMoves(l)} skills` : `Power ${lumiPower(l)}`) + (m > 1 ? ' · strong!' : m < 1 ? ' · weak' : ''), true],
     ['combo', '✦', 'Combo Attack', B.comboUsed ? 'Used this battle' : '2 questions · once per battle', !B.comboUsed],
@@ -2797,7 +2806,14 @@ function renderMoves() {
     ['swap', '🔁', 'Swap Lumi', lumiName(l), S.party.length > 1],
     ['run', '🏃', 'Run', e.boss ? 'No escape!' : 'Leave battle', !e.boss],
   ];
-  $('bMoves').innerHTML = moves.map(m => `<button class="move m-${m[0]}" data-m="${m[0]}" ${m[4] && !B.lock ? '' : 'disabled'}>${m[0] === "combo" ? '<span class="combo-icon" aria-hidden="true">✦</span>' : `<img class="move-icon" src="art/icon-${m[0]}.webp" alt="">`}<b>${m[2]}</b><small>${m[3]}</small></button>`).join('');
+  const moves = B.phase === 'hero' ? [
+    ['strike','⚔️','Hero attack','Choose a move · 1 question',true],
+    ...oldMoves.filter(m=>['capture','potion','swap','run'].includes(m[0]))
+  ] : B.phase === 'lumi' ? [['skill','🔥',lumiName(l)+' attack','Choose one move · no extra question',true]] : [
+    ['combo','✦','Team combo',B.comboRest ? 'Ready in '+B.comboRest+' rounds' : 'One extra question',!B.comboRest && Math.min(S.lv,l.lv)>=3],
+    ['end','➡️','End turn','Enemy attacks next',true]
+  ];
+  $('bMoves').innerHTML = moves.map(m => `<button class="move m-${m[0]}" data-m="${m[0]}" ${m[4] && !B.lock ? '' : 'disabled'}>${['combo','end'].includes(m[0]) ? '<span class="combo-icon" aria-hidden="true">'+m[1]+'</span>' : `<img class="move-icon" src="art/icon-${m[0]}.webp" alt="">`}<b>${m[2]}</b><small>${m[3]}</small></button>`).join('');
   $('bMoves').querySelectorAll('button').forEach(b => b.addEventListener('click', () => doMove(b.dataset.m)));
 }
 function nextAttackAnimation(B, family) {
@@ -2813,48 +2829,50 @@ function playAttack(B, name, family, from, to, duration, color) {
     B.fx = k < 1 ? { name, variant, k, s: from, t: to, color, family, rise } : null;
   });
 }
-async function comboAttack(B) {
-  const first = await askQuestion(B.subject, 'Combo 1 of 2');
-  if (G.B !== B) return;
-  const second = await askQuestion(B.subject, 'Combo 2 of 2');
-  if (G.B !== B) return;
-  if (!first.ok || !second.ok) { setLog('Combo missed. Both answers need to be correct.'); await wait(.65); return; }
-  const sp = SPECIES[activeLumi().sp];
-  const effect = ['Twin Comet', 'Prism Storm', 'Dawn Break'][Math.floor(Math.random() * 3)];
-  const damage = Math.max(1, Math.round((heroAtk() + lumiPower(activeLumi()) * elemMult(sp.el, B.e.el)) * (1 + .35 * Math.min(first.mult, second.mult))));
-  setLog(effect + '!');
-  Snd.play('skill');
-  await tween(1.15, k => {
-    B.fx = k < 1 ? { combo: effect, k, s: [275,315], t: [720,300], color: Art.EL[sp.el] } : null;
-    B.hx = Math.sin(Math.PI * k) * 47;
-    B.lx = Math.sin(Math.PI * k) * 85;
-  });
-  B.e.hp = Math.max(0, B.e.hp - damage);
-  B.eHit = .32; Snd.play('hit');
-  burst(720, 260, Art.EL[sp.el], 24);
-  floater(720, 205, '-' + damage, '#ffe6a2', 37);
+function selectTeamMove(kind) {
+  const B=G.B, l=activeLumi(), names=kind==='strike'?HERO_MOVES[S.cls]:COMBOS, levels=kind==='strike'?MOVE_LV:COMBO_LV, lv=kind==='strike'?S.lv:Math.min(S.lv,l.lv);
+  let h='<h2>'+ (kind==='strike'?'Hero moves · 英雄招式':'Team combos · 合體招式')+'</h2><div class="rows">';
+  names.forEach((name,i)=>{const known=lv>=levels[i], rest=kind==='strike'?B.heroRest[i]:B.comboRest; h+='<div class="row"><span class="ri">'+ '★'.repeat(i+1)+'</span><div><b>'+name+'</b><small>'+(!known?'Unlock at Lv '+levels[i]:kind==='strike'?'Power '+Math.round(heroAtk()*MOVE_MULT[i])+' · rest '+MOVE_REST[i]+' rounds':COMBO_DESC[i])+'</small></div>'+(!known||rest?'<em class="lock">'+(!known?'🔒':'Ready in '+rest)+'</em>':'<button data-team-tier="'+i+'">Use</button>')+'</div>';});
+  const p=openPanel(h+'</div>'); $('panelBody').querySelectorAll('[data-team-tier]').forEach(b=>b.onclick=()=>closePanel(+b.dataset.teamTier)); return p;
+}
+async function comboAttack(B,tier) {
+  const second=await askQuestion(B.subject,'Combo bonus question');
+  if(G.B!==B)return;
+  if(!second.ok){setLog('Combo missed. Your regular attacks still count!');await wait(.6);return;}
+  const sp=SPECIES[activeLumi().sp], name=COMBOS[tier], damage=Math.max(1,Math.round((heroAtk()+lumiPower(activeLumi())*elemMult(sp.el,B.e.el))*(.75+tier*.32)*second.mult));
+  B.comboRest=3+tier; setLog(name+'!'); Snd.play('skill');
+  await tween(1.15+tier*.18,k=>{B.fx=k<1?{combo:tier===0?'Twin Comet':tier===1?'Prism Storm':'Dawn Break',k,s:[275,315],t:[720,300],color:Art.EL[sp.el]}:null;B.hx=Math.sin(Math.PI*k)*47;B.lx=Math.sin(Math.PI*k)*85;});
+  B.e.hp=Math.max(0,B.e.hp-damage); B.eHit=.32; Snd.play('hit');burst(720,260,Art.EL[sp.el],24+tier*10);floater(720,205,'-'+damage,'#ffe6a2',37);
+  if(tier===1)B.chill=true; if(tier===2||tier===4)B.guard=true;
+  if(tier===3){const h=Math.round(maxHP()*.2);S.hp=Math.min(maxHP(),S.hp+h);floater(210,220,'+'+h,'#8ce99a');updateHUD();}
   await wait(.35);
 }
 async function doMove(kind, tier) {
   const B = G.B; if (!B || B.lock) return; const e = B.e, n = KIDS[S.kid].name;
   Snd.play('tap');
-  if (kind === 'swap') { await teamPanel(true); renderMoves(); return; }
+  if (kind === 'swap' && B.phase === 'hero') { await teamPanel(true); renderMoves(); return; }
+  if ((kind==='strike'||kind==='combo') && tier===undefined) {tier=await selectTeamMove(kind);if(tier==null||G.B!==B||B.lock)return;}
+  if ((B.phase==='hero'&&!['strike','capture','potion','run'].includes(kind))||(B.phase==='lumi'&&kind!=='skill')||(B.phase==='combo'&&!['combo','end'].includes(kind)))return;
   if (kind === 'skill' && tier === undefined) { if (knownMoves(activeLumi()) > 1) { tier = await movePanel(); if (tier == null || G.B !== B || B.lock) return; } else tier = 0; }
-  if (kind === 'combo' && B.comboUsed) return;
+  if(kind==='combo'&&(B.comboRest||Math.min(S.lv,activeLumi().lv)<COMBO_LV[tier]))return;
+  if(kind==='strike'&&(S.lv<MOVE_LV[tier]||B.heroRest[tier]))return;
+  if(kind==='skill'&&(activeLumi().lv<MOVE_LV[tier]||B.rest[tier]))return;
   B.lock = true;
-  if (kind === 'combo') B.comboUsed = true;
+
   renderMoves();
   if (kind === 'run') { setLog(`${n} got away safely.`); await wait(0.6); return leaveBattle(); }
-  if (kind === 'combo') await comboAttack(B);
-  const r = kind === 'combo' ? null : await askQuestion(B.subject);
+  if (kind === 'combo') await comboAttack(B,tier);
+  const r = kind==='combo'||kind==='end' ? null : kind==='skill' ? B.answer : await askQuestion(B.subject,kind==='strike'?'Team attack · hero + Lumi':undefined);
+  if(G.B!==B)return;
+  if(kind==='strike') B.answer=r;
   if (kind === 'strike' || kind === 'skill') {
     const l = activeLumi(), sp = SPECIES[l.sp];
     const mv = kind === 'skill' ? MOVES[l.sp][tier] : '';
-    B.rest = B.rest.map(v => Math.max(0, v - 1));
+
     if (!r.ok) { setLog(kind === 'strike' ? `${n}'s swing missed!` : `${lumiName(l)}'s ${mv} fizzled!`); await wait(0.7); }
     else {
       const em = kind === 'skill' ? elemMult(sp.el, e.el) : 1;
-      let dmg = Math.max(1, Math.round((kind === 'strike' ? heroAtk() : movePower(l, tier)) * em * r.mult * rnd(0.92, 1.08)));
+      let dmg = Math.max(1, Math.round((kind === 'strike' ? heroAtk()*MOVE_MULT[tier] : movePower(l, tier)) * em * r.mult * rnd(0.92, 1.08)));
       const wp = kind === 'strike' ? (WEAPONS[S.weapon].perks || []) : [], lucky = wp.includes('lucky') && Math.random() < 0.25;
       if (wp.includes('boss') && e.boss) dmg = Math.round(dmg * 1.5);
       if (lucky) dmg *= 2;
@@ -2862,13 +2880,13 @@ async function doMove(kind, tier) {
       setMood('determined', 2);
       if (kind === 'strike') tween(0.3, k => { B.swing = -Math.sin(k * Math.PI) * 1.6; });
       await tween(0.2, k => { B[key] = k * reach; });
-      if (kind === 'skill') { B.rest[tier] = MOVE_REST[tier]; Snd.play('skill'); await playAttack(B, sp.el + (tier + 1), 'skill', [391, 340], [720, 300], FX.DUR[tier + 1], Art.EL[sp.el]); if (tier >= 2) B.shake = tier === 3 ? 0.7 : 0.45; }
-      else { const wk = weaponLook(S.weapon, S.cls).kind; await playAttack(B, wk, 'strike', [505, 330], [720, 300], wk === 'boomerang' ? 0.8 : 0.48, '#ffe7a5'); }
+      if (kind === 'skill') { B.rest[tier] = MOVE_REST[tier]; Snd.play('skill'); await playAttack(B, sp.el + Math.min(4,tier + 1), 'skill', [391, 340], [720, 300], FX.DUR[Math.min(4,tier + 1)] + (tier===4?.35:0), Art.EL[sp.el]); if (tier >= 2) B.shake = tier >= 3 ? 0.7 : 0.45; }
+      else { B.heroRest[tier]=MOVE_REST[tier]; const wk = weaponLook(S.weapon, S.cls).kind; await playAttack(B, tier>=2?'star'+Math.min(4,tier+1):wk, 'strike', [505, 330], [720, 300], .48+tier*.22, '#ffe7a5'); if(tier>=2)burst(720,280,'#ffe7a5',tier*14); }
       Snd.play('hit'); e.hp = Math.max(0, e.hp - dmg); B.eHit = 0.25;
       burst(720, 280, kind === 'strike' ? '#fff' : Art.EL[sp.el], 18); floater(720, 210, '-' + dmg, r.mult === 1 ? '#ffe066' : '#fff', r.mult === 1 ? 34 : 26);
       if (lucky) floater(720, 160, '🍀 Lucky!', '#8ce99a', 26);
       if (wp.length) await weaponPowers(wp, dmg, r);
-      setLog((kind === 'strike' ? `${n} attacks with the ${weaponLook(S.weapon, S.cls).name}!` : `${lumiName(l)} used ${mv}!`) + (em > 1 ? ' It is super strong!' : em < 1 ? ' It is not very strong…' : '') + (r.mult === 1 ? ' Full power!' : ''));
+      setLog((kind === 'strike' ? `${n} used ${HERO_MOVES[S.cls][tier]}!` : `${lumiName(l)} used ${mv}!`) + (em > 1 ? ' It is super strong!' : em < 1 ? ' It is not very strong…' : '') + (r.mult === 1 ? ' Full power!' : ''));
       await tween(0.25, k => { B[key] = (1 - k) * reach; });
       await wait(0.35);
     }
@@ -2888,6 +2906,8 @@ async function doMove(kind, tier) {
   if (G.B !== B) return;
   if (e.hp <= 0) return finishBattle('win');
   if (e.boss && !B.half && e.hp <= e.max / 2) { B.half = true; await say(LORE[G.world].half, e.name); }
+  if(kind==='strike'&&r.ok){B.phase='lumi';B.lock=false;setLog('Now choose your Lumi attack! No extra question.');renderMoves();return;}
+  if(kind==='skill'&&Math.min(S.lv,activeLumi().lv)>=3&&!B.comboRest){B.phase='combo';B.lock=false;renderMoves();return;}
   // enemy turn
   await wait(0.25);
   let dmg = Math.max(1, Math.round(e.atk * rnd(0.85, 1.15)) - heroDef());
@@ -2906,6 +2926,7 @@ async function doMove(kind, tier) {
   if (S.hp <= 0) return finishBattle('lose');
   if (e.hp <= 0) return finishBattle('win');
   if (ap.includes('sunrise') && S.hp < maxHP()) { const h = Math.max(1, Math.round(maxHP() * 0.1)); S.hp = Math.min(maxHP(), S.hp + h); floater(210, 190, '🌅 +' + h, '#ffd43b', 22); updateHUD(); }
+  B.round++;B.phase='hero';B.answer=null;B.rest=B.rest.map(v=>Math.max(0,v-1));B.heroRest=B.heroRest.map(v=>Math.max(0,v-1));B.comboRest=Math.max(0,B.comboRest-1);
   B.lock = false; renderMoves(); save();
 }
 function leaveBattle() { G.B = null; $('battle').hidden = true; showHUD(true); G.mode = 'world'; G.grace = 5; G.parts = []; updateHUD(); save(); }
@@ -3331,7 +3352,7 @@ window.__test = {
     if (dlg) return advanceDialog();
     if (panelOpen()) { const f = $('btnFinish'); if (f) return f.click(); return closePanel(); }
     if (G.busy) return;
-    if (G.mode === 'battle') { if (G.B.lock) return; const l = activeLumi(); let best = 0; for (let t = 0; t < knownMoves(l); t++) if (!G.B.rest[t]) best = t; if (movePower(l, best) * elemMult(SPECIES[l.sp].el, G.B.e.el) > heroAtk()) doMove('skill', best); else doMove('strike'); return; }
+    if (G.mode === 'battle') { if (G.B.lock) return; const l = activeLumi(); let best = 0; for (let t = 0; t < knownMoves(l); t++) if (!G.B.rest[t]) best = t; if(G.B.phase==='lumi')doMove('skill',best);else if(G.B.phase==='combo')doMove('end');else {let h=0;for(let i=0;i<5;i++)if(S.lv>=MOVE_LV[i]&&!G.B.heroRest[i])h=i;doMove('strike',h);} return; }
     if (G.mode === 'world') {
       if (G.world === 'hub') { if (!S.metElder) return interact(G.ents.find(e => e.role === 'elder')); const nx = WORLD_ORDER.find(id => !S.bosses[id]); if (nx) return teleport(nx); return; }
       const q = S.quests[G.world], giver = G.ents.find(e => e.role === 'giver');
@@ -3351,6 +3372,6 @@ requestAnimationFrame(frame);
 </script>
 
 <!-- version badge: bump data-v on every update -->
-<div id="kaVer" data-v="0.4" data-d="2026-11-28" style="position:fixed;left:8px;bottom:6px;z-index:2147483000;pointer-events:none;font:700 11px/1.2 system-ui,sans-serif;color:#000;opacity:.7;background:#fffc;padding:3px 8px;font-size:12px;border-radius:999px">v0.4 · 2026-11-28</div>
+<div id="kaVer" data-v="0.5" data-d="2026-11-28" style="position:fixed;left:8px;bottom:6px;z-index:2147483000;pointer-events:none;font:700 11px/1.2 system-ui,sans-serif;color:#000;opacity:.7;background:#fffc;padding:3px 8px;font-size:12px;border-radius:999px">v0.5 · 2026-11-28</div>
 <script>(function(){var e=document.getElementById('kaVer');function go(){setTimeout(function(){if(e)e.style.display='none';},400);removeEventListener('pointerdown',go,true);}addEventListener('pointerdown',go,true);})();</script>
 </body></html>
