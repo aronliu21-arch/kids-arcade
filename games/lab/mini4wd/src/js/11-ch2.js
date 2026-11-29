@@ -354,6 +354,7 @@ var C2G = {
     var html = "<div class='c2town'>" +
       loc("school", "🏫", "學校", "School", schoolSub, true) +
       loc("store", "🏪", "模型店", "Hobby store", night ? lockN : school ? lockS : bi("買零件、測試", "Parts & testing"), !school && !night) +
+      loc("workbench", "🔧", "組裝車庫", "Assembly garage", bi("安裝已購買的零件", "Install owned parts"), true) +
       loc("work", "💼", "打工", "Work", night ? lockN : school ? lockS : bi("賺錢", "Earn money"), !school && !night) +
       loc("home", "🏠", "家", "Home", night ? bi("睡覺時間", "Bedtime") : bi("收藏、家人", "Collection, family"), !school) +
       loc("cup", "🏆", "比賽場", "Race arena", cup ? bi(cup.zh, cup.en) : bi("重玩冠軍賽", "Replay championship"), true) +
@@ -586,10 +587,16 @@ var C2G = {
     if (g.t === "sticker") { c.sticker = true; if (c.build) c.build.sticker = true; save(); return { zh: "閃亮星星貼紙", en: "Star sticker" }; }
     if (g.t === "part") { C2S.give(c, g.slot, g.v); save(); var p = C2S.part(g.slot, g.v); return { zh: p.zh, en: p.en }; }
   },
+  workbench: function (slot) {
+    var c = C2S.get(), missing = C2S.missingParts(c);
+    this.shopSlot = slot || (missing[0] && missing[0][0]) || "body";
+    this.fitTrack = null;
+    this.shop(c.hasKit ? "equip" : "kit");
+  },
   shop: function (tab) {
     var c = C2S.get(), self = this; tab = tab || (c.hasKit ? "buy" : "kit");
-    this.frame(["模型店", "Hobby store"]);
-    var tabs = "<div class='c2tabs'>" + [["buy", "🛒", "買零件", "Buy"], ["equip", "🔧", "裝零件", "Fit parts"], ["test", "🏁", "測試", "Test"], ["design", "🎨", "外觀", "Design"]].map(function (t) {
+    this.frame(tab === "equip" ? ["組裝車庫", "Assembly garage"] : ["模型店", "Hobby store"]);
+    var tabs = "<div class='c2tabs'>" + [["buy", "🛒", "買零件", "Buy"], ["equip", "🔧", "組裝車庫", "Assembly garage"], ["test", "🏁", "測試", "Test"], ["design", "🎨", "外觀", "Design"]].map(function (t) {
       return "<button class='btn " + (tab === t[0] ? "blue" : "white") + "' data-t='" + t[0] + "'>" + t[1] + " " + bi(t[2], t[3]) + "</button>"; }).join("") + "</div>";
     var body = "";
     if (!c.hasKit) {
@@ -608,7 +615,7 @@ var C2G = {
         if (c.money < K.price) { sfx("buzz"); return Read.pair("錢不夠喔。", "Not enough money."); }
         c.money -= K.price; c.hasKit = true; c.build = JSON.parse(JSON.stringify(K.build)); if (c.sticker) c.build.sticker = true;
         Object.keys(K.build).forEach(function (s) { C2S.give(c, s, K.build[s]); }); save(); sfx("win"); Read.stop();
-        self.shop("buy");
+        self.workbench();
       };
       $("#bOut").onclick = function () { Read.stop(); self.advance(); };
       return;
@@ -640,9 +647,28 @@ var C2G = {
         (locked.length ? "<div class='c2sub'>" + bi("未解鎖零件", "Locked parts") + "</div><div class='shopGrid'>" +
           locked.map(function (entry) { return partTile(entry, true); }).join("") + "</div>" : "");
     } else if (tab === "equip") {
-      body = slotBar + chunks(C2.PARTS[cur].filter(function (p) { return C2S.has(c, cur, p.v) && C2S.unlocked(c, p); }).sort(byPrice).map(function (p) {
-        return "<button class='opt" + ((c.build[cur] || "stock") === p.v ? " sel" : "") + "' data-s='" + cur + "' data-v='" + p.v + "'>" + "<img class='thumb' src='" + (!p.asset && p.art && p.v === c.build.body && c.build.paint ? A("b/" + p.v + "_" + c.build.paint) : partImg(cur, p)) + "' alt=''>" + bi(p.zh, p.en) + "<small>" + zh(p.d[0]) + "<br>" + esc(p.d[1]) + "</small></button>";
-      }), partCols());
+      var missing = C2S.missingParts(c).map(function (slot) { return slot[0]; });
+      var bench = "<div class='benchSlots'>" + C2.SLOTS.map(function (entry) {
+        var slot = entry[0], part = C2S.part(slot, c.build[slot] || C2.KIT.build[slot]);
+        var empty = !part || missing.includes(slot) || part.v === "none" || (slot === "damper" && part.v === "stock");
+        var optional = slot === "wing" || slot === "damper";
+        return "<button type='button' class='benchSlot" + (slot === cur ? " sel" : "") + "' data-bench-slot='" + slot + "' aria-pressed='" +
+          (slot === cur) + "'>" + bi(entry[1], entry[2]) + (!empty ? "<img src='" + partImg(slot, part) + "' alt=''>" + bi(part.zh, part.en) :
+          "<span class='benchEmpty'>" + (optional ? bi("選配", "Optional") : bi("待安裝", "Missing")) + "</span>") + "</button>";
+      }).join("") + "</div>";
+      var ownedParts = C2.PARTS[cur].filter(function (p) { return C2S.has(c, cur, p.v) && C2S.unlocked(c, p); }).sort(byPrice);
+      body = slotBar + "<div class='benchIntro'>" +
+        (missing.length ? bi("選一個位置，再點零件安裝。", "Choose a slot, then tap an owned part to install it.") :
+          bi("必備零件已裝好，可以比賽。", "All required parts installed. Ready to race.")) + "</div>" + bench +
+        "<h3 class='benchHeading'>" + bi("已擁有的零件", "Owned parts") + "</h3><div class='shopGrid'>" + ownedParts.map(function (p) {
+          var fitted = (c.build[cur] || C2.KIT.build[cur]) === p.v;
+          return "<button class='opt" + (fitted ? " sel" : "") + "' data-s='" + cur + "' data-v='" + p.v + "'" +
+            (p.v === "no" && cur === "roller" ? " hidden" : "") + "><img class='thumb' src='" + partImg(cur, p) + "' alt=''>" +
+            "<span class='shopPartName'>" + bi(p.zh, p.en) + "</span><span class='pr'>" + (fitted ? bi("已安裝", "Installed") : bi("安裝", "Install")) + "</span></button>";
+        }).join("") + "</div>";
+      if (!ownedParts.some(function (p) { return cur !== "roller" || p.v !== "no"; })) {
+        body += "<div class='tip'>" + bi("這裡還沒有零件。可以到模型店選購。", "No parts for this slot yet. Visit the hobby store.") + "</div>";
+      }
       if (this.fitTrack) body = slotBar + "<div class='c2sub'>🗺 " + bi("調整給：" + TRACKS[this.fitTrack].zh, "Tuning for: " + TRACKS[this.fitTrack].en) + " — " + bi(TRACKNOTE[this.fitTrack][0], TRACKNOTE[this.fitTrack][1]) + "</div>" + body.slice(slotBar.length);
       var cb = C2S.part("body", c.build.body);
       if (cur === "body" && cb && cb.art) body = slotBar + "<div class='c2sub'>🎨 " + bi("車殼顏色（免費換）", "Body color (free to change)") + "</div><div class='c2paint'>" + cb.cols.map(function (k) {
@@ -683,8 +709,8 @@ var C2G = {
     var same = self._shopAt === tab + ":" + cur; self._shopAt = tab + ":" + cur; // stay on the same page when re-drawing the same list
     var rename = "<button class='btn white' id='renameCar'>" + bi("車子名稱", "Car name") + "</button>";
     var cd = this.card("<div class='pin'>" + tabs + pinned + "</div>" + body +
-      "<div class='act'>" + rename + "<button class='btn white' id='bOut'>🗺 " + bi("離開模型店", "Leave the store") + "</button></div>",
-      { keep: same, scroll: tab === "design" || tab === "buy" });
+      "<div class='act'>" + rename + "<button class='btn white' id='bOut'>🗺 " + (tab === "equip" ? bi("回小鎮", "Back to town") : bi("離開模型店", "Leave the store")) + "</button></div>",
+      { keep: same, scroll: tab === "design" || tab === "buy" || tab === "equip" });
     if (tab === "design") {
       $$(".btn[data-livery]", cd).forEach(function (button) {
         button.onclick = function () {
@@ -732,13 +758,18 @@ var C2G = {
     $$(".c2paint .paint", cd).forEach(function (b) { b.onclick = function () { sfx("tap"); c.build.paint = b.dataset.p; save(); self.shop("equip"); }; });
     $$(".c2slots .chip", cd).forEach(function (b) { b.onclick = function () { sfx("tap"); self.shopSlot = b.dataset.sl; self.shop(tab); }; });
     $$(".c2tabs .btn", cd).forEach(function (b) { b.onclick = function () { sfx("tap"); Read.stop(); self.sel = null; self.shop(b.dataset.t); }; });
-    $("#bOut").onclick = function () { Read.stop(); self.advance(); };
+    $$("[data-bench-slot]", cd).forEach(function (button) {
+      button.onclick = function () { self.shopSlot = button.dataset.benchSlot; self.shop("equip"); };
+    });
+    $("#bOut").onclick = function () { Read.stop(); if (tab === "equip") self.town(); else self.advance(); };
     $$(".opt", cd).forEach(function (b) {
       if (tab === "buy") b.onclick = function () {
         sfx("tap"); self.sel = b.dataset.s + ":" + b.dataset.v;
         $$(".opt.sel", cd).forEach(function (p) { p.classList.remove("sel"); });
         b.classList.add("sel"); self.showPick(); };
-      if (tab === "equip") b.onclick = function () { if (!C2S.unlocked(c, C2S.part(b.dataset.s, b.dataset.v))) return; sfx("tap"); c.build[b.dataset.s] = b.dataset.v; c.toolbox = c.toolbox.filter(function (k) { return k !== b.dataset.s + ":" + b.dataset.v; }); save();
+      if (tab === "equip") b.onclick = function () { if (!C2S.has(c, b.dataset.s, b.dataset.v) || !C2S.unlocked(c, C2S.part(b.dataset.s, b.dataset.v))) return; sfx("tap");
+        if (b.dataset.s === "body" && c.build.body !== b.dataset.v) c.build.paint = "orig";
+        c.build[b.dataset.s] = b.dataset.v; c.toolbox = c.toolbox.filter(function (k) { return k !== b.dataset.s + ":" + b.dataset.v; }); save();
         if (!G.kd.carName && !C2S.missingParts(c).length) return editIdentity(function () { self.shop("equip"); }, "car", true);
         self.shop("equip"); };
       if (tab === "box") b.onclick = function () { var k = b.dataset.k, i = c.toolbox.indexOf(k); if (i >= 0) c.toolbox.splice(i, 1); else if (c.toolbox.length < C2.TOOLBOX) c.toolbox.push(k); else { sfx("buzz"); return; } sfx("tap"); save(); self.shop("box"); };
@@ -764,9 +795,11 @@ var C2G = {
       (!unlocked ? "<div class='pr'>🔒 " + bi("第" + p.chapter + "章解鎖", "Unlocks in Chapter " + p.chapter) + "</div>" :
         !own && p.price ? "<button class='btn yellowBuy' id='buyPreview'>" + bi("購買", "Buy") + " " + money(price) + "</button>" :
         own && p.price && C2.KIT.build[sl] !== v ? "<button class='btn white' id='sellPreview'>" + bi("賣出", "Sell") + " " + money(C2S.sellPrice(p)) + "</button>" : "");
+    if (own && c.build[sl] !== v) box.insertAdjacentHTML("beforeend", "<button type='button' class='btn blue' id='previewBench'>" + bi("到組裝車庫", "Open assembly garage") + "</button>");
     $("#storeCompare").replaceChildren(box);
     $("#storeCompare").hidden = false;
 
+    if ($("#previewBench")) $("#previewBench").onclick = function () { Read.stop(); self.workbench(sl); };
     if ($("#buyPreview")) $("#buyPreview").onclick = function () { self.buy(sl, v); };
     if ($("#sellPreview")) $("#sellPreview").onclick = function () { self.sell(sl, v); };
     Read.pair(p.zh + "。" + p.d[0], p.en + ". " + p.d[1]);
@@ -776,8 +809,8 @@ var C2G = {
     if (!c.hasKit || !C2S.unlocked(c, p) || !p.price || C2S.has(c, sl, v)) return;
     var price = Team.price(c, p);
     if (c.money < price) { sfx("buzz"); return Read.pair("錢不夠，去打工賺錢吧！還差 " + (price - c.money) + " 元。", "Not enough money. Work to earn " + money(price - c.money) + " more!"); }
-    c.money -= price; c.coupon = 0; C2S.give(c, sl, v); c.build[sl] = v; if (sl === "body") c.build.paint = "orig"; save(); logCampaign(c, "Purchased " + p.en); sfx("win"); this.shop("buy");
-    Read.pair("買好了，已經裝在車上！", "Bought and fitted to your car!");
+    c.money -= price; c.coupon = 0; C2S.give(c, sl, v); save(); logCampaign(c, "Purchased " + p.en); sfx("win"); this.shop("buy");
+    Read.pair("買好了！到組裝車庫安裝。", "Added to your owned parts. Install it in the assembly garage!");
   },
   sell: function (sl, v) { // sell an owned part back for 80%; if it was on the car, the kit part goes back on
     var c = C2S.get(), self = this, p = C2S.part(sl, v);

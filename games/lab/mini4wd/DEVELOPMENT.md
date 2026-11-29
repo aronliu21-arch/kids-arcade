@@ -131,3 +131,7 @@ The store uses the same six metrics for its left-side preview and selected-part 
 - Dialogue and school teaching cards auto-read when narration is enabled. Replay buttons also work when automatic narration is off and respect sound mute and language settings. Questions, answers, and feedback have independent audio, so listening does not commit a choice.
 - The 25 campaign lessons now open with hands-on activities. Parts, duties, and chassis comparisons use the race simulator. Circuit, budget, lap average, and timing activities show the consequence of each tap before the quiz.
 - The lesson feedback panel scrolls into view on short screens so children can replay the explanation.
+
+## v3.4.10 · Assembly garage
+
+Town and the hobby store link to a dedicated assembly view. Purchases go to owned parts without changing the equipped build. The workbench shows installed components and missing required slots, filters owned parts by slot, and updates the existing car preview and saved build after installation. The starter-kit purchase opens the workbench and highlights the first missing part.
