@@ -15,6 +15,8 @@ SCREENS=[
  ("menu","show('sMenu');refreshMenu()"),
  ("lab1","var LL=[].concat.apply([],CAMPAIGN_SCHOOL.map(w=>[].concat(w.lessons||w))).filter(l=>l&&l.lab);C2G.lesson(LL[0],function(){})"),
  ("lab2","var LL=[].concat.apply([],CAMPAIGN_SCHOOL.map(w=>[].concat(w.lessons||w))).filter(l=>l&&l.lab);C2G.lesson(LL[1],function(){})"),
+ ("lab3","var LL=[].concat.apply([],CAMPAIGN_SCHOOL.map(w=>[].concat(w.lessons||w))).filter(l=>l&&l.lab);C2G.lesson(LL[2],function(){})"),
+ ("lab4","var LL=[].concat.apply([],CAMPAIGN_SCHOOL.map(w=>[].concat(w.lessons||w))).filter(l=>l&&l.lab);C2G.lesson(LL[3],function(){})"),
  ("noodle","C2G.noodle()"),("deliver","C2G.deliver()"),("bank","C2G.bank()"),
  ("garage-tire","Garage.start(PARTS.findIndex(p=>p.pick&&p.pick.key==='tire'),function(){})"),
  ("garage-motor","Garage.start(PARTS.findIndex(p=>p.pick&&p.pick.key==='motor'),function(){})"),

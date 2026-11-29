@@ -1468,6 +1468,7 @@ var C2G = {
     if (res.out) c.needsRepair = true;
     var previous = c.cups[cup.id];
     var won = place === 1 && !res.out;
+    var last = !res.out && place > 1 && place >= res.order.length; // v3.5.4: last place gets effort praise
     c.money += prize;
     if (!previous || previous.place !== 1 || previous.out) c.cups[cup.id] = { place: place, out: !!res.out };
     var next = C2S.nextCup(c);
@@ -1486,7 +1487,8 @@ var C2G = {
       "</button>" + (retry && retry.shop ? "<button class='btn white' id='crShop'>" + bi("查看推薦零件", "View suggested part") + "</button>" : "") +
       "<button class='btn blue' id='crNext'>" + (won && next ? nextLabel :
         won ? bi("旅行地圖", "Race route") : bi("調整再試", "Tune and retry")) + "</button></div>" +
-      "<div class='big'>" + (res.out ? "💥" : cup.trophy[place - 1] || "🏁") + " " + bi(res.out ? "脫軌" : "第 " + place + " 名", res.out ? "Course out" : "Place " + place) + "</div>" +
+      "<div class='big'>" + (res.out ? "💥" : last ? "🏅" : cup.trophy[place - 1] || "🏁") + " " + bi(res.out ? "脫軌" : last ? "完賽獎！" : "第 " + place + " 名", res.out ? "Course out" : last ? "Finisher!" : "Place " + place) + "</div>" +
+      (last ? "<div class='tip'>" + bi("你跑完全程了！下次換一個零件試試看。", "You finished the whole race! Try a new part next time.") + "</div>" : "") +
       (retry ? "<div class='tip'>" + readWords(retry.copy[0], retry.copy[1]) + "</div>" : "") +
       "<div class='c2sub'>" + res.order.map(function (w, i) { return (i + 1) + ". " + racerLabel(w); }).join(" · ") + "</div>" +
       "<img class='resultHero' src='"+A(heroAsset(won?"happy":"determined"))+"' alt=''><div class='tip'>" + bi(line[0], line[1]) + "</div>" +

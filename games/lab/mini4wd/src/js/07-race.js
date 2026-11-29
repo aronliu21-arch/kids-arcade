@@ -464,7 +464,7 @@ var Race = {
       $("#aWin").onclick = function () { Read.stop(); go("win"); };
     } else {
       if (adv === "good") adv = "hill";
-      var head = me.out ? ["脫軌了，沒有跑完。", "Course out, the car didn't finish."] : ["第 " + place + " 名！", "Place: " + place + "!"];
+      var head = me.out ? ["脫軌了，沒有跑完。", "Course out, the car didn't finish."] : place >= this.cars.length ? ["🏅 完賽獎！你跑完全程了！", "🏅 Finisher! You finished the whole race!"] : ["第 " + place + " 名！", "Place: " + place + "!"];
       maxSays(adv, "<button class='btn white' id='aTune'>🔧 " + bi("調整再試", "Tune and retry") + "</button>" +
         "<button class='btn blue' id='aCampaign'>" + bi("繼續", "Continue") + "</button>");
       $("#aCampaign").onclick = function () { Read.stop(); go("win"); };

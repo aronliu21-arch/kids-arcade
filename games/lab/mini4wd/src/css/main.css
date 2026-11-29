@@ -820,3 +820,27 @@ img.food.big{height:58px;max-width:80px}
 @media(max-width:560px) and (orientation:portrait){img.food{height:36px}.menu .opt .mn small{display:none}.menu .opt .mn{font-size:12px}#sC2 .side{max-height:80px}#sC2 #c2Car{height:76px}}
 @media(max-height:500px){img.food{height:26px}.menu .opt{padding:2px}#c2Card .c2say .bubble{font-size:12px}#c2Card .c2say img{width:36px;height:36px}}
 @media(max-height:500px){#workExit{position:fixed;top:8px;right:200px;z-index:20;min-height:44px;padding:2px 8px;font-size:12px}#workExit .e{font-size:9.5px}}
+/* v3.5.4 duel lab: car pictures + part icons in the legend */
+.duelLegend .duelCar{border:3px solid;border-radius:10px;padding:2px 8px 2px 4px;background:#fff;gap:6px}
+.duelLegend .dcCar{width:clamp(26px,5vh,44px);height:clamp(36px,7vh,61px);flex:none}
+.duelLegend .dcPart{width:clamp(26px,5vh,40px);height:clamp(26px,5vh,40px);flex:none}
+#c2Card.hasLab .labBody:has(.duelCv){min-width:0;gap:6px}
+#c2Card.hasLab .duelLegend{flex:0 1 auto;max-width:36%;min-width:0;flex-direction:column;align-items:stretch;gap:4px;margin:0;font-size:clamp(11px,1.3vw,15px)}
+#c2Card.hasLab .duelLegend>span{min-width:0}
+#c2Card.hasLab .duelCv{flex:1 1 0;min-width:0}
+@media(max-width:600px){#c2Card.hasLab .labBody:has(.duelCv){flex-direction:column;align-items:stretch}
+ #c2Card.hasLab .duelLegend{max-width:100%;flex-direction:row;flex-wrap:wrap;justify-content:center}
+ #c2Card.hasLab .duelLegend .dKey{display:none}
+ #c2Card.hasLab .duelLegend{flex-wrap:nowrap;font-size:11px;gap:4px}
+ #c2Card.hasLab .duelLegend .duelCar{padding:1px 4px;gap:3px}
+ #c2Card.hasLab .duelLegend .dcCar{width:20px;height:28px}#c2Card.hasLab .duelLegend .dcPart{width:20px;height:20px}
+ #c2Card.hasLab .duelCv{flex:1 1 auto;min-height:0}}
+@media(max-height:500px){#c2Card.hasLab .duelLegend .dKey{display:none}
+ #c2Card.hasLab .duelLegend{font-size:11px;max-width:30%;justify-content:center}
+ #c2Card.hasLab .duelLegend .duelCar{padding:1px 4px;gap:3px}
+ #c2Card.hasLab .duelLegend .dcCar{width:22px;height:31px}#c2Card.hasLab .duelLegend .dcPart{width:22px;height:22px}
+ #c2Card.hasLab .duelLegend .duelCar>:not(canvas):not(img){display:none}
+ #c2Card.hasLab .duelLegend{max-width:none;flex:none}
+ #c2Card.hasLab .duelCv{height:clamp(100px,calc(100svh - 215px),180px)}}
+@media(max-height:500px){#c2Card.hasLab .labBtns{gap:4px;align-content:center}
+ #c2Card.hasLab .labBtns .btn{min-height:40px;padding:2px 8px;font-size:12px;line-height:1.1}}

@@ -430,9 +430,11 @@ var Labs = {
     var COL = ["#1c7ed6", "#e03131"];
     api.prompt("兩台車只有" + opts[0].name[0] + "和" + opts[1].name[0] + "不一樣。按開始，看誰在哪裡比較快。",
       "The two cars are the same except " + opts[0].name[1] + " vs " + opts[1].name[1] + ". Press start and watch where each one is faster.");
-    body.innerHTML = "<div class='duelLegend'>" + opts.map(function (o, i) { return "<span><b class='sw' style='background:" + COL[i] + "'></b>" + bi(o.name[0], o.name[1]) + "</span>"; }).join("") +
-      "<span><b class='sw' style='background:#adb5bd'></b>" + bi("直道", "Straight") + "</span><span><b class='sw' style='background:#ffa94d'></b>" + bi("彎道", "Turn") + "</span>" +
-      (TRACKS[track].hills.length || tracks.some(function (t) { return TRACKS[t].hills.length; }) ? "<span><b class='sw' style='background:#a0522d'></b>" + bi("上坡", "Uphill") + "</span>" : "") +
+    var CN = ["blue", "red"], ICO = opts.map(function (o) { var im = new Image(); im.src = CarArt.icon(cfg.slot, o.v); return im; });
+    // v3.5.4: each car is shown as a real picture with its part, so kids see which car has which part
+    body.innerHTML = "<div class='duelLegend'>" + opts.map(function (o, i) { return "<span class='duelCar' style='border-color:" + COL[i] + "'><canvas class='dcCar' width='72' height='100'></canvas><img class='dcPart' alt='' src='" + ICO[i].src + "'>" + bi(o.name[0], o.name[1]) + "</span>"; }).join("") +
+      "<span class='dKey'><b class='sw' style='background:#adb5bd'></b>" + bi("直道", "Straight") + "</span><span class='dKey'><b class='sw' style='background:#ffa94d'></b>" + bi("彎道", "Turn") + "</span>" +
+      (TRACKS[track].hills.length || tracks.some(function (t) { return TRACKS[t].hills.length; }) ? "<span class='dKey'><b class='sw' style='background:#a0522d'></b>" + bi("上坡", "Uphill") + "</span>" : "") +
       "</div><canvas class='duelCv'></canvas>";
     var cv = $(".duelCv", body), trackBtns = [];
     if (tracks.length > 1) trackBtns = tracks.map(function (t) {
@@ -445,7 +447,7 @@ var Labs = {
     function shape() {
       return withTrack(function () {
         var pts = [], n = 360;
-        for (var i = 0; i < n; i++) { var s = TRACK.len * i / n, p = trackAt(s), hp = hillPhase(s); pts.push({ x: p.x, y: p.y, k: hp >= 0 && hp < 0.5 ? "up" : hp >= 0.5 ? "down" : isCurve(s) ? "c" : "s" }); }
+        for (var i = 0; i < n; i++) { var s = TRACK.len * i / n, p = trackAt(s), hp = hillPhase(s); pts.push({ x: p.x, y: p.y, z: Race.zAt(s), k: hp >= 0 && hp < 0.5 ? "up" : hp >= 0.5 ? "down" : isCurve(s) ? "c" : "s" }); }
         var b = TRACK.box; return { pts: pts, box: b };
       });
     }
@@ -453,14 +455,25 @@ var Labs = {
     function fit() {
       var r = cv.getBoundingClientRect(), d = Math.min(2, devicePixelRatio || 1);
       cv.width = Math.max(10, r.width * d); cv.height = Math.max(10, r.height * d);
-      var b = geom.box, pad = 22 * d, sc = Math.min((cv.width - pad * 2) / (b[2] - b[0] || 1), (cv.height - pad * 2) / (b[3] - b[1] || 1));
-      return { d: d, sc: sc, ox: (cv.width - (b[2] - b[0]) * sc) / 2 - b[0] * sc, oy: (cv.height - (b[3] - b[1]) * sc) / 2 - b[1] * sc };
+      // 2.5D: the ground is tilted (y squashed by K) and hills rise up by z, like the race view
+      var b = geom.box, K = Race.K, hz = geom.pts.some(function (p) { return p.z > 0; }) ? Race.HZ : 0;
+      var y0 = b[1] * K - hz, y1 = b[3] * K, pad = 22 * d, sc = Math.min((cv.width - pad * 2) / (b[2] - b[0] || 1), (cv.height - pad * 2) / (y1 - y0 || 1));
+      return { d: d, sc: sc, K: K, ox: (cv.width - (b[2] - b[0]) * sc) / 2 - b[0] * sc, oy: (cv.height - (y1 - y0) * sc) / 2 - y0 * sc };
     }
     function draw(rs) {
-      var f = fit(), x = cv.getContext("2d"), P = function (p) { return [f.ox + p.x * f.sc, f.oy + p.y * f.sc]; };
+      var f = fit(), x = cv.getContext("2d"), P = function (p, z) { return [f.ox + p.x * f.sc, f.oy + (p.y * f.K - (z === undefined ? p.z || 0 : z)) * f.sc]; };
       x.fillStyle = "#2f7d32"; x.fillRect(0, 0, cv.width, cv.height);
       var COLS = { s: "#adb5bd", c: "#ffa94d", up: "#a0522d", down: "#d9a066" };
       x.lineCap = "round";
+      // hills: a shadow on the grass, then a solid grassy bank under the raised road (no pillars)
+      var hp = geom.pts.map(function (p, i) { return [p, geom.pts[(i + 1) % geom.pts.length]]; }).filter(function (q) { return q[0].z > 0.01 || q[1].z > 0.01; });
+      x.lineWidth = 14 * f.d; x.strokeStyle = "rgba(0,0,0,.22)";
+      hp.forEach(function (q) { var a = P(q[0], 0), c = P(q[1], 0); x.beginPath(); x.moveTo(a[0], a[1]); x.lineTo(c[0], c[1]); x.stroke(); });
+      hp.forEach(function (q) {
+        var a = P(q[0], 0), c = P(q[1], 0), A = P(q[0]), C = P(q[1]);
+        x.fillStyle = "#4f8a3a"; x.strokeStyle = "#3c6e2b"; x.lineWidth = 7 * f.d;
+        x.beginPath(); x.moveTo(a[0], a[1] + 5 * f.d); x.lineTo(c[0], c[1] + 5 * f.d); x.lineTo(C[0], C[1]); x.lineTo(A[0], A[1]); x.closePath(); x.fill(); x.stroke();
+      });
       x.lineWidth = 16 * f.d; x.strokeStyle = "#1b4d1d";
       x.beginPath(); geom.pts.forEach(function (p, i) { var q = P(p); i ? x.lineTo(q[0], q[1]) : x.moveTo(q[0], q[1]); }); x.closePath(); x.stroke();
       x.lineWidth = 11 * f.d;
@@ -469,29 +482,39 @@ var Labs = {
         x.strokeStyle = COLS[geom.pts[i].k]; x.beginPath(); x.moveTo(a[0], a[1]); x.lineTo(b[0], b[1]); x.stroke();
       }
       var s0 = P(geom.pts[0]); x.fillStyle = "#fff"; x.fillRect(s0[0] - 2 * f.d, s0[1] - 9 * f.d, 4 * f.d, 18 * f.d);
-      if (!rs) return;
+      $$(".dcCar", body).forEach(function (c, i) { var g = c.getContext("2d"), tc = CarArt.topCanvas(opts[i].build, CN[i]); g.clearRect(0, 0, c.width, c.height); g.drawImage(tc, 0, 0, c.width, c.height); });
+      if (!rs) { // before the race: both cars wait on the start line
+        rs = opts.map(function (o) { return { s: 0, v: 0, st: carStats(o.build) }; });
+        withTrack(function () { rs.forEach(function (r, i) { var t = trackAt(0), q = P(t, 0), off = (i ? 4 : -4) * f.d, cx = q[0] - Math.sin(t.h) * off, cy = q[1] + Math.cos(t.h) * f.K * off, L = 30 * f.d;
+          x.save(); x.translate(cx, cy); x.rotate(Math.atan2(Math.sin(t.h) * f.K, Math.cos(t.h)) + Math.PI / 2); x.drawImage(CarArt.topCanvas(opts[i].build, CN[i]), -L * 0.36, -L / 2, L * 0.72, L); x.restore(); }); });
+        return;
+      }
       withTrack(function () {
         rs.forEach(function (r, i) {
           var p, h;
-          if (r.out && r.outPos) { p = { x: r.outPos.x, y: r.outPos.y }; h = r.outPos.rot; } else { var t = trackAt(r.s); p = t; h = t.h; }
-          var q = P(p), off = (i ? 4 : -4) * f.d, nx = -Math.sin(h), ny = Math.cos(h);
-          var cx = q[0] + nx * off, cy = q[1] + ny * off;
-          x.save(); x.translate(cx, cy); x.rotate(h); x.fillStyle = COL[i]; x.strokeStyle = "#111"; x.lineWidth = 2 * f.d;
-          x.beginPath(); x.rect(-9 * f.d, -5 * f.d, 18 * f.d, 10 * f.d); x.fill(); x.stroke(); x.restore();
+          var z = 0;
+          if (r.out && r.outPos) { p = { x: r.outPos.x, y: r.outPos.y }; h = r.outPos.rot; } else { var t = trackAt(r.s); p = t; h = t.h; z = Race.zAt(r.s); }
+          var q = P(p, z), off = (i ? 4 : -4) * f.d, nx = -Math.sin(h), ny = Math.cos(h) * f.K;
+          var cx = q[0] + nx * off, cy = q[1] + ny * off, ha = Math.atan2(Math.sin(h) * f.K, Math.cos(h));
+          var tc = CarArt.topCanvas(opts[i].build, CN[i]), L = 30 * f.d;
+          x.save(); x.translate(cx, cy); x.rotate(ha + Math.PI / 2);
+          x.fillStyle = "rgba(0,0,0,.3)"; x.beginPath(); x.ellipse(2 * f.d, 3 * f.d, L * 0.3, L * 0.45, 0, 0, 7); x.fill();
+          x.drawImage(tc, -L * 0.36, -L / 2, L * 0.72, L); x.restore();
           var tag = r.out ? "💥 飛出去了 Off!" : r.scraping ? "擦牆變慢 Scrape" : (hillPhase(r.s) >= 0 && hillPhase(r.s) < 0.5 && r.v < r.st.top * 0.75) ? "爬坡變慢 Slow climb" : "";
           if (tag) { x.font = "800 " + 12 * f.d + "px system-ui"; x.textAlign = "center"; x.lineWidth = 3 * f.d; x.strokeStyle = "#fff"; x.strokeText(tag, cx, cy - 12 * f.d - i * 13 * f.d); x.fillStyle = COL[i]; x.fillText(tag, cx, cy - 12 * f.d - i * 13 * f.d); }
         });
         // speed bars
         rs.forEach(function (r, i) {
-          var w = Math.min(1, r.v / 32) * 90 * f.d;
-          x.fillStyle = "rgba(255,255,255,.85)"; x.fillRect(8 * f.d, (8 + i * 16) * f.d, 96 * f.d, 12 * f.d);
-          x.fillStyle = COL[i]; x.fillRect(11 * f.d, (10 + i * 16) * f.d, w, 8 * f.d);
+          var u = Math.min(f.d, cv.width / 420);
+          var w = Math.min(1, r.v / 32) * 90 * u, y = (6 + i * 22) * u;
+          x.fillStyle = "rgba(255,255,255,.88)"; x.fillRect(6 * u, y, 122 * u, 20 * u);
+          if (ICO[i].complete && ICO[i].naturalWidth) x.drawImage(ICO[i], 8 * u, y + 1 * u, 18 * u, 18 * u);
+          x.fillStyle = COL[i]; x.fillRect(32 * u, y + 5 * u, w, 10 * u);
         });
       });
     }
     function run() {
       if (anim) return; result.innerHTML = ""; go.disabled = true; sfx("pop");
-      try { cv.scrollIntoView({ block: "nearest", behavior: "smooth" }); } catch (e) {}
       var rs = opts.map(function (o) { return new Racer(o.build, { laps: laps, lane: 0 }); });
       var seg = rs.map(function () { return { s: 0, c: 0, up: 0 }; });
       var est = withTrack(function () { return Math.max.apply(null, opts.map(function (o) { var t = C2G.estimate(o.build, track, laps); return t.out ? 6 : t.t; })); });
