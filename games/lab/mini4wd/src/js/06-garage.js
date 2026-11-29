@@ -38,7 +38,7 @@ var Garage = {
     var lesson = [p.what[0] + " " + p.sci[0], p.what[1] + " " + p.sci[1]];
     function readLesson() { Read.pair(lesson[0], lesson[1]); }
     c.innerHTML = "<div class='top'><img class='pimg' src='" + A(p.img) + "' alt=''><h2>" + bi(p.zh, p.en) + "</h2></div>" +
-      "<div class='box what'><span class='lab' aria-hidden='true'>🔧</span><span class='txt'>" + bi(lesson[0], lesson[1]) +
+      "<div class='box what'><span class='lab' aria-hidden='true'>🔧</span><span class='txt'>" + readWords(lesson[0], lesson[1]) +
       "</span><button class='say' id='readGarageLesson' aria-label='朗讀課程 · Read lesson'>🔊</button></div>" +
       (p.demo ? "<div class='demo' id='demo'></div>" : "") +
       (p.pick ? pickHTML(p.pick, k.build, false) : "") +
@@ -64,7 +64,7 @@ var Garage = {
     var p = PARTS[this.step], q = p.q, k = G.kd, self = this, tries = 0;
     var ans = shuffle(q.a.map(function (a, i) { return { a: a, ok: i === 0 }; }));
     $("#gCard").innerHTML = "<div class='top'><img class='pimg' src='" + A(p.img) + "' alt=''><h2>" + bi("科學問題", "Science question") + "</h2></div>" +
-      "<div class='quiz'><div class='qq'>" + bi(q.zh, q.en) + " <button class='say' id='qSay'>🔊</button></div><div class='ans'>" +
+      "<div class='quiz'><div class='qq'>" + readWords(q.zh, q.en) + " <button class='say' id='qSay'>🔊</button></div><div class='ans'>" +
       ans.map(function (x, i) { return "<button class='btn' data-i='" + i + "'>" + bi(x.a[0], x.a[1]) + "</button>"; }).join("") +
       "</div><div class='fb' id='qFb'></div><div class='act' id='qAct'></div></div>";
     $("#qSay").onclick = function () { Read.pair(q.zh, q.en); };
@@ -98,7 +98,7 @@ var Garage = {
   after: function (head, why) {
     var self = this;
     $$(".ans .btn", $("#gCard")).forEach(function (o) { o.disabled = true; });
-    $("#qFb").innerHTML = bi(head[0], head[1]) + "<div class='tip'>" + bi(why[0], why[1]) + "</div>";
+    $("#qFb").innerHTML = bi(head[0], head[1]) + "<div class='tip'>" + readWords(why[0], why[1]) + "</div>";
     Read.pair(head[0] + why[0], head[1] + " " + why[1]);
     var last = this.step === PARTS.length - 1;
     $("#qAct").innerHTML = "<button class='btn blue' id='qNext'>" + (last ? bi("車子組好了！", "Car complete!") : bi("下一個零件", "Next part")) + " ▶</button>";

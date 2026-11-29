@@ -203,11 +203,6 @@ var Race = {
     [-W, W].forEach(function (o) { var p0 = E(a, o, ta), p1 = E(b, o, tb); x.beginPath(); x.moveTo(p0[0], p0[1]); x.lineTo(p1[0], p1[1]); x.stroke(); });
     [-2.4, 0, 2.4].forEach(function (o, k) { var p0 = E(a, o, ta), p1 = E(b, o, tb); x.strokeStyle = ["#a5d8ff", "#ffc9c9", "#ffec99"][k]; x.lineWidth = 1.5 * self.K; x.beginPath(); x.moveTo(p0[0], p0[1]); x.lineTo(p1[0], p1[1]); x.stroke(); });
     x.lineCap = "butt";
-    if (lanes && q.hill && q.i % 10 === 0) { // chevrons: ▲ up, ▼ down
-      var up = slope > 0, m0 = E(a, 0, ta);
-      x.save(); x.translate(m0[0], m0[1]); x.rotate(Math.atan2(E(b, 0, tb)[1] - m0[1], E(b, 0, tb)[0] - m0[0]));
-      x.strokeStyle = up ? "#e8590c" : "#2f9e44"; x.lineWidth = 0.35; x.beginPath(); x.moveTo(-0.5, -2.6); x.lineTo(0.5, -1.6); x.lineTo(-0.5, -0.6); x.moveTo(-0.5, 0.6); x.lineTo(0.5, 1.6); x.lineTo(-0.5, 2.6); x.stroke(); x.restore();
-    }
   },
   buildTrack: function () {
     var cv = $("#raceCv"), bg = this.bg || (this.bg = document.createElement("canvas")), x = bg.getContext("2d"), self = this, b = TRACK.box;
@@ -301,7 +296,6 @@ var Race = {
       // road with rushing stripes (they fly past faster when the car is fast)
       quad(edge(pF, -3.8, zF), edge(pN, -3.8, zN), edge(pN, 3.8, zN), edge(pF, 3.8, zF), band ? (up ? "#fff4e6" : dn ? "#ebfbee" : "#f8f9fa") : (up ? "#ffe8cc" : dn ? "#d3f9d8" : "#e9ecef"));
       [[-2.4, "#a5d8ff"], [0, "#ffc9c9"], [2.4, "#ffec99"]].forEach(function (L) { quad(edge(pF, L[0] - 0.55, zF), edge(pN, L[0] - 0.55, zN), edge(pN, L[0] + 0.55, zN), edge(pF, L[0] + 0.55, zF), L[1]); });
-      if (band && (up || dn) && Math.floor(sN / 1.4) % 4 === 1) { var a = edge(pN, 0, zN); if (a && a[2] > 5) { var sz = Math.min(H * 0.08, 1.2 / a[2] * F); x.fillStyle = up ? "#e8590c" : "#2f9e44"; x.font = "900 " + sz + "px system-ui"; x.textAlign = "center"; x.fillText(up ? "▲" : "▼", a[0], a[1]); } }
       // cars whose position is in this slice
       carsAt.forEach(function (o) { var cs = o.s; if (cs <= sF && cs > sN) self.chaseCar(x, o.c, pr, F); });
     }
@@ -352,7 +346,7 @@ var Race = {
     x.fillStyle = "#fff"; x.strokeStyle = "#111"; x.lineWidth = u * 0.4; rr(x, bx, by, bw, bh, bh / 2); x.fill(); x.stroke();
     x.fillStyle = frac > 0.7 ? "#2f9e44" : frac > 0.4 ? "#fab005" : "#e8590c"; rr(x, bx + u * 0.4, by + u * 0.4, Math.max(bh, (bw - u * 0.8) * frac), bh - u * 0.8, (bh - u * 0.8) / 2); x.fill();
     x.fillStyle = "#fff"; x.font = "900 " + u * 2.6 + "px system-ui"; x.textAlign = "left"; x.lineWidth = u * 0.6; x.strokeStyle = "#111";
-    var t = hp >= 0 && hp < 0.5 ? "⬆ 上坡變慢 Uphill: slower" : hp >= 0.5 ? "⬇ 下坡變快 Downhill: faster!" : "⚡ 速度 Speed";
+    var t = hp >= 0 && hp < 0.5 ? "上坡變慢 · Uphill: slower" : hp >= 0.5 ? "下坡變快 · Downhill: faster" : "⚡ 速度 Speed";
     x.strokeText(t, bx, by - u * 1.2); x.fillText(t, bx, by - u * 1.2);
     // mini map with every car
     var b = TRACK.box, mw = u * 24, mh = mw * (b[3] - b[1]) / (b[2] - b[0]), mx = W - mw - u * 3, my = u * 3, sc = mw / (b[2] - b[0]);
@@ -383,8 +377,8 @@ var Race = {
     TRACK.hills.forEach(function (h) {
       var up = trackAt(h[0] + (h[1] - h[0]) * 0.1), dn = trackAt(h[0] + (h[1] - h[0]) * 0.9);
       var a = self.P(up.x, up.y + 6.2, 0), d = self.P(dn.x, dn.y + 6.2, 0);
-      label(x, a[0], a[1], "⬆ 上坡變慢 Uphill: slower", "#e8590c", true, 1.0);
-      label(x, d[0], d[1], "⬇ 下坡變快 Downhill: faster", "#2f9e44", true, 1.0);
+      label(x, a[0], a[1], "上坡變慢 · Uphill: slower", "#e8590c", true, 1.0);
+      label(x, d[0], d[1], "下坡變快 · Downhill: faster", "#2f9e44", true, 1.0);
     });
     // sparks
     this.fx = this.fx.filter(function (f) { f.life -= 1 / 60; f.x += f.vx / 60; f.y += f.vy / 60; var q = self.P(f.x, f.y, self.TH + 0.5); x.fillStyle = "rgba(255,212,59," + Math.max(0, f.life * 2.5) + ")"; x.beginPath(); x.arc(q[0], q[1], 0.35, 0, 7); x.fill(); return f.life > 0; });

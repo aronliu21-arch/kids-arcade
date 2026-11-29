@@ -8,20 +8,39 @@ function zyHTML(ch, z) {
   var col = (light ? "<i class='zl'>˙</i>" : "") + z.split("").map(function (c) { return "<i>" + c + "</i>"; }).join("");
   return "<span class='zc'>" + ch + "<span class='zy' aria-hidden='true'><span class='zb'>" + col + "</span>" + (tone ? "<span class='zt'>" + tone + "</span>" : "") + "</span></span>";
 }
-function zh(text) {
+var chineseWords = typeof Intl.Segmenter === "function" ? new Intl.Segmenter("zh-TW", { granularity: "word" }) : null;
+function speakButton(text, content, lang) {
+  return '<button type="button" class="speakWord" lang="' + lang + '" data-speak-word="' + esc(text) + '">' + content + '</button>';
+}
+function englishWords(text) {
+  return String(text).replace(/[\p{L}\p{N}]+(?:[’'-][\p{L}\p{N}]+)*|[^]/gu, function (token) {
+    return /^[\p{L}\p{N}]/u.test(token) ? speakButton(token, esc(token), "en-US") : esc(token);
+  });
+}
+function zh(text, tappable) {
   return String(text).replace(/[一-鿿]+|[^一-鿿]+/g, function (run) {
-    if (!/[一-鿿]/.test(run)) return esc(run);
+    if (!/[一-鿿]/.test(run)) return tappable ? englishWords(run) : esc(run);
     // per-character readings, with known phrases (ZYR) overriding inside longer runs (polyphones like 數學, 銀行)
     var zs = [], i, k;
     for (i = 0; i < run.length; i++) zs[i] = ZYC[run[i]];
     for (k in ZYR) for (i = run.indexOf(k); i >= 0; i = run.indexOf(k, i + 1)) ZYR[k].split(" ").forEach(function (z, j) { zs[i + j] = z; });
-    var out = "";
-    for (i = 0; i < run.length; i++) out += zs[i] ? zyHTML(run[i], zs[i]) : run[i];
-    return out;
+    var letters = Array.from(run, function (letter, index) {
+      return zs[index] ? zyHTML(letter, zs[index]) : letter;
+    });
+    if (!tappable) return letters.join("");
+    var words = chineseWords ? Array.from(chineseWords.segment(run)) :
+      Array.from(run, function (segment, index) { return { segment: segment, index: index }; });
+    return words.map(function (word) {
+      return speakButton(word.segment, letters.slice(word.index, word.index + word.segment.length).join(""), "zh-TW");
+    }).join("");
   });
 }
 /* A two-line label: Chinese (with zhuyin) over English */
 function bi(z, e, cls) { return "<span class='bi " + (cls || "") + "'><span class='z'>" + zh(personalText(z)) + "</span><span class='e'>" + esc(personalText(e)) + "</span></span>"; }
+function readWords(z, e) {
+  return "<span class='bi'><span class='z'>" + zh(personalText(z), true) +
+    "</span><span class='e'>" + englishWords(personalText(e)) + "</span></span>";
+}
 function $(s, r) { return (r || document).querySelector(s); }
 function $$(s, r) { return Array.prototype.slice.call((r || document).querySelectorAll(s)); }
 function shuffle(a) { a = a.slice(); for (var i = a.length - 1; i > 0; i--) { var j = Math.random() * (i + 1) | 0, t = a[i]; a[i] = a[j]; a[j] = t; } return a; }

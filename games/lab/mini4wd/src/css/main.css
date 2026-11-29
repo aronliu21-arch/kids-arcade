@@ -425,3 +425,8 @@ img.food.big{height:58px;max-width:80px}
 .avatarBio{display:grid;gap:6px;text-align:left;padding:10px 14px;border:1px solid #6c8bae;border-radius:12px;background:#102949;color:#fff}
 .avatarBio>strong{font-size:1.08em}
 .avatarBio .bi{line-height:1.35}
+
+.speakWord{display:inline-block;border:0;padding:0;margin:0;background:transparent;color:inherit;
+  line-height:inherit;vertical-align:baseline;text-align:inherit;text-decoration:underline dotted;
+  text-decoration-color:#5777a6;text-underline-offset:.15em;border-radius:3px}
+.speakWord:active,.speakWord:focus-visible{outline:2px solid #6187c0;outline-offset:1px}

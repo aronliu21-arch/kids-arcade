@@ -433,6 +433,11 @@ img.food.big{height:58px;max-width:80px}
 .avatarBio{display:grid;gap:6px;text-align:left;padding:10px 14px;border:1px solid #6c8bae;border-radius:12px;background:#102949;color:#fff}
 .avatarBio>strong{font-size:1.08em}
 .avatarBio .bi{line-height:1.35}
+
+.speakWord{display:inline-block;border:0;padding:0;margin:0;background:transparent;color:inherit;
+  line-height:inherit;vertical-align:baseline;text-align:inherit;text-decoration:underline dotted;
+  text-decoration-color:#5777a6;text-underline-offset:.15em;border-radius:3px}
+.speakWord:active,.speakWord:focus-visible{outline:2px solid #6187c0;outline-offset:1px}
 </style>
 </head>
 <body>
@@ -846,20 +851,39 @@ function zyHTML(ch, z) {
   var col = (light ? "<i class='zl'>˙</i>" : "") + z.split("").map(function (c) { return "<i>" + c + "</i>"; }).join("");
   return "<span class='zc'>" + ch + "<span class='zy' aria-hidden='true'><span class='zb'>" + col + "</span>" + (tone ? "<span class='zt'>" + tone + "</span>" : "") + "</span></span>";
 }
-function zh(text) {
+var chineseWords = typeof Intl.Segmenter === "function" ? new Intl.Segmenter("zh-TW", { granularity: "word" }) : null;
+function speakButton(text, content, lang) {
+  return '<button type="button" class="speakWord" lang="' + lang + '" data-speak-word="' + esc(text) + '">' + content + '</button>';
+}
+function englishWords(text) {
+  return String(text).replace(/[\p{L}\p{N}]+(?:[’'-][\p{L}\p{N}]+)*|[^]/gu, function (token) {
+    return /^[\p{L}\p{N}]/u.test(token) ? speakButton(token, esc(token), "en-US") : esc(token);
+  });
+}
+function zh(text, tappable) {
   return String(text).replace(/[一-鿿]+|[^一-鿿]+/g, function (run) {
-    if (!/[一-鿿]/.test(run)) return esc(run);
+    if (!/[一-鿿]/.test(run)) return tappable ? englishWords(run) : esc(run);
     // per-character readings, with known phrases (ZYR) overriding inside longer runs (polyphones like 數學, 銀行)
     var zs = [], i, k;
     for (i = 0; i < run.length; i++) zs[i] = ZYC[run[i]];
     for (k in ZYR) for (i = run.indexOf(k); i >= 0; i = run.indexOf(k, i + 1)) ZYR[k].split(" ").forEach(function (z, j) { zs[i + j] = z; });
-    var out = "";
-    for (i = 0; i < run.length; i++) out += zs[i] ? zyHTML(run[i], zs[i]) : run[i];
-    return out;
+    var letters = Array.from(run, function (letter, index) {
+      return zs[index] ? zyHTML(letter, zs[index]) : letter;
+    });
+    if (!tappable) return letters.join("");
+    var words = chineseWords ? Array.from(chineseWords.segment(run)) :
+      Array.from(run, function (segment, index) { return { segment: segment, index: index }; });
+    return words.map(function (word) {
+      return speakButton(word.segment, letters.slice(word.index, word.index + word.segment.length).join(""), "zh-TW");
+    }).join("");
   });
 }
 /* A two-line label: Chinese (with zhuyin) over English */
 function bi(z, e, cls) { return "<span class='bi " + (cls || "") + "'><span class='z'>" + zh(personalText(z)) + "</span><span class='e'>" + esc(personalText(e)) + "</span></span>"; }
+function readWords(z, e) {
+  return "<span class='bi'><span class='z'>" + zh(personalText(z), true) +
+    "</span><span class='e'>" + englishWords(personalText(e)) + "</span></span>";
+}
 function $(s, r) { return (r || document).querySelector(s); }
 function $$(s, r) { return Array.prototype.slice.call((r || document).querySelectorAll(s)); }
 function shuffle(a) { a = a.slice(); for (var i = a.length - 1; i > 0; i--) { var j = Math.random() * (i + 1) | 0, t = a[i]; a[i] = a[j]; a[j] = t; } return a; }
@@ -1049,7 +1073,7 @@ function renderAvatarSelect(){
   var details = $("#selectHint");
   details.classList.toggle("avatarBio", !!profile);
   details.innerHTML = profile ?
-    "<strong>" + bi(profile[0], profile[1]) + "</strong>" + bi(profile[2], profile[3]) :
+    "<strong>" + bi(profile[0], profile[1]) + "</strong>" + readWords(profile[2], profile[3]) :
     a.gender ? bi("點選角色，看看他的故事。", "Choose a racer to read their story.") : bi("先選男孩或女孩", "Choose boy or girl first");
   $("#avatarContinue").disabled = !profile;
   $$("#avatarGrid [data-avatar]").forEach(function (button) {
@@ -1223,7 +1247,7 @@ function storyLine() {
   L.classList.toggle("dim", who !== "lucas" && who !== "narr"); R.classList.toggle("dim", who === "lucas");
   d.classList.toggle("narr", who === "narr");
   var nm = $(".nm", d); nm.innerHTML = who === "narr" ? "" : racerLabel(who); nm.style.background = c.col;
-  $(".zh", d).innerHTML = zh(personalText(ln[1])); $(".en", d).textContent = personalText(ln[2]);
+  $(".zh", d).innerHTML = zh(personalText(ln[1]), true); $(".en", d).innerHTML = englishWords(personalText(ln[2]));
   Read.pair(ln[1], ln[2], c.pitch);
 }
 function storyNext() {
@@ -1311,7 +1335,7 @@ var Garage = {
     var lesson = [p.what[0] + " " + p.sci[0], p.what[1] + " " + p.sci[1]];
     function readLesson() { Read.pair(lesson[0], lesson[1]); }
     c.innerHTML = "<div class='top'><img class='pimg' src='" + A(p.img) + "' alt=''><h2>" + bi(p.zh, p.en) + "</h2></div>" +
-      "<div class='box what'><span class='lab' aria-hidden='true'>🔧</span><span class='txt'>" + bi(lesson[0], lesson[1]) +
+      "<div class='box what'><span class='lab' aria-hidden='true'>🔧</span><span class='txt'>" + readWords(lesson[0], lesson[1]) +
       "</span><button class='say' id='readGarageLesson' aria-label='朗讀課程 · Read lesson'>🔊</button></div>" +
       (p.demo ? "<div class='demo' id='demo'></div>" : "") +
       (p.pick ? pickHTML(p.pick, k.build, false) : "") +
@@ -1337,7 +1361,7 @@ var Garage = {
     var p = PARTS[this.step], q = p.q, k = G.kd, self = this, tries = 0;
     var ans = shuffle(q.a.map(function (a, i) { return { a: a, ok: i === 0 }; }));
     $("#gCard").innerHTML = "<div class='top'><img class='pimg' src='" + A(p.img) + "' alt=''><h2>" + bi("科學問題", "Science question") + "</h2></div>" +
-      "<div class='quiz'><div class='qq'>" + bi(q.zh, q.en) + " <button class='say' id='qSay'>🔊</button></div><div class='ans'>" +
+      "<div class='quiz'><div class='qq'>" + readWords(q.zh, q.en) + " <button class='say' id='qSay'>🔊</button></div><div class='ans'>" +
       ans.map(function (x, i) { return "<button class='btn' data-i='" + i + "'>" + bi(x.a[0], x.a[1]) + "</button>"; }).join("") +
       "</div><div class='fb' id='qFb'></div><div class='act' id='qAct'></div></div>";
     $("#qSay").onclick = function () { Read.pair(q.zh, q.en); };
@@ -1371,7 +1395,7 @@ var Garage = {
   after: function (head, why) {
     var self = this;
     $$(".ans .btn", $("#gCard")).forEach(function (o) { o.disabled = true; });
-    $("#qFb").innerHTML = bi(head[0], head[1]) + "<div class='tip'>" + bi(why[0], why[1]) + "</div>";
+    $("#qFb").innerHTML = bi(head[0], head[1]) + "<div class='tip'>" + readWords(why[0], why[1]) + "</div>";
     Read.pair(head[0] + why[0], head[1] + " " + why[1]);
     var last = this.step === PARTS.length - 1;
     $("#qAct").innerHTML = "<button class='btn blue' id='qNext'>" + (last ? bi("車子組好了！", "Car complete!") : bi("下一個零件", "Next part")) + " ▶</button>";
@@ -1710,11 +1734,6 @@ var Race = {
     [-W, W].forEach(function (o) { var p0 = E(a, o, ta), p1 = E(b, o, tb); x.beginPath(); x.moveTo(p0[0], p0[1]); x.lineTo(p1[0], p1[1]); x.stroke(); });
     [-2.4, 0, 2.4].forEach(function (o, k) { var p0 = E(a, o, ta), p1 = E(b, o, tb); x.strokeStyle = ["#a5d8ff", "#ffc9c9", "#ffec99"][k]; x.lineWidth = 1.5 * self.K; x.beginPath(); x.moveTo(p0[0], p0[1]); x.lineTo(p1[0], p1[1]); x.stroke(); });
     x.lineCap = "butt";
-    if (lanes && q.hill && q.i % 10 === 0) { // chevrons: ▲ up, ▼ down
-      var up = slope > 0, m0 = E(a, 0, ta);
-      x.save(); x.translate(m0[0], m0[1]); x.rotate(Math.atan2(E(b, 0, tb)[1] - m0[1], E(b, 0, tb)[0] - m0[0]));
-      x.strokeStyle = up ? "#e8590c" : "#2f9e44"; x.lineWidth = 0.35; x.beginPath(); x.moveTo(-0.5, -2.6); x.lineTo(0.5, -1.6); x.lineTo(-0.5, -0.6); x.moveTo(-0.5, 0.6); x.lineTo(0.5, 1.6); x.lineTo(-0.5, 2.6); x.stroke(); x.restore();
-    }
   },
   buildTrack: function () {
     var cv = $("#raceCv"), bg = this.bg || (this.bg = document.createElement("canvas")), x = bg.getContext("2d"), self = this, b = TRACK.box;
@@ -1808,7 +1827,6 @@ var Race = {
       // road with rushing stripes (they fly past faster when the car is fast)
       quad(edge(pF, -3.8, zF), edge(pN, -3.8, zN), edge(pN, 3.8, zN), edge(pF, 3.8, zF), band ? (up ? "#fff4e6" : dn ? "#ebfbee" : "#f8f9fa") : (up ? "#ffe8cc" : dn ? "#d3f9d8" : "#e9ecef"));
       [[-2.4, "#a5d8ff"], [0, "#ffc9c9"], [2.4, "#ffec99"]].forEach(function (L) { quad(edge(pF, L[0] - 0.55, zF), edge(pN, L[0] - 0.55, zN), edge(pN, L[0] + 0.55, zN), edge(pF, L[0] + 0.55, zF), L[1]); });
-      if (band && (up || dn) && Math.floor(sN / 1.4) % 4 === 1) { var a = edge(pN, 0, zN); if (a && a[2] > 5) { var sz = Math.min(H * 0.08, 1.2 / a[2] * F); x.fillStyle = up ? "#e8590c" : "#2f9e44"; x.font = "900 " + sz + "px system-ui"; x.textAlign = "center"; x.fillText(up ? "▲" : "▼", a[0], a[1]); } }
       // cars whose position is in this slice
       carsAt.forEach(function (o) { var cs = o.s; if (cs <= sF && cs > sN) self.chaseCar(x, o.c, pr, F); });
     }
@@ -1859,7 +1877,7 @@ var Race = {
     x.fillStyle = "#fff"; x.strokeStyle = "#111"; x.lineWidth = u * 0.4; rr(x, bx, by, bw, bh, bh / 2); x.fill(); x.stroke();
     x.fillStyle = frac > 0.7 ? "#2f9e44" : frac > 0.4 ? "#fab005" : "#e8590c"; rr(x, bx + u * 0.4, by + u * 0.4, Math.max(bh, (bw - u * 0.8) * frac), bh - u * 0.8, (bh - u * 0.8) / 2); x.fill();
     x.fillStyle = "#fff"; x.font = "900 " + u * 2.6 + "px system-ui"; x.textAlign = "left"; x.lineWidth = u * 0.6; x.strokeStyle = "#111";
-    var t = hp >= 0 && hp < 0.5 ? "⬆ 上坡變慢 Uphill: slower" : hp >= 0.5 ? "⬇ 下坡變快 Downhill: faster!" : "⚡ 速度 Speed";
+    var t = hp >= 0 && hp < 0.5 ? "上坡變慢 · Uphill: slower" : hp >= 0.5 ? "下坡變快 · Downhill: faster" : "⚡ 速度 Speed";
     x.strokeText(t, bx, by - u * 1.2); x.fillText(t, bx, by - u * 1.2);
     // mini map with every car
     var b = TRACK.box, mw = u * 24, mh = mw * (b[3] - b[1]) / (b[2] - b[0]), mx = W - mw - u * 3, my = u * 3, sc = mw / (b[2] - b[0]);
@@ -1890,8 +1908,8 @@ var Race = {
     TRACK.hills.forEach(function (h) {
       var up = trackAt(h[0] + (h[1] - h[0]) * 0.1), dn = trackAt(h[0] + (h[1] - h[0]) * 0.9);
       var a = self.P(up.x, up.y + 6.2, 0), d = self.P(dn.x, dn.y + 6.2, 0);
-      label(x, a[0], a[1], "⬆ 上坡變慢 Uphill: slower", "#e8590c", true, 1.0);
-      label(x, d[0], d[1], "⬇ 下坡變快 Downhill: faster", "#2f9e44", true, 1.0);
+      label(x, a[0], a[1], "上坡變慢 · Uphill: slower", "#e8590c", true, 1.0);
+      label(x, d[0], d[1], "下坡變快 · Downhill: faster", "#2f9e44", true, 1.0);
     });
     // sparks
     this.fx = this.fx.filter(function (f) { f.life -= 1 / 60; f.x += f.vx / 60; f.y += f.vy / 60; var q = self.P(f.x, f.y, self.TH + 0.5); x.fillStyle = "rgba(255,212,59," + Math.max(0, f.life * 2.5) + ")"; x.beginPath(); x.arc(q[0], q[1], 0.35, 0, 7); x.fill(); return f.life > 0; });
@@ -2739,7 +2757,7 @@ var C2G = {
     setTimeout(function () { Pager.fit(cd, opt || {}); }, 0);
     return cd;
   },
-  say: function (who, z, e) { var c = CAST[who]; Read.pair(z, e, c.pitch); return "<div class='c2say'>" + (c.img ? "<img src='" + A(c.img) + "' alt=''>" : "<span class='ic'>" + c.ic + "</span>") + "<div><b style='color:" + c.col + "'>" + zh(c.zh) + " " + esc(c.en) + "</b>" + bi(z, e) + "</div></div>"; },
+  say: function (who, z, e) { var c = CAST[who]; Read.pair(z, e, c.pitch); return "<div class='c2say'>" + (c.img ? "<img src='" + A(c.img) + "' alt=''>" : "<span class='ic'>" + c.ic + "</span>") + "<div><b style='color:" + c.col + "'>" + zh(c.zh) + " " + esc(c.en) + "</b>" + readWords(z, e) + "</div></div>"; },
   advance: function () { var c = C2S.get(); c.slot++; save(); this.town(); },
 
   /* ---------- start ---------- */
@@ -2839,7 +2857,7 @@ var C2G = {
     function one() {
       if (i >= qs.length) return done(pts, qs.length * 2);
       var q = qs[i], tries = 0, order = q.a.map(function (_, j) { return j; }).sort(function () { return Math.random() - 0.5; });
-      var cd = self.card("<div class='c2sub'>" + bi(title[0], title[1]) + " " + (i + 1) + " / " + qs.length + "</div><div class='quiz'>" + (q.clock ? "<div class='wclk'><div class='qq'>" + bi(q.q[0], q.q[1]) + "</div>" + clockSVG(q.clock) + "</div>" : "<div class='qq'>" + bi(q.q[0], q.q[1]) + "</div>") + "<div class='ans'>" +
+      var cd = self.card("<div class='c2sub'>" + bi(title[0], title[1]) + " " + (i + 1) + " / " + qs.length + "</div><div class='quiz'>" + (q.clock ? "<div class='wclk'><div class='qq'>" + readWords(q.q[0], q.q[1]) + "</div>" + clockSVG(q.clock) + "</div>" : "<div class='qq'>" + readWords(q.q[0], q.q[1]) + "</div>") + "<div class='ans'>" +
         order.map(function (j) { return "<button class='btn' data-j='" + j + "'>" + bi(q.a[j][0], q.a[j][1]) + "</button>"; }).join("") + "</div><div class='why'></div></div><div class='act'></div>");
       Read.pair(q.q[0], q.q[1]);
       if (!G.tester && window.KA) KA.shown();
@@ -2856,7 +2874,7 @@ var C2G = {
       });
       function next(reveal) {
         $$(".ans .btn", cd).forEach(function (x) { x.disabled = true; });
-        $(".why", cd).innerHTML = "<div class='tip'>" + (reveal ? "👉 " : "✅ ") + bi(q.why[0], q.why[1]) + "</div>";
+        $(".why", cd).innerHTML = "<div class='tip'>" + (reveal ? "👉 " : "✅ ") + readWords(q.why[0], q.why[1]) + "</div>";
         if (reveal) Read.pair(q.why[0], q.why[1]);
         $(".act", cd).innerHTML = "<button class='btn blue' id='qNext2'>" + bi("下一題", "Next") + " ▶</button>";
         Pager.fit(cd, { keep: true });
@@ -3252,7 +3270,7 @@ var C2G = {
       function wrong(b, hint) {
         if (done) return; tries++; if (b) { b.classList.add("no"); b.disabled = true; } sfx("buzz");
         if (tries >= 2) { done = true; if (q.reveal) q.reveal(cd); else $$("[data-a]", cd).forEach(function (x) { if (x.dataset.a === String(q.ans)) x.classList.add("ok"); });
-          $(".why", cd).innerHTML = "<div class='tip'>👉 " + bi(q.why[0], q.why[1]) + "</div>"; Read.pair(q.why[0], q.why[1]); n++; setTimeout(one, 3000); }
+          $(".why", cd).innerHTML = "<div class='tip'>👉 " + readWords(q.why[0], q.why[1]) + "</div>"; Read.pair(q.why[0], q.why[1]); n++; setTimeout(one, 3000); }
         else { var h = hint || ["再試一次！", "Try again!"]; if (hint) $(".why", cd).innerHTML = "<div class='tip'>" + bi(h[0], h[1]) + "</div>"; Read.pair(h[0], h[1]); }
       }
       if (q.bind) q.bind(cd, right, wrong);
@@ -3520,7 +3538,7 @@ var C2G = {
     var options = shuffle(lesson.a.map(function (answer, index) { return { text: answer, correct: index === 0 }; }));
     this.frame(["旅行筆記", "Travel lesson"]);
     var card = this.card(this.say("benny", lesson.teach[0], lesson.teach[1]) +
-      "<div class='box'><b>" + bi(lesson.q[0], lesson.q[1]) + "</b><div class='act'>" + options.map(function (option, index) {
+      "<div class='box'><b>" + readWords(lesson.q[0], lesson.q[1]) + "</b><div class='act'>" + options.map(function (option, index) {
         return "<button class='btn white' data-field-answer='" + index + "'>" + bi(option.text[0], option.text[1]) + "</button>";
       }).join("") + "</div><div id='fieldFeedback' role='status'></div></div>" +
       "<div class='act'><button class='btn blue' id='fieldBack'>" + bi("返回探索", "Back to scouting") + "</button></div>", { scroll: true });
@@ -3532,7 +3550,7 @@ var C2G = {
         attempts++;
         if (!G.tester && window.KA) KA.answer({ qid: "travel-" + cup.chapter, q: lesson.q[1], given: answer.text[1],
           expected: lesson.a[0][1], correct: answer.correct, tryNo: attempts, topic: lesson.topic });
-        $("#fieldFeedback").innerHTML = bi(lesson.why[0], lesson.why[1]);
+        $("#fieldFeedback").innerHTML = readWords(lesson.why[0], lesson.why[1]);
         Read.pair(lesson.why[0], lesson.why[1]);
         if (answer.correct) $$("[data-field-answer]", card).forEach(function (choice) { choice.disabled = true; });
         else button.disabled = true;
@@ -3694,7 +3712,7 @@ var C2G = {
       "<button class='btn blue' id='crNext'>" + (won && next ? bi("下一場", "Next race") :
         won ? bi("旅行地圖", "Race route") : bi("調整再試", "Tune and retry")) + "</button></div>" +
       "<div class='big'>" + (res.out ? "💥" : cup.trophy[place - 1] || "🏁") + " " + bi(res.out ? "脫軌" : "第 " + place + " 名", res.out ? "Course out" : "Place " + place) + "</div>" +
-      (retry ? "<div class='tip'>" + bi(retry.copy[0], retry.copy[1]) + "</div>" : "") +
+      (retry ? "<div class='tip'>" + readWords(retry.copy[0], retry.copy[1]) + "</div>" : "") +
       "<div class='c2sub'>" + res.order.map(function (w, i) { return (i + 1) + ". " + racerLabel(w); }).join(" · ") + "</div>" +
       "<img class='resultHero' src='"+A(heroAsset(won?"happy":"determined"))+"' alt=''><div class='tip'>" + bi(line[0], line[1]) + "</div>" +
       (prize ? "<div class='tip'>💰 " + bi("獎金 " + prize + " 元，獎盃放在家裡的獎盃架！", "Prize NT$" + prize + ". The trophy goes on your shelf at home!") + "</div>" : "") +
@@ -4050,7 +4068,14 @@ EXPANSION_PARTS.filter(function (part) { return part.slot === "roller"; }).forEa
     if (m) { Music.stop(); Engine.stop(); Read.stop(); } else if (CUR === "sMenu" || CUR === "sTitle") Music.play("anthem"); else if (CUR === "sC2" && C2G.loc) Music.play(C2G.loc);
   };
   $("#dNext").onclick = function (e) { e.stopPropagation(); storyNext(); };
-  $("#dlg").onclick = storyNext;
+  $("#dlg").onclick = function (event) {
+    if (!event.target.closest(".speakWord")) storyNext();
+  };
+  document.addEventListener("click", function (event) {
+    var word = event.target.closest(".speakWord");
+    if (!word || KAKit.muted() || !window.KAVoice) return;
+    KAVoice.sayParts([[word.dataset.speakWord, word.lang]], { rate: word.lang === "zh-TW" ? 0.75 : 0.82 });
+  });
   $("#dSay").onclick = function (e) { e.stopPropagation(); var ln = SCENES[Story.key].lines[Story.i]; Read.pair(ln[1], ln[2], CAST[ln[0]].pitch); };
   var engLbl = function () { $("#engBtn").textContent = Engine.off() ? "🏎️🔇" : "🏎️🔈"; }; engLbl();
   $("#engBtn").onclick = function () { sfx("tap"); var off = Engine.toggle(); engLbl(); Read.pair(off ? "引擎聲關掉了" : "引擎聲打開了", off ? "Engine sound off" : "Engine sound on"); };
@@ -4089,6 +4114,6 @@ window.__test = {
   }
 };
 </script>
-<div id="kaVer" data-v="3.4.2" data-d="2026-11-28">v3.4.2 · 2026-11-28</div>
+<div id="kaVer" data-v="3.4.3" data-d="2026-11-28">v3.4.3 · 2026-11-28</div>
 </body>
 </html>

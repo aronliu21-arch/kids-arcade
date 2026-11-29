@@ -50,7 +50,14 @@
     if (m) { Music.stop(); Engine.stop(); Read.stop(); } else if (CUR === "sMenu" || CUR === "sTitle") Music.play("anthem"); else if (CUR === "sC2" && C2G.loc) Music.play(C2G.loc);
   };
   $("#dNext").onclick = function (e) { e.stopPropagation(); storyNext(); };
-  $("#dlg").onclick = storyNext;
+  $("#dlg").onclick = function (event) {
+    if (!event.target.closest(".speakWord")) storyNext();
+  };
+  document.addEventListener("click", function (event) {
+    var word = event.target.closest(".speakWord");
+    if (!word || KAKit.muted() || !window.KAVoice) return;
+    KAVoice.sayParts([[word.dataset.speakWord, word.lang]], { rate: word.lang === "zh-TW" ? 0.75 : 0.82 });
+  });
   $("#dSay").onclick = function (e) { e.stopPropagation(); var ln = SCENES[Story.key].lines[Story.i]; Read.pair(ln[1], ln[2], CAST[ln[0]].pitch); };
   var engLbl = function () { $("#engBtn").textContent = Engine.off() ? "🏎️🔇" : "🏎️🔈"; }; engLbl();
   $("#engBtn").onclick = function () { sfx("tap"); var off = Engine.toggle(); engLbl(); Read.pair(off ? "引擎聲關掉了" : "引擎聲打開了", off ? "Engine sound off" : "Engine sound on"); };

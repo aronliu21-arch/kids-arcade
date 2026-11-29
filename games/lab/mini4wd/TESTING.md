@@ -57,3 +57,8 @@ Release commit [3372eaf](https://github.com/aronliu21-arch/kids-arcade/commit/33
 - Ran the starter loss at 844×390. The result offered a specific upgrade based on a comparison of simulated lap times. **Tune and retry** was immediately reachable, and the shop button opened the recommended part. The custom hero name appeared once in the live board and result.
 - At all five viewport sizes, chose each of the ten racers and checked their unique bilingual descriptions. The white Back button displayed dark Chinese text. Story dialogue showed one hero name and used the full-size scene character without the inset portrait. Naming dialogs likewise use one image.
 - Verified the battery lesson's merged card sends both passages to narration automatically and on replay. Checked both bilingual and Chinese-only payloads through the shared voice interface. Physical device audio remains a separate check.
+
+## v3.4.3 regression checks
+
+- At phone portrait, phone landscape and tablet landscape sizes, tapped words in a racer bio, story dialogue and a garage lesson. Checked the voice payload for the single tapped token and correct language, including Chinese with English-only automatic narration. Confirmed word taps do not advance the story, Next still works and the full lesson speaker still sends both passages.
+- Ran the Hills practice track in top and chase camera views. The repeated ramp arrows are gone. The road's slope colors, simple bilingual slope labels and racing physics remain.

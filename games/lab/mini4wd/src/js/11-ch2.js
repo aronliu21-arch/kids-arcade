@@ -133,7 +133,7 @@ var C2G = {
     setTimeout(function () { Pager.fit(cd, opt || {}); }, 0);
     return cd;
   },
-  say: function (who, z, e) { var c = CAST[who]; Read.pair(z, e, c.pitch); return "<div class='c2say'>" + (c.img ? "<img src='" + A(c.img) + "' alt=''>" : "<span class='ic'>" + c.ic + "</span>") + "<div><b style='color:" + c.col + "'>" + zh(c.zh) + " " + esc(c.en) + "</b>" + bi(z, e) + "</div></div>"; },
+  say: function (who, z, e) { var c = CAST[who]; Read.pair(z, e, c.pitch); return "<div class='c2say'>" + (c.img ? "<img src='" + A(c.img) + "' alt=''>" : "<span class='ic'>" + c.ic + "</span>") + "<div><b style='color:" + c.col + "'>" + zh(c.zh) + " " + esc(c.en) + "</b>" + readWords(z, e) + "</div></div>"; },
   advance: function () { var c = C2S.get(); c.slot++; save(); this.town(); },
 
   /* ---------- start ---------- */
@@ -233,7 +233,7 @@ var C2G = {
     function one() {
       if (i >= qs.length) return done(pts, qs.length * 2);
       var q = qs[i], tries = 0, order = q.a.map(function (_, j) { return j; }).sort(function () { return Math.random() - 0.5; });
-      var cd = self.card("<div class='c2sub'>" + bi(title[0], title[1]) + " " + (i + 1) + " / " + qs.length + "</div><div class='quiz'>" + (q.clock ? "<div class='wclk'><div class='qq'>" + bi(q.q[0], q.q[1]) + "</div>" + clockSVG(q.clock) + "</div>" : "<div class='qq'>" + bi(q.q[0], q.q[1]) + "</div>") + "<div class='ans'>" +
+      var cd = self.card("<div class='c2sub'>" + bi(title[0], title[1]) + " " + (i + 1) + " / " + qs.length + "</div><div class='quiz'>" + (q.clock ? "<div class='wclk'><div class='qq'>" + readWords(q.q[0], q.q[1]) + "</div>" + clockSVG(q.clock) + "</div>" : "<div class='qq'>" + readWords(q.q[0], q.q[1]) + "</div>") + "<div class='ans'>" +
         order.map(function (j) { return "<button class='btn' data-j='" + j + "'>" + bi(q.a[j][0], q.a[j][1]) + "</button>"; }).join("") + "</div><div class='why'></div></div><div class='act'></div>");
       Read.pair(q.q[0], q.q[1]);
       if (!G.tester && window.KA) KA.shown();
@@ -250,7 +250,7 @@ var C2G = {
       });
       function next(reveal) {
         $$(".ans .btn", cd).forEach(function (x) { x.disabled = true; });
-        $(".why", cd).innerHTML = "<div class='tip'>" + (reveal ? "👉 " : "✅ ") + bi(q.why[0], q.why[1]) + "</div>";
+        $(".why", cd).innerHTML = "<div class='tip'>" + (reveal ? "👉 " : "✅ ") + readWords(q.why[0], q.why[1]) + "</div>";
         if (reveal) Read.pair(q.why[0], q.why[1]);
         $(".act", cd).innerHTML = "<button class='btn blue' id='qNext2'>" + bi("下一題", "Next") + " ▶</button>";
         Pager.fit(cd, { keep: true });
@@ -646,7 +646,7 @@ var C2G = {
       function wrong(b, hint) {
         if (done) return; tries++; if (b) { b.classList.add("no"); b.disabled = true; } sfx("buzz");
         if (tries >= 2) { done = true; if (q.reveal) q.reveal(cd); else $$("[data-a]", cd).forEach(function (x) { if (x.dataset.a === String(q.ans)) x.classList.add("ok"); });
-          $(".why", cd).innerHTML = "<div class='tip'>👉 " + bi(q.why[0], q.why[1]) + "</div>"; Read.pair(q.why[0], q.why[1]); n++; setTimeout(one, 3000); }
+          $(".why", cd).innerHTML = "<div class='tip'>👉 " + readWords(q.why[0], q.why[1]) + "</div>"; Read.pair(q.why[0], q.why[1]); n++; setTimeout(one, 3000); }
         else { var h = hint || ["再試一次！", "Try again!"]; if (hint) $(".why", cd).innerHTML = "<div class='tip'>" + bi(h[0], h[1]) + "</div>"; Read.pair(h[0], h[1]); }
       }
       if (q.bind) q.bind(cd, right, wrong);
@@ -914,7 +914,7 @@ var C2G = {
     var options = shuffle(lesson.a.map(function (answer, index) { return { text: answer, correct: index === 0 }; }));
     this.frame(["旅行筆記", "Travel lesson"]);
     var card = this.card(this.say("benny", lesson.teach[0], lesson.teach[1]) +
-      "<div class='box'><b>" + bi(lesson.q[0], lesson.q[1]) + "</b><div class='act'>" + options.map(function (option, index) {
+      "<div class='box'><b>" + readWords(lesson.q[0], lesson.q[1]) + "</b><div class='act'>" + options.map(function (option, index) {
         return "<button class='btn white' data-field-answer='" + index + "'>" + bi(option.text[0], option.text[1]) + "</button>";
       }).join("") + "</div><div id='fieldFeedback' role='status'></div></div>" +
       "<div class='act'><button class='btn blue' id='fieldBack'>" + bi("返回探索", "Back to scouting") + "</button></div>", { scroll: true });
@@ -926,7 +926,7 @@ var C2G = {
         attempts++;
         if (!G.tester && window.KA) KA.answer({ qid: "travel-" + cup.chapter, q: lesson.q[1], given: answer.text[1],
           expected: lesson.a[0][1], correct: answer.correct, tryNo: attempts, topic: lesson.topic });
-        $("#fieldFeedback").innerHTML = bi(lesson.why[0], lesson.why[1]);
+        $("#fieldFeedback").innerHTML = readWords(lesson.why[0], lesson.why[1]);
         Read.pair(lesson.why[0], lesson.why[1]);
         if (answer.correct) $$("[data-field-answer]", card).forEach(function (choice) { choice.disabled = true; });
         else button.disabled = true;
@@ -1088,7 +1088,7 @@ var C2G = {
       "<button class='btn blue' id='crNext'>" + (won && next ? bi("下一場", "Next race") :
         won ? bi("旅行地圖", "Race route") : bi("調整再試", "Tune and retry")) + "</button></div>" +
       "<div class='big'>" + (res.out ? "💥" : cup.trophy[place - 1] || "🏁") + " " + bi(res.out ? "脫軌" : "第 " + place + " 名", res.out ? "Course out" : "Place " + place) + "</div>" +
-      (retry ? "<div class='tip'>" + bi(retry.copy[0], retry.copy[1]) + "</div>" : "") +
+      (retry ? "<div class='tip'>" + readWords(retry.copy[0], retry.copy[1]) + "</div>" : "") +
       "<div class='c2sub'>" + res.order.map(function (w, i) { return (i + 1) + ". " + racerLabel(w); }).join(" · ") + "</div>" +
       "<img class='resultHero' src='"+A(heroAsset(won?"happy":"determined"))+"' alt=''><div class='tip'>" + bi(line[0], line[1]) + "</div>" +
       (prize ? "<div class='tip'>💰 " + bi("獎金 " + prize + " 元，獎盃放在家裡的獎盃架！", "Prize NT$" + prize + ". The trophy goes on your shelf at home!") + "</div>" : "") +

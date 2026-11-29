@@ -54,7 +54,7 @@ function renderAvatarSelect(){
   var details = $("#selectHint");
   details.classList.toggle("avatarBio", !!profile);
   details.innerHTML = profile ?
-    "<strong>" + bi(profile[0], profile[1]) + "</strong>" + bi(profile[2], profile[3]) :
+    "<strong>" + bi(profile[0], profile[1]) + "</strong>" + readWords(profile[2], profile[3]) :
     a.gender ? bi("點選角色，看看他的故事。", "Choose a racer to read their story.") : bi("先選男孩或女孩", "Choose boy or girl first");
   $("#avatarContinue").disabled = !profile;
   $$("#avatarGrid [data-avatar]").forEach(function (button) {
@@ -228,7 +228,7 @@ function storyLine() {
   L.classList.toggle("dim", who !== "lucas" && who !== "narr"); R.classList.toggle("dim", who === "lucas");
   d.classList.toggle("narr", who === "narr");
   var nm = $(".nm", d); nm.innerHTML = who === "narr" ? "" : racerLabel(who); nm.style.background = c.col;
-  $(".zh", d).innerHTML = zh(personalText(ln[1])); $(".en", d).textContent = personalText(ln[2]);
+  $(".zh", d).innerHTML = zh(personalText(ln[1]), true); $(".en", d).innerHTML = englishWords(personalText(ln[2]));
   Read.pair(ln[1], ln[2], c.pitch);
 }
 function storyNext() {
