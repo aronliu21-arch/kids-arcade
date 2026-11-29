@@ -105,6 +105,11 @@ var C2G = {
     CarArt.draw(x, b, "rear", W * 0.3, H * 0.88, s, { col: "blue" });   // chase-cam view
     CarArt.draw(x, b, "top", W * 0.76, H * 0.5, Math.min(W * 0.22, H * 0.5), { col: "blue", center: true }); // top view
     renderStats(st, b);
+    if (G.kd.carName) {
+      var name = document.createElement("b");
+      name.textContent = G.kd.carName;
+      st.prepend(name);
+    }
   },
   card: function (html, opt) { var cd = $("#c2Card"); cd.innerHTML = html; setTimeout(function () { Pager.fit(cd, opt || {}); }, 0); return cd; },
   say: function (who, z, e) { var c = CAST[who]; Read.pair(z, e, c.pitch); return "<div class='c2say'>" + (c.img ? "<img src='" + A(c.img) + "' alt=''>" : "<span class='ic'>" + c.ic + "</span>") + "<div><b style='color:" + c.col + "'>" + zh(c.zh) + " " + esc(c.en) + "</b>" + bi(z, e) + "</div></div>"; },
@@ -311,7 +316,8 @@ var C2G = {
       $("#bKit").onclick = function () {
         if (c.money < K.price) { sfx("buzz"); return Read.pair("錢不夠喔。", "Not enough money."); }
         c.money -= K.price; c.hasKit = true; c.build = JSON.parse(JSON.stringify(K.build)); if (c.sticker) c.build.sticker = true;
-        Object.keys(K.build).forEach(function (s) { C2S.give(c, s, K.build[s]); }); save(); sfx("win"); Read.stop(); self.shop("buy");
+        Object.keys(K.build).forEach(function (s) { C2S.give(c, s, K.build[s]); }); save(); sfx("win"); Read.stop();
+        editIdentity(function () { self.shop("buy"); }, "car", true);
       };
       $("#bOut").onclick = function () { Read.stop(); self.advance(); };
       return;
@@ -345,8 +351,13 @@ var C2G = {
     var pinned = body.indexOf("<div class='c2slots'>") === 0 ? body.slice(0, body.indexOf("</div>") + 6) : "";
     if (pinned) body = body.slice(pinned.length);
     var same = self._shopAt === tab + ":" + cur; self._shopAt = tab + ":" + cur; // stay on the same page when re-drawing the same list
-    var cd = this.card("<div class='pin'>" + tabs + pinned + "</div>" + body + "<div class='act'><button class='btn white' id='bOut'>🗺 " + bi("離開模型店", "Leave the store") + "</button></div>",
+    var rename = "<button class='btn white' id='renameCar'>" + bi("車子名稱", "Car name") + "</button>";
+    var cd = this.card("<div class='pin'>" + tabs + pinned + "</div>" + body +
+      "<div class='act'>" + rename + "<button class='btn white' id='bOut'>🗺 " + bi("離開模型店", "Leave the store") + "</button></div>",
       tab === "buy" && self.sel ? { find: function () { var e = $("#c2Card .opt.sel"); return e && e.closest(".c2parts"); } } : { keep: same });
+    $("#renameCar").onclick = function () {
+      editIdentity(function () { self.shop(tab); }, "car", false);
+    };
     if (tab === "buy" && self.sel && self.sel.split(":")[0] === cur) self.showPick();
     $$(".c2paint .paint", cd).forEach(function (b) { b.onclick = function () { sfx("tap"); c.build.paint = b.dataset.p; save(); self.shop("equip"); }; });
     $$(".c2slots .chip", cd).forEach(function (b) { b.onclick = function () { sfx("tap"); self.shopSlot = b.dataset.sl; self.shop(tab); }; });
@@ -681,6 +692,17 @@ var C2G = {
     $$(".opt", cd).forEach(function (b) { b.onclick = function () { c.build[slot] = b.dataset.v; save(); sfx("tap"); self.pit(cup, slot); }; });
     $("#puGo").onclick = function () {
       Read.stop();
+      if (c.needsRepair) {
+        ovl("<div class='tip'>" + bi("車子脫軌了。檢查滾輪，再重新固定零件。", "The car left its lane. Check the rollers and secure the parts before trying again.") +
+          "</div><div class='act'><button class='btn blue' id='repairCar'>" + bi("免費修理", "Repair for free") + "</button></div>");
+        $("#repairCar").onclick = function () {
+          c.needsRepair = false;
+          save();
+          closeOvl();
+          self.pit(cup, slot);
+        };
+        return;
+      }
       var luck = function (a) { return 1 + (Math.random() * 2 - 1) * a; };
       Race.start("race", { track: cup.track, laps: cup.laps, build: Object.assign({}, c.build, { luck: luck(0.02) }),
         rivals: cup.rivals.map(function (r) { return { who: r.who, col: C2.KIDS[r.who].col, car: "c_red", build: Object.assign({}, r.build, { luck: luck(0.045) }) }; }),
@@ -695,6 +717,7 @@ var C2G = {
   cupResult: function (cup, res) {
     var c = C2S.get(), self = this, place = res.place, prize = !res.out && place <= 3 ? cup.prize[place - 1] : 0;
     var g = C2.GIFTS[Math.random() * C2.GIFTS.length | 0], gift = this.gift(g);
+    if (res.out) c.needsRepair = true;
     var previous = c.cups[cup.id];
     var won = place === 1 && !res.out;
     c.money += prize;
@@ -717,6 +740,7 @@ var C2G = {
       "<div class='tip'>" + bi(line[0], line[1]) + "</div>" +
       (prize ? "<div class='tip'>💰 " + bi("獎金 " + prize + " 元，獎盃放在家裡的獎盃架！", "Prize NT$" + prize + ". The trophy goes on your shelf at home!") + "</div>" : "") +
       "<div class='tip' style='background:#fff4e6'>🎁 " + bi("神秘禮物：" + gift.zh, "Mystery gift: " + gift.en) + "</div>" +
+      (res.out ? "<div class='tip'>" + bi(ADVICE.crash[0], ADVICE.crash[1]) + "</div>" : "") +
       "<div class='tip'>" + (won ? (next ? bi("下一場：" + next.zh, "Next race: " + next.en) :
         bi("你是世界冠軍！", "You're the World Champion!")) : bi("調整零件，再試一次！", "Tune your parts and try again!")) + "</div>" +
       "<div class='act'><button class='btn white' id='crOk'>" + bi("回小鎮", "Back to town") +

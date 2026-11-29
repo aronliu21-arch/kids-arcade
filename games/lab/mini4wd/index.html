@@ -514,6 +514,7 @@ Object.assign(ZYC,{"賣":"ㄇㄞˋ","八":"ㄅㄚ","引":"ㄧㄣˇ","擎":"ㄑ�
 Object.assign(ZYR,{"八成":"ㄅㄚ ㄔㄥˊ","引擎":"ㄧㄣˇ ㄑㄧㄥˊ"});
 Object.assign(ZYC,{"命":"ㄇㄧㄥˋ","雄":"ㄒㄩㄥˊ","稱":"ㄔㄥ","取":"ㄑㄩˇ","消":"ㄒㄧㄠ","儲":"ㄔㄨˊ","擇":"ㄗㄜˊ","男":"ㄋㄢˊ","孩":"ㄏㄞˊ","女":"ㄋㄩˇ","建":"ㄐㄧㄢˋ","立":"ㄌㄧˋ","認":"ㄖㄣˋ","返":"ㄈㄢˇ","們":"˙ㄇㄣ","組":"ㄗㄨˇ"});
 Object.assign(ZYC,{"丁": "ㄉㄧㄥ", "並": "ㄅㄧㄥˋ", "亞": "ㄧㄚˋ", "京": "ㄐㄧㄥ", "倫": "ㄌㄨㄣˊ", "冠": "ㄍㄨㄢ", "北": "ㄅㄟˇ", "南": "ㄋㄢˊ", "墾": "ㄎㄣˇ", "士": "ㄕˋ", "岸": "ㄢˋ", "德": "ㄉㄜˊ", "挑": "ㄊㄧㄠ", "敦": "ㄉㄨㄣ", "松": "ㄙㄨㄥ", "林": "ㄌㄧㄣˊ", "桃": "ㄊㄠˊ", "榮": "ㄖㄨㄥˊ", "河": "ㄏㄜˊ", "法": "ㄈㄚˇ", "洲": "ㄓㄡ", "澳": "ㄠˋ", "灣": "ㄨㄢ", "爾": "ㄦˇ", "竹": "ㄓㄨˊ", "約": "ㄩㄝ", "紐": "ㄋㄧㄡˇ", "花": "ㄏㄨㄚ", "蓮": "ㄌㄧㄢˊ", "識": "ㄕˊ", "軍": "ㄐㄩㄣ", "里": "ㄌㄧˇ", "阪": "ㄅㄢˇ", "韓": "ㄏㄢˊ", "首": "ㄕㄡˇ", "黎": "ㄌㄧˊ"});
+Object.assign(ZYC,{"替": "ㄊㄧˋ", "查": "ㄔㄚˊ", "檢": "ㄐㄧㄢˇ", "美": "ㄇㄟˇ"});
 /* ===== Story, parts and science content (all bilingual) ===== */
 var CAST = {
   lucas: { zh: "賽車手", en: "Racer", img: "hero-B1_neutral", col: "#1c7ed6", pitch: 1.25 },
@@ -979,14 +980,16 @@ function chooseAvatar(done){
   $("#avatarContinue").onclick=function(){if(!validAvatar(AvatarSelect.draft))return;var cb=AvatarSelect.done;G.kd.avatar=AvatarSelect.draft;AvatarSelect.done=null;applyIdentity();save();show("sMenu");refreshMenu();if(cb)cb();};
 }
 function editIdentity(done, kind, required) {
-  kind=kind==="team"?"team":"hero";
-  var k=G.kd, isTeam=kind==="team", field=isTeam?"teamName":"heroName", limit=isTeam?24:18;
-  var title=isTeam?bi("建立隊伍","Name your team"):bi("英雄名稱","Name your hero");
+  var k = G.kd, isTeam = kind === "team", isCar = kind === "car";
+  var field = isCar ? "carName" : isTeam ? "teamName" : "heroName";
+  var limit = isTeam || isCar ? 24 : 18;
+  var title = isCar ? bi("替車子取名", "Name your car") : isTeam ? bi("建立隊伍", "Name your team") : bi("英雄名稱", "Name your hero");
+  var label = isCar ? bi("車子名稱", "Car name") : isTeam ? bi("隊伍名稱", "Team name") : bi("英雄名稱", "Hero name");
   var preview="<div class='identityHero'><img src='"+A(heroAsset("body"))+"' alt=''><img class='face' src='"+A(heroAsset(isTeam?"happy":"neutral"))+"' alt=''></div>";
-  ovl("<div class='identityTitle'>"+title+"</div>"+preview+"<div class='identityForm'><label for='identityInput'>"+(isTeam?bi("隊伍名稱","Team name"):bi("英雄名稱","Hero name"))+"<input type='text' inputmode='text' id='identityInput' maxlength='"+limit+"' autocomplete='off' autocapitalize='words' spellcheck='false'></label><div id='identityError' role='alert' style='color:#b42318'></div></div><div class='act'>"+(required?"":"<button class='btn white' id='identityCancel'>"+bi("取消","Cancel")+"</button>")+"<button class='btn blue' id='identityOK'>"+bi("儲存","Save")+" ▶</button></div>",true);
+  ovl("<div class='identityTitle'>"+title+"</div>"+preview+"<div class='identityForm'><label for='identityInput'>"+label+"<input type='text' inputmode='text' id='identityInput' maxlength='"+limit+"' autocomplete='off' autocapitalize='words' spellcheck='false'></label><div id='identityError' role='alert' style='color:#b42318'></div></div><div class='act'>"+(required?"":"<button class='btn white' id='identityCancel'>"+bi("取消","Cancel")+"</button>")+"<button class='btn blue' id='identityOK'>"+bi("儲存","Save")+" ▶</button></div>",true);
   var input=$("#identityInput");input.value=k[field]||"";
   if($("#identityCancel"))$("#identityCancel").onclick=function(){closeOvl();refreshMenu();};
-  function confirmName(){var name=cleanRacerName(input.value,limit);if(!name){$("#identityError").innerHTML=bi("請輸入名稱","Enter a name");return;}k[field]=name;if(isTeam)k.teamFormed=true;else k.heroNamed=true;applyIdentity();save();input.blur();closeOvl();refreshMenu();if(done)done();}
+  function confirmName(){var name=cleanRacerName(input.value,limit);if(!name){$("#identityError").innerHTML=bi("請輸入名稱","Enter a name");return;}k[field]=name;if(isTeam)k.teamFormed=true;else if(!isCar)k.heroNamed=true;applyIdentity();save();input.blur();closeOvl();refreshMenu();if(done)done();}
   $("#identityOK").onclick=confirmName;
   input.addEventListener("keydown",function(e){if(e.key==="Enter"&&!e.isComposing){e.preventDefault();confirmName();}});
 }
@@ -1239,9 +1242,14 @@ var Garage = {
     $("#gTitle .gpart").innerHTML = bi("科學問題：" + p.zh, "Science question: " + p.en);
     Pager.fit($("#gCard"), { blocks: function () { return [$("#gCard .top"), $("#gCard .qq"), $("#gCard .ans"), $("#qFb")]; }, act: function () { return $("#qAct"); } });
     Read.pair(q.zh, q.en);
+    if (!G.tester && window.KA) KA.shown();
     $$(".ans .btn", $("#gCard")).forEach(function (b) {
       b.onclick = function () {
         var x = ans[+b.dataset.i]; tries++;
+        if (!G.tester && window.KA) KA.answer({
+          qid: "garage-" + p.id, q: q.en, given: x.a[1],
+          expected: q.a[0][1], correct: x.ok, tryNo: tries, topic: "Engineering"
+        });
         if (x.ok) {
           b.classList.add("ok"); sfx("ding");
           var pts = KAKit.score(tries);
@@ -1792,6 +1800,8 @@ var Race = {
     if (this.over) return; this.over = true; Engine.stop();
     $("#cheer").style.display = "none";
     var adv = advise(me);
+    var place = this.order().indexOf(this.cars[0]) + 1;
+    if (this.opts && this.opts.onDone) { var od = this.opts.onDone; this.opts = null; return od({ place: me.out ? this.cars.length : place, out: me.out, adv: adv, r: me, time: me.t, order: this.order().map(function (c) { return c.who; }) }); }
     if (this.mode === "practice") {
       maxSays(adv, (adv === "good" ? "" : "<button class='btn blue' id='aTune'>🔧 " + bi("調整車子", "Tune the car") + "</button>") +
         "<button class='btn " + (adv === "good" ? "red" : "white") + "' id='aRace'>🏁 " + bi("去比賽", "Go to the race") + " ▶</button>" +
@@ -1801,8 +1811,6 @@ var Race = {
       $("#aRace").onclick = function () { Read.stop(); go("park"); };
       return;
     }
-    var place = this.order().indexOf(this.cars[0]) + 1;
-    if (this.opts && this.opts.onDone) { var od = this.opts.onDone; this.opts = null; return od({ place: me.out ? this.cars.length : place, out: me.out, adv: adv, r: me, time: me.t, order: this.order().map(function (c) { return c.who; }) }); }
     k.races = (k.races || 0) + 1; save();
     if (place === 1 && !me.out) {
       ovl("<div class='big title-font'>🏆 1ST PLACE!</div><img class='resultHero' src='"+A(heroAsset("happy"))+"' alt=''><div style='text-align:center'>" + bi("陸晨得到第一名！", "Lucas wins first place!") + "</div><div class='act'><button class='btn red' id='aWin'>" + bi("太棒了", "Awesome") + " ▶</button></div>");
@@ -2116,8 +2124,8 @@ var C2 = {
     {"id": "c19", "week": 19, "chapter": 4, "track": "oval", "zh": "新加坡盃", "en": "Singapore Cup", "tier": 4, "fee": 460, "laps": 4, "rivals": [{"who": "kai", "build": {"motor": "light", "gear": "speed", "tire": "soft", "roller": "alu", "body": "sleek", "wing": "small"}}, {"who": "benny", "build": {"motor": "light", "gear": "mid", "tire": "low", "roller": "four", "body": "aero", "wing": "none"}}], "prize": [2300, 1200, 650], "trophy": ["🥇", "🥈", "🥉"], "location": ["新加坡", "Singapore"]},
     {"id": "c20", "week": 20, "chapter": 4, "track": "twisty", "zh": "亞洲大賽", "en": "Asian Championship", "tier": 4, "fee": 480, "laps": 4, "rivals": [{"who": "kai", "build": {"motor": "light", "gear": "mid", "tire": "soft", "roller": "alu", "body": "sleek", "wing": "small"}}, {"who": "benny", "build": {"motor": "light", "gear": "mid", "tire": "low", "roller": "four", "body": "aero", "wing": "none"}}], "prize": [2400, 1250, 675], "trophy": ["🥇", "🥈", "🥉"], "location": ["新加坡", "Singapore"]},
     {"id": "c21", "week": 21, "chapter": 5, "track": "hills", "zh": "巴黎盃", "en": "Paris Cup", "tier": 5, "fee": 500, "laps": 5, "rivals": [{"who": "kai", "build": {"motor": "mach", "gear": "power", "tire": "soft", "roller": "alu", "body": "sleek", "wing": "small"}}, {"who": "benny", "build": {"motor": "mach", "gear": "mid", "tire": "low", "roller": "four", "body": "aero", "wing": "none"}}], "prize": [2500, 1300, 700], "trophy": ["🥇", "🥈", "🥉"], "location": ["法國", "France"]},
-    {"id": "c22", "week": 22, "chapter": 5, "track": "oval", "zh": "倫敦盃", "en": "London Cup", "tier": 5, "fee": 520, "laps": 5, "rivals": [{"who": "kai", "build": {"motor": "mach", "gear": "speed", "tire": "soft", "roller": "alu", "body": "sleek", "wing": "small"}}, {"who": "benny", "build": {"motor": "mach", "gear": "mid", "tire": "low", "roller": "four", "body": "aero", "wing": "none"}}], "prize": [2600, 1350, 725], "trophy": ["🥇", "🥈", "🥉"], "location": ["德國", "Germany"]},
-    {"id": "c23", "week": 23, "chapter": 5, "track": "twisty", "zh": "紐約盃", "en": "New York Cup", "tier": 5, "fee": 540, "laps": 5, "rivals": [{"who": "kai", "build": {"motor": "mach", "gear": "mid", "tire": "soft", "roller": "alu", "body": "sleek", "wing": "small"}}, {"who": "benny", "build": {"motor": "mach", "gear": "mid", "tire": "low", "roller": "four", "body": "aero", "wing": "none"}}], "prize": [2700, 1400, 750], "trophy": ["🥇", "🥈", "🥉"], "location": ["加拿大", "Canada"]},
+    {"id": "c22", "week": 22, "chapter": 5, "track": "oval", "zh": "倫敦盃", "en": "London Cup", "tier": 5, "fee": 520, "laps": 5, "rivals": [{"who": "kai", "build": {"motor": "mach", "gear": "speed", "tire": "soft", "roller": "alu", "body": "sleek", "wing": "small"}}, {"who": "benny", "build": {"motor": "mach", "gear": "mid", "tire": "low", "roller": "four", "body": "aero", "wing": "none"}}], "prize": [2600, 1350, 725], "trophy": ["🥇", "🥈", "🥉"], "location": ["英國", "United Kingdom"]},
+    {"id": "c23", "week": 23, "chapter": 5, "track": "twisty", "zh": "紐約盃", "en": "New York Cup", "tier": 5, "fee": 540, "laps": 5, "rivals": [{"who": "kai", "build": {"motor": "mach", "gear": "mid", "tire": "soft", "roller": "alu", "body": "sleek", "wing": "small"}}, {"who": "benny", "build": {"motor": "mach", "gear": "mid", "tire": "low", "roller": "four", "body": "aero", "wing": "none"}}], "prize": [2700, 1400, 750], "trophy": ["🥇", "🥈", "🥉"], "location": ["美國", "United States"]},
     {"id": "c24", "week": 24, "chapter": 5, "track": "hills", "zh": "世界挑戰盃", "en": "World Challenge", "tier": 5, "fee": 560, "laps": 5, "rivals": [{"who": "kai", "build": {"motor": "mach", "gear": "power", "tire": "soft", "roller": "alu", "body": "sleek", "wing": "small"}}, {"who": "benny", "build": {"motor": "mach", "gear": "mid", "tire": "low", "roller": "four", "body": "aero", "wing": "none"}}], "prize": [2800, 1450, 775], "trophy": ["🥇", "🥈", "🥉"], "location": ["澳洲", "Australia"]},
     {"id": "c25", "week": 25, "chapter": 5, "track": "oval", "zh": "世界大賽", "en": "World Championship", "tier": 5, "fee": 580, "laps": 5, "rivals": [{"who": "kai", "build": {"motor": "mach", "gear": "speed", "tire": "soft", "roller": "alu", "body": "sleek", "wing": "small"}}, {"who": "benny", "build": {"motor": "mach", "gear": "mid", "tire": "low", "roller": "four", "body": "aero", "wing": "none"}}], "prize": [2900, 1500, 800], "trophy": ["🥇", "🥈", "🥉"], "location": ["台北", "Taipei"]}
   ],
@@ -2503,6 +2511,11 @@ var C2G = {
     CarArt.draw(x, b, "rear", W * 0.3, H * 0.88, s, { col: "blue" });   // chase-cam view
     CarArt.draw(x, b, "top", W * 0.76, H * 0.5, Math.min(W * 0.22, H * 0.5), { col: "blue", center: true }); // top view
     renderStats(st, b);
+    if (G.kd.carName) {
+      var name = document.createElement("b");
+      name.textContent = G.kd.carName;
+      st.prepend(name);
+    }
   },
   card: function (html, opt) { var cd = $("#c2Card"); cd.innerHTML = html; setTimeout(function () { Pager.fit(cd, opt || {}); }, 0); return cd; },
   say: function (who, z, e) { var c = CAST[who]; Read.pair(z, e, c.pitch); return "<div class='c2say'>" + (c.img ? "<img src='" + A(c.img) + "' alt=''>" : "<span class='ic'>" + c.ic + "</span>") + "<div><b style='color:" + c.col + "'>" + zh(c.zh) + " " + esc(c.en) + "</b>" + bi(z, e) + "</div></div>"; },
@@ -2709,7 +2722,8 @@ var C2G = {
       $("#bKit").onclick = function () {
         if (c.money < K.price) { sfx("buzz"); return Read.pair("錢不夠喔。", "Not enough money."); }
         c.money -= K.price; c.hasKit = true; c.build = JSON.parse(JSON.stringify(K.build)); if (c.sticker) c.build.sticker = true;
-        Object.keys(K.build).forEach(function (s) { C2S.give(c, s, K.build[s]); }); save(); sfx("win"); Read.stop(); self.shop("buy");
+        Object.keys(K.build).forEach(function (s) { C2S.give(c, s, K.build[s]); }); save(); sfx("win"); Read.stop();
+        editIdentity(function () { self.shop("buy"); }, "car", true);
       };
       $("#bOut").onclick = function () { Read.stop(); self.advance(); };
       return;
@@ -2743,8 +2757,13 @@ var C2G = {
     var pinned = body.indexOf("<div class='c2slots'>") === 0 ? body.slice(0, body.indexOf("</div>") + 6) : "";
     if (pinned) body = body.slice(pinned.length);
     var same = self._shopAt === tab + ":" + cur; self._shopAt = tab + ":" + cur; // stay on the same page when re-drawing the same list
-    var cd = this.card("<div class='pin'>" + tabs + pinned + "</div>" + body + "<div class='act'><button class='btn white' id='bOut'>🗺 " + bi("離開模型店", "Leave the store") + "</button></div>",
+    var rename = "<button class='btn white' id='renameCar'>" + bi("車子名稱", "Car name") + "</button>";
+    var cd = this.card("<div class='pin'>" + tabs + pinned + "</div>" + body +
+      "<div class='act'>" + rename + "<button class='btn white' id='bOut'>🗺 " + bi("離開模型店", "Leave the store") + "</button></div>",
       tab === "buy" && self.sel ? { find: function () { var e = $("#c2Card .opt.sel"); return e && e.closest(".c2parts"); } } : { keep: same });
+    $("#renameCar").onclick = function () {
+      editIdentity(function () { self.shop(tab); }, "car", false);
+    };
     if (tab === "buy" && self.sel && self.sel.split(":")[0] === cur) self.showPick();
     $$(".c2paint .paint", cd).forEach(function (b) { b.onclick = function () { sfx("tap"); c.build.paint = b.dataset.p; save(); self.shop("equip"); }; });
     $$(".c2slots .chip", cd).forEach(function (b) { b.onclick = function () { sfx("tap"); self.shopSlot = b.dataset.sl; self.shop(tab); }; });
@@ -3079,6 +3098,17 @@ var C2G = {
     $$(".opt", cd).forEach(function (b) { b.onclick = function () { c.build[slot] = b.dataset.v; save(); sfx("tap"); self.pit(cup, slot); }; });
     $("#puGo").onclick = function () {
       Read.stop();
+      if (c.needsRepair) {
+        ovl("<div class='tip'>" + bi("車子脫軌了。檢查滾輪，再重新固定零件。", "The car left its lane. Check the rollers and secure the parts before trying again.") +
+          "</div><div class='act'><button class='btn blue' id='repairCar'>" + bi("免費修理", "Repair for free") + "</button></div>");
+        $("#repairCar").onclick = function () {
+          c.needsRepair = false;
+          save();
+          closeOvl();
+          self.pit(cup, slot);
+        };
+        return;
+      }
       var luck = function (a) { return 1 + (Math.random() * 2 - 1) * a; };
       Race.start("race", { track: cup.track, laps: cup.laps, build: Object.assign({}, c.build, { luck: luck(0.02) }),
         rivals: cup.rivals.map(function (r) { return { who: r.who, col: C2.KIDS[r.who].col, car: "c_red", build: Object.assign({}, r.build, { luck: luck(0.045) }) }; }),
@@ -3093,6 +3123,7 @@ var C2G = {
   cupResult: function (cup, res) {
     var c = C2S.get(), self = this, place = res.place, prize = !res.out && place <= 3 ? cup.prize[place - 1] : 0;
     var g = C2.GIFTS[Math.random() * C2.GIFTS.length | 0], gift = this.gift(g);
+    if (res.out) c.needsRepair = true;
     var previous = c.cups[cup.id];
     var won = place === 1 && !res.out;
     c.money += prize;
@@ -3115,6 +3146,7 @@ var C2G = {
       "<div class='tip'>" + bi(line[0], line[1]) + "</div>" +
       (prize ? "<div class='tip'>💰 " + bi("獎金 " + prize + " 元，獎盃放在家裡的獎盃架！", "Prize NT$" + prize + ". The trophy goes on your shelf at home!") + "</div>" : "") +
       "<div class='tip' style='background:#fff4e6'>🎁 " + bi("神秘禮物：" + gift.zh, "Mystery gift: " + gift.en) + "</div>" +
+      (res.out ? "<div class='tip'>" + bi(ADVICE.crash[0], ADVICE.crash[1]) + "</div>" : "") +
       "<div class='tip'>" + (won ? (next ? bi("下一場：" + next.zh, "Next race: " + next.en) :
         bi("你是世界冠軍！", "You're the World Champion!")) : bi("調整零件，再試一次！", "Tune your parts and try again!")) + "</div>" +
       "<div class='act'><button class='btn white' id='crOk'>" + bi("回小鎮", "Back to town") +
@@ -3217,6 +3249,6 @@ window.__test = {
   }
 };
 </script>
-<div id="kaVer" data-v="3.3" data-d="2026-11-28">v3.3 · 2026-11-28</div>
+<div id="kaVer" data-v="3.3.1" data-d="2026-11-28">v3.3.1 · 2026-11-28</div>
 </body>
 </html>

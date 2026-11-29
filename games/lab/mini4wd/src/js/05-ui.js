@@ -39,14 +39,16 @@ function chooseAvatar(done){
   $("#avatarContinue").onclick=function(){if(!validAvatar(AvatarSelect.draft))return;var cb=AvatarSelect.done;G.kd.avatar=AvatarSelect.draft;AvatarSelect.done=null;applyIdentity();save();show("sMenu");refreshMenu();if(cb)cb();};
 }
 function editIdentity(done, kind, required) {
-  kind=kind==="team"?"team":"hero";
-  var k=G.kd, isTeam=kind==="team", field=isTeam?"teamName":"heroName", limit=isTeam?24:18;
-  var title=isTeam?bi("建立隊伍","Name your team"):bi("英雄名稱","Name your hero");
+  var k = G.kd, isTeam = kind === "team", isCar = kind === "car";
+  var field = isCar ? "carName" : isTeam ? "teamName" : "heroName";
+  var limit = isTeam || isCar ? 24 : 18;
+  var title = isCar ? bi("替車子取名", "Name your car") : isTeam ? bi("建立隊伍", "Name your team") : bi("英雄名稱", "Name your hero");
+  var label = isCar ? bi("車子名稱", "Car name") : isTeam ? bi("隊伍名稱", "Team name") : bi("英雄名稱", "Hero name");
   var preview="<div class='identityHero'><img src='"+A(heroAsset("body"))+"' alt=''><img class='face' src='"+A(heroAsset(isTeam?"happy":"neutral"))+"' alt=''></div>";
-  ovl("<div class='identityTitle'>"+title+"</div>"+preview+"<div class='identityForm'><label for='identityInput'>"+(isTeam?bi("隊伍名稱","Team name"):bi("英雄名稱","Hero name"))+"<input type='text' inputmode='text' id='identityInput' maxlength='"+limit+"' autocomplete='off' autocapitalize='words' spellcheck='false'></label><div id='identityError' role='alert' style='color:#b42318'></div></div><div class='act'>"+(required?"":"<button class='btn white' id='identityCancel'>"+bi("取消","Cancel")+"</button>")+"<button class='btn blue' id='identityOK'>"+bi("儲存","Save")+" ▶</button></div>",true);
+  ovl("<div class='identityTitle'>"+title+"</div>"+preview+"<div class='identityForm'><label for='identityInput'>"+label+"<input type='text' inputmode='text' id='identityInput' maxlength='"+limit+"' autocomplete='off' autocapitalize='words' spellcheck='false'></label><div id='identityError' role='alert' style='color:#b42318'></div></div><div class='act'>"+(required?"":"<button class='btn white' id='identityCancel'>"+bi("取消","Cancel")+"</button>")+"<button class='btn blue' id='identityOK'>"+bi("儲存","Save")+" ▶</button></div>",true);
   var input=$("#identityInput");input.value=k[field]||"";
   if($("#identityCancel"))$("#identityCancel").onclick=function(){closeOvl();refreshMenu();};
-  function confirmName(){var name=cleanRacerName(input.value,limit);if(!name){$("#identityError").innerHTML=bi("請輸入名稱","Enter a name");return;}k[field]=name;if(isTeam)k.teamFormed=true;else k.heroNamed=true;applyIdentity();save();input.blur();closeOvl();refreshMenu();if(done)done();}
+  function confirmName(){var name=cleanRacerName(input.value,limit);if(!name){$("#identityError").innerHTML=bi("請輸入名稱","Enter a name");return;}k[field]=name;if(isTeam)k.teamFormed=true;else if(!isCar)k.heroNamed=true;applyIdentity();save();input.blur();closeOvl();refreshMenu();if(done)done();}
   $("#identityOK").onclick=confirmName;
   input.addEventListener("keydown",function(e){if(e.key==="Enter"&&!e.isComposing){e.preventDefault();confirmName();}});
 }

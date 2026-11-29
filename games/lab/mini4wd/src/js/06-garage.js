@@ -69,9 +69,14 @@ var Garage = {
     $("#gTitle .gpart").innerHTML = bi("科學問題：" + p.zh, "Science question: " + p.en);
     Pager.fit($("#gCard"), { blocks: function () { return [$("#gCard .top"), $("#gCard .qq"), $("#gCard .ans"), $("#qFb")]; }, act: function () { return $("#qAct"); } });
     Read.pair(q.zh, q.en);
+    if (!G.tester && window.KA) KA.shown();
     $$(".ans .btn", $("#gCard")).forEach(function (b) {
       b.onclick = function () {
         var x = ans[+b.dataset.i]; tries++;
+        if (!G.tester && window.KA) KA.answer({
+          qid: "garage-" + p.id, q: q.en, given: x.a[1],
+          expected: q.a[0][1], correct: x.ok, tryNo: tries, topic: "Engineering"
+        });
         if (x.ok) {
           b.classList.add("ok"); sfx("ding");
           var pts = KAKit.score(tries);

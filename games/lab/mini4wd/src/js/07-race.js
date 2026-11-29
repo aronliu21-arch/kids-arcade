@@ -395,6 +395,8 @@ var Race = {
     if (this.over) return; this.over = true; Engine.stop();
     $("#cheer").style.display = "none";
     var adv = advise(me);
+    var place = this.order().indexOf(this.cars[0]) + 1;
+    if (this.opts && this.opts.onDone) { var od = this.opts.onDone; this.opts = null; return od({ place: me.out ? this.cars.length : place, out: me.out, adv: adv, r: me, time: me.t, order: this.order().map(function (c) { return c.who; }) }); }
     if (this.mode === "practice") {
       maxSays(adv, (adv === "good" ? "" : "<button class='btn blue' id='aTune'>🔧 " + bi("調整車子", "Tune the car") + "</button>") +
         "<button class='btn " + (adv === "good" ? "red" : "white") + "' id='aRace'>🏁 " + bi("去比賽", "Go to the race") + " ▶</button>" +
@@ -404,8 +406,6 @@ var Race = {
       $("#aRace").onclick = function () { Read.stop(); go("park"); };
       return;
     }
-    var place = this.order().indexOf(this.cars[0]) + 1;
-    if (this.opts && this.opts.onDone) { var od = this.opts.onDone; this.opts = null; return od({ place: me.out ? this.cars.length : place, out: me.out, adv: adv, r: me, time: me.t, order: this.order().map(function (c) { return c.who; }) }); }
     k.races = (k.races || 0) + 1; save();
     if (place === 1 && !me.out) {
       ovl("<div class='big title-font'>🏆 1ST PLACE!</div><img class='resultHero' src='"+A(heroAsset("happy"))+"' alt=''><div style='text-align:center'>" + bi("陸晨得到第一名！", "Lucas wins first place!") + "</div><div class='act'><button class='btn red' id='aWin'>" + bi("太棒了", "Awesome") + " ▶</button></div>");
