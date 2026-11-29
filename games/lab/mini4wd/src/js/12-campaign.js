@@ -1,9 +1,9 @@
-/* The five cups in each chapter share a destination and a story objective. */
+/* The three cups in each chapter share a destination and a story objective. */
 var CHAPTERS = [
   {
     title: ["小小賽車手", "The Rookie Racer"],
     intro: [
-      ["kai", "台北有五場比賽。我們先在社區試車，再去公園練彎道。", "Taipei has five cups. Let's test the car in the neighborhood, then practice corners at the park."],
+      ["kai", "台北有三場比賽。我們先在社區試車，再到學校和台北盃。", "Taipei has three cups. Let's test the car in the neighborhood, then race at the school and the Taipei Final."],
       ["benny", "雷克斯在河岸留下了一張圈速表。我們可以記下每圈的時間，找出哪裡變慢。", "Rex left a lap chart at the riverside. Let's time our laps and find out where we slow down."],
       ["lucas", "第一站是台北盃。總有一天，我們要一起站上世界大賽的跑道！", "The Taipei Final is our first big goal. Someday we'll race in the World Championship together!"]
     ],
@@ -16,7 +16,7 @@ var CHAPTERS = [
     title: ["城市爭霸戰", "City Rivals"],
     intro: [
       ["max", "往南走，先到桃園，再去新竹、台中和台南。打工可以存錢，學校的知識也用得上。", "We're heading south through Taoyuan, Hsinchu, Taichung, and Tainan. Earn money at work and put your school lessons to use."],
-      ["kai", "四座城市的檢查站都有同一個符號。每次只換一個零件，就知道是什麼造成差異。", "All four checkpoints have the same mark. Change one part at a time so we know what caused the difference."],
+      ["kai", "沿路的檢查站都有同一個符號。每次只換一個零件，就知道是什麼造成差異。", "The checkpoints along the route have the same mark. Change one part at a time so we know what caused the difference."],
       ["rex", "有人把數據藏在零件盒裡。我會先弄清楚！", "Someone hid test data in the parts boxes. I'll find out why!"]
     ],
     end: [

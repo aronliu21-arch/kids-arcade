@@ -547,3 +547,52 @@ img.food.big{height:58px;max-width:80px}
   #sC2.catalogOpen .shopGrid{grid-auto-rows:60px}
   #sC2.catalogOpen .shopGrid .opt{min-height:0}
 }
+
+/* Week planner and focused story panels. */
+#c2When{display:flex;align-items:center;gap:8px;border:1px solid #7494b8;background:#183b66;color:white;border-radius:10px;padding:4px 9px;text-align:left;font:inherit;cursor:pointer}
+#c2When .e{color:#e4f2ff}
+.weekPlanner{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:6px}
+.weekDay{display:flex;min-width:0;flex-direction:column;gap:5px;border:1px solid #d3e1ef;border-radius:9px;padding:6px;background:#f7fbff;color:#132640}
+.weekDay>b{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:4px}
+.weekDay.isToday{border:2px solid #1456a3;background:#e4f2ff}
+.todayStamp{background:#174c91;color:#fff;border-radius:6px;padding:2px 4px;font-size:.72rem}
+.weekDay .bi{max-width:100%;overflow-wrap:anywhere}
+.weekMorning,.weekAfternoon{background:white;border-radius:6px;padding:4px;flex:1;font-size:.8rem}
+.weekMorning{border-left:3px solid #2365b0}
+.weekAfternoon{border-left:3px solid #d58a12}
+.weekMorning small,.weekAfternoon small{display:block;color:#344d70;font-weight:800}
+.weekNote{font-size:.82rem;color:#334b6e}
+.pitSchool{display:flex;flex-wrap:wrap;align-items:center;gap:6px;margin:5px 0}
+.pitSchool>span{padding:4px 7px;border-radius:7px;background:#e5f3ff}
+.pitSchool .btn{font-size:.85rem;padding:3px 7px;min-height:40px}
+#c2Card.dialogFit{flex:0 1 auto;overflow:auto}
+#sC2.kitShowcase .side{display:none}
+#sC2.kitShowcase #c2Card{padding:clamp(9px,2vw,20px)}
+.kitDisplay{flex:1;min-height:0;display:grid;grid-template-columns:minmax(180px,1fr) minmax(240px,1.5fr);gap:10px;margin:8px 0}
+.kitCar{display:grid;place-items:center;gap:6px;background:#dbeeff;border-radius:13px;padding:10px;text-align:center}
+.kitCar img{width:min(75%,180px);height:clamp(65px,26vh,240px);object-fit:contain}
+.kitParts{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));grid-auto-rows:1fr;gap:6px}
+.kitParts figure{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;margin:0;padding:4px;background:#e8f3fb;border-radius:8px;text-align:center}
+.kitParts img{width:95%;height:clamp(34px,14vh,120px);object-fit:contain}
+.kitRoller{align-content:center;background:#ffefc2;padding:6px;border-radius:8px;font-weight:800}
+#sC2.kitShowcase .act{margin-top:auto}
+@media(max-width:960px){.weekPlanner{grid-template-columns:repeat(4,minmax(0,1fr))}}
+@media(max-width:480px){
+ .weekPlanner{grid-template-columns:repeat(2,minmax(0,1fr))}
+ .kitDisplay{grid-template-columns:1fr}
+ .kitCar{grid-template-columns:1fr 1fr}
+}
+@media(max-height:450px){
+ .kitDisplay{min-height:130px}
+ .kitParts img{height:34px}
+ .kitCar img{height:66px}
+}
+#sC2.plannerOpen .side{display:none}
+#sC2.plannerOpen #c2Card{flex:0 1 auto}
+.weekNow{display:flex;align-items:center;flex-wrap:wrap;gap:5px 14px;margin-bottom:8px;padding:7px 10px;border-radius:8px;background:#e6f3ff}
+#sC2.plannerOpen .weekDay{padding:8px}
+#sC2.plannerOpen .weekMorning,#sC2.plannerOpen .weekAfternoon{padding:7px;font-size:.88rem}
+@media(min-width:760px){
+  .dlg{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:end;gap:8px 14px}
+  .dlg .dialogueCopy{min-width:0}
+}

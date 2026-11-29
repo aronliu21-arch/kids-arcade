@@ -324,10 +324,10 @@ CAST.boss = { zh: "麵店老闆", en: "Noodle boss", img: "", ic: "👨‍🍳",
 SCENES.c2intro = { bg: "bg_shop", lines: [
   ["max", "陸晨！上次的比賽好精彩。這次你要從頭做一台自己的車！", "Lucas! Last race was amazing. This time you'll build your own car from scratch!"],
   ["lucas", "真的嗎？我要做最快的車！", "Really? I'll build the fastest car!"],
-  ["max", "零件要用你自己賺的錢買。去打工、去學校，週末還有比賽。", "You buy parts with money you earn. Work, go to school, and race on weekends."],
+  ["max", "零件要用你自己賺的錢買。去打工、去學校，再看看本週的比賽。", "Earn money at work, go to school, and check this week’s race calendar."],
   ["max", "每條跑道都不一樣：直線、急彎、大坡。想一想哪種車適合哪條跑道！", "Every track is different: straights, tight curves, big hills. Think about which car fits which track!"],
   ["lucas", "我會把學校學到的知識，用在比賽上！", "I can use what I learn at school on the track!"],
-  ["narr", "陸晨存了 2000 元紅包錢。第二章開始！", "Lucas has NT$2000 of red-envelope savings. Chapter 2 begins!"]] };
+  ["narr", "陸晨存了 2000 元紅包錢。賽車旅程開始了！", "Lucas has NT$2000 in red-envelope savings. The racing campaign begins!"]] };
 
 // The first answer is correct. Each question applies the lesson to a new situation.
 var SCHOOL_BONUS = [
@@ -384,3 +384,12 @@ C2.JOBS.push(
         [["3 秒", "3 seconds"], ["7 秒", "7 seconds"], ["2 秒", "2 seconds"]], ["45 減 42 等於 3。", "45 minus 42 equals 3."]]
     ] }
 );
+
+/* Retain stable race IDs so old wins, discoveries, and trophy records still match. */
+var CAMPAIGN_CUP_IDS = ["c1","c3","c5","c6","c8","c10","c11","c13","c15","c16","c18","c20","c21","c23","c25"];
+var RACE_DAYS = [2, 4, 5]; // Wednesday, Friday, Saturday
+C2.CUPS = C2.CUPS.filter(function (cup) { return CAMPAIGN_CUP_IDS.includes(cup.id); });
+C2.CUPS.forEach(function (cup, i) {
+  cup.raceDay = RACE_DAYS[i % RACE_DAYS.length];
+  cup.finale = i % RACE_DAYS.length === RACE_DAYS.length - 1;
+});

@@ -26,14 +26,16 @@ function carStats(b) {
   var rollerSpeed = typeof ROLLER_SPEED !== "undefined" && ROLLER_SPEED[b.roller] ||
     (b.roller === "four" || b.roller === "bearing" ? 0.985 : 1);
   var top = PHYS.BASE * m.v * g.top * t.roll * bs.v * wg.v * rollerSpeed * frame.b * battery.a * damper.b * (b.luck || 1);
+  var school = b.schoolTune || {};
+  var learned = function (skill) { return 1 + 0.01 * (school[skill] || 0); };
   var torque = m.t * g.tq * bs.a * (t.tq || 1) * frame.c * battery.b * damper.c;
   return {
-    top: top * (1 + 0.02 * (b.crewMotor || 0)),
-    accel: 9 * torque,
-    endurance: battery.c,
+    top: top * (1 + 0.02 * (b.crewMotor || 0)) * learned("speed"),
+    accel: 9 * torque * learned("accel"),
+    endurance: battery.c * learned("energy"),
     grip: t.grip,
-    hill: 0.75 * torque, // uncapped: steep tracks divide it (classic track caps at 1)
-    curve: (b.roller !== "no" ? PHYS.CURVE * t.grip * rl * wg.c : PHYS.CRASH_NO_ROLLERS * wg.c) * bs.c * frame.a * damper.a * (1 + 0.025 * (b.crewCurve || 0)),
+    hill: 0.75 * torque * learned("hill"), // uncapped: steep tracks divide it (classic track caps at 1)
+    curve: (b.roller !== "no" ? PHYS.CURVE * t.grip * rl * wg.c : PHYS.CRASH_NO_ROLLERS * wg.c) * bs.c * frame.a * damper.a * (1 + 0.025 * (b.crewCurve || 0)) * learned("curve"),
     rollers: b.roller !== "no"
   };
 }

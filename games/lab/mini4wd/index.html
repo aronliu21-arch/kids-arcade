@@ -555,6 +555,55 @@ img.food.big{height:58px;max-width:80px}
   #sC2.catalogOpen .shopGrid{grid-auto-rows:60px}
   #sC2.catalogOpen .shopGrid .opt{min-height:0}
 }
+
+/* Week planner and focused story panels. */
+#c2When{display:flex;align-items:center;gap:8px;border:1px solid #7494b8;background:#183b66;color:white;border-radius:10px;padding:4px 9px;text-align:left;font:inherit;cursor:pointer}
+#c2When .e{color:#e4f2ff}
+.weekPlanner{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:6px}
+.weekDay{display:flex;min-width:0;flex-direction:column;gap:5px;border:1px solid #d3e1ef;border-radius:9px;padding:6px;background:#f7fbff;color:#132640}
+.weekDay>b{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:4px}
+.weekDay.isToday{border:2px solid #1456a3;background:#e4f2ff}
+.todayStamp{background:#174c91;color:#fff;border-radius:6px;padding:2px 4px;font-size:.72rem}
+.weekDay .bi{max-width:100%;overflow-wrap:anywhere}
+.weekMorning,.weekAfternoon{background:white;border-radius:6px;padding:4px;flex:1;font-size:.8rem}
+.weekMorning{border-left:3px solid #2365b0}
+.weekAfternoon{border-left:3px solid #d58a12}
+.weekMorning small,.weekAfternoon small{display:block;color:#344d70;font-weight:800}
+.weekNote{font-size:.82rem;color:#334b6e}
+.pitSchool{display:flex;flex-wrap:wrap;align-items:center;gap:6px;margin:5px 0}
+.pitSchool>span{padding:4px 7px;border-radius:7px;background:#e5f3ff}
+.pitSchool .btn{font-size:.85rem;padding:3px 7px;min-height:40px}
+#c2Card.dialogFit{flex:0 1 auto;overflow:auto}
+#sC2.kitShowcase .side{display:none}
+#sC2.kitShowcase #c2Card{padding:clamp(9px,2vw,20px)}
+.kitDisplay{flex:1;min-height:0;display:grid;grid-template-columns:minmax(180px,1fr) minmax(240px,1.5fr);gap:10px;margin:8px 0}
+.kitCar{display:grid;place-items:center;gap:6px;background:#dbeeff;border-radius:13px;padding:10px;text-align:center}
+.kitCar img{width:min(75%,180px);height:clamp(65px,26vh,240px);object-fit:contain}
+.kitParts{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));grid-auto-rows:1fr;gap:6px}
+.kitParts figure{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;margin:0;padding:4px;background:#e8f3fb;border-radius:8px;text-align:center}
+.kitParts img{width:95%;height:clamp(34px,14vh,120px);object-fit:contain}
+.kitRoller{align-content:center;background:#ffefc2;padding:6px;border-radius:8px;font-weight:800}
+#sC2.kitShowcase .act{margin-top:auto}
+@media(max-width:960px){.weekPlanner{grid-template-columns:repeat(4,minmax(0,1fr))}}
+@media(max-width:480px){
+ .weekPlanner{grid-template-columns:repeat(2,minmax(0,1fr))}
+ .kitDisplay{grid-template-columns:1fr}
+ .kitCar{grid-template-columns:1fr 1fr}
+}
+@media(max-height:450px){
+ .kitDisplay{min-height:130px}
+ .kitParts img{height:34px}
+ .kitCar img{height:66px}
+}
+#sC2.plannerOpen .side{display:none}
+#sC2.plannerOpen #c2Card{flex:0 1 auto}
+.weekNow{display:flex;align-items:center;flex-wrap:wrap;gap:5px 14px;margin-bottom:8px;padding:7px 10px;border-radius:8px;background:#e6f3ff}
+#sC2.plannerOpen .weekDay{padding:8px}
+#sC2.plannerOpen .weekMorning,#sC2.plannerOpen .weekAfternoon{padding:7px;font-size:.88rem}
+@media(min-width:760px){
+  .dlg{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:end;gap:8px 14px}
+  .dlg .dialogueCopy{min-width:0}
+}
 </style>
 </head>
 <body>
@@ -633,7 +682,7 @@ img.food.big{height:58px;max-width:80px}
 </div></section>
 
 <section id="sC2" class="scr"><div class="gwrap">
-  <div class="ghead c2head"><span id="c2When"></span><span id="c2Money"></span><span id="c2Title"></span><button class="btn white" id="workExit" hidden></button></div>
+  <div class="ghead c2head"><button type="button" id="c2When" aria-label="本週行程 · Weekly calendar"></button><span id="c2Money"></span><span id="c2Title"></span><button class="btn white" id="workExit" hidden></button></div>
   <div class="gmain">
     <div class="side"><canvas id="c2Car"></canvas><div class="stats" id="c2Stats"></div></div>
     <div class="storeMain"><div class="card" id="c2Card"></div><div id="storeCompare" hidden></div></div>
@@ -686,6 +735,9 @@ Object.assign(ZYC,{"伸": "ㄕㄣ", "使": "ㄕˇ", "假": "ㄐㄧㄚˇ", "像":
 Object.assign(ZYR,{"長針":"ㄔㄤˊ ㄓㄣ","數齒輪":"ㄕㄨˇ ㄔˇ ㄌㄨㄣˊ","數到":"ㄕㄨˇ ㄉㄠˋ","數錢":"ㄕㄨˇ ㄑㄧㄢˊ","加分":"ㄐㄧㄚ ㄈㄣ","小時":"ㄒㄧㄠˇ ㄕˊ"});
 Object.assign(ZYC, {"乘":"ㄔㄥˊ","代":"ㄉㄞˋ","助":"ㄓㄨˋ","由":"ㄧㄡˊ","績":"ㄐㄧ","項":"ㄒㄧㄤˋ"});
 Object.assign(ZYC, {"款":"ㄎㄨㄢˇ","止":"ㄓˇ","示":"ㄕˋ"});
+Object.assign(ZYC, {"卻":"ㄑㄩㄝˋ","另":"ㄌㄧㄥˋ","嗯":"ㄣ","懂":"ㄉㄨㄥˇ","捨":"ㄕㄜˇ","搭":"ㄉㄚ","晃":"ㄏㄨㄤˋ","暖":"ㄋㄨㄢˇ","求":"ㄑㄧㄡˊ","浪":"ㄌㄤˋ","牢":"ㄌㄠˊ","獲":"ㄏㄨㄛˋ","略":"ㄌㄩㄝˋ","策":"ㄘㄜˋ","若":"ㄖㄨㄛˋ","處":"ㄔㄨˋ","議":"ㄧˋ","趟":"ㄊㄤˋ","錶":"ㄅㄧㄠˇ","降":"ㄐㄧㄤˋ","顯":"ㄒㄧㄢˇ","鬆":"ㄙㄨㄥ"});
+Object.assign(ZYR, {"處理":"ㄔㄨˇ ㄌㄧˇ","暖身":"ㄋㄨㄢˇ ㄕㄣ","同一把":"ㄊㄨㄥˊ ㄧˋ ㄅㄚˇ"});
+Object.assign(ZYC, {"調":"ㄊㄧㄠˊ"});
 /* ===== Story, parts and science content (all bilingual) ===== */
 var CAST = {
   lucas: { zh: "賽車手", en: "Racer", img: "hero-B1_neutral", col: "#1c7ed6", pitch: 1.25 },
@@ -715,20 +767,20 @@ var SCENES = {
     ["kai", "看清楚喔：上坡、彎道，車子哪裡變慢？", "Watch closely: on the hill and in the curves, where does the car slow down?"]
   ]},
   park: { bg: "bg_park", lines: [
-    ["narr", "比賽日！公園的社區盃開始了！", "Race day! The Neighborhood Cup in the park is starting!"],
+    ["narr", "先到公園參加暖身賽！", "First, a warm-up race at the park!"],
     ["benny", "加油！加油！哇，你的車好帥！", "Go, go, go! Whoa, your car looks so cool!"],
     ["lucas", "謝謝！你是誰？", "Thanks! Who are you?"],
     ["benny", "我是小斌！我還沒有車，可是我最會加油了！", "I'm Benny! I don't have a car yet, but I'm the best cheerer!"],
     ["rex", "哼，新手。我的紅色火焰號裝了最快的齒輪，你贏不了的。", "Hmph, a beginner. My Red Blaze has the fastest gears. You can't win."],
     ["kai", "最快的齒輪不一定最好，要看跑道。", "The fastest gear isn't always the best. It depends on the track."],
-    ["max", "這條跑道有一個上坡和四個彎道。三圈決勝負！", "This track has one hill and four curves. Three laps to win!"]
+    ["max", "這條跑道有一個上坡和四個彎道。跑三圈，試試你的配法！", "This track has one hill and four curves. Test your setup for three laps!"]
   ]},
   win: { bg: "bg_park", lines: [
-    ["lucas", "我贏了！每一個零件都有幫忙！", "I won! Every single part helped!"],
-    ["rex", "哼……上坡輸了。下次我也要換力量齒輪。", "Hmph... I lost on the hill. Next time I'm getting power gears too."],
-    ["kai", "陸晨，你的車在彎道又快又穩。我們組一隊吧！", "Lucas, your car was fast AND steady in the curves. Let's make a team!"],
+    ["lucas", "暖身跑完了！每一個零件都有幫忙！", "Warm-up complete! Every part made a difference."],
+    ["rex", "嗯……上坡要有力氣。下次我也試試力量齒輪。", "That hill took power. I might try power gears next time."],
+    ["kai", "陸晨，我們一起研究彎道吧！我們組一隊！", "Lucas, let's work on cornering together. We can form a team!"],
     ["benny", "我也要！我負責加油，也要學組車！", "Me too! I'll cheer, and I'll learn to build!"],
-    ["lucas", "好！我們就叫藍色閃電隊！下一站：全國大賽，然後是世界大賽！", "Yes! We're Team Blue Bolt! Next stop: the national race, then the World Series!"],
+    ["lucas", "好！我們就叫藍色閃電隊！從社區盃一路挑戰世界大賽！", "Yes! We're Team Blue Bolt! From the Neighborhood Cup all the way to Worlds!"],
     ["narr", "第一集完。待續……", "End of Episode 1. To be continued..."]
   ]}
 };
@@ -849,14 +901,16 @@ function carStats(b) {
   var rollerSpeed = typeof ROLLER_SPEED !== "undefined" && ROLLER_SPEED[b.roller] ||
     (b.roller === "four" || b.roller === "bearing" ? 0.985 : 1);
   var top = PHYS.BASE * m.v * g.top * t.roll * bs.v * wg.v * rollerSpeed * frame.b * battery.a * damper.b * (b.luck || 1);
+  var school = b.schoolTune || {};
+  var learned = function (skill) { return 1 + 0.01 * (school[skill] || 0); };
   var torque = m.t * g.tq * bs.a * (t.tq || 1) * frame.c * battery.b * damper.c;
   return {
-    top: top * (1 + 0.02 * (b.crewMotor || 0)),
-    accel: 9 * torque,
-    endurance: battery.c,
+    top: top * (1 + 0.02 * (b.crewMotor || 0)) * learned("speed"),
+    accel: 9 * torque * learned("accel"),
+    endurance: battery.c * learned("energy"),
     grip: t.grip,
-    hill: 0.75 * torque, // uncapped: steep tracks divide it (classic track caps at 1)
-    curve: (b.roller !== "no" ? PHYS.CURVE * t.grip * rl * wg.c : PHYS.CRASH_NO_ROLLERS * wg.c) * bs.c * frame.a * damper.a * (1 + 0.025 * (b.crewCurve || 0)),
+    hill: 0.75 * torque * learned("hill"), // uncapped: steep tracks divide it (classic track caps at 1)
+    curve: (b.roller !== "no" ? PHYS.CURVE * t.grip * rl * wg.c : PHYS.CRASH_NO_ROLLERS * wg.c) * bs.c * frame.a * damper.a * (1 + 0.025 * (b.crewCurve || 0)) * learned("curve"),
     rollers: b.roller !== "no"
   };
 }
@@ -1398,7 +1452,7 @@ function refreshMenu() {
   $("#lucasSub").innerHTML = sub;
   $("#bRead").innerHTML = (Read.on ? "🔊 " : "🔇 ") + bi("讀出來", "Read aloud");
 }
-var STAGES = [["shop", "故事：模型店", "Story: hobby shop"], ["garage", "組車", "Build the car"], ["test", "測試跑道", "Test run"], ["park", "比賽日", "Race day"], ["race", "第一場比賽", "Race 1"], ["win", "結局", "Ending"], ["c2", "第二章", "Chapter 2"], ["c2pm", "第二章：下課後", "Ch 2: after school (Mon PM)"], ["c2cup", "第二章：比賽日", "Ch 2: cup day"], ["c2w2", "第二章：第二週", "Ch 2: week 2 (Mon)"]];
+var STAGES = [["shop", "故事：模型店", "Story: hobby shop"], ["garage", "組車", "Build the car"], ["test", "測試跑道", "Test run"], ["park", "比賽日", "Race day"], ["race", "暖身賽", "Warm-up race"], ["win", "結局", "Ending"], ["c2", "第二章", "Chapter 2"], ["c2pm", "第二章：下課後", "Ch 2: after school (Mon PM)"], ["c2cup", "第二章：比賽日", "Ch 2: cup day"], ["c2w2", "第二章：第二週", "Ch 2: week 2 (Mon)"]];
 function testerMenu() {
   var j = $("#jump");
   var chapters = CHAPTERS.map(function (chapter, index) {
@@ -1458,10 +1512,11 @@ function storyNext() {
 /* ---------- flow ---------- */
 function testChapter(chapter) {
   if (!G.tester || chapter < 1 || chapter > CHAPTERS.length) return;
-  var k = G.kd, c = k.c2 = C2S.fresh(), first = (chapter - 1) * 5;
+  var k = G.kd, c = k.c2 = C2S.fresh(), first = (chapter - 1) * RACE_DAYS.length;
   k.stage = "done";
   c.intro = true;
-  c.day = first * 7;
+  c.day = (chapter - 1) * 7;
+  c.schoolChapter = chapter;
   c.money = 3500;
   c.hasKit = true;
   c.build = Object.assign({}, C2.KIT.build, BEST);
@@ -1524,8 +1579,8 @@ function finishEpisode() {
     "<div class='big stars'>" + "⭐".repeat(stars) + "☆".repeat(3 - stars) + "</div>" +
     "<div style='text-align:center'>" + bi("科學問題：" + pts + " / " + max + " 分", "Science quiz: " + pts + " / " + max + " points") + "</div>" +
     "<div class='tip'>💡 " + bi(TIP[0], TIP[1]) + "</div>" +
-    "<div class='tip' style='background:#fff4e6'>🚧 " + bi("第二章開放了：自己做一台車！", "Chapter 2 is open: build your own car!") + "</div>" +
-    "<div class='act'><button class='btn blue' id='rContinue'>" + bi("繼續第二章", "Continue to Chapter 2") + "</button></div>");
+    "<div class='tip' style='background:#fff4e6'>🚧 " + bi("賽車旅程開放了：第一站是台北！", "The racing campaign is open. First stop: Taipei!") + "</div>" +
+    "<div class='act'><button class='btn blue' id='rContinue'>" + bi("開始賽車旅程", "Start the racing campaign") + "</button></div>");
   sfx("win");
   Read.pair(TIP[0], TIP[1]);
   $("#rContinue").onclick = function () { Read.stop(); go("c2"); };
@@ -2225,7 +2280,9 @@ var Race = {
     } else {
       if (adv === "good") adv = "hill";
       var head = me.out ? ["脫軌了，沒有跑完。", "Course out, the car didn't finish."] : ["第 " + place + " 名！", "Place: " + place + "!"];
-      maxSays(adv, "<button class='btn blue' id='aTune'>🔧 " + bi("調整再比一次", "Tune and race again") + "</button>");
+      maxSays(adv, "<button class='btn white' id='aTune'>🔧 " + bi("調整再試", "Tune and retry") + "</button>" +
+        "<button class='btn blue' id='aCampaign'>" + bi("繼續", "Continue") + "</button>");
+      $("#aCampaign").onclick = function () { Read.stop(); go("win"); };
       $("#ovlCard").insertAdjacentHTML("afterbegin", "<div class='big'>" + bi(head[0], head[1]) + "</div>");
       $("#aTune").onclick = function () { Read.stop(); closeOvl(); Tune.open(function () { go("race"); }, ["再比一次", "Race again"]); };
     }
@@ -2558,10 +2615,10 @@ CAST.boss = { zh: "麵店老闆", en: "Noodle boss", img: "", ic: "👨‍🍳",
 SCENES.c2intro = { bg: "bg_shop", lines: [
   ["max", "陸晨！上次的比賽好精彩。這次你要從頭做一台自己的車！", "Lucas! Last race was amazing. This time you'll build your own car from scratch!"],
   ["lucas", "真的嗎？我要做最快的車！", "Really? I'll build the fastest car!"],
-  ["max", "零件要用你自己賺的錢買。去打工、去學校，週末還有比賽。", "You buy parts with money you earn. Work, go to school, and race on weekends."],
+  ["max", "零件要用你自己賺的錢買。去打工、去學校，再看看本週的比賽。", "Earn money at work, go to school, and check this week’s race calendar."],
   ["max", "每條跑道都不一樣：直線、急彎、大坡。想一想哪種車適合哪條跑道！", "Every track is different: straights, tight curves, big hills. Think about which car fits which track!"],
   ["lucas", "我會把學校學到的知識，用在比賽上！", "I can use what I learn at school on the track!"],
-  ["narr", "陸晨存了 2000 元紅包錢。第二章開始！", "Lucas has NT$2000 of red-envelope savings. Chapter 2 begins!"]] };
+  ["narr", "陸晨存了 2000 元紅包錢。賽車旅程開始了！", "Lucas has NT$2000 in red-envelope savings. The racing campaign begins!"]] };
 
 // The first answer is correct. Each question applies the lesson to a new situation.
 var SCHOOL_BONUS = [
@@ -2618,6 +2675,15 @@ C2.JOBS.push(
         [["3 秒", "3 seconds"], ["7 秒", "7 seconds"], ["2 秒", "2 seconds"]], ["45 減 42 等於 3。", "45 minus 42 equals 3."]]
     ] }
 );
+
+/* Retain stable race IDs so old wins, discoveries, and trophy records still match. */
+var CAMPAIGN_CUP_IDS = ["c1","c3","c5","c6","c8","c10","c11","c13","c15","c16","c18","c20","c21","c23","c25"];
+var RACE_DAYS = [2, 4, 5]; // Wednesday, Friday, Saturday
+C2.CUPS = C2.CUPS.filter(function (cup) { return CAMPAIGN_CUP_IDS.includes(cup.id); });
+C2.CUPS.forEach(function (cup, i) {
+  cup.raceDay = RACE_DAYS[i % RACE_DAYS.length];
+  cup.finale = i % RACE_DAYS.length === RACE_DAYS.length - 1;
+});
 /* ===== CarArt: layered car (body, wheels, motor, rollers, wing, sticker) in rear or top view =====
    draw(ctx, build, view, x, y, w, {col, center}) -> height drawn.
    Rear: (x,y) is the ground point under the car. Top: car points up; center:true puts (x,y) at the middle.
@@ -2940,7 +3006,28 @@ var C2S = { // state helpers
   unlocked: function (c, p) {
     return !!p && (!p.chapter || this.chapter(c) >= p.chapter || this.has(c, p.slot, p.v));
   },
-  chapter: function (c) { var next = this.nextCup(c); return next ? Math.max(2, next.chapter) : 5; },
+  campaignChapter: function (c) { var next = this.nextCup(c); return next ? next.chapter : 5; },
+  chapter: function (c) { return Math.max(2, this.campaignChapter(c)); },
+  syncSchoolWeek: function (c) {
+    var chapter = this.campaignChapter(c);
+    if (chapter === c.schoolChapter) return false;
+    if (c.schoolChapter && chapter > c.schoolChapter) {
+      c.day = Math.max(c.day + (7 - this.dow(c)) % 7, (chapter - 1) * 7);
+      c.slot = 0;
+    }
+    c.schoolChapter = chapter;
+    return true;
+  },
+  schoolEffects: function (c) {
+    var earned = c.schoolSkills || {}, effects = {};
+    CAMPAIGN_SCHOOL.flat().forEach(function (lesson) {
+      if (earned[lesson.id]) effects[lesson.skill] = (effects[lesson.skill] || 0) + 1;
+    });
+    return effects;
+  },
+  raceBuild: function (c, build) {
+    return Object.assign({}, Team.build(c, build), { schoolTune: this.schoolEffects(c) });
+  },
   missingParts: function (c) {
     if (!c.hasKit || !c.build) return C2.SLOTS.filter(function (slot) { return slot[0] !== "wing" && slot[0] !== "damper"; });
     return C2.SLOTS.filter(function (slot) {
@@ -2961,7 +3048,7 @@ var C2S = { // state helpers
 function logCampaign(c, detail, cup) {
   if (G.tester || !window.KA) return;
   var wins = C2.CUPS.filter(function (race) { return C2S.won(c, race); }).length;
-  var current = cup || C2S.nextCup(c) || C2.CUPS[24];
+  var current = cup || C2S.nextCup(c) || C2.CUPS[C2.CUPS.length - 1];
   KA.progress({ where: "Chapter " + current.chapter + " · " + current.id, pct: wins / C2.CUPS.length * 100, detail: detail });
 }
 function clockSVG(t) { // "h:mm" -> analog clock face for the clock lessons
@@ -2971,6 +3058,13 @@ function clockSVG(t) { // "h:mm" -> analog clock face for the clock lessons
   return "<div class='clockpic'><svg viewBox='0 0 100 100'><circle cx='50' cy='50' r='46' fill='#fff' stroke='#222' stroke-width='5'/>" + n + hand(ma, 34, 3.5, "#1c7ed6") + hand(ha, 22, 6, "#e03131") + "<circle cx='50' cy='50' r='4' fill='#222'/></svg></div>";
 }
 function schoolVisual(lesson, card, index) {
+  if (lesson.visual) {
+    var skill = SCHOOL_SKILLS[lesson.skill];
+    return "<div class='schoolVisual schoolDiagram'>" + lesson.visual.map(function (name) {
+      return "<div class='schoolExample'><img src='" + (name.indexOf("track:") === 0 ? trackMap(name.slice(6)) : A(name)) + "' alt=''></div>";
+    }).join("") + "<div class='schoolExample'><strong class='schoolSign'>" + skill[2] + "</strong>" +
+      bi(skill[0], skill[1]) + "</div></div>";
+  }
   var title = lesson.title[1];
   function art(name) { return "<img src='" + A(name) + "' alt=''>"; }
   function item(content, z, e) { return "<div class='schoolExample'>" + content + (z ? bi(z, e) : "") + "</div>"; }
@@ -3147,11 +3241,14 @@ function trackCard(id, best) {
 var C2G = {
   /* ---------- screen frame ---------- */
   // which music each place plays
-  LOCS: { town: "town", school: "school", lesson: "school", test: "school", quiz: "school", home: "home", sleep: "home", store: "store", shop: "store", event: "store", testResult: "store", work: "work", noodle: "work", job: "work", deliver: "work", bank: "work", wash: "work", books: "work", cup: "story", pit: "story", cupResult: "story", route: "story", scout: "story", crew: "story", fieldLesson: "story", pitLesson: "story" },
+  LOCS: { town: "town", calendarScreen: "town", schoolReview: "school", school: "school", lesson: "school", test: "school", quiz: "school", home: "home", sleep: "home", store: "store", shop: "store", event: "store", testResult: "store", work: "work", noodle: "work", job: "work", deliver: "work", bank: "work", wash: "work", books: "work", cup: "story", pit: "story", cupResult: "story", route: "story", scout: "story", crew: "story", fieldLesson: "story", pitLesson: "story" },
   frame: function (title) {
-    $("#sC2").classList.remove("fullLesson", "catalogOpen");
+    $("#sC2").classList.remove("fullLesson", "catalogOpen", "kitShowcase", "plannerOpen");
     var c = C2S.get(), d = C2.DAYS[C2S.dow(c)], sl = C2.SLOTNAMES[Math.min(2, c.slot)];
-    $("#c2When").innerHTML = "📅 " + bi("第" + C2S.week(c) + "週 " + d[0] + " " + (c.slot > 2 ? "晚上" : sl[0]), "Week " + C2S.week(c) + " · " + d[1] + " · " + (c.slot > 2 ? "Night" : sl[1]));
+    var chapter = C2S.campaignChapter(c);
+    $("#c2When").innerHTML = "<span aria-hidden='true'>📅</span>" + bi("第" + chapter + "章 · " + d[0] + " " + (c.slot > 2 ? "晚上" : sl[0]),
+      "Chapter " + chapter + " · " + d[1] + " · " + (c.slot > 2 ? "Night" : sl[1]));
+    $("#c2When").onclick = function () { Read.stop(); C2G.calendarScreen(); };
     $("#c2Money").textContent = "💰 " + money(c.money);
     $("#c2Title").innerHTML = title ? bi(title[0], title[1]) : "";
     var exit = $("#workExit"), self = this;
@@ -3192,6 +3289,7 @@ var C2G = {
     cd.classList.toggle("c2Scroll", !!(opt && opt.scroll));
     cd.__pages = cd.__act = null;
     cd.innerHTML = (this.loc === "work" && this.jobId ? "<img class='jobBanner pin' src='" + A(this.jobArt || "school-work/" + this.jobId) + "' alt=''>" : "") + html;
+    cd.classList.toggle("dialogFit", !!cd.querySelector(".c2say") && !cd.querySelector(".lessonContent,.kitDisplay,.quiz,.join,.c2town,.menu,.jobBanner") && cd.children.length <= 3);
     cd.scrollTop = 0;
     setTimeout(function () { Pager.fit(cd, opt || {}); }, 0);
     return cd;
@@ -3233,11 +3331,12 @@ var C2G = {
   /* ---------- town map ---------- */
   town: function () {
     var c = C2S.get(), dow = C2S.dow(c), school = dow < 5 && c.slot === 0, night = c.slot > 2, cup = C2S.nextCup(c);
+    if (C2S.syncSchoolWeek(c)) { dow = C2S.dow(c); school = dow < 5 && c.slot === 0; night = c.slot > 2; save(); }
     if (c.resumeRace) { c.resumeRace = false; save(); }
     function loc(id, ic, z, e, sub, ok) { return "<button class='loc" + (ok ? "" : " off") + "' data-l='" + id + "'" + (ok ? "" : " aria-disabled='true'") + "><span class='ic'>" + ic + "</span>" + bi(z, e) + "<small>" + sub + "</small></button>"; }
     var lockS = bi("上學時間", "School time"), lockN = bi("太晚了", "Too late");
-    var testDone = c.tests[C2S.week(c)];
-    var schoolSub = school ? (dow === 4 ? bi("今天考試！", "Test today!") : bi("上課", "Lesson")) : bi("自由複習", "Review lessons");
+    var schoolLesson = CAMPAIGN_SCHOOL[C2S.campaignChapter(c) - 1][dow];
+    var schoolSub = school && schoolLesson ? bi(schoolLesson.title[0], schoolLesson.title[1]) : bi("自由複習", "Review lessons");
     var html = "<div class='c2town'>" +
       loc("school", "🏫", "學校", "School", schoolSub, true) +
       loc("store", "🏪", "模型店", "Hobby store", night ? lockN : school ? lockS : bi("買零件、測試", "Parts & testing"), !school && !night) +
@@ -3254,36 +3353,56 @@ var C2G = {
     else if (night) Read.pair("晚上了，回家睡覺吧。", "It's night. Go home to sleep.");
   },
   calendar: function (c) {
-    var w = C2S.week(c), cup = C2S.nextCup(c), t = c.tests[w];
-    return "<div class='c2cal'>" + C2.DAYS.map(function (d, i) {
-      var mark = i < 4 ? "📖" : i === 4 ? "📝" : i === 6 ? "💰" : "";
-      return "<span class='dd" + (i === C2S.dow(c) ? " now" : "") + "'><b>" + zh(d[0].slice(2)) + "</b>" + mark + "</span>";
-    }).join("") + "</div><div class='c2goal'>" + (cup ? bi(cup.zh, cup.en) : bi("世界冠軍", "World Champion")) +
-      (t ? " · " + (t.a ? "✅ A" : "📝 " + Math.round(t.pct * 100) + "%") : "") + "</div>";
+    var chapter = C2S.campaignChapter(c), lessons = CAMPAIGN_SCHOOL[chapter - 1], today = C2S.dow(c);
+    var races = C2.CUPS.filter(function (race) { return race.chapter === chapter; });
+    return "<div class='weekPlanner'>" + C2.DAYS.map(function (day, i) {
+      var lesson = lessons[i], race = races.find(function (entry) { return entry.raceDay === i; });
+      var current = i === today, done = lesson && c.schoolSkills && c.schoolSkills[lesson.id];
+      return "<article class='weekDay" + (current ? " isToday" : "") + "'" + (current ? " aria-current='date'" : "") + "><b>" +
+        bi(day[0], day[1]) + (current ? "<span class='todayStamp'>" + bi("今天", "Today") + "</span>" : "") + "</b>" +
+        "<div class='weekMorning'><small>" + bi("早上", "Morning") + "</small>" +
+        (lesson ? (done ? "✓ " : "") + bi(lesson.title[0], lesson.title[1]) : bi("自由複習", "Optional review")) + "</div>" +
+        "<div class='weekAfternoon'><small>" + bi("下午", "Afternoon") + "</small>" +
+        (race ? (C2S.won(c, race) ? "✓ " : "🏁 ") + bi(race.zh, race.en) : bi("練車、打工或探索", "Tune, work, or explore")) +
+        "</div></article>";
+    }).join("") + "</div><p class='weekNote'>" + bi("賽程是建議時間。贏得前一場就能參加下一場。", "Race days are suggested. Win the previous race to enter the next one.") + "</p>";
   },
-
-  /* ---------- school ---------- */
+  calendarScreen: function () {
+    var c = C2S.get(), self = this;
+    this.frame(["本週行程", "Weekly calendar"]);
+    $("#sC2").classList.add("plannerOpen");
+    var lesson = CAMPAIGN_SCHOOL[C2S.campaignChapter(c) - 1][C2S.dow(c)], next = C2S.nextCup(c);
+    var now = c.slot > 2 ? bi("回家休息，明天再出發。", "Rest at home and start again tomorrow.") :
+      c.slot === 0 && lesson ? bi("上課：" + lesson.title[0], "School: " + lesson.title[1]) :
+      next && next.raceDay === C2S.dow(c) ? bi("準備參加" + next.zh, "Prepare for the " + next.en) :
+      bi("可以練車、打工、探索或到學校複習。", "Tune, work, explore, or review at School.");
+    this.card("<div class='weekNow'><b>" + bi("現在可以做什麼？", "What to do now") + "</b>" + now + "</div>" + this.calendar(c) + "<div class='act'><button class='btn white' id='calendarTown'>" + bi("回小鎮", "Back to town") +
+      "</button><button class='btn white' id='calendarArena'>" + bi("比賽場", "Race arena") + "</button><button class='btn blue' id='calendarSchool'>" + bi("學校", "School") + "</button></div>", { scroll: true });
+    $("#calendarTown").onclick = function () { self.town(); };
+    $("#calendarArena").onclick = function () { self.cup(); };
+    $("#calendarSchool").onclick = function () { self.school(); };
+  },
   school: function () {
-    var c = C2S.get(), dow = C2S.dow(c), w = C2S.week(c);
-    var list = this.weekLessons(w);
-    if (!list || dow >= 5 || c.slot !== 0) {
-      var self = this, review = list || C2.LESSONS.concat(this.weekLessons(2));
-      this.frame(["自由複習", "Review lessons"]);
-      var card = this.card("<div class='c2parts'>" + review.map(function (lesson, i) {
-        return "<button class='btn white' data-review='" + i + "'>" + bi(lesson.title[0], lesson.title[1]) + "</button>";
-      }).join("") + "</div><div class='act'><button class='btn white' id='reviewTown'>" +
-        (dow < 5 && c.slot === 0 ? bi("下課", "Class over") : bi("回城鎮地圖", "Back to town")) + "</button></div>", { scroll: true });
-      $("#reviewTown").onclick = function () { Read.stop(); if (dow < 5 && c.slot === 0) self.advance(); else self.town(); };
-      $$("[data-review]", card).forEach(function (button) {
-        button.onclick = function () { self.lesson(review[+button.dataset.review], function () { self.school(); }, null, true); };
-      });
-      return;
-    }
-    if (dow < 4) { var today = list.filter(function (L) { return L.day === dow; }), self = this, k = 0;
-      return (function nextL() { var L = today[k]; k++; self.lesson(L, k < today.length ? nextL : null, w + "-" + dow + "-" + (k - 1)); })(); }
-    this.test(false);
+    var c = C2S.get(), today = CAMPAIGN_SCHOOL[C2S.campaignChapter(c) - 1][C2S.dow(c)], self = this;
+    if (!today || c.slot !== 0 || (c.lessons && c.lessons[today.id])) return this.schoolReview();
+    this.lesson(today, function () { self.advance(); }, today.id);
   },
-  weekLessons: function (w) { return w === 1 ? C2.LESSONS : (C2.LESSONS_W[w] || null); },
+  schoolReview: function (back) {
+    var c = C2S.get(), chapter = C2S.campaignChapter(c), self = this;
+    var review = CAMPAIGN_SCHOOL.slice(0, chapter).flat().concat(C2.LESSONS, C2.LESSONS_W[2]);
+    this.frame(["自由複習", "Review lessons"]);
+    var card = this.card("<div class='c2parts'>" + review.map(function (lesson, i) {
+      var learned = lesson.id && c.schoolSkills && c.schoolSkills[lesson.id];
+      return "<button class='btn white' data-review='" + i + "'>" + (learned ? "✓ " : "") + bi(lesson.title[0], lesson.title[1]) + "</button>";
+    }).join("") + "</div><div class='act'><button class='btn white' id='reviewTown'>" +
+      (typeof back === "function" ? bi("返回比賽", "Back to race") : C2S.dow(c) < 5 && c.slot === 0 ? bi("下課", "Class over") : bi("回城鎮地圖", "Back to town")) +
+      "</button></div>", { scroll: true });
+    $("#reviewTown").onclick = function () { Read.stop(); if (typeof back === "function") back(); else if (C2S.dow(c) < 5 && c.slot === 0) self.advance(); else self.town(); };
+    $$("[data-review]", card).forEach(function (button) {
+      button.onclick = function () { self.lesson(review[+button.dataset.review], function () { self.schoolReview(back); }, null, true); };
+    });
+  },
+  weekLessons: function (w) { return CAMPAIGN_SCHOOL[Math.min(w, CAMPAIGN_SCHOOL.length) - 1]; },
   lesson: function (L, then, key, review) {
     var c = C2S.get(), i = 0, self = this;
     this.frame([L.sub[0] + "：" + L.title[0], L.sub[1] + ": " + L.title[1]]);
@@ -3297,11 +3416,22 @@ var C2G = {
     }
     function quiz() {
       self.quiz(L.quiz, ["小考", "Quick quiz"], function (pts, max) {
-        if (!review) { c.lessons[key || L.day] = true; save(); }
+        var reward = "";
+        if (!review) c.lessons[key || L.day] = true;
+        if (L.skill) {
+          c.schoolSkills = c.schoolSkills || {};
+          if (pts > 0 && !c.schoolSkills[L.id]) {
+            c.schoolSkills[L.id] = true;
+            var skill = SCHOOL_SKILLS[L.skill];
+            reward = bi("獲得 " + skill[0] + " " + skill[2], "Earned " + skill[2] + " " + skill[1]);
+          } else if (!c.schoolSkills[L.id]) reward = bi("可以複習並再試一次。", "Review and try again to earn this skill.");
+        }
+        save();
         if (L.bonus) self.quiz([L.bonus], ["加分想一想", "Bonus challenge"], finish, { bonus: true });
         else finish();
         function finish() {
           self.card(self.say("teacher", "上完課了！你得到 " + pts + " / " + max + " 分。", "Lesson done! You got " + pts + " / " + max + ".") +
+            (reward ? "<div class='tip'>" + reward + "</div>" : "") +
             "<div class='act'><button class='btn blue' id='lDone'>" + (review ? bi("返回", "Back") : then ? bi("下一節課", "Next lesson") : bi("下課", "Class over")) + " ▶</button></div>");
           sfx("win");
           $("#lDone").onclick = function () { Read.stop(); if (then) then(); else C2G.advance(); };
@@ -3310,7 +3440,7 @@ var C2G = {
     }
     card();
   },
-  testQs: function () { var w = C2S.week(C2S.get()), q = []; (this.weekLessons(w) || C2.LESSONS).forEach(function (L) { q = q.concat(L.quiz); }); q = q.concat(w === 1 ? C2.TEST_EXTRA : (C2.TEST_EXTRA_W[w] || [])); return q.sort(function () { return Math.random() - 0.5; }).slice(0, 10); },
+  testQs: function () { return shuffle(this.weekLessons(C2S.campaignChapter(C2S.get())).flatMap(function (lesson) { return lesson.quiz; })); },
   test: function (retake) {
     var c = C2S.get(), w = C2S.week(c), self = this;
     this.frame(retake ? ["在家複習再考", "Study at home: retake"] : ["星期五考試", "Friday test"]);
@@ -3446,7 +3576,14 @@ var C2G = {
       var K = C2.KIT;
       body = this.say("max", "從頭做一台自己的車吧！先買入門底盤套件，裡面有底盤、車殼、普通馬達、高速齒輪和硬輪胎。", "Let's build your own car from scratch! First get the starter chassis kit: chassis, body, stock motor, speed gears and hard tires.") +
         "<div class='act'><button class='btn yellowBuy' id='bKit'>" + bi("買 " + K.zh, "Buy " + K.en) + " " + money(K.price) + "</button><button class='btn white' id='bOut'>🗺 " + bi("離開", "Leave") + "</button></div>";
-      this.card(body);
+      var kitParts = [["x_chassis", "底盤", "Chassis"], ["x_body", "車殼", "Body"],
+        ["x_motor", "馬達", "Motor"], ["x_gears", "齒輪", "Gears"], ["x_tires", "輪胎", "Tires"]];
+      var kitDisplay = "<div class='kitDisplay'><div class='kitCar'><img src='" + A("c_blue") + "' alt=''>" +
+        "<b>" + bi(K.zh, K.en) + " · " + money(K.price) + "</b></div><div class='kitParts'>" +
+        kitParts.map(function (part) { return "<figure><img src='" + A(part[0]) + "' alt=''><figcaption>" + bi(part[1], part[2]) +
+          "</figcaption></figure>"; }).join("") + "<div class='kitRoller'>" + bi("滾輪需另外選購。", "Choose rollers separately before racing.") + "</div></div></div>";
+      $("#sC2").classList.add("kitShowcase");
+      this.card(body.replace("<div class='act'>", kitDisplay + "<div class='act'>"), { scroll: true });
       $("#bKit").onclick = function () {
         if (c.money < K.price) { sfx("buzz"); return Read.pair("錢不夠喔。", "Not enough money."); }
         c.money -= K.price; c.hasKit = true; c.build = JSON.parse(JSON.stringify(K.build)); if (c.sticker) c.build.sticker = true;
@@ -3500,8 +3637,9 @@ var C2G = {
         ["#8ca8c5", "巴黎銀", "Paris Silver"], ["#9f3b52", "倫敦紅", "London Red"],
         ["#12a3b4", "紐約藍", "New York Blue"], ["#7948cc", "挑戰紫", "Challenge Violet"], ["#e3ae26", "冠軍金", "Champion Gold"]
       ];
+      var paintRaces = ["c21", "c21", "c23", "c23", "c25"];
       championshipColors.forEach(function (entry, index) {
-        if (C2S.won(c, C2.CUPS[20 + index])) paints.push(entry);
+        if (C2S.won(c, { id: "c" + (21 + index) }) || C2S.won(c, { id: paintRaces[index] })) paints.push(entry);
       });
       body = "<div class='box'><b>" + bi("車隊配色", "Team paint") + "</b><div class='act'>" + paints.map(function (paint) {
         return "<button class='btn white' data-livery='" + paint[0] + "' aria-pressed='" + ((c.build.livery || "orig") === paint[0]) + "'>" +
@@ -3983,7 +4121,7 @@ var C2G = {
   },
   route: function (chapter) {
     var c = C2S.get(), self = this, next = C2S.nextCup(c);
-    chapter = chapter || (next || C2.CUPS[24]).chapter;
+    chapter = chapter || (next || C2.CUPS[C2.CUPS.length - 1]).chapter;
     var current = CHAPTERS[chapter - 1];
     this.frame(["旅行地圖", "Race route"]);
     var tabs = CHAPTERS.map(function (entry, index) {
@@ -3998,7 +4136,7 @@ var C2G = {
       return "<div class='routeStop'><button class='btn white' data-stop='" + cup.id + "'" + (open ? "" : " disabled") + ">" +
         bi(cup.zh, cup.en) + " · " + bi(cup.location[0], cup.location[1]) + "</button><div>" + status + "</div></div>";
     }).join("");
-    var finale = C2.CUPS[chapter * 5 - 1];
+    var finale = C2.CUPS.find(function (cup) { return cup.chapter === chapter && cup.finale; });
     var ending = C2S.won(c, finale) ? "<button class='btn white' id='routeEnding'>" + bi("觀看章節結局", "Watch chapter ending") + "</button>" : "";
     var card = this.card("<div class='c2slots'>" + tabs + "</div><h2>" + bi(current.title[0], current.title[1]) + "</h2>" + ending + stops +
       "<div class='act'><button class='btn white' id='routeBack'>" + bi("回小鎮", "Back to town") + "</button></div>", { scroll: true });
@@ -4142,15 +4280,29 @@ var C2G = {
     var c = C2S.get(), self = this; slot = slot || this.pitSlot || "motor"; this.pitSlot = slot;
     if (cup === C2S.nextCup(c) && !c.resumeRace) { c.resumeRace = true; save(); }
     this.frame(["比賽前準備", "Get ready to race"]);
-    var est = this.estimate(Team.build(c, c.build), cup.track, cup.laps);
+    var est = this.estimate(C2S.raceBuild(c, c.build), cup.track, cup.laps);
+    var skills = C2S.schoolEffects(c);
+    var gains = Object.keys(skills).map(function (key) {
+      var skill = SCHOOL_SKILLS[key], amount = key === "boost" ? "+" + (skills[key] / 10).toFixed(2) + " s" : "+" + skills[key] + "%";
+      return "<span>" + bi(skill[0], skill[1]) + " " + amount + "</span>";
+    }).join("");
+    var schoolTime = "";
+    if (Object.keys(skills).some(function (key) { return key !== "boost"; })) {
+      var baseline = this.estimate(Team.build(c, c.build), cup.track, cup.laps);
+      if (!baseline.out && !est.out) schoolTime = "<span class='schoolTime'>" +
+        bi("課程調校前後", "Before and after school tuning") + " " + baseline.t.toFixed(2) + " s → " + est.t.toFixed(2) + " s</span>";
+    }
+    var schoolNote = "<div class='pitSchool'>" + (gains || bi("答對學校小考可提升賽車能力。", "Answer correctly in school to earn race bonuses.")) + schoolTime +
+      "<button class='btn white' id='puSchool'>" + bi("複習課程", "Review lessons") + "</button></div>";
     var slotBar = "<div class='c2slots'>" + C2.SLOTS.map(function (sl) { return "<button class='chip" + (sl[0] === slot ? " on" : "") + "' data-sl='" + sl[0] + "'>" + bi(sl[1], sl[2]) + "</button>"; }).join("") + "</div>";
     var items = C2.PARTS[slot].filter(function (p) { return C2S.has(c, slot, p.v) && C2S.unlocked(c, p); }).sort(byPrice).map(function (p) {
       return "<button class='opt" + ((c.build[slot] || "stock") === p.v ? " sel" : "") + "' data-v='" + p.v + "'><img class='thumb' src='" + partImg(slot, p) + "' alt=''>" + bi(p.zh, p.en) + partTags(slot, p.v) + "</button>"; });
     var cd = this.card("<div class='pin'><b>" + bi(cup.location[0] + " · " + cup.zh, cup.location[1] + " · " + cup.en) + "</b>" + trackCard(cup.track) + "<div class='est'>⏱ " + bi("預估 " + cup.laps + " 圈：", "Estimated " + cup.laps + " laps: ") + "<b>" + (est.out ? bi("會飛出去！", "Flies off!") : est.t.toFixed(1) + "s") + "</b>" +
-      (est.out ? " — " + bi("要裝滾輪", "fit rollers") : "") + "</div>" + slotBar + "</div>" + chunks(items, partCols()) +
+      (est.out ? " — " + bi("要裝滾輪", "fit rollers") : "") + "</div>" + schoolNote + slotBar + "</div>" + chunks(items, partCols()) +
       "<div class='act'><button class='btn red' id='puGo'>🏁 " + bi("自動比賽", "Auto race") + "</button><button class='btn white' id='puTown'>" + bi("回城鎮地圖", "Back to town") + "</button><button class='btn white' id='puCrew'>" + bi("隊友", "Teammates") + "</button><button class='btn white' id='puLesson'>" + bi("賽前練習", "Pit lesson") + "</button><button class='btn blue' id='puTiming'>" + bi("互動比賽", "Timing race") + "</button></div>");
     $$(".c2slots .chip", cd).forEach(function (b) { b.onclick = function () { sfx("tap"); self.pit(cup, b.dataset.sl); }; });
     $$(".opt", cd).forEach(function (b) { b.onclick = function () { if (!C2S.unlocked(c, C2S.part(slot, b.dataset.v))) return; c.build[slot] = b.dataset.v; save(); sfx("tap"); self.pit(cup, slot); }; });
+    $("#puSchool").onclick = function () { Read.stop(); self.schoolReview(function () { self.pit(cup, slot); }); };
     $("#puTown").onclick = function () { Read.stop(); self.town(); };
     $("#puCrew").onclick = function () { self.crew(cup); };
     $("#puLesson").onclick = function () { self.pitLesson(cup, slot); };
@@ -4188,7 +4340,8 @@ var C2G = {
       var luck = function (a) { return 1 + (Math.random() * 2 - 1) * a; };
       var boostTime = 1.5 + (Team.active(c, "sofia") ? 0.3 * Team.level(c, "sofia") : 0);
       if (c.lessonBoost === cup.id) boostTime += 0.5;
-      Race.start("race", { interactive: interactive, boostTime: boostTime, backdrop: "travel/scene-" + cup.chapter, track: cup.track, laps: cup.laps, build: Team.build(c, Object.assign({}, c.build, { luck: luck(0.02) })),
+      boostTime += (skills.boost || 0) * 0.1;
+      Race.start("race", { interactive: interactive, boostTime: boostTime, backdrop: "travel/scene-" + cup.chapter, track: cup.track, laps: cup.laps, build: C2S.raceBuild(c, Object.assign({}, c.build, { luck: luck(0.02) })),
         rivals: cup.rivals.map(function (r) { return { who: r.who, col: C2.KIDS[r.who].col, car: "c_red", build: Object.assign({}, r.build, { luck: CUP_RIVAL_PACE * luck(0.045) }) }; }),
         onDone: function (res) { self.cupResult(cup, res); } });
     }
@@ -4200,14 +4353,14 @@ var C2G = {
   },
   retryTip: function (c, cup, res) {
     if (res.out) return { slot: "roller", copy: ADVICE.crash };
-    var baseline = this.estimate(Team.build(c, c.build), cup.track, cup.laps).t;
+    var baseline = this.estimate(C2S.raceBuild(c, c.build), cup.track, cup.laps).t;
     var choices = [["motor", "turbo"], ["gear", "power"], ["gear", "super"], ["tire", "soft"], ["roller", "bearing"], ["body", "sleek"]];
     var best = null;
     choices.forEach(function (choice) {
       var slot = choice[0], id = choice[1];
       if (c.build[slot] === id) return;
       var build = Object.assign({}, c.build, { [slot]: id });
-      var trial = this.estimate(Team.build(c, build), cup.track, cup.laps);
+      var trial = this.estimate(C2S.raceBuild(c, build), cup.track, cup.laps);
       if (!trial.out && trial.t < baseline - 0.15 && (!best || trial.t < best.time)) {
         best = { slot: slot, part: C2S.part(slot, id), time: trial.t };
       }
@@ -4238,12 +4391,12 @@ var C2G = {
     var next = C2S.nextCup(c);
     logCampaign(c, res.out ? "Course out" : "Place " + place + (res.timing ?
       " · " + res.timing.hits + "/" + res.timing.tries + " boosts" : ""), cup);
-    if (prize && (!previous || previous.out || place < previous.place)) c.trophies.push({ art: won && cup.week % 5 === 0 ? "travel/trophy-" + cup.chapter : null, ic: cup.trophy[place - 1], zh: cup.zh + " 第" + place + "名", en: cup.en + " #" + place });
+    if (prize && (!previous || previous.out || place < previous.place)) c.trophies.push({ art: won && cup.finale ? "travel/trophy-" + cup.chapter : null, ic: cup.trophy[place - 1], zh: cup.zh + " 第" + place + "名", en: cup.en + " #" + place });
     save();
     var winner = res.order[0], friend = winner === "lucas" ? (res.order[1] || "kai") : winner;
     var line = winner === "lucas" ? [CAST[friend].zh + "：「恭喜你！下次我會更快喔！」", CAST[friend].en + ": \"Congrats! I'll be faster next time!\""] : [CAST[winner].zh + "：「好精彩的比賽！你的車也很快！」", CAST[winner].en + ": \"What a great race! Your car is fast too!\""];
     var retry = won ? null : this.retryTip(c, cup, res);
-    var ending = won && cup.week % 5 === 0 && !(c.chapterEndings && c.chapterEndings[cup.chapter]);
+    var ending = won && cup.finale && !(c.chapterEndings && c.chapterEndings[cup.chapter]);
     var nextLabel = won && next && next.chapter > cup.chapter ?
       bi("繼續第 " + next.chapter + " 章", "Continue to Chapter " + next.chapter) : bi("下一場", "Next race");
     this.frame([cup.zh + " 結果", cup.en + " results"]);
@@ -4289,12 +4442,12 @@ Object.keys(C2G.LOCS).forEach(function (k) {
   var f = C2G[k]; if (typeof f !== "function") return;
   C2G[k] = function () { C2G.loc = C2G.LOCS[k]; Music.play(C2G.loc); return f.apply(this, arguments); };
 });
-/* The five cups in each chapter share a destination and a story objective. */
+/* The three cups in each chapter share a destination and a story objective. */
 var CHAPTERS = [
   {
     title: ["小小賽車手", "The Rookie Racer"],
     intro: [
-      ["kai", "台北有五場比賽。我們先在社區試車，再去公園練彎道。", "Taipei has five cups. Let's test the car in the neighborhood, then practice corners at the park."],
+      ["kai", "台北有三場比賽。我們先在社區試車，再到學校和台北盃。", "Taipei has three cups. Let's test the car in the neighborhood, then race at the school and the Taipei Final."],
       ["benny", "雷克斯在河岸留下了一張圈速表。我們可以記下每圈的時間，找出哪裡變慢。", "Rex left a lap chart at the riverside. Let's time our laps and find out where we slow down."],
       ["lucas", "第一站是台北盃。總有一天，我們要一起站上世界大賽的跑道！", "The Taipei Final is our first big goal. Someday we'll race in the World Championship together!"]
     ],
@@ -4307,7 +4460,7 @@ var CHAPTERS = [
     title: ["城市爭霸戰", "City Rivals"],
     intro: [
       ["max", "往南走，先到桃園，再去新竹、台中和台南。打工可以存錢，學校的知識也用得上。", "We're heading south through Taoyuan, Hsinchu, Taichung, and Tainan. Earn money at work and put your school lessons to use."],
-      ["kai", "四座城市的檢查站都有同一個符號。每次只換一個零件，就知道是什麼造成差異。", "All four checkpoints have the same mark. Change one part at a time so we know what caused the difference."],
+      ["kai", "沿路的檢查站都有同一個符號。每次只換一個零件，就知道是什麼造成差異。", "The checkpoints along the route have the same mark. Change one part at a time so we know what caused the difference."],
       ["rex", "有人把數據藏在零件盒裡。我會先弄清楚！", "Someone hid test data in the parts boxes. I'll find out why!"]
     ],
     end: [
@@ -4567,6 +4720,61 @@ ratedUpgrades.sort(function (a, b) { return a.rank - b.rank || a.part.price - b.
 ratedUpgrades.forEach(function (entry, i) {
   entry.part.chapter = i < 25 ? 2 : i < 35 ? 3 : i < 45 ? 4 : 5;
 });
+/* One illustrated, race-linked lesson per school day in each chapter. */
+var SCHOOL_SKILLS = {
+  curve: ["彎道穩定", "corner stability", "+1%"],
+  hill: ["爬坡力", "hill power", "+1%"],
+  accel: ["加速度", "acceleration", "+1%"],
+  speed: ["最高速度", "top speed", "+1%"],
+  energy: ["續航力", "endurance", "+1%"],
+  boost: ["加速時間", "boost duration", "+0.10 s"]
+};
+var CAMPAIGN_SCHOOL = [
+  [
+    [["馬達和電路","Motor and circuit"],["電池、開關和馬達要接成一圈。車子不動時，先查電池和開關。","A battery, switch, and motor must make a complete loop. If the car won't start, check the batteries and switch first."],["檢查電池和開關","Check the batteries and switch"],["先換尾翼","Change the wing first"],"accel","x_battery","x_motor"],
+    [["軟硬輪胎","Soft and hard tires"],["軟胎在彎道抓地好。硬胎滾得快，適合直道多的跑道。","Soft tires grip in turns. Hard tires roll easily and suit tracks with long straights."],["急彎多就試軟胎","Try soft tires on a tight course"],["急彎多就只換馬達","Only change the motor for tight turns"],"curve","x_tires","track:twisty"],
+    [["導輪貼牆","Rollers and track walls"],["導輪沿牆轉動，讓車子留在跑道裡。上車前用手轉轉看。","Rollers spin against the walls and guide the car. Check that they spin freely before racing."],["讓導輪自由轉動","Check that rollers spin freely"],["把導輪卡住","Keep the rollers from spinning"],"curve","x_rollers","track:twisty"],
+    [["齒輪與爬坡","Gears and climbs"],["力量齒輪讓車比較容易上坡，但直道的最高速度可能較低。","Power gears make climbing easier, but can lower top speed on a straight."],["山坡多就試力量齒輪","Try power gears on a hilly course"],["山坡多就只換車殼顏色","Only repaint the shell for hills"],"hill","x_gears","track:hills"],
+    [["直道加速","Boost on the straight"],["互動比賽看到加速提示時再按。直道加速比彎道加速更容易控制。","Watch for the boost cue in an interactive race. A straight is a better place to boost than a turn."],["等直道的加速提示","Wait for the straightaway boost cue"],["看到彎道就按","Tap as soon as the car turns"],"boost","c_blue","track:oval"]
+  ],
+  [
+    [["零件預算","Parts budget"],["有 300 元，齒輪要 180 元，還剩 120 元。先買能解決跑道問題的零件。","A NT$180 gear set leaves NT$120 from NT$300. Spend first on the part that solves your track problem."],["先處理最慢的路段","Fix the biggest bottleneck first"],["只買最貴的零件","Buy whichever part costs the most"],"hill","x_gears","track:hills"],
+    [["直道和風阻","Straights and drag"],["長直道可以試流線車殼，再用同一條跑道計時。彎道多時也要看穩定度。","On long straights, try a streamlined shell and time it on the same course. On a technical track, check stability too."],["試流線車殼再計時","Time a streamlined shell"],["只看車殼的顏色","Judge the shell by its color"],"speed","x_body","track:oval"],
+    [["一次改一樣","Change one part at a time"],["用同一條跑道，只換輪胎。比較圈速和擦牆次數，就知道輪胎有沒有幫忙。","Keep the track the same and change only the tires. Compare lap times and wall scrapes to see what the tires changed."],["只換輪胎再比較","Swap only the tires and compare"],["一次換掉所有零件","Replace every part at once"],"curve","x_tires","track:twisty"],
+    [["出彎再加速","Accelerate after the turn"],["出彎後車速較低。加速快的車能更早回到直道速度。","A car slows in a turn. Good acceleration helps it regain speed sooner after the turn."],["比較出彎後的加速度","Compare acceleration after turns"],["只看最高速度","Look only at top speed"],"accel","x_motor","track:twisty"],
+    [["長賽與電力","Battery endurance"],["長賽要比較後半段圈速。短賽快的電池，跑到最後不一定也快。","Compare the later laps in a long race. The battery that wins a short sprint may fade before the finish."],["選後半段跑得穩的電池","Pick the battery that holds pace late"],["只看第一圈","Check only the first lap"],"energy","x_battery","track:oval"]
+  ],
+  [
+    [["看懂地形圖","Read the terrain map"],["地圖上坡道和彎道的符號不同。先找最長的坡，再決定要不要換力量齒輪。","Map symbols distinguish slopes from turns. Find the longest climb before choosing power gears."],["找到坡再試力量齒輪","Locate the climb and test power gears"],["看地圖的顏色挑車","Choose a car by the map color"],"hill","x_gears","track:hills"],
+    [["扭力與齒輪配對","Match torque and gearing"],["有扭力的馬達和力量齒輪能一起幫車爬坡。先在山道測試，再比較直道速度。","A torque motor and power gears can work together on a climb. Test them on the hill, then compare straight-line speed."],["在坡上測試馬達與齒輪","Test motor and gearing on a hill"],["只在平地測就決定","Decide after testing only on flat ground"],"hill","x_motor","x_gears"],
+    [["海岸彎道抓地","Grip on coastal curves"],["海岸賽道的彎道可能很急。選抓地好的胎和穩定的導輪，再比圈速。","A coastal course can have tight bends. Compare grippy tires and stable rollers, then time the laps."],["檢查抓地和導輪","Compare grip and rollers"],["只追求直道最高速度","Chase only top speed"],"curve","x_tires","x_rollers"],
+    [["固定車殼和底盤","Secure the body and chassis"],["出發前確認車殼、輪子和底盤不鬆動。穩定的底盤讓車比較不容易左右晃。","Before starting, check the shell, wheels, and chassis for loose parts. A stable chassis helps the car stay planted."],["檢查零件牢不牢","Check that the parts are secure"],["讓車殼保持鬆動","Leave the shell loose"],"curve","x_chassis","x_body"],
+    [["長距離配速","Pace a long race"],["用每一圈的時間看車有沒有變慢。若後兩圈明顯變慢，就比較續航力。","Use lap times to see whether pace drops. If the last two laps slow down, compare endurance."],["比較最後兩圈","Compare the final two laps"],["只記最快的一圈","Record only the fastest lap"],"energy","x_battery","track:hills"]
+  ],
+  [
+    [["同一把碼錶","Use the same stopwatch method"],["每趟都從起點計時，到終點停止，圈數相同才公平。選平均圈速較快的配法。","Start timing at the line and stop at the finish. Use the same lap count and compare average laps."],["用相同圈數和起終點","Use the same lap count and timing lines"],["一台跑一圈，另一台跑三圈","Time one build for one lap and another for three"],"speed","c_blue","track:oval"],
+    [["選兩位隊友","Choose a pit crew"],["先看跑道再選隊友。彎道多可以選凱檢查導輪，長賽可以請花奈幫忙用電。","Pick teammates to suit the course. Kai helps with rollers for tight turns. Hana helps manage power for long races."],["按跑道需要搭配隊友","Choose the crew to match the course"],["每場只看隊友的名字","Pick by name alone for every race"],"curve","x_rollers","x_battery"],
+    [["起跑與加速時機","Launch and boost timing"],["車回到直道後再按加速。先看下一個彎有多近，別在彎前浪費好機會。","Boost after the car reaches a straight. Look ahead so a bend doesn't cut the opportunity short."],["等到直道再加速","Boost on the straight"],["在彎道最急的地方加速","Boost at the tightest part of the turn"],"boost","c_blue","track:twisty"],
+    [["快與穩的取捨","Trade speed for stability"],["尾翼可以讓車過彎更穩，卻可能降低直道速度。直接比較整場時間。","A wing can make cornering steadier while costing straight speed. Compare the whole race time."],["比較整場時間","Compare full race times"],["只量最長直道","Time only the longest straight"],"curve","L_rear_wing_big","track:twisty"],
+    [["交流測試記錄","Share engineering logs"],["記下零件、跑道和圈速，別隊才能重做測試。把加速差異和彎道差異分開看。","Log parts, track, and lap time so another team can repeat the test. Compare acceleration separately from cornering."],["一起寫下零件、跑道和圈速","Record parts, track, and lap time"],["只留下勝負","Keep only whether you won or lost"],"accel","x_motor","track:oval"]
+  ],
+  [
+    [["算出平均圈速","Calculate average lap time"],["三圈用了 36 秒，平均 12 秒。用總時間除以圈數，可以比較跑得穩不穩。","Three laps in 36 seconds average 12 seconds. Divide total time by lap count to compare pace."],["36 除以 3 等於 12","36 ÷ 3 = 12"],["36 減 3 等於 33","36 − 3 = 33"],"speed","c_blue","track:oval"],
+    [["阻尼與回彈","Damping and bounce"],["過坡頂時車可能彈起。制震器能幫車較快穩下來，測完再比較彎道和坡道的結果。","A car can bounce at a crest. Dampers help it settle. Test the difference on both turns and hills."],["測試制震器能不能讓車更穩","Test whether dampers settle the car"],["車子彈跳就只加最高速度","Increase only top speed if the car bounces"],"curve","x_chassis","track:hills"],
+    [["決賽電池策略","Finals battery strategy"],["比賽越長，後半段電力越重要。把兩種電池放在同一個配法上比較。","The second half matters more in a long final. Compare two batteries in the same build."],["用相同的車比較兩種電池","Compare two batteries in the same car"],["同時換電池、車殼和齒輪","Change battery, shell, and gears together"],"energy","x_battery","x_motor"],
+    [["安排決賽加速","Plan a finals boost"],["先在練習記下最長的安全直道。互動比賽時等提示再加速，讓加速維持得更久。","Find the longest safe straight in practice. In an interactive race, wait for the cue to get more from the boost."],["先找安全直道再抓時機","Scout a safe straight and time the boost"],["起跑前一直按","Tap repeatedly before the race starts"],"boost","c_blue","track:oval"],
+    [["全賽道調校","Tune for the whole track"],["用測試圈找出最慢路段，再試一項改變。爬坡慢就看扭力，出彎慢就比較加速度。","Find the slowest section in a test lap and try one change. Check torque for climbs and acceleration after turns."],["從最慢的路段找改法","Tune for the slowest section"],["只照別人的車買整套","Copy an entire build without testing"],"accel","x_motor","x_gears"]
+  ]
+].map(function (week, chapter) {
+  return week.map(function (row, day) {
+    var skill = SCHOOL_SKILLS[row[4]];
+    return { id: "race-school-" + chapter + "-" + day, day: day, sub: ["賽車課", "Race school"], ic: "📘",
+      title: row[0], skill: row[4], visual: row.slice(5),
+      cards: [row[1], ["比賽應用：" + row[2][0] + "。答對可提高" + skill[0] + "。", "Race application: " + row[2][1] + ". A correct answer earns " + skill[2] + " " + skill[1] + "."]],
+      quiz: [{ q: ["這場比賽，你會怎麼做？", "How would you prepare for this race?"], a: [row[2], row[3]], c: 0, why: row[1] }]
+    };
+  });
+});
 /* ===== Boot: title intro, menu, buttons, test hook ===== */
 (function () {
   Read.on = !(DB.settings && DB.settings.readOff);
@@ -4661,6 +4869,6 @@ window.__test = {
   }
 };
 </script>
-<div id="kaVer" data-v="3.4.7" data-d="2026-11-29">v3.4.7 · 2026-11-29</div>
+<div id="kaVer" data-v="3.4.8" data-d="2026-11-29">v3.4.8 · 2026-11-29</div>
 </body>
 </html>

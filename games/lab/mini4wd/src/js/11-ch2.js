@@ -14,7 +14,28 @@ var C2S = { // state helpers
   unlocked: function (c, p) {
     return !!p && (!p.chapter || this.chapter(c) >= p.chapter || this.has(c, p.slot, p.v));
   },
-  chapter: function (c) { var next = this.nextCup(c); return next ? Math.max(2, next.chapter) : 5; },
+  campaignChapter: function (c) { var next = this.nextCup(c); return next ? next.chapter : 5; },
+  chapter: function (c) { return Math.max(2, this.campaignChapter(c)); },
+  syncSchoolWeek: function (c) {
+    var chapter = this.campaignChapter(c);
+    if (chapter === c.schoolChapter) return false;
+    if (c.schoolChapter && chapter > c.schoolChapter) {
+      c.day = Math.max(c.day + (7 - this.dow(c)) % 7, (chapter - 1) * 7);
+      c.slot = 0;
+    }
+    c.schoolChapter = chapter;
+    return true;
+  },
+  schoolEffects: function (c) {
+    var earned = c.schoolSkills || {}, effects = {};
+    CAMPAIGN_SCHOOL.flat().forEach(function (lesson) {
+      if (earned[lesson.id]) effects[lesson.skill] = (effects[lesson.skill] || 0) + 1;
+    });
+    return effects;
+  },
+  raceBuild: function (c, build) {
+    return Object.assign({}, Team.build(c, build), { schoolTune: this.schoolEffects(c) });
+  },
   missingParts: function (c) {
     if (!c.hasKit || !c.build) return C2.SLOTS.filter(function (slot) { return slot[0] !== "wing" && slot[0] !== "damper"; });
     return C2.SLOTS.filter(function (slot) {
@@ -35,7 +56,7 @@ var C2S = { // state helpers
 function logCampaign(c, detail, cup) {
   if (G.tester || !window.KA) return;
   var wins = C2.CUPS.filter(function (race) { return C2S.won(c, race); }).length;
-  var current = cup || C2S.nextCup(c) || C2.CUPS[24];
+  var current = cup || C2S.nextCup(c) || C2.CUPS[C2.CUPS.length - 1];
   KA.progress({ where: "Chapter " + current.chapter + " · " + current.id, pct: wins / C2.CUPS.length * 100, detail: detail });
 }
 function clockSVG(t) { // "h:mm" -> analog clock face for the clock lessons
@@ -45,6 +66,13 @@ function clockSVG(t) { // "h:mm" -> analog clock face for the clock lessons
   return "<div class='clockpic'><svg viewBox='0 0 100 100'><circle cx='50' cy='50' r='46' fill='#fff' stroke='#222' stroke-width='5'/>" + n + hand(ma, 34, 3.5, "#1c7ed6") + hand(ha, 22, 6, "#e03131") + "<circle cx='50' cy='50' r='4' fill='#222'/></svg></div>";
 }
 function schoolVisual(lesson, card, index) {
+  if (lesson.visual) {
+    var skill = SCHOOL_SKILLS[lesson.skill];
+    return "<div class='schoolVisual schoolDiagram'>" + lesson.visual.map(function (name) {
+      return "<div class='schoolExample'><img src='" + (name.indexOf("track:") === 0 ? trackMap(name.slice(6)) : A(name)) + "' alt=''></div>";
+    }).join("") + "<div class='schoolExample'><strong class='schoolSign'>" + skill[2] + "</strong>" +
+      bi(skill[0], skill[1]) + "</div></div>";
+  }
   var title = lesson.title[1];
   function art(name) { return "<img src='" + A(name) + "' alt=''>"; }
   function item(content, z, e) { return "<div class='schoolExample'>" + content + (z ? bi(z, e) : "") + "</div>"; }
@@ -221,11 +249,14 @@ function trackCard(id, best) {
 var C2G = {
   /* ---------- screen frame ---------- */
   // which music each place plays
-  LOCS: { town: "town", school: "school", lesson: "school", test: "school", quiz: "school", home: "home", sleep: "home", store: "store", shop: "store", event: "store", testResult: "store", work: "work", noodle: "work", job: "work", deliver: "work", bank: "work", wash: "work", books: "work", cup: "story", pit: "story", cupResult: "story", route: "story", scout: "story", crew: "story", fieldLesson: "story", pitLesson: "story" },
+  LOCS: { town: "town", calendarScreen: "town", schoolReview: "school", school: "school", lesson: "school", test: "school", quiz: "school", home: "home", sleep: "home", store: "store", shop: "store", event: "store", testResult: "store", work: "work", noodle: "work", job: "work", deliver: "work", bank: "work", wash: "work", books: "work", cup: "story", pit: "story", cupResult: "story", route: "story", scout: "story", crew: "story", fieldLesson: "story", pitLesson: "story" },
   frame: function (title) {
-    $("#sC2").classList.remove("fullLesson", "catalogOpen");
+    $("#sC2").classList.remove("fullLesson", "catalogOpen", "kitShowcase", "plannerOpen");
     var c = C2S.get(), d = C2.DAYS[C2S.dow(c)], sl = C2.SLOTNAMES[Math.min(2, c.slot)];
-    $("#c2When").innerHTML = "📅 " + bi("第" + C2S.week(c) + "週 " + d[0] + " " + (c.slot > 2 ? "晚上" : sl[0]), "Week " + C2S.week(c) + " · " + d[1] + " · " + (c.slot > 2 ? "Night" : sl[1]));
+    var chapter = C2S.campaignChapter(c);
+    $("#c2When").innerHTML = "<span aria-hidden='true'>📅</span>" + bi("第" + chapter + "章 · " + d[0] + " " + (c.slot > 2 ? "晚上" : sl[0]),
+      "Chapter " + chapter + " · " + d[1] + " · " + (c.slot > 2 ? "Night" : sl[1]));
+    $("#c2When").onclick = function () { Read.stop(); C2G.calendarScreen(); };
     $("#c2Money").textContent = "💰 " + money(c.money);
     $("#c2Title").innerHTML = title ? bi(title[0], title[1]) : "";
     var exit = $("#workExit"), self = this;
@@ -266,6 +297,7 @@ var C2G = {
     cd.classList.toggle("c2Scroll", !!(opt && opt.scroll));
     cd.__pages = cd.__act = null;
     cd.innerHTML = (this.loc === "work" && this.jobId ? "<img class='jobBanner pin' src='" + A(this.jobArt || "school-work/" + this.jobId) + "' alt=''>" : "") + html;
+    cd.classList.toggle("dialogFit", !!cd.querySelector(".c2say") && !cd.querySelector(".lessonContent,.kitDisplay,.quiz,.join,.c2town,.menu,.jobBanner") && cd.children.length <= 3);
     cd.scrollTop = 0;
     setTimeout(function () { Pager.fit(cd, opt || {}); }, 0);
     return cd;
@@ -307,11 +339,12 @@ var C2G = {
   /* ---------- town map ---------- */
   town: function () {
     var c = C2S.get(), dow = C2S.dow(c), school = dow < 5 && c.slot === 0, night = c.slot > 2, cup = C2S.nextCup(c);
+    if (C2S.syncSchoolWeek(c)) { dow = C2S.dow(c); school = dow < 5 && c.slot === 0; night = c.slot > 2; save(); }
     if (c.resumeRace) { c.resumeRace = false; save(); }
     function loc(id, ic, z, e, sub, ok) { return "<button class='loc" + (ok ? "" : " off") + "' data-l='" + id + "'" + (ok ? "" : " aria-disabled='true'") + "><span class='ic'>" + ic + "</span>" + bi(z, e) + "<small>" + sub + "</small></button>"; }
     var lockS = bi("上學時間", "School time"), lockN = bi("太晚了", "Too late");
-    var testDone = c.tests[C2S.week(c)];
-    var schoolSub = school ? (dow === 4 ? bi("今天考試！", "Test today!") : bi("上課", "Lesson")) : bi("自由複習", "Review lessons");
+    var schoolLesson = CAMPAIGN_SCHOOL[C2S.campaignChapter(c) - 1][dow];
+    var schoolSub = school && schoolLesson ? bi(schoolLesson.title[0], schoolLesson.title[1]) : bi("自由複習", "Review lessons");
     var html = "<div class='c2town'>" +
       loc("school", "🏫", "學校", "School", schoolSub, true) +
       loc("store", "🏪", "模型店", "Hobby store", night ? lockN : school ? lockS : bi("買零件、測試", "Parts & testing"), !school && !night) +
@@ -328,36 +361,56 @@ var C2G = {
     else if (night) Read.pair("晚上了，回家睡覺吧。", "It's night. Go home to sleep.");
   },
   calendar: function (c) {
-    var w = C2S.week(c), cup = C2S.nextCup(c), t = c.tests[w];
-    return "<div class='c2cal'>" + C2.DAYS.map(function (d, i) {
-      var mark = i < 4 ? "📖" : i === 4 ? "📝" : i === 6 ? "💰" : "";
-      return "<span class='dd" + (i === C2S.dow(c) ? " now" : "") + "'><b>" + zh(d[0].slice(2)) + "</b>" + mark + "</span>";
-    }).join("") + "</div><div class='c2goal'>" + (cup ? bi(cup.zh, cup.en) : bi("世界冠軍", "World Champion")) +
-      (t ? " · " + (t.a ? "✅ A" : "📝 " + Math.round(t.pct * 100) + "%") : "") + "</div>";
+    var chapter = C2S.campaignChapter(c), lessons = CAMPAIGN_SCHOOL[chapter - 1], today = C2S.dow(c);
+    var races = C2.CUPS.filter(function (race) { return race.chapter === chapter; });
+    return "<div class='weekPlanner'>" + C2.DAYS.map(function (day, i) {
+      var lesson = lessons[i], race = races.find(function (entry) { return entry.raceDay === i; });
+      var current = i === today, done = lesson && c.schoolSkills && c.schoolSkills[lesson.id];
+      return "<article class='weekDay" + (current ? " isToday" : "") + "'" + (current ? " aria-current='date'" : "") + "><b>" +
+        bi(day[0], day[1]) + (current ? "<span class='todayStamp'>" + bi("今天", "Today") + "</span>" : "") + "</b>" +
+        "<div class='weekMorning'><small>" + bi("早上", "Morning") + "</small>" +
+        (lesson ? (done ? "✓ " : "") + bi(lesson.title[0], lesson.title[1]) : bi("自由複習", "Optional review")) + "</div>" +
+        "<div class='weekAfternoon'><small>" + bi("下午", "Afternoon") + "</small>" +
+        (race ? (C2S.won(c, race) ? "✓ " : "🏁 ") + bi(race.zh, race.en) : bi("練車、打工或探索", "Tune, work, or explore")) +
+        "</div></article>";
+    }).join("") + "</div><p class='weekNote'>" + bi("賽程是建議時間。贏得前一場就能參加下一場。", "Race days are suggested. Win the previous race to enter the next one.") + "</p>";
   },
-
-  /* ---------- school ---------- */
+  calendarScreen: function () {
+    var c = C2S.get(), self = this;
+    this.frame(["本週行程", "Weekly calendar"]);
+    $("#sC2").classList.add("plannerOpen");
+    var lesson = CAMPAIGN_SCHOOL[C2S.campaignChapter(c) - 1][C2S.dow(c)], next = C2S.nextCup(c);
+    var now = c.slot > 2 ? bi("回家休息，明天再出發。", "Rest at home and start again tomorrow.") :
+      c.slot === 0 && lesson ? bi("上課：" + lesson.title[0], "School: " + lesson.title[1]) :
+      next && next.raceDay === C2S.dow(c) ? bi("準備參加" + next.zh, "Prepare for the " + next.en) :
+      bi("可以練車、打工、探索或到學校複習。", "Tune, work, explore, or review at School.");
+    this.card("<div class='weekNow'><b>" + bi("現在可以做什麼？", "What to do now") + "</b>" + now + "</div>" + this.calendar(c) + "<div class='act'><button class='btn white' id='calendarTown'>" + bi("回小鎮", "Back to town") +
+      "</button><button class='btn white' id='calendarArena'>" + bi("比賽場", "Race arena") + "</button><button class='btn blue' id='calendarSchool'>" + bi("學校", "School") + "</button></div>", { scroll: true });
+    $("#calendarTown").onclick = function () { self.town(); };
+    $("#calendarArena").onclick = function () { self.cup(); };
+    $("#calendarSchool").onclick = function () { self.school(); };
+  },
   school: function () {
-    var c = C2S.get(), dow = C2S.dow(c), w = C2S.week(c);
-    var list = this.weekLessons(w);
-    if (!list || dow >= 5 || c.slot !== 0) {
-      var self = this, review = list || C2.LESSONS.concat(this.weekLessons(2));
-      this.frame(["自由複習", "Review lessons"]);
-      var card = this.card("<div class='c2parts'>" + review.map(function (lesson, i) {
-        return "<button class='btn white' data-review='" + i + "'>" + bi(lesson.title[0], lesson.title[1]) + "</button>";
-      }).join("") + "</div><div class='act'><button class='btn white' id='reviewTown'>" +
-        (dow < 5 && c.slot === 0 ? bi("下課", "Class over") : bi("回城鎮地圖", "Back to town")) + "</button></div>", { scroll: true });
-      $("#reviewTown").onclick = function () { Read.stop(); if (dow < 5 && c.slot === 0) self.advance(); else self.town(); };
-      $$("[data-review]", card).forEach(function (button) {
-        button.onclick = function () { self.lesson(review[+button.dataset.review], function () { self.school(); }, null, true); };
-      });
-      return;
-    }
-    if (dow < 4) { var today = list.filter(function (L) { return L.day === dow; }), self = this, k = 0;
-      return (function nextL() { var L = today[k]; k++; self.lesson(L, k < today.length ? nextL : null, w + "-" + dow + "-" + (k - 1)); })(); }
-    this.test(false);
+    var c = C2S.get(), today = CAMPAIGN_SCHOOL[C2S.campaignChapter(c) - 1][C2S.dow(c)], self = this;
+    if (!today || c.slot !== 0 || (c.lessons && c.lessons[today.id])) return this.schoolReview();
+    this.lesson(today, function () { self.advance(); }, today.id);
   },
-  weekLessons: function (w) { return w === 1 ? C2.LESSONS : (C2.LESSONS_W[w] || null); },
+  schoolReview: function (back) {
+    var c = C2S.get(), chapter = C2S.campaignChapter(c), self = this;
+    var review = CAMPAIGN_SCHOOL.slice(0, chapter).flat().concat(C2.LESSONS, C2.LESSONS_W[2]);
+    this.frame(["自由複習", "Review lessons"]);
+    var card = this.card("<div class='c2parts'>" + review.map(function (lesson, i) {
+      var learned = lesson.id && c.schoolSkills && c.schoolSkills[lesson.id];
+      return "<button class='btn white' data-review='" + i + "'>" + (learned ? "✓ " : "") + bi(lesson.title[0], lesson.title[1]) + "</button>";
+    }).join("") + "</div><div class='act'><button class='btn white' id='reviewTown'>" +
+      (typeof back === "function" ? bi("返回比賽", "Back to race") : C2S.dow(c) < 5 && c.slot === 0 ? bi("下課", "Class over") : bi("回城鎮地圖", "Back to town")) +
+      "</button></div>", { scroll: true });
+    $("#reviewTown").onclick = function () { Read.stop(); if (typeof back === "function") back(); else if (C2S.dow(c) < 5 && c.slot === 0) self.advance(); else self.town(); };
+    $$("[data-review]", card).forEach(function (button) {
+      button.onclick = function () { self.lesson(review[+button.dataset.review], function () { self.schoolReview(back); }, null, true); };
+    });
+  },
+  weekLessons: function (w) { return CAMPAIGN_SCHOOL[Math.min(w, CAMPAIGN_SCHOOL.length) - 1]; },
   lesson: function (L, then, key, review) {
     var c = C2S.get(), i = 0, self = this;
     this.frame([L.sub[0] + "：" + L.title[0], L.sub[1] + ": " + L.title[1]]);
@@ -371,11 +424,22 @@ var C2G = {
     }
     function quiz() {
       self.quiz(L.quiz, ["小考", "Quick quiz"], function (pts, max) {
-        if (!review) { c.lessons[key || L.day] = true; save(); }
+        var reward = "";
+        if (!review) c.lessons[key || L.day] = true;
+        if (L.skill) {
+          c.schoolSkills = c.schoolSkills || {};
+          if (pts > 0 && !c.schoolSkills[L.id]) {
+            c.schoolSkills[L.id] = true;
+            var skill = SCHOOL_SKILLS[L.skill];
+            reward = bi("獲得 " + skill[0] + " " + skill[2], "Earned " + skill[2] + " " + skill[1]);
+          } else if (!c.schoolSkills[L.id]) reward = bi("可以複習並再試一次。", "Review and try again to earn this skill.");
+        }
+        save();
         if (L.bonus) self.quiz([L.bonus], ["加分想一想", "Bonus challenge"], finish, { bonus: true });
         else finish();
         function finish() {
           self.card(self.say("teacher", "上完課了！你得到 " + pts + " / " + max + " 分。", "Lesson done! You got " + pts + " / " + max + ".") +
+            (reward ? "<div class='tip'>" + reward + "</div>" : "") +
             "<div class='act'><button class='btn blue' id='lDone'>" + (review ? bi("返回", "Back") : then ? bi("下一節課", "Next lesson") : bi("下課", "Class over")) + " ▶</button></div>");
           sfx("win");
           $("#lDone").onclick = function () { Read.stop(); if (then) then(); else C2G.advance(); };
@@ -384,7 +448,7 @@ var C2G = {
     }
     card();
   },
-  testQs: function () { var w = C2S.week(C2S.get()), q = []; (this.weekLessons(w) || C2.LESSONS).forEach(function (L) { q = q.concat(L.quiz); }); q = q.concat(w === 1 ? C2.TEST_EXTRA : (C2.TEST_EXTRA_W[w] || [])); return q.sort(function () { return Math.random() - 0.5; }).slice(0, 10); },
+  testQs: function () { return shuffle(this.weekLessons(C2S.campaignChapter(C2S.get())).flatMap(function (lesson) { return lesson.quiz; })); },
   test: function (retake) {
     var c = C2S.get(), w = C2S.week(c), self = this;
     this.frame(retake ? ["在家複習再考", "Study at home: retake"] : ["星期五考試", "Friday test"]);
@@ -520,7 +584,14 @@ var C2G = {
       var K = C2.KIT;
       body = this.say("max", "從頭做一台自己的車吧！先買入門底盤套件，裡面有底盤、車殼、普通馬達、高速齒輪和硬輪胎。", "Let's build your own car from scratch! First get the starter chassis kit: chassis, body, stock motor, speed gears and hard tires.") +
         "<div class='act'><button class='btn yellowBuy' id='bKit'>" + bi("買 " + K.zh, "Buy " + K.en) + " " + money(K.price) + "</button><button class='btn white' id='bOut'>🗺 " + bi("離開", "Leave") + "</button></div>";
-      this.card(body);
+      var kitParts = [["x_chassis", "底盤", "Chassis"], ["x_body", "車殼", "Body"],
+        ["x_motor", "馬達", "Motor"], ["x_gears", "齒輪", "Gears"], ["x_tires", "輪胎", "Tires"]];
+      var kitDisplay = "<div class='kitDisplay'><div class='kitCar'><img src='" + A("c_blue") + "' alt=''>" +
+        "<b>" + bi(K.zh, K.en) + " · " + money(K.price) + "</b></div><div class='kitParts'>" +
+        kitParts.map(function (part) { return "<figure><img src='" + A(part[0]) + "' alt=''><figcaption>" + bi(part[1], part[2]) +
+          "</figcaption></figure>"; }).join("") + "<div class='kitRoller'>" + bi("滾輪需另外選購。", "Choose rollers separately before racing.") + "</div></div></div>";
+      $("#sC2").classList.add("kitShowcase");
+      this.card(body.replace("<div class='act'>", kitDisplay + "<div class='act'>"), { scroll: true });
       $("#bKit").onclick = function () {
         if (c.money < K.price) { sfx("buzz"); return Read.pair("錢不夠喔。", "Not enough money."); }
         c.money -= K.price; c.hasKit = true; c.build = JSON.parse(JSON.stringify(K.build)); if (c.sticker) c.build.sticker = true;
@@ -574,8 +645,9 @@ var C2G = {
         ["#8ca8c5", "巴黎銀", "Paris Silver"], ["#9f3b52", "倫敦紅", "London Red"],
         ["#12a3b4", "紐約藍", "New York Blue"], ["#7948cc", "挑戰紫", "Challenge Violet"], ["#e3ae26", "冠軍金", "Champion Gold"]
       ];
+      var paintRaces = ["c21", "c21", "c23", "c23", "c25"];
       championshipColors.forEach(function (entry, index) {
-        if (C2S.won(c, C2.CUPS[20 + index])) paints.push(entry);
+        if (C2S.won(c, { id: "c" + (21 + index) }) || C2S.won(c, { id: paintRaces[index] })) paints.push(entry);
       });
       body = "<div class='box'><b>" + bi("車隊配色", "Team paint") + "</b><div class='act'>" + paints.map(function (paint) {
         return "<button class='btn white' data-livery='" + paint[0] + "' aria-pressed='" + ((c.build.livery || "orig") === paint[0]) + "'>" +
@@ -1057,7 +1129,7 @@ var C2G = {
   },
   route: function (chapter) {
     var c = C2S.get(), self = this, next = C2S.nextCup(c);
-    chapter = chapter || (next || C2.CUPS[24]).chapter;
+    chapter = chapter || (next || C2.CUPS[C2.CUPS.length - 1]).chapter;
     var current = CHAPTERS[chapter - 1];
     this.frame(["旅行地圖", "Race route"]);
     var tabs = CHAPTERS.map(function (entry, index) {
@@ -1072,7 +1144,7 @@ var C2G = {
       return "<div class='routeStop'><button class='btn white' data-stop='" + cup.id + "'" + (open ? "" : " disabled") + ">" +
         bi(cup.zh, cup.en) + " · " + bi(cup.location[0], cup.location[1]) + "</button><div>" + status + "</div></div>";
     }).join("");
-    var finale = C2.CUPS[chapter * 5 - 1];
+    var finale = C2.CUPS.find(function (cup) { return cup.chapter === chapter && cup.finale; });
     var ending = C2S.won(c, finale) ? "<button class='btn white' id='routeEnding'>" + bi("觀看章節結局", "Watch chapter ending") + "</button>" : "";
     var card = this.card("<div class='c2slots'>" + tabs + "</div><h2>" + bi(current.title[0], current.title[1]) + "</h2>" + ending + stops +
       "<div class='act'><button class='btn white' id='routeBack'>" + bi("回小鎮", "Back to town") + "</button></div>", { scroll: true });
@@ -1216,15 +1288,29 @@ var C2G = {
     var c = C2S.get(), self = this; slot = slot || this.pitSlot || "motor"; this.pitSlot = slot;
     if (cup === C2S.nextCup(c) && !c.resumeRace) { c.resumeRace = true; save(); }
     this.frame(["比賽前準備", "Get ready to race"]);
-    var est = this.estimate(Team.build(c, c.build), cup.track, cup.laps);
+    var est = this.estimate(C2S.raceBuild(c, c.build), cup.track, cup.laps);
+    var skills = C2S.schoolEffects(c);
+    var gains = Object.keys(skills).map(function (key) {
+      var skill = SCHOOL_SKILLS[key], amount = key === "boost" ? "+" + (skills[key] / 10).toFixed(2) + " s" : "+" + skills[key] + "%";
+      return "<span>" + bi(skill[0], skill[1]) + " " + amount + "</span>";
+    }).join("");
+    var schoolTime = "";
+    if (Object.keys(skills).some(function (key) { return key !== "boost"; })) {
+      var baseline = this.estimate(Team.build(c, c.build), cup.track, cup.laps);
+      if (!baseline.out && !est.out) schoolTime = "<span class='schoolTime'>" +
+        bi("課程調校前後", "Before and after school tuning") + " " + baseline.t.toFixed(2) + " s → " + est.t.toFixed(2) + " s</span>";
+    }
+    var schoolNote = "<div class='pitSchool'>" + (gains || bi("答對學校小考可提升賽車能力。", "Answer correctly in school to earn race bonuses.")) + schoolTime +
+      "<button class='btn white' id='puSchool'>" + bi("複習課程", "Review lessons") + "</button></div>";
     var slotBar = "<div class='c2slots'>" + C2.SLOTS.map(function (sl) { return "<button class='chip" + (sl[0] === slot ? " on" : "") + "' data-sl='" + sl[0] + "'>" + bi(sl[1], sl[2]) + "</button>"; }).join("") + "</div>";
     var items = C2.PARTS[slot].filter(function (p) { return C2S.has(c, slot, p.v) && C2S.unlocked(c, p); }).sort(byPrice).map(function (p) {
       return "<button class='opt" + ((c.build[slot] || "stock") === p.v ? " sel" : "") + "' data-v='" + p.v + "'><img class='thumb' src='" + partImg(slot, p) + "' alt=''>" + bi(p.zh, p.en) + partTags(slot, p.v) + "</button>"; });
     var cd = this.card("<div class='pin'><b>" + bi(cup.location[0] + " · " + cup.zh, cup.location[1] + " · " + cup.en) + "</b>" + trackCard(cup.track) + "<div class='est'>⏱ " + bi("預估 " + cup.laps + " 圈：", "Estimated " + cup.laps + " laps: ") + "<b>" + (est.out ? bi("會飛出去！", "Flies off!") : est.t.toFixed(1) + "s") + "</b>" +
-      (est.out ? " — " + bi("要裝滾輪", "fit rollers") : "") + "</div>" + slotBar + "</div>" + chunks(items, partCols()) +
+      (est.out ? " — " + bi("要裝滾輪", "fit rollers") : "") + "</div>" + schoolNote + slotBar + "</div>" + chunks(items, partCols()) +
       "<div class='act'><button class='btn red' id='puGo'>🏁 " + bi("自動比賽", "Auto race") + "</button><button class='btn white' id='puTown'>" + bi("回城鎮地圖", "Back to town") + "</button><button class='btn white' id='puCrew'>" + bi("隊友", "Teammates") + "</button><button class='btn white' id='puLesson'>" + bi("賽前練習", "Pit lesson") + "</button><button class='btn blue' id='puTiming'>" + bi("互動比賽", "Timing race") + "</button></div>");
     $$(".c2slots .chip", cd).forEach(function (b) { b.onclick = function () { sfx("tap"); self.pit(cup, b.dataset.sl); }; });
     $$(".opt", cd).forEach(function (b) { b.onclick = function () { if (!C2S.unlocked(c, C2S.part(slot, b.dataset.v))) return; c.build[slot] = b.dataset.v; save(); sfx("tap"); self.pit(cup, slot); }; });
+    $("#puSchool").onclick = function () { Read.stop(); self.schoolReview(function () { self.pit(cup, slot); }); };
     $("#puTown").onclick = function () { Read.stop(); self.town(); };
     $("#puCrew").onclick = function () { self.crew(cup); };
     $("#puLesson").onclick = function () { self.pitLesson(cup, slot); };
@@ -1262,7 +1348,8 @@ var C2G = {
       var luck = function (a) { return 1 + (Math.random() * 2 - 1) * a; };
       var boostTime = 1.5 + (Team.active(c, "sofia") ? 0.3 * Team.level(c, "sofia") : 0);
       if (c.lessonBoost === cup.id) boostTime += 0.5;
-      Race.start("race", { interactive: interactive, boostTime: boostTime, backdrop: "travel/scene-" + cup.chapter, track: cup.track, laps: cup.laps, build: Team.build(c, Object.assign({}, c.build, { luck: luck(0.02) })),
+      boostTime += (skills.boost || 0) * 0.1;
+      Race.start("race", { interactive: interactive, boostTime: boostTime, backdrop: "travel/scene-" + cup.chapter, track: cup.track, laps: cup.laps, build: C2S.raceBuild(c, Object.assign({}, c.build, { luck: luck(0.02) })),
         rivals: cup.rivals.map(function (r) { return { who: r.who, col: C2.KIDS[r.who].col, car: "c_red", build: Object.assign({}, r.build, { luck: CUP_RIVAL_PACE * luck(0.045) }) }; }),
         onDone: function (res) { self.cupResult(cup, res); } });
     }
@@ -1274,14 +1361,14 @@ var C2G = {
   },
   retryTip: function (c, cup, res) {
     if (res.out) return { slot: "roller", copy: ADVICE.crash };
-    var baseline = this.estimate(Team.build(c, c.build), cup.track, cup.laps).t;
+    var baseline = this.estimate(C2S.raceBuild(c, c.build), cup.track, cup.laps).t;
     var choices = [["motor", "turbo"], ["gear", "power"], ["gear", "super"], ["tire", "soft"], ["roller", "bearing"], ["body", "sleek"]];
     var best = null;
     choices.forEach(function (choice) {
       var slot = choice[0], id = choice[1];
       if (c.build[slot] === id) return;
       var build = Object.assign({}, c.build, { [slot]: id });
-      var trial = this.estimate(Team.build(c, build), cup.track, cup.laps);
+      var trial = this.estimate(C2S.raceBuild(c, build), cup.track, cup.laps);
       if (!trial.out && trial.t < baseline - 0.15 && (!best || trial.t < best.time)) {
         best = { slot: slot, part: C2S.part(slot, id), time: trial.t };
       }
@@ -1312,12 +1399,12 @@ var C2G = {
     var next = C2S.nextCup(c);
     logCampaign(c, res.out ? "Course out" : "Place " + place + (res.timing ?
       " · " + res.timing.hits + "/" + res.timing.tries + " boosts" : ""), cup);
-    if (prize && (!previous || previous.out || place < previous.place)) c.trophies.push({ art: won && cup.week % 5 === 0 ? "travel/trophy-" + cup.chapter : null, ic: cup.trophy[place - 1], zh: cup.zh + " 第" + place + "名", en: cup.en + " #" + place });
+    if (prize && (!previous || previous.out || place < previous.place)) c.trophies.push({ art: won && cup.finale ? "travel/trophy-" + cup.chapter : null, ic: cup.trophy[place - 1], zh: cup.zh + " 第" + place + "名", en: cup.en + " #" + place });
     save();
     var winner = res.order[0], friend = winner === "lucas" ? (res.order[1] || "kai") : winner;
     var line = winner === "lucas" ? [CAST[friend].zh + "：「恭喜你！下次我會更快喔！」", CAST[friend].en + ": \"Congrats! I'll be faster next time!\""] : [CAST[winner].zh + "：「好精彩的比賽！你的車也很快！」", CAST[winner].en + ": \"What a great race! Your car is fast too!\""];
     var retry = won ? null : this.retryTip(c, cup, res);
-    var ending = won && cup.week % 5 === 0 && !(c.chapterEndings && c.chapterEndings[cup.chapter]);
+    var ending = won && cup.finale && !(c.chapterEndings && c.chapterEndings[cup.chapter]);
     var nextLabel = won && next && next.chapter > cup.chapter ?
       bi("繼續第 " + next.chapter + " 章", "Continue to Chapter " + next.chapter) : bi("下一場", "Next race");
     this.frame([cup.zh + " 結果", cup.en + " results"]);

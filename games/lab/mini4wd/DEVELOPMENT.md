@@ -116,3 +116,12 @@ The store uses the same six metrics for its left-side preview and selected-part 
 - Chapter 3 terrain survey, Chapter 4 pit inspector, and Chapter 5 timing desk use the existing shift and pay system. Existing travel art is reused.
 - Rival pace is 93% of the previous baseline. Deterministic testing at unfavorable speed rolls found 15–64 wins per race across at least three motors and four gears and tires. This is a simulated balance check.
 - All 48 teaching cards have card-specific visual supports, including labeled circuit states, diagrams for cornering, arithmetic groups, timing graphics, and bilingual vocabulary labels. Later weeks can review both teaching units.
+
+## v3.4.8 · Chapter school and race calendar
+
+- Five chapters contain three counted cups each. Each retains its championship finale and original race IDs. Older records, trophies, payments, and collections stay intact. The opening garage race is a warm-up.
+- Twenty-five race-linked lessons give each chapter a Monday–Friday curriculum. Each correct lesson quiz awards its benefit once. Missed lessons and the previous classroom bank are available under review.
+- The calendar marks today's day and time and recommends races Wednesday, Friday, and Saturday. Winning unlocks the next cup without a calendar or grade gate. The next chapter begins on a Monday.
+- The pit lists applied lesson bonuses and compares estimated time before and after school tuning. Lessons affect automatic and interactive physics; timed boost duration applies in interactive mode.
+- The starter-kit screen now illustrates the included parts and points out that rollers are separate. Short dialogue panels fit their contents and the calendar uses the full width.
+- Automated Chromium completed all 15 cups via live race loops using tuned tester builds. At five target screen sizes it checked the calendar, the starter kit, all 25 new lesson screens, and answer speaker controls. Physical iOS hardware, offline use, and family save behavior remain outside this test pass.

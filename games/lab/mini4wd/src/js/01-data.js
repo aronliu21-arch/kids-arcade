@@ -27,20 +27,20 @@ var SCENES = {
     ["kai", "看清楚喔：上坡、彎道，車子哪裡變慢？", "Watch closely: on the hill and in the curves, where does the car slow down?"]
   ]},
   park: { bg: "bg_park", lines: [
-    ["narr", "比賽日！公園的社區盃開始了！", "Race day! The Neighborhood Cup in the park is starting!"],
+    ["narr", "先到公園參加暖身賽！", "First, a warm-up race at the park!"],
     ["benny", "加油！加油！哇，你的車好帥！", "Go, go, go! Whoa, your car looks so cool!"],
     ["lucas", "謝謝！你是誰？", "Thanks! Who are you?"],
     ["benny", "我是小斌！我還沒有車，可是我最會加油了！", "I'm Benny! I don't have a car yet, but I'm the best cheerer!"],
     ["rex", "哼，新手。我的紅色火焰號裝了最快的齒輪，你贏不了的。", "Hmph, a beginner. My Red Blaze has the fastest gears. You can't win."],
     ["kai", "最快的齒輪不一定最好，要看跑道。", "The fastest gear isn't always the best. It depends on the track."],
-    ["max", "這條跑道有一個上坡和四個彎道。三圈決勝負！", "This track has one hill and four curves. Three laps to win!"]
+    ["max", "這條跑道有一個上坡和四個彎道。跑三圈，試試你的配法！", "This track has one hill and four curves. Test your setup for three laps!"]
   ]},
   win: { bg: "bg_park", lines: [
-    ["lucas", "我贏了！每一個零件都有幫忙！", "I won! Every single part helped!"],
-    ["rex", "哼……上坡輸了。下次我也要換力量齒輪。", "Hmph... I lost on the hill. Next time I'm getting power gears too."],
-    ["kai", "陸晨，你的車在彎道又快又穩。我們組一隊吧！", "Lucas, your car was fast AND steady in the curves. Let's make a team!"],
+    ["lucas", "暖身跑完了！每一個零件都有幫忙！", "Warm-up complete! Every part made a difference."],
+    ["rex", "嗯……上坡要有力氣。下次我也試試力量齒輪。", "That hill took power. I might try power gears next time."],
+    ["kai", "陸晨，我們一起研究彎道吧！我們組一隊！", "Lucas, let's work on cornering together. We can form a team!"],
     ["benny", "我也要！我負責加油，也要學組車！", "Me too! I'll cheer, and I'll learn to build!"],
-    ["lucas", "好！我們就叫藍色閃電隊！下一站：全國大賽，然後是世界大賽！", "Yes! We're Team Blue Bolt! Next stop: the national race, then the World Series!"],
+    ["lucas", "好！我們就叫藍色閃電隊！從社區盃一路挑戰世界大賽！", "Yes! We're Team Blue Bolt! From the Neighborhood Cup all the way to Worlds!"],
     ["narr", "第一集完。待續……", "End of Episode 1. To be continued..."]
   ]}
 };

@@ -459,7 +459,9 @@ var Race = {
     } else {
       if (adv === "good") adv = "hill";
       var head = me.out ? ["脫軌了，沒有跑完。", "Course out, the car didn't finish."] : ["第 " + place + " 名！", "Place: " + place + "!"];
-      maxSays(adv, "<button class='btn blue' id='aTune'>🔧 " + bi("調整再比一次", "Tune and race again") + "</button>");
+      maxSays(adv, "<button class='btn white' id='aTune'>🔧 " + bi("調整再試", "Tune and retry") + "</button>" +
+        "<button class='btn blue' id='aCampaign'>" + bi("繼續", "Continue") + "</button>");
+      $("#aCampaign").onclick = function () { Read.stop(); go("win"); };
       $("#ovlCard").insertAdjacentHTML("afterbegin", "<div class='big'>" + bi(head[0], head[1]) + "</div>");
       $("#aTune").onclick = function () { Read.stop(); closeOvl(); Tune.open(function () { go("race"); }, ["再比一次", "Race again"]); };
     }

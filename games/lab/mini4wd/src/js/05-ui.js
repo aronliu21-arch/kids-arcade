@@ -188,7 +188,7 @@ function refreshMenu() {
   $("#lucasSub").innerHTML = sub;
   $("#bRead").innerHTML = (Read.on ? "🔊 " : "🔇 ") + bi("讀出來", "Read aloud");
 }
-var STAGES = [["shop", "故事：模型店", "Story: hobby shop"], ["garage", "組車", "Build the car"], ["test", "測試跑道", "Test run"], ["park", "比賽日", "Race day"], ["race", "第一場比賽", "Race 1"], ["win", "結局", "Ending"], ["c2", "第二章", "Chapter 2"], ["c2pm", "第二章：下課後", "Ch 2: after school (Mon PM)"], ["c2cup", "第二章：比賽日", "Ch 2: cup day"], ["c2w2", "第二章：第二週", "Ch 2: week 2 (Mon)"]];
+var STAGES = [["shop", "故事：模型店", "Story: hobby shop"], ["garage", "組車", "Build the car"], ["test", "測試跑道", "Test run"], ["park", "比賽日", "Race day"], ["race", "暖身賽", "Warm-up race"], ["win", "結局", "Ending"], ["c2", "第二章", "Chapter 2"], ["c2pm", "第二章：下課後", "Ch 2: after school (Mon PM)"], ["c2cup", "第二章：比賽日", "Ch 2: cup day"], ["c2w2", "第二章：第二週", "Ch 2: week 2 (Mon)"]];
 function testerMenu() {
   var j = $("#jump");
   var chapters = CHAPTERS.map(function (chapter, index) {
@@ -248,10 +248,11 @@ function storyNext() {
 /* ---------- flow ---------- */
 function testChapter(chapter) {
   if (!G.tester || chapter < 1 || chapter > CHAPTERS.length) return;
-  var k = G.kd, c = k.c2 = C2S.fresh(), first = (chapter - 1) * 5;
+  var k = G.kd, c = k.c2 = C2S.fresh(), first = (chapter - 1) * RACE_DAYS.length;
   k.stage = "done";
   c.intro = true;
-  c.day = first * 7;
+  c.day = (chapter - 1) * 7;
+  c.schoolChapter = chapter;
   c.money = 3500;
   c.hasKit = true;
   c.build = Object.assign({}, C2.KIT.build, BEST);
@@ -314,8 +315,8 @@ function finishEpisode() {
     "<div class='big stars'>" + "⭐".repeat(stars) + "☆".repeat(3 - stars) + "</div>" +
     "<div style='text-align:center'>" + bi("科學問題：" + pts + " / " + max + " 分", "Science quiz: " + pts + " / " + max + " points") + "</div>" +
     "<div class='tip'>💡 " + bi(TIP[0], TIP[1]) + "</div>" +
-    "<div class='tip' style='background:#fff4e6'>🚧 " + bi("第二章開放了：自己做一台車！", "Chapter 2 is open: build your own car!") + "</div>" +
-    "<div class='act'><button class='btn blue' id='rContinue'>" + bi("繼續第二章", "Continue to Chapter 2") + "</button></div>");
+    "<div class='tip' style='background:#fff4e6'>🚧 " + bi("賽車旅程開放了：第一站是台北！", "The racing campaign is open. First stop: Taipei!") + "</div>" +
+    "<div class='act'><button class='btn blue' id='rContinue'>" + bi("開始賽車旅程", "Start the racing campaign") + "</button></div>");
   sfx("win");
   Read.pair(TIP[0], TIP[1]);
   $("#rContinue").onclick = function () { Read.stop(); go("c2"); };
