@@ -313,6 +313,12 @@ var Race = {
     var right = pr(p.x + acrossX, p.y + acrossY, p.z);
     if (left && right && left[0] > right[0]) { var swap = left; left = right; right = swap; }
     var bank = left && right ? Math.max(-0.3, Math.min(0.3, Math.atan2(right[1] - left[1], right[0] - left[0]))) : 0;
+    // v3.5.1: in curves the car turns with the road. Project a point ahead along the car's own heading,
+    // and lean/shear the rear sprite toward it (smoothed so it eases in and out of the curve).
+    var ah = pr(p.x + Math.cos(p.h) * 3, p.y + Math.sin(p.h) * 3, p.z), yawT = 0;
+    if (ah && !c.r.out) yawT = Math.max(-0.6, Math.min(0.6, Math.atan2(ah[0] - X, Math.max(1, Y - ah[1]))));
+    c._yaw = c._yaw == null ? yawT : c._yaw + (yawT - c._yaw) * 0.18;
+    var yaw = c._yaw, shear = Math.max(-0.35, Math.min(0.35, Math.tan(yaw) * 0.45));
     if (!c.r.out && left && right) {
       // The rear sprite includes rollers out to 72% of its base width on each side.
       // Fit that footprint inside the local projected lane and anchor it at track height.
@@ -328,7 +334,7 @@ var Race = {
     var rim = c.build ? null : img(c.car.replace("c_", "r_"));
     if (c.build || (rim.complete && rim.naturalWidth)) {
       var width = w * 1.05, height;
-      x.save(); x.translate(X, Y); x.rotate(bank);
+      x.save(); x.translate(X, Y); x.rotate(bank + yaw * 0.18); x.transform(1 - Math.abs(yaw) * 0.12, 0, -shear, 1, 0, 0);
       if (c.build) {
         height = CarArt.draw(x, c.build, "rear", 0, 0, width, { col: c.col });
       } else {

@@ -298,6 +298,7 @@ var C2G = {
     $("#storeCompare").hidden = true;
     $("#storeCompare").replaceChildren();
     cd.classList.remove("paged");
+    cd.classList.remove("hasLab");
     cd.classList.toggle("c2Scroll", !!(opt && opt.scroll));
     cd.__pages = cd.__act = null;
     cd.innerHTML = (this.loc === "work" && this.jobId ? "<img class='jobBanner pin' src='" + A(this.jobArt || "school-work/" + this.jobId) + "' alt=''>" : "") + html;
@@ -427,15 +428,19 @@ var C2G = {
     var c = C2S.get(), i = 0, self = this;
     this.frame([L.sub[0] + "：" + L.title[0], L.sub[1] + ": " + L.title[1]]);
     $("#sC2").classList.add("fullLesson");
+    var labIntro = false; // small screens: teacher's line first, then the lab on its own page
     function card() {
       if (i >= L.cards.length) return quiz();
       var cd = L.cards[i];
-      self.card("<div class='c2sub'>" + L.ic + " " + bi(L.sub[0], L.sub[1]) + "</div>" + "<div class='wclk lessonContent'>" + self.say("teacher", cd[0], cd[1], true) + (L.lab && i === 0 ? "<div class='schoolLab'></div>" : schoolVisual(L, cd, i)) + "</div>" + "<div class='act'><button class='btn white' id='lAgain' aria-label='再聽一次 · Read lesson aloud'>🔊</button><button class='btn blue' id='lNext'>" + bi("下一張", "Next") + " ▶</button></div>", { scroll: true });
-      if (L.lab && i === 0) mountSchoolLab($(".schoolLab"), L.lab);
-      $("#lNext").onclick = function () { sfx("tap"); Read.stop(); i++; card(); };
+      var small = innerHeight < 500 || (innerWidth < 700 && innerHeight < 760);
+      var labNow = L.lab && i === 0 && (!small || labIntro);
+      self.card("<div class='c2sub'>" + L.ic + " " + bi(L.sub[0], L.sub[1]) + "</div>" + "<div class='wclk lessonContent" + (L.lab && i === 0 && small && labIntro ? " labOnly" : "") + "'>" + self.say("teacher", cd[0], cd[1], true) + (labNow ? "<div class='schoolLab'></div>" : L.lab && i === 0 ? "" : schoolVisual(L, cd, i)) + "</div>" + "<div class='act'><button class='btn white' id='lAgain' aria-label='再聽一次 · Read lesson aloud'>🔊</button><button class='btn blue' id='lNext'>" + bi("下一張", "Next") + " ▶</button></div>", { scroll: true });
+      $("#c2Card").classList.toggle("hasLab", !!labNow);
+      if (labNow) mountSchoolLab($(".schoolLab"), L.lab);
+      $("#lNext").onclick = function () { sfx("tap"); Read.stop(); if (L.lab && i === 0 && small && !labIntro) labIntro = true; else i++; card(); };
       var instruction = $(".labInstruction .dialogueAudio");
-      var z = cd[0] + (instruction ? " " + instruction.dataset.dialogueZh : "");
-      var e = cd[1] + (instruction ? " " + instruction.dataset.dialogueEn : "");
+      var lo = $(".labOnly"), z = (lo ? "" : cd[0]) + (instruction ? (lo ? "" : " ") + instruction.dataset.dialogueZh : "");
+      var e = (lo ? "" : cd[1]) + (instruction ? (lo ? "" : " ") + instruction.dataset.dialogueEn : "");
       Read.pair(z, e, CAST.teacher.pitch);
       $("#lAgain").onclick = function () { Read.say(z, e, CAST.teacher.pitch); };
     }

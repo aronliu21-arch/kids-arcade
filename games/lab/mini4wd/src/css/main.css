@@ -705,7 +705,7 @@ img.food.big{height:58px;max-width:80px}
 .circuitBoard .flow{fill:none;stroke:#fff59d;stroke-width:4;stroke-dasharray:6 14;opacity:0}
 .circuitBoard.on .flow{opacity:1;animation:flow .6s linear infinite}
 @keyframes flow{to{stroke-dashoffset:-20}}
-.circuitBoard .rotor{transform-origin:400px 150px;transform-box:view-box}
+.circuitBoard .rotor{transform-origin:430px 150px;transform-box:view-box}
 .circuitBoard.on .rotor{animation:spin .35s linear infinite}
 @keyframes spin{to{transform:rotate(360deg)}}
 .circuitBoard .tapme{animation:asmBlink 1s infinite alternate}
@@ -736,3 +736,25 @@ img.food.big{height:58px;max-width:80px}
 }
 @media(max-height:500px){.asmZone .e{display:none}.asmZone{font-size:9px}}
 .asmWrap>div:last-child{flex:1;min-width:0}
+/* v3.5.1 stat change arrows */
+.stat{position:relative}.stat>em{position:absolute;right:6px;bottom:0;font-style:normal;font-weight:900;font-size:14px;line-height:1;animation:dPop 1.6s ease-out forwards;pointer-events:none}
+.stat>em.dUp{color:#2f9e44}.stat>em.dDn{color:#e03131}
+@keyframes dPop{0%{transform:scale(1.8)}20%{transform:scale(1)}80%{opacity:1}100%{opacity:.6}}
+/* v3.5.1: lesson cards with a hands-on lab fit one screen; the Next row never scrolls away */
+#c2Card.c2Scroll>.act{position:sticky;bottom:0;z-index:3;background:linear-gradient(rgba(255,253,245,0),#fffdf5 28%);padding-top:10px;margin-top:auto}
+#c2Card.hasLab>.c2sub{display:none}
+#sC2.fullLesson #c2Card.hasLab .lessonContent{flex:1 1 auto;min-height:0;overflow:hidden;gap:6px}
+#sC2.fullLesson #c2Card.hasLab .lessonContent .c2say{font-size:clamp(14px,1.7vw,22px);flex:none}
+#c2Card.hasLab .c2say img{width:clamp(40px,6vh,64px);height:auto}
+#sC2.fullLesson #c2Card.hasLab .lessonContent>.schoolLab{flex:1 1 auto;min-height:0;overflow:hidden;display:grid;grid-template-columns:minmax(0,1fr) minmax(170px,32%);grid-template-rows:auto auto minmax(0,1fr);grid-template-areas:"head head" "body btns" "body result";gap:6px 10px}
+#c2Card.hasLab .labHead{grid-area:head}#c2Card.hasLab .labHead>b{display:none}
+#c2Card.hasLab .labBody{grid-area:body;min-height:0;display:flex;justify-content:center;align-items:center}
+#c2Card.hasLab .labBtns{grid-area:btns;margin:0}#c2Card.hasLab .labBtns:empty{display:none}
+#c2Card.hasLab .labResult{grid-area:result;overflow:auto;min-height:0;align-self:start;max-height:100%}
+#c2Card.hasLab .circuitBoard{height:100%;max-height:100%;width:auto;max-width:100%;aspect-ratio:520/290}
+#c2Card.hasLab .circuitBoard svg{height:100%;width:100%}
+#c2Card.hasLab .duelCv{max-height:100%;max-width:100%}
+@media(max-width:600px){#sC2.fullLesson #c2Card.hasLab .lessonContent>.schoolLab{grid-template-columns:1fr;grid-template-rows:auto minmax(0,1fr) auto auto;grid-template-areas:"head" "body" "btns" "result"}#c2Card.hasLab .labResult{max-height:72px}}
+@media(max-height:500px){#sC2.fullLesson #c2Card.hasLab .lessonContent .c2say{font-size:13px}#c2Card.hasLab .c2say img{width:34px}#c2Card.hasLab .labInstruction{font-size:12px}}
+#c2Card.hasLab .lessonContent.labOnly>.c2say{display:none}
+@media(max-height:500px){#sC2.fullLesson #c2Card.hasLab{display:flex;flex-direction:row;align-items:stretch;gap:8px}#sC2.fullLesson #c2Card.hasLab>.lessonContent{flex:1 1 auto;min-width:0}#c2Card.hasLab>.act{flex-direction:column;justify-content:flex-end;position:static;background:none;margin:0;padding:0;width:auto;flex:none}#c2Card.hasLab>.act .btn{min-height:48px}}

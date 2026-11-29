@@ -713,7 +713,7 @@ img.food.big{height:58px;max-width:80px}
 .circuitBoard .flow{fill:none;stroke:#fff59d;stroke-width:4;stroke-dasharray:6 14;opacity:0}
 .circuitBoard.on .flow{opacity:1;animation:flow .6s linear infinite}
 @keyframes flow{to{stroke-dashoffset:-20}}
-.circuitBoard .rotor{transform-origin:400px 150px;transform-box:view-box}
+.circuitBoard .rotor{transform-origin:430px 150px;transform-box:view-box}
 .circuitBoard.on .rotor{animation:spin .35s linear infinite}
 @keyframes spin{to{transform:rotate(360deg)}}
 .circuitBoard .tapme{animation:asmBlink 1s infinite alternate}
@@ -744,6 +744,28 @@ img.food.big{height:58px;max-width:80px}
 }
 @media(max-height:500px){.asmZone .e{display:none}.asmZone{font-size:9px}}
 .asmWrap>div:last-child{flex:1;min-width:0}
+/* v3.5.1 stat change arrows */
+.stat{position:relative}.stat>em{position:absolute;right:6px;bottom:0;font-style:normal;font-weight:900;font-size:14px;line-height:1;animation:dPop 1.6s ease-out forwards;pointer-events:none}
+.stat>em.dUp{color:#2f9e44}.stat>em.dDn{color:#e03131}
+@keyframes dPop{0%{transform:scale(1.8)}20%{transform:scale(1)}80%{opacity:1}100%{opacity:.6}}
+/* v3.5.1: lesson cards with a hands-on lab fit one screen; the Next row never scrolls away */
+#c2Card.c2Scroll>.act{position:sticky;bottom:0;z-index:3;background:linear-gradient(rgba(255,253,245,0),#fffdf5 28%);padding-top:10px;margin-top:auto}
+#c2Card.hasLab>.c2sub{display:none}
+#sC2.fullLesson #c2Card.hasLab .lessonContent{flex:1 1 auto;min-height:0;overflow:hidden;gap:6px}
+#sC2.fullLesson #c2Card.hasLab .lessonContent .c2say{font-size:clamp(14px,1.7vw,22px);flex:none}
+#c2Card.hasLab .c2say img{width:clamp(40px,6vh,64px);height:auto}
+#sC2.fullLesson #c2Card.hasLab .lessonContent>.schoolLab{flex:1 1 auto;min-height:0;overflow:hidden;display:grid;grid-template-columns:minmax(0,1fr) minmax(170px,32%);grid-template-rows:auto auto minmax(0,1fr);grid-template-areas:"head head" "body btns" "body result";gap:6px 10px}
+#c2Card.hasLab .labHead{grid-area:head}#c2Card.hasLab .labHead>b{display:none}
+#c2Card.hasLab .labBody{grid-area:body;min-height:0;display:flex;justify-content:center;align-items:center}
+#c2Card.hasLab .labBtns{grid-area:btns;margin:0}#c2Card.hasLab .labBtns:empty{display:none}
+#c2Card.hasLab .labResult{grid-area:result;overflow:auto;min-height:0;align-self:start;max-height:100%}
+#c2Card.hasLab .circuitBoard{height:100%;max-height:100%;width:auto;max-width:100%;aspect-ratio:520/290}
+#c2Card.hasLab .circuitBoard svg{height:100%;width:100%}
+#c2Card.hasLab .duelCv{max-height:100%;max-width:100%}
+@media(max-width:600px){#sC2.fullLesson #c2Card.hasLab .lessonContent>.schoolLab{grid-template-columns:1fr;grid-template-rows:auto minmax(0,1fr) auto auto;grid-template-areas:"head" "body" "btns" "result"}#c2Card.hasLab .labResult{max-height:72px}}
+@media(max-height:500px){#sC2.fullLesson #c2Card.hasLab .lessonContent .c2say{font-size:13px}#c2Card.hasLab .c2say img{width:34px}#c2Card.hasLab .labInstruction{font-size:12px}}
+#c2Card.hasLab .lessonContent.labOnly>.c2say{display:none}
+@media(max-height:500px){#sC2.fullLesson #c2Card.hasLab{display:flex;flex-direction:row;align-items:stretch;gap:8px}#sC2.fullLesson #c2Card.hasLab>.lessonContent{flex:1 1 auto;min-width:0}#c2Card.hasLab>.act{flex-direction:column;justify-content:flex-end;position:static;background:none;margin:0;padding:0;width:auto;flex:none}#c2Card.hasLab>.act .btn{min-height:48px}}
 </style>
 </head>
 <body>
@@ -1063,7 +1085,7 @@ function carBars(b) {
   // safety: rollers keep it on the track; better rollers, wings and grip help; a very fast car is harder to keep on
   var safe = 0.05;
   if (b.roller !== "no") safe = ({ plastic: 0.45, yes: 0.55, alu: 0.62, four: 0.75, bearing: 0.85 }[b.roller] || 0.55) + ((PHYS.wing[b.wing || "none"].c) - 1) * 1.2 + (PHYS.tire[b.tire].grip - 0.9) * 0.3 - Math.max(0, s.top - 18) / 40;
-  return { speed: Math.min(1, (s.top - 12) / 16), hill: Math.min(1, (s.hill - 0.5) / 1.0), grip: b.roller !== "no" ? Math.min(1, (s.curve - 7) / 11) : 0.05, safe: Math.max(0.05, Math.min(1, safe)) };
+  return { speed: Math.min(1, (s.top - 12) / 16), hill: Math.min(1, (s.hill - 0.5) / 1.0), grip: Math.max(0.05, Math.min(1, ((b.roller !== "no" && b.roller ? s : carStats(Object.assign({}, b, { roller: "yes" }))).curve - 7) / 11)), safe: Math.max(0.05, Math.min(1, safe)) };
 }
 
 /* Tracks. Segments: S straight, C left curve (radius), R right curve (radius), H hill. Units are "track units". */
@@ -1738,10 +1760,14 @@ function finishEpisode() {
 function renderStats(el, b) {
   var s = carBars(b), rows = [
     ["最高速度", "Top speed", s.speed], ["上坡力氣", "Hill power", s.hill], ["彎道抓地", "Curve grip", s.grip], ["安全", "Safety", s.safe]];
+  var prev = el._prev || {}, now = {};
   el.innerHTML = "<b>" + bi("你的車", "Your car") + "</b>" + rows.map(function (r) {
-    var v = Math.max(0.04, Math.min(1, r[2]));
-    return "<div class='stat" + (v < 0.3 ? " warn" : "") + "'><span>" + bi(r[0], r[1]) + "</span><span class='bar'><i style='width:" + (v * 100).toFixed(0) + "%'></i></span></div>";
+    var v = Math.max(0.04, Math.min(1, r[2])), was = prev[r[1]], d = was == null ? 0 : v - was;
+    now[r[1]] = v;
+    var arrow = d > 0.005 ? "<em class='dUp'>▲</em>" : d < -0.005 ? "<em class='dDn'>▼</em>" : "";
+    return "<div class='stat" + (v < 0.3 ? " warn" : "") + "'><span>" + bi(r[0], r[1]) + "</span><span class='bar'><i style='width:" + (v * 100).toFixed(0) + "%'></i></span>" + arrow + "</div>";
   }).join("");
+  el._prev = now;
 }
 function pickHTML(p, b, chosen) {
   return "<div class='picks'><div class='lbl'>" + bi(p.zh, p.en) + "</div><div class='opts'>" + p.opts.map(function (o) {
@@ -2283,6 +2309,12 @@ var Race = {
     var right = pr(p.x + acrossX, p.y + acrossY, p.z);
     if (left && right && left[0] > right[0]) { var swap = left; left = right; right = swap; }
     var bank = left && right ? Math.max(-0.3, Math.min(0.3, Math.atan2(right[1] - left[1], right[0] - left[0]))) : 0;
+    // v3.5.1: in curves the car turns with the road. Project a point ahead along the car's own heading,
+    // and lean/shear the rear sprite toward it (smoothed so it eases in and out of the curve).
+    var ah = pr(p.x + Math.cos(p.h) * 3, p.y + Math.sin(p.h) * 3, p.z), yawT = 0;
+    if (ah && !c.r.out) yawT = Math.max(-0.6, Math.min(0.6, Math.atan2(ah[0] - X, Math.max(1, Y - ah[1]))));
+    c._yaw = c._yaw == null ? yawT : c._yaw + (yawT - c._yaw) * 0.18;
+    var yaw = c._yaw, shear = Math.max(-0.35, Math.min(0.35, Math.tan(yaw) * 0.45));
     if (!c.r.out && left && right) {
       // The rear sprite includes rollers out to 72% of its base width on each side.
       // Fit that footprint inside the local projected lane and anchor it at track height.
@@ -2298,7 +2330,7 @@ var Race = {
     var rim = c.build ? null : img(c.car.replace("c_", "r_"));
     if (c.build || (rim.complete && rim.naturalWidth)) {
       var width = w * 1.05, height;
-      x.save(); x.translate(X, Y); x.rotate(bank);
+      x.save(); x.translate(X, Y); x.rotate(bank + yaw * 0.18); x.transform(1 - Math.abs(yaw) * 0.12, 0, -shear, 1, 0, 0);
       if (c.build) {
         height = CarArt.draw(x, c.build, "rear", 0, 0, width, { col: c.col });
       } else {
@@ -3439,6 +3471,7 @@ var C2G = {
     $("#storeCompare").hidden = true;
     $("#storeCompare").replaceChildren();
     cd.classList.remove("paged");
+    cd.classList.remove("hasLab");
     cd.classList.toggle("c2Scroll", !!(opt && opt.scroll));
     cd.__pages = cd.__act = null;
     cd.innerHTML = (this.loc === "work" && this.jobId ? "<img class='jobBanner pin' src='" + A(this.jobArt || "school-work/" + this.jobId) + "' alt=''>" : "") + html;
@@ -3568,15 +3601,19 @@ var C2G = {
     var c = C2S.get(), i = 0, self = this;
     this.frame([L.sub[0] + "：" + L.title[0], L.sub[1] + ": " + L.title[1]]);
     $("#sC2").classList.add("fullLesson");
+    var labIntro = false; // small screens: teacher's line first, then the lab on its own page
     function card() {
       if (i >= L.cards.length) return quiz();
       var cd = L.cards[i];
-      self.card("<div class='c2sub'>" + L.ic + " " + bi(L.sub[0], L.sub[1]) + "</div>" + "<div class='wclk lessonContent'>" + self.say("teacher", cd[0], cd[1], true) + (L.lab && i === 0 ? "<div class='schoolLab'></div>" : schoolVisual(L, cd, i)) + "</div>" + "<div class='act'><button class='btn white' id='lAgain' aria-label='再聽一次 · Read lesson aloud'>🔊</button><button class='btn blue' id='lNext'>" + bi("下一張", "Next") + " ▶</button></div>", { scroll: true });
-      if (L.lab && i === 0) mountSchoolLab($(".schoolLab"), L.lab);
-      $("#lNext").onclick = function () { sfx("tap"); Read.stop(); i++; card(); };
+      var small = innerHeight < 500 || (innerWidth < 700 && innerHeight < 760);
+      var labNow = L.lab && i === 0 && (!small || labIntro);
+      self.card("<div class='c2sub'>" + L.ic + " " + bi(L.sub[0], L.sub[1]) + "</div>" + "<div class='wclk lessonContent" + (L.lab && i === 0 && small && labIntro ? " labOnly" : "") + "'>" + self.say("teacher", cd[0], cd[1], true) + (labNow ? "<div class='schoolLab'></div>" : L.lab && i === 0 ? "" : schoolVisual(L, cd, i)) + "</div>" + "<div class='act'><button class='btn white' id='lAgain' aria-label='再聽一次 · Read lesson aloud'>🔊</button><button class='btn blue' id='lNext'>" + bi("下一張", "Next") + " ▶</button></div>", { scroll: true });
+      $("#c2Card").classList.toggle("hasLab", !!labNow);
+      if (labNow) mountSchoolLab($(".schoolLab"), L.lab);
+      $("#lNext").onclick = function () { sfx("tap"); Read.stop(); if (L.lab && i === 0 && small && !labIntro) labIntro = true; else i++; card(); };
       var instruction = $(".labInstruction .dialogueAudio");
-      var z = cd[0] + (instruction ? " " + instruction.dataset.dialogueZh : "");
-      var e = cd[1] + (instruction ? " " + instruction.dataset.dialogueEn : "");
+      var lo = $(".labOnly"), z = (lo ? "" : cd[0]) + (instruction ? (lo ? "" : " ") + instruction.dataset.dialogueZh : "");
+      var e = (lo ? "" : cd[1]) + (instruction ? (lo ? "" : " ") + instruction.dataset.dialogueEn : "");
       Read.pair(z, e, CAST.teacher.pitch);
       $("#lAgain").onclick = function () { Read.say(z, e, CAST.teacher.pitch); };
     }
@@ -5374,6 +5411,37 @@ var Cheers = {
       wrap.append(a);
     });
   }
+  // v3.5.1: screens and cards that showed text without speaking read their opening lines aloud
+  function autoRead(root, maxBlocks) {
+    var t0 = Date.now();
+    setTimeout(function () {
+      if ((Read._t || 0) >= t0 || !root || !root.getClientRects().length || $("#ovl").classList.contains("on")) return;
+      var bl = $$(".bi", root).filter(function (b) { return !b.closest("button,.act,.btn,.opt,.ans,.menu,.picks,.stat") && !b.parentElement.closest(".bi") && b.getClientRects().length; }).slice(0, maxBlocks || 3);
+      var zs = [], es = [];
+      bl.forEach(function (b) { var t = plain(b); if (t[0]) zs.push(t[0]); if (t[1]) es.push(t[1]); });
+      if (zs.length || es.length) Read.pair(zs.join("。"), es.join(". "));
+    }, 350);
+  }
+  var show0 = window.show;
+  window.show = function (id) {
+    var r = show0.apply(this, arguments);
+    if (id === "sSelect") autoRead($("#sSelect"), 2);
+    return r;
+  };
+  if (window.C2G && C2G.card) {
+    var card0 = C2G.card;
+    C2G.card = function () { var cd = card0.apply(this, arguments); autoRead(cd, 3); return cd; };
+  }
+  // tapping a part choice (garage / tune) reads its name and what it does
+  document.addEventListener("click", function (e) {
+    var o = e.target.closest && e.target.closest(".opt[data-k]");
+    if (!o || o.closest("#sC2")) return;
+    setTimeout(function () {
+      var name = plain(o), sm = $("small", o);
+      var lines = sm ? sm.innerHTML.split(/<br\s*\/?>/i).map(function (h) { var d = document.createElement("div"); d.innerHTML = h; $$(".zy,.zt,rt", d).forEach(function (n) { n.remove(); }); return d.textContent.trim(); }) : [];
+      Read.pair(name[0] + "。" + (lines[0] || ""), name[1] + ". " + (lines[1] || ""));
+    }, 0);
+  });
   var pending = 0;
   new MutationObserver(function () { if (pending) return; pending = setTimeout(function () { pending = 0; addAnswerAudio(); }, 40); })
     .observe(document.body, { childList: true, subtree: true });
@@ -5752,6 +5820,6 @@ window.__test = {
   }
 };
 </script>
-<div id="kaVer" data-v="3.5.0" data-d="2026-11-29">v3.5.0 · 2026-11-29</div>
+<div id="kaVer" data-v="3.5.1" data-d="2026-11-29">v3.5.1 · 2026-11-29</div>
 </body>
 </html>

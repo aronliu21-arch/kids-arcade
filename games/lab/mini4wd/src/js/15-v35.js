@@ -221,6 +221,37 @@ var Cheers = {
       wrap.append(a);
     });
   }
+  // v3.5.1: screens and cards that showed text without speaking read their opening lines aloud
+  function autoRead(root, maxBlocks) {
+    var t0 = Date.now();
+    setTimeout(function () {
+      if ((Read._t || 0) >= t0 || !root || !root.getClientRects().length || $("#ovl").classList.contains("on")) return;
+      var bl = $$(".bi", root).filter(function (b) { return !b.closest("button,.act,.btn,.opt,.ans,.menu,.picks,.stat") && !b.parentElement.closest(".bi") && b.getClientRects().length; }).slice(0, maxBlocks || 3);
+      var zs = [], es = [];
+      bl.forEach(function (b) { var t = plain(b); if (t[0]) zs.push(t[0]); if (t[1]) es.push(t[1]); });
+      if (zs.length || es.length) Read.pair(zs.join("。"), es.join(". "));
+    }, 350);
+  }
+  var show0 = window.show;
+  window.show = function (id) {
+    var r = show0.apply(this, arguments);
+    if (id === "sSelect") autoRead($("#sSelect"), 2);
+    return r;
+  };
+  if (window.C2G && C2G.card) {
+    var card0 = C2G.card;
+    C2G.card = function () { var cd = card0.apply(this, arguments); autoRead(cd, 3); return cd; };
+  }
+  // tapping a part choice (garage / tune) reads its name and what it does
+  document.addEventListener("click", function (e) {
+    var o = e.target.closest && e.target.closest(".opt[data-k]");
+    if (!o || o.closest("#sC2")) return;
+    setTimeout(function () {
+      var name = plain(o), sm = $("small", o);
+      var lines = sm ? sm.innerHTML.split(/<br\s*\/?>/i).map(function (h) { var d = document.createElement("div"); d.innerHTML = h; $$(".zy,.zt,rt", d).forEach(function (n) { n.remove(); }); return d.textContent.trim(); }) : [];
+      Read.pair(name[0] + "。" + (lines[0] || ""), name[1] + ". " + (lines[1] || ""));
+    }, 0);
+  });
   var pending = 0;
   new MutationObserver(function () { if (pending) return; pending = setTimeout(function () { pending = 0; addAnswerAudio(); }, 40); })
     .observe(document.body, { childList: true, subtree: true });

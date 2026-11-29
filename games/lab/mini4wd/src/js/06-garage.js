@@ -2,10 +2,14 @@
 function renderStats(el, b) {
   var s = carBars(b), rows = [
     ["最高速度", "Top speed", s.speed], ["上坡力氣", "Hill power", s.hill], ["彎道抓地", "Curve grip", s.grip], ["安全", "Safety", s.safe]];
+  var prev = el._prev || {}, now = {};
   el.innerHTML = "<b>" + bi("你的車", "Your car") + "</b>" + rows.map(function (r) {
-    var v = Math.max(0.04, Math.min(1, r[2]));
-    return "<div class='stat" + (v < 0.3 ? " warn" : "") + "'><span>" + bi(r[0], r[1]) + "</span><span class='bar'><i style='width:" + (v * 100).toFixed(0) + "%'></i></span></div>";
+    var v = Math.max(0.04, Math.min(1, r[2])), was = prev[r[1]], d = was == null ? 0 : v - was;
+    now[r[1]] = v;
+    var arrow = d > 0.005 ? "<em class='dUp'>▲</em>" : d < -0.005 ? "<em class='dDn'>▼</em>" : "";
+    return "<div class='stat" + (v < 0.3 ? " warn" : "") + "'><span>" + bi(r[0], r[1]) + "</span><span class='bar'><i style='width:" + (v * 100).toFixed(0) + "%'></i></span>" + arrow + "</div>";
   }).join("");
+  el._prev = now;
 }
 function pickHTML(p, b, chosen) {
   return "<div class='picks'><div class='lbl'>" + bi(p.zh, p.en) + "</div><div class='opts'>" + p.opts.map(function (o) {
