@@ -107,6 +107,36 @@ canvas.living{display:block;border-radius:12px;background:#eef7ff;touch-action:n
 .toast{position:fixed;left:50%;bottom:18px;transform:translateX(-50%);background:#2b2118;color:#fff;padding:12px 18px;border-radius:14px;opacity:0;transition:.3s;pointer-events:none;z-index:60;max-width:90vw;text-align:center}
 .toast.on{opacity:1}
 @media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+
+/* v2.1 labelled controls */
+.btn.lb{display:flex;flex-direction:column;align-items:center;justify-content:center;line-height:1.05;padding:2px 8px;font-size:12px;gap:1px;min-height:52px}
+.btn.lb i{font-style:normal;font-size:20px}.btn.lb small{font-size:10px;font-weight:700;opacity:.9}
+.btn.lb span{white-space:nowrap}
+.btn.warn{background:#e03131!important;color:#fff}
+.pbar{gap:5px;padding-top:3px;padding-bottom:3px;background:#fff8ec}.pbar .gap{flex:1}
+.pbar .pglab{font-size:15px;min-width:74px;line-height:1.1}
+.btn[disabled]{opacity:.35}
+button:focus-visible,.cell:focus-visible{outline:4px solid #1c7ed6;outline-offset:2px}
+.cell[aria-pressed="true"]{outline:4px solid #e8590c}
+.cell span{display:block}
+.who .done{background:#2f9e44;color:#fff;font-weight:900;padding:0 12px}
+.cnt2{font-weight:800;font-size:12px;color:#8a7a66;white-space:nowrap}
+.chip.now{animation:pulse 1s ease-in-out 3}
+.choose2{display:grid;grid-template-columns:1fr 1fr;gap:10px}.choose2 button{min-height:110px;font-size:22px;font-weight:900;border-radius:18px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;background:#fff;box-shadow:0 4px 0 #e6d6bb}
+.choose2 button i{font-style:normal;font-size:40px}
+@media (orientation:portrait) and (max-width:500px){.btn.lb{padding:2px 4px;font-size:10px;min-height:48px}.btn.lb i{font-size:17px}.pbar .pglab{min-width:56px;font-size:13px}.top .t{font-size:14px}#eShare span,#eBack span{font-size:9px}}
+@media (orientation:landscape) and (max-height:500px){.btn.lb{min-height:42px;font-size:10px;padding:1px 6px}.btn.lb i{font-size:15px}.btn.lb small{display:none}.pbar{padding-top:1px;padding-bottom:1px}}
+
+#draw .emo>*{flex:0 0 auto}#draw .emo span{padding:0 6px 0 2px}
+#draw .tool{display:inline-flex;flex-direction:column;align-items:center;justify-content:center;line-height:1.05;padding:2px 8px}#draw .tool small{font-size:10px;font-weight:700;white-space:nowrap}
+.chip{touch-action:none;user-select:none;-webkit-user-select:none}.chip.drop{outline:4px dashed #1c7ed6;background:#d0ebff}
+@media (orientation:portrait) and (max-width:500px){#edit .pic{flex:0 0 31%}#edit .panel{flex:1 1 auto;height:auto}.tb{min-height:48px}.steps{min-height:44px}.panel{gap:4px;padding:6px}}
+@media (orientation:landscape) and (max-height:500px){#edit .bars{display:flex;background:#fff}#edit .bars>.top{box-shadow:none;padding:2px 3px;gap:3px}#edit .bars>.top:first-child{flex:0 1 auto}#edit .bars>.pbar{flex:1 1 auto;background:#fff}#edit #eTitle{display:none}#edit .pbar .gap{flex:0}
+  #edit .btn.lb{padding:1px 4px;min-width:44px}.pbar .pglab{min-width:52px;font-size:12px}.pbar .pglab small{display:none}#draw .tool small{display:none}.pager .btn{min-height:42px}.stepsH{font-size:11px}.steps{min-height:42px}}
+.stepsH{flex-wrap:wrap;row-gap:0}.stepsH>*{flex:none}
+@media (orientation:portrait) and (max-width:500px){.btn.lb span{white-space:normal;text-align:center;max-width:66px;font-size:9px;line-height:1.05}}
+@media (orientation:landscape) and (max-height:500px){#edit .btn.lb span{white-space:normal;text-align:center;max-width:58px;font-size:9px;line-height:1.05}}
+@media (orientation:portrait) and (max-width:500px){.pw{display:none}}
 </style>
 </head>
 <body>
@@ -123,16 +153,17 @@ canvas.living{display:block;border-radius:12px;background:#eef7ff;touch-action:n
 </section>
 <!-- EDITOR -->
 <section id="edit" class="screen">
-  <div class="top"><button class="btn" id="eBack">📚</button><button class="t" id="eTitle"></button>
-    <button class="btn" id="ePrev">◀</button><button class="btn pglab" id="ePg"></button><button class="btn" id="eNext">▶</button>
-    <button class="btn go" id="ePlay">▶️</button><button class="btn" id="eRead">📖</button></div>
+  <div class="bars"><div class="top"><button class="btn lb" id="eBack" aria-label="My Books 我的書"><i>📚</i><span>My Books 書架</span></button><button class="t" id="eTitle" aria-label="Book name 書名"></button>
+    <button class="btn lb green" id="eSave"><i>💾</i><span>Save book 存書</span><small id="eSaveSt">✓ Saved 已存</small></button><button class="btn lb" id="eShare"><i>📤</i><span>Share a copy 分享副本</span></button></div>
+  <div class="top pbar"><button class="btn lb" id="ePrev" aria-label="Previous page 上一頁"><i>◀</i><span>Prev 上一頁</span></button><button class="btn pglab" id="ePg" aria-label="Page tools 頁面工具"></button><button class="btn lb" id="eNext" aria-label="Next page 下一頁"><i>▶</i><span>Next 下一頁</span></button>
+    <span class="gap"></span><button class="btn lb" id="eAdd"><i>➕</i><span>Add page 新增一頁</span></button><button class="btn lb go" id="ePlay"><i>▶️</i><span>Play this page 播放本頁</span></button><button class="btn lb blue" id="eRead"><i>📖</i><span>Read whole book 閱讀全書</span></button></div></div>
   <div class="split"><div class="pic"><div id="eStage"></div></div><div class="panel" id="ePanel"></div></div>
 </section>
 <!-- READER -->
 <section id="read" class="screen">
-  <div class="top"><button class="btn" id="rBack">◀</button><div class="t" id="rTitle"></div><span class="pglab" id="rPg"></span></div>
+  <div class="top"><button class="btn lb" id="rBack"><i>◀</i><span id="rBackL">Back 返回</span></button><div class="t" id="rTitle"></div><span class="pglab" id="rPg"></span></div>
   <div class="pic" style="position:relative"><div id="rStage"></div><div id="rEnd"></div></div>
-  <div class="rbar"><button class="btn" id="rPrev">⏮</button><button class="btn" id="rAgain">🔁</button><button class="btn go" id="rNext">⏭</button></div>
+  <div class="rbar"><button class="btn lb" id="rPrev"><i>⏮</i><span>Previous 上一頁</span></button><button class="btn lb" id="rAgain"><i>🔁</i><span>Replay 重播</span></button><button class="btn lb go" id="rNext"><i>⏭</i><span>Next 下一頁</span></button></div>
 </section>
 <!-- POP-UP CARD -->
 <div id="sheet"><div class="card"><div class="shh"><b id="shT"></b><button class="btn" id="shX">✕</button></div><div id="shB" style="display:flex;flex-direction:column;gap:8px;min-height:0;flex:1"></div></div></div>
@@ -149,7 +180,7 @@ canvas.living{display:block;border-radius:12px;background:#eef7ff;touch-action:n
   <div class="bar emo" id="dbar3"></div>
   <div class="stage"><canvas id="dc" width="800" height="600"></canvas></div>
 </div>
-<div class="toast" id="toast"></div>
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
 <script src="../../../savepic.js"></script>
 <script src="../../../voice.js"></script>
 <script src="../../../gphotos.js"></script>
@@ -171,7 +202,7 @@ let AC=null;function boing(){try{AC=AC||new (window.AudioContext||window.webkitA
   g.gain.setValueAtTime(.25,t);g.gain.exponentialRampToValueAtTime(.001,t+.35);o.connect(g).connect(OUTN());o.start(t);o.stop(t+.4)}catch(e){}}
 const $=id=>document.getElementById(id);
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-const toast=m=>{const t=$('toast');t.textContent=m;t.classList.add('on');clearTimeout(t._h);t._h=setTimeout(()=>t.classList.remove('on'),2400)};
+const toast=(m,ms)=>{const t=$('toast');t.textContent=m;t.classList.add('on');clearTimeout(t._h);t._h=setTimeout(()=>t.classList.remove('on'),ms||3000)};
 /* ================= illustrated backgrounds (drawn once, cached) ================= */
 const W=800,H=600,BGC={};
 function grad(x,a,b,y0=0,y1=H){const g=x.createLinearGradient(0,y0,0,y1);g.addColorStop(0,a);g.addColorStop(1,b);return g}
@@ -221,20 +252,20 @@ const BG={
  home:x=>{x.fillStyle=grad(x,'#a5d8ff','#e7f5ff');x.fillRect(0,0,W,H);cloud(x,600,100,36);hills(x,440,'#8ce99a',12);x.fillStyle='#ffe8cc';x.fillRect(260,260,280,200);poly(x,[[240,270],[400,150],[560,270]],'#e8590c');
    x.fillStyle='#8d5524';x.fillRect(375,360,50,100);x.fillStyle='#74c0fc';x.fillRect(290,300,60,50);x.fillRect(450,300,60,50);tree(x,140,470,110);tree(x,680,470,100,'#37b24d');for(let i=0;i<14;i++)circ(x,40+i*55,500+(i%2)*15,7,i%2?'#ff8787':'#ffd43b')}};
 
-function bgCanvas(k){if(BGC[k])return BGC[k];const c=document.createElement('canvas');c.width=W;c.height=H;
-  if(k&&k.startsWith('img:')){const src=book&&book.media&&book.media[k.slice(4)];const x=c.getContext('2d');x.fillStyle='#fff';x.fillRect(0,0,W,H);if(!src)return c;const im=new Image();im.onload=()=>x.drawImage(im,0,0,W,H);im.src=src;BGC[k]=c;return c}try{(BG[k]||BG.meadow)(c.getContext('2d'))}catch(e){console.warn(e)}BGC[k]=c;return c}
+function bgCanvas(k,media){if(BGC[k])return BGC[k];media=media||(book&&book.media)||{};const c=document.createElement('canvas');c.width=W;c.height=H;
+  if(k&&k.startsWith('img:')){const src=media[k.slice(4)];const x=c.getContext('2d');x.fillStyle='#fff';x.fillRect(0,0,W,H);if(!src)return c;const im=new Image();im.onload=()=>x.drawImage(im,0,0,W,H);im.src=src;BGC[k]=c;return c}try{(BG[k]||BG.meadow)(c.getContext('2d'))}catch(e){console.warn(e)}BGC[k]=c;return c}
 
 /* ================= emoji → sticker ================= */
 const EMO={};
 function emojiSticker(e){if(EMO[e])return EMO[e];const c=document.createElement('canvas');c.width=c.height=260;const x=c.getContext('2d');x.font='200px "Apple Color Emoji","Segoe UI Emoji","Noto Color Emoji",serif';x.textAlign='center';x.textBaseline='middle';x.fillText(e,130,140);
   const d=x.getImageData(0,0,260,260).data;let x0=260,y0=260,x1=-1,y1=-1;for(let y=0;y<260;y++)for(let xx=0;xx<260;xx++)if(d[(y*260+xx)*4+3]>20){if(xx<x0)x0=xx;if(xx>x1)x1=xx;if(y<y0)y0=y;if(y>y1)y1=y}
   if(x1<0){x0=y0=0;x1=y1=259}const o=document.createElement('canvas');o.width=x1-x0+1;o.height=y1-y0+1;o.getContext('2d').drawImage(c,-x0,-y0);EMO[e]=sticker(o.toDataURL());return EMO[e]}
-const spriteOf=a=>a.img?sticker((book&&book.media[a.img])||''):emojiSticker(a.e);
+const spriteOf=(a,media)=>a.img?sticker(((media||(book&&book.media)||{})[a.img])||''):emojiSticker(a.e);
 
 /* ---- one audio output for everything (so the book movie can record voices + sounds) ---- */
 let OUT=null;function ACX(){AC=AC||new (window.AudioContext||window.webkitAudioContext)();if(AC.state==='suspended')AC.resume();return AC}
 function OUTN(){ACX();if(!OUT){OUT=AC.createGain();OUT.connect(AC.destination)}return OUT}
-const VERSION='v2.0';
+const VERSION='v2.1';
 let book=null,dirty=false;
 const RATE={sparkle:7,rain:70,storm:95,snow:16,bubbles:6,leaves:3,hearts:2.5,confetti:28,candy:3,fire:16};
 let stage=null;
@@ -327,7 +358,11 @@ function mountStage(el,getScene,opts={}){stopStage();const box=document.createEl
       if(a.m!=='fly'&&a.m!=='float'&&!(s.lift>0)){const ss=1-clamp(s.h/160,0,.6);g.fillStyle='rgba(0,0,0,.18)';g.beginPath();g.ellipse(s.x,s.y,Math.max(.5,ww*.38*ss),Math.max(.5,ww*.09*ss),0,0,7);g.fill()}
       g.save();g.translate(s.x,s.y-s.h-(s.lift||0));g.rotate((reduced?0:Math.sin(t*.8+s.phase)*(a.m==='fly'?.12:.05))+(s.rot||0));const br=a.m==='stay'&&!reduced?Math.sin(t*2.2+s.phase)*.025:0;
       g.scale((1-s.sq*.5-br*.5)*s.face*(a.e&&!a.img?-1:1),1+s.sq+br);g.drawImage(sp.c,-ww/2,-hh,ww,hh);g.restore();g.globalAlpha=1;
-      if(S.director&&S.sel===a.id){g.setLineDash([10,8]);g.lineWidth=4;g.strokeStyle='#e8590c';g.strokeRect(s.x-ww/2-6,s.y-s.h-(s.lift||0)-hh-6,ww+12,hh+12);g.setLineDash([])}
+      if(S.director&&S.sel===a.id){const bx=s.x-ww/2-8,by=s.y-s.h-(s.lift||0)-hh-8;g.save();g.shadowColor='#ffd43b';g.shadowBlur=18;g.setLineDash([14,8]);g.lineWidth=7;g.strokeStyle='#e8590c';g.strokeRect(bx,by,ww+16,hh+16);g.restore();
+        g.font='800 20px -apple-system,system-ui,"PingFang TC",sans-serif';g.textAlign='left';const tl='✓ Selected 已選',tw=g.measureText(tl).width+14;g.fillStyle='#e8590c';g.fillRect(clamp(bx,0,W-tw),Math.max(0,by-28),tw,28);g.fillStyle='#fff';g.fillText(tl,clamp(bx,0,W-tw)+7,Math.max(0,by-28)+21)}
+      if(opts.cue&&opts.cue()===a.id&&!reduced){const bob=Math.abs(Math.sin(t*4))*16,cy=Math.max(70,s.y-s.h-(s.lift||0)-hh-20-bob);g.font='54px serif';g.textAlign='center';g.fillText('👇',s.x,cy);
+        g.font='800 22px -apple-system,system-ui,"PingFang TC",sans-serif';const tl='Tap me! 點我!',tw=g.measureText(tl).width+20;g.fillStyle='#e8590c';g.beginPath();g.roundRect?g.roundRect(s.x-tw/2,cy-92,tw,36,18):g.rect(s.x-tw/2,cy-92,tw,36);g.fill();g.fillStyle='#fff';g.fillText(tl,s.x,cy-67)}
+      else if(opts.cue&&opts.cue()===a.id){g.font='800 22px sans-serif';g.textAlign='center';g.fillStyle='#e8590c';g.fillText('👇 Tap me! 點我!',s.x,Math.max(30,s.y-hh-20))}
       const md=s.mood2||a.mood;if(md&&!reduced&&al>.5){g.font='38px serif';g.textAlign='center';g.fillText(md,s.x+ww*.42,s.y-s.h-(s.lift||0)-hh*.8)}
       const sayTxt=s.sayT>0?s.sayTxt:(a.say&&sc.sayId===a.id&&!S.running?a.say:'');if(sayTxt&&al>.5){g.font='700 24px -apple-system,system-ui,"PingFang TC",sans-serif';g.textAlign='center';const lines=wrap(g,(sayTxt),300),bw=Math.max(...lines.map(l=>g.measureText(l).width))+30,bh=lines.length*28+18;
         let bx=clamp(s.x-bw/2,8,W-bw-8),by=Math.max(8,s.y-s.h-(s.lift||0)-hh-bh-22);g.fillStyle='#fff';g.strokeStyle='#2b2118';g.lineWidth=3;g.beginPath();g.roundRect?g.roundRect(bx,by,bw,bh,16):g.rect(bx,by,bw,bh);g.fill();g.stroke();
@@ -424,15 +459,51 @@ async function recStart(onTick,onDone){if(!recSupported())throw new Error('no mi
     const fr=new FileReader();fr.onload=()=>onDone(fr.result,(Date.now()-REC.t0)/1000);fr.readAsDataURL(blob);REC.mr=null};
   mr.start(250);REC.timer=setInterval(()=>{const s=(Date.now()-REC.t0)/1000;onTick&&onTick(s);if(s>=10)recStop()},200)}
 function recStop(){try{REC.mr&&REC.mr.state!=='inactive'&&REC.mr.stop()}catch(e){}}
-/* ================= the book shelf: saved on this iPad (IndexedDB) ================= */
-let dbp=null;
-function db(){if(dbp)return dbp;dbp=new Promise((res,rej)=>{try{const r=indexedDB.open('story-books-1',1);r.onupgradeneeded=()=>r.result.createObjectStore('books',{keyPath:'id'});r.onsuccess=()=>res(r.result);r.onerror=()=>rej(r.error)}catch(e){rej(e)}});return dbp}
-async function dbPut(s){try{const d=await db();await new Promise((res,rej)=>{const t=d.transaction('books','readwrite');t.objectStore('books').put(s);t.oncomplete=res;t.onerror=()=>rej(t.error)});return true}catch(e){console.warn(e);return false}}
-async function dbAll(){try{const d=await db();return await new Promise(res=>{const r=d.transaction('books').objectStore('books').getAll();r.onsuccess=()=>res(r.result||[]);r.onerror=()=>res([])})}catch(e){return[]}}
-async function dbDel(id){try{const d=await db();await new Promise(res=>{const t=d.transaction('books','readwrite');t.objectStore('books').delete(id);t.oncomplete=res;t.onerror=res})}catch(e){}}
-function touch(){dirty=true;if(book)book.updated=Date.now()}
-async function saveNow(){if(!book||!dirty||window.BOOK_EMBED)return;dirty=false;if(!await dbPut(book)){dirty=true;toast('⚠️ Could not save — iPad storage may be full 存不下,iPad 空間可能滿了')}}
-setInterval(saveNow,30000);document.addEventListener('visibilitychange',()=>{if(document.hidden)saveNow()});addEventListener('pagehide',saveNow);
+/* ================= the book shelf: saved on this iPad (IndexedDB) =================
+   Saving rules (v2.1): every edit bumps book.rev and schedules a save; saves run one at a time in order, each is read back
+   to confirm, and leaving the editor / reading / sharing waits for the save. A failed save never sends the child back to
+   the older copy: the draft stays open with a "Try again" message. Safari can drop the database connection, so a
+   failed call reopens it once before giving up. */
+let dbp=null,DBH=null;
+function db(){if(dbp)return dbp;dbp=new Promise((res,rej)=>{try{const r=indexedDB.open('story-books-1',1);r.onupgradeneeded=()=>r.result.createObjectStore('books',{keyPath:'id'});
+  r.onsuccess=()=>{const d=r.result;DBH=d;d.onclose=()=>{dbp=null;DBH=null};d.onversionchange=()=>{try{d.close()}catch(e){}dbp=null;DBH=null};res(d)};r.onerror=()=>{dbp=null;rej(r.error)};r.onblocked=()=>{dbp=null;rej(new Error('blocked'))}}catch(e){dbp=null;rej(e)}});return dbp}
+const pause=ms=>new Promise(r=>setTimeout(r,ms));
+async function withDb(fn){let err;for(let k=0;k<2;k++){try{return await fn(await db())}catch(e){err=e;console.warn('db',e);try{dbp&&(await dbp).close()}catch(_){}dbp=null;await pause(200)}}throw err}
+const txDone=t=>new Promise((res,rej)=>{t.oncomplete=res;t.onerror=()=>rej(t.error||new Error('tx error'));t.onabort=()=>rej(t.error||new Error('tx abort'))});
+const reqP=r=>new Promise((res,rej)=>{r.onsuccess=()=>res(r.result);r.onerror=()=>rej(r.error)});
+function dbPut(s){return withDb(async d=>{const t=d.transaction('books','readwrite');t.objectStore('books').put(s);await txDone(t)})}
+function dbGet(id){return withDb(d=>reqP(d.transaction('books').objectStore('books').get(id)))}
+async function dbAll(){try{return (await withDb(d=>reqP(d.transaction('books').objectStore('books').getAll())))||[]}catch(e){toast('⚠️ Could not open My Books — reload the page 書架打不開,請重新整理');return[]}}
+async function dbDel(id){try{await withDb(async d=>{const t=d.transaction('books','readwrite');t.objectStore('books').delete(id);await txDone(t)})}catch(e){}}
+
+const SV={chain:Promise.resolve(true),timer:0,saved:{},state:'saved'};
+function markLoaded(bk){SV.saved[bk.id]=bk.rev||0;setSaveUI('saved')}
+// call after every change to the open book
+function touch(){if(!book)return;book.updated=Date.now();book.rev=(book.rev||0)+1;dirty=true;setSaveUI('dirty');clearTimeout(SV.timer);SV.timer=setTimeout(flushSave,400)}
+// save the open book now (queued after any save in flight). Resolves true once the newest edits are safely stored.
+function flushSave(){clearTimeout(SV.timer);const bk=book;if(!bk||window.BOOK_EMBED)return Promise.resolve(true);SV.chain=SV.chain.then(()=>saveBook(bk),()=>saveBook(bk));return SV.chain}
+async function saveBook(bk){const want=bk.rev||0;if((SV.saved[bk.id]??-1)>=want&&SV.saved[bk.id]!=null)return true;
+  if(bk===book)setSaveUI('saving');
+  try{let rev=0;await withDb(async d=>{rev=bk.rev||0;const t=d.transaction('books','readwrite');t.objectStore('books').put(bk);await txDone(t)});
+    const back=await dbGet(bk.id);if(!back||(back.rev||0)<rev)throw new Error('read-back mismatch');
+    SV.saved[bk.id]=Math.max(SV.saved[bk.id]??-1,rev);try{localStorage.removeItem('sm.draft.'+bk.id)}catch(e){}
+    if(bk===book){const fresh=(bk.rev||0)<=SV.saved[bk.id];if(fresh)dirty=false;setSaveUI(fresh?'saved':'dirty');if(!fresh){clearTimeout(SV.timer);SV.timer=setTimeout(flushSave,300)}}return true}
+  catch(e){console.warn('save failed',e);try{localStorage.setItem('sm.draft.'+bk.id,JSON.stringify(bk))}catch(_){}if(bk===book)setSaveUI('error');return false}}
+// before leaving the editor, reading or sharing: wait for the save; on failure keep the child here with a retry
+async function ensureSaved(){if(!book||window.BOOK_EMBED)return true;if(await flushSave())return true;saveFailBox();return false}
+function saveFailBox(){const b=sheet('⚠️ Not saved yet 還沒存好');b.innerHTML=`<div style="font-size:17px;font-weight:700">Your changes are still here, but they could not be saved to My Books. 你的修改還在,但還沒有存進書架。</div>
+  <div class="bigrow"><button class="btn go" id="sfRetry" style="min-height:58px">🔁 Try again 再試一次</button><button class="btn" id="sfStay" style="min-height:58px">✏️ Keep editing 繼續編輯</button></div>`;
+  $('sfStay').onclick=closeSheet;$('sfRetry').onclick=async()=>{$('sfRetry').textContent='Saving… 儲存中';const ok=await flushSave();if(ok){closeSheet();toast('✅ Saved to My Books 已存到我的書')}else{$('sfRetry').textContent='🔁 Try again 再試一次';toast('Still not saved — try again in a moment 還是沒存好')}}}
+function setSaveUI(st){SV.state=st;const el=$('eSaveSt');if(!el)return;el.textContent={saved:'✓ Saved 已存',saving:'Saving… 儲存中',dirty:'Saving… 儲存中',error:'⚠️ Not saved 未存'}[st]||'';const b=$('eSave');if(b)b.classList.toggle('warn',st==='error')}
+setInterval(()=>{if(book&&SV.state!=='saved')flushSave()},20000);
+// leaving the page: start the write right now (no awaits, so it is queued before the page unloads) and keep a local backup
+function leaving(){const bk=book;if(!bk||window.BOOK_EMBED||(SV.saved[bk.id]??-1)>=(bk.rev||0))return;
+  try{localStorage.setItem('sm.draft.'+bk.id,JSON.stringify(bk))}catch(e){}
+  try{if(DBH){const t=DBH.transaction('books','readwrite');t.objectStore('books').put(bk);t.oncomplete=()=>{SV.saved[bk.id]=Math.max(SV.saved[bk.id]??-1,bk.rev||0)}}}catch(e){}flushSave()}
+document.addEventListener('visibilitychange',()=>{if(document.hidden)leaving()});addEventListener('pagehide',leaving);addEventListener('beforeunload',leaving);
+// on start: bring back any local backup that is newer than the shelf copy
+async function recoverDrafts(){let keys=[];try{keys=Object.keys(localStorage).filter(k=>k.startsWith('sm.draft.'))}catch(e){}
+  for(const k of keys){try{const d=JSON.parse(localStorage.getItem(k));const cur=await dbGet(d.id);if(!cur||(d.rev||0)>(cur.rev||0))await dbPut(d);localStorage.removeItem(k)}catch(e){console.warn('draft',e)}}}
 try{navigator.storage&&navigator.storage.persist&&navigator.storage.persist()}catch(e){}
 const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,7);
 const AUTHORS={nora:['Nora','幼晴','#7048e8'],lucas:['Lucas','陸晨','#f76707'],milo:['Milo','洛明','#2f9e44']};
@@ -455,7 +526,11 @@ const ACTS=[['right','🚶','Walk →','往右走'],['left','🚶','Walk ←','�
   ['turn','↩️','Turn','轉身'],['grow','🔍','Grow','變大'],['shrink','🤏','Shrink','變小'],['hide','🫥','Vanish','消失'],['show','✨','Appear','出現'],['shake','🫨','Shake','發抖'],
   ['wave','👋','Wave','揮手'],['bow','🙇','Bow','鞠躬'],['fall','😵','Fall over','跌倒'],['laugh','😂','Laugh','大笑'],['sleep','💤','Sleep','睡覺'],
   ['happy','😄','Happy','開心'],['sad','😢','Sad','難過'],['angry','😡','Angry','生氣'],['wow','😲','Surprised','驚訝'],['hearts','💖','Love','愛心'],['stars','⭐','Stars','星星'],['notes','🎵','Sing','唱歌'],['wait','⏱️','Wait','等一下']];
+{const ORDER=['jump','right','left','dance','wave','spin','runr','runl','flip','happy','sad','laugh','angry','wow','sleep','hearts','stars','notes','hop','bounce3','up','down','grow','shrink','hide','show','turn','shake','bow','fall','zigzag','circle','back','front','goto','home','wait'];
+  ACTS.sort((a,b)=>ORDER.indexOf(a[0])-ORDER.indexOf(b[0]))}
 const ACTMAP=Object.fromEntries(ACTS.map(a=>[a[0],a]));
+{const ORDER=['boing','pop','clap','ding','drum','roar','splash','boom','whoosh','magic','tada','knock','steps','snore','beep','zap'];SOUNDS.sort((a,b)=>ORDER.indexOf(a[0])-ORDER.indexOf(b[0]))}
+const CHARN={'🐉':'Dragon 龍','🦖':'T. rex 暴龍','🦕':'Long-neck dinosaur 長頸龍','🐱':'Cat 貓','🐶':'Dog 狗','🐰':'Bunny 兔子','🐻':'Bear 熊','🐼':'Panda 熊貓','🦊':'Fox 狐狸','🦁':'Lion 獅子','🐯':'Tiger 老虎','🐸':'Frog 青蛙','🐵':'Monkey 猴子','🐧':'Penguin 企鵝','🦉':'Owl 貓頭鷹','🐢':'Turtle 烏龜','🐙':'Octopus 章魚','🦄':'Unicorn 獨角獸','🐝':'Bee 蜜蜂','🦋':'Butterfly 蝴蝶','🐟':'Fish 魚','🐳':'Whale 鯨魚','🐴':'Horse 馬','🐷':'Pig 豬','🐮':'Cow 牛','🐔':'Chicken 雞','🦈':'Shark 鯊魚','🐊':'Crocodile 鱷魚','🤖':'Robot 機器人','👻':'Ghost 鬼','👽':'Alien 外星人','🧙':'Wizard 巫師','🧚':'Fairy 仙子','🧜':'Mermaid 美人魚','🦸':'Superhero 超級英雄','🧛':'Vampire 吸血鬼','👸':'Princess 公主','🤴':'Prince 王子','👦':'Boy 男孩','👧':'Girl 女孩','👶':'Baby 寶寶','👵':'Grandma 奶奶','👴':'Grandpa 爺爺','🧑‍🚀':'Astronaut 太空人','🚗':'Car 汽車','🚀':'Rocket 火箭','🚂':'Train 火車','✈️':'Airplane 飛機','⛵':'Boat 帆船','🚁':'Helicopter 直升機','🏰':'Castle 城堡','🏠':'House 房子','🌳':'Tree 樹','🌸':'Flower 花','🍄':'Mushroom 蘑菇','⭐':'Star 星星','🌙':'Moon 月亮','☀️':'Sun 太陽','☁️':'Cloud 雲','🌈':'Rainbow 彩虹','🎈':'Balloon 氣球','🎁':'Present 禮物','⚽':'Ball 球','🍎':'Apple 蘋果','🍰':'Cake 蛋糕','💎':'Gem 寶石','👑':'Crown 皇冠','🗝️':'Key 鑰匙','📦':'Box 箱子','🪄':'Magic wand 魔杖'};
 const SNDMAP=Object.fromEntries(SOUNDS.map(s=>[s[0],s]));
 const IDLE=[['stay','🧍','Stay still','站著'],['bounce','🦘','Bounce','跳跳'],['wander','🚶','Walk around','走來走去'],['fly','🎈','Fly around','飛來飛去']];
 const FXN={none:'None 無',sparkle:'Sparkles 閃亮',stars:'Night stars 星空',rain:'Rain 下雨',storm:'Storm 暴風雨',snow:'Snow 下雪',bubbles:'Bubbles 泡泡',hearts:'Hearts 愛心',confetti:'Confetti 彩帶',candy:'Candy rain 糖果雨',shake:'Earthquake 地震'};
@@ -477,26 +552,25 @@ function pagedGrid(host,items,mk,o={}){const min=o.min||58,ratio=o.ratio||1;host
     if(pages>1){const p=document.createElement('div');p.className='pager';p.innerHTML=`<button class="btn">◀</button><span>${pg+1} / ${pages}</span><button class="btn">▶</button>`;
       const [a,b]=p.querySelectorAll('button');a.onclick=()=>{pg=(pg-1+pages)%pages;draw()};b.onclick=()=>{pg=(pg+1)%pages;draw()};host.appendChild(p)}}
   requestAnimationFrame(draw);return{redraw:draw}}
-function cellBtn(html,onclick,cls=''){const b=document.createElement('button');b.className='cell '+cls;b.innerHTML=html;b.onclick=onclick;return b}
+function cellBtn(html,onclick,cls='',label,pressed){const b=document.createElement('button');b.type='button';b.className='cell '+cls;b.innerHTML=html;b.onclick=onclick;if(label)b.setAttribute('aria-label',label);if(pressed!=null)b.setAttribute('aria-pressed',pressed?'true':'false');return b}
 function askText(title,val,ph,cb){const b=sheet(title);b.innerHTML=`<input class="field" id="atIn" maxlength="60" placeholder="${esc(ph||'')}" value="${esc(val||'')}"><div class="bigrow"><button class="btn go" id="atOk">✓ OK 好</button></div>`;
   const i=$('atIn');setTimeout(()=>{try{i.focus();i.select()}catch(e){}},60);const ok=()=>{closeSheet();cb(i.value.trim())};$('atOk').onclick=ok;i.onkeydown=e=>{if(e.key==='Enter')ok()}}
 function confirmBox(title,yes,cb){const b=sheet(title);b.innerHTML=`<div class="bigrow"><button class="btn" id="cbNo">No 不要</button><button class="btn red" id="cbYes">${yes}</button></div>`;$('cbNo').onclick=closeSheet;$('cbYes').onclick=()=>{closeSheet();cb()}}
 
 /* ---------- still pictures of a page (covers, picture export) ---------- */
 const loadImg=src=>new Promise(r=>{const im=new Image();im.onload=()=>r(im);im.onerror=()=>r(null);im.src=src});
-async function pageStill(pg,bk,w,withWords){const c=document.createElement('canvas');c.width=w;c.height=Math.round(w*.75);const g=c.getContext('2d'),k=w/W;g.scale(k,k);
-  const prev=book;book=bk;try{
-  if(pg.bg.startsWith('img:')){const im=await loadImg(bk.media[pg.bg.slice(4)]||'');g.fillStyle='#fff';g.fillRect(0,0,W,H);if(im)g.drawImage(im,0,0,W,H)}else g.drawImage(bgCanvas(pg.bg),0,0);
-  const sps=pg.actors.map(a=>spriteOf(a));for(let t=0;t<40&&!sps.every(s=>s.ready);t++)await new Promise(r=>setTimeout(r,50));
-  [...pg.actors].sort((p,q)=>p.y-q.y).forEach(a=>{const sp=spriteOf(a);if(!sp.ready)return;const hh=a.s*H,ww=hh*sp.c.width/sp.c.height,lift=a.m==='fly'?90:0;
+async function pageStill(pg,bk,w,withWords){const c=document.createElement('canvas');c.width=w;c.height=Math.round(w*.75);const g=c.getContext('2d'),k=w/W;g.scale(k,k);const M=bk.media||{};{
+  if(pg.bg.startsWith('img:')){const im=await loadImg(bk.media[pg.bg.slice(4)]||'');g.fillStyle='#fff';g.fillRect(0,0,W,H);if(im)g.drawImage(im,0,0,W,H)}else g.drawImage(bgCanvas(pg.bg,M),0,0);
+  const sps=pg.actors.map(a=>spriteOf(a,M));for(let t=0;t<40&&!sps.every(s=>s.ready);t++)await new Promise(r=>setTimeout(r,50));
+  [...pg.actors].sort((p,q)=>p.y-q.y).forEach(a=>{const sp=spriteOf(a,M);if(!sp.ready)return;const hh=a.s*H,ww=hh*sp.c.width/sp.c.height,lift=a.m==='fly'?90:0;
     g.save();g.translate(a.x*W,a.y*H-lift);g.scale((a.face||1)*(a.e&&!a.img?-1:1),1);g.drawImage(sp.c,-ww/2,-hh,ww,hh);g.restore()});
   if(withWords){const lines=pg.steps.filter(s=>s.t&&(s.k==='say'||s.k==='shout'||s.k==='think')).map(s=>{const a=pg.actors.find(x=>x.id===s.who);return (a&&a.name?a.name+': ':'')+s.t});
     if(lines.length){g.font='600 22px -apple-system,system-ui,"PingFang TC",sans-serif';g.textAlign='left';const ls=lines.slice(0,5),bh=ls.length*30+16;g.fillStyle='rgba(255,255,255,.88)';g.fillRect(0,H-bh,W,bh);g.fillStyle='#2b2118';ls.forEach((l,i)=>g.fillText(l.length>60?l.slice(0,58)+'…':l,16,H-bh+30+i*30))}}
-  }finally{book=prev}return c}
+  }return c}
 
 /* ---------- library ---------- */
 let shelfPage=0,books=[];
-async function openLib(){await saveNow();book=null;show('lib');books=(await dbAll()).sort((a,b)=>b.updated-a.updated);drawShelf()}
+async function openLib(){if(!await ensureSaved())return;book=null;dirty=false;show('lib');books=(await dbAll()).sort((a,b)=>b.updated-a.updated);drawShelf()}
 function drawShelf(){const el=$('shelf'),W0=el.clientWidth-24,H0=el.clientHeight-24;const cw=Math.max(140,Math.min(240,W0/3)),cols=Math.max(1,Math.floor((W0+12)/(cw+12)));
   const ch=cw*.75+58,rows=Math.max(1,Math.floor((H0+12)/(ch+12))),per=cols*rows,items=[null,...books],pages=Math.max(1,Math.ceil(items.length/per));shelfPage=Math.min(shelfPage,pages-1);
   el.style.gridTemplateColumns=`repeat(${cols},1fr)`;el.style.gridAutoRows=ch+'px';el.innerHTML='';
@@ -511,35 +585,46 @@ addEventListener('resize',()=>{if($('lib').classList.contains('on'))drawShelf()}
 function bookMenu(bk){const b=sheet('📖 '+bk.title);b.innerHTML=`<div class="opt3">
   <button id="bmR"><i>📖</i><span>Read 看書<small>Play every page</small></span></button><button id="bmE"><i>✏️</i><span>Edit 編輯<small>Add pages, draw, talk</small></span></button>
   <button id="bmS"><i>📤</i><span>Save & share 存起來<small>Movie, pictures, book file</small></span></button><button id="bmD"><i>🗑️</i><span>Delete 刪除<small>Throw this book away</small></span></button></div>`;
-  $('bmR').onclick=()=>{book=bk;openRead(0,'lib')};$('bmE').onclick=()=>{book=bk;openEdit(0)};$('bmS').onclick=()=>{book=bk;shareMenu()};
+  const load=async()=>{let f=null;try{f=await dbGet(bk.id)}catch(e){}book=f||bk;markLoaded(book);return book};
+  $('bmR').onclick=async()=>{await load();openRead(0,'lib')};$('bmE').onclick=async()=>{await load();openEdit(0)};$('bmS').onclick=async()=>{await load();shareMenu()};
   $('bmD').onclick=()=>confirmBox(`Throw away “${bk.title}”? 確定要丟掉這本書嗎?`,'🗑️ Yes, delete 刪掉',async()=>{await dbDel(bk.id);toast('Deleted 已刪除');openLib()})}
-function newBook(){const make=au=>{book={id:uid(),title:'My Book 我的書',author:au||'',created:Date.now(),updated:Date.now(),pages:[newPage()],media:{}};touch();saveNow();openEdit(0);
+function newBook(){const make=au=>{book={id:uid(),title:'My Book 我的書',author:au||'',created:Date.now(),updated:Date.now(),rev:0,pages:[newPage()],media:{}};touch();flushSave();openEdit(0);
     setTimeout(()=>toast('Start with a character: 🎨 draw one or 😀 pick one! 先畫一個角色吧!'),400)};
   const k=window.KA&&KA.kid;if(AUTHORS[k])return make(k);
   const b=sheet('Who is making this book? 誰在做這本書?');b.innerHTML=`<div class="bigrow">${Object.entries(AUTHORS).map(([k,a])=>`<button class="btn" data-au="${k}" style="background:${a[2]};color:#fff;min-height:80px;font-size:22px;min-width:120px">${a[0]}<br>${a[1]}</button>`).join('')}</div>`;
   b.querySelectorAll('[data-au]').forEach(x=>x.onclick=()=>{closeSheet();make(x.dataset.au)})}
 $('voiceBtn').onclick=()=>{if(window.KAVoice)KAVoice.picker();else toast('Voice picker not available here')};
 $('libOpen').onclick=()=>$('fileIn').click();
-$('fileIn').onchange=async e=>{const f=e.target.files[0];e.target.value='';if(!f)return;try{const t=await f.text();const bk=readBookFile(t);if(!bk)throw 0;
-  const exists=(await dbAll()).some(x=>x.id===bk.id);if(exists)bk.id=uid();bk.updated=Date.now();await dbPut(bk);toast('📥 Book added to your shelf! 書放進書架了');openLib()}catch(err){toast('That is not a Story Maker book file 這不是故事工坊的書')}};
+$('fileIn').onchange=async e=>{const f=e.target.files[0];e.target.value='';if(!f)return;let bk=null;try{bk=readBookFile(await f.text())}catch(err){}if(!bk||!bk.pages)return toast('That is not a Story Maker book file 這不是故事工坊的書');bk.media=bk.media||{};try{
+  const exists=(await dbAll()).some(x=>x.id===bk.id);if(exists)bk.id=uid();bk.updated=Date.now();bk.rev=(bk.rev||0)+1;await dbPut(bk);toast('📥 Book added to your shelf! 書放進書架了');openLib()}catch(err){toast('⚠️ Could not add the book — try again 沒有加進去,再試一次')}};
 function readBookFile(t){t=t.trim();if(t[0]==='{'){const o=JSON.parse(t);return o.pages?o:null}const m=t.match(/window\.BOOK_EMBED=(\{[\s\S]*?\});<\/script>/);return m?JSON.parse(m[1]):null}
 
 /* ---------- editor ---------- */
 const ed={pi:0,sel:null,preview:null,playing:false};let ES=null;
 const curPg=()=>book&&book.pages[ed.pi];
 function openEdit(pi){ed.pi=clamp(pi,0,book.pages.length-1);ed.sel=null;ed.preview=null;ed.playing=false;show('edit');$('eTitle').textContent='✏️ '+book.title;mountEdit()}
-function mountEdit(){ed.playing=false;ed.preview=null;ES=mountStage($('eStage'),()=>ed.preview||curPg(),{});ES.director=true;ES.onSel=id=>{if(ed.playing)return;ed.sel=id;renderPanel()};ES.onChange=()=>touch();ES.onDone=()=>{if(ed.preview){ed.preview=null;ES.reset()}if(ed.playing){ed.playing=false;ES.reset();renderPanel()}};
+const cueDone=()=>{try{return localStorage.getItem('sm.cueDone')==='1'}catch(e){return false}};
+function mountEdit(){ed.playing=false;ed.preview=null;ES=mountStage($('eStage'),()=>ed.preview||curPg(),{cue:()=>{const pg=curPg();return !ed.playing&&!ed.sel&&!cueDone()&&pg&&pg.actors.length?pg.actors[pg.actors.length-1].id:null}});
+  ES.director=true;ES.onSel=id=>{if(ed.playing)return;if(id){try{localStorage.setItem('sm.cueDone','1')}catch(e){}}ed.sel=id;renderPanel()};ES.onChange=()=>touch();ES.onDone=()=>{if(ed.preview){ed.preview=null;ES.reset()}if(ed.playing){ed.playing=false;ES.reset();renderPanel()}};
   ES.sel=ed.sel;renderTop();renderPanel()}
-function renderTop(){const n=book.pages.length;$('ePg').textContent=`📄 ${ed.pi+1}/${n}`;$('ePrev').disabled=ed.pi===0;$('ePrev').style.opacity=ed.pi===0?.35:1;$('eNext').textContent=ed.pi===n-1?'➕':'▶';$('eNext').title=ed.pi===n-1?'New page 新的一頁':'Next page'}
-function goPage(i){saveNow();ed.pi=i;ed.sel=null;mountEdit()}
+function renderTop(){const n=book.pages.length;$('ePg').innerHTML=`📄 <span class="pw">Page </span>${ed.pi+1} / ${n}<br><small>第 ${ed.pi+1} 頁,共 ${n} 頁</small>`;$('ePrev').disabled=ed.pi===0;$('eNext').disabled=ed.pi>=n-1;setSaveUI(SV.state)}
+function goPage(i){flushSave();ed.pi=i;ed.sel=null;mountEdit()}
 $('ePrev').onclick=()=>{if(ed.pi>0)goPage(ed.pi-1)};
-$('eNext').onclick=()=>{if(ed.pi<book.pages.length-1)goPage(ed.pi+1);else addPage(ed.pi+1,true)};
-function addPage(at,keepCast){book.pages.splice(at,0,newPage(keepCast?curPg():null));touch();goPage(at);toast(keepCast&&book.pages[at].actors.length?'📄 New page — your characters came too! 新的一頁,角色也一起來了':'📄 New page! 新的一頁')}
+$('eNext').onclick=()=>{if(ed.pi<book.pages.length-1)goPage(ed.pi+1)};
+$('eAdd').onclick=()=>{if(book.pages.length>=60)return toast('60 pages max 最多 60 頁');addPage(ed.pi+1,true)};
+const bgName=k=>{const b=BGS.find(x=>x[0]===k);return b?b[1]+' '+b[2]:'your drawing 你畫的'};
+const actorName=a=>a.name||(a.e?CHARN[a.e]||a.e:'your drawing 你畫的角色');
+function addPage(at,keepCast){const from=curPg();const np=newPage(keepCast?from:null);book.pages.splice(at,0,np);touch();goPage(at);
+  const who=np.actors.map(actorName);
+  if(keepCast)toast(`📄 Page ${at+1} added! Came along 帶過來了: ${who.length?who.slice(0,3).join(', ')+(who.length>3?' +'+(who.length-3):'')+' · ':''}🏞️ ${bgName(np.bg)}. Story steps start empty 故事步驟從空白開始`,5000);
+  else toast(`📄 Blank page ${at+1} added! 新增空白頁`)}
 $('eBack').onclick=()=>openLib();
+$('eSave').onclick=async()=>{setSaveUI('saving');const ok=await flushSave();if(ok)toast('✅ Saved to My Books 已存到我的書');else saveFailBox()};
+$('eShare').onclick=()=>shareMenu();
 $('eTitle').onclick=()=>askText('Book name 書名',book.title,'My Book 我的書',v=>{if(v){book.title=v;touch();$('eTitle').textContent='✏️ '+v}});
 $('ePlay').onclick=()=>{if(!ES)return;if(ed.playing){ed.playing=false;ES.reset();renderPanel();return}if(!curPg().steps.length){toast('Add story steps first: tap a character 先點角色,加動作或說話');return}
   ed.preview=null;ed.playing=true;ED_sel(null);ES.play();renderPanel()};
-$('eRead').onclick=()=>{saveNow();openRead(0,'edit')};
+$('eRead').onclick=async()=>{await flushSave();openRead(0,'edit')};
 $('ePg').onclick=()=>{const n=book.pages.length,b=sheet(`📄 Page ${ed.pi+1} of ${n} 第 ${ed.pi+1} 頁`);b.innerHTML=`<div class="opt3">
   <button id="pmA"><i>➕</i><span>New page after this<small>新增下一頁 (same characters)</small></span></button><button id="pmB"><i>📄</i><span>Blank new page<small>空白新的一頁</small></span></button>
   <button id="pmC"><i>📑</i><span>Copy this page<small>複製這一頁</small></span></button><button id="pmL"><i>⬅️</i><span>Move earlier<small>往前移</small></span></button>
@@ -560,18 +645,18 @@ const chipWho=a=>!a?'🔊':a.img?`<img src="${book.media[a.img]||''}" style="wid
 function stepLabel(s){if(s.k==='say'||s.k==='shout'||s.k==='think'){const ic={say:'💬',shout:'📢',think:'💭'}[s.k];return ic+(s.rec?'🎤':'')+' '+esc(s.t||'')}
   if(s.k==='sound')return s.rec?'🎤 sound 聲音':(SNDMAP[s.snd]?SNDMAP[s.snd][1]+' '+SNDMAP[s.snd][2]:'🔊');const A=ACTMAP[s.k];return A?A[1]+' '+A[2]:s.k}
 function renderPanel(){const pg=curPg(),P=$('ePanel'),n=pageItems(pg);if(!pg)return;
-  const cnt=`<span class="cnt${n>=MAXI?' full':''}">${n}/${MAXI} items 項</span>`;
+  const ns=pg.steps.length,cnt=`<span class="cnt2">${ns} story step${ns===1?'':'s'} 故事步驟</span><span class="cnt${n>=MAXI?' full':''}">· items ${n}/${MAXI} 項目</span>`;
   if(ed.playing){P.innerHTML=`<div class="stepsH">▶️ Playing page ${ed.pi+1}… 播放中 <span style="flex:1"></span>${cnt}</div><div class="bigrow"><button class="btn red" id="pStop" style="min-height:60px">⏹ Stop 停</button></div><div class="hint">Watch your page come alive! 看你的故事動起來!</div>`;$('pStop').onclick=()=>$('ePlay').onclick();return}
   const a=ed.sel&&actorOf(ed.sel);if(ed.sel&&!a)ED_sel(null);
   let h='';
   if(a){const I=IDLE.find(x=>x[0]===(a.m||'stay'))||IDLE[0];
-    h+=`<div class="who">${thumbOf(a)}<button class="nm" id="pName">${a.name?esc(a.name):'🏷️ Name 取名字'}</button><button class="btn" id="pDone" title="Done">✕</button></div>
+    h+=`<div class="who">${thumbOf(a)}<button class="nm" id="pName">${a.name?esc(a.name):'🏷️ Name 取名字'}</button><button class="btn done" id="pDone">✓ Done 完成</button></div><div class="hint" style="color:#e8590c">✓ ${esc(actorName(a))} is selected 已選好 — add what it does: 加入它要做的事:</div>
     <div class="tools"><button class="tb" id="pSay"><i>💬</i>Say 說話</button><button class="tb" id="pAct"><i>🎬</i>Action 動作</button><button class="tb" id="pSnd"><i>🔊</i>Sound 聲音</button></div>
     <div class="mini"><button class="btn" id="pIdle">${I[1]} ${I[2]}</button><button class="btn" id="pSm">➖</button><button class="btn" id="pBg">➕</button><button class="btn" id="pFl">↔️</button>${a.img?'<button class="btn" id="pRe">✏️</button>':''}<button class="btn" id="pCp">📑</button><button class="btn" id="pDel">🗑️</button></div>`}
   else h+=`<div class="tools"><button class="tb" id="pDraw"><i>🎨</i>Draw a character 畫角色</button><button class="tb" id="pStk"><i>😀</i>Pick a character 選角色</button><button class="tb" id="pBgd"><i>🏞️</i>Background 背景</button>
     <button class="tb" id="pFx"><i>${FXI[pg.fx]||'✨'}</i>Effects 特效</button><button class="tb" id="pSnd2"><i>🔊</i>Sound 音效</button><button class="tb" id="pWait"><i>⏱️</i>Pause 停一下</button></div>
-    <div class="hint">${pg.actors.length?'👆 Tap a character to make it move, talk or make sounds. 點角色,讓它動、說話、發出聲音':'👆 Add a character first. 先加一個角色'}</div>`;
-  h+=`<div class="stepsH">📜 Story steps 故事步驟 <span style="flex:1"></span>${cnt}</div><div class="steps" id="pSteps"></div><div class="pager" id="pStepsPg" style="padding:0"></div>`;
+    <div class="hint"${pg.actors.length&&!cueDone()?' style="color:#e8590c;font-size:15px"':''}>${pg.actors.length?'👆 Tap a character to make it move, talk or make sounds. 點角色,讓它動、說話、發出聲音':'👆 Add a character first. 先加一個角色'}</div>`;
+  h+=`<div class="stepsH">📜 ${pg.steps.length>1?'<span class="draghint" style="color:#e8590c;font-size:12px;font-weight:800">✋ Drag to reorder 拖曳換順序</span>':''}<span style="flex:1"></span>${cnt}</div><div class="steps" id="pSteps"></div><div class="pager" id="pStepsPg" style="padding:0"></div>`;
   P.innerHTML=h;drawSteps();
   const on=(id,f)=>{const e=$(id);if(e)e.onclick=f};const need=f=>()=>{if(!canAdd(pg))return fullMsg();f()};
   on('pDraw',need(()=>openDraw('Draw a character 畫角色',null,img=>{if(!img)return;const mid=uid();book.media[mid]=img;addActor({img:mid,s:.42})},true)));
@@ -586,7 +671,7 @@ function renderPanel(){const pg=curPg(),P=$('ePanel'),n=pageItems(pg);if(!pg)ret
 let stepsPg=0;
 function drawSteps(){const pg=curPg(),el=$('pSteps'),pgEl=$('pStepsPg');if(!el)return;const all=pg.steps;
   if(!all.length){el.innerHTML=`<div class="empty">No steps yet. Each action, word or sound you add plays in order. 還沒有步驟,加進來的動作、話和聲音會照順序播放。</div>`;pgEl.innerHTML='';return}
-  const mk=(s,i)=>{const a=s.who&&actorOf(s.who);return `<button class="chip${ed.sel&&s.who===ed.sel?' mine':''}" data-i="${i}"><b>${i+1}</b>${chipWho(a)}<span>${stepLabel(s)}</span></button>`};
+  const mk=(s,i)=>{const a=s.who&&actorOf(s.who);return `<button class="chip${ed.sel&&s.who===ed.sel?' mine':''}${s.id===lastAdded?' now':''}" data-i="${i}" aria-label="Step ${i+1}: ${esc(stepLabel(s).replace(/<[^>]+>/g,''))}"><b>${i+1}</b>${chipWho(a)}<span>${stepLabel(s)}</span></button>`};
   // fit as many chips as the box holds; page the rest
   let per=all.length;pgEl.innerHTML='';
   const fill=from=>{el.innerHTML=all.slice(from,from+per).map((s,k)=>mk(s,from+k)).join('')};
@@ -594,7 +679,17 @@ function drawSteps(){const pg=curPg(),el=$('pSteps'),pgEl=$('pStepsPg');if(!el)r
     while(per>1){fill(0);if(el.scrollHeight<=el.clientHeight)break;per--}
     const pages=Math.ceil(all.length/per);stepsPg=Math.min(stepsPg,pages-1);fill(stepsPg*per);$('spL').textContent=`${stepsPg+1} / ${pages}`;
     $('spP').onclick=()=>{stepsPg=(stepsPg-1+pages)%pages;drawSteps()};$('spN').onclick=()=>{stepsPg=(stepsPg+1)%pages;drawSteps()}}
-  el.querySelectorAll('[data-i]').forEach(c=>c.onclick=()=>stepMenu(+c.dataset.i))}
+  el.querySelectorAll('[data-i]').forEach(dragChip)}
+// drag a step chip onto another chip to change the order; a quick tap opens its menu
+function dragChip(c){c.onclick=null;c.addEventListener('pointerdown',e=>{e.preventDefault();const from=+c.dataset.i,x0=e.clientX,y0=e.clientY;let ghost=null,over=null;try{c.setPointerCapture(e.pointerId)}catch(_){}
+  const move=ev=>{if(!ghost&&Math.hypot(ev.clientX-x0,ev.clientY-y0)<10)return;
+    if(!ghost){ghost=c.cloneNode(true);ghost.style.cssText='position:fixed;z-index:40;pointer-events:none;opacity:.9;transform:scale(1.1);box-shadow:0 6px 16px rgba(0,0,0,.3)';document.body.appendChild(ghost);c.style.opacity=.3}
+    ghost.style.left=(ev.clientX-30)+'px';ghost.style.top=(ev.clientY-22)+'px';
+    const t=document.elementFromPoint(ev.clientX,ev.clientY),ch=t&&t.closest&&t.closest('#pSteps .chip');if(over&&over!==ch)over.classList.remove('drop');over=ch&&ch!==c?ch:null;if(over)over.classList.add('drop')};
+  const up=ev=>{c.removeEventListener('pointermove',move);c.removeEventListener('pointerup',up);c.removeEventListener('pointercancel',up);
+    if(!ghost){if(ev.type==='pointerup')stepMenu(from);return}ghost.remove();c.style.opacity='';
+    if(over){const to=+over.dataset.i,st=curPg().steps,s0=st.splice(from,1)[0];st.splice(to,0,s0);touch();lastAdded=s0.id;renderPanel();toast(`↔️ Moved to step ${to+1} 移到第 ${to+1} 步`)}};
+  c.addEventListener('pointermove',move);c.addEventListener('pointerup',up);c.addEventListener('pointercancel',up)})}
 function stepMenu(i){const pg=curPg(),s=pg.steps[i],a=s.who&&actorOf(s.who);const b=sheet(`Step ${i+1} 第 ${i+1} 步: ${stepLabel(s).replace(/<[^>]+>/g,'')}`);
   b.innerHTML=`<div class="opt3"><button id="smP"><i>▶️</i><span>Try it 試試看</span></button>${(s.k==='say'||s.k==='shout'||s.k==='think')?'<button id="smE"><i>✏️</i><span>Change words 改說的話</span></button>':''}
    <button id="smU"><i>⬆️</i><span>Earlier 往前</span></button><button id="smD"><i>⬇️</i><span>Later 往後</span></button><button id="smX"><i>🗑️</i><span>Delete 刪除</span></button></div>`;
@@ -605,24 +700,26 @@ function stepMenu(i){const pg=curPg(),s=pg.steps[i],a=s.who&&actorOf(s.who);cons
 function previewStep(s){if(!ES)return;ES.reset();ed.preview={...curPg(),steps:[s]};ES.play()}
 function addActor(o){const pg=curPg(),n=pg.actors.length;const a={id:uid(),x:clamp(.3+((n*.17)%.5),.08,.92),y:.86,s:.34,m:'stay',name:'',...o};pg.actors.push(a);touch();ED_sel(a.id);renderPanel();
   toast('Drag it where you want. Then tap Say, Action or Sound! 拖到想要的位置,再加說話、動作或聲音')}
-function addStep(o){const pg=curPg();if(!canAdd(pg))return fullMsg();const s={id:uid(),...o};pg.steps.push(s);touch();stepsPg=99;renderPanel();previewStep(s)}
+let lastAdded=null;
+function addStep(o){const pg=curPg();if(!canAdd(pg))return fullMsg();const s={id:uid(),...o};pg.steps.push(s);touch();stepsPg=99;lastAdded=s.id;renderPanel();previewStep(s);
+  const a=s.who&&actorOf(s.who);toast(`✅ Added step ${pg.steps.length} 已加入第 ${pg.steps.length} 步: ${stepLabel(s).replace(/<[^>]+>/g,'')}${a?' — '+actorName(a):''}`)}
 
 /* ---------- pickers ---------- */
-function pickChar(){const b=sheet('😀 Pick a character 選一個角色',true);pagedGrid(b,CHAR_EMO,e=>cellBtn(`<i style="font-size:34px">${e}</i>`,()=>{closeSheet();addActor({e,s:e.match(/🏰|🏠|🌳/)?.5:.3})}),{min:56})}
+function pickChar(){const b=sheet('😀 Pick a character 選一個角色',true);pagedGrid(b,CHAR_EMO,e=>cellBtn(`<i style="font-size:34px" aria-hidden="true">${e}</i>`,()=>{closeSheet();addActor({e,s:e.match(/🏰|🏠|🌳/)?.5:.3})},'',CHARN[e]||e),{min:56})}
 const BGTH={};function bgThumb(k){if(BGTH[k])return BGTH[k];const c=document.createElement('canvas');c.width=200;c.height=150;c.getContext('2d').drawImage(bgCanvas(k),0,0,200,150);return BGTH[k]=c.toDataURL('image/jpeg',.7)}
 function pickBg(){const pg=curPg(),b=sheet('🏞️ Background 背景',true);const items=[['__draw','🎨','Draw my own','自己畫'],...BGS];
-  pagedGrid(b,items,it=>it[0]==='__draw'?cellBtn(`<i>🎨</i>Draw my own<br>自己畫`,()=>{closeSheet();const cur=pg.bg.startsWith('img:')?book.media[pg.bg.slice(4)]:null;
+  pagedGrid(b,items,it=>it[0]==='__draw'?cellBtn(`<i aria-hidden="true">🎨</i>Draw my own<br>自己畫`,()=>{closeSheet();const cur=pg.bg.startsWith('img:')?book.media[pg.bg.slice(4)]:null;
       openDraw('Draw a background 畫背景',cur,img=>{if(!img)return;const mid=uid();book.media[mid]=img;pg.bg='img:'+mid;pruneMedia(book);touch();mountEdit()},false,true)}):
-    cellBtn(`<img src="${bgThumb(it[0])}" alt="">${it[1]} ${it[2]}`,()=>{pg.bg=it[0];pruneMedia(book);touch();closeSheet();mountEdit()},pg.bg===it[0]?'sel':''),{min:84,ratio:1.15})}
-function pickFx(){const pg=curPg(),b=sheet('✨ Effects 特效 (weather & magic)',true);pagedGrid(b,Object.keys(FXN),k=>cellBtn(`<i>${FXI[k]}</i>${FXN[k]}`,()=>{pg.fx=k;touch();closeSheet();renderPanel()},pg.fx===k?'sel':''),{min:70})}
+    cellBtn(`<img src="${bgThumb(it[0])}" alt=""><span>${it[1]} ${it[2]}</span>`,()=>{pg.bg=it[0];pruneMedia(book);touch();closeSheet();mountEdit();toast('🏞️ Background: '+it[1]+' '+it[2])},pg.bg===it[0]?'sel':'',`${it[1]} ${it[2]} background 背景`,pg.bg===it[0]),{min:84,ratio:1.15})}
+function pickFx(){const pg=curPg(),b=sheet('✨ Effects 特效 (weather & magic)',true);pagedGrid(b,Object.keys(FXN),k=>cellBtn(`<i aria-hidden="true">${FXI[k]}</i>${FXN[k]}`,()=>{pg.fx=k;touch();closeSheet();renderPanel()},pg.fx===k?'sel':'',FXN[k]+' effect 特效',pg.fx===k),{min:70})}
 function actSheet(a){const b=sheet(`🎬 What does ${a.name||'it'} do? 要做什麼動作?`,true);
-  pagedGrid(b,ACTS,it=>cellBtn(`<i>${it[1]}</i>${it[2]}<br>${it[3]}`,()=>{closeSheet();
+  pagedGrid(b,ACTS,it=>cellBtn(`<i aria-hidden="true">${it[1]}</i>${it[2]}<br>${it[3]}`,()=>{closeSheet();
     if(it[0]==='goto'){ES.pick=(x,y)=>addStep({who:a.id,k:'goto',x,y});toast('👆 Tap where it should go 點它要去的地方');return}
-    addStep({who:a.id,k:it[0]})}),{min:62})}
+    addStep({who:a.id,k:it[0]})},'',`${it[2]} ${it[3]}`),{min:62})}
 function soundSheet(a){const b=sheet(a?`🔊 What sound does ${a.name||'it'} make? 要發出什麼聲音?`:'🔊 Sound effect 音效',true);
   const top=document.createElement('div');top.className='bigrow';top.innerHTML=`<button class="rec" id="sRec">🎤 Record a sound 自己錄</button>`;b.appendChild(top);
   const g=document.createElement('div');b.appendChild(g);
-  pagedGrid(g,SOUNDS,s=>cellBtn(`<i>${s[1]}</i>${s[2]}<br>${s[3]}`,()=>{SFX(s[0]);closeSheet();addStep({who:a?a.id:null,k:'sound',snd:s[0]})}),{min:62});
+  pagedGrid(g,SOUNDS,s=>cellBtn(`<i aria-hidden="true">${s[1]}</i>${s[2]}<br>${s[3]}`,()=>{SFX(s[0]);closeSheet();addStep({who:a?a.id:null,k:'sound',snd:s[0]})},'',`${s[2]} ${s[3]} sound 音效`),{min:62});
   $('sRec').onclick=()=>recSheet(a?`🎤 ${a.name||'Character'}'s sound`:'🎤 Record a sound 錄聲音',(rec)=>addStep({who:a?a.id:null,k:'sound',rec}))}
 function recSheet(title,cb){const b=sheet(title);if(!recSupported()){b.innerHTML='<p>This device can’t record here. 這台裝置不能錄音。</p>';return}
   b.innerHTML=`<div class="bigrow"><button class="rec" id="rcGo">🎤 Tap to record 點一下開始錄</button></div><div class="hint" id="rcMsg" style="text-align:center">Up to 10 seconds 最多 10 秒</div><div class="bigrow" id="rcAfter" style="display:none"><button class="btn" id="rcPlay">▶️ Listen 聽聽看</button><button class="btn" id="rcAgain">🔁 Again 重錄</button><button class="btn go" id="rcUse">✓ Use it 用這個</button></div>`;
@@ -633,7 +730,9 @@ function recSheet(title,cb){const b=sheet(title);if(!recSupported()){b.innerHTML
   $('rcAgain').onclick=()=>go.onclick();
   $('rcPlay').onclick=()=>{if(!clip)return;const mid='tmp';const keep=book.media[mid];book.media[mid]=clip;delete ABUF[mid];playClip(mid,()=>{if(keep)book.media[mid]=keep;else delete book.media[mid]})};
   $('rcUse').onclick=()=>{if(!clip)return;const mid=uid();book.media[mid]=clip;closeSheet();cb(mid)}}
-function saySheet(a,edit){if(!a&&!edit)return;const b=sheet(`💬 What does ${a&&a.name||'it'} say? 要說什麼?`);let kind=edit?edit.k:'say',pitch=edit?edit.pitch||1.15:1.15,rec=edit?edit.rec:null;
+function saySheet(a,edit,mode){if(!a&&!edit)return;
+  if(!edit&&!mode){const b=sheet(`💬 How will ${actorName(a)} talk? 要怎麼說話?`);b.innerHTML=`<div class="choose2"><button type="button" id="syType"><i aria-hidden="true">⌨️</i>Type 打字<small style="font-size:13px;font-weight:600">The voice reads it 會念出來</small></button><button type="button" id="syRecord"><i aria-hidden="true">🎤</i>Record 錄音<small style="font-size:13px;font-weight:600">Use your own voice 用自己的聲音</small></button></div>`;
+    $('syType').onclick=()=>saySheet(a,null,'type');$('syRecord').onclick=()=>recSheet(`🎤 What does ${actorName(a)} say? 要說什麼?`,mid=>addStep({who:a.id,k:'say',t:'',rec:mid}));return}const b=sheet(`💬 What does ${a&&a.name||'it'} say? 要說什麼?`);let kind=edit?edit.k:'say',pitch=edit?edit.pitch||1.15:1.15,rec=edit?edit.rec:null;
   b.innerHTML=`<input class="field" id="syT" maxlength="120" placeholder="Type the words 打字 (or record) …" value="${esc(edit?edit.t:'')}">
    <div class="seg" id="syK"><button class="btn" data-k="say">💬 Say 說</button><button class="btn" data-k="shout">📢 Shout 大喊</button><button class="btn" data-k="think">💭 Think 想</button></div>
    <div class="seg" id="syP"><span class="hint" style="align-self:center">🗣 Voice 聲音:</span><button class="btn" data-p="0.8">🐻 Low 低</button><button class="btn" data-p="1.15">🙂 Normal 普通</button><button class="btn" data-p="1.6">🐭 High 高</button><button class="btn" id="syHear">▶️</button></div>
@@ -651,8 +750,8 @@ function saySheet(a,edit){if(!a&&!edit)return;const b=sheet(`💬 What does ${a&
 
 /* ---------- reader ---------- */
 let RS=null,ri=0,rFrom='lib';
-function openRead(i,from){rFrom=from||rFrom;ri=i;show('read');$('rTitle').textContent='📖 '+book.title;$('rEnd').style.display='none';mountRead()}
-function mountRead(){$('rEnd').style.display='none';$('rPg').textContent=`${ri+1} / ${book.pages.length}`;$('rNext').classList.remove('pulse');$('rPrev').style.opacity=ri?1:.35;
+function openRead(i,from){rFrom=from||rFrom;ri=i;show('read');$('rBackL').textContent=window.BOOK_EMBED?'Start 從頭':rFrom==='edit'?'Edit 編輯':'My Books 書架';$('rTitle').textContent='📖 '+book.title;$('rEnd').style.display='none';mountRead()}
+function mountRead(){$('rEnd').style.display='none';$('rPg').innerHTML=`Page ${ri+1} / ${book.pages.length}<br><small>第 ${ri+1} 頁,共 ${book.pages.length} 頁</small>`;$('rNext').classList.remove('pulse');$('rPrev').disabled=!ri;
   RS=mountStage($('rStage'),()=>book.pages[ri],{});RS.onDone=()=>{if(ri<book.pages.length-1)$('rNext').classList.add('pulse');else setTimeout(theEnd,900)};
   setTimeout(()=>{if(RS===stage)RS.play()},700)}
 function theEnd(){if(!$('read').classList.contains('on'))return;const A=AUTHORS[book.author],e=$('rEnd');e.innerHTML=`<h2>The End 完</h2><div style="font-size:20px;font-weight:800">${esc(book.title)}${A?' · ✍️ '+A[0]+' '+A[1]:''}</div>
@@ -661,12 +760,78 @@ function theEnd(){if(!$('read').classList.contains('on'))return;const A=AUTHORS[
 $('rBack').onclick=()=>{if(window.BOOK_EMBED){ri=0;mountRead();return}if(rFrom==='edit')openEdit(Math.min(ri,book.pages.length-1));else openLib()};
 $('rPrev').onclick=()=>{if(ri>0){ri--;mountRead()}};$('rNext').onclick=()=>{if(ri<book.pages.length-1){ri++;mountRead()}else theEnd()};
 $('rAgain').onclick=()=>mountRead();
+/* ---- v2.1: 20 more backgrounds (fantasy, battle, sports, everyday) ---- */
+function rr(x,a,b,w,h,r,c){x.fillStyle=c;x.beginPath();x.roundRect?x.roundRect(a,b,w,h,r):x.rect(a,b,w,h);x.fill()}
+function line(x,pts,c,w){x.strokeStyle=c;x.lineWidth=w;x.beginPath();pts.forEach(([a,b],i)=>i?x.lineTo(a,b):x.moveTo(a,b));x.stroke()}
+function flag(x,a,b,c){x.fillStyle='#868e96';x.fillRect(a,b,4,60);poly(x,[[a+4,b],[a+40,b+12],[a+4,b+24]],c)}
+function seats(x,y0,y1,cols){for(let y=y0;y<y1;y+=16)for(let i=0;i<W;i+=14)circ(x,i+((y/16)%2)*7,y,5,cols[(i*7+y)%cols.length])}
+Object.assign(BG,{
+ fairy:x=>{x.fillStyle=grad(x,'#e5dbff','#fff0f6');x.fillRect(0,0,W,H);hills(x,440,'#b2f2bb',18);hills(x,480,'#8ce99a',14,2);
+   [[120,470,'#f783ac'],[300,500,'#da77f2'],[520,480,'#ff8787'],[700,495,'#f783ac']].forEach(([a,b,c])=>{x.fillStyle='#fff';x.fillRect(a-6,b-50,12,50);circ(x,a,b-60,38,c);[[-20,-70],[10,-80],[25,-55]].forEach(([dx,dy])=>circ(x,a+dx,b+dy,6,'#fff'))});
+   for(let i=0;i<40;i++){x.globalAlpha=.5+.5*((i*37)%10)/10;circ(x,(i*97)%W,(i*53)%380,2+(i%3),'#fcc419')}x.globalAlpha=1;tree(x,40,450,90,'#63e6be');tree(x,770,440,100,'#63e6be')},
+ wizard:x=>{x.fillStyle=grad(x,'#364fc7','#9775fa');x.fillRect(0,0,W,H);stars(x,60,350);circ(x,140,110,45,'#fff3bf');hills(x,460,'#5f3dc4',20);
+   x.fillStyle='#868e96';x.fillRect(480,180,120,300);poly(x,[[460,185],[540,40],[620,185]],'#7048e8');[[520,240],[560,320],[520,400]].forEach(([a,b])=>rr(x,a,b,26,36,13,'#ffd43b'));
+   circ(x,540,40,10,'#ffd43b');x.fillStyle='#3b2f7a';x.fillRect(0,480,W,120);for(let i=0;i<12;i++)circ(x,40+i*68,520+(i%2)*25,5,'#e599f7')},
+ volcano:x=>{x.fillStyle=grad(x,'#ff8787','#ffd8a8');x.fillRect(0,0,W,H);poly(x,[[200,460],[380,140],[460,140],[640,460]],'#495057');poly(x,[[380,140],[420,200],[460,140]],'#ff6b00');
+   line(x,[[410,170],[390,260],[420,330],[400,430]],'#fa5252',14);[[420,90,40],[460,50,32],[390,30,26]].forEach(([a,b,r])=>circ(x,a,b,r,'rgba(73,80,87,.55)'));
+   x.fillStyle='#343a40';x.fillRect(0,460,W,140);for(let i=0;i<10;i++)circ(x,(i*83)%W,500+(i*29)%80,4,'#ff922b')},
+ crystal:x=>{x.fillStyle=grad(x,'#c5f6fa','#e7f5ff');x.fillRect(0,0,W,H);[[150,460,80,'#74c0fc'],[400,440,140,'#b197fc'],[640,460,90,'#63e6be'],[280,470,60,'#f783ac'],[540,470,55,'#74c0fc']].forEach(([a,b,h,c])=>{poly(x,[[a-h*.35,b],[a,b-h*2],[a+h*.35,b]],c);poly(x,[[a,b-h*2],[a+h*.35,b],[a+h*.1,b]],'rgba(255,255,255,.35)')});
+   x.fillStyle='#d0bfff';x.fillRect(0,460,W,140);for(let i=0;i<30;i++)circ(x,(i*61)%W,480+(i*17)%110,3,'#fff')},
+ cloudcastle:x=>{x.fillStyle=grad(x,'#4dabf7','#fff9db');x.fillRect(0,0,W,H);x.fillStyle='#fff';x.fillRect(320,200,160,180);x.fillRect(290,150,50,230);x.fillRect(460,150,50,230);
+   [[290,150,50],[460,150,50]].forEach(([a,b,w])=>poly(x,[[a-6,b],[a+w/2,b-60],[a+w+6,b]],'#fcc419'));rr(x,380,300,40,80,20,'#74c0fc');
+   [[100,470,90],[300,500,120],[520,490,110],[720,470,90],[400,560,160],[150,570,120],[680,570,120]].forEach(([a,b,s])=>cloud(x,a,b,s*.55))},
+ arena:x=>{x.fillStyle=grad(x,'#ffd8a8','#fff4e6');x.fillRect(0,0,W,H);x.fillStyle='#d9480f';x.fillRect(0,170,W,190);seats(x,185,350,['#ffa94d','#ff8787','#fff','#ffe066']);
+   for(let i=0;i<9;i++){x.fillStyle='#e8590c';x.fillRect(i*100-10,140,20,230)}[[60,110,'#e03131'],[380,110,'#1c7ed6'],[700,110,'#e03131']].forEach(([a,b,c])=>flag(x,a,b,c));x.fillStyle='#e9c46a';x.fillRect(0,370,W,230);x.strokeStyle='#d4a373';x.lineWidth=4;x.beginPath();x.ellipse(400,490,330,90,0,0,7);x.stroke()},
+ battlefield:x=>{x.fillStyle=grad(x,'#a5d8ff','#e7f5ff');x.fillRect(0,0,W,H);cloud(x,200,100,40);hills(x,400,'#74b816',25);hills(x,450,'#94d82d',18,2);
+   [[90,330,'#1c7ed6'],[170,345,'#1c7ed6'],[620,330,'#e03131'],[700,345,'#e03131']].forEach(([a,b,c])=>{poly(x,[[a-40,b+40],[a,b-20],[a+40,b+40]],c);poly(x,[[a-40,b+40],[a,b-20],[a-10,b+40]],'rgba(255,255,255,.25)');flag(x,a-2,b-75,c)});
+   x.fillStyle='#8d5524';for(let i=0;i<W;i+=40)x.fillRect(i,445,8,30);x.fillRect(0,455,W,6)},
+ pirate:x=>{x.fillStyle=grad(x,'#74c0fc','#d0ebff');x.fillRect(0,0,W,H);cloud(x,620,90,36);x.fillStyle='#1971c2';x.fillRect(0,330,W,40);
+   x.fillStyle='#fff';poly(x,[[300,60],[300,300],[150,300]],'#fff');poly(x,[[320,40],[320,300],[520,300]],'#f1f3f5');x.fillStyle='#5c3d2e';x.fillRect(306,30,14,330);
+   x.fillStyle='#212529';x.fillRect(300,10,60,32);circ(x,330,26,8,'#fff');x.fillStyle='#8d5524';x.fillRect(0,360,W,240);x.fillStyle='#6e4a2f';for(let y=380;y<H;y+=36)x.fillRect(0,y,W,4);for(let i=20;i<W;i+=70){x.fillStyle='#5c3d2e';x.fillRect(i,330,10,40)}x.fillRect(0,330,W,8)},
+ spacebattle:x=>{x.fillStyle=grad(x,'#05051a','#1b1f5c');x.fillRect(0,0,W,H);stars(x,120,H);circ(x,120,120,60,'#fa5252');circ(x,105,105,18,'rgba(255,255,255,.25)');
+   [[560,140,'#e03131',1],[660,230,'#e03131',1],[250,260,'#1c7ed6',-1]].forEach(([a,b,c,d])=>{poly(x,[[a,b],[a-60*d,b-18],[a-60*d,b+18]],c);circ(x,a-30*d,b,8,'#fff3bf')});
+   line(x,[[310,255],[520,150]],'#69db7c',4);line(x,[[600,225],[420,250]],'#ff6b6b',4);x.fillStyle='#868e96';x.beginPath();x.moveTo(0,H);x.lineTo(0,470);x.quadraticCurveTo(400,430,800,480);x.lineTo(W,H);x.fill();[[200,520,30],[560,540,40]].forEach(([a,b,r])=>circ(x,a,b,r,'#6c757d'))},
+ soccer:x=>{x.fillStyle=grad(x,'#74c0fc','#d0ebff');x.fillRect(0,0,W,H);x.fillStyle='#495057';x.fillRect(0,150,W,140);seats(x,160,285,['#1c7ed6','#fff','#e03131','#ffd43b']);
+   x.fillStyle='#40c057';x.fillRect(0,290,W,310);for(let i=0;i<8;i++){x.fillStyle=i%2?'#40c057':'#51cf66';x.fillRect(i*100,290,100,310)}x.strokeStyle='#fff';x.lineWidth=5;x.strokeRect(20,310,760,270);line(x,[[400,310],[400,580]],'#fff',5);x.beginPath();x.arc(400,445,60,0,7);x.stroke();
+   x.fillStyle='rgba(255,255,255,.8)';x.fillRect(10,390,14,110);x.fillRect(776,390,14,110)},
+ basketball:x=>{x.fillStyle=grad(x,'#ffe8cc','#fff4e6');x.fillRect(0,0,W,H);x.fillStyle='#fff';x.fillRect(330,110,140,95);x.strokeStyle='#e03131';x.lineWidth=4;x.strokeRect(370,150,60,45);x.fillStyle='#868e96';x.fillRect(395,205,10,140);
+   x.strokeStyle='#ff922b';x.lineWidth=5;x.beginPath();x.ellipse(400,212,30,7,0,0,7);x.stroke();for(let i=0;i<6;i++)line(x,[[372+i*11,214],[380+i*8,250]],'#fff',2);
+   x.fillStyle='#e8a15b';x.fillRect(0,360,W,240);x.strokeStyle='#fff';x.lineWidth=5;x.beginPath();x.ellipse(400,360,190,90,0,0,Math.PI);x.stroke();x.strokeRect(330,360,140,110)},
+ baseball:x=>{x.fillStyle=grad(x,'#a5d8ff','#e7f5ff');x.fillRect(0,0,W,H);x.fillStyle='#2b8a3e';x.fillRect(0,250,W,40);x.fillStyle='#fff';x.font='bold 22px sans-serif';x.fillText('HOME 1 2 0  ·  GUEST 0 1 0',230,280);
+   x.fillStyle='#51cf66';x.fillRect(0,290,W,310);poly(x,[[400,330],[620,470],[400,600],[180,470]],'#e9c46a');poly(x,[[400,370],[560,470],[400,560],[240,470]],'#51cf66');[[400,340],[600,470],[400,590],[200,470]].forEach(([a,b])=>{x.fillStyle='#fff';x.fillRect(a-10,b-10,20,20)});circ(x,400,470,24,'#e9c46a')},
+ pool:x=>{x.fillStyle=grad(x,'#e7f5ff','#fff');x.fillRect(0,0,W,H);x.fillStyle='#dee2e6';x.fillRect(0,0,W,250);[[100,60],[600,60]].forEach(([a,b])=>{x.fillStyle='#a5d8ff';x.fillRect(a,b,120,90)});
+   x.fillStyle='#e9ecef';x.fillRect(0,250,W,60);x.fillStyle='#22b8cf';x.fillRect(0,310,W,290);for(let k=0;k<5;k++){for(let i=0;i<W;i+=24)circ(x,i,360+k*55,5,k%2?'#e03131':'#fff')}x.fillStyle='rgba(255,255,255,.25)';for(let i=0;i<8;i++)x.fillRect(i*110,330+(i%3)*80,70,6)},
+ track:x=>{x.fillStyle=grad(x,'#a5d8ff','#e7f5ff');x.fillRect(0,0,W,H);hills(x,330,'#8ce99a',15);x.fillStyle='#495057';x.fillRect(0,360,W,240);for(let i=0;i<W;i+=80){x.fillStyle='#fff';x.fillRect(i,470,40,8)}
+   for(let i=0;i<W;i+=40){x.fillStyle=(i/40)%2?'#e03131':'#fff';x.fillRect(i,350,40,12)}for(let r=0;r<4;r++)for(let c=0;c<4;c++){x.fillStyle=(r+c)%2?'#212529':'#fff';x.fillRect(640+c*18,362+r*60,18,60)}flag(x,700,280,'#212529')},
+ tennis:x=>{x.fillStyle=grad(x,'#d0ebff','#f8f9fa');x.fillRect(0,0,W,H);x.fillStyle='#37b24d';x.fillRect(0,200,W,140);x.fillStyle='#4263eb';poly(x,[[160,340],[640,340],[780,600],[20,600]],'#4263eb');
+   x.strokeStyle='#fff';x.lineWidth=5;x.beginPath();x.moveTo(160,340);x.lineTo(640,340);x.lineTo(780,600);x.lineTo(20,600);x.closePath();x.stroke();line(x,[[400,340],[400,600]],'#fff',4);
+   x.fillStyle='rgba(255,255,255,.85)';for(let i=60;i<740;i+=12)x.fillRect(i,420,2,50);x.fillRect(60,420,680,5);circ(x,600,250,10,'#d8f5a2')},
+ classroom:x=>{x.fillStyle='#fff4e6';x.fillRect(0,0,W,H);x.fillStyle='#2b8a3e';x.fillRect(180,60,440,200);x.strokeStyle='#8d5524';x.lineWidth=12;x.strokeRect(180,60,440,200);x.fillStyle='#fff';x.font='bold 40px sans-serif';x.fillText('A B C  1 2 3',260,170);
+   x.fillStyle='#fff';x.fillRect(660,80,100,80);circ(x,710,120,30,'#fff');x.strokeStyle='#495057';x.lineWidth=4;x.beginPath();x.arc(710,120,30,0,7);x.stroke();line(x,[[710,120],[710,100]],'#495057',4);line(x,[[710,120],[725,128]],'#495057',4);
+   x.fillStyle='#e9c46a';x.fillRect(0,400,W,200);[[60,420],[300,430],[540,420]].forEach(([a,b])=>{rr(x,a,b,180,26,6,'#d9480f');x.fillStyle='#8d5524';x.fillRect(a+10,b+26,10,60);x.fillRect(a+160,b+26,10,60)})},
+ playground:x=>{x.fillStyle=grad(x,'#99e9f2','#e3fafc');x.fillRect(0,0,W,H);circ(x,700,90,45,'#ffd43b');cloud(x,200,100,38);x.fillStyle='#8ce99a';x.fillRect(0,420,W,180);
+   x.fillStyle='#e03131';x.fillRect(80,250,14,200);x.fillRect(250,250,14,200);x.fillRect(80,250,184,14);line(x,[[130,264],[130,380]],'#495057',3);line(x,[[200,264],[200,380]],'#495057',3);rr(x,118,378,30,10,4,'#1c7ed6');rr(x,188,378,30,10,4,'#1c7ed6');
+   x.fillStyle='#fab005';x.fillRect(470,240,14,210);rr(x,450,230,90,18,6,'#fab005');poly(x,[[540,240],[700,440],[680,450],[530,262]],'#4dabf7');x.fillStyle='#e9c46a';x.beginPath();x.ellipse(400,500,90,25,0,0,7);x.fill()},
+ farm:x=>{x.fillStyle=grad(x,'#a5d8ff','#e7f5ff');x.fillRect(0,0,W,H);circ(x,120,100,45,'#ffd43b');hills(x,360,'#94d82d',18);
+   x.fillStyle='#c92a2a';x.fillRect(470,210,200,170);poly(x,[[450,215],[570,130],[690,215]],'#862e2e');x.fillStyle='#fff';x.fillRect(540,290,60,90);line(x,[[540,290],[600,380]],'#c92a2a',4);line(x,[[600,290],[540,380]],'#c92a2a',4);
+   x.fillStyle='#8ce99a';x.fillRect(0,380,W,220);x.fillStyle='#8d5524';for(let i=0;i<W;i+=50)x.fillRect(i,370,8,60);x.fillRect(0,385,W,6);x.fillRect(0,410,W,6);for(let i=0;i<5;i++){x.fillStyle='#e9c46a';x.fillRect(60+i*70,440,50,30)}},
+ desert:x=>{x.fillStyle=grad(x,'#ffa94d','#fff3bf');x.fillRect(0,0,W,H);circ(x,620,120,55,'#fff');poly(x,[[300,380],[420,200],[540,380]],'#e8590c');poly(x,[[420,200],[470,380],[540,380]],'#c2410c');
+   x.fillStyle='#ffd8a8';x.beginPath();x.moveTo(0,H);x.lineTo(0,400);x.quadraticCurveTo(250,350,500,410);x.quadraticCurveTo(650,440,800,400);x.lineTo(W,H);x.fill();
+   [[120,460],[680,470]].forEach(([a,b])=>{x.fillStyle='#2f9e44';rr(x,a-12,b-110,24,110,12,'#2f9e44');rr(x,a-40,b-80,16,40,8,'#2f9e44');rr(x,a+24,b-95,16,45,8,'#2f9e44');x.fillRect(a-30,b-50,20,10);x.fillRect(a+10,b-60,20,10)})},
+ bedroom:x=>{x.fillStyle='#e5dbff';x.fillRect(0,0,W,H);x.fillStyle='#fff';x.fillRect(80,80,160,140);x.fillStyle='#1b1f5c';x.fillRect(90,90,140,120);circ(x,200,130,18,'#fff3bf');stars(x,0,0);[[110,110],[140,170],[180,180]].forEach(([a,b])=>circ(x,a,b,2,'#fff'));
+   x.fillStyle='#ffd43b';x.fillRect(330,80,140,100);circ(x,400,130,30,'#ff922b');x.fillStyle='#c0eb75';x.fillRect(0,420,W,180);
+   rr(x,480,300,280,140,16,'#8d5524');rr(x,490,290,260,80,14,'#74c0fc');rr(x,690,270,60,50,14,'#fff');x.fillStyle='#ffa8a8';x.beginPath();x.ellipse(250,500,120,30,0,0,7);x.fill()}
+});
+BGS.push(['fairy','Fairy garden','仙子花園'],['wizard','Wizard tower','巫師塔'],['crystal','Crystal kingdom','水晶王國'],['cloudcastle','Cloud castle','雲上城堡'],['volcano','Volcano','火山'],
+  ['arena','Battle arena','競技場'],['battlefield','Knights’ battle','騎士戰場'],['pirate','Pirate ship','海盜船'],['spacebattle','Space battle','太空大戰'],
+  ['soccer','Soccer field','足球場'],['basketball','Basketball court','籃球場'],['baseball','Baseball field','棒球場'],['pool','Swimming pool','游泳池'],['track','Race track','賽車場'],['tennis','Tennis court','網球場'],
+  ['classroom','Classroom','教室'],['playground','Playground','遊樂場'],['farm','Farm','農場'],['desert','Desert','沙漠'],['bedroom','Bedroom','臥室']);
 const COLORS=['#2b2118','#e03131','#f76707','#fcc419','#2f9e44','#1c7ed6','#7048e8','#e64980','#8d5524','#ffc9a8','#868e96','#ffffff'];
 const dc=$('dc'),vx=dc.getContext('2d'),ink=document.createElement('canvas'),dx=ink.getContext('2d');
 let dColor=COLORS[0],dSize=10,dTool='pen',dUndo=[],dCb=null,dDirty=false,CW=800,CH=600,dTrans=false,baseImg=null,stk=[],sel=-1;
 const EMOFONT='"Apple Color Emoji","Segoe UI Emoji","Noto Color Emoji",serif';
 $('dbar2').innerHTML=COLORS.map((c,i)=>`<button class="sw${i?'':' sel'}" style="background:${c}" data-col="${c}"></button>`).join('')+
-  `<button class="tool sel" data-t="pen">✏️</button><button class="tool" data-t="fill">🪣</button><button class="tool" data-t="eraser">🧽</button><button class="tool" id="dSize">● ${dSize}</button><button class="tool" data-t="move" title="move stickers">✋</button>
+  `<button class="tool sel" data-t="pen" aria-label="Pen 畫筆">✏️<small>Pen 畫筆</small></button><button class="tool" data-t="fill" aria-label="Fill 填色">🪣<small>Fill 填色</small></button><button class="tool" data-t="eraser" aria-label="Eraser 橡皮擦">🧽<small>Erase 擦掉</small></button><button class="tool" id="dSize" aria-label="Pen size 粗細">● ${dSize}</button><button class="tool" data-t="move" aria-label="Move stickers 移動貼圖">✋<small>Move sticker 移動貼圖</small></button>
    <span class="stkbtns" id="stkBtns"><button class="tool" id="stkSmall">➖</button><button class="tool" id="stkBig">➕</button><button class="tool" id="stkDel">🗑️</button></span>`;
 $('dbar2').querySelectorAll('[data-col]').forEach(b=>b.onclick=()=>{dColor=b.dataset.col;if(dTool!=='fill')setTool('pen');$('dbar2').querySelectorAll('.sw').forEach(x=>x.classList.toggle('sel',x===b))});
 function setTool(t){dTool=t;if(t!=='move'){sel=-1;$('dbar3').querySelectorAll('[data-em]').forEach(x=>x.classList.remove('sel'))}$('dbar2').querySelectorAll('[data-t]').forEach(x=>x.classList.toggle('sel',x.dataset.t===t));showStkBtns();render()}
@@ -755,12 +920,12 @@ const busy=(msg,btns)=>{$('gpBusy').style.display='flex';$('gpMsg').innerHTML=ms
 const unbusy=()=>{$('gpBusy').style.display='none';$('gpPrev').style.display='none';$('gpBar').style.display='none'};
 const sub=t=>`<small style="display:block;font-size:15px;font-weight:600;margin-top:6px;opacity:.85">${t}</small>`;
 
-function shareMenu(){saveNow();const b=sheet('📤 Save & share “'+book.title+'” 存起來、分享');const canVid=!!(window.MediaRecorder&&HTMLCanvasElement.prototype.captureStream);
-  b.innerHTML=`<div class="opt3">
-   ${canVid?'<button id="smMovie"><i>🎬</i><span>Book movie 書的影片<small>Every page with its moves, voices and sounds → Photos or Google Photos</small></span></button>':''}
-   <button id="smPics"><i>🖼️</i><span>Page pictures 每頁圖片<small>One picture per page with the words</small></span></button>
-   <button id="smFile"><i>📘</i><span>Book file 書檔<small>The real tap-and-play book. Opens in Story Maker on any iPad, or in a browser on the Mac</small></span></button></div>
-   <div class="hint">On the share screen pick “Save Video / Save Images” for the iPad’s Photos, or “Photos” (Google Photos) to put it in a Google album. 在分享畫面選「儲存影片」或 Google 相簿。</div>`;
+async function shareMenu(){if(!await ensureSaved())return;const b=sheet('📤 Share a copy of “'+book.title+'” 分享副本');const canVid=!!(window.MediaRecorder&&HTMLCanvasElement.prototype.captureStream);
+  b.innerHTML=`<div class="hint" style="color:#2f9e44;font-size:14px">✓ Saved to My Books first 已先存進書架 — the copy has every change so far.</div><div class="opt3">
+   <button id="smFile" type="button"><i aria-hidden="true">📘</i><span>Editable book file 可編輯的書檔<small>Story Maker file (.html). Open it again with 📥 to read or keep editing. 用 📥 打開可以繼續編輯</small></span></button>
+   ${canVid?'<button id="smMovie" type="button"><i aria-hidden="true">🎬</i><span>Movie (video) 影片<small>Plays every page with moves, recorded voices and sounds. For Photos or Google Photos. 不能再編輯</small></span></button>':''}
+   <button id="smPics" type="button"><i aria-hidden="true">🖼️</i><span>Page pictures (photos) 每頁照片<small>One still picture per page with the words. 每頁一張圖,不能再編輯</small></span></button></div>
+   <div class="hint">On the share screen choose “Save Video / Save Images” for Photos, or Google Photos for a Google album. 在分享畫面選「儲存」或 Google 相簿。</div>`;
   if($('smMovie'))$('smMovie').onclick=()=>{closeSheet();makeMovie()};$('smPics').onclick=()=>{closeSheet();makePictures()};$('smFile').onclick=()=>{closeSheet();makeBookFile()}}
 
 // Google Photos album (shared arcade uploader), shown after a movie or pictures are made
@@ -769,7 +934,7 @@ function gpButton(items,label){if(!window.KAPhotos||!AUTHORS[book.author])return
   r.then(x=>{if(x.uploaded)toast('☁️ Uploaded to '+AUTHORS[book.author][0]+'’s album 已上傳');else{toast('Waiting for Google — a parent needs to connect it once 需要家長連結 Google');try{KAPhotos.connect()}catch(e){}}}).catch(()=>toast('Upload failed 上傳失敗'))}]}
 
 function makePictures(){busy('🖼️ Making your pages… 製作頁面中…'+sub('Keep this screen open 請不要離開'));
-  (async()=>{const out=[];for(let i=0;i<book.pages.length;i++){const c=await pageStill(book.pages[i],book,1200,true);const blob=await new Promise(r=>c.toBlob(r,'image/jpeg',.9));out.push({blob,name:`${fileBase()} - p${i+1}.jpg`})}return out})()
+  (async()=>{const bk=book,out=[];for(let i=0;i<bk.pages.length;i++){const c=await pageStill(bk.pages[i],bk,1200,true);const blob=await new Promise(r=>c.toBlob(r,'image/jpeg',.9));out.push({blob,name:`${fileBase()} - p${i+1}.jpg`})}return out})()
   .then(files=>busy(`✅ ${files.length} page${files.length>1?'s':''} ready! 頁面做好了`+sub('Tap Save, then “Save Images” (or Google Photos) 點「存起來」'),[
       ['📲 Save 存起來','go',()=>shareFiles(files,book.title).then(r=>{toast(r==='shared'||r==='downloaded'?'🖼️ Saved! 存好了':'Not saved yet 還沒存');unbusy()})],
       gpButton(files,book.title),['Later 等一下','',unbusy]].filter(Boolean)))
@@ -778,7 +943,7 @@ function makePictures(){busy('🖼️ Making your pages… 製作頁面中…'+s
 function makeBookFile(){const data=JSON.stringify(book).replace(/</g,'\\u003c');
   let html=PAGE_SRC.replace('<head>','<head><script>window.BOOK_EMBED='+data+';<\/script>');
   const blob=new Blob([html],{type:'text/html'}),file={blob,name:fileBase()+'.html'},mb=(blob.size/1048576).toFixed(1);
-  busy(`📘 Book file ready! 書檔做好了 · ${mb} MB`+sub('Save it to Files or Google Drive, or AirDrop it. To read it on another iPad: Story Maker → 📥. On a Mac: double-click it. 存到「檔案」或 Google 雲端硬碟;在別台 iPad 用故事工坊的 📥 打開。'),[
+  busy(`📘 Editable book file ready! 可編輯的書檔做好了 · ${book.pages.length} page${book.pages.length>1?'s':''} · ${mb} MB`+sub('Save it to Files or Google Drive, or AirDrop it. To read it on another iPad: Story Maker → 📥. On a Mac: double-click it. 存到「檔案」或 Google 雲端硬碟;在別台 iPad 用故事工坊的 📥 打開。'),[
     ['📲 Save 存起來','go',()=>shareFiles([file],book.title).then(r=>{toast(r==='cancelled'?'Not saved yet 還沒存':'📘 Saved! 存好了');unbusy()})],['Later 等一下','',unbusy]])}
 
 /* ---- the book movie: plays every page in real time with its moves, recorded voices and sounds ---- */
@@ -816,11 +981,11 @@ function makeMovie(){const V=$('gpPrev');V.width=960;V.height=720;V.style.displa
     .catch(e=>{console.warn(e);unbusy();toast('This device can’t make the movie — try Page pictures 這台不能做影片')})}
 
 /* ---------- start ---------- */
-if(window.BOOK_EMBED){book=window.BOOK_EMBED;$('intro').classList.add('gone');openRead(0,'lib')}else openLib();
+if(window.BOOK_EMBED){book=window.BOOK_EMBED;$('intro').classList.add('gone');openRead(0,'lib')}else recoverDrafts().finally(openLib);
 window.__test={state:()=>({screen:[...document.querySelectorAll('.screen.on')].map(s=>s.id)[0],book:book?{pages:book.pages.length,items:book.pages.map(pageItems),title:book.title}:null,pi:ed.pi,sel:ed.sel,playing:ed.playing,version:VERSION}),
   solve:()=>{}};
 // handles for automated playtests (harmless for players)
-window.__sm={openLib,newBook,openEdit,openRead,pickChar,pickBg,pickFx,actSheet,soundSheet,saySheet,shareMenu,makeBookFile,makePictures,makeMovie,bookMovie,addActor,addStep,curPg,ed,theEnd,stepMenu,recSheet,renderPanel,closeSheet,saveNow,
+window.__sm={openLib,newBook,openEdit,openRead,pickChar,pickBg,pickFx,actSheet,soundSheet,saySheet,shareMenu,makeBookFile,makePictures,makeMovie,bookMovie,addActor,addStep,curPg,ed,theEnd,stepMenu,recSheet,renderPanel,closeSheet,flushSave,saveNow:flushSave,dbGet,SV,
   get book(){return book},set book(v){book=v},get ES(){return ES},get RS(){return RS},PAGE_SRC_len:()=>PAGE_SRC.length};
 /* ---------- opening animation: a crayon pen draws two characters, they pop alive, title bursts in ---------- */
 {
@@ -893,6 +1058,6 @@ $('intro').addEventListener('click',()=>{if(running)endIntro()});
 }
 </script>
 <script src="../../../tracker.js" data-game="story-maker"></script>
-<div id="kaVer" data-v="2.0" data-d="2026-11-29" style="position:fixed;left:8px;bottom:6px;z-index:2147483000;pointer-events:none;font:700 11px/1.2 system-ui,sans-serif;color:#000;opacity:.7;background:#fffc;padding:3px 8px;font-size:12px;border-radius:999px">v2.0 · 2026-11-29</div>
+<div id="kaVer" data-v="2.1" data-d="2026-11-29" style="position:fixed;left:8px;bottom:6px;z-index:2147483000;pointer-events:none;font:700 11px/1.2 system-ui,sans-serif;color:#000;opacity:.7;background:#fffc;padding:3px 8px;font-size:12px;border-radius:999px">v2.1 · 2026-11-29</div>
 </body>
 </html>

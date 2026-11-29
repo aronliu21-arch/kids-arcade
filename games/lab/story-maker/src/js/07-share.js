@@ -10,12 +10,12 @@ const busy=(msg,btns)=>{$('gpBusy').style.display='flex';$('gpMsg').innerHTML=ms
 const unbusy=()=>{$('gpBusy').style.display='none';$('gpPrev').style.display='none';$('gpBar').style.display='none'};
 const sub=t=>`<small style="display:block;font-size:15px;font-weight:600;margin-top:6px;opacity:.85">${t}</small>`;
 
-function shareMenu(){saveNow();const b=sheet('📤 Save & share “'+book.title+'” 存起來、分享');const canVid=!!(window.MediaRecorder&&HTMLCanvasElement.prototype.captureStream);
-  b.innerHTML=`<div class="opt3">
-   ${canVid?'<button id="smMovie"><i>🎬</i><span>Book movie 書的影片<small>Every page with its moves, voices and sounds → Photos or Google Photos</small></span></button>':''}
-   <button id="smPics"><i>🖼️</i><span>Page pictures 每頁圖片<small>One picture per page with the words</small></span></button>
-   <button id="smFile"><i>📘</i><span>Book file 書檔<small>The real tap-and-play book. Opens in Story Maker on any iPad, or in a browser on the Mac</small></span></button></div>
-   <div class="hint">On the share screen pick “Save Video / Save Images” for the iPad’s Photos, or “Photos” (Google Photos) to put it in a Google album. 在分享畫面選「儲存影片」或 Google 相簿。</div>`;
+async function shareMenu(){if(!await ensureSaved())return;const b=sheet('📤 Share a copy of “'+book.title+'” 分享副本');const canVid=!!(window.MediaRecorder&&HTMLCanvasElement.prototype.captureStream);
+  b.innerHTML=`<div class="hint" style="color:#2f9e44;font-size:14px">✓ Saved to My Books first 已先存進書架 — the copy has every change so far.</div><div class="opt3">
+   <button id="smFile" type="button"><i aria-hidden="true">📘</i><span>Editable book file 可編輯的書檔<small>Story Maker file (.html). Open it again with 📥 to read or keep editing. 用 📥 打開可以繼續編輯</small></span></button>
+   ${canVid?'<button id="smMovie" type="button"><i aria-hidden="true">🎬</i><span>Movie (video) 影片<small>Plays every page with moves, recorded voices and sounds. For Photos or Google Photos. 不能再編輯</small></span></button>':''}
+   <button id="smPics" type="button"><i aria-hidden="true">🖼️</i><span>Page pictures (photos) 每頁照片<small>One still picture per page with the words. 每頁一張圖,不能再編輯</small></span></button></div>
+   <div class="hint">On the share screen choose “Save Video / Save Images” for Photos, or Google Photos for a Google album. 在分享畫面選「儲存」或 Google 相簿。</div>`;
   if($('smMovie'))$('smMovie').onclick=()=>{closeSheet();makeMovie()};$('smPics').onclick=()=>{closeSheet();makePictures()};$('smFile').onclick=()=>{closeSheet();makeBookFile()}}
 
 // Google Photos album (shared arcade uploader), shown after a movie or pictures are made
@@ -24,7 +24,7 @@ function gpButton(items,label){if(!window.KAPhotos||!AUTHORS[book.author])return
   r.then(x=>{if(x.uploaded)toast('☁️ Uploaded to '+AUTHORS[book.author][0]+'’s album 已上傳');else{toast('Waiting for Google — a parent needs to connect it once 需要家長連結 Google');try{KAPhotos.connect()}catch(e){}}}).catch(()=>toast('Upload failed 上傳失敗'))}]}
 
 function makePictures(){busy('🖼️ Making your pages… 製作頁面中…'+sub('Keep this screen open 請不要離開'));
-  (async()=>{const out=[];for(let i=0;i<book.pages.length;i++){const c=await pageStill(book.pages[i],book,1200,true);const blob=await new Promise(r=>c.toBlob(r,'image/jpeg',.9));out.push({blob,name:`${fileBase()} - p${i+1}.jpg`})}return out})()
+  (async()=>{const bk=book,out=[];for(let i=0;i<bk.pages.length;i++){const c=await pageStill(bk.pages[i],bk,1200,true);const blob=await new Promise(r=>c.toBlob(r,'image/jpeg',.9));out.push({blob,name:`${fileBase()} - p${i+1}.jpg`})}return out})()
   .then(files=>busy(`✅ ${files.length} page${files.length>1?'s':''} ready! 頁面做好了`+sub('Tap Save, then “Save Images” (or Google Photos) 點「存起來」'),[
       ['📲 Save 存起來','go',()=>shareFiles(files,book.title).then(r=>{toast(r==='shared'||r==='downloaded'?'🖼️ Saved! 存好了':'Not saved yet 還沒存');unbusy()})],
       gpButton(files,book.title),['Later 等一下','',unbusy]].filter(Boolean)))
@@ -33,7 +33,7 @@ function makePictures(){busy('🖼️ Making your pages… 製作頁面中…'+s
 function makeBookFile(){const data=JSON.stringify(book).replace(/</g,'\\u003c');
   let html=PAGE_SRC.replace('<head>','<head><script>window.BOOK_EMBED='+data+';<\/script>');
   const blob=new Blob([html],{type:'text/html'}),file={blob,name:fileBase()+'.html'},mb=(blob.size/1048576).toFixed(1);
-  busy(`📘 Book file ready! 書檔做好了 · ${mb} MB`+sub('Save it to Files or Google Drive, or AirDrop it. To read it on another iPad: Story Maker → 📥. On a Mac: double-click it. 存到「檔案」或 Google 雲端硬碟;在別台 iPad 用故事工坊的 📥 打開。'),[
+  busy(`📘 Editable book file ready! 可編輯的書檔做好了 · ${book.pages.length} page${book.pages.length>1?'s':''} · ${mb} MB`+sub('Save it to Files or Google Drive, or AirDrop it. To read it on another iPad: Story Maker → 📥. On a Mac: double-click it. 存到「檔案」或 Google 雲端硬碟;在別台 iPad 用故事工坊的 📥 打開。'),[
     ['📲 Save 存起來','go',()=>shareFiles([file],book.title).then(r=>{toast(r==='cancelled'?'Not saved yet 還沒存':'📘 Saved! 存好了');unbusy()})],['Later 等一下','',unbusy]])}
 
 /* ---- the book movie: plays every page in real time with its moves, recorded voices and sounds ---- */
@@ -71,9 +71,9 @@ function makeMovie(){const V=$('gpPrev');V.width=960;V.height=720;V.style.displa
     .catch(e=>{console.warn(e);unbusy();toast('This device can’t make the movie — try Page pictures 這台不能做影片')})}
 
 /* ---------- start ---------- */
-if(window.BOOK_EMBED){book=window.BOOK_EMBED;$('intro').classList.add('gone');openRead(0,'lib')}else openLib();
+if(window.BOOK_EMBED){book=window.BOOK_EMBED;$('intro').classList.add('gone');openRead(0,'lib')}else recoverDrafts().finally(openLib);
 window.__test={state:()=>({screen:[...document.querySelectorAll('.screen.on')].map(s=>s.id)[0],book:book?{pages:book.pages.length,items:book.pages.map(pageItems),title:book.title}:null,pi:ed.pi,sel:ed.sel,playing:ed.playing,version:VERSION}),
   solve:()=>{}};
 // handles for automated playtests (harmless for players)
-window.__sm={openLib,newBook,openEdit,openRead,pickChar,pickBg,pickFx,actSheet,soundSheet,saySheet,shareMenu,makeBookFile,makePictures,makeMovie,bookMovie,addActor,addStep,curPg,ed,theEnd,stepMenu,recSheet,renderPanel,closeSheet,saveNow,
+window.__sm={openLib,newBook,openEdit,openRead,pickChar,pickBg,pickFx,actSheet,soundSheet,saySheet,shareMenu,makeBookFile,makePictures,makeMovie,bookMovie,addActor,addStep,curPg,ed,theEnd,stepMenu,recSheet,renderPanel,closeSheet,flushSave,saveNow:flushSave,dbGet,SV,
   get book(){return book},set book(v){book=v},get ES(){return ES},get RS(){return RS},PAGE_SRC_len:()=>PAGE_SRC.length};
