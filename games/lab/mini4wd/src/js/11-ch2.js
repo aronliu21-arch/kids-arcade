@@ -325,6 +325,7 @@ var C2G = {
     var c = C2S.get();
     if (!c.intro) return playScene("c2intro", function () {
       c.intro = true;
+      c.schoolFirst = false; // Chapter 2 opens on the hometown map first; School is the open place on Monday morning
       save();
       C2G.town();
     });
