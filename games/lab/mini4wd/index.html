@@ -506,6 +506,7 @@ Object.assign(ZYR,{"朋友":"ㄆㄥˊ ˙ㄧㄡ","哥哥":"ㄍㄜ ˙ㄍㄜ","弟�
 Object.assign(ZYC,{"賣":"ㄇㄞˋ","八":"ㄅㄚ","引":"ㄧㄣˇ","擎":"ㄑㄧㄥˊ","聲":"ㄕㄥ"});
 Object.assign(ZYR,{"八成":"ㄅㄚ ㄔㄥˊ","引擎":"ㄧㄣˇ ㄑㄧㄥˊ"});
 Object.assign(ZYC,{"命":"ㄇㄧㄥˋ","雄":"ㄒㄩㄥˊ","稱":"ㄔㄥ","取":"ㄑㄩˇ","消":"ㄒㄧㄠ","儲":"ㄔㄨˊ","擇":"ㄗㄜˊ","男":"ㄋㄢˊ","孩":"ㄏㄞˊ","女":"ㄋㄩˇ","建":"ㄐㄧㄢˋ","立":"ㄌㄧˋ","認":"ㄖㄣˋ","返":"ㄈㄢˇ","們":"˙ㄇㄣ","組":"ㄗㄨˇ"});
+Object.assign(ZYC,{"桃":"ㄊㄠˊ","竹":"ㄓㄨˊ","蓮":"ㄌㄧㄢˊ","雄":"ㄒㄩㄥˊ","京":"ㄐㄧㄥ","阪":"ㄅㄢˇ","首":"ㄕㄡˇ","爾":"ㄦˇ","坡":"ㄆㄛ","黎":"ㄌㄧˊ","倫":"ㄌㄨㄣˊ","敦":"ㄉㄨㄣ","紐":"ㄋㄧㄡˇ","約":"ㄩㄝ","灣":"ㄨㄢ","亞":"ㄧㄚˋ","挑":"ㄊㄧㄠˇ","岸":"ㄢˋ","利":"ㄌㄧˋ"});
 /* ===== Story, parts and science content (all bilingual) ===== */
 var CAST = {
   lucas: { zh: "賽車手", en: "Racer", img: "hero-B1_neutral", col: "#1c7ed6", pitch: 1.25 },
@@ -2087,14 +2088,1132 @@ var C2 = {
   },
   // cups: week, track, rivals, entry fee, prizes. Rivals get a small random luck each race, so nobody always wins.
   CUPS: [
-    { id: "c1", week: 1, track: "oval", zh: "社區盃", en: "Neighborhood Cup", tier: 1, fee: 100, laps: 3,
-      rivals: [{ who: "kai", build: { motor: "turbo", gear: "speed", tire: "soft", roller: "yes", body: "armored", paint: "orig", wing: "none" } },
-        { who: "benny", build: { motor: "turbo", gear: "mid", tire: "low", roller: "yes", body: "wolf", paint: "yellow", wing: "none" } }],
-      prize: [500, 300, 200], trophy: ["🥇", "🥈", "🥉"] },
-    { id: "c2", week: 2, track: "twisty", zh: "城市盃", en: "City Cup", tier: 2, fee: 150, soon: true },
-    { id: "c3", week: 3, track: "hills", zh: "山區盃", en: "Mountain Cup", tier: 3, fee: 200, soon: true },
-    { id: "c4", week: 5, track: "oval", zh: "全國大賽", en: "National Championship", tier: 4, fee: 300, soon: true },
-    { id: "c5", week: 8, track: "twisty", zh: "世界大賽", en: "World Series", tier: 5, fee: 500, soon: true }],
+  {
+    "id": "c1",
+    "week": 1,
+    "chapter": 1,
+    "track": "oval",
+    "zh": "社區盃",
+    "en": "Neighborhood Cup",
+    "tier": 1,
+    "fee": 100,
+    "laps": 3,
+    "rivals": [
+      {
+        "who": "kai",
+        "build": {
+          "motor": "rev",
+          "gear": "speed",
+          "tire": "soft",
+          "roller": "yes",
+          "body": "sleek",
+          "wing": "none"
+        }
+      },
+      {
+        "who": "benny",
+        "build": {
+          "motor": "rev",
+          "gear": "mid",
+          "tire": "low",
+          "roller": "yes",
+          "body": "aero",
+          "wing": "none"
+        }
+      }
+    ],
+    "prize": [
+      500,
+      300,
+      200
+    ],
+    "trophy": [
+      "🥇",
+      "🥈",
+      "🥉"
+    ]
+  },
+  {
+    "id": "c2",
+    "week": 2,
+    "chapter": 1,
+    "track": "twisty",
+    "zh": "公園盃",
+    "en": "Park Sprint",
+    "tier": 1,
+    "fee": 120,
+    "laps": 3,
+    "rivals": [
+      {
+        "who": "kai",
+        "build": {
+          "motor": "rev",
+          "gear": "mid",
+          "tire": "soft",
+          "roller": "yes",
+          "body": "sleek",
+          "wing": "none"
+        }
+      },
+      {
+        "who": "benny",
+        "build": {
+          "motor": "rev",
+          "gear": "mid",
+          "tire": "low",
+          "roller": "yes",
+          "body": "aero",
+          "wing": "none"
+        }
+      }
+    ],
+    "prize": [
+      600,
+      350,
+      225
+    ],
+    "trophy": [
+      "🥇",
+      "🥈",
+      "🥉"
+    ]
+  },
+  {
+    "id": "c3",
+    "week": 3,
+    "chapter": 1,
+    "track": "hills",
+    "zh": "學校盃",
+    "en": "School Circuit",
+    "tier": 1,
+    "fee": 140,
+    "laps": 3,
+    "rivals": [
+      {
+        "who": "kai",
+        "build": {
+          "motor": "rev",
+          "gear": "power",
+          "tire": "soft",
+          "roller": "yes",
+          "body": "sleek",
+          "wing": "none"
+        }
+      },
+      {
+        "who": "benny",
+        "build": {
+          "motor": "rev",
+          "gear": "mid",
+          "tire": "low",
+          "roller": "yes",
+          "body": "aero",
+          "wing": "none"
+        }
+      }
+    ],
+    "prize": [
+      700,
+      400,
+      250
+    ],
+    "trophy": [
+      "🥇",
+      "🥈",
+      "🥉"
+    ]
+  },
+  {
+    "id": "c4",
+    "week": 4,
+    "chapter": 1,
+    "track": "oval",
+    "zh": "河岸盃",
+    "en": "Riverside Cup",
+    "tier": 1,
+    "fee": 160,
+    "laps": 3,
+    "rivals": [
+      {
+        "who": "kai",
+        "build": {
+          "motor": "rev",
+          "gear": "speed",
+          "tire": "soft",
+          "roller": "yes",
+          "body": "sleek",
+          "wing": "none"
+        }
+      },
+      {
+        "who": "benny",
+        "build": {
+          "motor": "rev",
+          "gear": "mid",
+          "tire": "low",
+          "roller": "yes",
+          "body": "aero",
+          "wing": "none"
+        }
+      }
+    ],
+    "prize": [
+      800,
+      450,
+      275
+    ],
+    "trophy": [
+      "🥇",
+      "🥈",
+      "🥉"
+    ]
+  },
+  {
+    "id": "c5",
+    "week": 5,
+    "chapter": 1,
+    "track": "twisty",
+    "zh": "台北盃",
+    "en": "Taipei Final",
+    "tier": 1,
+    "fee": 180,
+    "laps": 3,
+    "rivals": [
+      {
+        "who": "kai",
+        "build": {
+          "motor": "rev",
+          "gear": "mid",
+          "tire": "soft",
+          "roller": "yes",
+          "body": "sleek",
+          "wing": "none"
+        }
+      },
+      {
+        "who": "benny",
+        "build": {
+          "motor": "rev",
+          "gear": "mid",
+          "tire": "low",
+          "roller": "yes",
+          "body": "aero",
+          "wing": "none"
+        }
+      }
+    ],
+    "prize": [
+      900,
+      500,
+      300
+    ],
+    "trophy": [
+      "🥇",
+      "🥈",
+      "🥉"
+    ]
+  },
+  {
+    "id": "c6",
+    "week": 6,
+    "chapter": 2,
+    "track": "hills",
+    "zh": "桃園盃",
+    "en": "Taoyuan Cup",
+    "tier": 2,
+    "fee": 200,
+    "laps": 3,
+    "rivals": [
+      {
+        "who": "kai",
+        "build": {
+          "motor": "turbo",
+          "gear": "power",
+          "tire": "soft",
+          "roller": "yes",
+          "body": "sleek",
+          "wing": "small"
+        }
+      },
+      {
+        "who": "benny",
+        "build": {
+          "motor": "turbo",
+          "gear": "mid",
+          "tire": "low",
+          "roller": "yes",
+          "body": "aero",
+          "wing": "none"
+        }
+      }
+    ],
+    "prize": [
+      1000,
+      550,
+      325
+    ],
+    "trophy": [
+      "🥇",
+      "🥈",
+      "🥉"
+    ]
+  },
+  {
+    "id": "c7",
+    "week": 7,
+    "chapter": 2,
+    "track": "oval",
+    "zh": "新竹盃",
+    "en": "Hsinchu Cup",
+    "tier": 2,
+    "fee": 220,
+    "laps": 3,
+    "rivals": [
+      {
+        "who": "kai",
+        "build": {
+          "motor": "turbo",
+          "gear": "speed",
+          "tire": "soft",
+          "roller": "yes",
+          "body": "sleek",
+          "wing": "small"
+        }
+      },
+      {
+        "who": "benny",
+        "build": {
+          "motor": "turbo",
+          "gear": "mid",
+          "tire": "low",
+          "roller": "yes",
+          "body": "aero",
+          "wing": "none"
+        }
+      }
+    ],
+    "prize": [
+      1100,
+      600,
+      350
+    ],
+    "trophy": [
+      "🥇",
+      "🥈",
+      "🥉"
+    ]
+  },
+  {
+    "id": "c8",
+    "week": 8,
+    "chapter": 2,
+    "track": "twisty",
+    "zh": "台中盃",
+    "en": "Taichung Cup",
+    "tier": 2,
+    "fee": 240,
+    "laps": 3,
+    "rivals": [
+      {
+        "who": "kai",
+        "build": {
+          "motor": "turbo",
+          "gear": "mid",
+          "tire": "soft",
+          "roller": "yes",
+          "body": "sleek",
+          "wing": "small"
+        }
+      },
+      {
+        "who": "benny",
+        "build": {
+          "motor": "turbo",
+          "gear": "mid",
+          "tire": "low",
+          "roller": "yes",
+          "body": "aero",
+          "wing": "none"
+        }
+      }
+    ],
+    "prize": [
+      1200,
+      650,
+      375
+    ],
+    "trophy": [
+      "🥇",
+      "🥈",
+      "🥉"
+    ]
+  },
+  {
+    "id": "c9",
+    "week": 9,
+    "chapter": 2,
+    "track": "hills",
+    "zh": "台南盃",
+    "en": "Tainan Cup",
+    "tier": 2,
+    "fee": 260,
+    "laps": 3,
+    "rivals": [
+      {
+        "who": "kai",
+        "build": {
+          "motor": "turbo",
+          "gear": "power",
+          "tire": "soft",
+          "roller": "yes",
+          "body": "sleek",
+          "wing": "small"
+        }
+      },
+      {
+        "who": "benny",
+        "build": {
+          "motor": "turbo",
+          "gear": "mid",
+          "tire": "low",
+          "roller": "yes",
+          "body": "aero",
+          "wing": "none"
+        }
+      }
+    ],
+    "prize": [
+      1300,
+      700,
+      400
+    ],
+    "trophy": [
+      "🥇",
+      "🥈",
+      "🥉"
+    ]
+  },
+  {
+    "id": "c10",
+    "week": 10,
+    "chapter": 2,
+    "track": "oval",
+    "zh": "城市盃",
+    "en": "City Championship",
+    "tier": 2,
+    "fee": 280,
+    "laps": 3,
+    "rivals": [
+      {
+        "who": "kai",
+        "build": {
+          "motor": "turbo",
+          "gear": "speed",
+          "tire": "soft",
+          "roller": "yes",
+          "body": "sleek",
+          "wing": "small"
+        }
+      },
+      {
+        "who": "benny",
+        "build": {
+          "motor": "turbo",
+          "gear": "mid",
+          "tire": "low",
+          "roller": "yes",
+          "body": "aero",
+          "wing": "none"
+        }
+      }
+    ],
+    "prize": [
+      1400,
+      750,
+      425
+    ],
+    "trophy": [
+      "🥇",
+      "🥈",
+      "🥉"
+    ]
+  },
+  {
+    "id": "c11",
+    "week": 11,
+    "chapter": 3,
+    "track": "twisty",
+    "zh": "花蓮盃",
+    "en": "Hualien Cup",
+    "tier": 3,
+    "fee": 300,
+    "laps": 4,
+    "rivals": [
+      {
+        "who": "kai",
+        "build": {
+          "motor": "torque",
+          "gear": "mid",
+          "tire": "soft",
+          "roller": "alu",
+          "body": "sleek",
+          "wing": "small"
+        }
+      },
+      {
+        "who": "benny",
+        "build": {
+          "motor": "torque",
+          "gear": "mid",
+          "tire": "low",
+          "roller": "yes",
+          "body": "aero",
+          "wing": "none"
+        }
+      }
+    ],
+    "prize": [
+      1500,
+      800,
+      450
+    ],
+    "trophy": [
+      "🥇",
+      "🥈",
+      "🥉"
+    ]
+  },
+  {
+    "id": "c12",
+    "week": 12,
+    "chapter": 3,
+    "track": "hills",
+    "zh": "山區盃",
+    "en": "Mountain Cup",
+    "tier": 3,
+    "fee": 320,
+    "laps": 4,
+    "rivals": [
+      {
+        "who": "kai",
+        "build": {
+          "motor": "torque",
+          "gear": "power",
+          "tire": "soft",
+          "roller": "alu",
+          "body": "sleek",
+          "wing": "small"
+        }
+      },
+      {
+        "who": "benny",
+        "build": {
+          "motor": "torque",
+          "gear": "mid",
+          "tire": "low",
+          "roller": "yes",
+          "body": "aero",
+          "wing": "none"
+        }
+      }
+    ],
+    "prize": [
+      1600,
+      850,
+      475
+    ],
+    "trophy": [
+      "🥇",
+      "🥈",
+      "🥉"
+    ]
+  },
+  {
+    "id": "c13",
+    "week": 13,
+    "chapter": 3,
+    "track": "oval",
+    "zh": "海岸盃",
+    "en": "Coastal Cup",
+    "tier": 3,
+    "fee": 340,
+    "laps": 4,
+    "rivals": [
+      {
+        "who": "kai",
+        "build": {
+          "motor": "torque",
+          "gear": "speed",
+          "tire": "soft",
+          "roller": "alu",
+          "body": "sleek",
+          "wing": "small"
+        }
+      },
+      {
+        "who": "benny",
+        "build": {
+          "motor": "torque",
+          "gear": "mid",
+          "tire": "low",
+          "roller": "yes",
+          "body": "aero",
+          "wing": "none"
+        }
+      }
+    ],
+    "prize": [
+      1700,
+      900,
+      500
+    ],
+    "trophy": [
+      "🥇",
+      "🥈",
+      "🥉"
+    ]
+  },
+  {
+    "id": "c14",
+    "week": 14,
+    "chapter": 3,
+    "track": "twisty",
+    "zh": "高雄盃",
+    "en": "Kaohsiung Cup",
+    "tier": 3,
+    "fee": 360,
+    "laps": 4,
+    "rivals": [
+      {
+        "who": "kai",
+        "build": {
+          "motor": "torque",
+          "gear": "mid",
+          "tire": "soft",
+          "roller": "alu",
+          "body": "sleek",
+          "wing": "small"
+        }
+      },
+      {
+        "who": "benny",
+        "build": {
+          "motor": "torque",
+          "gear": "mid",
+          "tire": "low",
+          "roller": "yes",
+          "body": "aero",
+          "wing": "none"
+        }
+      }
+    ],
+    "prize": [
+      1800,
+      950,
+      525
+    ],
+    "trophy": [
+      "🥇",
+      "🥈",
+      "🥉"
+    ]
+  },
+  {
+    "id": "c15",
+    "week": 15,
+    "chapter": 3,
+    "track": "hills",
+    "zh": "台灣大賽",
+    "en": "Taiwan Championship",
+    "tier": 3,
+    "fee": 380,
+    "laps": 4,
+    "rivals": [
+      {
+        "who": "kai",
+        "build": {
+          "motor": "torque",
+          "gear": "power",
+          "tire": "soft",
+          "roller": "alu",
+          "body": "sleek",
+          "wing": "small"
+        }
+      },
+      {
+        "who": "benny",
+        "build": {
+          "motor": "torque",
+          "gear": "mid",
+          "tire": "low",
+          "roller": "yes",
+          "body": "aero",
+          "wing": "none"
+        }
+      }
+    ],
+    "prize": [
+      1900,
+      1000,
+      550
+    ],
+    "trophy": [
+      "🥇",
+      "🥈",
+      "🥉"
+    ]
+  },
+  {
+    "id": "c16",
+    "week": 16,
+    "chapter": 4,
+    "track": "oval",
+    "zh": "東京盃",
+    "en": "Tokyo Cup",
+    "tier": 4,
+    "fee": 400,
+    "laps": 4,
+    "rivals": [
+      {
+        "who": "kai",
+        "build": {
+          "motor": "light",
+          "gear": "speed",
+          "tire": "soft",
+          "roller": "alu",
+          "body": "sleek",
+          "wing": "small"
+        }
+      },
+      {
+        "who": "benny",
+        "build": {
+          "motor": "light",
+          "gear": "mid",
+          "tire": "low",
+          "roller": "four",
+          "body": "aero",
+          "wing": "none"
+        }
+      }
+    ],
+    "prize": [
+      2000,
+      1050,
+      575
+    ],
+    "trophy": [
+      "🥇",
+      "🥈",
+      "🥉"
+    ]
+  },
+  {
+    "id": "c17",
+    "week": 17,
+    "chapter": 4,
+    "track": "twisty",
+    "zh": "大阪盃",
+    "en": "Osaka Cup",
+    "tier": 4,
+    "fee": 420,
+    "laps": 4,
+    "rivals": [
+      {
+        "who": "kai",
+        "build": {
+          "motor": "light",
+          "gear": "mid",
+          "tire": "soft",
+          "roller": "alu",
+          "body": "sleek",
+          "wing": "small"
+        }
+      },
+      {
+        "who": "benny",
+        "build": {
+          "motor": "light",
+          "gear": "mid",
+          "tire": "low",
+          "roller": "four",
+          "body": "aero",
+          "wing": "none"
+        }
+      }
+    ],
+    "prize": [
+      2100,
+      1100,
+      600
+    ],
+    "trophy": [
+      "🥇",
+      "🥈",
+      "🥉"
+    ]
+  },
+  {
+    "id": "c18",
+    "week": 18,
+    "chapter": 4,
+    "track": "hills",
+    "zh": "首爾盃",
+    "en": "Seoul Cup",
+    "tier": 4,
+    "fee": 440,
+    "laps": 4,
+    "rivals": [
+      {
+        "who": "kai",
+        "build": {
+          "motor": "light",
+          "gear": "power",
+          "tire": "soft",
+          "roller": "alu",
+          "body": "sleek",
+          "wing": "small"
+        }
+      },
+      {
+        "who": "benny",
+        "build": {
+          "motor": "light",
+          "gear": "mid",
+          "tire": "low",
+          "roller": "four",
+          "body": "aero",
+          "wing": "none"
+        }
+      }
+    ],
+    "prize": [
+      2200,
+      1150,
+      625
+    ],
+    "trophy": [
+      "🥇",
+      "🥈",
+      "🥉"
+    ]
+  },
+  {
+    "id": "c19",
+    "week": 19,
+    "chapter": 4,
+    "track": "oval",
+    "zh": "新加坡盃",
+    "en": "Singapore Cup",
+    "tier": 4,
+    "fee": 460,
+    "laps": 4,
+    "rivals": [
+      {
+        "who": "kai",
+        "build": {
+          "motor": "light",
+          "gear": "speed",
+          "tire": "soft",
+          "roller": "alu",
+          "body": "sleek",
+          "wing": "small"
+        }
+      },
+      {
+        "who": "benny",
+        "build": {
+          "motor": "light",
+          "gear": "mid",
+          "tire": "low",
+          "roller": "four",
+          "body": "aero",
+          "wing": "none"
+        }
+      }
+    ],
+    "prize": [
+      2300,
+      1200,
+      650
+    ],
+    "trophy": [
+      "🥇",
+      "🥈",
+      "🥉"
+    ]
+  },
+  {
+    "id": "c20",
+    "week": 20,
+    "chapter": 4,
+    "track": "twisty",
+    "zh": "亞洲大賽",
+    "en": "Asian Championship",
+    "tier": 4,
+    "fee": 480,
+    "laps": 4,
+    "rivals": [
+      {
+        "who": "kai",
+        "build": {
+          "motor": "light",
+          "gear": "mid",
+          "tire": "soft",
+          "roller": "alu",
+          "body": "sleek",
+          "wing": "small"
+        }
+      },
+      {
+        "who": "benny",
+        "build": {
+          "motor": "light",
+          "gear": "mid",
+          "tire": "low",
+          "roller": "four",
+          "body": "aero",
+          "wing": "none"
+        }
+      }
+    ],
+    "prize": [
+      2400,
+      1250,
+      675
+    ],
+    "trophy": [
+      "🥇",
+      "🥈",
+      "🥉"
+    ]
+  },
+  {
+    "id": "c21",
+    "week": 21,
+    "chapter": 5,
+    "track": "hills",
+    "zh": "巴黎盃",
+    "en": "Paris Cup",
+    "tier": 5,
+    "fee": 500,
+    "laps": 5,
+    "rivals": [
+      {
+        "who": "kai",
+        "build": {
+          "motor": "mach",
+          "gear": "power",
+          "tire": "soft",
+          "roller": "alu",
+          "body": "sleek",
+          "wing": "small"
+        }
+      },
+      {
+        "who": "benny",
+        "build": {
+          "motor": "mach",
+          "gear": "mid",
+          "tire": "low",
+          "roller": "four",
+          "body": "aero",
+          "wing": "none"
+        }
+      }
+    ],
+    "prize": [
+      2500,
+      1300,
+      700
+    ],
+    "trophy": [
+      "🥇",
+      "🥈",
+      "🥉"
+    ]
+  },
+  {
+    "id": "c22",
+    "week": 22,
+    "chapter": 5,
+    "track": "oval",
+    "zh": "倫敦盃",
+    "en": "London Cup",
+    "tier": 5,
+    "fee": 520,
+    "laps": 5,
+    "rivals": [
+      {
+        "who": "kai",
+        "build": {
+          "motor": "mach",
+          "gear": "speed",
+          "tire": "soft",
+          "roller": "alu",
+          "body": "sleek",
+          "wing": "small"
+        }
+      },
+      {
+        "who": "benny",
+        "build": {
+          "motor": "mach",
+          "gear": "mid",
+          "tire": "low",
+          "roller": "four",
+          "body": "aero",
+          "wing": "none"
+        }
+      }
+    ],
+    "prize": [
+      2600,
+      1350,
+      725
+    ],
+    "trophy": [
+      "🥇",
+      "🥈",
+      "🥉"
+    ]
+  },
+  {
+    "id": "c23",
+    "week": 23,
+    "chapter": 5,
+    "track": "twisty",
+    "zh": "紐約盃",
+    "en": "New York Cup",
+    "tier": 5,
+    "fee": 540,
+    "laps": 5,
+    "rivals": [
+      {
+        "who": "kai",
+        "build": {
+          "motor": "mach",
+          "gear": "mid",
+          "tire": "soft",
+          "roller": "alu",
+          "body": "sleek",
+          "wing": "small"
+        }
+      },
+      {
+        "who": "benny",
+        "build": {
+          "motor": "mach",
+          "gear": "mid",
+          "tire": "low",
+          "roller": "four",
+          "body": "aero",
+          "wing": "none"
+        }
+      }
+    ],
+    "prize": [
+      2700,
+      1400,
+      750
+    ],
+    "trophy": [
+      "🥇",
+      "🥈",
+      "🥉"
+    ]
+  },
+  {
+    "id": "c24",
+    "week": 24,
+    "chapter": 5,
+    "track": "hills",
+    "zh": "世界挑戰盃",
+    "en": "World Challenge",
+    "tier": 5,
+    "fee": 560,
+    "laps": 5,
+    "rivals": [
+      {
+        "who": "kai",
+        "build": {
+          "motor": "mach",
+          "gear": "power",
+          "tire": "soft",
+          "roller": "alu",
+          "body": "sleek",
+          "wing": "small"
+        }
+      },
+      {
+        "who": "benny",
+        "build": {
+          "motor": "mach",
+          "gear": "mid",
+          "tire": "low",
+          "roller": "four",
+          "body": "aero",
+          "wing": "none"
+        }
+      }
+    ],
+    "prize": [
+      2800,
+      1450,
+      775
+    ],
+    "trophy": [
+      "🥇",
+      "🥈",
+      "🥉"
+    ]
+  },
+  {
+    "id": "c25",
+    "week": 25,
+    "chapter": 5,
+    "track": "oval",
+    "zh": "世界大賽",
+    "en": "World Championship",
+    "tier": 5,
+    "fee": 580,
+    "laps": 5,
+    "rivals": [
+      {
+        "who": "kai",
+        "build": {
+          "motor": "mach",
+          "gear": "speed",
+          "tire": "soft",
+          "roller": "alu",
+          "body": "sleek",
+          "wing": "small"
+        }
+      },
+      {
+        "who": "benny",
+        "build": {
+          "motor": "mach",
+          "gear": "mid",
+          "tire": "low",
+          "roller": "four",
+          "body": "aero",
+          "wing": "none"
+        }
+      }
+    ],
+    "prize": [
+      2900,
+      1500,
+      800
+    ],
+    "trophy": [
+      "🥇",
+      "🥈",
+      "🥉"
+    ]
+  }
+],
   // mystery gifts: everyone who races gets one
   GIFTS: [
     { t: "money", n: 50, zh: "紅包 50 元", en: "Red envelope: NT$50" },
@@ -2379,7 +3498,7 @@ var C2S = { // state helpers
   has: function (c, slot, v) { return !!(c.owned[slot + ":" + v]); },
   give: function (c, slot, v) { c.owned[slot + ":" + v] = (c.owned[slot + ":" + v] || 0) + 1; },
   part: function (slot, v) { return C2.PARTS[slot].filter(function (p) { return p.v === v; })[0]; },
-  cupThisWeek: function (c) { var w = this.week(c); return C2.CUPS.filter(function (u) { return u.week === w; })[0]; },
+  cupThisWeek: function (c) { return C2.CUPS.find(function(u){return !(c.cups[u.id] && c.cups[u.id].place===1 && !c.cups[u.id].out);}); },
   sellPrice: function (p) { return Math.round(p.price * 0.8 / 5) * 5; },
   lvl: function (c, id) { return Math.min(4, this.week(c) - 1 + Math.floor(((c.shifts || {})[id] || 0) / 3)); }, // job level 0-4
   shiftDone: function (c, id, was) { c.shifts = c.shifts || {}; c.shifts[id] = (c.shifts[id] || 0) + 1; return this.lvl(c, id) > was; },
@@ -2485,7 +3604,7 @@ var C2G = {
   },
   /* what Lucas needs to join this week's cup, as a checklist */
   joinList: function () {
-    var c = C2S.get(), cup = C2S.cupThisWeek(c); if (!cup || cup.soon || c.cups[cup.id]) return "";
+    var c = C2S.get(), cup = C2S.cupThisWeek(c); if (!cup) return "";
     var t = c.tests[C2S.week(c)], ok = [
       [c.hasKit, "有一台車（模型店買底盤套件）", "Have a car (buy the kit at the store)"],
       [c.hasKit && c.build.roller !== "no", "裝滾輪，彎道才不會飛出去", "Fit rollers so it won't fly off in curves"],
@@ -2497,7 +3616,7 @@ var C2G = {
   /* ---------- town map ---------- */
   town: function () {
     var c = C2S.get(), dow = C2S.dow(c), school = dow < 5 && c.slot === 0, night = c.slot > 2, cup = C2S.cupThisWeek(c);
-    var cupOpen = cup && !cup.soon && dow === 5 && c.slot === 0 && !c.cups[cup.id];
+    var cupOpen = cup && dow === 5 && c.slot === 0;
     function loc(id, ic, z, e, sub, ok) { return "<button class='loc" + (ok ? "" : " off") + "' data-l='" + id + "'" + (ok ? "" : " aria-disabled='true'") + "><span class='ic'>" + ic + "</span>" + bi(z, e) + "<small>" + sub + "</small></button>"; }
     var lockS = bi("上學時間", "School time"), lockN = bi("太晚了", "Too late");
     var testDone = c.tests[C2S.week(c)];
@@ -2507,7 +3626,7 @@ var C2G = {
       loc("store", "🏪", "模型店", "Hobby store", night ? lockN : school ? lockS : bi("買零件、測試", "Parts & testing"), !school && !night) +
       loc("work", "💼", "打工", "Work", night ? lockN : school ? lockS : bi("賺錢", "Earn money"), !school && !night) +
       loc("home", "🏠", "家", "Home", night ? bi("睡覺時間", "Bedtime") : bi("收藏、家人", "Collection, family"), !school) +
-      loc("cup", "🏆", "比賽場", "Race arena", cup ? (cup.soon ? bi("下一場：" + cup.zh + "（快開放）", "Next: " + cup.en + " (soon)") : c.cups[cup.id] ? bi("比完了", "Done") : bi("星期六早上：" + cup.zh, "Sat morning: " + cup.en)) : bi("這週沒有比賽", "No cup this week"), !!cupOpen) +
+      loc("cup", "🏆", "比賽場", "Race arena", cup ? (cup.soon ? bi("下一場：" + cup.zh + "（快開放）", "Next: " + cup.en + " (soon)") : bi("星期六早上：" + cup.zh, "Sat morning: " + cup.en)) : bi("這週沒有比賽", "No cup this week"), !!cupOpen) +
       "</div>" + this.joinList() + this.calendar(c);
     this.frame(["小鎮地圖", "Town map"]);
     var cd = this.card(html);
@@ -3031,6 +4150,7 @@ var C2G = {
   /* ---------- the cup ---------- */
   cup: function () {
     var c = C2S.get(), cup = C2S.cupThisWeek(c), self = this;
+    if(!cup)return this.town();
     this.frame([cup.zh, cup.en]);
     if (!c.hasKit) { this.card(this.say("max", "你還沒有車！先去模型店。", "You don't have a car yet! Visit the store first.") + "<div class='act'><button class='btn blue' id='cuB'>🗺 " + bi("回地圖", "Back") + "</button></div>"); $("#cuB").onclick = function () { Read.stop(); self.town(); }; return; }
     if (!C2S.testA(c)) {
@@ -3069,7 +4189,7 @@ var C2G = {
   cupResult: function (cup, res) {
     var c = C2S.get(), self = this, place = res.place, prize = !res.out && place <= 3 ? cup.prize[place - 1] : 0;
     var g = C2.GIFTS[Math.random() * C2.GIFTS.length | 0], gift = this.gift(g);
-    c.money += prize; c.cups[cup.id] = { place: place };
+    c.money += prize; c.cups[cup.id] = { place: place, out: !!res.out };
     if (prize) c.trophies.push({ ic: cup.trophy[place - 1], zh: cup.zh + " 第" + place + "名", en: cup.en + " #" + place });
     save();
     var winner = res.order[0], friend = winner === "lucas" ? (res.order[1] || "kai") : winner;
@@ -3080,7 +4200,7 @@ var C2G = {
       "<div class='tip'>" + bi(line[0], line[1]) + "</div>" +
       (prize ? "<div class='tip'>💰 " + bi("獎金 " + prize + " 元，獎盃放在家裡的獎盃架！", "Prize NT$" + prize + ". The trophy goes on your shelf at home!") + "</div>" : "") +
       "<div class='tip' style='background:#fff4e6'>🎁 " + bi("神秘禮物：" + gift.zh, "Mystery gift: " + gift.en) + "</div>" +
-      "<div class='tip' style='background:#e7f5ff'>🚧 " + bi("第二章第一部分完成！下一場城市盃（彎道迷宮）快開放了。", "Chapter 2, part 1 done! The City Cup (Twisty Maze) opens soon.") + "</div>" +
+      "<div class='tip' style='background:#e7f5ff'>🚧 " + (place===1&&!res.out ? bi("比賽勝利！新的比賽和零件開放了！","Victory! New competition and parts unlocked!") : bi("再試一次！","Try again next week!")) + "</div>" +
       "<div class='act'><button class='btn blue' id='crOk'>" + bi("回小鎮", "Back to town") + " ▶</button></div>");
     Read.pair(line[0], line[1]); sfx(place === 1 && !res.out ? "win" : "pop");
     $("#crOk").onclick = function () { Read.stop(); self.advance(); };
@@ -3176,6 +4296,6 @@ window.__test = {
   }
 };
 </script>
-<div id="kaVer" data-v="3.1" data-d="2026-11-28">v3.1 · 2026-11-28</div>
+<div id="kaVer" data-v="3.2" data-d="2026-11-28">v3.2 · 2026-11-28</div>
 </body>
 </html>
