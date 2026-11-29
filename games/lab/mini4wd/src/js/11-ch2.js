@@ -703,7 +703,7 @@ var C2G = {
     var winner = res.order[0], friend = winner === "lucas" ? (res.order[1] || "kai") : winner;
     var line = winner === "lucas" ? [CAST[friend].zh + "：「恭喜你！下次我會更快喔！」", CAST[friend].en + ": \"Congrats! I'll be faster next time!\""] : [CAST[winner].zh + "：「好精彩的比賽！你的車也很快！」", CAST[winner].en + ": \"What a great race! Your car is fast too!\""];
     this.frame([cup.zh + " 結果", cup.en + " results"]);
-    this.card("<div class='big'>" + (res.out ? "💥" : cup.trophy[place - 1] || "🏁") + " " + bi(res.out ? "脫軌" : "第 " + place + " 名", res.out ? "Course out" : "Place " + place) + "</div>" +
+    this.card("<img class='resultHero' src='"+A(heroAsset(!res.out&&place===1?"happy":"determined"))+"' alt=''><div class='big'>" + (res.out ? "💥" : cup.trophy[place - 1] || "🏁") + " " + bi(res.out ? "脫軌" : "第 " + place + " 名", res.out ? "Course out" : "Place " + place) + "</div>" +
       "<div class='c2sub'>" + res.order.map(function (w, i) { return (i + 1) + ". " + zh(CAST[w].zh) + " " + esc(CAST[w].en); }).join(" · ") + "</div>" +
       "<div class='tip'>" + bi(line[0], line[1]) + "</div>" +
       (prize ? "<div class='tip'>💰 " + bi("獎金 " + prize + " 元，獎盃放在家裡的獎盃架！", "Prize NT$" + prize + ". The trophy goes on your shelf at home!") + "</div>" : "") +

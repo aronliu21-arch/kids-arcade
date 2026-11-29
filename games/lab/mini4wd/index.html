@@ -46,7 +46,7 @@ button{font:inherit;cursor:pointer;color:inherit}
 @keyframes slam{from{opacity:0;transform:scale(3)}to{opacity:1;transform:scale(1)}}
 #sTitle.done .logo{opacity:1}
 /* ---------- menu ---------- */
-#sMenu{background:url(assets/key.webp) center/cover;overflow:auto}
+#sMenu{background:url(assets/bg_park.webp) center/cover;overflow:auto}
 #sMenu .wrap{min-height:100%;background:linear-gradient(#0b2a55cc,#0b2a55ee);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:16px;padding:64px 16px 40px}
 #sMenu .logo{opacity:1;position:static;text-align:center}
 .profiles{display:flex;gap:18px;flex-wrap:wrap;justify-content:center}
@@ -376,6 +376,25 @@ img.food.big{height:58px;max-width:80px}
 @media (max-height:500px){.wcar{font-size:150px}.wclk .clockpic svg{width:110px;height:110px}.mud{width:26px;height:22px}}
 .wcar .mud{width:12%;height:11%;min-width:22px;min-height:18px}
 @media (max-height:500px){.wcar .mud{width:12%;height:11%}}
+
+/* Illustrated character selection, consistent avatar rendering, keyboard-safe name input. */
+[hidden]{display:none!important}
+.titleRacers{position:absolute;left:50%;bottom:5%;width:min(96vw,900px);height:min(65vh,540px);transform:translateX(-50%);display:flex;justify-content:center;align-items:flex-end;gap:clamp(0px,1vw,12px);pointer-events:none;filter:drop-shadow(0 8px 9px #0009)}
+.titleRacers img{height:100%;width:24%;object-fit:contain;object-position:bottom}.titleRacers img:nth-child(2),.titleRacers img:nth-child(3){height:94%}
+#tapStart{z-index:3}#sTitle .logo{z-index:2}
+.menuRacerArt{display:flex;align-items:center;justify-content:center;gap:4px;min-height:110px;width:100%}.menuRacerArt img{width:66px;height:66px;object-fit:cover;border:2px solid #20345b}.menuRacerArt img:only-child{width:112px;height:112px}
+#sSelect{background:linear-gradient(150deg,#091b3df5,#163e74f0),url(assets/bg_park.webp) center/cover;overflow:auto;color:white}
+.selectWrap{max-width:1040px;margin:auto;padding:max(68px,calc(env(safe-area-inset-top) + 54px)) 16px max(20px,env(safe-area-inset-bottom));min-height:100%;display:flex;flex-direction:column;gap:13px}
+.selectTop{display:flex;align-items:center;justify-content:space-between;gap:12px}.selectKicker{font-size:12px;font-weight:900;letter-spacing:.16em;color:#a8c9ff}.selectTop h1{font-size:clamp(22px,4vw,34px);margin:4px 0}.selectStep{background:#fff;color:#163e74;padding:5px 10px;border-radius:20px;font-weight:900;white-space:nowrap}.selectTop .zy{color:#dceaff}
+.genderRow{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}.genderChoice{min-height:64px;display:flex;gap:10px;justify-content:center;align-items:center;padding:8px 12px;background:#f6faff;border:3px solid transparent;border-radius:14px;color:#132648;font-weight:900}.genderChoice img{width:54px;height:54px;object-fit:cover;border-radius:50%}.genderChoice.sel{border-color:#ffd43b;box-shadow:0 0 0 2px #ffd43b}
+.avatarGrid{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:10px}.avatarCard{position:relative;min-width:0;background:linear-gradient(#f8fbff,#dbeaff);border:3px solid #a4b6d2;border-radius:14px;color:#172b47;display:flex;align-items:center;flex-direction:column;padding:8px 4px 6px;box-shadow:0 3px 0 #0005}.avatarCard img{display:block;width:100%;height:clamp(116px,27vh,240px);object-fit:contain;object-position:bottom}.avatarCard b{font-size:15px;margin-top:4px}.avatarCard.sel{border-color:#ffcd35;background:linear-gradient(#fffbea,#ffe4a0);box-shadow:0 0 0 2px #ffcd35}.avatarCard.sel:after{content:"✓";position:absolute;right:5px;top:5px;background:#12713f;color:#fff;border-radius:50%;width:23px;height:23px;display:grid;place-items:center;font-weight:900}.selectHint{margin:0;min-height:24px;color:#dceaff;text-align:center}.selectHint .zy{color:#dceaff}.selectActions{display:flex;justify-content:space-between;gap:12px;margin-top:auto;padding-top:6px}.selectActions .btn{flex:0 1 auto}
+@media(max-width:600px){.selectWrap{padding-top:64px}.avatarGrid{grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}.avatarCard img{height:clamp(105px,20vh,162px)}.genderChoice{padding:6px;gap:7px}.genderChoice img{width:40px;height:40px}.selectHint{font-size:14px}.menuRacerArt{min-height:90px}.menuRacerArt img:only-child{width:90px;height:90px}}
+@media(max-height:500px) and (orientation:landscape){.selectWrap{padding:8px 72px 10px 12px;gap:7px}.selectTop h1{font-size:22px}.genderChoice{min-height:42px;padding:3px 8px}.genderChoice img{width:34px;height:34px}.avatarCard img{height:clamp(90px,36vh,160px)}.selectActions .btn{min-height:44px}.selectHint{min-height:0}.titleRacers{height:68vh}}
+.dialogueCopy{display:grid;grid-template-columns:minmax(0,1fr);gap:4px;align-items:center}.dialogueCopy.hasHeroFace{grid-template-columns:clamp(52px,9vw,86px) minmax(0,1fr)}.dlgHeroFace{grid-column:1;grid-row:1/span 2;width:100%;aspect-ratio:1;object-fit:cover;border:2px solid #192f4e;border-radius:12px;background:#e8f0ff}.hasHeroFace .zh,.hasHeroFace .en{grid-column:2}.dialogueCopy .zh{overflow-wrap:anywhere}.dialogueCopy .en{overflow-wrap:anywhere}
+.zy{flex:none;align-self:center}.zc{justify-content:center}.bi .z{line-height:1.4}
+.ovl.identityMode{inset:auto 0;top:var(--vv-top,0px);height:var(--vv-height,100dvh);padding:10px 12px;overflow:auto;align-items:center}.ovl.identityMode .card{max-height:100%;overflow:auto;flex:none;margin:auto}.identityHero{display:flex;justify-content:center;align-items:center;gap:10px;margin-bottom:8px}.identityHero img{height:clamp(58px,14vh,120px);max-width:38%;object-fit:contain}.identityHero .face{height:clamp(48px,10vh,78px);border:2px solid #172b47;border-radius:12px}.identityForm input{min-height:46px;font-size:18px;letter-spacing:0}.identityForm input:focus{outline:3px solid #a5d8ff;outline-offset:1px}.identityTitle .bi .z{line-height:1.4}
+.teamReveal{text-align:center;padding:5px 0;position:relative;isolation:isolate;overflow:hidden}.teamReveal .teamBadge{display:block;margin:10px auto 6px;padding:12px;border:3px solid #101c39;border-radius:16px;background:linear-gradient(140deg,#ffe173,#fff5c4);font-size:clamp(24px,5vw,38px);color:#162b4a;overflow-wrap:anywhere;animation:teamPop .55s cubic-bezier(.22,1.4,.4,1) both}.teamReveal img{height:90px;width:90px;object-fit:cover;border:3px solid #101c39;border-radius:50%;animation:teamPop .45s both}.teamConfetti{position:absolute;inset:0;z-index:-1;pointer-events:none;background:repeating-conic-gradient(from 45deg at 50% 48%,#ffc94a44 0deg 9deg,transparent 9deg 32deg);animation:teamSpin 7s linear infinite}.resultHero{width:78px;height:78px;border-radius:15px;border:2px solid #152747;display:block;object-fit:cover;margin:4px auto}
+@keyframes teamPop{from{opacity:0;transform:scale(.65)}to{opacity:1;transform:scale(1)}}@keyframes teamSpin{to{transform:rotate(360deg)}}@media(prefers-reduced-motion:reduce){.teamReveal .teamBadge,.teamReveal img,.teamConfetti{animation:none}}
 </style>
 </head>
 <body>
@@ -386,7 +405,8 @@ img.food.big{height:58px;max-width:80px}
 </div>
 
 <section id="sTitle" class="scr on">
-  <img class="key" src="assets/key.webp" alt="">
+  <img class="key" src="assets/bg_park.webp" alt="">
+  <div class="titleRacers" id="titleRacers" aria-hidden="true"><img src="art/hero-B1_body.webp" alt=""><img src="art/hero-G1_body.webp" alt=""><img src="art/hero-B3_body.webp" alt=""><img src="art/hero-G5_body.webp" alt=""></div>
   <div class="rays"></div>
   <div class="logo"><span class="l1 title-font">MINI 4WD RACERS</span><span class="l2 title-font" id="logo2"></span></div>
   <button class="btn red" id="tapStart">▶ Tap to start</button>
@@ -395,23 +415,30 @@ img.food.big{height:58px;max-width:80px}
 <section id="sMenu" class="scr"><div class="wrap">
   <div class="logo"><span class="l1 title-font">MINI 4WD RACERS</span><span class="l2 title-font" id="logo3"></span></div>
   <div class="profiles">
-    <button class="prof" id="pLucas"><img src="assets/p_lucas.webp" alt=""><span class="nm" id="heroMenuName">Racer</span><span class="sub" id="lucasSub"></span></button>
+    <button class="prof" id="pLucas"><div class="menuRacerArt" id="heroMenuArt"><img src="art/hero-B1_neutral.webp" alt=""><img src="art/hero-G1_neutral.webp" alt=""></div><span class="nm" id="heroMenuName">Racer</span><span class="sub" id="lucasSub"></span></button>
     <button class="prof tester" id="pTester"><span class="ic">🧪</span><span class="nm">Tester</span><span class="sub">Jump to any part · 不存檔 no saving</span></button>
   </div>
   <div class="jump" id="jump"></div>
   <div class="mrow">
     <button class="btn white" id="bVoice">🗣 聲音 Voice</button>
     <button class="btn white" id="bRead"></button>
-    <button class="btn white" id="bIdentity">✏️ 名稱 Names</button>
+    <button class="btn white" id="bAppearance"></button>
+    <button class="btn white" id="bIdentity"></button>
     <button class="btn white" id="bReset">Reset records</button>
   </div>
 </div></section>
 
+<section id="sSelect" class="scr"><div class="selectWrap">
+<div class="selectTop"><div><div class="selectKicker">MINI 4WD RACERS</div><h1 id="selectTitle"></h1></div><span class="selectStep">1 / 2</span></div>
+<div class="genderRow" id="genderRow"><button class="genderChoice" data-gender="B"><img src="art/hero-B1_neutral.webp" alt=""><span id="genderBoy"></span></button><button class="genderChoice" data-gender="G"><img src="art/hero-G1_neutral.webp" alt=""><span id="genderGirl"></span></button></div>
+<div class="avatarGrid" id="avatarGrid" aria-label="Character options"></div><p id="selectHint" class="selectHint" role="status"></p>
+<div class="selectActions"><button class="btn white" id="avatarCancel"></button><button class="btn blue" id="avatarContinue" disabled></button></div>
+</div></section>
 <section id="sStory" class="scr">
   <img class="bg" alt="">
   <img class="por L" alt=""><img class="por R" alt="">
   <div class="dlg" id="dlg">
-    <div class="nm"></div><div class="zh"></div><div class="en"></div>
+    <div class="nm"></div><div class="dialogueCopy"><img id="dlgHeroFace" class="dlgHeroFace" hidden alt=""><div class="zh"></div><div class="en"></div></div>
     <div class="ctl"><button class="btn white" id="dSay" aria-label="Read again">🔊</button><button class="btn blue" id="dNext">▶</button></div>
   </div>
 </section>
@@ -481,7 +508,7 @@ Object.assign(ZYR,{"八成":"ㄅㄚ ㄔㄥˊ","引擎":"ㄧㄣˇ ㄑㄧㄥˊ"});
 Object.assign(ZYC,{"命":"ㄇㄧㄥˋ","雄":"ㄒㄩㄥˊ","稱":"ㄔㄥ","取":"ㄑㄩˇ","消":"ㄒㄧㄠ","儲":"ㄔㄨˊ","擇":"ㄗㄜˊ","男":"ㄋㄢˊ","孩":"ㄏㄞˊ","女":"ㄋㄩˇ","建":"ㄐㄧㄢˋ","立":"ㄌㄧˋ","認":"ㄖㄣˋ","返":"ㄈㄢˇ","們":"˙ㄇㄣ","組":"ㄗㄨˇ"});
 /* ===== Story, parts and science content (all bilingual) ===== */
 var CAST = {
-  lucas: { zh: "陸晨", en: "Lucas", img: "p_lucas", col: "#f76707", pitch: 1.25 },
+  lucas: { zh: "賽車手", en: "Racer", img: "hero-B1_neutral", col: "#1c7ed6", pitch: 1.25 },
   kai:   { zh: "阿凱", en: "Kai", img: "p_kai", col: "#2f9e44", pitch: 1.0 },
   benny: { zh: "小斌", en: "Benny", img: "p_benny", col: "#f59f00", pitch: 1.4 },
   max:   { zh: "麥叔叔", en: "Uncle Max", img: "p_max", col: "#1864ab", pitch: 0.8 },
@@ -774,7 +801,7 @@ function $(s, r) { return (r || document).querySelector(s); }
 function $$(s, r) { return Array.prototype.slice.call((r || document).querySelectorAll(s)); }
 function shuffle(a) { a = a.slice(); for (var i = a.length - 1; i > 0; i--) { var j = Math.random() * (i + 1) | 0, t = a[i]; a[i] = a[j]; a[j] = t; } return a; }
 function wait(ms) { return new Promise(function (r) { setTimeout(r, ms); }); }
-function A(name) { return "assets/" + name + ".webp"; }
+function A(name) { return (/^hero-[BG][1-5]_(body|neutral|happy|determined)$/.test(name) ? "art/" : "assets/") + name + ".webp"; }
 
 /* Read-aloud through the shared Dino World voice */
 var Read = {
@@ -909,37 +936,72 @@ var BEST = { motor: "turbo", gear: "power", tire: "soft", roller: "yes", body: "
 var G = { kid: null, kd: null, tester: false };
 var requestedProfile = new URLSearchParams(location.search).get("kid");
 var activeProfile = ["nora","lucas","milo","tester"].includes(requestedProfile) ? requestedProfile : "lucas";
+var AVATARS = { B:["B1","B2","B3","B4","B5"], G:["G1","G2","G3","G4","G5"] };
+var AVATAR_COLORS = { B1:"#1971c2",B2:"#d9480f",B3:"#2b8a3e",B4:"#c92a2a",B5:"#7048e8",G1:"#0b7285",G2:"#e67700",G3:"#c2255c",G4:"#5c940d",G5:"#6741d9" };
+function validAvatar(id){return typeof id==="string" && /^[BG][1-5]$/.test(id);}
 function cleanRacerName(value, limit) { return String(value || "").normalize("NFC").replace(/[^\p{L}\p{M}\p{N} _'\-]/gu, "").replace(/\s+/g," ").trim().slice(0,limit); }
-function heroName() { return G.kd && cleanRacerName(G.kd.heroName,18) || "Racer"; }
-function teamName() { return G.kd && cleanRacerName(G.kd.teamName,24) || "Blue Bolt"; }
+function heroName() { return G&&G.kd && cleanRacerName(G.kd.heroName,18) || "Racer"; }
+function teamName() { return G&&G.kd && G.kd.teamFormed && cleanRacerName(G.kd.teamName,24) || "Blue Bolt"; }
+function heroAsset(mood,id){id=validAvatar(id)?id:G&&G.kd&&validAvatar(G.kd.avatar)?G.kd.avatar:"B1";return "hero-"+id+"_"+(["body","neutral","happy","determined"].includes(mood)?mood:"neutral");}
 function personalText(value) {
   return String(value == null ? "" : value).replace(/藍色閃電隊|藍色閃電|Team Blue Bolt|Blue Bolt|陸晨|Lucas 6|Lucas/g, function(m) { return /藍色閃電|Blue Bolt/.test(m) ? teamName() : heroName(); });
 }
 function applyIdentity() {
-  CAST.lucas.zh = heroName(); CAST.lucas.en = heroName();
+  var id=G.kd&&G.kd.avatar;
+  CAST.lucas.zh = G.kd&&G.kd.heroName ? heroName() : "賽車手"; CAST.lucas.en = heroName();
+  CAST.lucas.img=heroAsset("neutral");CAST.lucas.col=AVATAR_COLORS[id]||"#1c7ed6";CAST.lucas.pitch=validAvatar(id)&&id[0]==="G"?1.35:1.2;
+}
+var AvatarSelect={gender:null,draft:null,done:null};
+function renderAvatarSelect(){
+  var a=AvatarSelect;
+  $("#selectTitle").innerHTML=bi("選擇角色","Choose your racer");
+  $("#genderBoy").innerHTML=bi("男孩","Boy");$("#genderGirl").innerHTML=bi("女孩","Girl");
+  $("#avatarCancel").innerHTML=bi("返回","Back");$("#avatarContinue").innerHTML=bi("繼續","Continue")+" ▶";
+  $$("#genderRow [data-gender]").forEach(function(b){var on=b.dataset.gender===a.gender;b.classList.toggle("sel",on);b.setAttribute("aria-pressed",String(on));});
+  $("#avatarGrid").innerHTML=a.gender?AVATARS[a.gender].map(function(id,i){return "<button type='button' class='avatarCard"+(id===a.draft?" sel":"")+"' data-avatar='"+id+"' aria-label='Appearance "+(i+1)+"' aria-pressed='"+String(id===a.draft)+"'><img src='"+A(heroAsset("body",id))+"' alt=''><b>"+id+"</b></button>";}).join(""):"";
+  $("#selectHint").innerHTML=a.gender?bi("選擇你喜歡的角色","Pick one appearance"):bi("先選男孩或女孩","Choose boy or girl first");
+  $("#avatarContinue").disabled=!validAvatar(a.draft);
+  $$("#avatarGrid [data-avatar]").forEach(function(b){b.onclick=function(){if(!validAvatar(b.dataset.avatar))return;a.draft=b.dataset.avatar;sfx("tap");renderAvatarSelect();};});
+}
+function chooseAvatar(done){
+  var id=G.kd.avatar;AvatarSelect={gender:validAvatar(id)?id[0]:null,draft:validAvatar(id)?id:null,done:done};
+  closeOvl();show("sSelect");renderAvatarSelect();
+  $$("#genderRow [data-gender]").forEach(function(b){b.onclick=function(){if(!AVATARS[b.dataset.gender])return;if(AvatarSelect.gender!==b.dataset.gender)AvatarSelect.draft=null;AvatarSelect.gender=b.dataset.gender;sfx("tap");renderAvatarSelect();};});
+  $("#avatarCancel").onclick=function(){AvatarSelect.done=null;show("sMenu");refreshMenu();};
+  $("#avatarContinue").onclick=function(){if(!validAvatar(AvatarSelect.draft))return;var cb=AvatarSelect.done;G.kd.avatar=AvatarSelect.draft;AvatarSelect.done=null;applyIdentity();save();show("sMenu");refreshMenu();if(cb)cb();};
 }
 function editIdentity(done, kind, required) {
   kind=kind==="team"?"team":"hero";
   var k=G.kd, isTeam=kind==="team", field=isTeam?"teamName":"heroName", limit=isTeam?24:18;
   var title=isTeam?bi("建立隊伍","Name your team"):bi("英雄名稱","Name your hero");
-  ovl("<div class='identityTitle'>"+title+"</div><div class='identityForm'><label for='identityInput'>"+(isTeam?bi("隊伍名稱","Team name"):bi("英雄名稱","Hero name"))+"<input type='text' inputmode='text' id='identityInput' maxlength='"+limit+"' autocomplete='off' autocapitalize='words' spellcheck='false'></label><div id='identityError' role='alert' style='color:#b42318'></div></div><div class='act'>"+(required?"":"<button class='btn white' id='identityCancel'>"+bi("取消","Cancel")+"</button>")+"<button class='btn blue' id='identityOK'>"+bi("儲存","Save")+" ▶</button></div>");
+  var preview="<div class='identityHero'><img src='"+A(heroAsset("body"))+"' alt=''><img class='face' src='"+A(heroAsset(isTeam?"happy":"neutral"))+"' alt=''></div>";
+  ovl("<div class='identityTitle'>"+title+"</div>"+preview+"<div class='identityForm'><label for='identityInput'>"+(isTeam?bi("隊伍名稱","Team name"):bi("英雄名稱","Hero name"))+"<input type='text' inputmode='text' id='identityInput' maxlength='"+limit+"' autocomplete='off' autocapitalize='words' spellcheck='false'></label><div id='identityError' role='alert' style='color:#b42318'></div></div><div class='act'>"+(required?"":"<button class='btn white' id='identityCancel'>"+bi("取消","Cancel")+"</button>")+"<button class='btn blue' id='identityOK'>"+bi("儲存","Save")+" ▶</button></div>",true);
   var input=$("#identityInput");input.value=k[field]||"";
   if($("#identityCancel"))$("#identityCancel").onclick=function(){closeOvl();refreshMenu();};
-  function confirmName(){var name=cleanRacerName(input.value,limit);if(!name){$("#identityError").innerHTML=bi("請輸入名稱","Enter a name");return;}k[field]=name;if(isTeam)k.teamFormed=true;applyIdentity();save();input.blur();closeOvl();refreshMenu();if(done)done();}
+  function confirmName(){var name=cleanRacerName(input.value,limit);if(!name){$("#identityError").innerHTML=bi("請輸入名稱","Enter a name");return;}k[field]=name;if(isTeam)k.teamFormed=true;else k.heroNamed=true;applyIdentity();save();input.blur();closeOvl();refreshMenu();if(done)done();}
   $("#identityOK").onclick=confirmName;
   input.addEventListener("keydown",function(e){if(e.key==="Enter"&&!e.isComposing){e.preventDefault();confirmName();}});
 }
-function ensureIdentity(done) { if(!G.kd.heroName)editIdentity(done,"hero",false);else {applyIdentity();done();} }
+function ensureIdentity(done) {
+  function nameThen(){if(!G.kd.heroNamed||!G.kd.heroName)editIdentity(done,"hero",false);else {applyIdentity();done();}}
+  if(!validAvatar(G.kd.avatar))return chooseAvatar(function(){G.kd.heroNamed=false;nameThen();});
+  nameThen();
+}
+function showTeamReveal(done){
+  ovl("<div class='teamReveal'><div class='teamConfetti'></div><img src='"+A(heroAsset("happy"))+"' alt=''><div>"+bi("隊伍成立！","Team formed!")+"</div><b class='teamBadge'>"+esc(teamName())+"</b></div><div class='act'><button class='btn blue' id='teamRevealNext'>"+bi("繼續","Continue")+" ▶</button></div>",true);
+  sfx("win");Read.pair("隊伍成立！"+teamName(),"Team formed! "+teamName());
+  $("#teamRevealNext").onclick=function(){closeOvl();Read.stop();done();};
+}
 
 
-function freshKid() { return { stage: "shop", step: 0, build: JSON.parse(JSON.stringify(DEFAULT_BUILD)), points: 0, quizDone: {}, ep1: false, races: 0, settings: {} }; }
+function freshKid() { return { stage: "shop", step: 0, avatar:null, heroName:"", heroNamed:false, teamName:"", teamFormed:false, build: JSON.parse(JSON.stringify(DEFAULT_BUILD)), points: 0, quizDone: {}, ep1: false, races: 0, settings: {} }; }
 function save() { if (!G.tester) DB.save(); }
 function pickKid(kid) {
   G.tester = kid === "tester";
   if (G.tester) { G.kd = freshKid(); G.kid = "tester"; applyIdentity(); return; }
   DB.kids = DB.kids || {};
   if (!DB.kids[kid]) DB.kids[kid] = freshKid();
-  G.kid = kid; G.kd = DB.kids[kid]; applyIdentity(); if(window.KA) KA.setKid(kid);
+  G.kid = kid; G.kd = DB.kids[kid]; if(G.kd.ep1&&G.kd.teamName)G.kd.teamFormed=true; applyIdentity(); if(window.KA) KA.setKid(kid);
 }
 
 var CUR = "sTitle";
@@ -954,12 +1016,15 @@ function show(id) {
 }
 
 /* ---------- overlay ---------- */
-function ovl(html) { $("#ovlCard").innerHTML = html; $("#ovl").classList.add("on"); $("#ovl").scrollTop = 0; setTimeout(function () { Pager.fit($("#ovlCard")); }, 0); }
+function fitIdentityViewport(){var v=window.visualViewport,el=$("#ovl");if(!el||!el.classList.contains("identityMode"))return;el.style.setProperty("--vv-height",(v?v.height:window.innerHeight)+"px");el.style.setProperty("--vv-top",(v?v.offsetTop:0)+"px");}
+if(window.visualViewport){window.visualViewport.addEventListener("resize",fitIdentityViewport);window.visualViewport.addEventListener("scroll",fitIdentityViewport);}
+function ovl(html,identityMode) { var card=$("#ovlCard"),el=$("#ovl");card.innerHTML=html;card.classList.remove("paged");card.__pages=null;card.__act=null;card.__opt=null;el.classList.toggle("identityMode",!!identityMode);el.classList.add("on");el.scrollTop=0;card.scrollTop=0;if(identityMode)fitIdentityViewport();else setTimeout(function(){if(!el.classList.contains("identityMode"))Pager.fit(card);},0); }
 
 /* ---------- Pager: on phones, split a too-tall card into pages (◀ ▶) instead of scrolling ---------- */
 var FIT = window.matchMedia("all"); // page on every screen size, never scroll
 var Pager = {
   fit: function (card, opt) {
+    if(!card||card.closest(".ovl.identityMode"))return;
     opt = opt || {}; card.__opt = opt;
     var keep = opt.keep ? (card.__pg || 0) : 0;
     var nav = card.querySelector(".pgnav"), act = card.__act;
@@ -1005,12 +1070,14 @@ var Pager = {
   refit: function () { $$(".card").forEach(function (c) { if (c.offsetParent || c.closest(".ovl.on")) Pager.fit(c, Object.assign({}, c.__opt || {}, { keep: true, find: null })); }); }
 };
 addEventListener("resize", function () { clearTimeout(Pager.t); Pager.t = setTimeout(Pager.refit, 150); });
-function closeOvl() { $("#ovl").classList.remove("on"); }
+function closeOvl() { $("#ovl").classList.remove("on","identityMode"); }
 
 /* ---------- menu ---------- */
 function refreshMenu() {
   var k = activeProfile === "tester" ? (G.tester ? G.kd : null) : DB.kids && DB.kids[activeProfile];
   $("#heroMenuName").textContent = k && k.heroName ? k.heroName : "Racer · 賽車手";
+  $("#heroMenuArt").innerHTML=k&&validAvatar(k.avatar)?"<img src='"+A(heroAsset("neutral",k.avatar))+"' alt=''>":"<img src='"+A(heroAsset("neutral","B1"))+"' alt=''><img src='"+A(heroAsset("neutral","G1"))+"' alt=''>";
+  $("#bAppearance").innerHTML="🎨 "+bi("選擇角色","Character");$("#bIdentity").innerHTML="✏️ "+bi("名稱","Names");
   var sub = !k ? bi("新的冒險！", "A new adventure!") : k.ep1 ? bi("第一集完成 ⭐", "Episode 1 done ⭐") : bi("繼續", "Continue");
   $("#lucasSub").innerHTML = sub;
   $("#bRead").innerHTML = (Read.on ? "🔊 " : "🔇 ") + bi("讀出來", "Read aloud");
@@ -1029,14 +1096,17 @@ function playScene(key, done) {
   Story.key = key; Story.i = 0; Story.done = done;
   var sc = SCENES[key];
   $("#sStory .bg").src = A(sc.bg);
-  $$(".por").forEach(function (p) { p.classList.remove("on", "talk", "dim", "hero"); p.removeAttribute("src"); });
+  $$(".por").forEach(function (p) { p.classList.remove("on", "talk", "dim", "hero"); p.removeAttribute("src"); delete p.dataset.who; });
+  var hero=$(".por.L");hero.src=A(heroAsset("body"));hero.classList.add("on","hero");
   show("sStory");
   storyLine();
 }
 function storyLine() {
   var sc = SCENES[Story.key], ln = sc.lines[Story.i], who = ln[0], c = CAST[who];
   var L = $(".por.L"), R = $(".por.R"), d = $("#dlg");
-  if (who === "lucas") { L.src = A(c.img); L.classList.add("on", "hero"); }
+  var face=$("#dlgHeroFace"), speaking=who==="lucas", mood=Story.key==="win"?"happy":/[！!]/.test(ln[1])?"determined":"neutral";
+  face.hidden=!speaking;$(".dialogueCopy",d).classList.toggle("hasHeroFace",speaking);if(speaking)face.src=A(heroAsset(mood));else face.removeAttribute("src");
+  if (speaking) { L.src = A(heroAsset("body")); L.classList.add("on", "hero"); }
   else if (who !== "narr") { if (R.dataset.who !== who) { R.src = A(c.img); R.dataset.who = who; } R.classList.add("on"); }
   L.classList.toggle("talk", who === "lucas"); R.classList.toggle("talk", who !== "lucas" && who !== "narr");
   L.classList.toggle("dim", who !== "lucas" && who !== "narr"); R.classList.toggle("dim", who === "lucas");
@@ -1049,7 +1119,7 @@ function storyNext() {
   if($("#ovl").classList.contains("on"))return;
   Read.stop(); sfx("tap");
   var sc = SCENES[Story.key];
-  if(Story.key==="win" && Story.i===3 && !G.kd.teamFormed){editIdentity(function(){storyNext();},"team",true);return;}
+  if(Story.key==="win" && Story.i===3 && !G.kd.teamFormed){editIdentity(function(){showTeamReveal(storyNext);},"team",true);return;}
   if (++Story.i >= sc.lines.length) { var f = Story.done; Story.done = null; if (f) f(); return; }
   storyLine();
 }
@@ -1079,7 +1149,7 @@ function maxSays(adv, buttons) {
 function finishEpisode() {
   var k = G.kd; k.ep1 = true; k.stage = "done"; save();
   var pts = k.points || 0, max = PARTS.length * 2, stars = pts >= max - 1 ? 3 : pts >= max - 5 ? 2 : 1;
-  ovl("<div class='big title-font'>EPISODE 1 CLEAR!</div>" +
+  ovl("<div class='big title-font'>EPISODE 1 CLEAR!</div><img class='resultHero' src='"+A(heroAsset("happy"))+"' alt=''>" +
     "<div style='text-align:center'>" + bi("第一集完成！藍色閃電隊誕生了！", "Episode 1 complete! Team Blue Bolt is born!") + "</div>" +
     "<div class='big stars'>" + "⭐".repeat(stars) + "☆".repeat(3 - stars) + "</div>" +
     "<div style='text-align:center'>" + bi("科學問題：" + pts + " / " + max + " 分", "Science quiz: " + pts + " / " + max + " points") + "</div>" +
@@ -1412,10 +1482,10 @@ var Race = {
   board: function () {
     var self = this, wrap = $("#sRace .rwrap"), cv = $("#raceCv"), bd = $("#rBoard"), gg = $("#rGauge");
     if (!bd) { bd = document.createElement("div"); bd.id = "rBoard"; wrap.appendChild(bd); gg = document.createElement("div"); gg.id = "rGauge"; wrap.appendChild(gg); }
-    var key = this.mode + ":" + this.cars.map(function (c) { return c.who; }).join();
+    var key = this.mode + ":" + this.cars.map(function (c) { return c.who; }).join()+":"+heroAsset("determined")+":"+heroName();
     if (bd.__key !== key) { bd.__key = key;
       bd.innerHTML = this.mode !== "race" ? "" : this.cars.map(function (c) { var w = CAST[c.who] || { en: c.who, zh: c.who }, col = c.col ? CarArt.COL[c.col].main : "#1c7ed6";
-        return "<div class='rc" + (c.who === "lucas" ? " me" : "") + "' data-w='" + c.who + "' style='--tc:" + col + "'><b class='pl'></b>" + (w.img ? "<img src='" + A(w.img) + "' alt=''>" : "<span class='fc'>" + (w.ic || "🙂") + "</span>") +
+        return "<div class='rc" + (c.who === "lucas" ? " me" : "") + "' data-w='" + c.who + "' style='--tc:" + col + "'><b class='pl'></b>" + (w.img ? "<img src='" + A(c.who==="lucas"?heroAsset("determined"):w.img) + "' alt=''>" : "<span class='fc'>" + (w.ic || "🙂") + "</span>") +
           "<span class='nm'>" + zh(w.zh) + "<small>" + esc(w.en) + "</small></span><span class='lp'></span><i class='bar'><i></i></i></div>"; }).join("");
       gg.innerHTML = "<svg viewBox='0 0 120 70'><path d='M10 64 A50 50 0 0 1 110 64' fill='none' stroke='#fff' stroke-width='12' stroke-linecap='round'/><path class='arc' d='M10 64 A50 50 0 0 1 110 64' fill='none' stroke='url(#gG)' stroke-width='12' stroke-linecap='round' pathLength='100' stroke-dasharray='0 100'/>" +
         "<defs><linearGradient id='gG'><stop offset='0' stop-color='#40c057'/><stop offset='.6' stop-color='#fab005'/><stop offset='1' stop-color='#e03131'/></linearGradient></defs><line class='nd' x1='60' y1='64' x2='60' y2='22' stroke='#222' stroke-width='4' stroke-linecap='round'/><circle cx='60' cy='64' r='6' fill='#222'/></svg><div class='sp'></div><div class='fl'></div>";
@@ -1727,7 +1797,7 @@ var Race = {
     if (this.opts && this.opts.onDone) { var od = this.opts.onDone; this.opts = null; return od({ place: me.out ? this.cars.length : place, out: me.out, adv: adv, r: me, time: me.t, order: this.order().map(function (c) { return c.who; }) }); }
     k.races = (k.races || 0) + 1; save();
     if (place === 1 && !me.out) {
-      ovl("<div class='big title-font'>🏆 1ST PLACE!</div><div style='text-align:center'>" + bi("陸晨得到第一名！", "Lucas wins first place!") + "</div><div class='act'><button class='btn red' id='aWin'>" + bi("太棒了", "Awesome") + " ▶</button></div>");
+      ovl("<div class='big title-font'>🏆 1ST PLACE!</div><img class='resultHero' src='"+A(heroAsset("happy"))+"' alt=''><div style='text-align:center'>" + bi("陸晨得到第一名！", "Lucas wins first place!") + "</div><div class='act'><button class='btn red' id='aWin'>" + bi("太棒了", "Awesome") + " ▶</button></div>");
       Read.pair("陸晨得到第一名！", "Lucas wins first place!");
       sfx("win");
       $("#aWin").onclick = function () { Read.stop(); go("win"); };
@@ -3005,7 +3075,7 @@ var C2G = {
     var winner = res.order[0], friend = winner === "lucas" ? (res.order[1] || "kai") : winner;
     var line = winner === "lucas" ? [CAST[friend].zh + "：「恭喜你！下次我會更快喔！」", CAST[friend].en + ": \"Congrats! I'll be faster next time!\""] : [CAST[winner].zh + "：「好精彩的比賽！你的車也很快！」", CAST[winner].en + ": \"What a great race! Your car is fast too!\""];
     this.frame([cup.zh + " 結果", cup.en + " results"]);
-    this.card("<div class='big'>" + (res.out ? "💥" : cup.trophy[place - 1] || "🏁") + " " + bi(res.out ? "脫軌" : "第 " + place + " 名", res.out ? "Course out" : "Place " + place) + "</div>" +
+    this.card("<img class='resultHero' src='"+A(heroAsset(!res.out&&place===1?"happy":"determined"))+"' alt=''><div class='big'>" + (res.out ? "💥" : cup.trophy[place - 1] || "🏁") + " " + bi(res.out ? "脫軌" : "第 " + place + " 名", res.out ? "Course out" : "Place " + place) + "</div>" +
       "<div class='c2sub'>" + res.order.map(function (w, i) { return (i + 1) + ". " + zh(CAST[w].zh) + " " + esc(CAST[w].en); }).join(" · ") + "</div>" +
       "<div class='tip'>" + bi(line[0], line[1]) + "</div>" +
       (prize ? "<div class='tip'>💰 " + bi("獎金 " + prize + " 元，獎盃放在家裡的獎盃架！", "Prize NT$" + prize + ". The trophy goes on your shelf at home!") + "</div>" : "") +
@@ -3053,7 +3123,8 @@ Object.keys(C2G.LOCS).forEach(function (k) {
     go(st === "done" ? (G.kd.stage = "shop", G.kd.step = 0, "shop") : st || "shop");
     });
   };
-  $("#bIdentity").onclick=function(){if(!G.kd||G.kid!==activeProfile)pickKid(activeProfile);if(G.kd.teamFormed||G.kd.ep1){ovl("<div class='identityTitle'>"+bi("名稱","Names")+"</div><div class='act'><button class='btn white' id='editHero'>"+bi("英雄名稱","Hero name")+"</button><button class='btn blue' id='editTeam'>"+bi("隊伍名稱","Team name")+"</button><button class='btn white' id='editClose'>"+bi("取消","Cancel")+"</button></div>");$("#editHero").onclick=function(){editIdentity(null,"hero");};$("#editTeam").onclick=function(){editIdentity(null,"team");};$("#editClose").onclick=closeOvl;}else editIdentity(null,"hero");};
+  $("#bAppearance").onclick=function(){if(!G.kd||G.kid!==activeProfile)pickKid(activeProfile);chooseAvatar(function(){if(!G.kd.heroNamed||!G.kd.heroName)editIdentity(null,"hero",false);});};
+  $("#bIdentity").onclick=function(){if(!G.kd||G.kid!==activeProfile)pickKid(activeProfile);if(!validAvatar(G.kd.avatar))return ensureIdentity(function(){});if(G.kd.teamFormed||G.kd.ep1){ovl("<div class='identityTitle'>"+bi("名稱","Names")+"</div><div class='act'><button class='btn white' id='editHero'>"+bi("英雄名稱","Hero name")+"</button><button class='btn blue' id='editTeam'>"+bi("隊伍名稱","Team name")+"</button><button class='btn white' id='editClose'>"+bi("取消","Cancel")+"</button></div>");$("#editHero").onclick=function(){editIdentity(null,"hero");};$("#editTeam").onclick=function(){editIdentity(null,"team");};$("#editClose").onclick=closeOvl;}else editIdentity(null,"hero");};
   $("#pTester").onclick = function () { sfx("tap"); testerMenu(); };
   $("#bLang").onclick = function () { sfx("tap"); Read.setLang({ both: "zh", zh: "en", en: "both" }[Read.lang]); };
   $("#bVoice").onclick = function () { try { KAVoice.picker(); } catch (e) {} };
@@ -3061,7 +3132,7 @@ Object.keys(C2G.LOCS).forEach(function (k) {
   $("#bReset").onclick = function () {
     KAKit.resetGate({ kids: ["nora","lucas","milo"], onReset: function (list) { list.forEach(function (k) { if (DB.kids) delete DB.kids[k]; }); DB.save(); refreshMenu(); } });
   };
-  $("#bHome").onclick = function () { Read.stop(); closeOvl(); Engine.stop(); refreshMenu(); show("sMenu"); };
+  $("#bHome").onclick = function () { if(CUR==="sSelect")AvatarSelect.done=null;Read.stop(); closeOvl(); Engine.stop(); refreshMenu(); show("sMenu"); };
   $("#bSound").onclick = function () {
     var m = !KAKit.muted(); KAKit.muted(m); $("#bSound").textContent = m ? "🔇" : "🔊";
     if (m) { Music.stop(); Engine.stop(); Read.stop(); } else if (CUR === "sMenu" || CUR === "sTitle") Music.play("anthem"); else if (CUR === "sC2" && C2G.loc) Music.play(C2G.loc);
@@ -3079,14 +3150,16 @@ Object.keys(C2G.LOCS).forEach(function (k) {
     Race.tick(lines[Math.random() * lines.length | 0]);
   };
   addEventListener("resize", function () { if (CUR === "sRace") { Race.resize(); Race.draw(); } });
-  ["p_lucas", "p_max", "p_kai", "bg_shop"].forEach(function (n) { new Image().src = A(n); });
+  ["hero-B1_neutral","hero-G1_neutral", "p_max", "p_kai", "bg_shop"].forEach(function (n) { new Image().src = A(n); });
   Object.keys(CarArt.LAYERS).concat(CarArt.PARTS).forEach(function (n) { img("L_" + n); }); // car layer art
 })();
 
 /* Expose for automated playtests. Harmless for players. */
 window.__test = {
-  state: function () { return { screen: CUR, stage: G.kd && G.kd.stage, step: Garage.step, ovl: $("#ovl").classList.contains("on"), points: G.kd && G.kd.points, done: !!(G.kd && G.kd.ep1) }; },
+  state: function () { return { screen: CUR, stage: G.kd && G.kd.stage, step: Garage.step, ovl: $("#ovl").classList.contains("on"), points: G.kd && G.kd.points, done: !!(G.kd && G.kd.ep1), avatar:G.kd&&G.kd.avatar,heroName:G.kd&&G.kd.heroName,teamName:G.kd&&G.kd.teamName,teamFormed:!!(G.kd&&G.kd.teamFormed),scene:Story.key,line:Story.i }; },
   solve: function () {
+    if(CUR==="sSelect"){if(!AvatarSelect.gender){$("#genderRow [data-gender='B']").click();return;}if(!AvatarSelect.draft){$("#avatarGrid [data-avatar]").click();return;}return $("#avatarContinue").click();}
+    if($("#identityInput")&&$("#ovl").classList.contains("on")){var el=$("#identityInput");if(!el.value)el.value=Story.key==="win"?"Test Team":"Test Racer";return $("#identityOK").click();}
     if ($("#ovl").classList.contains("on")) { var b = $("#ovlCard .act .btn:last-child"); if ($("#aRace") && (G.kd.build.roller === "no")) b = $("#aTune") || b; (b || $("#ovlCard .btn")).click(); return; }
     if (CUR === "sTitle") return $("#tapStart").click();
     if (CUR === "sMenu") return $("#pLucas").click();
@@ -3103,6 +3176,6 @@ window.__test = {
   }
 };
 </script>
-<div id="kaVer" data-v="3.0" data-d="2026-11-28">v3.0 · 2026-11-28</div>
+<div id="kaVer" data-v="3.1" data-d="2026-11-28">v3.1 · 2026-11-28</div>
 </body>
 </html>

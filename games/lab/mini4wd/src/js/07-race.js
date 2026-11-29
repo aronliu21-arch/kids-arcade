@@ -93,10 +93,10 @@ var Race = {
   board: function () {
     var self = this, wrap = $("#sRace .rwrap"), cv = $("#raceCv"), bd = $("#rBoard"), gg = $("#rGauge");
     if (!bd) { bd = document.createElement("div"); bd.id = "rBoard"; wrap.appendChild(bd); gg = document.createElement("div"); gg.id = "rGauge"; wrap.appendChild(gg); }
-    var key = this.mode + ":" + this.cars.map(function (c) { return c.who; }).join();
+    var key = this.mode + ":" + this.cars.map(function (c) { return c.who; }).join()+":"+heroAsset("determined")+":"+heroName();
     if (bd.__key !== key) { bd.__key = key;
       bd.innerHTML = this.mode !== "race" ? "" : this.cars.map(function (c) { var w = CAST[c.who] || { en: c.who, zh: c.who }, col = c.col ? CarArt.COL[c.col].main : "#1c7ed6";
-        return "<div class='rc" + (c.who === "lucas" ? " me" : "") + "' data-w='" + c.who + "' style='--tc:" + col + "'><b class='pl'></b>" + (w.img ? "<img src='" + A(w.img) + "' alt=''>" : "<span class='fc'>" + (w.ic || "🙂") + "</span>") +
+        return "<div class='rc" + (c.who === "lucas" ? " me" : "") + "' data-w='" + c.who + "' style='--tc:" + col + "'><b class='pl'></b>" + (w.img ? "<img src='" + A(c.who==="lucas"?heroAsset("determined"):w.img) + "' alt=''>" : "<span class='fc'>" + (w.ic || "🙂") + "</span>") +
           "<span class='nm'>" + zh(w.zh) + "<small>" + esc(w.en) + "</small></span><span class='lp'></span><i class='bar'><i></i></i></div>"; }).join("");
       gg.innerHTML = "<svg viewBox='0 0 120 70'><path d='M10 64 A50 50 0 0 1 110 64' fill='none' stroke='#fff' stroke-width='12' stroke-linecap='round'/><path class='arc' d='M10 64 A50 50 0 0 1 110 64' fill='none' stroke='url(#gG)' stroke-width='12' stroke-linecap='round' pathLength='100' stroke-dasharray='0 100'/>" +
         "<defs><linearGradient id='gG'><stop offset='0' stop-color='#40c057'/><stop offset='.6' stop-color='#fab005'/><stop offset='1' stop-color='#e03131'/></linearGradient></defs><line class='nd' x1='60' y1='64' x2='60' y2='22' stroke='#222' stroke-width='4' stroke-linecap='round'/><circle cx='60' cy='64' r='6' fill='#222'/></svg><div class='sp'></div><div class='fl'></div>";
@@ -283,7 +283,7 @@ var Race = {
       var a2 = this.pos(c), q3 = pr(a2.x + Math.cos(a2.h) * 1.5, a2.y + Math.sin(a2.h) * 1.5, a2.z), k2 = 0;
       if (q3 && q[1] - q3[1] > 0.5) k2 = Math.max(-0.7, Math.min(0.7, (q3[0] - X) / (q[1] - q3[1])));
       x.save(); x.translate(X, Y); x.transform(1, 0, -k2, 1, 0, 0); var hh = CarArt.draw(x, c.build, "rear", 0, 0, w * 1.05, { col: c.col }); x.restore();
-      if (me) { x.globalAlpha = 1; x.shadowColor = "#ffd43b"; x.shadowBlur = 10; x.fillStyle = "#f76707"; x.font = "900 " + Math.min(H * 0.06, Math.max(12, s * 0.7)) + "px system-ui"; x.textAlign = "center"; x.fillText("Lucas 6", X + k2 * hh * 0.5, Y - hh * 1.1); }
+      if (me) { x.globalAlpha = 1; x.shadowColor = "#ffd43b"; x.shadowBlur = 10; x.fillStyle = "#f76707"; x.font = "900 " + Math.min(H * 0.06, Math.max(12, s * 0.7)) + "px system-ui"; x.textAlign = "center"; x.fillText(heroName(), X + k2 * hh * 0.5, Y - hh * 1.1); }
       x.restore(); return;
     }
     var rim = img(c.car.replace("c_", "r_"));
@@ -296,14 +296,14 @@ var Race = {
       x.save(); x.translate(X, Y); x.transform(1, 0, -k, 1, 0, 0);
       x.drawImage(rim, -rw / 2, -rh * 0.92, rw, rh); x.restore();
       X += k * rh * 0.5;
-      if (me) { x.globalAlpha = 1; x.shadowColor = "#ffd43b"; x.shadowBlur = 10; x.fillStyle = "#f76707"; x.font = "900 " + Math.min(H * 0.06, Math.max(12, s * 0.7)) + "px system-ui"; x.textAlign = "center"; x.fillText("Lucas 6", X, Y - rh * 1.02); }
+      if (me) { x.globalAlpha = 1; x.shadowColor = "#ffd43b"; x.shadowBlur = 10; x.fillStyle = "#f76707"; x.font = "900 " + Math.min(H * 0.06, Math.max(12, s * 0.7)) + "px system-ui"; x.textAlign = "center"; x.fillText(heroName(), X, Y - rh * 1.02); }
       x.restore(); return;
     }
     x.fillStyle = "#212529"; [-1, 1].forEach(function (k) { x.fillRect(X + k * w * 0.36 - w * 0.13, Y - h * 0.55, w * 0.26, h * 0.55); x.strokeRect(X + k * w * 0.36 - w * 0.13, Y - h * 0.55, w * 0.26, h * 0.55); });
     x.fillStyle = col; x.beginPath(); x.moveTo(X - w * 0.3, Y - h * 0.3); x.lineTo(X + w * 0.3, Y - h * 0.3); x.lineTo(X + w * 0.22, Y - h * 0.95); x.lineTo(X - w * 0.22, Y - h * 0.95); x.closePath(); x.fill(); x.stroke();
     x.fillRect(X - w * 0.42, Y - h * 1.2, w * 0.84, h * 0.18); x.strokeRect(X - w * 0.42, Y - h * 1.2, w * 0.84, h * 0.18); // rear wing
     x.fillStyle = "#ffd43b"; x.fillRect(X - w * 0.18, Y - h * 0.5, w * 0.12, h * 0.1); x.fillRect(X + w * 0.06, Y - h * 0.5, w * 0.12, h * 0.1);
-    if (me) { x.shadowColor = "#ffd43b"; x.shadowBlur = 10; x.fillStyle = "#f76707"; x.font = "900 " + Math.min(H * 0.06, Math.max(12, s * 0.7)) + "px system-ui"; x.textAlign = "center"; x.fillText("Lucas 6", X, Y - h * 1.5); }
+    if (me) { x.shadowColor = "#ffd43b"; x.shadowBlur = 10; x.fillStyle = "#f76707"; x.font = "900 " + Math.min(H * 0.06, Math.max(12, s * 0.7)) + "px system-ui"; x.textAlign = "center"; x.fillText(heroName(), X, Y - h * 1.5); }
     x.restore();
   },
   chaseHud: function (x, W, H, frac, r) {
@@ -388,7 +388,7 @@ var Race = {
     var top = this.P(p.x, p.y, p.z), bx = top[0] - 1.6, by = top[1] - (me ? 3.4 : 2.4);
     x.fillStyle = "#fff"; x.strokeStyle = "#111"; x.lineWidth = 0.15; rr(x, bx, by, 3.2, 0.6, 0.3); x.fill(); x.stroke();
     x.fillStyle = frac > 0.7 ? "#2f9e44" : frac > 0.4 ? "#fab005" : "#e8590c"; rr(x, bx + 0.08, by + 0.08, Math.max(0.2, 3.04 * frac), 0.44, 0.22); x.fill();
-    if (me) this.label(x, top[0], by - 1.1, "Lucas 6", "#f76707", true);
+    if (me) this.label(x, top[0], by - 1.1, heroName(), "#f76707", true);
   },
   finish: function () {
     var self = this, k = G.kd, me = this.cars[0].r;
@@ -408,7 +408,7 @@ var Race = {
     if (this.opts && this.opts.onDone) { var od = this.opts.onDone; this.opts = null; return od({ place: me.out ? this.cars.length : place, out: me.out, adv: adv, r: me, time: me.t, order: this.order().map(function (c) { return c.who; }) }); }
     k.races = (k.races || 0) + 1; save();
     if (place === 1 && !me.out) {
-      ovl("<div class='big title-font'>🏆 1ST PLACE!</div><div style='text-align:center'>" + bi("陸晨得到第一名！", "Lucas wins first place!") + "</div><div class='act'><button class='btn red' id='aWin'>" + bi("太棒了", "Awesome") + " ▶</button></div>");
+      ovl("<div class='big title-font'>🏆 1ST PLACE!</div><img class='resultHero' src='"+A(heroAsset("happy"))+"' alt=''><div style='text-align:center'>" + bi("陸晨得到第一名！", "Lucas wins first place!") + "</div><div class='act'><button class='btn red' id='aWin'>" + bi("太棒了", "Awesome") + " ▶</button></div>");
       Read.pair("陸晨得到第一名！", "Lucas wins first place!");
       sfx("win");
       $("#aWin").onclick = function () { Read.stop(); go("win"); };

@@ -1,6 +1,6 @@
 /* ===== Story, parts and science content (all bilingual) ===== */
 var CAST = {
-  lucas: { zh: "陸晨", en: "Lucas", img: "p_lucas", col: "#f76707", pitch: 1.25 },
+  lucas: { zh: "賽車手", en: "Racer", img: "hero-B1_neutral", col: "#1c7ed6", pitch: 1.25 },
   kai:   { zh: "阿凱", en: "Kai", img: "p_kai", col: "#2f9e44", pitch: 1.0 },
   benny: { zh: "小斌", en: "Benny", img: "p_benny", col: "#f59f00", pitch: 1.4 },
   max:   { zh: "麥叔叔", en: "Uncle Max", img: "p_max", col: "#1864ab", pitch: 0.8 },

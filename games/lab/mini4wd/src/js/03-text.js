@@ -21,12 +21,12 @@ function zh(text) {
   });
 }
 /* A two-line label: Chinese (with zhuyin) over English */
-function bi(z, e, cls) { return "<span class='bi " + (cls || "") + "'><span class='z'>" + zh(z) + "</span><span class='e'>" + esc(e) + "</span></span>"; }
+function bi(z, e, cls) { return "<span class='bi " + (cls || "") + "'><span class='z'>" + zh(personalText(z)) + "</span><span class='e'>" + esc(personalText(e)) + "</span></span>"; }
 function $(s, r) { return (r || document).querySelector(s); }
 function $$(s, r) { return Array.prototype.slice.call((r || document).querySelectorAll(s)); }
 function shuffle(a) { a = a.slice(); for (var i = a.length - 1; i > 0; i--) { var j = Math.random() * (i + 1) | 0, t = a[i]; a[i] = a[j]; a[j] = t; } return a; }
 function wait(ms) { return new Promise(function (r) { setTimeout(r, ms); }); }
-function A(name) { return "assets/" + name + ".webp"; }
+function A(name) { return (/^hero-[BG][1-5]_(body|neutral|happy|determined)$/.test(name) ? "art/" : "assets/") + name + ".webp"; }
 
 /* Read-aloud through the shared Dino World voice */
 var Read = {
@@ -40,6 +40,7 @@ var Read = {
   },
   pair: function (z, e, pitch, onEnd) {
     if (!this.on || !window.KAVoice) { if (onEnd) onEnd(); return; }
+    z=personalText(z); e=personalText(e);
     if (this.lang === "zh" && z) e = ""; else if (this.lang === "en" && e) z = "";
     try { KAVoice.stop(); KAVoice.sayParts([[e, "en-US"], [z, "zh-TW"]].filter(function (p) { return p[0]; }), { pitch: pitch || 1, onEnd: onEnd }); } catch (x) { if (onEnd) onEnd(); }
   },
