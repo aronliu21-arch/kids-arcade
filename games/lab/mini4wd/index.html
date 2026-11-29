@@ -394,13 +394,14 @@ img.food.big{height:58px;max-width:80px}
 <section id="sMenu" class="scr"><div class="wrap">
   <div class="logo"><span class="l1 title-font">MINI 4WD RACERS</span><span class="l2 title-font" id="logo3"></span></div>
   <div class="profiles">
-    <button class="prof" id="pLucas"><img src="assets/p_lucas.webp" alt=""><span class="nm">Lucas 6</span><span class="sub" id="lucasSub"></span></button>
+    <button class="prof" id="pLucas"><img src="assets/p_lucas.webp" alt=""><span class="nm" id="heroMenuName">Racer</span><span class="sub" id="lucasSub"></span></button>
     <button class="prof tester" id="pTester"><span class="ic">🧪</span><span class="nm">Tester</span><span class="sub">Jump to any part · 不存檔 no saving</span></button>
   </div>
   <div class="jump" id="jump"></div>
   <div class="mrow">
     <button class="btn white" id="bVoice">🗣 聲音 Voice</button>
     <button class="btn white" id="bRead"></button>
+    <button class="btn white" id="bIdentity">✏️ 名稱 Names</button>
     <button class="btn white" id="bReset">Reset records</button>
   </div>
 </div></section>
@@ -766,7 +767,7 @@ function zh(text) {
   });
 }
 /* A two-line label: Chinese (with zhuyin) over English */
-function bi(z, e, cls) { return "<span class='bi " + (cls || "") + "'><span class='z'>" + zh(z) + "</span><span class='e'>" + esc(e) + "</span></span>"; }
+function bi(z, e, cls) { return "<span class='bi " + (cls || "") + "'><span class='z'>" + zh(personalText(z)) + "</span><span class='e'>" + esc(personalText(e)) + "</span></span>"; }
 function $(s, r) { return (r || document).querySelector(s); }
 function $$(s, r) { return Array.prototype.slice.call((r || document).querySelectorAll(s)); }
 function shuffle(a) { a = a.slice(); for (var i = a.length - 1; i > 0; i--) { var j = Math.random() * (i + 1) | 0, t = a[i]; a[i] = a[j]; a[j] = t; } return a; }
@@ -785,6 +786,7 @@ var Read = {
   },
   pair: function (z, e, pitch, onEnd) {
     if (!this.on || !window.KAVoice) { if (onEnd) onEnd(); return; }
+    z=personalText(z); e=personalText(e);
     if (this.lang === "zh" && z) e = ""; else if (this.lang === "en" && e) z = "";
     try { KAVoice.stop(); KAVoice.sayParts([[e, "en-US"], [z, "zh-TW"]].filter(function (p) { return p[0]; }), { pitch: pitch || 1, onEnd: onEnd }); } catch (x) { if (onEnd) onEnd(); }
   },
@@ -903,15 +905,40 @@ function beep(f, d) {
 var DB = KAKit.store("mini4wd", { kids: {} });
 var BEST = { motor: "turbo", gear: "power", tire: "soft", roller: "yes", body: "sleek" };
 var G = { kid: null, kd: null, tester: false };
+var requestedProfile = new URLSearchParams(location.search).get("kid");
+var activeProfile = ["nora","lucas","milo","tester"].includes(requestedProfile) ? requestedProfile : "lucas";
+function cleanRacerName(value, limit) { return String(value || "").normalize("NFC").replace(/[^\p{L}\p{M}\p{N} _'\-]/gu, "").replace(/\s+/g," ").trim().slice(0,limit); }
+function heroName() { return G.kd && cleanRacerName(G.kd.heroName,18) || "Racer"; }
+function teamName() { return G.kd && cleanRacerName(G.kd.teamName,24) || "Blue Bolt"; }
+function personalText(value) {
+  return String(value == null ? "" : value).replace(/藍色閃電隊|藍色閃電|Team Blue Bolt|Blue Bolt|陸晨|Lucas 6|Lucas/g, function(m) { return /藍色閃電|Blue Bolt/.test(m) ? teamName() : heroName(); });
+}
+function applyIdentity() {
+  CAST.lucas.zh = heroName(); CAST.lucas.en = heroName();
+}
+function editIdentity(done) {
+  var k = G.kd;
+  ovl("<div class='big'>"+bi("命名你的賽車手","Name your racer")+"</div><div style='display:grid;gap:12px;text-align:left'><label for='heroNameInput'>"+bi("英雄名稱","Hero name")+"<input id='heroNameInput' maxlength='18' autocomplete='off' style='display:block;width:100%;font:inherit;padding:9px;box-sizing:border-box;border:2px solid #1c7ed6;border-radius:9px'></label><label for='teamNameInput'>"+bi("隊伍名稱","Team name")+"<input id='teamNameInput' maxlength='24' autocomplete='off' style='display:block;width:100%;font:inherit;padding:9px;box-sizing:border-box;border:2px solid #1c7ed6;border-radius:9px'></label><div id='identityError' role='alert' style='color:#b42318'></div></div><div class='act'><button class='btn white' id='identityCancel'>"+bi("取消","Cancel")+"</button><button class='btn blue' id='identityOK'>"+bi("儲存","Save")+" ▶</button></div>");
+  $("#heroNameInput").value=k.heroName || "";
+  $("#teamNameInput").value=k.teamName || "";
+  $("#identityCancel").onclick=function(){closeOvl();refreshMenu();};
+  $("#identityOK").onclick=function(){
+    var h=cleanRacerName($("#heroNameInput").value,18), t=cleanRacerName($("#teamNameInput").value,24);
+    if(!h||!t){$("#identityError").textContent="請輸入兩個名稱 · Enter both names";return;}
+    k.heroName=h;k.teamName=t;applyIdentity();save();closeOvl();refreshMenu();if(done)done();
+  };
+}
+function ensureIdentity(done) { if(!G.kd.heroName||!G.kd.teamName)editIdentity(done);else {applyIdentity();done();} }
+
 
 function freshKid() { return { stage: "shop", step: 0, build: JSON.parse(JSON.stringify(DEFAULT_BUILD)), points: 0, quizDone: {}, ep1: false, races: 0, settings: {} }; }
 function save() { if (!G.tester) DB.save(); }
 function pickKid(kid) {
   G.tester = kid === "tester";
-  if (G.tester) { G.kd = freshKid(); G.kid = "tester"; return; }
+  if (G.tester) { G.kd = freshKid(); G.kid = "tester"; applyIdentity(); return; }
   DB.kids = DB.kids || {};
   if (!DB.kids[kid]) DB.kids[kid] = freshKid();
-  G.kid = kid; G.kd = DB.kids[kid];
+  G.kid = kid; G.kd = DB.kids[kid]; applyIdentity(); if(window.KA) KA.setKid(kid);
 }
 
 var CUR = "sTitle";
@@ -981,7 +1008,8 @@ function closeOvl() { $("#ovl").classList.remove("on"); }
 
 /* ---------- menu ---------- */
 function refreshMenu() {
-  var k = DB.kids && DB.kids.lucas;
+  var k = activeProfile === "tester" ? (G.tester ? G.kd : null) : DB.kids && DB.kids[activeProfile];
+  $("#heroMenuName").textContent = k && k.heroName ? k.heroName : "Racer · 賽車手";
   var sub = !k ? bi("新的冒險！", "A new adventure!") : k.ep1 ? bi("第一集完成 ⭐", "Episode 1 done ⭐") : bi("繼續", "Continue");
   $("#lucasSub").innerHTML = sub;
   $("#bRead").innerHTML = (Read.on ? "🔊 " : "🔇 ") + bi("讀出來", "Read aloud");
@@ -991,7 +1019,7 @@ function testerMenu() {
   var j = $("#jump");
   j.innerHTML = STAGES.map(function (s) { return "<button class='btn white' data-s='" + s[0] + "'>" + bi(s[1], s[2]) + "</button>"; }).join("");
   j.classList.add("on");
-  $$("button", j).forEach(function (b) { b.onclick = function () { sfx("tap"); pickKid("tester"); if (b.dataset.s !== "shop" && b.dataset.s !== "garage") G.kd.build = JSON.parse(JSON.stringify(BEST)); go(b.dataset.s); }; });
+  $$("button", j).forEach(function (b) { b.onclick = function () { sfx("tap"); if(!G.tester||!G.kd)pickKid("tester"); ensureIdentity(function(){if (b.dataset.s !== "shop" && b.dataset.s !== "garage") G.kd.build = JSON.parse(JSON.stringify(BEST)); go(b.dataset.s);}); }; });
 }
 
 /* ---------- story ---------- */
@@ -1013,7 +1041,7 @@ function storyLine() {
   L.classList.toggle("dim", who !== "lucas" && who !== "narr"); R.classList.toggle("dim", who === "lucas");
   d.classList.toggle("narr", who === "narr");
   var nm = $(".nm", d); nm.innerHTML = who === "narr" ? "" : zh(c.zh) + " " + esc(c.en); nm.style.background = c.col;
-  $(".zh", d).innerHTML = zh(ln[1]); $(".en", d).textContent = ln[2];
+  $(".zh", d).innerHTML = zh(personalText(ln[1])); $(".en", d).textContent = personalText(ln[2]);
   Read.pair(ln[1], ln[2], c.pitch);
 }
 function storyNext() {
@@ -1571,7 +1599,7 @@ var Race = {
       var a2 = this.pos(c), q3 = pr(a2.x + Math.cos(a2.h) * 1.5, a2.y + Math.sin(a2.h) * 1.5, a2.z), k2 = 0;
       if (q3 && q[1] - q3[1] > 0.5) k2 = Math.max(-0.7, Math.min(0.7, (q3[0] - X) / (q[1] - q3[1])));
       x.save(); x.translate(X, Y); x.transform(1, 0, -k2, 1, 0, 0); var hh = CarArt.draw(x, c.build, "rear", 0, 0, w * 1.05, { col: c.col }); x.restore();
-      if (me) { x.globalAlpha = 1; x.shadowColor = "#ffd43b"; x.shadowBlur = 10; x.fillStyle = "#f76707"; x.font = "900 " + Math.min(H * 0.06, Math.max(12, s * 0.7)) + "px system-ui"; x.textAlign = "center"; x.fillText("Lucas 6", X + k2 * hh * 0.5, Y - hh * 1.1); }
+      if (me) { x.globalAlpha = 1; x.shadowColor = "#ffd43b"; x.shadowBlur = 10; x.fillStyle = "#f76707"; x.font = "900 " + Math.min(H * 0.06, Math.max(12, s * 0.7)) + "px system-ui"; x.textAlign = "center"; x.fillText(heroName(), X + k2 * hh * 0.5, Y - hh * 1.1); }
       x.restore(); return;
     }
     var rim = img(c.car.replace("c_", "r_"));
@@ -1584,14 +1612,14 @@ var Race = {
       x.save(); x.translate(X, Y); x.transform(1, 0, -k, 1, 0, 0);
       x.drawImage(rim, -rw / 2, -rh * 0.92, rw, rh); x.restore();
       X += k * rh * 0.5;
-      if (me) { x.globalAlpha = 1; x.shadowColor = "#ffd43b"; x.shadowBlur = 10; x.fillStyle = "#f76707"; x.font = "900 " + Math.min(H * 0.06, Math.max(12, s * 0.7)) + "px system-ui"; x.textAlign = "center"; x.fillText("Lucas 6", X, Y - rh * 1.02); }
+      if (me) { x.globalAlpha = 1; x.shadowColor = "#ffd43b"; x.shadowBlur = 10; x.fillStyle = "#f76707"; x.font = "900 " + Math.min(H * 0.06, Math.max(12, s * 0.7)) + "px system-ui"; x.textAlign = "center"; x.fillText(heroName(), X, Y - rh * 1.02); }
       x.restore(); return;
     }
     x.fillStyle = "#212529"; [-1, 1].forEach(function (k) { x.fillRect(X + k * w * 0.36 - w * 0.13, Y - h * 0.55, w * 0.26, h * 0.55); x.strokeRect(X + k * w * 0.36 - w * 0.13, Y - h * 0.55, w * 0.26, h * 0.55); });
     x.fillStyle = col; x.beginPath(); x.moveTo(X - w * 0.3, Y - h * 0.3); x.lineTo(X + w * 0.3, Y - h * 0.3); x.lineTo(X + w * 0.22, Y - h * 0.95); x.lineTo(X - w * 0.22, Y - h * 0.95); x.closePath(); x.fill(); x.stroke();
     x.fillRect(X - w * 0.42, Y - h * 1.2, w * 0.84, h * 0.18); x.strokeRect(X - w * 0.42, Y - h * 1.2, w * 0.84, h * 0.18); // rear wing
     x.fillStyle = "#ffd43b"; x.fillRect(X - w * 0.18, Y - h * 0.5, w * 0.12, h * 0.1); x.fillRect(X + w * 0.06, Y - h * 0.5, w * 0.12, h * 0.1);
-    if (me) { x.shadowColor = "#ffd43b"; x.shadowBlur = 10; x.fillStyle = "#f76707"; x.font = "900 " + Math.min(H * 0.06, Math.max(12, s * 0.7)) + "px system-ui"; x.textAlign = "center"; x.fillText("Lucas 6", X, Y - h * 1.5); }
+    if (me) { x.shadowColor = "#ffd43b"; x.shadowBlur = 10; x.fillStyle = "#f76707"; x.font = "900 " + Math.min(H * 0.06, Math.max(12, s * 0.7)) + "px system-ui"; x.textAlign = "center"; x.fillText(heroName(), X, Y - h * 1.5); }
     x.restore();
   },
   chaseHud: function (x, W, H, frac, r) {
@@ -1676,7 +1704,7 @@ var Race = {
     var top = this.P(p.x, p.y, p.z), bx = top[0] - 1.6, by = top[1] - (me ? 3.4 : 2.4);
     x.fillStyle = "#fff"; x.strokeStyle = "#111"; x.lineWidth = 0.15; rr(x, bx, by, 3.2, 0.6, 0.3); x.fill(); x.stroke();
     x.fillStyle = frac > 0.7 ? "#2f9e44" : frac > 0.4 ? "#fab005" : "#e8590c"; rr(x, bx + 0.08, by + 0.08, Math.max(0.2, 3.04 * frac), 0.44, 0.22); x.fill();
-    if (me) this.label(x, top[0], by - 1.1, "Lucas 6", "#f76707", true);
+    if (me) this.label(x, top[0], by - 1.1, heroName(), "#f76707", true);
   },
   finish: function () {
     var self = this, k = G.kd, me = this.cars[0].r;
@@ -3010,7 +3038,8 @@ Object.keys(C2G.LOCS).forEach(function (k) {
   t.onclick = function () { if (t.classList.contains("play")) toMenu(); };
 
   $("#pLucas").onclick = function () {
-    sfx("tap"); $("#jump").classList.remove("on"); pickKid("lucas");
+    sfx("tap"); $("#jump").classList.remove("on"); if(activeProfile!=="tester"||!G.tester||!G.kd)pickKid(activeProfile);
+    ensureIdentity(function(){
     var st = G.kd.stage;
     if (G.kd.ep1) { // Chapter 1 done: pick a chapter
       ovl("<div class='big title-font'>CHAPTER?</div><div class='act'><button class='btn white' id='ch1'>" + bi("第一章：再玩一次", "Chapter 1: play again") + "</button><button class='btn red' id='ch2'>🏁 " + bi("第二章：做自己的車", "Chapter 2: build your own car") + "</button></div>");
@@ -3019,13 +3048,15 @@ Object.keys(C2G.LOCS).forEach(function (k) {
       return;
     }
     go(st === "done" ? (G.kd.stage = "shop", G.kd.step = 0, "shop") : st || "shop");
+    });
   };
+  $("#bIdentity").onclick=function(){if(!G.kd||G.kid!==activeProfile)pickKid(activeProfile);editIdentity();};
   $("#pTester").onclick = function () { sfx("tap"); testerMenu(); };
   $("#bLang").onclick = function () { sfx("tap"); Read.setLang({ both: "zh", zh: "en", en: "both" }[Read.lang]); };
   $("#bVoice").onclick = function () { try { KAVoice.picker(); } catch (e) {} };
   $("#bRead").onclick = function () { Read.on = !Read.on; DB.settings = DB.settings || {}; DB.settings.readOff = !Read.on; DB.save(); if (!Read.on) Read.stop(); refreshMenu(); };
   $("#bReset").onclick = function () {
-    KAKit.resetGate({ kids: ["lucas"], onReset: function (list) { list.forEach(function (k) { if (DB.kids) delete DB.kids[k]; }); DB.save(); refreshMenu(); } });
+    KAKit.resetGate({ kids: ["nora","lucas","milo"], onReset: function (list) { list.forEach(function (k) { if (DB.kids) delete DB.kids[k]; }); DB.save(); refreshMenu(); } });
   };
   $("#bHome").onclick = function () { Read.stop(); closeOvl(); Engine.stop(); refreshMenu(); show("sMenu"); };
   $("#bSound").onclick = function () {
@@ -3069,6 +3100,6 @@ window.__test = {
   }
 };
 </script>
-<div id="kaVer" data-v="2.8" data-d="2026-11-28">v2.8 · 2026-11-28</div>
+<div id="kaVer" data-v="2.9" data-d="2026-11-28">v2.9 · 2026-11-28</div>
 </body>
 </html>
