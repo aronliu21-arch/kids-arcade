@@ -170,7 +170,9 @@ var Pager = {
         b.row.forEach(function (k) { pages[pages.length - 1].push(k); }); h += rh; return;
       }
       var bs = getComputedStyle(b), bh = b.getBoundingClientRect().height + parseFloat(bs.marginTop) + parseFloat(bs.marginBottom);
-      if (bh > avail) b.style.zoom = Math.max(0.55, avail / bh).toFixed(3), bh = avail;
+      if (bh > avail && b.matches && b.matches(".townMap")) { // v3.7: shrink the map's width, not zoom, so its spots stay 48px+
+        var tw = b.getBoundingClientRect().width * avail / bh; b.style.width = tw + "px"; b.classList.toggle("small", tw < 560); bh = avail;
+      } else if (bh > avail) b.style.zoom = Math.max(0.55, avail / bh).toFixed(3), bh = avail;
       if (h + bh > avail && pages[pages.length - 1].length) {
         // v3.5.6: don't leave a page with only a small header on it; shrink the block a little instead
         var room = avail - h;

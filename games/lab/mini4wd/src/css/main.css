@@ -797,6 +797,7 @@ img.food.big{height:58px;max-width:80px}
 @media(max-width:560px) and (orientation:portrait){
   #sC2 .ghead{gap:4px 6px;margin-bottom:4px;font-size:12px;margin-right:0}
   #sC2 .ghead .e{font-size:10px}
+  #sC2 .ghead #c2When{flex:1 1 100%;margin-right:196px} /* v3.7: keep the chapter pill clear of the corner buttons; money + title on row 2 */
   #sC2 .gwrap{padding-top:8px}
   #sC2 .gmain{gap:6px}
   #sC2 .side{display:flex;flex-direction:row;gap:6px;flex:none;max-height:96px;width:100%}
