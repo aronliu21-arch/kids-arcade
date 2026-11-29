@@ -411,3 +411,7 @@ img.food.big{height:58px;max-width:80px}
 #designLogo{box-sizing:border-box;display:block;max-width:100%;min-height:44px;font-size:18px}
 #sC2 .c2slots{flex-wrap:nowrap;overflow:auto;scrollbar-width:thin}
 #sC2 .c2slots .chip{flex-shrink:0}
+
+.garageCarName{display:block;margin-bottom:.3rem;overflow-wrap:anywhere}
+.partDelta{display:flex;justify-content:space-between;align-items:center;gap:.4rem;padding:.2rem .45rem;border-radius:.4rem;margin:.2rem 0}
+.partDelta .bi{min-width:0}

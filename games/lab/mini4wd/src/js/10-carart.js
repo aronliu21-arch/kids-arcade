@@ -159,7 +159,16 @@ var CarArt = {
     // body shell
     var top = -0.72;
     var ab = this.isArt(b) ? this.artBody(b) : null;
-    if (ab) { // seen from behind and a little above: the top art squashed, standing on dark sides
+    var bodyPart = C2S.part("body", body);
+    var rearArt = bodyPart && bodyPart.asset ? img(bodyPart.asset + "-rear") : null;
+    if (rearArt && rearArt.complete && rearArt.naturalWidth) {
+      var rearWidth = 0.93;
+      var rearHeight = rearWidth * rearArt.naturalHeight / rearArt.naturalWidth * 0.78;
+      top = -0.13 - rearHeight;
+      var painted = b.livery && this.COL[b.livery] ? this.tinted(bodyPart.asset + "-rear", rearArt, b.livery) : rearArt;
+      x.drawImage(painted || rearArt, -rearWidth / 2 * w, top * w, rearWidth * w, rearHeight * w);
+    }
+    else if (ab) { // seen from behind and a little above: the top art squashed, standing on dark sides
       var bw = 0.9, bh = bw * ab.naturalHeight / ab.naturalWidth * 0.42, side = 0.16, by0 = -0.1;
       var dk = this.dark(ab, "art:" + ab.src);
       for (var i = 0; i < 6; i++) x.drawImage(dk, -bw / 2 * w, (by0 - side * i / 5 - bh) * w, bw * w, bh * w);

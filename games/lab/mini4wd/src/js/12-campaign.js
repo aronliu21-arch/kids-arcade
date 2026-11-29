@@ -132,3 +132,16 @@ var PIT_LESSONS = {
     ]
   }
 };
+
+var FIELD_LESSONS = [
+  { topic: "Geography", teach: ["台北在台灣北部。隊伍往南前往桃園、新竹、台中和台南。", "Taipei is in northern Taiwan. The team travels south to Taoyuan, Hsinchu, Taichung, and Tainan."],
+    q: ["從台北出發，要往哪個方向去台南？", "Which direction is Tainan from Taipei?"], a: [["南方", "South"], ["北方", "North"]], why: ["台南在台北的南方。", "Tainan is south of Taipei."] },
+  { topic: "Budgeting", teach: ["先保留需要的錢，再把剩下的錢用來買零件。", "Set aside the money you need before spending the rest on parts."],
+    q: ["有三百元，要留下兩百元，可以花多少錢？", "You have NT$300 and want to save NT$200. How much can you spend?"], a: [["一百元", "NT$100"], ["五百元", "NT$500"]], why: ["三百減兩百等於一百。", "300 minus 200 equals 100."] },
+  { topic: "Geography", teach: ["花蓮在台灣東部，東邊是太平洋。阿里山在山區。", "Hualien sits on Taiwan's east side by the Pacific Ocean. Alishan is in the mountains."],
+    q: ["這兩個地方之中，哪裡可以到太平洋海邊？", "Which of these stops is by the Pacific Ocean?"], a: [["花蓮", "Hualien"], ["阿里山", "Alishan"]], why: ["花蓮靠太平洋，阿里山在內陸山區。", "Hualien is on the Pacific coast. Alishan is inland in the mountains."] },
+  { topic: "Language", teach: ["在國際賽場，想問能不能看看對方的車，可以說：May I see your car?", "At an international race, you can politely say, “May I see your car?”"],
+    q: ["你想禮貌地問別隊能不能看車。要怎麼說？", "How would you ask politely to see another team's car?"], a: [["可以看看你的車嗎？", "May I see your car?"], ["把車給我。", "Give me your car."]], why: ["先詢問對方，就能尊重對方的選擇。", "Asking first gives the other team a choice."] },
+  { topic: "Sportsmanship", teach: ["每隊都能從測試結果學到東西。分享失敗的紀錄，可以幫別人修正問題。", "Every team can learn from test results. Sharing a failed run can help someone solve a problem."],
+    q: ["你找到別隊車子脫軌的原因。你會怎麼做？", "You spot why another team's car left the track. What can you do?"], a: [["問他們想不想一起檢查。", "Offer to help them check it."], ["笑他們跑得不好。", "Laugh at their result."]], why: ["尊重對手，也能一起進步。", "Respecting competitors helps everyone improve."] }
+];

@@ -23,6 +23,12 @@ var C2S = { // state helpers
   shiftDone: function (c, id, was) { c.shifts = c.shifts || {}; c.shifts[id] = (c.shifts[id] || 0) + 1; return this.lvl(c, id) > was; },
   testA: function (c) { var t = c.tests[this.week(c)]; return !!(t && t.a); }
 };
+function logCampaign(c, detail, cup) {
+  if (G.tester || !window.KA) return;
+  var wins = C2.CUPS.filter(function (race) { return C2S.won(c, race); }).length;
+  var current = cup || C2S.nextCup(c) || C2.CUPS[24];
+  KA.progress({ where: "Chapter " + current.chapter + " · " + current.id, pct: wins / C2.CUPS.length * 100, detail: detail });
+}
 function clockSVG(t) { // "h:mm" -> analog clock face for the clock lessons
   var hm = t.split(":"), h = +hm[0] % 12, m = +hm[1], ha = (h + m / 60) * 30, ma = m * 6, n = "";
   for (var k = 1; k <= 12; k++) { var a = k * 30 * Math.PI / 180; n += "<text x='" + (50 + 37 * Math.sin(a)).toFixed(1) + "' y='" + (54 - 37 * Math.cos(a)).toFixed(1) + "' text-anchor='middle' font-size='11' font-weight='800'>" + k + "</text>"; }
@@ -112,6 +118,7 @@ var C2G = {
     renderStats(st, b);
     if (G.kd.carName) {
       var name = document.createElement("b");
+      name.className = "garageCarName";
       name.textContent = G.kd.carName;
       st.prepend(name);
     }
@@ -229,9 +236,12 @@ var C2G = {
       var cd = self.card("<div class='c2sub'>" + bi(title[0], title[1]) + " " + (i + 1) + " / " + qs.length + "</div><div class='quiz'>" + (q.clock ? "<div class='wclk'><div class='qq'>" + bi(q.q[0], q.q[1]) + "</div>" + clockSVG(q.clock) + "</div>" : "<div class='qq'>" + bi(q.q[0], q.q[1]) + "</div>") + "<div class='ans'>" +
         order.map(function (j) { return "<button class='btn' data-j='" + j + "'>" + bi(q.a[j][0], q.a[j][1]) + "</button>"; }).join("") + "</div><div class='why'></div></div><div class='act'></div>");
       Read.pair(q.q[0], q.q[1]);
+      if (!G.tester && window.KA) KA.shown();
       $$(".ans .btn", cd).forEach(function (b) {
         b.onclick = function () {
           if (b.disabled) return; var j = +b.dataset.j; tries++;
+          if (!G.tester && window.KA) KA.answer({ qid: "school-" + q.q[1], q: q.q[1], given: q.a[j][1],
+            expected: q.a[q.c][1], correct: j === q.c, tryNo: tries, topic: "School" });
           if (j === q.c) { b.classList.add("ok"); sfx("ding"); pts += tries === 1 ? 2 : 1; return next(); }
           b.classList.add("no"); b.disabled = true; sfx("buzz");
           if (tries >= 2) { $$(".ans .btn", cd).forEach(function (x) { if (+x.dataset.j === q.c) x.classList.add("ok"); }); next(true); }
@@ -471,8 +481,8 @@ var C2G = {
     var diff = [["top", "速度", "Speed"], ["accel", "加速度", "Acceleration"], ["hill", "爬坡", "Climbing"],
       ["curve", "彎道", "Cornering"], ["endurance", "續航力", "Endurance"]].map(function (d) {
       var delta = Math.round((b1[d[0]] / b0[d[0]] - 1) * 100);
-      return !delta ? "" : "<span class='chip' style='background:" + (delta > 0 ? "#d3f9d8" : "#ffe3e3") + "'>" +
-        bi(d[1], d[2]) + " " + (delta > 0 ? "+" : "") + delta + "%</span>";
+      return !delta ? "" : "<div class='partDelta' style='background:" + (delta > 0 ? "#d3f9d8" : "#ffe3e3") + "'>" +
+        bi(d[1], d[2]) + " " + (delta > 0 ? "+" : "") + delta + "%</div>";
     }).join(" ");
     var st = $("#c2Stats"), box = document.createElement("div"); box.className = "pick";
     box.innerHTML = "<b>" + bi(p.zh, p.en) + "</b>" + (p.asset ? "<div>" + bi(EXPANSION_RARITY[p.tier][0], EXPANSION_RARITY[p.tier][1]) + "</div>" : "") + "<div class='pd'>" + bi(p.d[0], p.d[1]) + "</div><div>" + (diff || bi("跟現在差不多", "About the same")) + "</div>" +
@@ -485,7 +495,7 @@ var C2G = {
     if (!c.hasKit || !C2S.unlocked(c, p) || !p.price || C2S.has(c, sl, v)) return;
     var price = Team.price(c, p);
     if (c.money < price) { sfx("buzz"); return Read.pair("錢不夠，去打工賺錢吧！還差 " + (price - c.money) + " 元。", "Not enough money. Work to earn " + money(price - c.money) + " more!"); }
-    c.money -= price; c.coupon = 0; C2S.give(c, sl, v); c.build[sl] = v; if (sl === "body") c.build.paint = "orig"; save(); sfx("win"); this.shop("buy");
+    c.money -= price; c.coupon = 0; C2S.give(c, sl, v); c.build[sl] = v; if (sl === "body") c.build.paint = "orig"; save(); logCampaign(c, "Purchased " + p.en); sfx("win"); this.shop("buy");
     Read.pair("買好了，已經裝在車上！", "Bought and fitted to your car!");
   },
   sell: function (sl, v) { // sell an owned part back for 80%; if it was on the car, the kit part goes back on
@@ -802,6 +812,7 @@ var C2G = {
             c.crew[person.id] = { races: 0 };
             if (c.activeCrew.length < 2) c.activeCrew.push(person.id);
             save();
+            logCampaign(c, "Recruited " + person.name[1], cup);
             Read.stop();
             closeOvl();
             self.crew(cup);
@@ -851,7 +862,7 @@ var C2G = {
       (found ? "<b>" + bi(record[0], record[1]) + "</b>" :
       "<button class='btn blue' id='walkCollect' disabled>" + bi("記下發現", "Log discovery") + "</button>") + "</div>" +
       this.say("kai", tip[0], tip[1]) + "<div class='act'><button class='btn white' id='scoutBack'>" + bi("旅行地圖", "Race route") +
-      "</button><button class='btn blue' id='scoutRace'>" + bi("前往比賽", "Go to race") + "</button></div>", { scroll: true });
+      "</button><button class='btn white' id='scoutLesson'>" + bi("旅行筆記", "Travel lesson") + "</button><button class='btn blue' id='scoutRace'>" + bi("前往比賽", "Go to race") + "</button></div>", { scroll: true });
     var position = found ? 80 : 15;
     function move(amount) {
       position = Math.max(10, Math.min(91, position + amount));
@@ -874,13 +885,39 @@ var C2G = {
       c.money += Team.active(c, "leo") ? 50 + 25 * Team.level(c, "leo") : 50;
       save();
       sfx("win");
+      logCampaign(c, "Discovered " + record[1], cup);
       self.scout(cup);
     };
     $("#scoutBack").onclick = function () { self.route(cup.chapter); };
+    $("#scoutLesson").onclick = function () { self.fieldLesson(cup); };
     $("#scoutRace").onclick = function () {
       if (c.hasKit) self.enterCup(cup);
       else self.cup();
     };
+  },
+  fieldLesson: function (cup) {
+    var self = this, lesson = FIELD_LESSONS[cup.chapter - 1], attempts = 0;
+    var options = shuffle(lesson.a.map(function (answer, index) { return { text: answer, correct: index === 0 }; }));
+    this.frame(["旅行筆記", "Travel lesson"]);
+    var card = this.card(this.say("benny", lesson.teach[0], lesson.teach[1]) +
+      "<div class='box'><b>" + bi(lesson.q[0], lesson.q[1]) + "</b><div class='act'>" + options.map(function (option, index) {
+        return "<button class='btn white' data-field-answer='" + index + "'>" + bi(option.text[0], option.text[1]) + "</button>";
+      }).join("") + "</div><div id='fieldFeedback' role='status'></div></div>" +
+      "<div class='act'><button class='btn blue' id='fieldBack'>" + bi("返回探索", "Back to scouting") + "</button></div>", { scroll: true });
+    if (!G.tester && window.KA) KA.shown();
+    $("#fieldBack").onclick = function () { Read.stop(); self.scout(cup); };
+    $$("[data-field-answer]", card).forEach(function (button) {
+      button.onclick = function () {
+        var answer = options[+button.dataset.fieldAnswer];
+        attempts++;
+        if (!G.tester && window.KA) KA.answer({ qid: "travel-" + cup.chapter, q: lesson.q[1], given: answer.text[1],
+          expected: lesson.a[0][1], correct: answer.correct, tryNo: attempts, topic: lesson.topic });
+        $("#fieldFeedback").innerHTML = bi(lesson.why[0], lesson.why[1]);
+        Read.pair(lesson.why[0], lesson.why[1]);
+        if (answer.correct) $$("[data-field-answer]", card).forEach(function (choice) { choice.disabled = true; });
+        else button.disabled = true;
+      };
+    });
   },
   enterCup: function (cup) {
     var c = C2S.get(), self = this, chapter = cup.chapter - 1;
@@ -998,13 +1035,8 @@ var C2G = {
     c.money += prize;
     if (!previous || previous.place !== 1 || previous.out) c.cups[cup.id] = { place: place, out: !!res.out };
     var next = C2S.nextCup(c);
-    if (!G.tester && window.KA) {
-      var wins = C2.CUPS.filter(function (race) {
-        var result = c.cups[race.id];
-        return result && result.place === 1 && !result.out;
-      }).length;
-      KA.progress({ where: cup.id, pct: wins / C2.CUPS.length * 100, detail: res.out ? "Course out" : "Place " + place });
-    }
+    logCampaign(c, res.out ? "Course out" : "Place " + place + (res.timing ?
+      " · " + res.timing.hits + "/" + res.timing.tries + " boosts" : ""), cup);
     if (prize && (!previous || previous.out || place < previous.place)) c.trophies.push({ art: won && cup.week % 5 === 0 ? "travel/trophy-" + cup.chapter : null, ic: cup.trophy[place - 1], zh: cup.zh + " 第" + place + "名", en: cup.en + " #" + place });
     save();
     var winner = res.order[0], friend = winner === "lucas" ? (res.order[1] || "kai") : winner;

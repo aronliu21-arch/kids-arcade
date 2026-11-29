@@ -177,7 +177,19 @@ function storyLine() {
   var face=$("#dlgHeroFace"), speaking=who==="lucas", mood=Story.key==="win"?"happy":/[！!]/.test(ln[1])?"determined":"neutral";
   face.hidden=!speaking;$(".dialogueCopy",d).classList.toggle("hasHeroFace",speaking);if(speaking)face.src=A(heroAsset(mood));else face.removeAttribute("src");
   if (speaking) { L.src = A(heroAsset("body")); L.classList.add("on", "hero"); }
-  else if (who !== "narr") { if (R.dataset.who !== who) { R.src = A(c.img); R.dataset.who = who; } R.classList.add("on"); }
+  else if (who !== "narr") {
+    var portrait = c.img;
+    var chapter = /^cup-(\d)-/.exec(Story.key);
+    if (who === "rex" && chapter) {
+      var phase = +chapter[1];
+      portrait = "travel/rex-" + (phase >= 3 ? "friendly" : phase === 2 ? "reflective" : "focused");
+    }
+    if (R.dataset.who !== portrait) {
+      R.src = A(portrait);
+      R.dataset.who = portrait;
+    }
+    R.classList.add("on");
+  }
   L.classList.toggle("talk", who === "lucas"); R.classList.toggle("talk", who !== "lucas" && who !== "narr");
   L.classList.toggle("dim", who !== "lucas" && who !== "narr"); R.classList.toggle("dim", who === "lucas");
   d.classList.toggle("narr", who === "narr");

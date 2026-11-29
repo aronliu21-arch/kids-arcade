@@ -9,6 +9,8 @@
 
   var t = $("#sTitle"), introT = null;
   function toMenu() { clearTimeout(introT); t.classList.remove("play"); t.classList.add("done"); refreshMenu(); show("sMenu"); }
+  $("#tapStart").innerHTML = "▶ " + bi("開始遊戲", "Tap to start");
+  $("#quitBtn").innerHTML = "✕ " + bi("離開", "Leave");
   $("#tapStart").onclick = function (e) {
     e.stopPropagation(); KAKit.ac(); Music.start();
     $("#tapStart").style.display = "none";
