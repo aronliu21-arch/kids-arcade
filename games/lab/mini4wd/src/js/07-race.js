@@ -314,7 +314,14 @@ var Race = {
     var left = pr(p.x - acrossX, p.y - acrossY, p.z);
     var right = pr(p.x + acrossX, p.y + acrossY, p.z);
     if (left && right && left[0] > right[0]) { var swap = left; left = right; right = swap; }
-    var bank = left && right ? Math.max(-0.12, Math.min(0.12, Math.atan2(right[1] - left[1], right[0] - left[0]))) : 0;
+    var bank = left && right ? Math.max(-0.3, Math.min(0.3, Math.atan2(right[1] - left[1], right[0] - left[0]))) : 0;
+    if (!c.r.out && left && right) {
+      // The rear sprite includes rollers out to 72% of its base width on each side.
+      // Fit that footprint inside the local projected lane and anchor it at track height.
+      var clearance = Math.min(X - left[0], right[0] - X);
+      w = Math.max(1, Math.min(w, clearance / 0.78));
+      h = w / 2.2;
+    }
     var ground = pr(p.x, p.y, p.gz) || q;
     x.save(); x.lineWidth = Math.max(1, s * 0.08); x.strokeStyle = "#111";
     if (!me && q[2] < 8) x.globalAlpha = 0.55;

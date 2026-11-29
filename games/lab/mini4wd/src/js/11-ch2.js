@@ -117,6 +117,15 @@ function partComparison(base, next, compact) {
       "<strong>" + change + "</strong></div>";
   }).join("");
 }
+function storeBars(base, next) {
+  var before = carStats(base), after = carStats(next), maxima = [32, 24, 2, 28, 1.6, 1.8];
+  return PART_METRICS.map(function (metric, i) {
+    var key = metric[0], pct = function (value) { return Math.min(100, value / maxima[i] * 100).toFixed(1); };
+    var old = pct(before[key]), preview = pct(after[key]);
+    return "<div class='storeStat'><span>" + bi(metric[1], metric[2]) + "</span><span class='bar'><i style='width:" +
+      preview + "%'></i>" + (old !== preview ? "<em style='left:" + old + "%'></em>" : "") + "</span></div>";
+  }).join("");
+}
 function partTags(slot, value) {
   var base = C2S.get().build;
   return base ? "<span class='tags readableTags'>" + partComparison(base, Object.assign({}, base, { [slot]: value }), true) + "</span>" : "";
@@ -182,7 +191,8 @@ var C2G = {
     }
     CarArt.draw(x, b, "rear", W * 0.3, H * 0.88, s, { col: "blue" });   // chase-cam view
     CarArt.draw(x, b, "top", W * 0.76, H * 0.5, Math.min(W * 0.22, H * 0.5), { col: "blue", center: true }); // top view
-    renderStats(st, b);
+    if (this.loc === "store") st.innerHTML = storeBars(b, b);
+    else renderStats(st, b);
     if (G.kd.carName) {
       var name = document.createElement("b");
       name.className = "garageCarName";
@@ -192,6 +202,8 @@ var C2G = {
   },
   card: function (html, opt) {
     var cd = $("#c2Card");
+    $("#storeCompare").hidden = true;
+    $("#storeCompare").replaceChildren();
     cd.classList.remove("paged");
     cd.classList.toggle("c2Scroll", !!(opt && opt.scroll));
     cd.__pages = cd.__act = null;
@@ -216,7 +228,7 @@ var C2G = {
       if (next) {
         var previous = C2.CUPS[C2.CUPS.indexOf(next) - 1];
         if (previous && previous.chapter !== next.chapter && !(c.chapterEndings && c.chapterEndings[previous.chapter])) {
-          return this.chapterEnding(previous.chapter, function () { self.enterCup(next); });
+          return this.chapterEnding(previous.chapter, function () { self.town(); });
         }
         return this.enterCup(next);
       }
@@ -241,9 +253,9 @@ var C2G = {
     function loc(id, ic, z, e, sub, ok) { return "<button class='loc" + (ok ? "" : " off") + "' data-l='" + id + "'" + (ok ? "" : " aria-disabled='true'") + "><span class='ic'>" + ic + "</span>" + bi(z, e) + "<small>" + sub + "</small></button>"; }
     var lockS = bi("上學時間", "School time"), lockN = bi("太晚了", "Too late");
     var testDone = c.tests[C2S.week(c)];
-    var schoolSub = dow === 4 ? bi("今天考試！", "Test today!") : dow < 4 ? bi("上課", "Lesson") : bi("週末不上課", "No school today");
+    var schoolSub = school ? (dow === 4 ? bi("今天考試！", "Test today!") : bi("上課", "Lesson")) : bi("自由複習", "Review lessons");
     var html = "<div class='c2town'>" +
-      loc("school", "🏫", "學校", "School", schoolSub, school) +
+      loc("school", "🏫", "學校", "School", schoolSub, true) +
       loc("store", "🏪", "模型店", "Hobby store", night ? lockN : school ? lockS : bi("買零件、測試", "Parts & testing"), !school && !night) +
       loc("work", "💼", "打工", "Work", night ? lockN : school ? lockS : bi("賺錢", "Earn money"), !school && !night) +
       loc("home", "🏠", "家", "Home", night ? bi("睡覺時間", "Bedtime") : bi("收藏、家人", "Collection, family"), !school) +
@@ -270,13 +282,25 @@ var C2G = {
   school: function () {
     var c = C2S.get(), dow = C2S.dow(c), w = C2S.week(c);
     var list = this.weekLessons(w);
-    if (!list) { this.frame(["學校", "School"]); this.card(this.say("teacher", "今天複習。下一個單元快準備好了！", "Today we review. The next unit is almost ready!") + "<div class='act'><button class='btn blue' id='sOk'>" + bi("好", "OK") + " ▶</button></div>"); $("#sOk").onclick = function () { Read.stop(); C2G.advance(); }; return; }
+    if (!list || dow >= 5 || c.slot !== 0) {
+      var self = this, review = list || this.weekLessons(2);
+      this.frame(["自由複習", "Review lessons"]);
+      var card = this.card("<div class='c2parts'>" + review.map(function (lesson, i) {
+        return "<button class='btn white' data-review='" + i + "'>" + bi(lesson.title[0], lesson.title[1]) + "</button>";
+      }).join("") + "</div><div class='act'><button class='btn white' id='reviewTown'>" +
+        (dow < 5 && c.slot === 0 ? bi("下課", "Class over") : bi("回城鎮地圖", "Back to town")) + "</button></div>", { scroll: true });
+      $("#reviewTown").onclick = function () { Read.stop(); if (dow < 5 && c.slot === 0) self.advance(); else self.town(); };
+      $$("[data-review]", card).forEach(function (button) {
+        button.onclick = function () { self.lesson(review[+button.dataset.review], function () { self.school(); }, null, true); };
+      });
+      return;
+    }
     if (dow < 4) { var today = list.filter(function (L) { return L.day === dow; }), self = this, k = 0;
       return (function nextL() { var L = today[k]; k++; self.lesson(L, k < today.length ? nextL : null, w + "-" + dow + "-" + (k - 1)); })(); }
     this.test(false);
   },
   weekLessons: function (w) { return w === 1 ? C2.LESSONS : (C2.LESSONS_W[w] || null); },
-  lesson: function (L, then, key) {
+  lesson: function (L, then, key, review) {
     var c = C2S.get(), i = 0, self = this;
     this.frame([L.sub[0] + "：" + L.title[0], L.sub[1] + ": " + L.title[1]]);
     function card() {
@@ -288,12 +312,12 @@ var C2G = {
     }
     function quiz() {
       self.quiz(L.quiz, ["小考", "Quick quiz"], function (pts, max) {
-        c.lessons[key || L.day] = true; save();
+        if (!review) { c.lessons[key || L.day] = true; save(); }
         if (L.bonus) self.quiz([L.bonus], ["加分想一想", "Bonus challenge"], finish, { bonus: true });
         else finish();
         function finish() {
           self.card(self.say("teacher", "上完課了！你得到 " + pts + " / " + max + " 分。", "Lesson done! You got " + pts + " / " + max + ".") +
-            "<div class='act'><button class='btn blue' id='lDone'>" + (then ? bi("下一節課", "Next lesson") : bi("下課", "Class over")) + " ▶</button></div>");
+            "<div class='act'><button class='btn blue' id='lDone'>" + (review ? bi("返回", "Back") : then ? bi("下一節課", "Next lesson") : bi("下課", "Class over")) + " ▶</button></div>");
           sfx("win");
           $("#lDone").onclick = function () { Read.stop(); if (then) then(); else C2G.advance(); };
         }
@@ -455,8 +479,7 @@ var C2G = {
           p === fitted ? bi("目前使用", "Fitted") : own ? bi("已經有了", "Owned") : money(Team.price(c, p));
         return "<button class='opt" + (isLocked ? " lockedPart compactLock" : "") + (own ? " own" : "") +
           (on ? " sel" : "") + "' data-s='" + cur + "' data-v='" + p.v + "'><img class='thumb' src='" +
-          partImg(cur, p) + "' alt=''>" + bi(p.zh, p.en) + "<span class='pr'>" + tag + "</span>" +
-          (isLocked ? "" : partTags(cur, p.v)) + "</button>";
+          partImg(cur, p) + "' alt=''>" + bi(p.zh, p.en) + "<span class='pr'>" + tag + "</span></button>";
       }
       body = slotBar + (fitted ? "<div class='tip fittedPart'>" + bi("目前使用", "Fitted") + " · " + bi(fitted.zh, fitted.en) + "</div>" : "") +
         chunks(available.map(function (p) { return partTile(p, false); }), partCols()) +
@@ -557,7 +580,9 @@ var C2G = {
     $("#bOut").onclick = function () { Read.stop(); self.advance(); };
     $$(".opt", cd).forEach(function (b) {
       if (tab === "buy") b.onclick = function () {
-        sfx("tap"); self.sel = b.dataset.s + ":" + b.dataset.v; self.shop("buy"); };
+        sfx("tap"); self.sel = b.dataset.s + ":" + b.dataset.v;
+        $$(".opt.sel", cd).forEach(function (p) { p.classList.remove("sel"); });
+        b.classList.add("sel"); self.showPick(); };
       if (tab === "equip") b.onclick = function () { if (!C2S.unlocked(c, C2S.part(b.dataset.s, b.dataset.v))) return; sfx("tap"); c.build[b.dataset.s] = b.dataset.v; c.toolbox = c.toolbox.filter(function (k) { return k !== b.dataset.s + ":" + b.dataset.v; }); save();
         if (!G.kd.carName && !C2S.missingParts(c).length) return editIdentity(function () { self.shop("equip"); }, "car", true);
         self.shop("equip"); };
@@ -574,8 +599,9 @@ var C2G = {
     var unlocked = C2S.unlocked(c, p);
     var nb = Object.assign({}, c.build); nb[sl] = v; if (sl === "body") nb.paint = "orig";
     var fitted = C2S.part(sl, c.build[sl] || C2.KIT.build[sl]);
-    var diff = partComparison(c.build, nb, false);
+    var diff = partComparison(c.build, nb, true);
     this.drawCar(nb);
+    $("#c2Stats").innerHTML = storeBars(c.build, nb);
     var selected = $("#c2Card .opt.sel"), box = document.createElement("div"); box.className = "pick compareParts";
     if (!selected) return;
     box.innerHTML = "<b>" + (fitted ? bi(fitted.zh, fitted.en) + " → " : "") + bi(p.zh, p.en) +
@@ -583,8 +609,9 @@ var C2G = {
       (!unlocked ? "<div class='pr'>🔒 " + bi("第" + p.chapter + "章解鎖", "Unlocks in Chapter " + p.chapter) + "</div>" :
         !own && p.price ? "<button class='btn yellowBuy' id='buyPreview'>" + bi("購買", "Buy") + " " + money(price) + "</button>" :
         own && p.price && C2.KIT.build[sl] !== v ? "<button class='btn white' id='sellPreview'>" + bi("賣出", "Sell") + " " + money(C2S.sellPrice(p)) + "</button>" : "");
-    selected.closest(".c2parts").after(box);
-    requestAnimationFrame(function () { if (box.isConnected) box.scrollIntoView({ block: "nearest" }); });
+    $("#storeCompare").replaceChildren(box);
+    $("#storeCompare").hidden = false;
+
     if ($("#buyPreview")) $("#buyPreview").onclick = function () { self.buy(sl, v); };
     if ($("#sellPreview")) $("#sellPreview").onclick = function () { self.sell(sl, v); };
     Read.pair(p.zh + "。" + p.d[0], p.en + ". " + p.d[1]);
@@ -910,8 +937,9 @@ var C2G = {
           }
           c.activeCrew.push(person.id);
         } else {
-          ovl("<b>" + bi(person.name[0], person.name[1]) + "</b><div class='tip'>" + bi(person.invite[0], person.invite[1]) +
-            "</div><div class='act'><button class='btn white' id='crewLater'>" + bi("稍後", "Later") +
+          ovl("<div class='crewSpeech'>" + (person.art ? "<img src='" + A(person.art) + "' alt=''>" : "") +
+            "<div><b>" + bi(person.name[0], person.name[1]) + "</b><div class='tip'>" + readWords(person.invite[0], person.invite[1]) +
+            "</div></div></div><div class='act'><button class='btn white' id='crewLater'>" + bi("稍後", "Later") +
             "</button><button class='btn blue' id='crewJoin'>" + bi("加入隊伍", "Join the team") + "</button></div>");
           Read.pair(person.invite[0], person.invite[1]);
           $("#crewLater").onclick = function () { Read.stop(); closeOvl(); };
@@ -1107,9 +1135,10 @@ var C2G = {
       return "<button class='opt" + ((c.build[slot] || "stock") === p.v ? " sel" : "") + "' data-v='" + p.v + "'><img class='thumb' src='" + partImg(slot, p) + "' alt=''>" + bi(p.zh, p.en) + partTags(slot, p.v) + "</button>"; });
     var cd = this.card("<div class='pin'><b>" + bi(cup.location[0] + " · " + cup.zh, cup.location[1] + " · " + cup.en) + "</b>" + trackCard(cup.track) + "<div class='est'>⏱ " + bi("預估 " + cup.laps + " 圈：", "Estimated " + cup.laps + " laps: ") + "<b>" + (est.out ? bi("會飛出去！", "Flies off!") : est.t.toFixed(1) + "s") + "</b>" +
       (est.out ? " — " + bi("要裝滾輪", "fit rollers") : "") + "</div>" + slotBar + "</div>" + chunks(items, partCols()) +
-      "<div class='act'><button class='btn red' id='puGo'>🏁 " + bi("自動比賽", "Auto race") + "</button><button class='btn white' id='puCrew'>" + bi("隊友", "Teammates") + "</button><button class='btn white' id='puLesson'>" + bi("賽前練習", "Pit lesson") + "</button><button class='btn blue' id='puTiming'>" + bi("互動比賽", "Timing race") + "</button></div>");
+      "<div class='act'><button class='btn red' id='puGo'>🏁 " + bi("自動比賽", "Auto race") + "</button><button class='btn white' id='puTown'>" + bi("回城鎮地圖", "Back to town") + "</button><button class='btn white' id='puCrew'>" + bi("隊友", "Teammates") + "</button><button class='btn white' id='puLesson'>" + bi("賽前練習", "Pit lesson") + "</button><button class='btn blue' id='puTiming'>" + bi("互動比賽", "Timing race") + "</button></div>");
     $$(".c2slots .chip", cd).forEach(function (b) { b.onclick = function () { sfx("tap"); self.pit(cup, b.dataset.sl); }; });
     $$(".opt", cd).forEach(function (b) { b.onclick = function () { if (!C2S.unlocked(c, C2S.part(slot, b.dataset.v))) return; c.build[slot] = b.dataset.v; save(); sfx("tap"); self.pit(cup, slot); }; });
+    $("#puTown").onclick = function () { Read.stop(); self.town(); };
     $("#puCrew").onclick = function () { self.crew(cup); };
     $("#puLesson").onclick = function () { self.pitLesson(cup, slot); };
     $("#puGo").onclick = function () { start(false); };
@@ -1230,7 +1259,7 @@ var C2G = {
     $("#crNext").onclick = function () {
       leave(function () {
         if (!won) return self.pit(cup, retry.slot);
-        if (next) return self.enterCup(next);
+        if (next) return next.chapter !== cup.chapter ? self.town() : self.enterCup(next);
         self.route(cup.chapter);
       });
     };

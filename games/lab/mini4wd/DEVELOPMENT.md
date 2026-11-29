@@ -103,3 +103,7 @@ Status vocabulary: Not started, Implementing, Implemented, Tested, Verified on d
 | New artwork master and WebP derivatives | Implemented | asset-catalog-v3.4.csv, offline-files.json | Drive accepted the original and all six derivatives |
 
 Part unlock counts apply to the 50 expansion items. Older owned upgrades are grandfathered. The chapter schedule replaces individual victory/discovery gates for store items. Discovery quests and their rewards remain.
+
+## v3.4.6 feedback fixes
+
+The store uses the same six metrics for its left-side preview and selected-part comparison. Comparison stays in its own footer. Recruitment dialogs reuse the roster portrait. Chase rendering uses the projected lane clearance to size the rear sprite. The next chapter returns to the town map and School offers review at any time. Chromium checked the store, portrait, afternoon review, and chase rendering at all five target viewport sizes. The broader store and chase camera layouts are awaiting player selection.
