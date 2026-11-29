@@ -54,6 +54,7 @@
   $("#engBtn").onclick = function () { sfx("tap"); var off = Engine.toggle(); engLbl(); Read.pair(off ? "引擎聲關掉了" : "引擎聲打開了", off ? "Engine sound off" : "Engine sound on"); };
   $("#camBtn").onclick = function () { sfx("tap"); Race.camMode = { auto: "chase", chase: "iso", iso: "auto" }[Race.camMode]; DB.settings = DB.settings || {}; DB.settings.cam = Race.camMode; DB.save(); Race.camLabel(); Race.camT = -9; var c = Race.CAMS[Race.camMode]; Read.pair(c[1], c[2]); };
   $("#cheer").onclick = function () {
+    if (Race.timing) return Race.boost();
     sfx("pop"); var c = Race.cars && Race.cars[0];
     if (c) { var p = Race.pos(c); Race.fx.push({ x: p.x, y: p.y - 2, vx: 0, vy: -6, life: 0.6 }); }
     var lines = [["衝啊！藍色閃電！", "Go, Blue Bolt!"], ["加油！加油！", "Go, go, go!"], ["相信你的車！", "Trust your car!"]];

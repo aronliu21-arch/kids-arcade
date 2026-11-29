@@ -18,13 +18,20 @@ function bodyStat(id) { // classic bodies are a number (top speed); Chapter 2 bo
 function carStats(b) {
   var m = PHYS.motor[b.motor], g = PHYS.gear[b.gear], t = PHYS.tire[b.tire], wg = PHYS.wing[b.wing || "none"], rl = PHYS.roller[b.roller] || 1;
   var bs = bodyStat(b.body);
-  var top = PHYS.BASE * m.v * g.top * t.roll * bs.v * wg.v * (b.roller === "four" || b.roller === "bearing" ? 0.985 : 1) * (b.luck || 1);
-  var torque = m.t * g.tq * bs.a * (t.tq || 1);
+  var extra = typeof EXTRA_PHYS !== "undefined" ? EXTRA_PHYS : { chassis: {}, battery: {}, damper: {} };
+  var frame = extra.chassis[b.chassis] || { a: 1, b: 1, c: 1 };
+  var battery = extra.battery[b.battery] || { a: 1, b: 1, c: 1 };
+  var damper = extra.damper[b.damper] || { a: 1, b: 1, c: 1 };
+  var rollerSpeed = typeof ROLLER_SPEED !== "undefined" && ROLLER_SPEED[b.roller] ||
+    (b.roller === "four" || b.roller === "bearing" ? 0.985 : 1);
+  var top = PHYS.BASE * m.v * g.top * t.roll * bs.v * wg.v * rollerSpeed * frame.b * battery.a * damper.b * (b.luck || 1);
+  var torque = m.t * g.tq * bs.a * (t.tq || 1) * frame.c * battery.b * damper.c;
   return {
-    top: top,
+    top: top * (1 + 0.02 * (b.crewMotor || 0)),
     accel: 9 * torque,
+    endurance: battery.c,
     hill: 0.75 * torque, // uncapped: steep tracks divide it (classic track caps at 1)
-    curve: (b.roller !== "no" ? PHYS.CURVE * t.grip * rl * wg.c : PHYS.CRASH_NO_ROLLERS * wg.c) * bs.c,
+    curve: (b.roller !== "no" ? PHYS.CURVE * t.grip * rl * wg.c : PHYS.CRASH_NO_ROLLERS * wg.c) * bs.c * frame.a * damper.a * (1 + 0.025 * (b.crewCurve || 0)),
     rollers: b.roller !== "no"
   };
 }
@@ -87,8 +94,11 @@ function Racer(build, opts) {
 Racer.prototype.step = function (dt) {
   if (this.done || this.out) { if (this.out && this.outPos) { var o = this.outPos; o.x += o.vx * dt; o.y += o.vy * dt; o.rot += o.spin * dt; o.z += o.vz * dt; o.vz -= 30 * dt; if (o.z < 0) { o.z = 0; o.vx *= 0.9; o.vy *= 0.9; o.spin *= 0.9; o.vz = 0; } } return; }
   this.t += dt;
-  var st = this.st, type = segType(this.s), target = st.top, hp = hillPhase(this.s);
-  if (hp >= 0 && hp < 0.5) { target = st.top * Math.min(1, st.hill / (TRACK.steep || 1)); }
+  var st = this.st, type = segType(this.s), hp = hillPhase(this.s);
+  var energy = this.lap >= 2 ? st.endurance * (1 + 0.025 * (this.b.crewEnergy || 0)) : 1;
+  var top = st.top * Math.sqrt(energy) * (type === "S" && this.t < this.boostUntil ? 1.18 : 1);
+  var target = top;
+  if (hp >= 0 && hp < 0.5) { target = st.top * Math.min(1, st.hill * energy / (TRACK.steep || 1)); }
   if (type === "C" || type === "R") {
     var cl = st.curve * trackAt(this.s).rad / 11; // tighter curves = slower limit, wide curves = faster
     if (this.v > cl) {
@@ -100,7 +110,7 @@ Racer.prototype.step = function (dt) {
     target = Math.min(target, cl);
   } else this.scraping = false;
   if (hp >= 0 && hp < 0.5 && this.v > target) { this.log.hillSlow += (this.v - target) * dt; this.v = Math.max(target, this.v - 14 * dt); }
-  else if (this.v < target) this.v = Math.min(target, this.v + st.accel * dt * (1 - this.v / (st.top * 1.05)) * 2.2);
+  else if (this.v < target) this.v = Math.min(target, this.v + st.accel * energy * dt * (1 - this.v / (top * 1.05)) * 2.2);
   else if (type !== "C" && type !== "R") this.v = Math.max(target, this.v - 10 * dt);
   if (hp >= 0.5 && hp <= 1) this.v = Math.min(st.top * 1.08, this.v + 6 * dt); // downhill boost
   var before = this.s;

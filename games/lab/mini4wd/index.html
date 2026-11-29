@@ -395,6 +395,30 @@ img.food.big{height:58px;max-width:80px}
 .ovl.identityMode{inset:auto 0;top:var(--vv-top,0px);height:var(--vv-height,100dvh);padding:10px 12px;overflow:auto;align-items:center}.ovl.identityMode .card{max-height:100%;overflow:auto;flex:none;margin:auto}.identityHero{display:flex;justify-content:center;align-items:center;gap:10px;margin-bottom:8px}.identityHero img{height:clamp(58px,14vh,120px);max-width:38%;object-fit:contain}.identityHero .face{height:clamp(48px,10vh,78px);border:2px solid #172b47;border-radius:12px}.identityForm input{min-height:46px;font-size:18px;letter-spacing:0}.identityForm input:focus{outline:3px solid #a5d8ff;outline-offset:1px}.identityTitle .bi .z{line-height:1.4}
 .teamReveal{text-align:center;padding:5px 0;position:relative;isolation:isolate;overflow:hidden}.teamReveal .teamBadge{display:block;margin:10px auto 6px;padding:12px;border:3px solid #101c39;border-radius:16px;background:linear-gradient(140deg,#ffe173,#fff5c4);font-size:clamp(24px,5vw,38px);color:#162b4a;overflow-wrap:anywhere;animation:teamPop .55s cubic-bezier(.22,1.4,.4,1) both}.teamReveal img{height:90px;width:90px;object-fit:cover;border:3px solid #101c39;border-radius:50%;animation:teamPop .45s both}.teamConfetti{position:absolute;inset:0;z-index:-1;pointer-events:none;background:repeating-conic-gradient(from 45deg at 50% 48%,#ffc94a44 0deg 9deg,transparent 9deg 32deg);animation:teamSpin 7s linear infinite}.resultHero{width:78px;height:78px;border-radius:15px;border:2px solid #152747;display:block;object-fit:cover;margin:4px auto}
 @keyframes teamPop{from{opacity:0;transform:scale(.65)}to{opacity:1;transform:scale(1)}}@keyframes teamSpin{to{transform:rotate(360deg)}}@media(prefers-reduced-motion:reduce){.teamReveal .teamBadge,.teamReveal img,.teamConfetti{animation:none}}
+
+#cheer.boostReady{background:#15723b;color:#fff}
+
+.routeStop,.crewCard{border:1px solid #bfd0e4;border-radius:12px;padding:.65rem;margin:.4rem 0}
+.routeStop .btn{width:100%;text-align:left}
+.crewCard{display:grid;grid-template-columns:auto 1fr auto;gap:.6rem;align-items:center}
+.crewCard img{width:52px;height:52px;object-fit:contain}
+.crewCard>div{grid-column:2}
+.crewCard .btn{min-height:44px}
+
+.lockedPart .thumb{filter:brightness(.45) saturate(.55)}
+
+#c2Card.c2Scroll{overflow-y:auto;overscroll-behavior:contain}
+.walkScene{position:relative;aspect-ratio:2/1;border-radius:12px;overflow:hidden;background:#15394d}
+.walkBackground{position:absolute;inline-size:100%;block-size:100%;object-fit:cover}
+.walkHero{position:absolute;height:65%;bottom:3%;transform:translateX(-50%);transition:left .2s ease}
+.walkHero.walkLeft{transform:translateX(-50%) scaleX(-1)}
+.walkClue{position:absolute;left:80%;bottom:11%;width:13%;filter:drop-shadow(0 2px 5px #171d2e)}
+.walkControls{display:flex;align-items:center;gap:8px;margin-top:8px}
+.walkControls .btn{min-height:44px}
+.tro img{width:64px;height:64px;object-fit:contain}
+#designLogo{box-sizing:border-box;display:block;max-width:100%;min-height:44px;font-size:18px}
+#sC2 .c2slots{flex-wrap:nowrap;overflow:auto;scrollbar-width:thin}
+#sC2 .c2slots .chip{flex-shrink:0}
 </style>
 </head>
 <body>
@@ -515,6 +539,8 @@ Object.assign(ZYR,{"八成":"ㄅㄚ ㄔㄥˊ","引擎":"ㄧㄣˇ ㄑㄧㄥˊ"});
 Object.assign(ZYC,{"命":"ㄇㄧㄥˋ","雄":"ㄒㄩㄥˊ","稱":"ㄔㄥ","取":"ㄑㄩˇ","消":"ㄒㄧㄠ","儲":"ㄔㄨˊ","擇":"ㄗㄜˊ","男":"ㄋㄢˊ","孩":"ㄏㄞˊ","女":"ㄋㄩˇ","建":"ㄐㄧㄢˋ","立":"ㄌㄧˋ","認":"ㄖㄣˋ","返":"ㄈㄢˇ","們":"˙ㄇㄣ","組":"ㄗㄨˇ"});
 Object.assign(ZYC,{"丁": "ㄉㄧㄥ", "並": "ㄅㄧㄥˋ", "亞": "ㄧㄚˋ", "京": "ㄐㄧㄥ", "倫": "ㄌㄨㄣˊ", "冠": "ㄍㄨㄢ", "北": "ㄅㄟˇ", "南": "ㄋㄢˊ", "墾": "ㄎㄣˇ", "士": "ㄕˋ", "岸": "ㄢˋ", "德": "ㄉㄜˊ", "挑": "ㄊㄧㄠ", "敦": "ㄉㄨㄣ", "松": "ㄙㄨㄥ", "林": "ㄌㄧㄣˊ", "桃": "ㄊㄠˊ", "榮": "ㄖㄨㄥˊ", "河": "ㄏㄜˊ", "法": "ㄈㄚˇ", "洲": "ㄓㄡ", "澳": "ㄠˋ", "灣": "ㄨㄢ", "爾": "ㄦˇ", "竹": "ㄓㄨˊ", "約": "ㄩㄝ", "紐": "ㄋㄧㄡˇ", "花": "ㄏㄨㄚ", "蓮": "ㄌㄧㄢˊ", "識": "ㄕˊ", "軍": "ㄐㄩㄣ", "里": "ㄌㄧˇ", "阪": "ㄅㄢˇ", "韓": "ㄏㄢˊ", "首": "ㄕㄡˇ", "黎": "ㄌㄧˊ"});
 Object.assign(ZYC,{"替": "ㄊㄧˋ", "查": "ㄔㄚˊ", "檢": "ㄐㄧㄢˇ", "美": "ㄇㄟˇ"});
+Object.assign(ZYC,{"之": "ㄓ", "交": "ㄐㄧㄠ", "值": "ㄓˊ", "健": "ㄐㄧㄢˋ", "冊": "ㄘㄜˋ", "別": "ㄅㄧㄝˊ", "刻": "ㄎㄜˋ", "劃": "ㄏㄨㄚˋ", "募": "ㄇㄨˋ", "卡": "ㄎㄚˇ", "印": "ㄧㄣˋ", "口": "ㄎㄡˇ", "司": "ㄙ", "各": "ㄍㄜˋ", "嘗": "ㄔㄤˊ", "增": "ㄗㄥ", "失": "ㄕ", "奇": "ㄑㄧˊ", "奈": "ㄋㄞˋ", "寄": "ㄐㄧˋ", "尼": "ㄋㄧˊ", "帳": "ㄓㄤˋ", "座": "ㄗㄨㄛˋ", "延": "ㄧㄢˊ", "弄": "ㄋㄨㄥˋ", "志": "ㄓˋ", "意": "ㄧˋ", "扣": "ㄎㄡˋ", "招": "ㄓㄠ", "拼": "ㄆㄧㄣ", "持": "ㄔˊ", "探": "ㄊㄢˋ", "據": "ㄐㄩˋ", "改": "ㄍㄞˇ", "效": "ㄒㄧㄠˋ", "敗": "ㄅㄞˋ", "料": "ㄌㄧㄠˋ", "旅": "ㄌㄩˇ", "歐": "ㄡ", "港": "ㄍㄤˇ", "爭": "ㄓㄥ", "瑪": "ㄇㄚˇ", "留": "ㄌㄧㄡˊ", "畫": "ㄏㄨㄚˋ", "異": "ㄧˋ", "當": "ㄉㄤ", "稍": "ㄕㄠ", "符": "ㄈㄨˊ", "筆": "ㄅㄧˇ", "索": "ㄙㄨㄛˇ", "練": "ㄌㄧㄢˋ", "群": "ㄑㄩㄣˊ", "與": "ㄩˇ", "艾": "ㄞˋ", "草": "ㄘㄠˇ", "菲": "ㄈㄟ", "蘇": "ㄙㄨ", "規": "ㄍㄨㄟ", "記": "ㄐㄧˋ", "誼": "ㄧˋ", "談": "ㄊㄢˊ", "資": "ㄗ", "近": "ㄐㄧㄣˋ", "造": "ㄗㄠˋ", "陌": "ㄇㄛˋ", "霸": "ㄅㄚˋ", "願": "ㄩㄢˋ"});
+Object.assign(ZYC,{"七": "ㄑㄧ", "久": "ㄐㄧㄡˇ", "供": "ㄍㄨㄥ", "側": "ㄘㄜˋ", "內": "ㄋㄟˋ", "剛": "ㄍㄤ", "務": "ㄨˋ", "勤": "ㄑㄧㄣˊ", "化": "ㄏㄨㄚˋ", "十": "ㄕˊ", "占": "ㄓㄢˋ", "古": "ㄍㄨˇ", "吸": "ㄒㄧ", "圓": "ㄩㄢˊ", "均": "ㄐㄩㄣ", "專": "ㄓㄨㄢ", "弧": "ㄏㄨˊ", "弱": "ㄖㄨㄛˋ", "彈": "ㄉㄢˋ", "影": "ㄧㄥˇ", "復": "ㄈㄨˋ", "徽": "ㄏㄨㄟ", "心": "ㄒㄧㄣ", "拖": "ㄊㄨㄛ", "掛": "ㄍㄨㄚˋ", "於": "ㄩˊ", "未": "ㄨㄟˋ", "柱": "ㄓㄨˋ", "格": "ㄍㄜˊ", "梯": "ㄊㄧ", "楔": "ㄒㄧㄝ", "業": "ㄧㄝˋ", "泡": "ㄆㄠˋ", "注": "ㄓㄨˋ", "渦": "ㄨㄛ", "爆": "ㄅㄠˋ", "登": "ㄉㄥ", "百": "ㄅㄞˇ", "秒": "ㄇㄧㄠˇ", "競": "ㄐㄧㄥˋ", "簧": "ㄏㄨㄤˊ", "紋": "ㄨㄣˊ", "紫": "ㄗˇ", "細": "ㄒㄧˋ", "網": "ㄨㄤˇ", "耐": "ㄋㄞˋ", "耗": "ㄏㄠˋ", "航": "ㄏㄤˊ", "菁": "ㄐㄧㄥ", "薄": "ㄅㄠˊ", "螂": "ㄌㄤˊ", "螳": "ㄊㄤˊ", "觀": "ㄍㄨㄢ", "解": "ㄐㄧㄝˇ", "觸": "ㄔㄨˋ", "設": "ㄕㄜˋ", "豚": "ㄊㄨㄣˊ", "載": "ㄗㄞˋ", "遠": "ㄩㄢˇ", "配": "ㄆㄟˋ", "鈦": "ㄊㄞˋ", "銅": "ㄊㄨㄥˊ", "鎖": "ㄙㄨㄛˇ", "除": "ㄔㄨˊ", "階": "ㄐㄧㄝ", "際": "ㄐㄧˋ", "震": "ㄓㄣˋ", "青": "ㄑㄧㄥ", "響": "ㄒㄧㄤˇ", "黏": "ㄋㄧㄢˊ"});
 /* ===== Story, parts and science content (all bilingual) ===== */
 var CAST = {
   lucas: { zh: "賽車手", en: "Racer", img: "hero-B1_neutral", col: "#1c7ed6", pitch: 1.25 },
@@ -670,13 +696,20 @@ function bodyStat(id) { // classic bodies are a number (top speed); Chapter 2 bo
 function carStats(b) {
   var m = PHYS.motor[b.motor], g = PHYS.gear[b.gear], t = PHYS.tire[b.tire], wg = PHYS.wing[b.wing || "none"], rl = PHYS.roller[b.roller] || 1;
   var bs = bodyStat(b.body);
-  var top = PHYS.BASE * m.v * g.top * t.roll * bs.v * wg.v * (b.roller === "four" || b.roller === "bearing" ? 0.985 : 1) * (b.luck || 1);
-  var torque = m.t * g.tq * bs.a * (t.tq || 1);
+  var extra = typeof EXTRA_PHYS !== "undefined" ? EXTRA_PHYS : { chassis: {}, battery: {}, damper: {} };
+  var frame = extra.chassis[b.chassis] || { a: 1, b: 1, c: 1 };
+  var battery = extra.battery[b.battery] || { a: 1, b: 1, c: 1 };
+  var damper = extra.damper[b.damper] || { a: 1, b: 1, c: 1 };
+  var rollerSpeed = typeof ROLLER_SPEED !== "undefined" && ROLLER_SPEED[b.roller] ||
+    (b.roller === "four" || b.roller === "bearing" ? 0.985 : 1);
+  var top = PHYS.BASE * m.v * g.top * t.roll * bs.v * wg.v * rollerSpeed * frame.b * battery.a * damper.b * (b.luck || 1);
+  var torque = m.t * g.tq * bs.a * (t.tq || 1) * frame.c * battery.b * damper.c;
   return {
-    top: top,
+    top: top * (1 + 0.02 * (b.crewMotor || 0)),
     accel: 9 * torque,
+    endurance: battery.c,
     hill: 0.75 * torque, // uncapped: steep tracks divide it (classic track caps at 1)
-    curve: (b.roller !== "no" ? PHYS.CURVE * t.grip * rl * wg.c : PHYS.CRASH_NO_ROLLERS * wg.c) * bs.c,
+    curve: (b.roller !== "no" ? PHYS.CURVE * t.grip * rl * wg.c : PHYS.CRASH_NO_ROLLERS * wg.c) * bs.c * frame.a * damper.a * (1 + 0.025 * (b.crewCurve || 0)),
     rollers: b.roller !== "no"
   };
 }
@@ -739,8 +772,11 @@ function Racer(build, opts) {
 Racer.prototype.step = function (dt) {
   if (this.done || this.out) { if (this.out && this.outPos) { var o = this.outPos; o.x += o.vx * dt; o.y += o.vy * dt; o.rot += o.spin * dt; o.z += o.vz * dt; o.vz -= 30 * dt; if (o.z < 0) { o.z = 0; o.vx *= 0.9; o.vy *= 0.9; o.spin *= 0.9; o.vz = 0; } } return; }
   this.t += dt;
-  var st = this.st, type = segType(this.s), target = st.top, hp = hillPhase(this.s);
-  if (hp >= 0 && hp < 0.5) { target = st.top * Math.min(1, st.hill / (TRACK.steep || 1)); }
+  var st = this.st, type = segType(this.s), hp = hillPhase(this.s);
+  var energy = this.lap >= 2 ? st.endurance * (1 + 0.025 * (this.b.crewEnergy || 0)) : 1;
+  var top = st.top * Math.sqrt(energy) * (type === "S" && this.t < this.boostUntil ? 1.18 : 1);
+  var target = top;
+  if (hp >= 0 && hp < 0.5) { target = st.top * Math.min(1, st.hill * energy / (TRACK.steep || 1)); }
   if (type === "C" || type === "R") {
     var cl = st.curve * trackAt(this.s).rad / 11; // tighter curves = slower limit, wide curves = faster
     if (this.v > cl) {
@@ -752,7 +788,7 @@ Racer.prototype.step = function (dt) {
     target = Math.min(target, cl);
   } else this.scraping = false;
   if (hp >= 0 && hp < 0.5 && this.v > target) { this.log.hillSlow += (this.v - target) * dt; this.v = Math.max(target, this.v - 14 * dt); }
-  else if (this.v < target) this.v = Math.min(target, this.v + st.accel * dt * (1 - this.v / (st.top * 1.05)) * 2.2);
+  else if (this.v < target) this.v = Math.min(target, this.v + st.accel * energy * dt * (1 - this.v / (top * 1.05)) * 2.2);
   else if (type !== "C" && type !== "R") this.v = Math.max(target, this.v - 10 * dt);
   if (hp >= 0.5 && hp <= 1) this.v = Math.min(st.top * 1.08, this.v + 6 * dt); // downhill boost
   var before = this.s;
@@ -810,7 +846,7 @@ function $(s, r) { return (r || document).querySelector(s); }
 function $$(s, r) { return Array.prototype.slice.call((r || document).querySelectorAll(s)); }
 function shuffle(a) { a = a.slice(); for (var i = a.length - 1; i > 0; i--) { var j = Math.random() * (i + 1) | 0, t = a[i]; a[i] = a[j]; a[j] = t; } return a; }
 function wait(ms) { return new Promise(function (r) { setTimeout(r, ms); }); }
-function A(name) { return (/^hero-[BG][1-5]_(body|neutral|happy|determined)$/.test(name) ? "art/" : "assets/") + name + ".webp"; }
+function A(name) { return (/^(hero-[BG][1-5]_(body|neutral|happy|determined)|crew\/[a-z]+)$/.test(name) ? "art/" : "assets/") + name + ".webp"; }
 
 /* Read-aloud through the shared Dino World voice */
 var Read = {
@@ -1035,7 +1071,7 @@ function ovl(html,identityMode) { var card=$("#ovlCard"),el=$("#ovl");card.inner
 var FIT = window.matchMedia("all"); // page on every screen size, never scroll
 var Pager = {
   fit: function (card, opt) {
-    if(!card||card.closest(".ovl.identityMode"))return;
+    if(!card||card.classList.contains("c2Scroll")||card.closest(".ovl.identityMode"))return;
     opt = opt || {}; card.__opt = opt;
     var keep = opt.keep ? (card.__pg || 0) : 0;
     var nav = card.querySelector(".pgnav"), act = card.__act;
@@ -1416,14 +1452,20 @@ var Race = {
     var self = this, k = G.kd; opts = opts || null; this.opts = opts;
     var tid = opts ? opts.track : "classic"; if (tid !== this.trackId) { this._q = null; this.trackId = tid; } // track changed: rebuild cached pieces
     setTrack(tid);
-    this.mode = mode; this.laps = opts && opts.laps ? opts.laps : mode === "race" ? 3 : 1; this.over = false; this.t = 0; this.fx = []; this.said = {}; this.camD = 11;
+    this.backdrop = opts && opts.backdrop ? img(opts.backdrop) : null;
+    this.mode = mode; this.laps = opts && opts.laps ? opts.laps : mode === "race" ? 3 : 1; this.over = false; this.endAt = null; this.t = 0; this.fx = []; this.said = {}; this.camD = 11;
     this.cars = [{ who: "lucas", car: "c_blue", col: "blue", build: opts ? opts.build : null, r: new Racer(opts ? opts.build : k.build, { laps: this.laps, lane: 0 }) }];
     var rv0 = opts ? (opts.rivals || []) : mode === "race" ? RIVALS : [];
     rv0.forEach(function (rv, i) { self.cars.push({ who: rv.who, car: rv.car || "c_red", col: rv.col, build: opts ? rv.build : null, r: new Racer(rv.build, { laps: self.laps, lane: i + 1 }) }); });
     show("sRace"); this.resize(); this.cam = null; this.camLabel();
     var q = $("#quitBtn"); q.style.display = opts && opts.onQuit ? "" : "none";
     q.onclick = function () { if (self.over) return; self.over = true; Engine.stop(); Read.stop(); var f = self.opts && self.opts.onQuit; self.opts = null; if (f) f(); };
-    $("#cheer").style.display = "";
+    this.timing = opts && opts.interactive ? { used: -1, hits: 0, tries: 0 } : null;
+    var cheer = $("#cheer");
+    cheer.style.display = "";
+    cheer.innerHTML = this.timing ? bi("加速", "Boost") : bi("加油", "Cheer");
+    cheer.disabled = !!this.timing;
+    cheer.classList.remove("boostReady");
     this.tick(["準備好了嗎？", "Ready?"]);
     this.hud(); this.draw();
     this.countdown();
@@ -1444,6 +1486,7 @@ var Race = {
     for (var i = 0; i < steps; i++) this.cars.forEach(function (c) { c.r.step(h); });
     this.t += dt;
     this.events();
+    this.timingHud();
     this.draw(); this.hud();
     var me = this.cars[0].r;
     Engine.set(me.out || me.done ? 0 : me.v / me.st.top * 10, { scrape: me.scraping, hill: hillPhase(me.s) >= 0 && hillPhase(me.s) < 0.5, near: this.cars.slice(1).some(function (c) { return !c.r.out && Math.abs(c.r.s + c.r.lap * TRACK.len - me.s - me.lap * TRACK.len) < 4; }) });
@@ -1451,6 +1494,34 @@ var Race = {
     if ((me.done || me.out) && !this.endAt) this.endAt = this.t + (this.mode === "race" && !me.out ? 4 : 1.6);
     if (this.endAt && (this.t > this.endAt || (allDone && this.t > this.endAt - 3))) return this.finish();
     requestAnimationFrame(function () { self.loop(); });
+  },
+  timingHud: function () {
+    if (!this.timing) return;
+    var racer = this.cars[0].r;
+    var button = $("#cheer");
+    var ready = racer.t >= 0.5 && !racer.done && !racer.out && this.timing.used !== racer.lap;
+    var straight = ready && segType(racer.s) === "S" && !isCurve(racer.s + racer.v);
+    button.disabled = !ready;
+    if (straight === this.timing.straight) return;
+    this.timing.straight = straight;
+    button.classList.toggle("boostReady", straight);
+    button.innerHTML = straight ? bi("現在加速", "Boost now") : bi("等到直線", "Wait for straight");
+  },
+  boost: function () {
+    if (!this.timing || $("#cheer").disabled || this.over) return;
+    var racer = this.cars[0].r;
+    this.timing.used = racer.lap;
+    this.timing.tries++;
+    if (this.timing.straight) {
+      this.timing.hits++;
+      racer.boostUntil = racer.t + (this.opts.boostTime || 1.5);
+      this.tick(["抓到時機！直線加速。", "Great timing! Straightaway boost."]);
+      sfx("ding");
+    } else {
+      this.tick(["這圈太早了。等下一圈的直線。", "Too early this lap. Try the next straight."]);
+      sfx("tap");
+    }
+    this.timingHud();
   },
   order: function () {
     return this.cars.slice().sort(function (a, b) {
@@ -1648,6 +1719,10 @@ var Race = {
     x.setTransform(1, 0, 0, 1, 0, 0); x.clearRect(0, 0, W, H);
     var sky = x.createLinearGradient(0, 0, 0, hor); sky.addColorStop(0, "rgba(116,192,252,.35)"); sky.addColorStop(1, "rgba(208,235,255,.6)");
     x.fillStyle = sky; x.fillRect(0, 0, W, Math.max(0, hor));
+    if (this.backdrop && this.backdrop.complete && this.backdrop.naturalWidth && hor > 0) {
+      var inset = this.backdrop.naturalHeight * 0.65;
+      x.drawImage(this.backdrop, 0, 0, this.backdrop.naturalWidth, inset, 0, 0, W, hor);
+    }
     x.fillStyle = "#2f9e44"; x.fillRect(0, hor, W, H - hor);
     function quad(a, b, c, d, col) { if (!a || !b || !c || !d) return; x.beginPath(); x.moveTo(a[0], a[1]); x.lineTo(b[0], b[1]); x.lineTo(c[0], c[1]); x.lineTo(d[0], d[1]); x.closePath(); x.fillStyle = col; x.fill(); }
     // track from far to near (painter): crests hide what is behind them
@@ -1801,7 +1876,7 @@ var Race = {
     $("#cheer").style.display = "none";
     var adv = advise(me);
     var place = this.order().indexOf(this.cars[0]) + 1;
-    if (this.opts && this.opts.onDone) { var od = this.opts.onDone; this.opts = null; return od({ place: me.out ? this.cars.length : place, out: me.out, adv: adv, r: me, time: me.t, order: this.order().map(function (c) { return c.who; }) }); }
+    if (this.opts && this.opts.onDone) { var od = this.opts.onDone; this.opts = null; return od({ place: me.out ? this.cars.length : place, out: me.out, adv: adv, r: me, time: me.t, timing: this.timing, order: this.order().map(function (c) { return c.who; }) }); }
     if (this.mode === "practice") {
       maxSays(adv, (adv === "good" ? "" : "<button class='btn blue' id='aTune'>🔧 " + bi("調整車子", "Tune the car") + "</button>") +
         "<button class='btn " + (adv === "good" ? "red" : "white") + "' id='aRace'>🏁 " + bi("去比賽", "Go to the race") + " ▶</button>" +
@@ -2191,7 +2266,11 @@ var CarArt = {
   },
   // Chapter 2 art bodies (top view only from ChatGPT): assets/b/<id>_<color>.webp
   artBody: function (b) { var id = b.body, f = typeof C2BODIES !== "undefined" && C2BODIES.filter(function (x) { return x.v === id; })[0]; if (!f) return null;
-    var im = img("b/" + id + "_" + (f.cols.indexOf(b.paint) >= 0 ? b.paint : "orig")); return im.complete && im.naturalWidth ? im : null; },
+    var path = f.asset || "b/" + id + "_" + (f.cols.indexOf(b.paint) >= 0 ? b.paint : "orig");
+    var im = img(path);
+    if (!im.complete || !im.naturalWidth) return null;
+    if (!f.asset || !b.livery || !this.COL[b.livery]) return im;
+    return this.tinted(path, im, b.livery) || im; },
   isArt: function (b) { return typeof C2BODIES !== "undefined" && C2BODIES.some(function (x) { return x.v === b.body; }); },
   /* store pictures for every part (drawn in code, same style) */
   _ic: {},
@@ -2233,7 +2312,7 @@ var CarArt = {
   },
   _tc: {},
   topCanvas: function (b, col) { // the whole top-view car drawn once into a canvas (re-made when more images load)
-    var key = JSON.stringify([b.body, b.paint, b.tire, b.roller, b.wing, b.motor, b.gear, b.sticker, col]), e = this._tc[key];
+    var key = JSON.stringify([b.body, b.paint, b.tire, b.roller, b.wing, b.motor, b.gear, b.chassis, b.battery, b.damper, b.sticker, b.livery, b.logo, col]), e = this._tc[key];
     if (e && e.n === IMGN) return e.cv;
     var W = 96, cv = (e && e.cv) || document.createElement("canvas"); cv.width = W * 1.3; cv.height = W * 1.8;
     var x = cv.getContext("2d"); x.clearRect(0, 0, cv.width, cv.height); this.draw(x, b, "top", cv.width / 2, cv.height / 2, W, { col: col, center: true });
@@ -2344,7 +2423,7 @@ var CarArt = {
     }
     wheels(false); rollers(false);
     // rear wing
-    var wn = b.wing === "dual" ? "big" : b.wing === "air" || b.wing === "fin" ? null : b.wing;
+    var wn = C2S.part("wing", b.wing || "none")?.asset ? null : b.wing === "dual" ? "big" : b.wing === "air" || b.wing === "fin" ? null : b.wing;
     var wh = wn && wn !== "none" ? this.part(x, "rear_wing_" + wn, 0, top + 0.1, wn === "big" ? 0.84 : 0.58, w, false, this.cn) : 0;
     if (wh && b.wing === "dual") { var w2 = this.part(x, "rear_wing_small", 0, top + 0.1 - wh + 0.06, 0.66, w, false, this.cn); wh += (w2 || 0) - 0.06; }
     if (b.wing === "fin") { x.fillStyle = c.dark; x.strokeStyle = "#111"; x.lineWidth = lw; x.beginPath(); x.moveTo(-0.04 * w, (top + 0.04) * w); x.lineTo(0, (top - 0.2) * w); x.lineTo(0.04 * w, (top + 0.04) * w); x.closePath(); x.fill(); x.stroke(); top -= 0.2; }
@@ -2357,6 +2436,7 @@ var CarArt = {
     }
     // tail lights
     x.fillStyle = "#ffd43b"; x.fillRect(-0.3 * w, -0.26 * w, 0.1 * w, 0.04 * w); x.fillRect(0.2 * w, -0.26 * w, 0.1 * w, 0.04 * w);
+    this.expansionLayers(x, b, w, true, top);
     return -top * w;
   },
   /* ---- top view (garage, 2.5D race), front points up ---- */
@@ -2396,11 +2476,56 @@ var CarArt = {
     x.beginPath(); x.arc(0, 0.62 * w, 0.06 * w, 0, 7); x.fillStyle = this.MOTORCAP[b.motor || "normal"]; x.fill(); x.lineWidth = lw; x.stroke();
     x.beginPath(); x.arc(0.18 * w, 0.48 * w, 0.05 * w, 0, 7); x.fillStyle = this.GEARCOL[b.gear || "speed"]; x.fill(); x.stroke();
     // wing
-    if (b.wing && b.wing !== "none") {
+    if (b.wing && b.wing !== "none" && !C2S.part("wing", b.wing)?.asset) {
       var ww = { big: 0.96, dual: 1.0, small: 0.7, fin: 0.12, air: 0.8 }[b.wing], wy = b.wing === "air" ? -0.86 : 0.66, wd = { big: 0.16, dual: 0.26, small: 0.11, fin: 0.3, air: 0.1 }[b.wing];
       R(-ww / 2, b.wing === "fin" ? 0.2 : wy, ww, wd, 0.03, c.dark);
     }
+    this.expansionLayers(x, b, w, false, 0);
     return L * w;
+  },
+  expansionLayers: function (x, build, w, rear, top) {
+    var layers = rear ? [
+      ["chassis", 0, -0.14, 0.72, 0.12], ["battery", 0, -0.22, 0.27, 0.12],
+      ["tire", -0.47, -0.18, 0.25, 0.32], ["tire", 0.47, -0.18, 0.25, 0.32],
+      ["roller", -0.58, -0.23, 0.21, 0.13], ["roller", 0.58, -0.23, 0.21, 0.13],
+      ["motor", 0, -0.21, 0.25, 0.17], ["gear", 0.22, -0.22, 0.14, 0.11],
+      ["damper", 0, -0.12, 0.47, 0.13], ["wing", 0, top - 0.03, 0.88, 0.25]
+    ] : [
+      ["chassis", 0, 0.66, 0.85, 0.24], ["battery", 0, 0.32, 0.37, 0.19],
+      ["tire", -0.44, -0.5, 0.24, 0.36], ["tire", 0.44, -0.5, 0.24, 0.36],
+      ["tire", -0.44, 0.48, 0.24, 0.36], ["tire", 0.44, 0.48, 0.24, 0.36],
+      ["roller", -0.52, -0.72, 0.23, 0.15], ["roller", 0.52, -0.72, 0.23, 0.15],
+      ["motor", 0, 0.53, 0.28, 0.21], ["gear", 0.2, 0.57, 0.14, 0.16],
+      ["damper", 0, -0.63, 0.41, 0.17], ["wing", 0, 0.72, 0.88, 0.25]
+    ];
+    layers.forEach(function (layer) {
+      var part = C2S.part(layer[0], build[layer[0]]);
+      if (!part || !part.asset) return;
+      var sprite = img(part.asset);
+      if (sprite.complete && sprite.naturalWidth) {
+        x.drawImage(sprite, (layer[1] - layer[3] / 2) * w, (layer[2] - layer[4] / 2) * w, layer[3] * w, layer[4] * w);
+      }
+    });
+    if (build.livery && build.livery !== "orig") {
+      var paint = this.COL[build.livery] ? this.COL[build.livery].main : build.livery;
+      if (/^#[0-9a-f]{6}$/i.test(paint)) {
+        x.fillStyle = paint;
+        if (rear) x.fillRect(-0.31 * w, (top + 0.10) * w, 0.62 * w, 0.045 * w);
+        else x.fillRect(-0.38 * w, 0.22 * w, 0.76 * w, 0.055 * w);
+      }
+    }
+    if (build.logo) {
+      x.save();
+      x.fillStyle = "#fff";
+      x.strokeStyle = "#151e31";
+      x.lineWidth = w * 0.024;
+      x.font = "bold " + Math.max(3, w * 0.16) + "px system-ui";
+      x.textAlign = "center";
+      var y = (rear ? top + 0.20 : 0.18) * w;
+      x.strokeText(build.logo, 0, y, w * 0.45);
+      x.fillText(build.logo, 0, y, w * 0.45);
+      x.restore();
+    }
   }
 };
 function star(x, cx, cy, r) { x.beginPath(); for (var i = 0; i < 10; i++) { var a = -Math.PI / 2 + i * Math.PI / 5, rad = i % 2 ? r * 0.45 : r; x[i ? "lineTo" : "moveTo"](cx + Math.cos(a) * rad, cy + Math.sin(a) * rad); } x.closePath(); x.fill(); x.stroke(); }
@@ -2410,14 +2535,19 @@ var C2S = { // state helpers
   get: function () { var k = G.kd; if (!k.c2) k.c2 = this.fresh(); return k.c2; },
   week: function (c) { return Math.floor(c.day / 7) + 1; },
   dow: function (c) { return c.day % 7; },
-  has: function (c, slot, v) { return !!(c.owned[slot + ":" + v]); },
+  has: function (c, slot, v) { return !!(c.owned[slot + ":" + v] || (v === "stock" && c.hasKit && C2.KIT.build[slot] === v)); },
   give: function (c, slot, v) { c.owned[slot + ":" + v] = (c.owned[slot + ":" + v] || 0) + 1; },
   part: function (slot, v) { return C2.PARTS[slot].filter(function (p) { return p.v === v; })[0]; },
+  won: function (c, cup) {
+    var result = c.cups[cup.id];
+    return !!(result && result.place === 1 && !result.out);
+  },
+  unlocked: function (c, p) {
+    return !!p && (!p.gate || (this.won(c, { id: p.gate }) &&
+      (!p.discovery || (c.discoveries && c.discoveries[p.discovery]))));
+  },
   nextCup: function (c) {
-    return C2.CUPS.find(function (cup) {
-      var result = c.cups[cup.id];
-      return !result || result.place !== 1 || result.out;
-    });
+    return C2.CUPS.find(function (cup) { return !C2S.won(c, cup); });
   },
   sellPrice: function (p) { return Math.round(p.price * 0.8 / 5) * 5; },
   lvl: function (c, id) { return Math.min(4, this.week(c) - 1 + Math.floor(((c.shifts || {})[id] || 0) / 3)); }, // job level 0-4
@@ -2445,7 +2575,7 @@ function custFace(w) { return "<span class='cface'><img src='assets/cust/" + w.i
 function money(n) { return "NT$" + n; }
 function chunks(items, n) { var out = ""; for (var i = 0; i < items.length; i += n) out += "<div class='c2parts compact'>" + items.slice(i, i + n).join("") + "</div>"; return out; }
 function partCols() { var cd = $("#c2Card"); return Math.max(3, Math.floor(((cd && cd.clientWidth) || 600) - 40) / 128 | 0); } // one row per block
-function partImg(slot, p) { return p.art ? A("b/" + p.v + "_orig") : slot === "body" ? A("L_top_body_" + p.v) : CarArt.icon(slot, p.v); }
+function partImg(slot, p) { return p.asset ? A(p.asset) : p.art ? A("b/" + p.v + "_orig") : slot === "body" ? A("L_top_body_" + p.v) : CarArt.icon(slot, p.v); }
 function byPrice(a, b) { return a.price - b.price; }
 var TAGREF = { motor: "normal", gear: "speed", tire: "hard", roller: "yes", body: "boxy", wing: "none" };
 function partTags(slot, v) { // 👍/👎 icons: what this part is good and bad for, compared with the kit part
@@ -2517,7 +2647,16 @@ var C2G = {
       st.prepend(name);
     }
   },
-  card: function (html, opt) { var cd = $("#c2Card"); cd.innerHTML = html; setTimeout(function () { Pager.fit(cd, opt || {}); }, 0); return cd; },
+  card: function (html, opt) {
+    var cd = $("#c2Card");
+    cd.classList.remove("paged");
+    cd.classList.toggle("c2Scroll", !!(opt && opt.scroll));
+    cd.__pages = cd.__act = null;
+    cd.innerHTML = html;
+    cd.scrollTop = 0;
+    setTimeout(function () { Pager.fit(cd, opt || {}); }, 0);
+    return cd;
+  },
   say: function (who, z, e) { var c = CAST[who]; Read.pair(z, e, c.pitch); return "<div class='c2say'>" + (c.img ? "<img src='" + A(c.img) + "' alt=''>" : "<span class='ic'>" + c.ic + "</span>") + "<div><b style='color:" + c.col + "'>" + zh(c.zh) + " " + esc(c.en) + "</b>" + bi(z, e) + "</div></div>"; },
   advance: function () { var c = C2S.get(); c.slot++; save(); this.town(); },
 
@@ -2547,6 +2686,8 @@ var C2G = {
       loc("work", "💼", "打工", "Work", night ? lockN : school ? lockS : bi("賺錢", "Earn money"), !school && !night) +
       loc("home", "🏠", "家", "Home", night ? bi("睡覺時間", "Bedtime") : bi("收藏、家人", "Collection, family"), !school) +
       loc("cup", "🏆", "比賽場", "Race arena", cup ? bi(cup.zh, cup.en) : bi("重玩冠軍賽", "Replay championship"), true) +
+      loc("crew", "🛠", "隊友", "Teammates", bi("招募與安排", "Recruit and select"), true) +
+      loc("route", "🗺", "旅行地圖", "Race route", bi("故事與發現", "Story and discoveries"), true) +
       "</div>" + this.joinList() + this.calendar(c);
     this.frame(["小鎮地圖", "Town map"]);
     var cd = this.card(html);
@@ -2644,7 +2785,7 @@ var C2G = {
   home: function () {
     var c = C2S.get(), w = C2S.week(c), dow = C2S.dow(c), t = c.tests[w], self = this;
     var night = c.slot > 2, canRetake = t && !t.a && dow === 4;
-    var shelf = c.trophies.length ? c.trophies.map(function (tr) { return "<span class='tro' title='" + esc(tr.en) + "'>" + tr.ic + "<small>" + zh(tr.zh) + "</small></span>"; }).join("") : "<i>" + bi("還沒有獎盃，加油！", "No trophies yet. You can do it!") + "</i>";
+    var shelf = c.trophies.length ? c.trophies.map(function (tr) { return "<span class='tro' title='" + esc(tr.en) + "'>" + (tr.art ? "<img src='" + A(tr.art) + "' alt=''>" : tr.ic) + "<small>" + zh(tr.zh) + "</small></span>"; }).join("") : "<i>" + bi("還沒有獎盃，加油！", "No trophies yet. You can do it!") + "</i>";
     var inv = Object.keys(c.owned).filter(function (k) { return c.owned[k] > 0; }).map(function (k) { var a = k.split(":"), p = C2S.part(a[0], a[1]); return p ? "<span class='chip'>" + zh(p.zh) + " ×" + c.owned[k] + "</span>" : ""; }).join(" ");
     var dadMsg = t && t.a ? ["這週考試拿 A，爸爸很驕傲！比賽加油！", "An A this week. Dad is proud! Good luck at the race!"] : t ? ["考試還沒拿 A。你可以複習並再考一次。", "You can study and retake the test."] : ["學校學到的知識也能用在比賽上。", "What you learn at school can help you on the track."];
     this.frame(["家", "Home"]);
@@ -2711,7 +2852,7 @@ var C2G = {
   shop: function (tab) {
     var c = C2S.get(), self = this; tab = tab || (c.hasKit ? "buy" : "kit");
     this.frame(["模型店", "Hobby store"]);
-    var tabs = "<div class='c2tabs'>" + [["buy", "🛒", "買零件", "Buy"], ["equip", "🔧", "裝零件", "Fit parts"], ["test", "🏁", "測試", "Test"]].map(function (t) {
+    var tabs = "<div class='c2tabs'>" + [["buy", "🛒", "買零件", "Buy"], ["equip", "🔧", "裝零件", "Fit parts"], ["test", "🏁", "測試", "Test"], ["design", "🎨", "外觀", "Design"]].map(function (t) {
       return "<button class='btn " + (tab === t[0] ? "blue" : "white") + "' data-t='" + t[0] + "'>" + t[1] + " " + bi(t[2], t[3]) + "</button>"; }).join("") + "</div>";
     var body = "";
     if (!c.hasKit) {
@@ -2731,15 +2872,16 @@ var C2G = {
     var cur = this.shopSlot || "motor", slotBar = "<div class='c2slots'>" + C2.SLOTS.map(function (sl) { return "<button class='chip" + (sl[0] === cur ? " on" : "") + "' data-sl='" + sl[0] + "'>" + bi(sl[1], sl[2]) + "</button>"; }).join("") + "</div>";
     if (tab === "buy") {
       body = slotBar + chunks(C2.PARTS[cur].filter(function (p) { return p.price > 0; }).sort(byPrice).map(function (p) {
-        var own = C2S.has(c, cur, p.v), price = Math.max(0, p.price - (c.coupon || 0));
+        var locked = !C2S.unlocked(c, p);
+        var own = C2S.has(c, cur, p.v), price = Team.price(c, p);
         var on = self.sel === cur + ":" + p.v, kitPart = C2.KIT.build[cur] === p.v;
-        var tag = own ? (on && !kitPart ? "<span class='mbuy sell' role='button' data-sell='1' aria-label='Sell'>💰 " + bi("賣", "Sell") + " " + C2S.sellPrice(p) + "</span>" : "✅ " + bi("已經有了", "Owned"))
+        var tag = locked ? "🔒 " + bi("未解鎖", "Locked") : own ? (on && !kitPart ? "<span class='mbuy sell' role='button' data-sell='1' aria-label='Sell'>💰 " + bi("賣", "Sell") + " " + C2S.sellPrice(p) + "</span>" : "✅ " + bi("已經有了", "Owned"))
           : on ? "<span class='mbuy' role='button' data-buy='1' aria-label='Buy'>🛒 " + price + "</span>" : money(price); // the small Buy / Sell button replaces the price line
-        return "<button class='opt" + (own ? " own" : "") + (on ? " sel" : "") + "' data-s='" + cur + "' data-v='" + p.v + "'>" + "<img class='thumb' src='" + partImg(cur, p) + "' alt=''>" + bi(p.zh, p.en) + "<small>" + zh(p.d[0]) + "<br>" + esc(p.d[1]) + "</small><span class='pr'>" + tag + "</span>" + partTags(cur, p.v) + "</button>";
+        return "<button class='opt" + (locked ? " lockedPart" : "") + (own ? " own" : "") + (on ? " sel" : "") + "' data-s='" + cur + "' data-v='" + p.v + "'>" + "<img class='thumb' src='" + partImg(cur, p) + "' alt=''>" + bi(p.zh, p.en) + "<small>" + zh(p.d[0]) + "<br>" + esc(p.d[1]) + "</small><span class='pr'>" + tag + "</span>" + partTags(cur, p.v) + "</button>";
       }), partCols());
     } else if (tab === "equip") {
-      body = slotBar + chunks(C2.PARTS[cur].filter(function (p) { return C2S.has(c, cur, p.v); }).sort(byPrice).map(function (p) {
-        return "<button class='opt" + (c.build[cur] === p.v ? " sel" : "") + "' data-s='" + cur + "' data-v='" + p.v + "'>" + "<img class='thumb' src='" + (p.art && p.v === c.build.body && c.build.paint ? A("b/" + p.v + "_" + c.build.paint) : partImg(cur, p)) + "' alt=''>" + bi(p.zh, p.en) + "<small>" + zh(p.d[0]) + "<br>" + esc(p.d[1]) + "</small></button>";
+      body = slotBar + chunks(C2.PARTS[cur].filter(function (p) { return C2S.has(c, cur, p.v) && C2S.unlocked(c, p); }).sort(byPrice).map(function (p) {
+        return "<button class='opt" + ((c.build[cur] || "stock") === p.v ? " sel" : "") + "' data-s='" + cur + "' data-v='" + p.v + "'>" + "<img class='thumb' src='" + (!p.asset && p.art && p.v === c.build.body && c.build.paint ? A("b/" + p.v + "_" + c.build.paint) : partImg(cur, p)) + "' alt=''>" + bi(p.zh, p.en) + "<small>" + zh(p.d[0]) + "<br>" + esc(p.d[1]) + "</small></button>";
       }), partCols());
       if (this.fitTrack) body = slotBar + "<div class='c2sub'>🗺 " + bi("調整給：" + TRACKS[this.fitTrack].zh, "Tuning for: " + TRACKS[this.fitTrack].en) + " — " + bi(TRACKNOTE[this.fitTrack][0], TRACKNOTE[this.fitTrack][1]) + "</div>" + body.slice(slotBar.length);
       var cb = C2S.part("body", c.build.body);
@@ -2748,6 +2890,27 @@ var C2G = {
     } else if (tab === "test") {
       body = "<div class='c2sub'>" + bi("選一條跑道測試（這次還能測 " + this.shopRuns + " 次）", "Pick a track to test (" + this.shopRuns + " runs left this visit)") + "</div>" + ["oval", "twisty", "hills"].map(function (id) {
         return "<button class='opt trkopt' data-tr='" + id + "'>" + trackCard(id, c.best[id]) + "</button>";
+      }).join("");
+    } else if (tab === "design") {
+      var paints = [["orig", "原色", "Original"], ["red", "紅色", "Red"], ["green", "綠色", "Green"], ["purple", "紫色", "Purple"]];
+      var championshipColors = [
+        ["#8ca8c5", "巴黎銀", "Paris Silver"], ["#9f3b52", "倫敦紅", "London Red"],
+        ["#12a3b4", "紐約藍", "New York Blue"], ["#7948cc", "挑戰紫", "Challenge Violet"], ["#e3ae26", "冠軍金", "Champion Gold"]
+      ];
+      championshipColors.forEach(function (entry, index) {
+        if (C2S.won(c, C2.CUPS[20 + index])) paints.push(entry);
+      });
+      body = "<div class='box'><b>" + bi("車隊配色", "Team paint") + "</b><div class='act'>" + paints.map(function (paint) {
+        return "<button class='btn white' data-livery='" + paint[0] + "' aria-pressed='" + ((c.build.livery || "orig") === paint[0]) + "'>" +
+          bi(paint[1], paint[2]) + "</button>";
+      }).join("") + "</div></div>" +
+      "<div class='box'><label><input id='designSticker' type='checkbox'" + (c.build.sticker ? " checked" : "") + "> " + bi("星星貼紙", "Star sticker") + "</label>" +
+      "<label for='designLogo'>" + bi("隊徽文字", "Team logo letters") + "</label><input id='designLogo' maxlength='4' autocomplete='off'></div>" +
+      [0, 1, 2].map(function (index) {
+        return "<div class='box'><b>" + bi("組裝紀錄 " + (index + 1), "Build slot " + (index + 1)) + "</b><div class='act'>" +
+          "<button class='btn blue' data-save-build='" + index + "'>" + bi("儲存組裝", "Save build") + "</button>" +
+          "<button class='btn white' data-load-build='" + index + "'" + (c.savedBuilds && c.savedBuilds[index] ? "" : " disabled") + ">" +
+          bi("載入組裝", "Load build") + "</button></div></div>";
       }).join("");
     } else if (tab === "box") {
       var spares = Object.keys(c.owned).filter(function (k) { var a = k.split(":"); return c.owned[k] > 0 && c.build[a[0]] !== a[1] && C2S.part(a[0], a[1]).price > 0; });
@@ -2760,7 +2923,47 @@ var C2G = {
     var rename = "<button class='btn white' id='renameCar'>" + bi("車子名稱", "Car name") + "</button>";
     var cd = this.card("<div class='pin'>" + tabs + pinned + "</div>" + body +
       "<div class='act'>" + rename + "<button class='btn white' id='bOut'>🗺 " + bi("離開模型店", "Leave the store") + "</button></div>",
-      tab === "buy" && self.sel ? { find: function () { var e = $("#c2Card .opt.sel"); return e && e.closest(".c2parts"); } } : { keep: same });
+      tab === "buy" && self.sel ? { find: function () { var e = $("#c2Card .opt.sel"); return e && e.closest(".c2parts"); } } : { keep: same, scroll: tab === "design" });
+    if (tab === "design") {
+      $$(".btn[data-livery]", cd).forEach(function (button) {
+        button.onclick = function () {
+          c.build.livery = button.dataset.livery;
+          save();
+          self.shop("design");
+        };
+      });
+      $("#designSticker").onchange = function () { c.build.sticker = this.checked; save(); self.drawCar(); };
+      var logo = $("#designLogo");
+      logo.value = c.build.logo || "";
+      logo.onchange = function () {
+        c.build.logo = cleanRacerName(logo.value, 4);
+        logo.value = c.build.logo;
+        save();
+        self.drawCar();
+      };
+      $$("[data-save-build]", cd).forEach(function (button) {
+        button.onclick = function () {
+          c.savedBuilds = c.savedBuilds || {};
+          c.savedBuilds[button.dataset.saveBuild] = Object.assign({}, c.build);
+          save();
+          self.shop("design");
+        };
+      });
+      $$("[data-load-build]", cd).forEach(function (button) {
+        button.onclick = function () {
+          var snapshot = c.savedBuilds[button.dataset.loadBuild];
+          if (!snapshot) return;
+          var loaded = Object.assign({}, snapshot);
+          C2.SLOTS.forEach(function (entry) {
+            var slot = entry[0], value = loaded[slot];
+            if (!C2S.has(c, slot, value) || !C2S.unlocked(c, C2S.part(slot, value))) loaded[slot] = C2.KIT.build[slot];
+          });
+          c.build = loaded;
+          save();
+          self.shop("design");
+        };
+      });
+    }
     $("#renameCar").onclick = function () {
       editIdentity(function () { self.shop(tab); }, "car", false);
     };
@@ -2773,7 +2976,7 @@ var C2G = {
       if (tab === "buy") b.onclick = function (ev) { // select first; the small Buy / Sell button sits inside the selected item
         var t = ev.target.closest(".mbuy"); if (t) { ev.stopPropagation(); return t.dataset.sell ? self.sell(b.dataset.s, b.dataset.v) : self.buy(b.dataset.s, b.dataset.v); }
         sfx("tap"); self.sel = b.dataset.s + ":" + b.dataset.v; self.shop("buy"); };
-      if (tab === "equip") b.onclick = function () { sfx("tap"); c.build[b.dataset.s] = b.dataset.v; c.toolbox = c.toolbox.filter(function (k) { return k !== b.dataset.s + ":" + b.dataset.v; }); save(); self.shop("equip"); };
+      if (tab === "equip") b.onclick = function () { if (!C2S.unlocked(c, C2S.part(b.dataset.s, b.dataset.v))) return; sfx("tap"); c.build[b.dataset.s] = b.dataset.v; c.toolbox = c.toolbox.filter(function (k) { return k !== b.dataset.s + ":" + b.dataset.v; }); save(); self.shop("equip"); };
       if (tab === "box") b.onclick = function () { var k = b.dataset.k, i = c.toolbox.indexOf(k); if (i >= 0) c.toolbox.splice(i, 1); else if (c.toolbox.length < C2.TOOLBOX) c.toolbox.push(k); else { sfx("buzz"); return; } sfx("tap"); save(); self.shop("box"); };
       if (tab === "test") b.onclick = function () {
         if (self.shopRuns <= 0) { sfx("buzz"); return Read.pair("今天測試次數用完了。", "No test runs left this visit."); }
@@ -2783,25 +2986,43 @@ var C2G = {
     });
   },
   showPick: function () { // side panel: the car with this part, stats, what changes, and the Buy button
-    var c = C2S.get(), self = this, a = this.sel.split(":"), sl = a[0], v = a[1], p = C2S.part(sl, v), own = C2S.has(c, sl, v), price = Math.max(0, p.price - (c.coupon || 0));
+    var c = C2S.get(), self = this, a = this.sel.split(":"), sl = a[0], v = a[1], p = C2S.part(sl, v), own = C2S.has(c, sl, v), price = Team.price(c, p);
+    var unlocked = C2S.unlocked(c, p);
+    if (!unlocked) {
+      var gate = C2.CUPS.find(function (cup) { return cup.id === p.gate; });
+      var record = p.discovery && CUP_DISCOVERIES[gate.week - 1];
+      var note = bi("贏得" + gate.zh, "Win the " + gate.en) + (record ? " · " +
+        bi("找到" + record[0], "Discover " + record[1]) : "");
+      $("#c2Stats").insertAdjacentHTML("afterbegin", "<div class='pick'>🔒 " + bi(p.zh, p.en) + "<div>" + note + "</div></div>");
+      return;
+    }
     var nb = Object.assign({}, c.build); nb[sl] = v; if (sl === "body") nb.paint = "orig";
     this.drawCar(nb);
-    var b0 = carBars(c.build), b1 = carBars(nb);
-    var diff = [["speed", "🚀"], ["hill", "⛰️"], ["grip", "🌀"], ["safe", "🛡️"]].map(function (d) { var dv = b1[d[0]] - b0[d[0]]; return Math.abs(dv) < 0.01 ? "" : "<span class='chip' style='background:" + (dv > 0 ? "#d3f9d8" : "#ffe3e3") + "'>" + d[1] + (dv > 0 ? "▲" : "▼") + "</span>"; }).join(" ");
+    var b0 = carStats(c.build), b1 = carStats(nb);
+    var diff = [["top", "速度", "Speed"], ["accel", "加速度", "Acceleration"], ["hill", "爬坡", "Climbing"],
+      ["curve", "彎道", "Cornering"], ["endurance", "續航力", "Endurance"]].map(function (d) {
+      var delta = Math.round((b1[d[0]] / b0[d[0]] - 1) * 100);
+      return !delta ? "" : "<span class='chip' style='background:" + (delta > 0 ? "#d3f9d8" : "#ffe3e3") + "'>" +
+        bi(d[1], d[2]) + " " + (delta > 0 ? "+" : "") + delta + "%</span>";
+    }).join(" ");
     var st = $("#c2Stats"), box = document.createElement("div"); box.className = "pick";
-    box.innerHTML = "<b>" + bi(p.zh, p.en) + "</b><div class='pd'>" + bi(p.d[0], p.d[1]) + "</div><div>" + (diff || bi("跟現在差不多", "About the same")) + "</div>" +
+    box.innerHTML = "<b>" + bi(p.zh, p.en) + "</b>" + (p.asset ? "<div>" + bi(EXPANSION_RARITY[p.tier][0], EXPANSION_RARITY[p.tier][1]) + "</div>" : "") + "<div class='pd'>" + bi(p.d[0], p.d[1]) + "</div><div>" + (diff || bi("跟現在差不多", "About the same")) + "</div>" +
       (own ? "<div class='pr'>✅ " + bi("已經有了", "Owned") + "</div>" : "<div class='pr'>" + money(price) + "</div>");
     st.insertBefore(box, st.firstChild);
     Read.pair(p.zh + "。" + p.d[0], p.en + ". " + p.d[1]);
   },
   buy: function (sl, v) {
-    var c = C2S.get(), p = C2S.part(sl, v), price = Math.max(0, p.price - (c.coupon || 0));
+    var c = C2S.get(), p = C2S.part(sl, v);
+    if (!c.hasKit || !C2S.unlocked(c, p) || !p.price || C2S.has(c, sl, v)) return;
+    var price = Team.price(c, p);
     if (c.money < price) { sfx("buzz"); return Read.pair("錢不夠，去打工賺錢吧！還差 " + (price - c.money) + " 元。", "Not enough money. Work to earn " + money(price - c.money) + " more!"); }
     c.money -= price; c.coupon = 0; C2S.give(c, sl, v); c.build[sl] = v; if (sl === "body") c.build.paint = "orig"; save(); sfx("win"); this.shop("buy");
     Read.pair("買好了，已經裝在車上！", "Bought and fitted to your car!");
   },
   sell: function (sl, v) { // sell an owned part back for 80%; if it was on the car, the kit part goes back on
-    var c = C2S.get(), self = this, p = C2S.part(sl, v), get = C2S.sellPrice(p);
+    var c = C2S.get(), self = this, p = C2S.part(sl, v);
+    if (!p || !C2S.has(c, sl, v) || C2.KIT.build[sl] === v) return;
+    var get = C2S.sellPrice(p);
     ovl("<div class='big'>💰</div><div style='text-align:center;margin-top:8px'>" + bi("把" + p.zh + "賣回給店裡，拿回 " + get + " 元？（買的價錢的八成）", "Sell the " + p.en + " back to the store for " + money(get) + "? (80% of the price)") + "</div><div class='act'><button class='btn white' id='slN'>" + bi("先不要", "Not now") + "</button><button class='btn red' id='slY'>" + bi("賣！", "Sell!") + "</button></div>");
     Read.pair("賣掉" + p.zh + "，拿回 " + get + " 元？", "Sell the " + p.en + " for NT$" + get + "?");
     $("#slN").onclick = function () { closeOvl(); Read.stop(); };
@@ -3072,6 +3293,171 @@ var C2G = {
           html: "<div class='bshelfs'>" + Array(sh + 1).join("<div>" + Array(per + 1).join("📕") + "</div>") + "</div><div class='quiz'><div class='ans'>" + [t, t + per, t - per].sort(function () { return Math.random() - 0.5; }).map(function (v) { return "<button class='btn' data-a='" + v + "'>" + v + "</button>"; }).join("") + "</div></div>" }; } }
     ], ["去圖書館時，看看書背上的號碼和字母，就知道書放在哪裡！", "Next time you're at the library, look at the numbers and letters on the book spines!"]);
   },
+  crew: function (cup) {
+    var c = C2S.get(), self = this, next = C2S.nextCup(c);
+    var chapter = next ? next.chapter : 5;
+    c.crew = c.crew || {};
+    c.activeCrew = c.activeCrew || [];
+    this.frame(["隊友", "Teammates"]);
+    var roster = CREW.map(function (person) {
+      var active = Team.active(c, person.id), joined = c.crew[person.id];
+      var action = active ? bi("休息", "Rest") : joined ? bi("上場", "Select") : bi("交談", "Talk");
+      return "<div class='crewCard'>" + (person.art ? "<img src='" + A(person.art) + "' alt=''>" : "") +
+        "<div><b>" + bi(person.name[0], person.name[1]) + "</b><div>" + bi(person.role[0], person.role[1]) +
+        "</div>" + (joined ? "<small>" + bi("友誼", "Friendship") + " " + Team.level(c, person.id) + " / 3</small>" : "") +
+        "</div><button class='btn " + (active ? "blue" : "white") + "' data-crew='" + person.id + "'" +
+        (person.chapter > chapter ? " disabled" : "") + ">" + (person.chapter > chapter ?
+        bi("第 " + person.chapter + " 章", "Chapter " + person.chapter) : action) + "</button></div>";
+    }).join("");
+    var card = this.card("<div class='tip'>" + bi("最多選兩位隊友。", "Select up to two teammates.") + " " + c.activeCrew.length + " / 2</div>" +
+      roster + "<div class='act'><button class='btn white' id='crewBack'>" + bi("返回", "Back") + "</button></div>", { scroll: true });
+    $("#crewBack").onclick = function () { if (cup) self.pit(cup); else self.town(); };
+    $$("[data-crew]", card).forEach(function (button) {
+      button.onclick = function () {
+        var person = CREW.find(function (entry) { return entry.id === button.dataset.crew; });
+        if (Team.active(c, person.id)) {
+          c.activeCrew = c.activeCrew.filter(function (id) { return id !== person.id; });
+        } else if (c.crew[person.id]) {
+          if (c.activeCrew.length === 2) {
+            button.innerHTML = bi("先讓一位隊友休息", "Rest one teammate first");
+            return;
+          }
+          c.activeCrew.push(person.id);
+        } else {
+          ovl("<b>" + bi(person.name[0], person.name[1]) + "</b><div class='tip'>" + bi(person.invite[0], person.invite[1]) +
+            "</div><div class='act'><button class='btn white' id='crewLater'>" + bi("稍後", "Later") +
+            "</button><button class='btn blue' id='crewJoin'>" + bi("加入隊伍", "Join the team") + "</button></div>");
+          Read.pair(person.invite[0], person.invite[1]);
+          $("#crewLater").onclick = function () { Read.stop(); closeOvl(); };
+          $("#crewJoin").onclick = function () {
+            c.crew[person.id] = { races: 0 };
+            if (c.activeCrew.length < 2) c.activeCrew.push(person.id);
+            save();
+            Read.stop();
+            closeOvl();
+            self.crew(cup);
+          };
+          return;
+        }
+        save();
+        self.crew(cup);
+      };
+    });
+  },
+  route: function (chapter) {
+    var c = C2S.get(), self = this, next = C2S.nextCup(c);
+    chapter = chapter || (next || C2.CUPS[24]).chapter;
+    var current = CHAPTERS[chapter - 1];
+    this.frame(["旅行地圖", "Race route"]);
+    var tabs = CHAPTERS.map(function (entry, index) {
+      return "<button class='chip' data-chapter='" + (index + 1) + "' aria-pressed='" + (index + 1 === chapter) + "'>" +
+        bi(entry.title[0], entry.title[1]) + "</button>";
+    }).join("");
+    var stops = C2.CUPS.filter(function (cup) { return cup.chapter === chapter; }).map(function (cup) {
+      var open = cup === next || C2S.won(c, cup);
+      var found = c.discoveries && c.discoveries[cup.id];
+      var record = CUP_DISCOVERIES[cup.week - 1];
+      var status = found ? bi(record[0], record[1]) : open ? bi("可以探索", "Explore this stop") : bi("先贏前一場", "Win the previous race");
+      return "<div class='routeStop'><button class='btn white' data-stop='" + cup.id + "'" + (open ? "" : " disabled") + ">" +
+        bi(cup.zh, cup.en) + " · " + bi(cup.location[0], cup.location[1]) + "</button><div>" + status + "</div></div>";
+    }).join("");
+    var card = this.card("<div class='c2slots'>" + tabs + "</div><h2>" + bi(current.title[0], current.title[1]) + "</h2>" + stops +
+      "<div class='act'><button class='btn white' id='routeBack'>" + bi("回小鎮", "Back to town") + "</button></div>", { scroll: true });
+    $$("[data-chapter]", card).forEach(function (b) { b.onclick = function () { self.route(+b.dataset.chapter); }; });
+    $$("[data-stop]", card).forEach(function (b) {
+      b.onclick = function () { self.scout(C2.CUPS.find(function (cup) { return cup.id === b.dataset.stop; })); };
+    });
+    $("#routeBack").onclick = function () { self.town(); };
+  },
+  scout: function (cup) {
+    var c = C2S.get(), self = this, record = CUP_DISCOVERIES[cup.week - 1], tip = TRACKNOTE[cup.track];
+    var found = c.discoveries && c.discoveries[cup.id];
+    this.frame([cup.zh, cup.en]);
+    this.card("<div class='walkScene' id='walkScene' tabindex='0' aria-label='Walk with the left and right arrows'>" +
+      "<img class='walkBackground' src='" + A("travel/scene-" + cup.chapter) + "' alt=''>" +
+      "<img class='walkHero' id='walkHero' src='" + A(heroAsset("body")) + "' alt=''>" +
+      (found ? "" : "<img class='walkClue' src='" + A("travel/" + (cup.chapter === 3 ? "blueprint" : cup.chapter === 5 ? "handbook" : "chart")) + "' alt=''>") +
+      "</div><div class='walkControls'><button class='btn white' aria-label='Walk left' id='walkLeft'>◀</button>" +
+      "<button class='btn white' aria-label='Walk right' id='walkRight'>▶</button>" +
+      (found ? "<b>" + bi(record[0], record[1]) + "</b>" :
+      "<button class='btn blue' id='walkCollect' disabled>" + bi("記下發現", "Log discovery") + "</button>") + "</div>" +
+      this.say("kai", tip[0], tip[1]) + "<div class='act'><button class='btn white' id='scoutBack'>" + bi("旅行地圖", "Race route") +
+      "</button><button class='btn blue' id='scoutRace'>" + bi("前往比賽", "Go to race") + "</button></div>", { scroll: true });
+    var position = found ? 80 : 15;
+    function move(amount) {
+      position = Math.max(10, Math.min(91, position + amount));
+      $("#walkHero").style.left = position + "%";
+      $("#walkHero").classList.toggle("walkLeft", amount < 0);
+      if ($("#walkCollect")) $("#walkCollect").disabled = position < 72;
+    }
+    move(0);
+    $("#walkLeft").onclick = function () { move(-12); };
+    $("#walkRight").onclick = function () { move(12); };
+    $("#walkScene").onkeydown = function (event) {
+      if (event.key !== "ArrowLeft" && event.key !== "ArrowRight") return;
+      event.preventDefault();
+      move(event.key === "ArrowLeft" ? -12 : 12);
+    };
+    if ($("#walkCollect")) $("#walkCollect").onclick = function () {
+      c.discoveries = c.discoveries || {};
+      if (c.discoveries[cup.id]) return;
+      c.discoveries[cup.id] = true;
+      c.money += Team.active(c, "leo") ? 50 + 25 * Team.level(c, "leo") : 50;
+      save();
+      sfx("win");
+      self.scout(cup);
+    };
+    $("#scoutBack").onclick = function () { self.route(cup.chapter); };
+    $("#scoutRace").onclick = function () {
+      if (c.hasKit) self.enterCup(cup);
+      else self.cup();
+    };
+  },
+  enterCup: function (cup) {
+    var c = C2S.get(), self = this, chapter = cup.chapter - 1;
+    c.chapterIntroductions = c.chapterIntroductions || {};
+    if (c.chapterIntroductions[chapter]) return this.pit(cup);
+    playScene("cup-" + chapter + "-intro", function () {
+      c.chapterIntroductions[chapter] = true;
+      save();
+      self.pit(cup);
+    });
+  },
+  pitLesson: function (cup, slot) {
+    var c = C2S.get(), self = this, lesson = PIT_LESSONS[cup.track];
+    var knowledge = c.pitLessons || (c.pitLessons = {});
+    var attempts = knowledge[cup.track] || { correct: 0 };
+    var base = G.kid === "milo" ? 0 : G.kid === "nora" ? 2 : 1;
+    var level = Math.min(2, base + Math.floor(attempts.correct / 3));
+    var question = lesson.questions[level];
+    var answers = shuffle(question[1].map(function (answer, index) { return { text: answer, correct: index === 0 }; }));
+    this.frame(["賽前練習", "Pit lesson"]);
+    var card = this.card(this.say("kai", lesson.teach[0], lesson.teach[1]) +
+      "<div class='box'><b>" + bi(question[0][0], question[0][1]) + "</b><div class='act'>" + answers.map(function (answer, index) {
+        return "<button class='btn white' data-lesson-answer='" + index + "'>" + bi(answer.text[0], answer.text[1]) + "</button>";
+      }).join("") + "</div></div><div class='act'><button class='btn white' id='lessonSkip'>" + bi("回維修區", "Back to pit") + "</button></div>");
+    if (!G.tester && window.KA) KA.shown();
+    $("#lessonSkip").onclick = function () { Read.stop(); self.pit(cup, slot); };
+    $$("[data-lesson-answer]", card).forEach(function (button) {
+      button.onclick = function () {
+        var chosen = answers[+button.dataset.lessonAnswer];
+        if (!G.tester && window.KA) KA.answer({ qid: "pit-" + cup.track + "-" + level, q: question[0][1], given: chosen.text[1],
+          expected: question[1][0][1], correct: chosen.correct, tryNo: 1, topic: level ? "Mathematics" : "Engineering" });
+        if (chosen.correct && attempts.lastCup !== cup.id) {
+          attempts.correct++;
+          attempts.lastCup = cup.id;
+          c.lessonBoost = cup.id;
+        }
+        knowledge[cup.track] = attempts;
+        save();
+        self.card("<div class='tip'>" + (chosen.correct ? bi("答對了！互動比賽的加速可以更久。", "Correct! Timing boosts last longer.") :
+          bi("看看解答，再試試看。", "Read the explanation and try again.")) + "</div>" +
+          self.say("kai", question[2][0], question[2][1]) +
+          "<div class='act'><button class='btn blue' id='pitLessonDone'>" + bi("回維修區", "Back to pit") + "</button></div>");
+        $("#pitLessonDone").onclick = function () { Read.stop(); self.pit(cup, slot); };
+      };
+    });
+  },
   /* ---------- the cup ---------- */
   cup: function () {
     var c = C2S.get(), cup = C2S.nextCup(c) || C2.CUPS[C2.CUPS.length - 1], self = this;
@@ -3082,22 +3468,30 @@ var C2G = {
       $("#cuB").onclick = function () { Read.stop(); self.store(); };
       return;
     }
-    this.pit(cup);
+    this.enterCup(cup);
   },
   pit: function (cup, slot) { // prep before the race: every part he owns, the track, and how the car will do
     var c = C2S.get(), self = this; slot = slot || this.pitSlot || "motor"; this.pitSlot = slot;
     this.frame(["比賽前準備", "Get ready to race"]);
-    var est = this.estimate(c.build, cup.track, cup.laps);
+    var est = this.estimate(Team.build(c, c.build), cup.track, cup.laps);
     var slotBar = "<div class='c2slots'>" + C2.SLOTS.map(function (sl) { return "<button class='chip" + (sl[0] === slot ? " on" : "") + "' data-sl='" + sl[0] + "'>" + bi(sl[1], sl[2]) + "</button>"; }).join("") + "</div>";
-    var items = C2.PARTS[slot].filter(function (p) { return C2S.has(c, slot, p.v); }).sort(byPrice).map(function (p) {
-      return "<button class='opt" + (c.build[slot] === p.v ? " sel" : "") + "' data-v='" + p.v + "'><img class='thumb' src='" + partImg(slot, p) + "' alt=''>" + bi(p.zh, p.en) + partTags(slot, p.v) + "</button>"; });
+    var items = C2.PARTS[slot].filter(function (p) { return C2S.has(c, slot, p.v) && C2S.unlocked(c, p); }).sort(byPrice).map(function (p) {
+      return "<button class='opt" + ((c.build[slot] || "stock") === p.v ? " sel" : "") + "' data-v='" + p.v + "'><img class='thumb' src='" + partImg(slot, p) + "' alt=''>" + bi(p.zh, p.en) + partTags(slot, p.v) + "</button>"; });
     var cd = this.card("<div class='pin'><b>" + bi(cup.location[0] + " · " + cup.zh, cup.location[1] + " · " + cup.en) + "</b>" + trackCard(cup.track) + "<div class='est'>⏱ " + bi("預估 " + cup.laps + " 圈：", "Estimated " + cup.laps + " laps: ") + "<b>" + (est.out ? bi("會飛出去！", "Flies off!") : est.t.toFixed(1) + "s") + "</b>" +
       (est.out ? " — " + bi("要裝滾輪", "fit rollers") : "") + "</div>" + slotBar + "</div>" + chunks(items, partCols()) +
-      "<div class='act'><button class='btn red' id='puGo'>🏁 " + bi("出發！", "Race!") + "</button></div>");
+      "<div class='act'><button class='btn red' id='puGo'>🏁 " + bi("自動比賽", "Auto race") + "</button><button class='btn white' id='puCrew'>" + bi("隊友", "Teammates") + "</button><button class='btn white' id='puLesson'>" + bi("賽前練習", "Pit lesson") + "</button><button class='btn blue' id='puTiming'>" + bi("互動比賽", "Timing race") + "</button></div>");
     $$(".c2slots .chip", cd).forEach(function (b) { b.onclick = function () { sfx("tap"); self.pit(cup, b.dataset.sl); }; });
-    $$(".opt", cd).forEach(function (b) { b.onclick = function () { c.build[slot] = b.dataset.v; save(); sfx("tap"); self.pit(cup, slot); }; });
-    $("#puGo").onclick = function () {
+    $$(".opt", cd).forEach(function (b) { b.onclick = function () { if (!C2S.unlocked(c, C2S.part(slot, b.dataset.v))) return; c.build[slot] = b.dataset.v; save(); sfx("tap"); self.pit(cup, slot); }; });
+    $("#puCrew").onclick = function () { self.crew(cup); };
+    $("#puLesson").onclick = function () { self.pitLesson(cup, slot); };
+    $("#puGo").onclick = function () { start(false); };
+    $("#puTiming").onclick = function () { start(true); };
+    function start(interactive) {
       Read.stop();
+      if (c.needsRepair && Team.active(c, "mei")) {
+        c.needsRepair = false;
+        save();
+      }
       if (c.needsRepair) {
         ovl("<div class='tip'>" + bi("車子脫軌了。檢查滾輪，再重新固定零件。", "The car left its lane. Check the rollers and secure the parts before trying again.") +
           "</div><div class='act'><button class='btn blue' id='repairCar'>" + bi("免費修理", "Repair for free") + "</button></div>");
@@ -3110,10 +3504,12 @@ var C2G = {
         return;
       }
       var luck = function (a) { return 1 + (Math.random() * 2 - 1) * a; };
-      Race.start("race", { track: cup.track, laps: cup.laps, build: Object.assign({}, c.build, { luck: luck(0.02) }),
+      var boostTime = 1.5 + (Team.active(c, "sofia") ? 0.3 * Team.level(c, "sofia") : 0);
+      if (c.lessonBoost === cup.id) boostTime += 0.5;
+      Race.start("race", { interactive: interactive, boostTime: boostTime, backdrop: "travel/scene-" + cup.chapter, track: cup.track, laps: cup.laps, build: Team.build(c, Object.assign({}, c.build, { luck: luck(0.02) })),
         rivals: cup.rivals.map(function (r) { return { who: r.who, col: C2.KIDS[r.who].col, car: "c_red", build: Object.assign({}, r.build, { luck: luck(0.045) }) }; }),
         onDone: function (res) { self.cupResult(cup, res); } });
-    };
+    }
   },
   estimate: function (b, track, laps) { // quick simulated run for the prep screen
     var old = TRACK; setTrack(track); var R = new Racer(Object.assign({}, b, { luck: 1 }), { laps: laps, lane: 0 }), t = 0;
@@ -3122,6 +3518,10 @@ var C2G = {
   },
   cupResult: function (cup, res) {
     var c = C2S.get(), self = this, place = res.place, prize = !res.out && place <= 3 ? cup.prize[place - 1] : 0;
+    if (prize && Team.active(c, "benny")) prize += 30 * Team.level(c, "benny");
+    if (!res.out) (c.activeCrew || []).forEach(function (id) {
+      if (Team.active(c, id)) c.crew[id].races++;
+    });
     var g = C2.GIFTS[Math.random() * C2.GIFTS.length | 0], gift = this.gift(g);
     if (res.out) c.needsRepair = true;
     var previous = c.cups[cup.id];
@@ -3136,7 +3536,7 @@ var C2G = {
       }).length;
       KA.progress({ where: cup.id, pct: wins / C2.CUPS.length * 100, detail: res.out ? "Course out" : "Place " + place });
     }
-    if (prize && (!previous || previous.out || place < previous.place)) c.trophies.push({ ic: cup.trophy[place - 1], zh: cup.zh + " 第" + place + "名", en: cup.en + " #" + place });
+    if (prize && (!previous || previous.out || place < previous.place)) c.trophies.push({ art: won && cup.week % 5 === 0 ? "travel/trophy-" + cup.chapter : null, ic: cup.trophy[place - 1], zh: cup.zh + " 第" + place + "名", en: cup.en + " #" + place });
     save();
     var winner = res.order[0], friend = winner === "lucas" ? (res.order[1] || "kai") : winner;
     var line = winner === "lucas" ? [CAST[friend].zh + "：「恭喜你！下次我會更快喔！」", CAST[friend].en + ": \"Congrats! I'll be faster next time!\""] : [CAST[winner].zh + "：「好精彩的比賽！你的車也很快！」", CAST[winner].en + ": \"What a great race! Your car is fast too!\""];
@@ -3147,13 +3547,26 @@ var C2G = {
       (prize ? "<div class='tip'>💰 " + bi("獎金 " + prize + " 元，獎盃放在家裡的獎盃架！", "Prize NT$" + prize + ". The trophy goes on your shelf at home!") + "</div>" : "") +
       "<div class='tip' style='background:#fff4e6'>🎁 " + bi("神秘禮物：" + gift.zh, "Mystery gift: " + gift.en) + "</div>" +
       (res.out ? "<div class='tip'>" + bi(ADVICE.crash[0], ADVICE.crash[1]) + "</div>" : "") +
+      (res.timing ? "<div class='tip'>" + bi("成功加速 " + res.timing.hits + " 次，共嘗試 " + res.timing.tries + " 次。",
+        res.timing.hits + " successful boosts in " + res.timing.tries + " attempts.") + "</div>" : "") +
       "<div class='tip'>" + (won ? (next ? bi("下一場：" + next.zh, "Next race: " + next.en) :
         bi("你是世界冠軍！", "You're the World Champion!")) : bi("調整零件，再試一次！", "Tune your parts and try again!")) + "</div>" +
       "<div class='act'><button class='btn white' id='crOk'>" + bi("回小鎮", "Back to town") +
       "</button><button class='btn blue' id='crNext'>" + (won && next ? bi("下一場", "Next race") : bi("再跑一次", "Race again")) + "</button></div>");
     Read.pair(line[0], line[1]); sfx(place === 1 && !res.out ? "win" : "pop");
     $("#crOk").onclick = function () { Read.stop(); self.town(); };
-    $("#crNext").onclick = function () { Read.stop(); self.pit(won && next ? next : cup); };
+    $("#crNext").onclick = function () {
+      Read.stop();
+      var advance = function () {
+        if (!won) return self.pit(cup);
+        if (next) return self.enterCup(next);
+        self.route(cup.chapter);
+      };
+      if (won && cup.week % 5 === 0 && !(previous && previous.place === 1 && !previous.out)) {
+        return playScene("cup-" + (cup.chapter - 1) + "-end", advance);
+      }
+      advance();
+    };
   }
 };
 // each place sets its own music when you go there
@@ -3161,6 +3574,260 @@ Object.keys(C2G.LOCS).forEach(function (k) {
   var f = C2G[k]; if (typeof f !== "function") return;
   C2G[k] = function () { C2G.loc = C2G.LOCS[k]; Music.play(C2G.loc); return f.apply(this, arguments); };
 });
+/* The five cups in each chapter share a destination and a story objective. */
+var CHAPTERS = [
+  {
+    title: ["小小賽車手", "The Rookie Racer"],
+    intro: [
+      ["kai", "台北有五場比賽。我們先在社區試車，再去公園練彎道。", "Taipei has five cups. Let's test the car in the neighborhood, then practice corners at the park."],
+      ["benny", "雷克斯在河岸留下了一張圈速表。我們可以記下每圈的時間，找出哪裡變慢。", "Rex left a lap chart at the riverside. Let's time our laps and find out where we slow down."],
+      ["lucas", "第一站是台北盃。總有一天，我們要一起站上世界大賽的跑道！", "The Taipei Final is our first big goal. Someday we'll race in the World Championship together!"]
+    ],
+    end: [
+      ["benny", "我們贏得了台北盃！從第一次裝輪胎到今天，每一圈都讓我們進步。", "We won the Taipei Final! From fitting our first tires to this race, every lap taught us something."],
+      ["rex", "圈速表背面有一個陌生的符號。我在桃園也看過。下次見！", "There's an unfamiliar mark on the back of that chart. I've seen it in Taoyuan too. See you there!"]
+    ]
+  },
+  {
+    title: ["城市爭霸戰", "City Rivals"],
+    intro: [
+      ["max", "往南走，先到桃園，再去新竹、台中和台南。打工可以存錢，學校的知識也用得上。", "We're heading south through Taoyuan, Hsinchu, Taichung, and Tainan. Earn money at work and put your school lessons to use."],
+      ["kai", "四座城市的檢查站都有同一個符號。每次只換一個零件，就知道是什麼造成差異。", "All four checkpoints have the same mark. Change one part at a time so we know what caused the difference."],
+      ["rex", "有人把數據藏在零件盒裡。我會先弄清楚！", "Someone hid test data in the parts boxes. I'll find out why!"]
+    ],
+    end: [
+      ["kai", "城市盃的紀錄拼起來了。每張表都少了爬坡和海風的資料。", "The City Championship logs fit together. Each sheet is missing the hill and coastal-wind tests."],
+      ["lucas", "我們去花蓮找線索，再上阿里山試試扭力。", "Let's look for clues in Hualien, then test torque in Alishan."]
+    ]
+  },
+  {
+    title: ["山海大冒險", "Mountains and Oceans"],
+    intro: [
+      ["benny", "花蓮靠近山和海。我們沿著東岸走，還要到阿里山、墾丁和高雄。", "Hualien is close to both mountains and sea. Our trip takes us to Alishan, Kenting, and Kaohsiung too."],
+      ["kai", "爬坡時，扭力可以幫忙。到海邊以前，先把車殼和零件固定好。", "Torque helps on climbs. Before heading to the coast, make sure the body and parts are secure."],
+      ["rex", "我以前輸在爬坡，才一直想找到最快的馬達。也許問題不只在馬達。", "I lost on a hill once, so I kept looking for the fastest motor. Maybe the motor wasn't the only problem."]
+    ],
+    end: [
+      ["rex", "我找到一張藍圖。它記的是不同地形的測試方法。我願意跟你們一起研究。", "I found a blueprint. It shows how to test for different terrain. I'd like to study it with you."],
+      ["lucas", "台灣大賽是我們一起完成的。帶著藍圖去日本，請別隊也試試看！", "We earned this Taiwan Championship together. Let's take the blueprint to Japan and ask other teams to test it."]
+    ]
+  },
+  {
+    title: ["亞洲冠軍之路", "Road to the Asian Championship"],
+    intro: [
+      ["benny", "第一站是日本，接著去南韓和新加坡。到新地方，先聽聽當地隊伍怎麼準備。", "Japan first, then South Korea and Singapore. At each stop, let's listen to how the local teams prepare."],
+      ["kai", "大家用同樣的方式量時間，就能比較不同跑道的紀錄。", "If everyone measures time the same way, we can compare results across tracks."],
+      ["rex", "我負責看跑道。你們調車，我幫忙記錄。", "I'll scout the track and log the results while you tune the car."]
+    ],
+    end: [
+      ["rex", "以前我只想贏你們。現在我想看我們一起能跑多快。", "I used to just want to beat you. Now I want to see how fast we can go together."],
+      ["kai", "亞洲大賽的隊伍有符號的最後一頁。寄件人請我們在世界大賽公開完整紀錄。", "The Asian Championship teams had the last page with the mark. The sender asked us to share the complete logs at Worlds."]
+    ]
+  },
+  {
+    title: ["世界傳奇", "World Racing Legends"],
+    intro: [
+      ["max", "從巴黎、倫敦到紐約，把每一隊的測試寫進同一本手冊。最後回到台北。", "From Paris and London to New York, put every team's tests into one handbook. Then we return to Taipei."],
+      ["rex", "我會把自己輸掉的紀錄也放進去。看到失敗，大家才知道怎麼改。", "I'm including the races I lost. Seeing what failed helps everyone work out what to change."],
+      ["lucas", "我們想拿下世界冠軍，也想讓下一位新手有一本可以用的手冊。", "We want to win Worlds and leave the next rookie a handbook they can actually use."]
+    ],
+    end: [
+      ["max", "那個符號是一群志工的印記。他們把紀錄留給各地的小隊，想讓每個人都能學會調車。", "That mark belonged to a group of volunteers. They left records for teams everywhere so everyone could learn to tune a car."],
+      ["rex", "手冊上有我們所有人的名字。我的好朋友，下一場還要一起跑！", "Everyone's name is in the handbook. You're my friend, and I want to race with you again!"],
+      ["benny", "世界冠軍！回家看看獎盃，也可以重跑旅程裡的比賽。", "World champions! Visit the trophy shelf at home, or race any stop on the route again."]
+    ]
+  }
+];
+CHAPTERS.forEach(function (chapter, index) {
+  ["intro", "end"].forEach(function (phase) {
+    SCENES["cup-" + index + "-" + phase] = { bg: phase === "end" && index === 4 ? "travel/finale" : "travel/scene-" + (index + 1), lines: chapter[phase] };
+  });
+});
+
+var CUP_DISCOVERIES = [
+  ["圈速表", "Lap chart"], ["彎道標記", "Corner marker"], ["齒輪筆記", "Gear notes"], ["河岸路線圖", "Riverside route"], ["台北檢查表", "Taipei checklist"],
+  ["桃園零件盒", "Taoyuan parts box"], ["新竹測速表", "Hsinchu speed chart"], ["台中滾輪紀錄", "Taichung roller log"], ["台南坡度圖", "Tainan slope diagram"], ["城市測試資料", "City test data"],
+  ["花蓮海岸圖", "Hualien coast map"], ["阿里山坡道藍圖", "Alishan ramp blueprint"], ["墾丁風向標", "Kenting wind marker"], ["高雄港口路線", "Kaohsiung port route"], ["台灣地形手冊", "Taiwan terrain handbook"],
+  ["東京檢車表", "Tokyo inspection sheet"], ["大阪彎道圖", "Osaka corner map"], ["首爾扭力表", "Seoul torque chart"], ["新加坡圈速卡", "Singapore lap card"], ["亞洲隊伍筆記", "Asian team notes"],
+  ["巴黎坡道筆記", "Paris ramp notes"], ["倫敦直線紀錄", "London straightaway log"], ["紐約賽道草圖", "New York course sketch"], ["世界測試藍圖", "World test blueprint"], ["四驅小隊手冊", "Mini 4WD team handbook"]
+];
+
+var CREW = [
+  { id: "kai", chapter: 1, name: ["凱", "Kai"], art: "p_kai", role: ["檢查滾輪，提升彎道穩定度。", "Checks rollers and improves corner stability."], invite: ["我喜歡慢慢找出原因。讓我幫你檢查滾輪。", "I like figuring out what went wrong. Let me check your rollers."] },
+  { id: "benny", chapter: 1, name: ["班尼", "Benny"], art: "p_benny", role: ["完賽時增加獎金。", "Earns extra prize money when you finish."], invite: ["就算輸了，也有值得記住的地方。比完一起想想吧！", "Even a loss can teach us something. Let's talk it over after the race!"] },
+  { id: "mei", chapter: 2, art: "crew/mei", name: ["小美", "Mei"], role: ["在維修區幫你立刻修好車子。", "Repairs your car immediately in the pit."], invite: ["我在桃園整理零件盒。脫軌後讓我幫你固定零件。", "I sort parts at the Taoyuan workshop. If you go off the track, I can secure the parts again."] },
+  { id: "emma", chapter: 2, art: "crew/emma", name: ["艾瑪", "Emma"], role: ["買零件有折扣。", "Gets a discount on store parts."], invite: ["我在台南幫店裡記帳。買零件時，我可以幫你比價。", "I keep the books at the Tainan shop. I can help compare part prices."] },
+  { id: "leo", chapter: 3, art: "crew/leo", name: ["里歐", "Leo"], role: ["探索時找到額外研究經費。", "Finds extra research funds when you log discoveries."], invite: ["我在花蓮畫地圖。一起找下一個測試地點吧！", "I make maps in Hualien. Let's scout the next test site together!"] },
+  { id: "hana", chapter: 3, art: "crew/hana", name: ["花奈", "Hana"], role: ["在較長的比賽裡維持馬達推力。", "Keeps motor torque up late in longer races."], invite: ["我喜歡研究電池。我可以幫你安排長程比賽的用電方式。", "I study batteries. Let me help you manage power over long races."] },
+  { id: "kenji", chapter: 4, art: "crew/kenji", name: ["健司", "Kenji"], role: ["調整馬達，提高直線速度。", "Tunes the motor for higher straightaway speed."], invite: ["我在大阪試馬達。每次只改一樣東西，才知道哪裡有效。", "I test motors in Osaka. Change only one thing at a time so we know what worked."] },
+  { id: "sofia", chapter: 5, art: "crew/sofia", name: ["蘇菲亞", "Sofia"], role: ["安排加速時機，延長成功加速的時間。", "Plans timing windows and extends successful boosts."], invite: ["我在世界大賽幫隊伍看跑道。想一起規劃加速時機嗎？", "I scout tracks for teams at Worlds. Want to plan your boosts together?"] }
+];
+var Team = {
+  active: function (c, id) {
+    return !!(c.crew && c.crew[id] && c.activeCrew && c.activeCrew.includes(id));
+  },
+  level: function (c, id) {
+    return Math.min(3, 1 + Math.floor((c.crew && c.crew[id] ? c.crew[id].races : 0) / 3));
+  },
+  build: function (c, build) {
+    return Object.assign({}, build, {
+      crewCurve: this.active(c, "kai") ? this.level(c, "kai") : 0,
+      crewMotor: this.active(c, "kenji") ? this.level(c, "kenji") : 0,
+      crewEnergy: this.active(c, "hana") ? this.level(c, "hana") : 0
+    });
+  },
+  price: function (c, part) {
+    var discount = this.active(c, "emma") ? 0.08 + (this.level(c, "emma") - 1) * 0.02 : 0;
+    return Math.max(0, Math.floor(part.price * (1 - discount)) - (c.coupon || 0));
+  }
+};
+
+var PIT_LESSONS = {
+  oval: {
+    teach: ["同樣的時間內，速度越高，車子跑得越遠。", "In the same amount of time, a faster car covers more distance."],
+    questions: [
+      [["哪一台車在同樣的時間內跑得更遠？", "Which car goes farther in the same time?"], [["比較快的車", "The faster car"], ["比較慢的車", "The slower car"]], ["跑得越快，每秒移動的距離越長。", "The faster car covers more distance each second."]],
+      [["車子每秒跑三公尺，兩秒跑幾公尺？", "A car goes three meters each second. How far in two seconds?"], [["六公尺", "Six meters"], ["五公尺", "Five meters"]], ["三公尺加三公尺是六公尺。", "Three meters plus three meters equals six meters."]],
+      [["車子用四秒跑了二十四公尺，平均速度是多少？", "A car covers 24 meters in 4 seconds. What is its average speed?"], [["每秒六公尺", "Six meters per second"], ["每秒八公尺", "Eight meters per second"]], ["用距離除以時間，二十四除以四等於六。", "Divide distance by time. 24 divided by 4 is 6."]]
+    ]
+  },
+  twisty: {
+    teach: ["滾輪沿著跑道邊牆轉動，幫車子留在車道裡。彎道越急，越需要注意速度。", "Rollers spin along the lane wall to help keep the car in its lane. A tighter corner calls for more care with speed."],
+    questions: [
+      [["什麼零件會沿著跑道邊牆轉動？", "Which part spins along the lane wall?"], [["滾輪", "Rollers"], ["電池", "Battery"]], ["滾輪碰到邊牆時會轉動。", "The rollers spin when they touch the wall."]],
+      [["兩台車各裝四個滾輪，一共幾個？", "Two cars each have four rollers. How many rollers altogether?"], [["八個", "Eight"], ["六個", "Six"]], ["四加四等於八。", "Four plus four equals eight."]],
+      [["四圈中有一圈擦到邊牆，占全部的幾分之幾？", "The car scraped the wall on one of four laps. What fraction of the laps was that?"], [["四分之一", "One quarter"], ["三分之一", "One third"]], ["四圈是全部，一圈是四分之一。", "Four laps make the whole. One lap is one quarter."]]
+    ]
+  },
+  hills: {
+    teach: ["扭力是轉動的力量。扭力較大的設定可以幫車子爬坡。", "Torque is turning force. A setup with more torque helps a car climb."],
+    questions: [
+      [["哪一種力量能幫車子爬坡？", "What kind of force helps a car climb?"], [["扭力", "Torque"], ["光線", "Light"]], ["扭力幫忙轉動輪子，讓車子往上爬。", "Torque helps turn the wheels to climb."]],
+      [["第一座坡用了五秒，第二座用了三秒，一共幾秒？", "The first hill takes five seconds and the second takes three. How long altogether?"], [["八秒", "Eight seconds"], ["七秒", "Seven seconds"]], ["五秒加三秒是八秒。", "Five seconds plus three seconds equals eight seconds."]],
+      [["換齒輪後，爬坡從十秒變成八秒，時間減少百分之幾？", "Changing gears cuts a ten-second climb to eight seconds. What percentage less time is that?"], [["百分之二十", "Twenty percent"], ["百分之十", "Ten percent"]], ["少了兩秒。兩除以十就是百分之二十。", "It took two seconds less. Two divided by ten is 20 percent."]]
+    ]
+  }
+};
+/* The expansion is additive. Legacy part IDs and default builds are preserved. */
+var EXPANSION = {
+  body: [
+    ["dolphin", "海豚車殼", "Dolphin Shell", 320, 1.10, 0.97, 1.00],
+    ["utility", "工務車殼", "Utility Shell", 340, 0.95, 1.13, 1.08],
+    ["ray", "飛魟車殼", "Flying Ray Shell", 460, 1.09, 1.06, 0.98],
+    ["bubble", "氣泡車殼", "Bubble Shell", 390, 0.99, 1.09, 1.07],
+    ["wedge", "楔形車殼", "Wedge Shell", 510, 1.13, 0.95, 1.02],
+    ["rail", "銀軌車殼", "Silver Rail Shell", 520, 1.13, 0.98, 0.98],
+    ["mantis", "螳螂車殼", "Mantis Shell", 610, 1.04, 1.02, 1.12],
+    ["heritage", "復古車殼", "Heritage Shell", 630, 0.99, 1.14, 1.07],
+    ["rally", "越野車殼", "Rally Shell", 720, 0.97, 1.14, 1.12],
+    ["stratos", "星際車殼", "Stratos Shell", 790, 1.16, 0.98, 1.01]
+  ],
+  motor: [
+    ["commuter", "通勤馬達", "Commuter Motor", 240, 1.13, 1.19],
+    ["copper", "銅線馬達", "Copper-Wound Motor", 410, 1.28, 1.16],
+    ["flash", "閃光馬達", "Flash Motor", 490, 1.45, 0.94],
+    ["hill", "登山馬達", "Hill Motor", 560, 1.16, 1.55],
+    ["vent", "通風馬達", "Vented Motor", 630, 1.42, 1.13],
+    ["bronze", "青銅馬達", "Bronze Motor", 760, 1.34, 1.49],
+    ["turbine", "渦輪馬達", "Turbine Motor", 880, 1.59, 0.99]
+  ],
+  gear: [
+    ["bluepair", "藍色雙齒輪", "Blue Gear Pair", 170, 1.08, 1.02],
+    ["planet", "行星齒輪", "Planet Gears", 250, 0.96, 1.40],
+    ["spur", "正齒輪組", "Spur Gear Set", 260, 1.13, 0.93],
+    ["compound", "複合齒輪", "Compound Gears", 320, 0.93, 1.64],
+    ["helix", "斜齒輪組", "Helical Gear Set", 410, 1.17, 0.87]
+  ],
+  tire: [
+    ["ribbed", "細紋輪胎", "Ribbed Tires", 130, 0.94, 1.04, 1.03],
+    ["rubber", "黏地輪胎", "Sticky Rubber Tires", 160, 1.16, 0.96, 1.03],
+    ["block", "方紋輪胎", "Block Tread Tires", 220, 1.11, 0.94, 1.15],
+    ["profile", "薄型輪胎", "Low Profile Tires", 240, 0.95, 1.12, 0.95],
+    ["diagonal", "斜紋輪胎", "Diagonal Tread Tires", 300, 1.19, 1.01, 1.02],
+    ["sprint", "競速光頭胎", "Sprint Slicks", 360, 0.89, 1.17, 0.91]
+  ],
+  roller: [
+    ["silver", "銀色滾輪", "Silver Rollers", 125, 1.30, 1.00],
+    ["gold", "金色軸承滾輪", "Gold Bearing Rollers", 220, 1.49, 0.98],
+    ["slim", "薄型滾輪", "Slim Rollers", 245, 1.37, 1.025],
+    ["flanged", "雙邊滾輪", "Double-Flange Rollers", 280, 1.63, 0.969],
+    ["bevel", "斜邊滾輪", "Beveled Rollers", 350, 1.70, 0.973],
+    ["titanium", "鈦合金滾輪", "Titanium Rollers", 475, 1.72, 0.981]
+  ],
+  chassis: [
+    ["boxframe", "方形底盤", "Box Frame", 205, 1.04, 0.99, 0.955],
+    ["ladder", "梯形底盤", "Ladder Frame", 310, 0.97, 1.05, 1.07],
+    ["spine", "強化底盤", "Reinforced Spine", 440, 1.10, 1.01, 0.955],
+    ["lattice", "網格底盤", "Lattice Frame", 580, 0.95, 1.045, 1.09]
+  ],
+  wing: [
+    ["short", "短板尾翼", "Short Blade Wing", 135, 1.045, 1.00],
+    ["arch", "弧形尾翼", "Arch Wing", 205, 1.10, 0.98],
+    ["split", "分層尾翼", "Split Wing", 290, 1.17, 0.961],
+    ["airfoil", "高架尾翼", "High Airfoil", 370, 1.23, 0.942]
+  ],
+  battery: [
+    ["endurance", "耐久電池", "Endurance Batteries", 150, 0.98, 1.06, 1.09],
+    ["burst", "爆發電池", "Burst Batteries", 195, 1.08, 1.03, 0.93],
+    ["steady", "穩壓電池", "Steady Batteries", 275, 1.02, 1.04, 1.11],
+    ["feather", "輕量電池", "Feather Batteries", 340, 1.04, 1.09, 0.96]
+  ],
+  damper: [
+    ["post", "短柱穩定器", "Short Post Stabilizers", 130, 1.02, 1.00, 1.01],
+    ["barrel", "圓筒制震器", "Barrel Dampers", 205, 1.09, 0.97, 0.99],
+    ["spring", "彈簧制震器", "Spring Dampers", 280, 1.06, 0.98, 1.05],
+    ["sideweight", "側掛制震器", "Side Weight Dampers", 360, 1.13, 0.95, 0.97]
+  ]
+};
+var EXPANSION_TYPES = {
+  body: ["車殼會改變風阻和重心。", "The shell changes air drag and the center of mass."],
+  motor: ["轉速影響速度，扭力幫忙起步和爬坡。", "Motor speed affects top speed. Torque helps at the start and on hills."],
+  gear: ["齒輪比可以交換速度與推力。", "Gear ratio trades speed for pulling force."],
+  tire: ["胎面摩擦能增加抓地力，也會耗掉一些能量。", "Tread friction adds grip but can use more energy."],
+  roller: ["滾輪沿著邊牆轉動，重量和接觸面會影響速度。", "Rollers spin along the lane wall. Weight and contact affect speed."],
+  chassis: ["底盤的重量和剛性會影響起步與過彎。", "Chassis weight and stiffness change acceleration and cornering."],
+  wing: ["尾翼增加穩定度，也會增加風阻。", "A wing can improve stability while adding aerodynamic drag."],
+  battery: ["電池供應電能。輸出高的電池在長程比賽中可能較早變弱。", "Batteries supply energy. High-output cells can fade earlier in long races."],
+  damper: ["制震器可以吸收震動，但額外重量會拖慢車子。", "Dampers absorb movement, but added weight can slow the car."]
+};
+var EXPANSION_RARITY = [["入門", "Starter"], ["進階", "Advanced"], ["專業", "Professional"], ["菁英", "Elite"], ["傳奇", "Legendary"]];
+var EXTRA_PHYS = { chassis: {}, battery: {}, damper: {} };
+var EXPANSION_PARTS = [];
+
+["chassis", "battery", "damper"].forEach(function (slot) {
+  var labels = { chassis: ["底盤", "Chassis"], battery: ["電池", "Battery"], damper: ["制震器", "Dampers"] }[slot];
+  C2.SLOTS.push([slot, labels[0], labels[1]]);
+  C2.KIT.build[slot] = "stock";
+  C2.PARTS[slot] = [{ v: "stock", price: 0, zh: "入門" + labels[0], en: "Stock " + labels[1], d: EXPANSION_TYPES[slot] }];
+});
+// Interleave slots so each collection contains different kinds of upgrades.
+for (var index = 0; index < 10; index++) {
+  Object.keys(EXPANSION).forEach(function (slot) {
+    var row = EXPANSION[slot][index];
+    if (!row) return;
+    var i = EXPANSION_PARTS.length, tier = i % 5, n = Math.floor(i / 5);
+    var gate = tier ? (tier - 1) * 5 + Math.floor(n / 2) + 1 : 0;
+    var id = "x-" + slot + "-" + row[0];
+    var p = { v: id, slot: slot, zh: row[1], en: row[2], price: row[3],
+      tier: tier, gate: gate ? "c" + gate : null, discovery: tier >= 2 && n % 4 === 1 ? "c" + gate : null,
+      asset: "exp/" + id, d: EXPANSION_TYPES[slot], stats: row.slice(4) };
+    var a = row[4], b = row[5], c = row[6];
+    if (slot === "body") {
+      p.art = true; p.st = { v: a, c: b, a: c }; p.cols = ["orig"];
+      C2BODIES.push(p);
+    } else if (slot === "motor") PHYS.motor[id] = { v: a, t: b };
+    else if (slot === "gear") PHYS.gear[id] = { top: a, tq: b };
+    else if (slot === "tire") PHYS.tire[id] = { grip: a, roll: b, tq: c };
+    else if (slot === "roller") PHYS.roller[id] = a;
+    else if (slot === "wing") PHYS.wing[id] = { c: a, v: b };
+    else EXTRA_PHYS[slot][id] = { a: a, b: b, c: c };
+    if (slot === "roller") p.speedFactor = b;
+    C2.PARTS[slot].push(p);
+    EXPANSION_PARTS.push(p);
+  });
+}
+var ROLLER_SPEED = {};
+EXPANSION_PARTS.filter(function (part) { return part.slot === "roller"; }).forEach(function (part) { ROLLER_SPEED[part.v] = part.speedFactor; });
 /* ===== Boot: title intro, menu, buttons, test hook ===== */
 (function () {
   Read.on = !(DB.settings && DB.settings.readOff);
@@ -3217,6 +3884,7 @@ Object.keys(C2G.LOCS).forEach(function (k) {
   $("#engBtn").onclick = function () { sfx("tap"); var off = Engine.toggle(); engLbl(); Read.pair(off ? "引擎聲關掉了" : "引擎聲打開了", off ? "Engine sound off" : "Engine sound on"); };
   $("#camBtn").onclick = function () { sfx("tap"); Race.camMode = { auto: "chase", chase: "iso", iso: "auto" }[Race.camMode]; DB.settings = DB.settings || {}; DB.settings.cam = Race.camMode; DB.save(); Race.camLabel(); Race.camT = -9; var c = Race.CAMS[Race.camMode]; Read.pair(c[1], c[2]); };
   $("#cheer").onclick = function () {
+    if (Race.timing) return Race.boost();
     sfx("pop"); var c = Race.cars && Race.cars[0];
     if (c) { var p = Race.pos(c); Race.fx.push({ x: p.x, y: p.y - 2, vx: 0, vy: -6, life: 0.6 }); }
     var lines = [["衝啊！藍色閃電！", "Go, Blue Bolt!"], ["加油！加油！", "Go, go, go!"], ["相信你的車！", "Trust your car!"]];
@@ -3249,6 +3917,6 @@ window.__test = {
   }
 };
 </script>
-<div id="kaVer" data-v="3.3.1" data-d="2026-11-28">v3.3.1 · 2026-11-28</div>
+<div id="kaVer" data-v="3.4" data-d="2026-11-28">v3.4 · 2026-11-28</div>
 </body>
 </html>

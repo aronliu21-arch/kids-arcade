@@ -11,14 +11,20 @@ var Race = {
     var self = this, k = G.kd; opts = opts || null; this.opts = opts;
     var tid = opts ? opts.track : "classic"; if (tid !== this.trackId) { this._q = null; this.trackId = tid; } // track changed: rebuild cached pieces
     setTrack(tid);
-    this.mode = mode; this.laps = opts && opts.laps ? opts.laps : mode === "race" ? 3 : 1; this.over = false; this.t = 0; this.fx = []; this.said = {}; this.camD = 11;
+    this.backdrop = opts && opts.backdrop ? img(opts.backdrop) : null;
+    this.mode = mode; this.laps = opts && opts.laps ? opts.laps : mode === "race" ? 3 : 1; this.over = false; this.endAt = null; this.t = 0; this.fx = []; this.said = {}; this.camD = 11;
     this.cars = [{ who: "lucas", car: "c_blue", col: "blue", build: opts ? opts.build : null, r: new Racer(opts ? opts.build : k.build, { laps: this.laps, lane: 0 }) }];
     var rv0 = opts ? (opts.rivals || []) : mode === "race" ? RIVALS : [];
     rv0.forEach(function (rv, i) { self.cars.push({ who: rv.who, car: rv.car || "c_red", col: rv.col, build: opts ? rv.build : null, r: new Racer(rv.build, { laps: self.laps, lane: i + 1 }) }); });
     show("sRace"); this.resize(); this.cam = null; this.camLabel();
     var q = $("#quitBtn"); q.style.display = opts && opts.onQuit ? "" : "none";
     q.onclick = function () { if (self.over) return; self.over = true; Engine.stop(); Read.stop(); var f = self.opts && self.opts.onQuit; self.opts = null; if (f) f(); };
-    $("#cheer").style.display = "";
+    this.timing = opts && opts.interactive ? { used: -1, hits: 0, tries: 0 } : null;
+    var cheer = $("#cheer");
+    cheer.style.display = "";
+    cheer.innerHTML = this.timing ? bi("加速", "Boost") : bi("加油", "Cheer");
+    cheer.disabled = !!this.timing;
+    cheer.classList.remove("boostReady");
     this.tick(["準備好了嗎？", "Ready?"]);
     this.hud(); this.draw();
     this.countdown();
@@ -39,6 +45,7 @@ var Race = {
     for (var i = 0; i < steps; i++) this.cars.forEach(function (c) { c.r.step(h); });
     this.t += dt;
     this.events();
+    this.timingHud();
     this.draw(); this.hud();
     var me = this.cars[0].r;
     Engine.set(me.out || me.done ? 0 : me.v / me.st.top * 10, { scrape: me.scraping, hill: hillPhase(me.s) >= 0 && hillPhase(me.s) < 0.5, near: this.cars.slice(1).some(function (c) { return !c.r.out && Math.abs(c.r.s + c.r.lap * TRACK.len - me.s - me.lap * TRACK.len) < 4; }) });
@@ -46,6 +53,34 @@ var Race = {
     if ((me.done || me.out) && !this.endAt) this.endAt = this.t + (this.mode === "race" && !me.out ? 4 : 1.6);
     if (this.endAt && (this.t > this.endAt || (allDone && this.t > this.endAt - 3))) return this.finish();
     requestAnimationFrame(function () { self.loop(); });
+  },
+  timingHud: function () {
+    if (!this.timing) return;
+    var racer = this.cars[0].r;
+    var button = $("#cheer");
+    var ready = racer.t >= 0.5 && !racer.done && !racer.out && this.timing.used !== racer.lap;
+    var straight = ready && segType(racer.s) === "S" && !isCurve(racer.s + racer.v);
+    button.disabled = !ready;
+    if (straight === this.timing.straight) return;
+    this.timing.straight = straight;
+    button.classList.toggle("boostReady", straight);
+    button.innerHTML = straight ? bi("現在加速", "Boost now") : bi("等到直線", "Wait for straight");
+  },
+  boost: function () {
+    if (!this.timing || $("#cheer").disabled || this.over) return;
+    var racer = this.cars[0].r;
+    this.timing.used = racer.lap;
+    this.timing.tries++;
+    if (this.timing.straight) {
+      this.timing.hits++;
+      racer.boostUntil = racer.t + (this.opts.boostTime || 1.5);
+      this.tick(["抓到時機！直線加速。", "Great timing! Straightaway boost."]);
+      sfx("ding");
+    } else {
+      this.tick(["這圈太早了。等下一圈的直線。", "Too early this lap. Try the next straight."]);
+      sfx("tap");
+    }
+    this.timingHud();
   },
   order: function () {
     return this.cars.slice().sort(function (a, b) {
@@ -243,6 +278,10 @@ var Race = {
     x.setTransform(1, 0, 0, 1, 0, 0); x.clearRect(0, 0, W, H);
     var sky = x.createLinearGradient(0, 0, 0, hor); sky.addColorStop(0, "rgba(116,192,252,.35)"); sky.addColorStop(1, "rgba(208,235,255,.6)");
     x.fillStyle = sky; x.fillRect(0, 0, W, Math.max(0, hor));
+    if (this.backdrop && this.backdrop.complete && this.backdrop.naturalWidth && hor > 0) {
+      var inset = this.backdrop.naturalHeight * 0.65;
+      x.drawImage(this.backdrop, 0, 0, this.backdrop.naturalWidth, inset, 0, 0, W, hor);
+    }
     x.fillStyle = "#2f9e44"; x.fillRect(0, hor, W, H - hor);
     function quad(a, b, c, d, col) { if (!a || !b || !c || !d) return; x.beginPath(); x.moveTo(a[0], a[1]); x.lineTo(b[0], b[1]); x.lineTo(c[0], c[1]); x.lineTo(d[0], d[1]); x.closePath(); x.fillStyle = col; x.fill(); }
     // track from far to near (painter): crests hide what is behind them
@@ -396,7 +435,7 @@ var Race = {
     $("#cheer").style.display = "none";
     var adv = advise(me);
     var place = this.order().indexOf(this.cars[0]) + 1;
-    if (this.opts && this.opts.onDone) { var od = this.opts.onDone; this.opts = null; return od({ place: me.out ? this.cars.length : place, out: me.out, adv: adv, r: me, time: me.t, order: this.order().map(function (c) { return c.who; }) }); }
+    if (this.opts && this.opts.onDone) { var od = this.opts.onDone; this.opts = null; return od({ place: me.out ? this.cars.length : place, out: me.out, adv: adv, r: me, time: me.t, timing: this.timing, order: this.order().map(function (c) { return c.who; }) }); }
     if (this.mode === "practice") {
       maxSays(adv, (adv === "good" ? "" : "<button class='btn blue' id='aTune'>🔧 " + bi("調整車子", "Tune the car") + "</button>") +
         "<button class='btn " + (adv === "good" ? "red" : "white") + "' id='aRace'>🏁 " + bi("去比賽", "Go to the race") + " ▶</button>" +

@@ -32,7 +32,11 @@ var CarArt = {
   },
   // Chapter 2 art bodies (top view only from ChatGPT): assets/b/<id>_<color>.webp
   artBody: function (b) { var id = b.body, f = typeof C2BODIES !== "undefined" && C2BODIES.filter(function (x) { return x.v === id; })[0]; if (!f) return null;
-    var im = img("b/" + id + "_" + (f.cols.indexOf(b.paint) >= 0 ? b.paint : "orig")); return im.complete && im.naturalWidth ? im : null; },
+    var path = f.asset || "b/" + id + "_" + (f.cols.indexOf(b.paint) >= 0 ? b.paint : "orig");
+    var im = img(path);
+    if (!im.complete || !im.naturalWidth) return null;
+    if (!f.asset || !b.livery || !this.COL[b.livery]) return im;
+    return this.tinted(path, im, b.livery) || im; },
   isArt: function (b) { return typeof C2BODIES !== "undefined" && C2BODIES.some(function (x) { return x.v === b.body; }); },
   /* store pictures for every part (drawn in code, same style) */
   _ic: {},
@@ -74,7 +78,7 @@ var CarArt = {
   },
   _tc: {},
   topCanvas: function (b, col) { // the whole top-view car drawn once into a canvas (re-made when more images load)
-    var key = JSON.stringify([b.body, b.paint, b.tire, b.roller, b.wing, b.motor, b.gear, b.sticker, col]), e = this._tc[key];
+    var key = JSON.stringify([b.body, b.paint, b.tire, b.roller, b.wing, b.motor, b.gear, b.chassis, b.battery, b.damper, b.sticker, b.livery, b.logo, col]), e = this._tc[key];
     if (e && e.n === IMGN) return e.cv;
     var W = 96, cv = (e && e.cv) || document.createElement("canvas"); cv.width = W * 1.3; cv.height = W * 1.8;
     var x = cv.getContext("2d"); x.clearRect(0, 0, cv.width, cv.height); this.draw(x, b, "top", cv.width / 2, cv.height / 2, W, { col: col, center: true });
@@ -185,7 +189,7 @@ var CarArt = {
     }
     wheels(false); rollers(false);
     // rear wing
-    var wn = b.wing === "dual" ? "big" : b.wing === "air" || b.wing === "fin" ? null : b.wing;
+    var wn = C2S.part("wing", b.wing || "none")?.asset ? null : b.wing === "dual" ? "big" : b.wing === "air" || b.wing === "fin" ? null : b.wing;
     var wh = wn && wn !== "none" ? this.part(x, "rear_wing_" + wn, 0, top + 0.1, wn === "big" ? 0.84 : 0.58, w, false, this.cn) : 0;
     if (wh && b.wing === "dual") { var w2 = this.part(x, "rear_wing_small", 0, top + 0.1 - wh + 0.06, 0.66, w, false, this.cn); wh += (w2 || 0) - 0.06; }
     if (b.wing === "fin") { x.fillStyle = c.dark; x.strokeStyle = "#111"; x.lineWidth = lw; x.beginPath(); x.moveTo(-0.04 * w, (top + 0.04) * w); x.lineTo(0, (top - 0.2) * w); x.lineTo(0.04 * w, (top + 0.04) * w); x.closePath(); x.fill(); x.stroke(); top -= 0.2; }
@@ -198,6 +202,7 @@ var CarArt = {
     }
     // tail lights
     x.fillStyle = "#ffd43b"; x.fillRect(-0.3 * w, -0.26 * w, 0.1 * w, 0.04 * w); x.fillRect(0.2 * w, -0.26 * w, 0.1 * w, 0.04 * w);
+    this.expansionLayers(x, b, w, true, top);
     return -top * w;
   },
   /* ---- top view (garage, 2.5D race), front points up ---- */
@@ -237,11 +242,56 @@ var CarArt = {
     x.beginPath(); x.arc(0, 0.62 * w, 0.06 * w, 0, 7); x.fillStyle = this.MOTORCAP[b.motor || "normal"]; x.fill(); x.lineWidth = lw; x.stroke();
     x.beginPath(); x.arc(0.18 * w, 0.48 * w, 0.05 * w, 0, 7); x.fillStyle = this.GEARCOL[b.gear || "speed"]; x.fill(); x.stroke();
     // wing
-    if (b.wing && b.wing !== "none") {
+    if (b.wing && b.wing !== "none" && !C2S.part("wing", b.wing)?.asset) {
       var ww = { big: 0.96, dual: 1.0, small: 0.7, fin: 0.12, air: 0.8 }[b.wing], wy = b.wing === "air" ? -0.86 : 0.66, wd = { big: 0.16, dual: 0.26, small: 0.11, fin: 0.3, air: 0.1 }[b.wing];
       R(-ww / 2, b.wing === "fin" ? 0.2 : wy, ww, wd, 0.03, c.dark);
     }
+    this.expansionLayers(x, b, w, false, 0);
     return L * w;
+  },
+  expansionLayers: function (x, build, w, rear, top) {
+    var layers = rear ? [
+      ["chassis", 0, -0.14, 0.72, 0.12], ["battery", 0, -0.22, 0.27, 0.12],
+      ["tire", -0.47, -0.18, 0.25, 0.32], ["tire", 0.47, -0.18, 0.25, 0.32],
+      ["roller", -0.58, -0.23, 0.21, 0.13], ["roller", 0.58, -0.23, 0.21, 0.13],
+      ["motor", 0, -0.21, 0.25, 0.17], ["gear", 0.22, -0.22, 0.14, 0.11],
+      ["damper", 0, -0.12, 0.47, 0.13], ["wing", 0, top - 0.03, 0.88, 0.25]
+    ] : [
+      ["chassis", 0, 0.66, 0.85, 0.24], ["battery", 0, 0.32, 0.37, 0.19],
+      ["tire", -0.44, -0.5, 0.24, 0.36], ["tire", 0.44, -0.5, 0.24, 0.36],
+      ["tire", -0.44, 0.48, 0.24, 0.36], ["tire", 0.44, 0.48, 0.24, 0.36],
+      ["roller", -0.52, -0.72, 0.23, 0.15], ["roller", 0.52, -0.72, 0.23, 0.15],
+      ["motor", 0, 0.53, 0.28, 0.21], ["gear", 0.2, 0.57, 0.14, 0.16],
+      ["damper", 0, -0.63, 0.41, 0.17], ["wing", 0, 0.72, 0.88, 0.25]
+    ];
+    layers.forEach(function (layer) {
+      var part = C2S.part(layer[0], build[layer[0]]);
+      if (!part || !part.asset) return;
+      var sprite = img(part.asset);
+      if (sprite.complete && sprite.naturalWidth) {
+        x.drawImage(sprite, (layer[1] - layer[3] / 2) * w, (layer[2] - layer[4] / 2) * w, layer[3] * w, layer[4] * w);
+      }
+    });
+    if (build.livery && build.livery !== "orig") {
+      var paint = this.COL[build.livery] ? this.COL[build.livery].main : build.livery;
+      if (/^#[0-9a-f]{6}$/i.test(paint)) {
+        x.fillStyle = paint;
+        if (rear) x.fillRect(-0.31 * w, (top + 0.10) * w, 0.62 * w, 0.045 * w);
+        else x.fillRect(-0.38 * w, 0.22 * w, 0.76 * w, 0.055 * w);
+      }
+    }
+    if (build.logo) {
+      x.save();
+      x.fillStyle = "#fff";
+      x.strokeStyle = "#151e31";
+      x.lineWidth = w * 0.024;
+      x.font = "bold " + Math.max(3, w * 0.16) + "px system-ui";
+      x.textAlign = "center";
+      var y = (rear ? top + 0.20 : 0.18) * w;
+      x.strokeText(build.logo, 0, y, w * 0.45);
+      x.fillText(build.logo, 0, y, w * 0.45);
+      x.restore();
+    }
   }
 };
 function star(x, cx, cy, r) { x.beginPath(); for (var i = 0; i < 10; i++) { var a = -Math.PI / 2 + i * Math.PI / 5, rad = i % 2 ? r * 0.45 : r; x[i ? "lineTo" : "moveTo"](cx + Math.cos(a) * rad, cy + Math.sin(a) * rad); } x.closePath(); x.fill(); x.stroke(); }

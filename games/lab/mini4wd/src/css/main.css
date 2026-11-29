@@ -387,3 +387,27 @@ img.food.big{height:58px;max-width:80px}
 .ovl.identityMode{inset:auto 0;top:var(--vv-top,0px);height:var(--vv-height,100dvh);padding:10px 12px;overflow:auto;align-items:center}.ovl.identityMode .card{max-height:100%;overflow:auto;flex:none;margin:auto}.identityHero{display:flex;justify-content:center;align-items:center;gap:10px;margin-bottom:8px}.identityHero img{height:clamp(58px,14vh,120px);max-width:38%;object-fit:contain}.identityHero .face{height:clamp(48px,10vh,78px);border:2px solid #172b47;border-radius:12px}.identityForm input{min-height:46px;font-size:18px;letter-spacing:0}.identityForm input:focus{outline:3px solid #a5d8ff;outline-offset:1px}.identityTitle .bi .z{line-height:1.4}
 .teamReveal{text-align:center;padding:5px 0;position:relative;isolation:isolate;overflow:hidden}.teamReveal .teamBadge{display:block;margin:10px auto 6px;padding:12px;border:3px solid #101c39;border-radius:16px;background:linear-gradient(140deg,#ffe173,#fff5c4);font-size:clamp(24px,5vw,38px);color:#162b4a;overflow-wrap:anywhere;animation:teamPop .55s cubic-bezier(.22,1.4,.4,1) both}.teamReveal img{height:90px;width:90px;object-fit:cover;border:3px solid #101c39;border-radius:50%;animation:teamPop .45s both}.teamConfetti{position:absolute;inset:0;z-index:-1;pointer-events:none;background:repeating-conic-gradient(from 45deg at 50% 48%,#ffc94a44 0deg 9deg,transparent 9deg 32deg);animation:teamSpin 7s linear infinite}.resultHero{width:78px;height:78px;border-radius:15px;border:2px solid #152747;display:block;object-fit:cover;margin:4px auto}
 @keyframes teamPop{from{opacity:0;transform:scale(.65)}to{opacity:1;transform:scale(1)}}@keyframes teamSpin{to{transform:rotate(360deg)}}@media(prefers-reduced-motion:reduce){.teamReveal .teamBadge,.teamReveal img,.teamConfetti{animation:none}}
+
+#cheer.boostReady{background:#15723b;color:#fff}
+
+.routeStop,.crewCard{border:1px solid #bfd0e4;border-radius:12px;padding:.65rem;margin:.4rem 0}
+.routeStop .btn{width:100%;text-align:left}
+.crewCard{display:grid;grid-template-columns:auto 1fr auto;gap:.6rem;align-items:center}
+.crewCard img{width:52px;height:52px;object-fit:contain}
+.crewCard>div{grid-column:2}
+.crewCard .btn{min-height:44px}
+
+.lockedPart .thumb{filter:brightness(.45) saturate(.55)}
+
+#c2Card.c2Scroll{overflow-y:auto;overscroll-behavior:contain}
+.walkScene{position:relative;aspect-ratio:2/1;border-radius:12px;overflow:hidden;background:#15394d}
+.walkBackground{position:absolute;inline-size:100%;block-size:100%;object-fit:cover}
+.walkHero{position:absolute;height:65%;bottom:3%;transform:translateX(-50%);transition:left .2s ease}
+.walkHero.walkLeft{transform:translateX(-50%) scaleX(-1)}
+.walkClue{position:absolute;left:80%;bottom:11%;width:13%;filter:drop-shadow(0 2px 5px #171d2e)}
+.walkControls{display:flex;align-items:center;gap:8px;margin-top:8px}
+.walkControls .btn{min-height:44px}
+.tro img{width:64px;height:64px;object-fit:contain}
+#designLogo{box-sizing:border-box;display:block;max-width:100%;min-height:44px;font-size:18px}
+#sC2 .c2slots{flex-wrap:nowrap;overflow:auto;scrollbar-width:thin}
+#sC2 .c2slots .chip{flex-shrink:0}

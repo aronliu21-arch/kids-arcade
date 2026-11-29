@@ -94,7 +94,7 @@ function ovl(html,identityMode) { var card=$("#ovlCard"),el=$("#ovl");card.inner
 var FIT = window.matchMedia("all"); // page on every screen size, never scroll
 var Pager = {
   fit: function (card, opt) {
-    if(!card||card.closest(".ovl.identityMode"))return;
+    if(!card||card.classList.contains("c2Scroll")||card.closest(".ovl.identityMode"))return;
     opt = opt || {}; card.__opt = opt;
     var keep = opt.keep ? (card.__pg || 0) : 0;
     var nav = card.querySelector(".pgnav"), act = card.__act;

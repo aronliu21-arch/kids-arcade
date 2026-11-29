@@ -26,7 +26,7 @@ function $(s, r) { return (r || document).querySelector(s); }
 function $$(s, r) { return Array.prototype.slice.call((r || document).querySelectorAll(s)); }
 function shuffle(a) { a = a.slice(); for (var i = a.length - 1; i > 0; i--) { var j = Math.random() * (i + 1) | 0, t = a[i]; a[i] = a[j]; a[j] = t; } return a; }
 function wait(ms) { return new Promise(function (r) { setTimeout(r, ms); }); }
-function A(name) { return (/^hero-[BG][1-5]_(body|neutral|happy|determined)$/.test(name) ? "art/" : "assets/") + name + ".webp"; }
+function A(name) { return (/^(hero-[BG][1-5]_(body|neutral|happy|determined)|crew\/[a-z]+)$/.test(name) ? "art/" : "assets/") + name + ".webp"; }
 
 /* Read-aloud through the shared Dino World voice */
 var Read = {
