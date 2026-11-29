@@ -438,7 +438,7 @@ var C2G = {
       var cd = L.cards[i];
       var small = innerHeight < 500 || (innerWidth < 700 && innerHeight < 760);
       var labNow = L.lab && i === 0 && (!small || labIntro);
-      self.card("<div class='c2sub'>" + L.ic + " " + bi(L.sub[0], L.sub[1]) + "</div>" + "<div class='wclk lessonContent" + (L.lab && i === 0 && small && labIntro ? " labOnly" : "") + "'>" + self.say("teacher", cd[0], cd[1], true) + (labNow ? "<div class='schoolLab'></div>" : L.lab && i === 0 ? "" : schoolVisual(L, cd, i)) + "</div>" + "<div class='act'><button class='btn white' id='lAgain' aria-label='再聽一次 · Read lesson aloud'>🔊</button><button class='btn blue' id='lNext'>" + bi("下一張", "Next") + " ▶</button></div>", { scroll: true });
+      self.card("<div class='c2sub'>" + L.ic + " " + bi(L.sub[0], L.sub[1]) + "</div>" + "<div class='wclk lessonContent" + (L.lab && i === 0 && small && labIntro ? " labOnly" : "") + "'>" + self.say("teacher", cd[0], cd[1], true) + (labNow ? "<div class='schoolLab'></div>" : L.lab && i === 0 ? "" : cd[2] || schoolVisual(L, cd, i)) + "</div>" + "<div class='act'><button class='btn white' id='lAgain' aria-label='再聽一次 · Read lesson aloud'>🔊</button><button class='btn blue' id='lNext'>" + bi("下一張", "Next") + " ▶</button></div>", { scroll: true });
       $("#c2Card").classList.toggle("hasLab", !!labNow);
       if (labNow) mountSchoolLab($(".schoolLab"), L.lab);
       $("#lNext").onclick = function () { sfx("tap"); Read.stop(); if (L.lab && i === 0 && small && !labIntro) labIntro = true; else i++; card(); };
@@ -498,7 +498,7 @@ var C2G = {
       if (i >= qs.length) return done(pts, qs.length * 2);
       var q = qs[i], tries = 0, order = q.a.map(function (_, j) { return j; }).sort(function () { return Math.random() - 0.5; });
       var spokenQuestion = "<div class='dialogueLine'>" + readWords(q.q[0], q.q[1]) + dialogueReplay(q.q[0], q.q[1], CAST.teacher.pitch) + "</div>";
-      var cd = self.card("<div class='c2sub teacherHeader'><img src='" + A(CAST.teacher.img) + "' alt=''>" + bi(title[0], title[1]) + " " + (i + 1) + " / " + qs.length + "</div><div class='quiz'>" + (q.clock ? "<div class='wclk'><div class='qq'>" + spokenQuestion + "</div>" + clockSVG(q.clock) + "</div>" : "<div class='qq'>" + spokenQuestion + "</div>") + "<div class='ans'>" +
+      var cd = self.card("<div class='c2sub teacherHeader'><img src='" + A(CAST.teacher.img) + "' alt=''>" + bi(title[0], title[1]) + " " + (i + 1) + " / " + qs.length + "</div><div class='quiz'>" + (q.clock || q.map ? "<div class='wclk'><div class='qq'>" + spokenQuestion + "</div>" + (q.clock ? clockSVG(q.clock) : "<img class='qmap' src='" + trackMap(q.map) + "' alt=''>") + "</div>" : "<div class='qq'>" + spokenQuestion + "</div>") + "<div class='ans'>" +
         order.map(function (j) { return "<div class='spokenAnswer'><button class='btn' data-j='" + j + "'>" + bi(q.a[j][0], q.a[j][1]) +
           "</button><button class='btn white answerAudio' data-read-answer='" + j + "' aria-label='朗讀選項 · Read this answer'>🔊</button></div>"; }).join("") + "</div><div class='why'></div></div><div class='act'>" + (opt && opt.bonus ? "<button class='btn white' id='bonusSkip'>" + bi("先跳過", "Skip for now") + "</button>" : "") + "</div>", { scroll: true });
       $$("[data-read-answer]", cd).forEach(function (button) {
@@ -526,7 +526,8 @@ var C2G = {
         if (!reveal) $(".why", cd).insertAdjacentHTML("afterbegin", "<strong>" + bi(cheer[0], cheer[1]) + "</strong>");
         Read.pair((reveal ? "" : cheer[0]) + q.why[0], (reveal ? "" : cheer[1] + " ") + q.why[1], CAST.teacher.pitch);
         $(".act", cd).innerHTML = "<button class='btn blue' id='qNext2'>" + bi("下一題", "Next") + " ▶</button>";
-        $(".why", cd).scrollIntoView({ block: "nearest" });
+        // v3.5.6: never scroll; re-page the card and open the page with the explanation and the Next button
+        cd.scrollTop = 0; Pager.fit(cd, { find: function () { return $(".why", cd); } });
         $("#qNext2").onclick = function () { sfx("tap"); Read.stop(); i++; one(); };
       }
     }

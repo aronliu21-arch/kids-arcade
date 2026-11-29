@@ -171,14 +171,19 @@ var Pager = {
       }
       var bs = getComputedStyle(b), bh = b.getBoundingClientRect().height + parseFloat(bs.marginTop) + parseFloat(bs.marginBottom);
       if (bh > avail) b.style.zoom = Math.max(0.55, avail / bh).toFixed(3), bh = avail;
-      if (h + bh > avail && pages[pages.length - 1].length) { pages.push([]); h = 0; }
+      if (h + bh > avail && pages[pages.length - 1].length) {
+        // v3.5.6: don't leave a page with only a small header on it; shrink the block a little instead
+        var room = avail - h;
+        if (b.matches && b.matches(".lessonContent") && h < avail * 0.25 && room / bh >= 0.7) { b.style.zoom = ((parseFloat(b.style.zoom) || 1) * room / bh).toFixed(3); bh = room; }
+        else { pages.push([]); h = 0; }
+      }
       pages[pages.length - 1].push(b); h += bh;
     });
     card.__pages = pages;
     var self = this;
     $(".pgp", nav).onclick = function () { sfx("tap"); self.go(card, card.__pg - 1); };
     $(".pgn", nav).onclick = function () { sfx("tap"); self.go(card, card.__pg + 1); };
-    var start = opt.find ? pages.findIndex(function (pg) { return pg.indexOf(opt.find()) >= 0; }) : keep;
+    var fd = opt.find && opt.find(), start = fd ? pages.findIndex(function (pg) { return pg.some(function (b) { return b === fd || (b.contains && b.contains(fd)); }); }) : keep;
     this.go(card, start < 0 ? 0 : start);
   },
   go: function (card, i) {

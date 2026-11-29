@@ -754,7 +754,7 @@ img.food.big{height:58px;max-width:80px}
 #c2Card.hasLab .circuitBoard{height:100%;max-height:100%;width:auto;max-width:100%;aspect-ratio:520/290}
 #c2Card.hasLab .circuitBoard svg{height:100%;width:100%}
 #c2Card.hasLab .duelCv{max-height:100%;max-width:100%}
-@media(max-width:600px){#sC2.fullLesson #c2Card.hasLab .lessonContent>.schoolLab{grid-template-columns:1fr;grid-template-rows:auto minmax(0,1fr) auto auto;grid-template-areas:"head" "body" "btns" "result"}#c2Card.hasLab .labResult{max-height:72px}}
+@media(max-width:600px){#sC2.fullLesson #c2Card.hasLab .lessonContent>.schoolLab{grid-template-columns:1fr;grid-template-rows:auto minmax(0,1fr) auto auto;grid-template-areas:"head" "body" "btns" "result"}#c2Card.hasLab .labResult{max-height:118px}}
 @media(max-height:500px){#sC2.fullLesson #c2Card.hasLab .lessonContent .c2say{font-size:13px}#c2Card.hasLab .c2say img{width:34px}#c2Card.hasLab .labInstruction{font-size:12px}}
 #c2Card.hasLab .lessonContent.labOnly>.c2say{display:none}
 @media(max-height:500px){#sC2.fullLesson #c2Card.hasLab{display:flex;flex-direction:row;align-items:stretch;gap:8px}#sC2.fullLesson #c2Card.hasLab>.lessonContent{flex:1 1 auto;min-width:0}#c2Card.hasLab>.act{flex-direction:column;justify-content:flex-end;position:static;background:none;margin:0;padding:0;width:auto;flex:none}#c2Card.hasLab>.act .btn{min-height:48px}}
@@ -844,3 +844,17 @@ img.food.big{height:58px;max-width:80px}
  #c2Card.hasLab .duelCv{height:clamp(100px,calc(100svh - 215px),180px)}}
 @media(max-height:500px){#c2Card.hasLab .labBtns{gap:4px;align-content:center}
  #c2Card.hasLab .labBtns .btn{min-height:40px;padding:2px 8px;font-size:12px;line-height:1.1}}
+/* v3.5.6 lessons: tap a car to predict; quiz track maps */
+.duelLegend .duelCar{cursor:pointer;transition:transform .12s}
+.duelLegend .duelCar.picked{background:#fff3bf;box-shadow:0 0 0 3px #fab005;transform:scale(1.05)}
+.duelLegend .duelCar.picked::after{content:"👉";font-size:16px}
+.qmap{width:clamp(130px,26vw,300px);height:auto;border-radius:12px;flex:none}
+@media(max-height:500px){.qmap{width:150px}}
+.homeTip{display:flex;justify-content:center;gap:24px;font-size:clamp(56px,14vh,120px);line-height:1}
+/* the top bar already names the lesson, so the small "Race school" header goes (it was left alone on page 1) */
+#sC2.fullLesson #c2Card>.c2sub:not(.teacherHeader){display:none}
+@media(max-height:500px){#c2Card .c2sub.teacherHeader{margin:0;font-size:12px;line-height:1.1}#c2Card .c2sub.teacherHeader img{width:30px;height:30px}}
+@media(max-width:600px){#c2Card.hasLab .circuitBoard{width:100%;height:auto;max-height:100%}#c2Card.hasLab .labBody:has(.circuitBoard){min-width:0;overflow:hidden}}
+@media(max-width:600px){#c2Card.hasLab .labBtns{flex-wrap:nowrap;gap:4px}
+ #c2Card.hasLab .labBtns .btn{flex:1 1 0;min-width:0;min-height:48px;padding:2px 4px;font-size:12px;line-height:1.1}}
+@media(max-width:600px){#c2Card.hasLab .labResult{font-size:13px;padding:5px 7px}}

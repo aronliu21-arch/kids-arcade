@@ -71,6 +71,8 @@ var TRACKS = {
   classic: makeTrack([["S", 36], ["C", 11], ["S", 14], ["C", 11], ["S", 6], ["H", 24], ["S", 6], ["C", 11], ["S", 14], ["C", 11]], { id: "classic", zh: "模型店跑道", en: "Hobby shop track" }),
   oval: makeTrack([["S", 80], ["C", 18], ["S", 6], ["C", 18], ["S", 80], ["C", 18], ["S", 6], ["C", 18]], { id: "oval", zh: "高速直線", en: "Speed Oval" }),
   twisty: makeTrack([["S", 10], ["R", 6], ["C", 6], ["C", 6], ["R", 6], ["S", 10], ["C", 8], ["C", 8], ["S", 10], ["R", 6], ["C", 6], ["C", 6], ["R", 6], ["S", 10], ["C", 8], ["C", 8]], { id: "twisty", zh: "彎道迷宮", en: "Twisty Maze" }),
+  // lab only (Chapter 1 tires lesson): long straights and wide gentle turns, where hard tires roll faster
+  drag: makeTrack([["S", 160], ["C", 30], ["S", 4], ["C", 30], ["S", 160], ["C", 30], ["S", 4], ["C", 30]], { id: "drag", zh: "超長直道", en: "Long Straight" }),
   hills: makeTrack([["S", 6], ["H", 36], ["S", 6], ["C", 16], ["S", 6], ["C", 16], ["S", 4], ["H", 36], ["S", 8], ["C", 16], ["S", 6], ["C", 16]], { id: "hills", steep: 1.6, zh: "雙峰爬坡", en: "Twin Hills" })
 };
 var TRACK = TRACKS.classic;
