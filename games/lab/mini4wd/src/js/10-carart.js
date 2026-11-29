@@ -139,7 +139,7 @@ var CarArt = {
     if (lv && this.COL[lv]) o = Object.assign({}, o, { col: lv });
     var c = this.COL[o.col || "blue"] || this.COL.blue; this.cn = this.COL[o.col] ? o.col : "blue";
     x.save(); x.translate(X, Y); x.lineJoin = "round"; x.lineCap = "round";
-    var h = view === "rear" ? this.rear(x, b, w, c) : this.top(x, b, w, c, o.center);
+    var h = view === "rear" ? this.rear(x, b, w, c, o) : this.top(x, b, w, c, o.center);
     x.restore(); return h;
   },
   lay: function (x, n, w, col) { // draw a layer image if we have one
@@ -148,7 +148,7 @@ var CarArt = {
     x.drawImage(im, bx[0] * w, bx[1] * w, bx[2] * w, bx[3] * w); return true;
   },
   /* ---- rear view (chase cam), low camera behind the car ---- */
-  rear: function (x, b, w, c) {
+  rear: function (x, b, w, c, o) {
     var lw = Math.max(1, w * 0.035), k = this, tire = b.tire || "hard", body = b.body || "boxy";
     function R(px, py, pw, ph, r, fill) { rr(x, px * w, py * w, pw * w, ph * w, r * w); x.fillStyle = fill; x.fill(); x.lineWidth = lw; x.strokeStyle = "#111"; x.stroke(); }
     function wheels(front) {
@@ -217,7 +217,8 @@ var CarArt = {
     }
     if (b.sticker) { x.fillStyle = "#ffd43b"; x.strokeStyle = "#111"; x.lineWidth = lw * 0.6; star(x, 0.22 * w, (top + 0.2) * w, 0.06 * w); }
     // motor can at the back (end-cap color shows which motor)
-    if (!this.lay(x, "rear_motor_" + (b.motor || "normal"), w)) {
+    // v3.5.5: hidden in the race chase view (o.noMotor); still shown in the garage
+    if (!(o && o.noMotor) && !this.lay(x, "rear_motor_" + (b.motor || "normal"), w)) {
       R(-0.13, -0.3, 0.26, 0.14, 0.04, "#ced4da");
       x.beginPath(); x.ellipse(0, -0.23 * w, 0.07 * w, 0.055 * w, 0, 0, 7); x.fillStyle = this.MOTORCAP[b.motor || "normal"]; x.fill(); x.lineWidth = lw; x.stroke();
     }

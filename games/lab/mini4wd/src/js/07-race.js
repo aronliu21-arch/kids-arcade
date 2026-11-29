@@ -2,7 +2,7 @@
 var IMG = {};
 var IMGN = 0; // how many images have loaded (cached car drawings rebuild when this changes)
 function img(n) { if (!IMG[n]) { IMG[n] = new Image(); IMG[n].onload = function () { IMGN++; }; IMG[n].src = A(n); } return IMG[n]; }
-["c_blue", "c_red", "c_green", "r_blue", "r_red", "r_green"].forEach(img);
+["c_blue", "c_red", "c_green", "r_blue_nm", "r_red_nm", "r_green_nm"].forEach(img);
 
 var Race = {
   speed: 1,
@@ -331,12 +331,12 @@ var Race = {
     if (!me && q[2] < 8) x.globalAlpha = 0.55;
     x.fillStyle = "rgba(0,0,0,.28)"; x.beginPath();
     x.ellipse(ground[0], ground[1] + h * 0.03, w * 0.51, h * 0.16, bank, 0, 7); x.fill();
-    var rim = c.build ? null : img(c.car.replace("c_", "r_"));
+    var rim = c.build ? null : img(c.car.replace("c_", "r_") + "_nm");
     if (c.build || (rim.complete && rim.naturalWidth)) {
       var width = w * 1.05, height;
       x.save(); x.translate(X, Y); x.rotate(bank + yaw * 0.18); x.transform(1 - Math.abs(yaw) * 0.12, 0, -shear, 1, 0, 0);
       if (c.build) {
-        height = CarArt.draw(x, c.build, "rear", 0, 0, width, { col: c.col });
+        height = CarArt.draw(x, c.build, "rear", 0, 0, width, { col: c.col, noMotor: true });
       } else {
         height = width * rim.naturalHeight / rim.naturalWidth;
         x.drawImage(rim, -width / 2, -height * 0.96, width, height);
