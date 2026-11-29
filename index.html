@@ -238,8 +238,7 @@ const GAMES = [
   {zh:[["時","ㄕˊ"],["間","ㄐㄧㄢ"],["專","ㄓㄨㄢ"],["家","ㄐㄧㄚ"]], en:"Time Expert", url:"games/calendar-quest/", kids:["nora","lucas","milo"], color:"#d6336c", icon:"cal"}, 
   {zh:[["家","ㄐㄧㄚ"],["庭","ㄊㄧㄥˊ"],["動","ㄉㄨㄥˋ"],["物","ㄨˋ"],["園","ㄩㄢˊ"]], en:"Family Zoo", url:"games/family-zoo/", kids:["nora","lucas","milo"], color:"#9c6644", icon:"lion"},
   {zh:[["注","ㄓㄨˋ"],["音","ㄧㄣ"],["拼","ㄆㄧㄣ"],["拼","ㄆㄧㄣ"],["看","ㄎㄢˋ"]], en:"Zhuyin Spell-It", url:"games/zhuyin/", kids:["nora","lucas","milo"], color:"#be4bdb", icon:"zhuyin"},
-  {zh:[["光","ㄍㄨㄤ"],["靈","ㄌㄧㄥˊ"]], en:"Lumi (Chatgpt)", url:"games/lab/lumi-chatgpt/", kids:["tester"], color:"#087f75", icon:"lumi"},
-  {zh:[["光","ㄍㄨㄤ"],["靈","ㄌㄧㄥˊ"],["大","ㄉㄚˋ"],["冒","ㄇㄠˋ"],["險","ㄒㄧㄢˇ"]], en:"Lumi Quest", url:"games/lumi-quest/", kids:["nora","lucas"], color:"#f59f00", icon:"lumi"},
+  {zh:[["光","ㄍㄨㄤ"],["靈","ㄌㄧㄥˊ"],["大","ㄉㄚˋ"],["挑","ㄊㄧㄠˇ"],["戰","ㄓㄢˋ"]], en:"Lumi Journey", url:"games/lab/lumi-chatgpt/", kids:["nora","lucas"], color:"#f59f00", icon:"lumi"},
   {zh:[["數","ㄕㄨˋ"],["學","ㄒㄩㄝˊ"],["大","ㄉㄚˋ"],["冒","ㄇㄠˋ"],["險","ㄒㄧㄢˇ"]], en:"Math Quest", url:"https://aronliu21-arch.github.io/math-quest/", kids:["nora","lucas","milo"], color:"#4c6ef5", icon:"pie"},
   {zh:[["塗","ㄊㄨˊ"],["鴉","ㄧㄚ"],["衝","ㄔㄨㄥ"],["衝","ㄔㄨㄥ"],["衝","ㄔㄨㄥ"]], en:"Doodle Dash", url:"https://aronliu21-arch.github.io/drawing-game-/", kids:["nora","lucas"], color:"#0ca678", icon:"doodle"},  
   {zh:[["袋","ㄉㄞˋ"],["鼠","ㄕㄨˇ"],["跳","ㄊㄧㄠˋ"],["跳","ㄊㄧㄠˋ"],["樂","ㄌㄜˋ"]], en:"Kanga Hop", url:"games/kanga-hop/", kids:["nora","lucas"], color:"#d9480f", icon:"kanga"}, 
@@ -348,7 +347,7 @@ $("pickView").addEventListener("click", e => {
 $("back").addEventListener("click", () => { location.hash = ""; });
 const STAR = on => `<svg viewBox="0 0 24 24"><path d="M12 2.5l2.9 6 6.6.9-4.8 4.6 1.2 6.5L12 17.4l-5.9 3.1 1.2-6.5L2.5 9.4l6.6-.9z" fill="${on?"#fcc419":"#fff"}" stroke="#1b1f3b" stroke-width="2" stroke-linejoin="round"/></svg>`;
 const favKey = kid => "arcade-favs-" + kid;
-function getFavs(kid){ try { const v = JSON.parse(localStorage.getItem(favKey(kid)) || "[]"); return Array.isArray(v) ? v : []; } catch(e){ return []; } }
+function getFavs(kid){ try { const v = JSON.parse(localStorage.getItem(favKey(kid)) || "[]"); return Array.isArray(v) ? [...new Set(v.map(u => u === "games/lumi-quest/" ? "games/lab/lumi-chatgpt/" : u).filter(u => kid !== "tester" || u !== "games/lab/lumi-chatgpt/"))] : []; } catch(e){ return []; } }
 let memFavs = {};
 function loadFavs(kid){ return memFavs[kid] || (memFavs[kid] = getFavs(kid)); }
 function saveFavs(kid, list){ memFavs[kid] = list; try { localStorage.setItem(favKey(kid), JSON.stringify(list)); } catch(e){} }
@@ -415,12 +414,12 @@ document.addEventListener("visibilitychange", () => { const k = location.hash.sl
 const MENU = {
   nora: [
     ["練習變大師 Student to Master", ["games/magic-academy/", "games/question-beasts/", "games/spelling-bees/", "games/calendar-quest/", "games/times-tables/", "https://aronliu21-arch.github.io/math-quest/", "games/kanga-hop/", "games/zhuyin/"]],
-    ["爸爸的遊戲", ["games/lumi-quest/", "games/lab/wand-art/", "games/runway-sketch/", "https://aronliu21-arch.github.io/drawing-game-/", "games/card-quest/"]],
+    ["爸爸的遊戲", ["games/lab/lumi-chatgpt/", "games/lab/wand-art/", "games/runway-sketch/", "https://aronliu21-arch.github.io/drawing-game-/", "games/card-quest/"]],
     ["Uncategorized", ["games/dragon-heart/", "games/pitch-smarts/", "games/family-zoo/"]],
   ],
   lucas: [
     ["練習變大師 Student to Master", ["games/question-beasts/", "games/calendar-quest/", "games/sports-stars/", "games/zhuyin/", "games/spelling-bees/", "games/kanga-hop/"]],
-    ["爸爸的遊戲", ["games/lucas-wand/", "games/runway-lucas/", "https://aronliu21-arch.github.io/drawing-game-/", "games/lumi-quest/", "games/card-quest/"]],
+    ["爸爸的遊戲", ["games/lucas-wand/", "games/runway-lucas/", "https://aronliu21-arch.github.io/drawing-game-/", "games/lab/lumi-chatgpt/", "games/card-quest/"]],
     ["Uncategorized", ["games/dragon-heart/", "https://aronliu21-arch.github.io/math-quest/", "games/pitch-smarts/", "games/family-zoo/"]],
   ],
   milo: [
@@ -431,7 +430,7 @@ const MENU = {
   tester: [
     ["Phase 3 (90%)", []],
     ["Phase 2 (50%)", ["games/lab/story-maker/", "games/animal-safari/", "games/lab/mini4wd/"]],
-    ["Phase 1 (20%)", ["games/lab/lumi-chatgpt/", "games/lab/idea-studio/", "games/lab/doodle-studio/", "games/lab/paper-zoo/"]],
+    ["Phase 1 (20%)", ["games/lab/idea-studio/", "games/lab/doodle-studio/", "games/lab/paper-zoo/"]],
     ["Uncategorized", ["games/lab/wand-academy/", "games/runway-lucas/", "games/runway-sketch/", "games/cursive-quest/", "games/lab/wand-writing/", "games/life-skills/", "games/lab/song-blocks/"]],
   ],
 };
