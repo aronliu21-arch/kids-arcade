@@ -125,3 +125,9 @@ The store uses the same six metrics for its left-side preview and selected-part 
 - The pit lists applied lesson bonuses and compares estimated time before and after school tuning. Lessons affect automatic and interactive physics; timed boost duration applies in interactive mode.
 - The starter-kit screen now illustrates the included parts and points out that rollers are separate. Short dialogue panels fit their contents and the calendar uses the full width.
 - Automated Chromium completed all 15 cups via live race loops using tuned tester builds. At five target screen sizes it checked the calendar, the starter kit, all 25 new lesson screens, and answer speaker controls. Physical iOS hardware, offline use, and family save behavior remain outside this test pass.
+
+## v3.4.9 · Narration and hands-on lessons
+
+- Dialogue and school teaching cards auto-read when narration is enabled. Replay buttons also work when automatic narration is off and respect sound mute and language settings. Questions, answers, and feedback have independent audio, so listening does not commit a choice.
+- The 25 campaign lessons now open with hands-on activities. Parts, duties, and chassis comparisons use the race simulator. Circuit, budget, lap average, and timing activities show the consequence of each tap before the quiz.
+- The lesson feedback panel scrolls into view on short screens so children can replay the explanation.

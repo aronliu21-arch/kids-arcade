@@ -43,7 +43,7 @@ var Garage = {
       (p.demo ? "<div class='demo' id='demo'></div>" : "") +
       (p.pick ? pickHTML(p.pick, k.build, false) : "") +
       "<div class='act'><button class='btn blue' id='gInstall'>🔧 " + bi("裝上去", "Install") + " ▶</button></div>";
-    $("#readGarageLesson").onclick = readLesson;
+    $("#readGarageLesson").onclick = function () { Read.say(lesson[0], lesson[1]); };
     $$(".opt", c).forEach(function (b) {
       b.onclick = function () {
         sfx("pop"); k.build[b.dataset.k] = b.dataset.v; self.picked = true; save();
@@ -65,14 +65,14 @@ var Garage = {
     var ans = shuffle(q.a.map(function (a, i) { return { a: a, ok: i === 0 }; }));
     $("#gCard").innerHTML = "<div class='top'><img class='pimg' src='" + A(p.img) + "' alt=''><h2>" + bi("科學問題", "Science question") + "</h2></div>" +
       "<div class='quiz'><div class='qq'>" + readWords(q.zh, q.en) + " <button class='say' id='qSay'>🔊</button></div><div class='ans'>" +
-      ans.map(function (x, i) { return "<button class='btn' data-i='" + i + "'>" + bi(x.a[0], x.a[1]) + "</button>"; }).join("") +
+      ans.map(function (x, i) { return "<div class='spokenAnswer'><button class='btn' data-i='" + i + "'>" + bi(x.a[0], x.a[1]) + "</button>" + dialogueReplay(x.a[0], x.a[1]) + "</div>"; }).join("") +
       "</div><div class='fb' id='qFb'></div><div class='act' id='qAct'></div></div>";
-    $("#qSay").onclick = function () { Read.pair(q.zh, q.en); };
+    $("#qSay").onclick = function () { Read.say(q.zh, q.en); };
     $("#gTitle .gpart").innerHTML = bi("科學問題：" + p.zh, "Science question: " + p.en);
     Pager.fit($("#gCard"), { blocks: function () { return [$("#gCard .top"), $("#gCard .qq"), $("#gCard .ans"), $("#qFb")]; }, act: function () { return $("#qAct"); } });
     Read.pair(q.zh, q.en);
     if (!G.tester && window.KA) KA.shown();
-    $$(".ans .btn", $("#gCard")).forEach(function (b) {
+    $$(".ans [data-i]", $("#gCard")).forEach(function (b) {
       b.onclick = function () {
         var x = ans[+b.dataset.i]; tries++;
         if (!G.tester && window.KA) KA.answer({
@@ -87,7 +87,7 @@ var Garage = {
         } else {
           b.classList.add("no"); b.disabled = true; sfx("buzz");
           if (tries >= 2) {
-            $$(".ans .btn", $("#gCard")).forEach(function (o) { if (ans[+o.dataset.i].ok) o.classList.add("ok"); });
+            $$(".ans [data-i]", $("#gCard")).forEach(function (o) { if (ans[+o.dataset.i].ok) o.classList.add("ok"); });
             if (!k.quizDone[p.id]) k.quizDone[p.id] = -1;
             self.after(["正確答案在這裡：", "Here's the right answer:"], q.why);
           } else { $("#qFb").innerHTML = bi("再試一次！", "Try again!"); Pager.fit($("#gCard"), { blocks: function () { return [$("#gCard .top"), $("#gCard .qq"), $("#gCard .ans"), $("#qFb")]; }, act: function () { return $("#qAct"); }, find: function () { return $("#gCard .ans"); } }); Read.pair("再試一次！", "Try again!"); }
@@ -97,7 +97,7 @@ var Garage = {
   },
   after: function (head, why) {
     var self = this;
-    $$(".ans .btn", $("#gCard")).forEach(function (o) { o.disabled = true; });
+    $$(".ans [data-i]", $("#gCard")).forEach(function (o) { o.disabled = true; });
     $("#qFb").innerHTML = bi(head[0], head[1]) + "<div class='tip'>" + readWords(why[0], why[1]) + "</div>";
     Read.pair(head[0] + why[0], head[1] + " " + why[1]);
     var last = this.step === PARTS.length - 1;

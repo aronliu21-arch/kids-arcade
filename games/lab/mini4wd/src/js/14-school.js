@@ -53,3 +53,182 @@ var CAMPAIGN_SCHOOL = [
     };
   });
 });
+
+/* Short experiments give the lesson's idea a visible consequence. */
+var SCHOOL_LABS = [
+  [
+    { mode: "circuit" },
+    { mode: "parts", slot: "tire", parts: ["hard","soft"], tracks: ["oval","twisty"] },
+    { mode: "parts", slot: "roller", parts: ["no","yes"], tracks: ["twisty"] },
+    { mode: "parts", slot: "gear", parts: ["speed","power"], tracks: ["oval","hills"] },
+    { mode: "timing" }
+  ], [
+    { mode: "budget" },
+    { mode: "parts", slot: "body", parts: ["boxy","sleek"], tracks: ["oval","twisty"] },
+    { mode: "parts", slot: "tire", parts: ["hard","soft"], tracks: ["twisty"] },
+    { mode: "parts", slot: "motor", parts: ["normal","torque"], tracks: ["twisty"] },
+    { mode: "parts", slot: "battery", parts: ["stock","x-battery-endurance"], tracks: ["oval"], laps: 5 }
+  ], [
+    { mode: "parts", slot: "gear", parts: ["speed","power"], tracks: ["hills","oval"] },
+    { mode: "parts", slot: "motor", parts: ["turbo","torque"], tracks: ["hills","oval"], fixed: { gear: "power" } },
+    { mode: "parts", slot: "tire", parts: ["hard","sponge"], tracks: ["twisty"] },
+    { mode: "parts", slot: "chassis", parts: ["stock","x-chassis-boxframe"], tracks: ["twisty"] },
+    { mode: "parts", slot: "battery", parts: ["stock","x-battery-endurance"], tracks: ["hills"], laps: 5 }
+  ], [
+    { mode: "laps", times: [13,12,11] },
+    { mode: "crew" },
+    { mode: "timing" },
+    { mode: "parts", slot: "wing", parts: ["none","big"], tracks: ["twisty","oval"] },
+    { mode: "parts", slot: "motor", parts: ["normal","rev"], tracks: ["oval","hills"] }
+  ], [
+    { mode: "laps", times: [14,12,10] },
+    { mode: "damper" },
+    { mode: "parts", slot: "battery", parts: ["x-battery-burst","x-battery-endurance"], tracks: ["oval","twisty"], laps: 5 },
+    { mode: "timing" },
+    { mode: "parts", slot: "gear", parts: ["super","power"], tracks: ["oval","hills","twisty"] }
+  ]
+];
+CAMPAIGN_SCHOOL.forEach(function (week, i) {
+  week.forEach(function (lesson, day) { lesson.lab = SCHOOL_LABS[i][day]; });
+});
+
+function mountSchoolLab(host, config) {
+  var title = ["動手試試看", "Try it"];
+  host.innerHTML = "<div class='labHead'><b>" + bi(title[0], title[1]) +
+    "</b><div class='labInstruction'></div></div><div class='labControls'></div><div class='labResult' role='status' aria-live='polite'></div>";
+  var instructions = $(".labInstruction", host), controls = $(".labControls", host), result = $(".labResult", host);
+  function prompt(z, e) {
+    instructions.innerHTML = readWords(z, e) + dialogueReplay(z, e, CAST.teacher.pitch);
+  }
+  function button(z, e, action) {
+    var el = document.createElement("button");
+    el.type = "button";
+    el.className = "btn white";
+    el.innerHTML = bi(z, e);
+    el.onclick = action;
+    controls.append(el);
+    return el;
+  }
+  function message(z, e) { result.innerHTML = readWords(z, e) + dialogueReplay(z, e, CAST.teacher.pitch); }
+  function art(key) { return "<img src='" + A(key) + "' alt=''>"; }
+  function press(el, on) { el.setAttribute("aria-pressed", on ? "true" : "false"); el.classList.toggle("blue", on); }
+
+  if (config.mode === "circuit") {
+    prompt("打開和關閉開關，看看電路和馬達的變化。", "Flip the switch. Watch what happens to the circuit and motor.");
+    var closed = false;
+    var sw = button("接通電路", "Close circuit", function () {
+      closed = !closed;
+      sw.innerHTML = closed ? bi("斷開電路", "Open circuit") : bi("接通電路", "Close circuit");
+      drawCircuit();
+    });
+    function drawCircuit() {
+      result.innerHTML = "<div class='labCircuit" + (closed ? " powered" : "") + "'>" + art("x_battery") +
+        "<svg viewBox='0 0 180 96' aria-hidden='true'><path d='M68 20H26V76H154V20H111'/>" +
+        "<path d='" + (closed ? "M68 20H111" : "M68 20L103 5") + "'/><circle cx='89' cy='76' r='11'/></svg>" + art("x_motor") +
+        "</div><div>" + (closed ? bi("電路接通，馬達轉動。", "Closed circuit: the motor runs.") :
+          bi("電路斷開，馬達停止。", "Open circuit: the motor stops.")) + "</div>";
+    }
+    drawCircuit();
+    return;
+  }
+  if (config.mode === "budget" || config.mode === "laps") {
+    var isBudget = config.mode === "budget", values = isBudget ? [180, 140] : config.times;
+    var picked = values.map(function () { return false; });
+    prompt(isBudget ? "試著選齒輪和滾輪，看看三百元夠不夠。" : "點每一圈的紀錄，把時間加起來。",
+      isBudget ? "Try adding gears and rollers. See whether NT$300 is enough." : "Tap each lap to add its time to the total.");
+    var choices = values.map(function (value, i) {
+      return button(isBudget ? (i ? "滾輪 " : "齒輪 ") + money(value) : "第" + (i + 1) + "圈 · " + value + " 秒",
+        isBudget ? (i ? "Rollers " : "Gears ") + money(value) : "Lap " + (i + 1) + " · " + value + " s",
+        function () { picked[i] = !picked[i]; press(choices[i], picked[i]); update(); });
+    });
+    function update() {
+      var selected = values.filter(function (_, i) { return picked[i]; });
+      var total = selected.reduce(function (sum, n) { return sum + n; }, 0);
+      var math = selected.length ? selected.join(" + ") + " = " + total : "0";
+      if (isBudget) {
+        var left = 300 - total;
+        message("花費：" + math + "。 " + (left < 0 ? "還差 " + -left + " 元。" : "還剩 " + left + " 元。"),
+          "Cost: " + math + ". " + (left < 0 ? "Over budget by " : "Money left: ") + money(Math.abs(left)) + ".");
+      } else {
+        var average = selected.length === values.length ? total + " ÷ " + values.length + " = " + (total / values.length) : "";
+        message("總時間：" + math + " 秒。" + (average ? " 平均：" + average + " 秒。" : " 把三圈都加進來。"),
+          "Total: " + math + " seconds. " + (average ? "Average: " + average + " seconds." : "Add all three laps."));
+      }
+    }
+    choices.forEach(function (el) { press(el, false); });
+    update();
+    return;
+  }
+  if (config.mode === "timing") {
+    prompt("先起跑，車進入綠色直道時再按加速。", "Start the practice run. Tap Boost when the car enters the green straight.");
+    result.innerHTML = "<div class='labTiming'><span class='labStraight'></span><span class='labMarker'>" + art("c_blue") + "</span></div><div class='labTimingText' aria-live='polite'></div>";
+    var marker = $(".labMarker", host), feedback = $(".labTimingText", host), start = null, position = 0, until = 3300;
+    var run = button("開始練習", "Start practice", function () {
+      start = performance.now(); position = 0; marker.style.left = "0%";
+      feedback.innerHTML = bi("等到直道。", "Wait for the straight.");
+      boost.disabled = false; run.disabled = true; requestAnimationFrame(tick);
+    });
+    var boost = button("加速！", "Boost!", function () {
+      position = Math.min(1, (performance.now() - start) / until);
+      var ready = position >= 0.38 && position <= 0.76;
+      feedback.innerHTML = ready ? bi("時機正好！直道加速成功。", "Good timing! You boosted on the straight.") :
+        position < 0.38 ? bi("太早了。等車進入綠色區域。", "Too early. Wait until the car reaches the green zone.") :
+        bi("太晚了。車已離開直道。", "Too late. The car already left the straight.");
+      stop();
+    });
+    boost.disabled = true;
+    function stop() { start = null; run.disabled = false; boost.disabled = true; }
+    function tick(now) {
+      if (!host.isConnected || start === null) return;
+      position = Math.max(0, Math.min(1, (now - start) / until)); marker.style.left = position * 100 + "%";
+      if (position < 1) requestAnimationFrame(tick);
+      else { feedback.innerHTML = bi("已跑完。再試一次！", "Run finished. Try again!"); stop(); }
+    }
+    return;
+  }
+
+  var isCrew = config.mode === "crew", isDamper = config.mode === "damper";
+  var tracks = isCrew ? ["twisty", "oval"] : isDamper ? ["hills", "twisty"] : config.tracks;
+  var baseline = Object.assign({}, C2.KIT.build, { motor: "turbo", gear: "mid", tire: "soft", roller: "yes" }, config.fixed);
+  var options = isCrew ? [
+    { name: ["凱", "Kai"], build: { crewCurve: 1 } },
+    { name: ["花奈", "Hana"], build: { crewEnergy: 1 } }
+  ] : (isDamper ? ["stock", "x-damper-barrel"] : config.parts).map(function (id) {
+    var slot = isDamper ? "damper" : config.slot, part = C2S.part(slot, id);
+    return { name: [part.zh, part.en], build: { [slot]: id } };
+  });
+  prompt(isCrew ? "試兩位隊友，再換跑道比較。車子的零件保持相同。" : "各試一次，再比較時間。除了這個零件，車子保持相同。",
+    isCrew ? "Try both teammates, then switch tracks. The car parts stay the same." :
+      "Test both choices, then compare times. Every other part stays the same.");
+  var track = tracks[0], results = [null, null], trackButtons = [], buttons = [];
+  function render() {
+    var fastest = Math.min.apply(null, results.filter(function (r) { return r && !r.out; }).map(function (r) { return r.t; }));
+    var laps = config.laps || (isCrew ? 5 : 3);
+    result.innerHTML = "<div class='labRoute'>" + bi(TRACKS[track].zh, TRACKS[track].en) + " · " + bi(laps + " 圈", laps + " laps") + "</div>" +
+      "<div class='labRaceRows'>" + options.map(function (option, i) {
+        var r = results[i];
+        var content = !r ? bi("尚未測試", "Ready to test") : r.out ? bi("脫軌", "Course out") : "<b>" + r.t.toFixed(2) + " s</b>";
+        return "<div><span>" + bi(option.name[0], option.name[1]) + "</span><div class='labResultBar'><i style='width:" +
+          (!r || r.out ? 0 : 100 * fastest / r.t).toFixed(1) + "%'></i></div><span>" + content + "</span></div>";
+      }).join("") + "</div>";
+  }
+  if (tracks.length > 1) {
+    trackButtons = tracks.map(function (key) {
+      return button(TRACKS[key].zh, TRACKS[key].en, function () {
+        if (key === track) return;
+        track = key; results = [null, null];
+        trackButtons.forEach(function (el, i) { press(el, tracks[i] === key); });
+        buttons.forEach(function (el) { press(el, false); });
+        render();
+      });
+    });
+    trackButtons.forEach(function (el, i) { press(el, i === 0); });
+  }
+  buttons = options.map(function (option, index) {
+    return button("測試" + option.name[0], "Test " + option.name[1], function () {
+      results[index] = C2G.estimate(Object.assign({}, baseline, option.build), track, config.laps || (isCrew ? 5 : 3));
+      press(buttons[index], true); render();
+    });
+  });
+  render();
+}

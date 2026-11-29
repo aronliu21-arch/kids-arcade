@@ -302,7 +302,13 @@ var C2G = {
     setTimeout(function () { Pager.fit(cd, opt || {}); }, 0);
     return cd;
   },
-  say: function (who, z, e) { var c = CAST[who]; Read.pair(z, e, c.pitch); return "<div class='c2say'>" + (c.img ? "<img src='" + A(c.img) + "' alt=''>" : "<span class='ic'>" + c.ic + "</span>") + "<div><b style='color:" + c.col + "'>" + zh(c.zh) + " " + esc(c.en) + "</b>" + readWords(z, e) + "</div></div>"; },
+  say: function (who, z, e, hideReplay) {
+    var c = CAST[who];
+    if (!hideReplay) Read.pair(z, e, c.pitch);
+    return "<div class='c2say'>" + (c.img ? "<img src='" + A(c.img) + "' alt=''>" : "<span class='ic'>" + c.ic + "</span>") +
+      "<div><b style='color:" + c.col + "'>" + zh(c.zh) + " " + esc(c.en) + "</b>" + readWords(z, e) + "</div>" +
+      (hideReplay ? "" : dialogueReplay(z, e, c.pitch)) + "</div>";
+  },
   advance: function () { var c = C2S.get(); c.slot++; save(); this.town(); },
 
   /* ---------- start ---------- */
@@ -418,28 +424,33 @@ var C2G = {
     function card() {
       if (i >= L.cards.length) return quiz();
       var cd = L.cards[i];
-      self.card("<div class='c2sub'>" + L.ic + " " + bi(L.sub[0], L.sub[1]) + "</div>" + "<div class='wclk lessonContent'>" + self.say("teacher", cd[0], cd[1]) + schoolVisual(L, cd, i) + "</div>" + "<div class='act'><button class='btn white' id='lAgain'>🔊</button><button class='btn blue' id='lNext'>" + bi("下一張", "Next") + " ▶</button></div>", { scroll: true });
+      self.card("<div class='c2sub'>" + L.ic + " " + bi(L.sub[0], L.sub[1]) + "</div>" + "<div class='wclk lessonContent'>" + self.say("teacher", cd[0], cd[1], true) + (L.lab && i === 0 ? "<div class='schoolLab'></div>" : schoolVisual(L, cd, i)) + "</div>" + "<div class='act'><button class='btn white' id='lAgain' aria-label='再聽一次 · Read lesson aloud'>🔊</button><button class='btn blue' id='lNext'>" + bi("下一張", "Next") + " ▶</button></div>", { scroll: true });
+      if (L.lab && i === 0) mountSchoolLab($(".schoolLab"), L.lab);
       $("#lNext").onclick = function () { sfx("tap"); Read.stop(); i++; card(); };
-      $("#lAgain").onclick = function () { Read.pair(cd[0], cd[1], CAST.teacher.pitch); };
+      var instruction = $(".labInstruction .dialogueAudio");
+      var z = cd[0] + (instruction ? " " + instruction.dataset.dialogueZh : "");
+      var e = cd[1] + (instruction ? " " + instruction.dataset.dialogueEn : "");
+      Read.pair(z, e, CAST.teacher.pitch);
+      $("#lAgain").onclick = function () { Read.say(z, e, CAST.teacher.pitch); };
     }
     function quiz() {
       self.quiz(L.quiz, ["小考", "Quick quiz"], function (pts, max) {
-        var reward = "";
+        var reward = null;
         if (!review) c.lessons[key || L.day] = true;
         if (L.skill) {
           c.schoolSkills = c.schoolSkills || {};
           if (pts > 0 && !c.schoolSkills[L.id]) {
             c.schoolSkills[L.id] = true;
             var skill = SCHOOL_SKILLS[L.skill];
-            reward = bi("獲得 " + skill[0] + " " + skill[2], "Earned " + skill[2] + " " + skill[1]);
-          } else if (!c.schoolSkills[L.id]) reward = bi("可以複習並再試一次。", "Review and try again to earn this skill.");
+            reward = ["獲得 " + skill[0] + " " + skill[2], "Earned " + skill[2] + " " + skill[1]];
+          } else if (!c.schoolSkills[L.id]) reward = ["可以複習並再試一次。", "Review and try again to earn this skill."];
         }
         save();
         if (L.bonus) self.quiz([L.bonus], ["加分想一想", "Bonus challenge"], finish, { bonus: true });
         else finish();
         function finish() {
-          self.card(self.say("teacher", "上完課了！你得到 " + pts + " / " + max + " 分。", "Lesson done! You got " + pts + " / " + max + ".") +
-            (reward ? "<div class='tip'>" + reward + "</div>" : "") +
+          self.card(self.say("teacher", "上完課了！你得到 " + pts + " / " + max + " 分。" + (reward ? " " + reward[0] : ""),
+            "Lesson done! You got " + pts + " / " + max + "." + (reward ? " " + reward[1] : "")) +
             "<div class='act'><button class='btn blue' id='lDone'>" + (review ? bi("返回", "Back") : then ? bi("下一節課", "Next lesson") : bi("下課", "Class over")) + " ▶</button></div>");
           sfx("win");
           $("#lDone").onclick = function () { Read.stop(); if (then) then(); else C2G.advance(); };
@@ -471,11 +482,12 @@ var C2G = {
     function one() {
       if (i >= qs.length) return done(pts, qs.length * 2);
       var q = qs[i], tries = 0, order = q.a.map(function (_, j) { return j; }).sort(function () { return Math.random() - 0.5; });
-      var cd = self.card("<div class='c2sub teacherHeader'><img src='" + A(CAST.teacher.img) + "' alt=''>" + bi(title[0], title[1]) + " " + (i + 1) + " / " + qs.length + "</div><div class='quiz'>" + (q.clock ? "<div class='wclk'><div class='qq'>" + readWords(q.q[0], q.q[1]) + "</div>" + clockSVG(q.clock) + "</div>" : "<div class='qq'>" + readWords(q.q[0], q.q[1]) + "</div>") + "<div class='ans'>" +
+      var spokenQuestion = "<div class='dialogueLine'>" + readWords(q.q[0], q.q[1]) + dialogueReplay(q.q[0], q.q[1], CAST.teacher.pitch) + "</div>";
+      var cd = self.card("<div class='c2sub teacherHeader'><img src='" + A(CAST.teacher.img) + "' alt=''>" + bi(title[0], title[1]) + " " + (i + 1) + " / " + qs.length + "</div><div class='quiz'>" + (q.clock ? "<div class='wclk'><div class='qq'>" + spokenQuestion + "</div>" + clockSVG(q.clock) + "</div>" : "<div class='qq'>" + spokenQuestion + "</div>") + "<div class='ans'>" +
         order.map(function (j) { return "<div class='spokenAnswer'><button class='btn' data-j='" + j + "'>" + bi(q.a[j][0], q.a[j][1]) +
-          "</button><button class='btn white answerAudio' data-read-answer='" + j + "' aria-label='朗讀選項 · Read this answer'>🔊</button></div>"; }).join("") + "</div><div class='why'></div></div><div class='act'>" + (opt && opt.bonus ? "<button class='btn white' id='bonusSkip'>" + bi("先跳過", "Skip for now") + "</button>" : "") + "</div>");
+          "</button><button class='btn white answerAudio' data-read-answer='" + j + "' aria-label='朗讀選項 · Read this answer'>🔊</button></div>"; }).join("") + "</div><div class='why'></div></div><div class='act'>" + (opt && opt.bonus ? "<button class='btn white' id='bonusSkip'>" + bi("先跳過", "Skip for now") + "</button>" : "") + "</div>", { scroll: true });
       $$("[data-read-answer]", cd).forEach(function (button) {
-        button.onclick = function () { var answer = q.a[+button.dataset.readAnswer]; Read.pair(answer[0], answer[1], CAST.teacher.pitch); };
+        button.onclick = function () { var answer = q.a[+button.dataset.readAnswer]; Read.say(answer[0], answer[1], CAST.teacher.pitch); };
       });
       if ($("#bonusSkip")) $("#bonusSkip").onclick = function () { Read.stop(); done(pts, qs.length * 2); };
       Read.pair(q.q[0], q.q[1], CAST.teacher.pitch);
@@ -493,13 +505,13 @@ var C2G = {
       });
       function next(reveal) {
         $$(".ans [data-j]", cd).forEach(function (x) { x.disabled = true; });
-        $(".why", cd).innerHTML = "<div class='tip'>" + (reveal ? "👉 " : "✅ ") + readWords(q.why[0], q.why[1]) + "</div>";
+        $(".why", cd).innerHTML = "<div class='tip dialogueLine'>" + readWords(q.why[0], q.why[1]) + dialogueReplay(q.why[0], q.why[1], CAST.teacher.pitch) + "</div>";
         var cheers = [["答對了！太棒了！", "That's right! Great job!"], ["做得好！", "Well done!"], ["你想對了！", "You figured it out!"]];
         var cheer = cheers[i % cheers.length];
         if (!reveal) $(".why", cd).insertAdjacentHTML("afterbegin", "<strong>" + bi(cheer[0], cheer[1]) + "</strong>");
         Read.pair((reveal ? "" : cheer[0]) + q.why[0], (reveal ? "" : cheer[1] + " ") + q.why[1], CAST.teacher.pitch);
         $(".act", cd).innerHTML = "<button class='btn blue' id='qNext2'>" + bi("下一題", "Next") + " ▶</button>";
-        Pager.fit(cd, { keep: true });
+        $(".why", cd).scrollIntoView({ block: "nearest" });
         $("#qNext2").onclick = function () { sfx("tap"); Read.stop(); i++; one(); };
       }
     }
@@ -771,8 +783,9 @@ var C2G = {
     var c = C2S.get(), self = this, p = C2S.part(sl, v);
     if (!p || !C2S.has(c, sl, v) || C2.KIT.build[sl] === v) return;
     var get = C2S.sellPrice(p);
-    ovl("<div class='big'>💰</div><div style='text-align:center;margin-top:8px'>" + bi("把" + p.zh + "賣回給店裡，拿回 " + get + " 元？（買的價錢的八成）", "Sell the " + p.en + " back to the store for " + money(get) + "? (80% of the price)") + "</div><div class='act'><button class='btn white' id='slN'>" + bi("先不要", "Not now") + "</button><button class='btn red' id='slY'>" + bi("賣！", "Sell!") + "</button></div>");
-    Read.pair("賣掉" + p.zh + "，拿回 " + get + " 元？", "Sell the " + p.en + " for NT$" + get + "?");
+    var question = ["把" + p.zh + "賣回給店裡，拿回 " + get + " 元？（買的價錢的八成）", "Sell the " + p.en + " back to the store for " + money(get) + "? (80% of the price)"];
+    ovl("<div class='big'>💰</div><div class='dialogueLine'>" + readWords(question[0], question[1]) + dialogueReplay(question[0], question[1]) + "</div><div class='act'><button class='btn white' id='slN'>" + bi("先不要", "Not now") + "</button><button class='btn red' id='slY'>" + bi("賣！", "Sell!") + "</button></div>");
+    Read.pair(question[0], question[1]);
     $("#slN").onclick = function () { closeOvl(); Read.stop(); };
     $("#slY").onclick = function () { closeOvl(); Read.stop();
       var k = sl + ":" + v; c.owned[k] = Math.max(0, (c.owned[k] || 1) - 1); c.money += get; c.toolbox = c.toolbox.filter(function (x) { return x !== k; });
@@ -780,7 +793,7 @@ var C2G = {
       save(); sfx("win"); self.shop("buy"); Read.pair("賣掉了，拿回 " + get + " 元。", "Sold! You got NT$" + get + " back."); };
   },
   confirm: function (q, yes, no, extra) {
-    ovl((extra || "<div class='big'>🛒</div>") + "<div style='text-align:center;margin-top:8px'>" + bi(q[0], q[1]) + "</div><div class='act'><button class='btn white' id='cfN'>" + bi("先不要", "Not now") + "</button><button class='btn red' id='cfY'>" + bi("買！", "Buy!") + "</button></div>");
+    ovl((extra || "<div class='big'>🛒</div>") + "<div class='dialogueLine'>" + readWords(q[0], q[1]) + dialogueReplay(q[0], q[1]) + "</div><div class='act'><button class='btn white' id='cfN'>" + bi("先不要", "Not now") + "</button><button class='btn red' id='cfY'>" + bi("買！", "Buy!") + "</button></div>");
     Read.pair(q[0], q[1]);
     $("#cfY").onclick = function () { closeOvl(); Read.stop(); yes(); }; $("#cfN").onclick = function () { closeOvl(); Read.stop(); no(); };
   },
@@ -933,7 +946,7 @@ var C2G = {
       var av = kinds.map(function (k, i) { return k.min <= lvl ? i : -1; }).filter(function (i) { return i >= 0; });
       var ok = av.length > 1 ? av.filter(function (i) { return i !== lastK; }) : av, ki = ok[R(ok.length)]; lastK = ki;
       var q = kinds[ki].f(lvl), tries = 0, done = false; self._q = q; // for automated tests
-      var cd = self.card("<div class='pin c2sub'>" + job.ic + " " + (n + 1) + " / " + N + " <span class='lv'>" + stars(lvl) + "</span>　" + bi(q.say[0], q.say[1]) + "</div>" + q.html + "<div class='why'></div>");
+      var cd = self.card("<div class='pin c2sub'>" + job.ic + " " + (n + 1) + " / " + N + " <span class='lv'>" + stars(lvl) + "</span>　" + readWords(q.say[0], q.say[1]) + dialogueReplay(q.say[0], q.say[1]) + "</div>" + q.html + "<div class='why'></div>");
       Read.pair(q.say[0], q.say[1]);
       function right(b) { if (done) return; done = true; if (b) b.classList.add("ok"); sfx("ding"); if (tries === 0) bonus += 10; n++; Read.pair("答對了！", "Right!"); setTimeout(one, 1000); }
       function wrong(b, hint) {
@@ -1097,7 +1110,7 @@ var C2G = {
           c.activeCrew.push(person.id);
         } else {
           ovl("<div class='crewSpeech'>" + (person.art ? "<img src='" + A(person.art) + "' alt=''>" : "") +
-            "<div><b>" + bi(person.name[0], person.name[1]) + "</b><div class='tip'>" + readWords(person.invite[0], person.invite[1]) +
+            "<div><b>" + bi(person.name[0], person.name[1]) + "</b><div class='tip dialogueLine'>" + readWords(person.invite[0], person.invite[1]) + dialogueReplay(person.invite[0], person.invite[1]) +
             "</div></div></div><div class='act'><button class='btn white' id='crewLater'>" + bi("稍後", "Later") +
             "</button><button class='btn blue' id='crewJoin'>" + bi("加入隊伍", "Join the team") + "</button></div>");
           Read.pair(person.invite[0], person.invite[1]);
@@ -1208,8 +1221,8 @@ var C2G = {
     var options = shuffle(lesson.a.map(function (answer, index) { return { text: answer, correct: index === 0 }; }));
     this.frame(["旅行筆記", "Travel lesson"]);
     var card = this.card(this.say("benny", lesson.teach[0], lesson.teach[1]) +
-      "<div class='box'><b>" + readWords(lesson.q[0], lesson.q[1]) + "</b><div class='act'>" + options.map(function (option, index) {
-        return "<button class='btn white' data-field-answer='" + index + "'>" + bi(option.text[0], option.text[1]) + "</button>";
+      "<div class='box'><div class='dialogueLine'>" + readWords(lesson.q[0], lesson.q[1]) + dialogueReplay(lesson.q[0], lesson.q[1]) + "</div><div class='act'>" + options.map(function (option, index) {
+        return "<div class='spokenAnswer'><button class='btn white' data-field-answer='" + index + "'>" + bi(option.text[0], option.text[1]) + "</button>" + dialogueReplay(option.text[0], option.text[1]) + "</div>";
       }).join("") + "</div><div id='fieldFeedback' role='status'></div></div>" +
       "<div class='act'><button class='btn blue' id='fieldBack'>" + bi("返回探索", "Back to scouting") + "</button></div>", { scroll: true });
     if (!G.tester && window.KA) KA.shown();
@@ -1220,7 +1233,7 @@ var C2G = {
         attempts++;
         if (!G.tester && window.KA) KA.answer({ qid: "travel-" + cup.chapter, q: lesson.q[1], given: answer.text[1],
           expected: lesson.a[0][1], correct: answer.correct, tryNo: attempts, topic: lesson.topic });
-        $("#fieldFeedback").innerHTML = readWords(lesson.why[0], lesson.why[1]);
+        $("#fieldFeedback").innerHTML = "<div class='dialogueLine'>" + readWords(lesson.why[0], lesson.why[1]) + dialogueReplay(lesson.why[0], lesson.why[1]) + "</div>";
         Read.pair(lesson.why[0], lesson.why[1]);
         if (answer.correct) $$("[data-field-answer]", card).forEach(function (choice) { choice.disabled = true; });
         else button.disabled = true;
@@ -1247,8 +1260,8 @@ var C2G = {
     var answers = shuffle(question[1].map(function (answer, index) { return { text: answer, correct: index === 0 }; }));
     this.frame(["賽前練習", "Pit lesson"]);
     var card = this.card(this.say("kai", lesson.teach[0], lesson.teach[1]) +
-      "<div class='box'><b>" + bi(question[0][0], question[0][1]) + "</b><div class='act'>" + answers.map(function (answer, index) {
-        return "<button class='btn white' data-lesson-answer='" + index + "'>" + bi(answer.text[0], answer.text[1]) + "</button>";
+      "<div class='box'><div class='dialogueLine'>" + readWords(question[0][0], question[0][1]) + dialogueReplay(question[0][0], question[0][1]) + "</div><div class='act'>" + answers.map(function (answer, index) {
+        return "<div class='spokenAnswer'><button class='btn white' data-lesson-answer='" + index + "'>" + bi(answer.text[0], answer.text[1]) + "</button>" + dialogueReplay(answer.text[0], answer.text[1]) + "</div>";
       }).join("") + "</div></div><div class='act'><button class='btn white' id='lessonSkip'>" + bi("回維修區", "Back to pit") + "</button></div>");
     if (!G.tester && window.KA) KA.shown();
     $("#lessonSkip").onclick = function () { Read.stop(); self.pit(cup, slot); };
@@ -1323,7 +1336,7 @@ var C2G = {
         self.shopSlot = missing[0][0];
         var msg = ["比賽前先裝好：" + missing.map(function (p) { return p[1]; }).join("、"),
           "Fit these before racing: " + missing.map(function (p) { return p[2]; }).join(", ")];
-        ovl("<div class='tip'>" + bi(msg[0], msg[1]) + "</div><div class='act'><button class='btn blue' id='missingFit'>" +
+        ovl("<div class='tip dialogueLine'>" + readWords(msg[0], msg[1]) + dialogueReplay(msg[0], msg[1]) + "</div><div class='act'><button class='btn blue' id='missingFit'>" +
           bi("去裝零件", "Fit parts") + "</button><button class='btn white' id='missingShop'>" + bi("去模型店", "Hobby store") + "</button></div>");
         Read.pair(msg[0], msg[1]);
         $("#missingFit").onclick = function () { closeOvl(); self.shop("equip"); };
@@ -1335,8 +1348,10 @@ var C2G = {
         save();
       }
       if (c.needsRepair) {
-        ovl("<div class='tip'>" + bi("車子脫軌了。檢查滾輪，再重新固定零件。", "The car left its lane. Check the rollers and secure the parts before trying again.") +
+        var repair = ["車子脫軌了。檢查滾輪，再重新固定零件。", "The car left its lane. Check the rollers and secure the parts before trying again."];
+        ovl("<div class='tip dialogueLine'>" + readWords(repair[0], repair[1]) + dialogueReplay(repair[0], repair[1]) +
           "</div><div class='act'><button class='btn blue' id='repairCar'>" + bi("免費修理", "Repair for free") + "</button></div>");
+        Read.pair(repair[0], repair[1]);
         $("#repairCar").onclick = function () {
           c.needsRepair = false;
           save();

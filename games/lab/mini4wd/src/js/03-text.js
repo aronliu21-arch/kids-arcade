@@ -41,6 +41,10 @@ function readWords(z, e) {
   return "<span class='bi'><span class='z'>" + zh(personalText(z), true) +
     "</span><span class='e'>" + englishWords(personalText(e)) + "</span></span>";
 }
+function dialogueReplay(z, e, pitch) {
+  return '<button type="button" class="btn white dialogueAudio" aria-label="再聽一次 · Read aloud" data-dialogue-zh="' +
+    esc(z) + '" data-dialogue-en="' + esc(e) + '" data-dialogue-pitch="' + (pitch || 1) + '">🔊</button>';
+}
 function $(s, r) { return (r || document).querySelector(s); }
 function $$(s, r) { return Array.prototype.slice.call((r || document).querySelectorAll(s)); }
 function shuffle(a) { a = a.slice(); for (var i = a.length - 1; i > 0; i--) { var j = Math.random() * (i + 1) | 0, t = a[i]; a[i] = a[j]; a[j] = t; } return a; }
@@ -62,7 +66,7 @@ var Read = {
     this.say(z, e, pitch, onEnd);
   },
   say: function (z, e, pitch, onEnd) {
-    if (!window.KAVoice) { if (onEnd) onEnd(); return; }
+    if (KAKit.muted() || !window.KAVoice) { if (onEnd) onEnd(); return; }
     z=personalText(z); e=personalText(e);
     if (this.lang === "zh" && z) e = ""; else if (this.lang === "en" && e) z = "";
     this.speak([[e, "en-US"], [z, "zh-TW"]].filter(function (p) { return p[0]; }), { pitch: pitch || 1, onEnd: onEnd });

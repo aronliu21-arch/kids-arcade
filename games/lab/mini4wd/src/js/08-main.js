@@ -48,11 +48,16 @@
     if (!event.target.closest(".speakWord")) storyNext();
   };
   document.addEventListener("click", function (event) {
+    var replay = event.target.closest(".dialogueAudio");
+    if (replay) {
+      Read.say(replay.dataset.dialogueZh, replay.dataset.dialogueEn, +replay.dataset.dialoguePitch);
+      return;
+    }
     var word = event.target.closest(".speakWord");
     if (!word || KAKit.muted() || !window.KAVoice) return;
     Read.speak([[word.dataset.speakWord, word.lang]], { rate: word.lang === "zh-TW" ? 0.75 : 0.82 });
   });
-  $("#dSay").onclick = function (e) { e.stopPropagation(); var ln = SCENES[Story.key].lines[Story.i]; Read.pair(ln[1], ln[2], CAST[ln[0]].pitch); };
+  $("#dSay").onclick = function (e) { e.stopPropagation(); var ln = SCENES[Story.key].lines[Story.i]; Read.say(ln[1], ln[2], CAST[ln[0]].pitch); };
   var engLbl = function () { $("#engBtn").textContent = Engine.off() ? "🏎️🔇" : "🏎️🔈"; }; engLbl();
   $("#engBtn").onclick = function () { sfx("tap"); var off = Engine.toggle(); engLbl(); Read.pair(off ? "引擎聲關掉了" : "引擎聲打開了", off ? "Engine sound off" : "Engine sound on"); };
   $("#camBtn").onclick = function () { sfx("tap"); Race.camMode = { auto: "chase", chase: "iso", iso: "auto" }[Race.camMode]; DB.settings = DB.settings || {}; DB.settings.cam = Race.camMode; DB.save(); Race.camLabel(); Race.camT = -9; var c = Race.CAMS[Race.camMode]; Read.pair(c[1], c[2]); };
@@ -83,7 +88,7 @@ window.__test = {
     if (CUR === "sTune") { Object.keys(BEST).forEach(function (k) { var o = $("#tCard .opt[data-k='" + k + "'][data-v='" + BEST[k] + "']"); if (o) o.click(); }); return $("#tGo").click(); }
     if (CUR === "sGarage") {
       var nx = $("#qNext"); if (nx) return nx.click();
-      var q = $$(".ans .btn", $("#gCard")); if (q.length) { var p = PARTS[Garage.step]; q.forEach(function (bt) { if (bt.textContent.indexOf(p.q.a[0][1]) >= 0) bt.click(); }); return; }
+      var q = $$(".ans [data-i]", $("#gCard")); if (q.length) { var p = PARTS[Garage.step]; q.forEach(function (bt) { if (bt.textContent.indexOf(p.q.a[0][1]) >= 0) bt.click(); }); return; }
       var p2 = PARTS[Garage.step]; if (p2.pick) { var o2 = $("#gCard .opt[data-v='" + BEST[p2.pick.key] + "']"); if (o2) o2.click(); }
       if (Garage.flipCircuit) { Garage.flipCircuit(); Garage.flipCircuit = null; }
       return $("#gInstall").click();

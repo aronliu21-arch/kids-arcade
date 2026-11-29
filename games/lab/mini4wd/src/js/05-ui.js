@@ -79,8 +79,10 @@ function editIdentity(done, kind, required) {
   var limit = isTeam || isCar ? 24 : 18;
   var title = isCar ? bi("替車子取名", "Name your car") : isTeam ? bi("建立隊伍", "Name your team") : bi("英雄名稱", "Name your hero");
   var label = isCar ? bi("車子名稱", "Car name") : isTeam ? bi("隊伍名稱", "Team name") : bi("英雄名稱", "Hero name");
+  var spoken = isCar ? ["替車子取名", "Name your car"] : isTeam ? ["建立隊伍", "Name your team"] : ["英雄名稱", "Name your hero"];
   var preview="<div class='identityHero'><img src='"+A(heroAsset("body"))+"' alt=''></div>";
-  ovl("<div class='identityTitle'>"+title+"</div>"+preview+"<div class='identityForm'><label for='identityInput'>"+label+"<input type='text' inputmode='text' id='identityInput' maxlength='"+limit+"' autocomplete='off' autocapitalize='words' spellcheck='false'></label><div id='identityError' role='alert' style='color:#b42318'></div></div><div class='act'>"+(required?"":"<button class='btn white' id='identityCancel'>"+bi("取消","Cancel")+"</button>")+"<button class='btn blue' id='identityOK'>"+bi("儲存","Save")+" ▶</button></div>",true);
+  ovl("<div class='identityTitle dialogueLine'>"+title+dialogueReplay(spoken[0], spoken[1])+"</div>"+preview+"<div class='identityForm'><label for='identityInput'>"+label+"<input type='text' inputmode='text' id='identityInput' maxlength='"+limit+"' autocomplete='off' autocapitalize='words' spellcheck='false'></label><div id='identityError' role='alert' style='color:#b42318'></div></div><div class='act'>"+(required?"":"<button class='btn white' id='identityCancel'>"+bi("取消","Cancel")+"</button>")+"<button class='btn blue' id='identityOK'>"+bi("儲存","Save")+" ▶</button></div>",true);
+  Read.pair(spoken[0], spoken[1]);
   var input=$("#identityInput");input.value=k[field]||"";
   if($("#identityCancel"))$("#identityCancel").onclick=function(){closeOvl();refreshMenu();};
   function confirmName(){var name=cleanRacerName(input.value,limit);if(!name){$("#identityError").innerHTML=bi("請輸入名稱","Enter a name");return;}k[field]=name;if(isTeam)k.teamFormed=true;else if(!isCar)k.heroNamed=true;applyIdentity();save();input.blur();closeOvl();refreshMenu();if(done)done();}
@@ -304,7 +306,7 @@ function go(stage) {
 }
 function maxSays(adv, buttons) {
   var a = ADVICE[adv];
-  ovl("<div class='who'><img src='" + A("p_max") + "' alt=''><div>" + bi(a[0], a[1]) + "</div></div><div class='act'>" + buttons + "</div>");
+  ovl("<div class='who dialogueLine'><img src='" + A("p_max") + "' alt=''><div>" + readWords(a[0], a[1]) + "</div>" + dialogueReplay(a[0], a[1], CAST.max.pitch) + "</div><div class='act'>" + buttons + "</div>");
   Read.pair(a[0], a[1], CAST.max.pitch);
 }
 function finishEpisode() {

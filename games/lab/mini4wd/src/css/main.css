@@ -596,3 +596,35 @@ img.food.big{height:58px;max-width:80px}
   .dlg{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:end;gap:8px 14px}
   .dlg .dialogueCopy{min-width:0}
 }
+
+/* Replay is separate from selecting an answer or advancing the conversation. */
+.dialogueLine{display:flex;align-items:center;gap:8px}
+.dialogueLine>.bi,.c2say>div{min-width:0;flex:1}
+.dialogueAudio.btn{flex:none;min-width:44px;min-height:44px;padding:3px 7px;font-size:17px}
+
+.schoolLab{width:100%;min-width:0;flex:1;background:#e7f3fb;border-radius:12px;padding:clamp(7px,1.5vw,16px);color:#132c49;display:flex;flex-direction:column;gap:7px}
+.labHead{display:grid;gap:3px}
+.labInstruction{display:flex;align-items:center;justify-content:space-between;gap:6px}
+.labControls{display:flex;flex-wrap:wrap;gap:6px}
+.labControls .btn{font-size:clamp(13px,1.5vw,17px);padding:4px 9px;min-height:44px}
+.labResult{background:#fff;border-radius:7px;min-height:40px;padding:7px;overflow-wrap:anywhere}
+.labResult>.dialogueAudio{margin-inline-start:8px}
+.labCircuit{display:flex;justify-content:center;align-items:center;gap:12px}
+.labCircuit img,.labCircuit svg{height:clamp(36px,13vh,125px);max-width:28%;object-fit:contain}
+.labCircuit svg path{fill:none;stroke:#536c82;stroke-width:7}
+.labCircuit svg circle{fill:#8d9dad}
+.labCircuit.powered svg path{stroke:#196847}
+.labCircuit.powered svg circle{fill:#e6a900}
+.labCircuit.powered img:last-child{animation:labMotor .35s linear infinite alternate}
+@keyframes labMotor{to{transform:translateY(-2px)}}
+@media(prefers-reduced-motion:reduce){.labCircuit.powered img:last-child{animation:none}}
+.labTiming{height:30px;border-radius:8px;background:#bdccdb;position:relative;margin:8px 14px}
+.labStraight{position:absolute;left:38%;width:38%;inset-block:0;background:#66bb8b}
+.labMarker{position:absolute;left:0;top:50%;transform:translate(-50%,-50%);pointer-events:none}
+.labMarker img{width:24px;height:32px;object-fit:contain}
+.labRoute{font-size:.85rem;font-weight:800}
+.labRaceRows>div{display:grid;grid-template-columns:minmax(85px,1fr) minmax(36px,2fr) minmax(65px,1fr);align-items:center;gap:6px;padding:4px 0}
+.labResultBar{height:10px;background:#d6e5ef;border-radius:5px}
+.labResultBar i{display:block;height:100%;background:#1766a4;border-radius:5px;transition:width .25s ease}
+#sGarage .spokenAnswer{display:flex;gap:5px;align-items:stretch;min-width:0}
+#sGarage .spokenAnswer>[data-i],#sC2 .spokenAnswer>[data-field-answer],#sC2 .spokenAnswer>[data-lesson-answer]{flex:1;min-width:0}

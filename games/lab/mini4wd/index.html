@@ -604,6 +604,38 @@ img.food.big{height:58px;max-width:80px}
   .dlg{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:end;gap:8px 14px}
   .dlg .dialogueCopy{min-width:0}
 }
+
+/* Replay is separate from selecting an answer or advancing the conversation. */
+.dialogueLine{display:flex;align-items:center;gap:8px}
+.dialogueLine>.bi,.c2say>div{min-width:0;flex:1}
+.dialogueAudio.btn{flex:none;min-width:44px;min-height:44px;padding:3px 7px;font-size:17px}
+
+.schoolLab{width:100%;min-width:0;flex:1;background:#e7f3fb;border-radius:12px;padding:clamp(7px,1.5vw,16px);color:#132c49;display:flex;flex-direction:column;gap:7px}
+.labHead{display:grid;gap:3px}
+.labInstruction{display:flex;align-items:center;justify-content:space-between;gap:6px}
+.labControls{display:flex;flex-wrap:wrap;gap:6px}
+.labControls .btn{font-size:clamp(13px,1.5vw,17px);padding:4px 9px;min-height:44px}
+.labResult{background:#fff;border-radius:7px;min-height:40px;padding:7px;overflow-wrap:anywhere}
+.labResult>.dialogueAudio{margin-inline-start:8px}
+.labCircuit{display:flex;justify-content:center;align-items:center;gap:12px}
+.labCircuit img,.labCircuit svg{height:clamp(36px,13vh,125px);max-width:28%;object-fit:contain}
+.labCircuit svg path{fill:none;stroke:#536c82;stroke-width:7}
+.labCircuit svg circle{fill:#8d9dad}
+.labCircuit.powered svg path{stroke:#196847}
+.labCircuit.powered svg circle{fill:#e6a900}
+.labCircuit.powered img:last-child{animation:labMotor .35s linear infinite alternate}
+@keyframes labMotor{to{transform:translateY(-2px)}}
+@media(prefers-reduced-motion:reduce){.labCircuit.powered img:last-child{animation:none}}
+.labTiming{height:30px;border-radius:8px;background:#bdccdb;position:relative;margin:8px 14px}
+.labStraight{position:absolute;left:38%;width:38%;inset-block:0;background:#66bb8b}
+.labMarker{position:absolute;left:0;top:50%;transform:translate(-50%,-50%);pointer-events:none}
+.labMarker img{width:24px;height:32px;object-fit:contain}
+.labRoute{font-size:.85rem;font-weight:800}
+.labRaceRows>div{display:grid;grid-template-columns:minmax(85px,1fr) minmax(36px,2fr) minmax(65px,1fr);align-items:center;gap:6px;padding:4px 0}
+.labResultBar{height:10px;background:#d6e5ef;border-radius:5px}
+.labResultBar i{display:block;height:100%;background:#1766a4;border-radius:5px;transition:width .25s ease}
+#sGarage .spokenAnswer{display:flex;gap:5px;align-items:stretch;min-width:0}
+#sGarage .spokenAnswer>[data-i],#sC2 .spokenAnswer>[data-field-answer],#sC2 .spokenAnswer>[data-lesson-answer]{flex:1;min-width:0}
 </style>
 </head>
 <body>
@@ -738,6 +770,7 @@ Object.assign(ZYC, {"款":"ㄎㄨㄢˇ","止":"ㄓˇ","示":"ㄕˋ"});
 Object.assign(ZYC, {"卻":"ㄑㄩㄝˋ","另":"ㄌㄧㄥˋ","嗯":"ㄣ","懂":"ㄉㄨㄥˇ","捨":"ㄕㄜˇ","搭":"ㄉㄚ","晃":"ㄏㄨㄤˋ","暖":"ㄋㄨㄢˇ","求":"ㄑㄧㄡˊ","浪":"ㄌㄤˋ","牢":"ㄌㄠˊ","獲":"ㄏㄨㄛˋ","略":"ㄌㄩㄝˋ","策":"ㄘㄜˋ","若":"ㄖㄨㄛˋ","處":"ㄔㄨˋ","議":"ㄧˋ","趟":"ㄊㄤˋ","錶":"ㄅㄧㄠˇ","降":"ㄐㄧㄤˋ","顯":"ㄒㄧㄢˇ","鬆":"ㄙㄨㄥ"});
 Object.assign(ZYR, {"處理":"ㄔㄨˇ ㄌㄧˇ","暖身":"ㄋㄨㄢˇ ㄕㄣ","同一把":"ㄊㄨㄥˊ ㄧˋ ㄅㄚˇ"});
 Object.assign(ZYC, {"調":"ㄊㄧㄠˊ"});
+Object.assign(ZYC, {"域":"ㄩˋ","尚":"ㄕㄤˋ"});
 /* ===== Story, parts and science content (all bilingual) ===== */
 var CAST = {
   lucas: { zh: "賽車手", en: "Racer", img: "hero-B1_neutral", col: "#1c7ed6", pitch: 1.25 },
@@ -1062,6 +1095,10 @@ function readWords(z, e) {
   return "<span class='bi'><span class='z'>" + zh(personalText(z), true) +
     "</span><span class='e'>" + englishWords(personalText(e)) + "</span></span>";
 }
+function dialogueReplay(z, e, pitch) {
+  return '<button type="button" class="btn white dialogueAudio" aria-label="再聽一次 · Read aloud" data-dialogue-zh="' +
+    esc(z) + '" data-dialogue-en="' + esc(e) + '" data-dialogue-pitch="' + (pitch || 1) + '">🔊</button>';
+}
 function $(s, r) { return (r || document).querySelector(s); }
 function $$(s, r) { return Array.prototype.slice.call((r || document).querySelectorAll(s)); }
 function shuffle(a) { a = a.slice(); for (var i = a.length - 1; i > 0; i--) { var j = Math.random() * (i + 1) | 0, t = a[i]; a[i] = a[j]; a[j] = t; } return a; }
@@ -1083,7 +1120,7 @@ var Read = {
     this.say(z, e, pitch, onEnd);
   },
   say: function (z, e, pitch, onEnd) {
-    if (!window.KAVoice) { if (onEnd) onEnd(); return; }
+    if (KAKit.muted() || !window.KAVoice) { if (onEnd) onEnd(); return; }
     z=personalText(z); e=personalText(e);
     if (this.lang === "zh" && z) e = ""; else if (this.lang === "en" && e) z = "";
     this.speak([[e, "en-US"], [z, "zh-TW"]].filter(function (p) { return p[0]; }), { pitch: pitch || 1, onEnd: onEnd });
@@ -1343,8 +1380,10 @@ function editIdentity(done, kind, required) {
   var limit = isTeam || isCar ? 24 : 18;
   var title = isCar ? bi("替車子取名", "Name your car") : isTeam ? bi("建立隊伍", "Name your team") : bi("英雄名稱", "Name your hero");
   var label = isCar ? bi("車子名稱", "Car name") : isTeam ? bi("隊伍名稱", "Team name") : bi("英雄名稱", "Hero name");
+  var spoken = isCar ? ["替車子取名", "Name your car"] : isTeam ? ["建立隊伍", "Name your team"] : ["英雄名稱", "Name your hero"];
   var preview="<div class='identityHero'><img src='"+A(heroAsset("body"))+"' alt=''></div>";
-  ovl("<div class='identityTitle'>"+title+"</div>"+preview+"<div class='identityForm'><label for='identityInput'>"+label+"<input type='text' inputmode='text' id='identityInput' maxlength='"+limit+"' autocomplete='off' autocapitalize='words' spellcheck='false'></label><div id='identityError' role='alert' style='color:#b42318'></div></div><div class='act'>"+(required?"":"<button class='btn white' id='identityCancel'>"+bi("取消","Cancel")+"</button>")+"<button class='btn blue' id='identityOK'>"+bi("儲存","Save")+" ▶</button></div>",true);
+  ovl("<div class='identityTitle dialogueLine'>"+title+dialogueReplay(spoken[0], spoken[1])+"</div>"+preview+"<div class='identityForm'><label for='identityInput'>"+label+"<input type='text' inputmode='text' id='identityInput' maxlength='"+limit+"' autocomplete='off' autocapitalize='words' spellcheck='false'></label><div id='identityError' role='alert' style='color:#b42318'></div></div><div class='act'>"+(required?"":"<button class='btn white' id='identityCancel'>"+bi("取消","Cancel")+"</button>")+"<button class='btn blue' id='identityOK'>"+bi("儲存","Save")+" ▶</button></div>",true);
+  Read.pair(spoken[0], spoken[1]);
   var input=$("#identityInput");input.value=k[field]||"";
   if($("#identityCancel"))$("#identityCancel").onclick=function(){closeOvl();refreshMenu();};
   function confirmName(){var name=cleanRacerName(input.value,limit);if(!name){$("#identityError").innerHTML=bi("請輸入名稱","Enter a name");return;}k[field]=name;if(isTeam)k.teamFormed=true;else if(!isCar)k.heroNamed=true;applyIdentity();save();input.blur();closeOvl();refreshMenu();if(done)done();}
@@ -1568,7 +1607,7 @@ function go(stage) {
 }
 function maxSays(adv, buttons) {
   var a = ADVICE[adv];
-  ovl("<div class='who'><img src='" + A("p_max") + "' alt=''><div>" + bi(a[0], a[1]) + "</div></div><div class='act'>" + buttons + "</div>");
+  ovl("<div class='who dialogueLine'><img src='" + A("p_max") + "' alt=''><div>" + readWords(a[0], a[1]) + "</div>" + dialogueReplay(a[0], a[1], CAST.max.pitch) + "</div><div class='act'>" + buttons + "</div>");
   Read.pair(a[0], a[1], CAST.max.pitch);
 }
 function finishEpisode() {
@@ -1630,7 +1669,7 @@ var Garage = {
       (p.demo ? "<div class='demo' id='demo'></div>" : "") +
       (p.pick ? pickHTML(p.pick, k.build, false) : "") +
       "<div class='act'><button class='btn blue' id='gInstall'>🔧 " + bi("裝上去", "Install") + " ▶</button></div>";
-    $("#readGarageLesson").onclick = readLesson;
+    $("#readGarageLesson").onclick = function () { Read.say(lesson[0], lesson[1]); };
     $$(".opt", c).forEach(function (b) {
       b.onclick = function () {
         sfx("pop"); k.build[b.dataset.k] = b.dataset.v; self.picked = true; save();
@@ -1652,14 +1691,14 @@ var Garage = {
     var ans = shuffle(q.a.map(function (a, i) { return { a: a, ok: i === 0 }; }));
     $("#gCard").innerHTML = "<div class='top'><img class='pimg' src='" + A(p.img) + "' alt=''><h2>" + bi("科學問題", "Science question") + "</h2></div>" +
       "<div class='quiz'><div class='qq'>" + readWords(q.zh, q.en) + " <button class='say' id='qSay'>🔊</button></div><div class='ans'>" +
-      ans.map(function (x, i) { return "<button class='btn' data-i='" + i + "'>" + bi(x.a[0], x.a[1]) + "</button>"; }).join("") +
+      ans.map(function (x, i) { return "<div class='spokenAnswer'><button class='btn' data-i='" + i + "'>" + bi(x.a[0], x.a[1]) + "</button>" + dialogueReplay(x.a[0], x.a[1]) + "</div>"; }).join("") +
       "</div><div class='fb' id='qFb'></div><div class='act' id='qAct'></div></div>";
-    $("#qSay").onclick = function () { Read.pair(q.zh, q.en); };
+    $("#qSay").onclick = function () { Read.say(q.zh, q.en); };
     $("#gTitle .gpart").innerHTML = bi("科學問題：" + p.zh, "Science question: " + p.en);
     Pager.fit($("#gCard"), { blocks: function () { return [$("#gCard .top"), $("#gCard .qq"), $("#gCard .ans"), $("#qFb")]; }, act: function () { return $("#qAct"); } });
     Read.pair(q.zh, q.en);
     if (!G.tester && window.KA) KA.shown();
-    $$(".ans .btn", $("#gCard")).forEach(function (b) {
+    $$(".ans [data-i]", $("#gCard")).forEach(function (b) {
       b.onclick = function () {
         var x = ans[+b.dataset.i]; tries++;
         if (!G.tester && window.KA) KA.answer({
@@ -1674,7 +1713,7 @@ var Garage = {
         } else {
           b.classList.add("no"); b.disabled = true; sfx("buzz");
           if (tries >= 2) {
-            $$(".ans .btn", $("#gCard")).forEach(function (o) { if (ans[+o.dataset.i].ok) o.classList.add("ok"); });
+            $$(".ans [data-i]", $("#gCard")).forEach(function (o) { if (ans[+o.dataset.i].ok) o.classList.add("ok"); });
             if (!k.quizDone[p.id]) k.quizDone[p.id] = -1;
             self.after(["正確答案在這裡：", "Here's the right answer:"], q.why);
           } else { $("#qFb").innerHTML = bi("再試一次！", "Try again!"); Pager.fit($("#gCard"), { blocks: function () { return [$("#gCard .top"), $("#gCard .qq"), $("#gCard .ans"), $("#qFb")]; }, act: function () { return $("#qAct"); }, find: function () { return $("#gCard .ans"); } }); Read.pair("再試一次！", "Try again!"); }
@@ -1684,7 +1723,7 @@ var Garage = {
   },
   after: function (head, why) {
     var self = this;
-    $$(".ans .btn", $("#gCard")).forEach(function (o) { o.disabled = true; });
+    $$(".ans [data-i]", $("#gCard")).forEach(function (o) { o.disabled = true; });
     $("#qFb").innerHTML = bi(head[0], head[1]) + "<div class='tip'>" + readWords(why[0], why[1]) + "</div>";
     Read.pair(head[0] + why[0], head[1] + " " + why[1]);
     var last = this.step === PARTS.length - 1;
@@ -3294,7 +3333,13 @@ var C2G = {
     setTimeout(function () { Pager.fit(cd, opt || {}); }, 0);
     return cd;
   },
-  say: function (who, z, e) { var c = CAST[who]; Read.pair(z, e, c.pitch); return "<div class='c2say'>" + (c.img ? "<img src='" + A(c.img) + "' alt=''>" : "<span class='ic'>" + c.ic + "</span>") + "<div><b style='color:" + c.col + "'>" + zh(c.zh) + " " + esc(c.en) + "</b>" + readWords(z, e) + "</div></div>"; },
+  say: function (who, z, e, hideReplay) {
+    var c = CAST[who];
+    if (!hideReplay) Read.pair(z, e, c.pitch);
+    return "<div class='c2say'>" + (c.img ? "<img src='" + A(c.img) + "' alt=''>" : "<span class='ic'>" + c.ic + "</span>") +
+      "<div><b style='color:" + c.col + "'>" + zh(c.zh) + " " + esc(c.en) + "</b>" + readWords(z, e) + "</div>" +
+      (hideReplay ? "" : dialogueReplay(z, e, c.pitch)) + "</div>";
+  },
   advance: function () { var c = C2S.get(); c.slot++; save(); this.town(); },
 
   /* ---------- start ---------- */
@@ -3410,28 +3455,33 @@ var C2G = {
     function card() {
       if (i >= L.cards.length) return quiz();
       var cd = L.cards[i];
-      self.card("<div class='c2sub'>" + L.ic + " " + bi(L.sub[0], L.sub[1]) + "</div>" + "<div class='wclk lessonContent'>" + self.say("teacher", cd[0], cd[1]) + schoolVisual(L, cd, i) + "</div>" + "<div class='act'><button class='btn white' id='lAgain'>🔊</button><button class='btn blue' id='lNext'>" + bi("下一張", "Next") + " ▶</button></div>", { scroll: true });
+      self.card("<div class='c2sub'>" + L.ic + " " + bi(L.sub[0], L.sub[1]) + "</div>" + "<div class='wclk lessonContent'>" + self.say("teacher", cd[0], cd[1], true) + (L.lab && i === 0 ? "<div class='schoolLab'></div>" : schoolVisual(L, cd, i)) + "</div>" + "<div class='act'><button class='btn white' id='lAgain' aria-label='再聽一次 · Read lesson aloud'>🔊</button><button class='btn blue' id='lNext'>" + bi("下一張", "Next") + " ▶</button></div>", { scroll: true });
+      if (L.lab && i === 0) mountSchoolLab($(".schoolLab"), L.lab);
       $("#lNext").onclick = function () { sfx("tap"); Read.stop(); i++; card(); };
-      $("#lAgain").onclick = function () { Read.pair(cd[0], cd[1], CAST.teacher.pitch); };
+      var instruction = $(".labInstruction .dialogueAudio");
+      var z = cd[0] + (instruction ? " " + instruction.dataset.dialogueZh : "");
+      var e = cd[1] + (instruction ? " " + instruction.dataset.dialogueEn : "");
+      Read.pair(z, e, CAST.teacher.pitch);
+      $("#lAgain").onclick = function () { Read.say(z, e, CAST.teacher.pitch); };
     }
     function quiz() {
       self.quiz(L.quiz, ["小考", "Quick quiz"], function (pts, max) {
-        var reward = "";
+        var reward = null;
         if (!review) c.lessons[key || L.day] = true;
         if (L.skill) {
           c.schoolSkills = c.schoolSkills || {};
           if (pts > 0 && !c.schoolSkills[L.id]) {
             c.schoolSkills[L.id] = true;
             var skill = SCHOOL_SKILLS[L.skill];
-            reward = bi("獲得 " + skill[0] + " " + skill[2], "Earned " + skill[2] + " " + skill[1]);
-          } else if (!c.schoolSkills[L.id]) reward = bi("可以複習並再試一次。", "Review and try again to earn this skill.");
+            reward = ["獲得 " + skill[0] + " " + skill[2], "Earned " + skill[2] + " " + skill[1]];
+          } else if (!c.schoolSkills[L.id]) reward = ["可以複習並再試一次。", "Review and try again to earn this skill."];
         }
         save();
         if (L.bonus) self.quiz([L.bonus], ["加分想一想", "Bonus challenge"], finish, { bonus: true });
         else finish();
         function finish() {
-          self.card(self.say("teacher", "上完課了！你得到 " + pts + " / " + max + " 分。", "Lesson done! You got " + pts + " / " + max + ".") +
-            (reward ? "<div class='tip'>" + reward + "</div>" : "") +
+          self.card(self.say("teacher", "上完課了！你得到 " + pts + " / " + max + " 分。" + (reward ? " " + reward[0] : ""),
+            "Lesson done! You got " + pts + " / " + max + "." + (reward ? " " + reward[1] : "")) +
             "<div class='act'><button class='btn blue' id='lDone'>" + (review ? bi("返回", "Back") : then ? bi("下一節課", "Next lesson") : bi("下課", "Class over")) + " ▶</button></div>");
           sfx("win");
           $("#lDone").onclick = function () { Read.stop(); if (then) then(); else C2G.advance(); };
@@ -3463,11 +3513,12 @@ var C2G = {
     function one() {
       if (i >= qs.length) return done(pts, qs.length * 2);
       var q = qs[i], tries = 0, order = q.a.map(function (_, j) { return j; }).sort(function () { return Math.random() - 0.5; });
-      var cd = self.card("<div class='c2sub teacherHeader'><img src='" + A(CAST.teacher.img) + "' alt=''>" + bi(title[0], title[1]) + " " + (i + 1) + " / " + qs.length + "</div><div class='quiz'>" + (q.clock ? "<div class='wclk'><div class='qq'>" + readWords(q.q[0], q.q[1]) + "</div>" + clockSVG(q.clock) + "</div>" : "<div class='qq'>" + readWords(q.q[0], q.q[1]) + "</div>") + "<div class='ans'>" +
+      var spokenQuestion = "<div class='dialogueLine'>" + readWords(q.q[0], q.q[1]) + dialogueReplay(q.q[0], q.q[1], CAST.teacher.pitch) + "</div>";
+      var cd = self.card("<div class='c2sub teacherHeader'><img src='" + A(CAST.teacher.img) + "' alt=''>" + bi(title[0], title[1]) + " " + (i + 1) + " / " + qs.length + "</div><div class='quiz'>" + (q.clock ? "<div class='wclk'><div class='qq'>" + spokenQuestion + "</div>" + clockSVG(q.clock) + "</div>" : "<div class='qq'>" + spokenQuestion + "</div>") + "<div class='ans'>" +
         order.map(function (j) { return "<div class='spokenAnswer'><button class='btn' data-j='" + j + "'>" + bi(q.a[j][0], q.a[j][1]) +
-          "</button><button class='btn white answerAudio' data-read-answer='" + j + "' aria-label='朗讀選項 · Read this answer'>🔊</button></div>"; }).join("") + "</div><div class='why'></div></div><div class='act'>" + (opt && opt.bonus ? "<button class='btn white' id='bonusSkip'>" + bi("先跳過", "Skip for now") + "</button>" : "") + "</div>");
+          "</button><button class='btn white answerAudio' data-read-answer='" + j + "' aria-label='朗讀選項 · Read this answer'>🔊</button></div>"; }).join("") + "</div><div class='why'></div></div><div class='act'>" + (opt && opt.bonus ? "<button class='btn white' id='bonusSkip'>" + bi("先跳過", "Skip for now") + "</button>" : "") + "</div>", { scroll: true });
       $$("[data-read-answer]", cd).forEach(function (button) {
-        button.onclick = function () { var answer = q.a[+button.dataset.readAnswer]; Read.pair(answer[0], answer[1], CAST.teacher.pitch); };
+        button.onclick = function () { var answer = q.a[+button.dataset.readAnswer]; Read.say(answer[0], answer[1], CAST.teacher.pitch); };
       });
       if ($("#bonusSkip")) $("#bonusSkip").onclick = function () { Read.stop(); done(pts, qs.length * 2); };
       Read.pair(q.q[0], q.q[1], CAST.teacher.pitch);
@@ -3485,13 +3536,13 @@ var C2G = {
       });
       function next(reveal) {
         $$(".ans [data-j]", cd).forEach(function (x) { x.disabled = true; });
-        $(".why", cd).innerHTML = "<div class='tip'>" + (reveal ? "👉 " : "✅ ") + readWords(q.why[0], q.why[1]) + "</div>";
+        $(".why", cd).innerHTML = "<div class='tip dialogueLine'>" + readWords(q.why[0], q.why[1]) + dialogueReplay(q.why[0], q.why[1], CAST.teacher.pitch) + "</div>";
         var cheers = [["答對了！太棒了！", "That's right! Great job!"], ["做得好！", "Well done!"], ["你想對了！", "You figured it out!"]];
         var cheer = cheers[i % cheers.length];
         if (!reveal) $(".why", cd).insertAdjacentHTML("afterbegin", "<strong>" + bi(cheer[0], cheer[1]) + "</strong>");
         Read.pair((reveal ? "" : cheer[0]) + q.why[0], (reveal ? "" : cheer[1] + " ") + q.why[1], CAST.teacher.pitch);
         $(".act", cd).innerHTML = "<button class='btn blue' id='qNext2'>" + bi("下一題", "Next") + " ▶</button>";
-        Pager.fit(cd, { keep: true });
+        $(".why", cd).scrollIntoView({ block: "nearest" });
         $("#qNext2").onclick = function () { sfx("tap"); Read.stop(); i++; one(); };
       }
     }
@@ -3763,8 +3814,9 @@ var C2G = {
     var c = C2S.get(), self = this, p = C2S.part(sl, v);
     if (!p || !C2S.has(c, sl, v) || C2.KIT.build[sl] === v) return;
     var get = C2S.sellPrice(p);
-    ovl("<div class='big'>💰</div><div style='text-align:center;margin-top:8px'>" + bi("把" + p.zh + "賣回給店裡，拿回 " + get + " 元？（買的價錢的八成）", "Sell the " + p.en + " back to the store for " + money(get) + "? (80% of the price)") + "</div><div class='act'><button class='btn white' id='slN'>" + bi("先不要", "Not now") + "</button><button class='btn red' id='slY'>" + bi("賣！", "Sell!") + "</button></div>");
-    Read.pair("賣掉" + p.zh + "，拿回 " + get + " 元？", "Sell the " + p.en + " for NT$" + get + "?");
+    var question = ["把" + p.zh + "賣回給店裡，拿回 " + get + " 元？（買的價錢的八成）", "Sell the " + p.en + " back to the store for " + money(get) + "? (80% of the price)"];
+    ovl("<div class='big'>💰</div><div class='dialogueLine'>" + readWords(question[0], question[1]) + dialogueReplay(question[0], question[1]) + "</div><div class='act'><button class='btn white' id='slN'>" + bi("先不要", "Not now") + "</button><button class='btn red' id='slY'>" + bi("賣！", "Sell!") + "</button></div>");
+    Read.pair(question[0], question[1]);
     $("#slN").onclick = function () { closeOvl(); Read.stop(); };
     $("#slY").onclick = function () { closeOvl(); Read.stop();
       var k = sl + ":" + v; c.owned[k] = Math.max(0, (c.owned[k] || 1) - 1); c.money += get; c.toolbox = c.toolbox.filter(function (x) { return x !== k; });
@@ -3772,7 +3824,7 @@ var C2G = {
       save(); sfx("win"); self.shop("buy"); Read.pair("賣掉了，拿回 " + get + " 元。", "Sold! You got NT$" + get + " back."); };
   },
   confirm: function (q, yes, no, extra) {
-    ovl((extra || "<div class='big'>🛒</div>") + "<div style='text-align:center;margin-top:8px'>" + bi(q[0], q[1]) + "</div><div class='act'><button class='btn white' id='cfN'>" + bi("先不要", "Not now") + "</button><button class='btn red' id='cfY'>" + bi("買！", "Buy!") + "</button></div>");
+    ovl((extra || "<div class='big'>🛒</div>") + "<div class='dialogueLine'>" + readWords(q[0], q[1]) + dialogueReplay(q[0], q[1]) + "</div><div class='act'><button class='btn white' id='cfN'>" + bi("先不要", "Not now") + "</button><button class='btn red' id='cfY'>" + bi("買！", "Buy!") + "</button></div>");
     Read.pair(q[0], q[1]);
     $("#cfY").onclick = function () { closeOvl(); Read.stop(); yes(); }; $("#cfN").onclick = function () { closeOvl(); Read.stop(); no(); };
   },
@@ -3925,7 +3977,7 @@ var C2G = {
       var av = kinds.map(function (k, i) { return k.min <= lvl ? i : -1; }).filter(function (i) { return i >= 0; });
       var ok = av.length > 1 ? av.filter(function (i) { return i !== lastK; }) : av, ki = ok[R(ok.length)]; lastK = ki;
       var q = kinds[ki].f(lvl), tries = 0, done = false; self._q = q; // for automated tests
-      var cd = self.card("<div class='pin c2sub'>" + job.ic + " " + (n + 1) + " / " + N + " <span class='lv'>" + stars(lvl) + "</span>　" + bi(q.say[0], q.say[1]) + "</div>" + q.html + "<div class='why'></div>");
+      var cd = self.card("<div class='pin c2sub'>" + job.ic + " " + (n + 1) + " / " + N + " <span class='lv'>" + stars(lvl) + "</span>　" + readWords(q.say[0], q.say[1]) + dialogueReplay(q.say[0], q.say[1]) + "</div>" + q.html + "<div class='why'></div>");
       Read.pair(q.say[0], q.say[1]);
       function right(b) { if (done) return; done = true; if (b) b.classList.add("ok"); sfx("ding"); if (tries === 0) bonus += 10; n++; Read.pair("答對了！", "Right!"); setTimeout(one, 1000); }
       function wrong(b, hint) {
@@ -4089,7 +4141,7 @@ var C2G = {
           c.activeCrew.push(person.id);
         } else {
           ovl("<div class='crewSpeech'>" + (person.art ? "<img src='" + A(person.art) + "' alt=''>" : "") +
-            "<div><b>" + bi(person.name[0], person.name[1]) + "</b><div class='tip'>" + readWords(person.invite[0], person.invite[1]) +
+            "<div><b>" + bi(person.name[0], person.name[1]) + "</b><div class='tip dialogueLine'>" + readWords(person.invite[0], person.invite[1]) + dialogueReplay(person.invite[0], person.invite[1]) +
             "</div></div></div><div class='act'><button class='btn white' id='crewLater'>" + bi("稍後", "Later") +
             "</button><button class='btn blue' id='crewJoin'>" + bi("加入隊伍", "Join the team") + "</button></div>");
           Read.pair(person.invite[0], person.invite[1]);
@@ -4200,8 +4252,8 @@ var C2G = {
     var options = shuffle(lesson.a.map(function (answer, index) { return { text: answer, correct: index === 0 }; }));
     this.frame(["旅行筆記", "Travel lesson"]);
     var card = this.card(this.say("benny", lesson.teach[0], lesson.teach[1]) +
-      "<div class='box'><b>" + readWords(lesson.q[0], lesson.q[1]) + "</b><div class='act'>" + options.map(function (option, index) {
-        return "<button class='btn white' data-field-answer='" + index + "'>" + bi(option.text[0], option.text[1]) + "</button>";
+      "<div class='box'><div class='dialogueLine'>" + readWords(lesson.q[0], lesson.q[1]) + dialogueReplay(lesson.q[0], lesson.q[1]) + "</div><div class='act'>" + options.map(function (option, index) {
+        return "<div class='spokenAnswer'><button class='btn white' data-field-answer='" + index + "'>" + bi(option.text[0], option.text[1]) + "</button>" + dialogueReplay(option.text[0], option.text[1]) + "</div>";
       }).join("") + "</div><div id='fieldFeedback' role='status'></div></div>" +
       "<div class='act'><button class='btn blue' id='fieldBack'>" + bi("返回探索", "Back to scouting") + "</button></div>", { scroll: true });
     if (!G.tester && window.KA) KA.shown();
@@ -4212,7 +4264,7 @@ var C2G = {
         attempts++;
         if (!G.tester && window.KA) KA.answer({ qid: "travel-" + cup.chapter, q: lesson.q[1], given: answer.text[1],
           expected: lesson.a[0][1], correct: answer.correct, tryNo: attempts, topic: lesson.topic });
-        $("#fieldFeedback").innerHTML = readWords(lesson.why[0], lesson.why[1]);
+        $("#fieldFeedback").innerHTML = "<div class='dialogueLine'>" + readWords(lesson.why[0], lesson.why[1]) + dialogueReplay(lesson.why[0], lesson.why[1]) + "</div>";
         Read.pair(lesson.why[0], lesson.why[1]);
         if (answer.correct) $$("[data-field-answer]", card).forEach(function (choice) { choice.disabled = true; });
         else button.disabled = true;
@@ -4239,8 +4291,8 @@ var C2G = {
     var answers = shuffle(question[1].map(function (answer, index) { return { text: answer, correct: index === 0 }; }));
     this.frame(["賽前練習", "Pit lesson"]);
     var card = this.card(this.say("kai", lesson.teach[0], lesson.teach[1]) +
-      "<div class='box'><b>" + bi(question[0][0], question[0][1]) + "</b><div class='act'>" + answers.map(function (answer, index) {
-        return "<button class='btn white' data-lesson-answer='" + index + "'>" + bi(answer.text[0], answer.text[1]) + "</button>";
+      "<div class='box'><div class='dialogueLine'>" + readWords(question[0][0], question[0][1]) + dialogueReplay(question[0][0], question[0][1]) + "</div><div class='act'>" + answers.map(function (answer, index) {
+        return "<div class='spokenAnswer'><button class='btn white' data-lesson-answer='" + index + "'>" + bi(answer.text[0], answer.text[1]) + "</button>" + dialogueReplay(answer.text[0], answer.text[1]) + "</div>";
       }).join("") + "</div></div><div class='act'><button class='btn white' id='lessonSkip'>" + bi("回維修區", "Back to pit") + "</button></div>");
     if (!G.tester && window.KA) KA.shown();
     $("#lessonSkip").onclick = function () { Read.stop(); self.pit(cup, slot); };
@@ -4315,7 +4367,7 @@ var C2G = {
         self.shopSlot = missing[0][0];
         var msg = ["比賽前先裝好：" + missing.map(function (p) { return p[1]; }).join("、"),
           "Fit these before racing: " + missing.map(function (p) { return p[2]; }).join(", ")];
-        ovl("<div class='tip'>" + bi(msg[0], msg[1]) + "</div><div class='act'><button class='btn blue' id='missingFit'>" +
+        ovl("<div class='tip dialogueLine'>" + readWords(msg[0], msg[1]) + dialogueReplay(msg[0], msg[1]) + "</div><div class='act'><button class='btn blue' id='missingFit'>" +
           bi("去裝零件", "Fit parts") + "</button><button class='btn white' id='missingShop'>" + bi("去模型店", "Hobby store") + "</button></div>");
         Read.pair(msg[0], msg[1]);
         $("#missingFit").onclick = function () { closeOvl(); self.shop("equip"); };
@@ -4327,8 +4379,10 @@ var C2G = {
         save();
       }
       if (c.needsRepair) {
-        ovl("<div class='tip'>" + bi("車子脫軌了。檢查滾輪，再重新固定零件。", "The car left its lane. Check the rollers and secure the parts before trying again.") +
+        var repair = ["車子脫軌了。檢查滾輪，再重新固定零件。", "The car left its lane. Check the rollers and secure the parts before trying again."];
+        ovl("<div class='tip dialogueLine'>" + readWords(repair[0], repair[1]) + dialogueReplay(repair[0], repair[1]) +
           "</div><div class='act'><button class='btn blue' id='repairCar'>" + bi("免費修理", "Repair for free") + "</button></div>");
+        Read.pair(repair[0], repair[1]);
         $("#repairCar").onclick = function () {
           c.needsRepair = false;
           save();
@@ -4775,6 +4829,185 @@ var CAMPAIGN_SCHOOL = [
     };
   });
 });
+
+/* Short experiments give the lesson's idea a visible consequence. */
+var SCHOOL_LABS = [
+  [
+    { mode: "circuit" },
+    { mode: "parts", slot: "tire", parts: ["hard","soft"], tracks: ["oval","twisty"] },
+    { mode: "parts", slot: "roller", parts: ["no","yes"], tracks: ["twisty"] },
+    { mode: "parts", slot: "gear", parts: ["speed","power"], tracks: ["oval","hills"] },
+    { mode: "timing" }
+  ], [
+    { mode: "budget" },
+    { mode: "parts", slot: "body", parts: ["boxy","sleek"], tracks: ["oval","twisty"] },
+    { mode: "parts", slot: "tire", parts: ["hard","soft"], tracks: ["twisty"] },
+    { mode: "parts", slot: "motor", parts: ["normal","torque"], tracks: ["twisty"] },
+    { mode: "parts", slot: "battery", parts: ["stock","x-battery-endurance"], tracks: ["oval"], laps: 5 }
+  ], [
+    { mode: "parts", slot: "gear", parts: ["speed","power"], tracks: ["hills","oval"] },
+    { mode: "parts", slot: "motor", parts: ["turbo","torque"], tracks: ["hills","oval"], fixed: { gear: "power" } },
+    { mode: "parts", slot: "tire", parts: ["hard","sponge"], tracks: ["twisty"] },
+    { mode: "parts", slot: "chassis", parts: ["stock","x-chassis-boxframe"], tracks: ["twisty"] },
+    { mode: "parts", slot: "battery", parts: ["stock","x-battery-endurance"], tracks: ["hills"], laps: 5 }
+  ], [
+    { mode: "laps", times: [13,12,11] },
+    { mode: "crew" },
+    { mode: "timing" },
+    { mode: "parts", slot: "wing", parts: ["none","big"], tracks: ["twisty","oval"] },
+    { mode: "parts", slot: "motor", parts: ["normal","rev"], tracks: ["oval","hills"] }
+  ], [
+    { mode: "laps", times: [14,12,10] },
+    { mode: "damper" },
+    { mode: "parts", slot: "battery", parts: ["x-battery-burst","x-battery-endurance"], tracks: ["oval","twisty"], laps: 5 },
+    { mode: "timing" },
+    { mode: "parts", slot: "gear", parts: ["super","power"], tracks: ["oval","hills","twisty"] }
+  ]
+];
+CAMPAIGN_SCHOOL.forEach(function (week, i) {
+  week.forEach(function (lesson, day) { lesson.lab = SCHOOL_LABS[i][day]; });
+});
+
+function mountSchoolLab(host, config) {
+  var title = ["動手試試看", "Try it"];
+  host.innerHTML = "<div class='labHead'><b>" + bi(title[0], title[1]) +
+    "</b><div class='labInstruction'></div></div><div class='labControls'></div><div class='labResult' role='status' aria-live='polite'></div>";
+  var instructions = $(".labInstruction", host), controls = $(".labControls", host), result = $(".labResult", host);
+  function prompt(z, e) {
+    instructions.innerHTML = readWords(z, e) + dialogueReplay(z, e, CAST.teacher.pitch);
+  }
+  function button(z, e, action) {
+    var el = document.createElement("button");
+    el.type = "button";
+    el.className = "btn white";
+    el.innerHTML = bi(z, e);
+    el.onclick = action;
+    controls.append(el);
+    return el;
+  }
+  function message(z, e) { result.innerHTML = readWords(z, e) + dialogueReplay(z, e, CAST.teacher.pitch); }
+  function art(key) { return "<img src='" + A(key) + "' alt=''>"; }
+  function press(el, on) { el.setAttribute("aria-pressed", on ? "true" : "false"); el.classList.toggle("blue", on); }
+
+  if (config.mode === "circuit") {
+    prompt("打開和關閉開關，看看電路和馬達的變化。", "Flip the switch. Watch what happens to the circuit and motor.");
+    var closed = false;
+    var sw = button("接通電路", "Close circuit", function () {
+      closed = !closed;
+      sw.innerHTML = closed ? bi("斷開電路", "Open circuit") : bi("接通電路", "Close circuit");
+      drawCircuit();
+    });
+    function drawCircuit() {
+      result.innerHTML = "<div class='labCircuit" + (closed ? " powered" : "") + "'>" + art("x_battery") +
+        "<svg viewBox='0 0 180 96' aria-hidden='true'><path d='M68 20H26V76H154V20H111'/>" +
+        "<path d='" + (closed ? "M68 20H111" : "M68 20L103 5") + "'/><circle cx='89' cy='76' r='11'/></svg>" + art("x_motor") +
+        "</div><div>" + (closed ? bi("電路接通，馬達轉動。", "Closed circuit: the motor runs.") :
+          bi("電路斷開，馬達停止。", "Open circuit: the motor stops.")) + "</div>";
+    }
+    drawCircuit();
+    return;
+  }
+  if (config.mode === "budget" || config.mode === "laps") {
+    var isBudget = config.mode === "budget", values = isBudget ? [180, 140] : config.times;
+    var picked = values.map(function () { return false; });
+    prompt(isBudget ? "試著選齒輪和滾輪，看看三百元夠不夠。" : "點每一圈的紀錄，把時間加起來。",
+      isBudget ? "Try adding gears and rollers. See whether NT$300 is enough." : "Tap each lap to add its time to the total.");
+    var choices = values.map(function (value, i) {
+      return button(isBudget ? (i ? "滾輪 " : "齒輪 ") + money(value) : "第" + (i + 1) + "圈 · " + value + " 秒",
+        isBudget ? (i ? "Rollers " : "Gears ") + money(value) : "Lap " + (i + 1) + " · " + value + " s",
+        function () { picked[i] = !picked[i]; press(choices[i], picked[i]); update(); });
+    });
+    function update() {
+      var selected = values.filter(function (_, i) { return picked[i]; });
+      var total = selected.reduce(function (sum, n) { return sum + n; }, 0);
+      var math = selected.length ? selected.join(" + ") + " = " + total : "0";
+      if (isBudget) {
+        var left = 300 - total;
+        message("花費：" + math + "。 " + (left < 0 ? "還差 " + -left + " 元。" : "還剩 " + left + " 元。"),
+          "Cost: " + math + ". " + (left < 0 ? "Over budget by " : "Money left: ") + money(Math.abs(left)) + ".");
+      } else {
+        var average = selected.length === values.length ? total + " ÷ " + values.length + " = " + (total / values.length) : "";
+        message("總時間：" + math + " 秒。" + (average ? " 平均：" + average + " 秒。" : " 把三圈都加進來。"),
+          "Total: " + math + " seconds. " + (average ? "Average: " + average + " seconds." : "Add all three laps."));
+      }
+    }
+    choices.forEach(function (el) { press(el, false); });
+    update();
+    return;
+  }
+  if (config.mode === "timing") {
+    prompt("先起跑，車進入綠色直道時再按加速。", "Start the practice run. Tap Boost when the car enters the green straight.");
+    result.innerHTML = "<div class='labTiming'><span class='labStraight'></span><span class='labMarker'>" + art("c_blue") + "</span></div><div class='labTimingText' aria-live='polite'></div>";
+    var marker = $(".labMarker", host), feedback = $(".labTimingText", host), start = null, position = 0, until = 3300;
+    var run = button("開始練習", "Start practice", function () {
+      start = performance.now(); position = 0; marker.style.left = "0%";
+      feedback.innerHTML = bi("等到直道。", "Wait for the straight.");
+      boost.disabled = false; run.disabled = true; requestAnimationFrame(tick);
+    });
+    var boost = button("加速！", "Boost!", function () {
+      position = Math.min(1, (performance.now() - start) / until);
+      var ready = position >= 0.38 && position <= 0.76;
+      feedback.innerHTML = ready ? bi("時機正好！直道加速成功。", "Good timing! You boosted on the straight.") :
+        position < 0.38 ? bi("太早了。等車進入綠色區域。", "Too early. Wait until the car reaches the green zone.") :
+        bi("太晚了。車已離開直道。", "Too late. The car already left the straight.");
+      stop();
+    });
+    boost.disabled = true;
+    function stop() { start = null; run.disabled = false; boost.disabled = true; }
+    function tick(now) {
+      if (!host.isConnected || start === null) return;
+      position = Math.max(0, Math.min(1, (now - start) / until)); marker.style.left = position * 100 + "%";
+      if (position < 1) requestAnimationFrame(tick);
+      else { feedback.innerHTML = bi("已跑完。再試一次！", "Run finished. Try again!"); stop(); }
+    }
+    return;
+  }
+
+  var isCrew = config.mode === "crew", isDamper = config.mode === "damper";
+  var tracks = isCrew ? ["twisty", "oval"] : isDamper ? ["hills", "twisty"] : config.tracks;
+  var baseline = Object.assign({}, C2.KIT.build, { motor: "turbo", gear: "mid", tire: "soft", roller: "yes" }, config.fixed);
+  var options = isCrew ? [
+    { name: ["凱", "Kai"], build: { crewCurve: 1 } },
+    { name: ["花奈", "Hana"], build: { crewEnergy: 1 } }
+  ] : (isDamper ? ["stock", "x-damper-barrel"] : config.parts).map(function (id) {
+    var slot = isDamper ? "damper" : config.slot, part = C2S.part(slot, id);
+    return { name: [part.zh, part.en], build: { [slot]: id } };
+  });
+  prompt(isCrew ? "試兩位隊友，再換跑道比較。車子的零件保持相同。" : "各試一次，再比較時間。除了這個零件，車子保持相同。",
+    isCrew ? "Try both teammates, then switch tracks. The car parts stay the same." :
+      "Test both choices, then compare times. Every other part stays the same.");
+  var track = tracks[0], results = [null, null], trackButtons = [], buttons = [];
+  function render() {
+    var fastest = Math.min.apply(null, results.filter(function (r) { return r && !r.out; }).map(function (r) { return r.t; }));
+    var laps = config.laps || (isCrew ? 5 : 3);
+    result.innerHTML = "<div class='labRoute'>" + bi(TRACKS[track].zh, TRACKS[track].en) + " · " + bi(laps + " 圈", laps + " laps") + "</div>" +
+      "<div class='labRaceRows'>" + options.map(function (option, i) {
+        var r = results[i];
+        var content = !r ? bi("尚未測試", "Ready to test") : r.out ? bi("脫軌", "Course out") : "<b>" + r.t.toFixed(2) + " s</b>";
+        return "<div><span>" + bi(option.name[0], option.name[1]) + "</span><div class='labResultBar'><i style='width:" +
+          (!r || r.out ? 0 : 100 * fastest / r.t).toFixed(1) + "%'></i></div><span>" + content + "</span></div>";
+      }).join("") + "</div>";
+  }
+  if (tracks.length > 1) {
+    trackButtons = tracks.map(function (key) {
+      return button(TRACKS[key].zh, TRACKS[key].en, function () {
+        if (key === track) return;
+        track = key; results = [null, null];
+        trackButtons.forEach(function (el, i) { press(el, tracks[i] === key); });
+        buttons.forEach(function (el) { press(el, false); });
+        render();
+      });
+    });
+    trackButtons.forEach(function (el, i) { press(el, i === 0); });
+  }
+  buttons = options.map(function (option, index) {
+    return button("測試" + option.name[0], "Test " + option.name[1], function () {
+      results[index] = C2G.estimate(Object.assign({}, baseline, option.build), track, config.laps || (isCrew ? 5 : 3));
+      press(buttons[index], true); render();
+    });
+  });
+  render();
+}
 /* ===== Boot: title intro, menu, buttons, test hook ===== */
 (function () {
   Read.on = !(DB.settings && DB.settings.readOff);
@@ -4825,11 +5058,16 @@ var CAMPAIGN_SCHOOL = [
     if (!event.target.closest(".speakWord")) storyNext();
   };
   document.addEventListener("click", function (event) {
+    var replay = event.target.closest(".dialogueAudio");
+    if (replay) {
+      Read.say(replay.dataset.dialogueZh, replay.dataset.dialogueEn, +replay.dataset.dialoguePitch);
+      return;
+    }
     var word = event.target.closest(".speakWord");
     if (!word || KAKit.muted() || !window.KAVoice) return;
     Read.speak([[word.dataset.speakWord, word.lang]], { rate: word.lang === "zh-TW" ? 0.75 : 0.82 });
   });
-  $("#dSay").onclick = function (e) { e.stopPropagation(); var ln = SCENES[Story.key].lines[Story.i]; Read.pair(ln[1], ln[2], CAST[ln[0]].pitch); };
+  $("#dSay").onclick = function (e) { e.stopPropagation(); var ln = SCENES[Story.key].lines[Story.i]; Read.say(ln[1], ln[2], CAST[ln[0]].pitch); };
   var engLbl = function () { $("#engBtn").textContent = Engine.off() ? "🏎️🔇" : "🏎️🔈"; }; engLbl();
   $("#engBtn").onclick = function () { sfx("tap"); var off = Engine.toggle(); engLbl(); Read.pair(off ? "引擎聲關掉了" : "引擎聲打開了", off ? "Engine sound off" : "Engine sound on"); };
   $("#camBtn").onclick = function () { sfx("tap"); Race.camMode = { auto: "chase", chase: "iso", iso: "auto" }[Race.camMode]; DB.settings = DB.settings || {}; DB.settings.cam = Race.camMode; DB.save(); Race.camLabel(); Race.camT = -9; var c = Race.CAMS[Race.camMode]; Read.pair(c[1], c[2]); };
@@ -4860,7 +5098,7 @@ window.__test = {
     if (CUR === "sTune") { Object.keys(BEST).forEach(function (k) { var o = $("#tCard .opt[data-k='" + k + "'][data-v='" + BEST[k] + "']"); if (o) o.click(); }); return $("#tGo").click(); }
     if (CUR === "sGarage") {
       var nx = $("#qNext"); if (nx) return nx.click();
-      var q = $$(".ans .btn", $("#gCard")); if (q.length) { var p = PARTS[Garage.step]; q.forEach(function (bt) { if (bt.textContent.indexOf(p.q.a[0][1]) >= 0) bt.click(); }); return; }
+      var q = $$(".ans [data-i]", $("#gCard")); if (q.length) { var p = PARTS[Garage.step]; q.forEach(function (bt) { if (bt.textContent.indexOf(p.q.a[0][1]) >= 0) bt.click(); }); return; }
       var p2 = PARTS[Garage.step]; if (p2.pick) { var o2 = $("#gCard .opt[data-v='" + BEST[p2.pick.key] + "']"); if (o2) o2.click(); }
       if (Garage.flipCircuit) { Garage.flipCircuit(); Garage.flipCircuit = null; }
       return $("#gInstall").click();
@@ -4869,6 +5107,6 @@ window.__test = {
   }
 };
 </script>
-<div id="kaVer" data-v="3.4.8" data-d="2026-11-29">v3.4.8 · 2026-11-29</div>
+<div id="kaVer" data-v="3.4.9" data-d="2026-11-29">v3.4.9 · 2026-11-29</div>
 </body>
 </html>
