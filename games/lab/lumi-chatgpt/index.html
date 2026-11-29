@@ -1,6 +1,6 @@
 <!doctype html><html><head>
-<script src="../../../voice.js"></script><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
-<title>Lumi (Chatgpt)</title>
+<script src="../../../voice.js"></script><script src="../../../tracker.js" data-game="lumi-journey"></script><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
+<title>Lumi Journey · 光靈大挑戰</title>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Lilita+One&family=Nunito:wght@600;700;800;900&display=swap">
 <style>
 /* Layout: one fixed 960x540 stage scaled to fit the screen; every overlay lives inside it. */
@@ -276,10 +276,10 @@ button.armed { outline: 4px solid var(--gold); outline-offset: 3px; animation: a
 </style>
 <div id="wrap">
   <div id="stage">
-    <canvas id="cv" aria-label="Lumi (Chatgpt) game"></canvas>
+    <canvas id="cv" aria-label="Lumi Journey · 光靈大挑戰 game"></canvas>
 
     <div id="title">
-      <p id="testName">Lumi (Chatgpt)</p>
+      <p id="testName">Lumi Journey · 光靈大挑戰</p>
       <button id="btnStart" class="big start" aria-label="Start"></button>
       <div id="menu" hidden>
         <p class="who" id="whoText"></p>
@@ -3044,8 +3044,10 @@ G.intro = { state: 'wait', t: 0 };
 // ---------- title ----------
 function profileCards() {
   $('whoText').innerHTML = zh(ZT.who); $('btnReset').innerHTML = zh(ZT.reset);
-  $('saveNote').textContent = Cloud.ready ? '☁️ Progress is saved to your Claude account, on every device' : '💾 Progress is saved on this device';
-  $('profiles').innerHTML = ['lucas', 'nora'].map(k => {
+  $('saveNote').textContent = Cloud.ready ? '☁️ Progress is synced across connected devices' : '💾 Progress is saved on this device';
+  const requestedKid = new URLSearchParams(location.search).get('kid');
+  const profileList = ['nora', 'lucas'].includes(requestedKid) ? [requestedKid] : ['lucas', 'nora'];
+  $('profiles').innerHTML = profileList.map(k => {
     const s = loadSave(k), option = heroAvatar(s);
     return `<button class="pcard ${k}" data-kid="${k}"><img class="profile-portrait" src="art/${option.art}.webp" alt=""><b style="background:${KIDS[k].col}">${KIDS[k].name}</b><small>${s.created ? 'Continue · Level ' + s.lv : 'Choose a hero'}</small></button>`;
   }).join('');
@@ -3062,7 +3064,7 @@ function goTitle() {
   G.breakOn = false; showMenu();
 }
 function pickKid(k) {
-  Snd.play('tap'); kid = k; S = loadSave(k); $('title').hidden = true; $('menu').hidden = true;
+  Snd.play('tap'); kid = k; if (window.KA) KA.setKid(k); S = loadSave(k); $('title').hidden = true; $('menu').hidden = true;
   showCreator();
 }
 async function enterGame(fresh) {
@@ -3153,7 +3155,7 @@ function lantern(c, x, y, s, lit, crack) {
 function caption(c, pairs) { zhDraw(c, pairs, W / 2, 506, 34, '#fff', [['#15131f', 7]]); }
 // ---------- Chinese text with zhuyin beside each character ----------
 const ZT = {
-  title: [['光', 'ㄍㄨㄤ'], ['靈', 'ㄌㄧㄥˊ'], ['大', 'ㄉㄚˋ'], ['冒', 'ㄇㄠˋ'], ['險', 'ㄒㄧㄢˇ']],
+  title: [['光', 'ㄍㄨㄤ'], ['靈', 'ㄌㄧㄥˊ'], ['大', 'ㄉㄚˋ'], ['挑', 'ㄊㄧㄠˇ'], ['戰', 'ㄓㄢˋ']],
   sub: [['找', 'ㄓㄠˇ'], ['回', 'ㄏㄨㄟˊ'], ['知', 'ㄓ'], ['識', 'ㄕˋ'], ['神', 'ㄕㄣˊ'], ['燈', 'ㄉㄥ']],
   start: [['開', 'ㄎㄞ'], ['始', 'ㄕˇ']],
   who: [['誰', 'ㄕㄟˊ'], ['要', 'ㄧㄠˋ'], ['玩', 'ㄨㄢˊ'], ['？', '']],
@@ -3376,6 +3378,6 @@ requestAnimationFrame(frame);
 </script>
 
 <!-- version badge: bump data-v on every update -->
-<div id="kaVer" data-v="0.6" data-d="2026-11-28" style="position:fixed;left:8px;bottom:6px;z-index:2147483000;pointer-events:none;font:700 11px/1.2 system-ui,sans-serif;color:#000;opacity:.7;background:#fffc;padding:3px 8px;font-size:12px;border-radius:999px">v0.6 · 2026-11-28</div>
+<div id="kaVer" data-v="0.7" data-d="2026-11-28" style="position:fixed;left:8px;bottom:6px;z-index:2147483000;pointer-events:none;font:700 11px/1.2 system-ui,sans-serif;color:#000;opacity:.7;background:#fffc;padding:3px 8px;font-size:12px;border-radius:999px">v0.7 · 2026-11-28</div>
 <script>(function(){var e=document.getElementById('kaVer');function go(){setTimeout(function(){if(e)e.style.display='none';},400);removeEventListener('pointerdown',go,true);}addEventListener('pointerdown',go,true);})();</script>
 </body></html>
