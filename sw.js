@@ -2,7 +2,7 @@
    Open the arcade once on Wi-Fi: every game in offline-files.json is saved on this device.
    Online: always loads the newest version (falls back to the saved copy if the network is slow or gone).
    Offline: plays the saved copy. Web fonts used while online are kept too; without them the games use system fonts. */
-const CACHE = "ka-offline-v1";
+const CACHE = "ka-offline-v2";
 const NET_TIMEOUT_MS = 4000;
 const NO_CACHE = /script\.google\.com|googleusercontent|photoslibrary|googleapis\.com\/(upload|v1)/;
 

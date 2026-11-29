@@ -1,0 +1,54 @@
+# Mini 4WD Racers development and release checklist
+
+Baseline audited: 376115b. Expansion 613f525 only modified generated HTML. The source still held the five-cup draft. Live tester showed v3.2 and opened the tester shortcuts in Chrome. The arcade listing remains tester-only. The v3.3 changes are an integration milestone.
+
+Status vocabulary: Not started, Implementing, Implemented, Tested, Verified on deployed game, Blocked. A status here applies only to the work named in that row. Git history for this directory identifies the change set containing each row.
+
+| Assignment | Status | Source / evidence | Tests and remaining work |
+| --- | --- | --- | --- |
+| 1. Source, generated output, live build, assets, storage, physics, arcade, deployment audit | Tested | build.py, src/, index.html, root kit.js, tracker.js, voice.js, sw.js, stamp-updated.yml | Recovered all IDs c1–c25 from 613f525. Baseline tested from the public tester URL. |
+| 2. Progress tracking, independent work, regular commits, no paid services | Implementing | DEVELOPMENT.md and Git history | Record every verified integration and test. Preserve ongoing handoff. |
+| 3. Responsive layout and isolated child/tester saves | Implementing | 05-ui.js, 08-main.js, main.css | Profile records keep their existing keys. Tester uses a separate settings namespace and in-memory campaign saves. Test existing saves, touch controls, and all five viewports. |
+| 4. Traditional Chinese, English, Taiwan voice and textbook Zhuyin | Implementing | 03-text.js, 00-zy.js, voice.js | Added missing source characters without deleting audited phrase overrides. Audit contextual Taiwan readings, user-entered names and mobile layout. |
+| 5. Ten heroes and personalization | Implementing | 05-ui.js, 07-race.js, 08-main.js, art/hero-*.webp | Existing 40 assets and character selection/name/team flow. Verify all appearance/expression contexts, add first build car naming and later rename, audit residual hero-specific copy. |
+| 6. RPG, mystery and illustrated visual direction | Implementing | 01-data.js, 09-ch2data.js | Extend legacy first episode and town with location-specific narrative, mystery and true RPG progression. |
+| 7. Five story chapters, each with five competitions | Implementing | 09-ch2data.js, 11-ch2.js | Five sets of race definitions and location labels restored. Write and integrate five substantial chapter arcs, objectives, exploration, engineering lessons, chapter endings and rewards. |
+| 8. 25 competitions, win unlock, retries, trophies and requirements | Implementing | 09-ch2data.js, 11-ch2.js, tests/balance.cjs | No calendar, grade or race-fee gate. Next race requires a victory. Loss allows tuning and retry. Existing four track layouts are shared. Add location-specific track features, race briefings, scale entry and progression, test acquisition path and add bespoke trophies/discoveries. |
+| 9. Eight recruitable teammates and two active abilities | Not started | Existing Kai/Benny illustrations and dialogue | Add recruitment, illustrated roster, friendship, active selection and gameplay benefits. |
+| 10. Automatic and interactive fixed-lane race modes | Implementing | 02-sim.js, 07-race.js | Existing automatic fixed-lane race. Interactive timing and educational power-ups pending. |
+| 11. Exactly 50 additional components and physics | Not started | 02-sim.js, 09-ch2data.js, 10-carart.js, 11-ch2.js | 10 body, 7 motor, 5 gear, 6 tire, 6 roller, 4 chassis, 4 wing, 4 battery, 4 stabilizer/damper. Each requires bilingual tradeoffs, catalog ID, genuine art and equipment/stat integration. Keep baseline parts. |
+| 12. Five component collections, lock enforcement and endgame rewards | Not started | 09-ch2data.js, 11-ch2.js | 10 initially available, 10 after each of Chapters 1–4, individual victory gates and secret discoveries. Add shaded item cards, shared validation and Chapter 5 awards. |
+| 13. Artwork production, Drive originals, optimized versions and catalog | Implementing | art/, assets/, Drive links below | Existing hero catalog found. No new artwork created in this milestone. Inventory recovered source archive, reuse approved art, then produce component angles, new portraits, scenes, locations, track environments, trophies and discoveries. Publish optimized files and record integration in master catalog. |
+| 14. Car customization and previews | Implementing | 10-carart.js, 11-ch2.js | Existing body, motor, gears, tires, rollers, wing and paint. Add name, chassis, batteries, dampers, applied stickers/team logo, matching previews and multiple saved builds if practical. |
+| 15. Clickable and walkable exploration | Implementing | 11-ch2.js | Existing clickable town. Add chapter world map, walkable levels, NPC quests, locations, blueprints and secret discoveries. |
+| 16. Affordable repairs and engineering feedback | Not started | 07-race.js, 11-ch2.js | Add damage, adjustment, battery recovery, mechanic assistance and free path to retry. |
+| 17. Adaptive education and useful feedback | Implementing | 01-data.js, 06-garage.js, 09-ch2data.js, 11-ch2.js | Existing build lessons, school quizzes and jobs. Add adaptive levels, geography, cross-chapter activities, science, language, math and life-skills coverage. |
+| 18. Parent dashboard | Implementing | tracker.js, src/shell.html, 11-ch2.js | Wired race results and progress for named child profiles. Verify dashboard ingestion and add question/attempt/subject and equipment, discovery and recruitment reporting. Verify idle and session behavior. |
+| 19. Build, saves, arcade and offline compatibility | Implementing | build.py, src/, index.html, sw.js, tools/build-offline-list.py, offline-files.json | Source and generated page reconciled. Offline manifest now includes nested game artwork. Verify offline first-load/update and Safari playback. Preserve existing data on future migrations. |
+| 20. Forty release tests | Implementing | tests/balance.cjs, test matrix below | Browser verified the baseline tester menu. Engine balance test works at the race-simulation layer. Browser and device tests remain separate. |
+| 21. Live progress and release evidence | Implementing | DEVELOPMENT.md | Update rows with commit IDs, precise evidence, and screenshots before release. |
+| 22. Final deployment and deliverables | Not started | tester-only listing in root index.html | Final public version, history, completed checklist, master asset catalog, full QA report, screenshots, unresolved limitations and instructions after release gates pass. |
+
+## Release test matrix
+
+| IDs | Coverage | Status |
+| --- | --- | --- |
+| 1–6 | Fresh start, gender, ten appearances, asset loading, hero naming, selected hero in story | Implementing |
+| 7–11 | Team/car naming sequence, reload, save compatibility, tester isolation | Implementing |
+| 12–14 | 25 playable races, win unlock, loss and retry | Implementing. Engine test available via `node games/lab/mini4wd/tests/balance.cjs`. |
+| 15–19 | Store visuals and lock enforcement, victory/discovery unlocks, 50 genuine artworks | Not started |
+| 20–21 | Component physics and visual consistency | Implementing |
+| 22–23 | Recruitment and two real teammate advantages | Not started |
+| 24–26 | Automatic, interactive, educational boost | Implementing |
+| 27–30 | Repair, exploration, transitions and five endings | Not started |
+| 31–38 | Bilingual, Zhuyin, voice, accessibility, images, console, speed and offline | Implementing. Test iPhone 390×844 and 844×390, iPad 768×1024 and 1024×768, desktop 1440×900, and real Safari where available. |
+| 39–40 | Dashboard integration and world championship/endgame | Implementing |
+
+## Approved artwork and build references
+
+- [Mini 4WD Racing master folder](https://drive.google.com/drive/folders/1oIfgSQ9diyQa2Yc2nqhLg5-cgZsh59El)
+- [Approved playable characters](https://drive.google.com/drive/folders/1gYi5VsISVuXFIeBuqp1Kzw8_Utxzktk7), with original concept sheets, v1 and v2 optimized packs, and catalog
+- [Character catalog v2](https://drive.google.com/file/d/18wgETs3ywo9FtpRDXE6JbKPq92yEhb_N/view)
+- The master folder also contains the existing town NPC portraits, recovered source artwork and the Claude component archive.
+- For builds from the repository root, run `python3 games/lab/mini4wd/build.py` and `python3 tools/build-offline-list.py`. Keep the checked-in pronunciation data with its manual phrase overrides when building.
+- Tester entry for arena QA: open the GitHub Pages game with `?kid=tester`, tap Start, use Tester → Ch 2: cup day, choose a hero and name, then select Race arena. The auto race runs in fixed lanes. Do not enable the game for children until the release-critical tests pass.

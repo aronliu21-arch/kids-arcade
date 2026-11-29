@@ -32,11 +32,14 @@
   };
   $("#bAppearance").onclick=function(){if(!G.kd||G.kid!==activeProfile)pickKid(activeProfile);chooseAvatar(function(){if(!G.kd.heroNamed||!G.kd.heroName)editIdentity(null,"hero",false);});};
   $("#bIdentity").onclick=function(){if(!G.kd||G.kid!==activeProfile)pickKid(activeProfile);if(!validAvatar(G.kd.avatar))return ensureIdentity(function(){});if(G.kd.teamFormed||G.kd.ep1){ovl("<div class='identityTitle'>"+bi("名稱","Names")+"</div><div class='act'><button class='btn white' id='editHero'>"+bi("英雄名稱","Hero name")+"</button><button class='btn blue' id='editTeam'>"+bi("隊伍名稱","Team name")+"</button><button class='btn white' id='editClose'>"+bi("取消","Cancel")+"</button></div>");$("#editHero").onclick=function(){editIdentity(null,"hero");};$("#editTeam").onclick=function(){editIdentity(null,"team");};$("#editClose").onclick=closeOvl;}else editIdentity(null,"hero");};
+  $("#pTester").hidden = activeProfile !== "tester";
   $("#pTester").onclick = function () { sfx("tap"); testerMenu(); };
   $("#bLang").onclick = function () { sfx("tap"); Read.setLang({ both: "zh", zh: "en", en: "both" }[Read.lang]); };
   $("#bVoice").onclick = function () { try { KAVoice.picker(); } catch (e) {} };
   $("#bRead").onclick = function () { Read.on = !Read.on; DB.settings = DB.settings || {}; DB.settings.readOff = !Read.on; DB.save(); if (!Read.on) Read.stop(); refreshMenu(); };
+  $("#bReset").hidden = activeProfile === "tester";
   $("#bReset").onclick = function () {
+    if (activeProfile === "tester" || G.tester) return;
     KAKit.resetGate({ kids: ["nora","lucas","milo"], onReset: function (list) { list.forEach(function (k) { if (DB.kids) delete DB.kids[k]; }); DB.save(); refreshMenu(); } });
   };
   $("#bHome").onclick = function () { if(CUR==="sSelect")AvatarSelect.done=null;Read.stop(); closeOvl(); Engine.stop(); refreshMenu(); show("sMenu"); };

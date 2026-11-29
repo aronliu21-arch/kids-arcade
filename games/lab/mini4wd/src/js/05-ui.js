@@ -1,9 +1,9 @@
 /* ===== Screens, profiles, story player, overlays ===== */
-var DB = KAKit.store("mini4wd", { kids: {} });
 var BEST = { motor: "turbo", gear: "power", tire: "soft", roller: "yes", body: "sleek" };
 var G = { kid: null, kd: null, tester: false };
 var requestedProfile = new URLSearchParams(location.search).get("kid");
-var activeProfile = ["nora","lucas","milo","tester"].includes(requestedProfile) ? requestedProfile : "lucas";
+var activeProfile = ["nora","lucas","milo","tester"].includes(requestedProfile) ? requestedProfile : "tester";
+var DB = KAKit.store(activeProfile === "tester" ? "mini4wd-tester-settings" : "mini4wd", { kids: {} });
 var AVATARS = { B:["B1","B2","B3","B4","B5"], G:["G1","G2","G3","G4","G5"] };
 var AVATAR_COLORS = { B1:"#1971c2",B2:"#d9480f",B3:"#2b8a3e",B4:"#c92a2a",B5:"#7048e8",G1:"#0b7285",G2:"#e67700",G3:"#c2255c",G4:"#5c940d",G5:"#6741d9" };
 function validAvatar(id){return typeof id==="string" && /^[BG][1-5]$/.test(id);}
