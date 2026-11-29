@@ -543,6 +543,12 @@
 "games/zhuyin/index.html",
 "goals.js",
 "house.js",
+"index.html",
+"kit.js",
+"sw.js",
+"tracker.js",
+"updated.json",
+"voice.js",
 "https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js",
 "https://fonts.googleapis.com/css2?family=Bangers&display=swap",
 "https://fonts.googleapis.com/css2?family=Bungee&family=Nunito:wght@600;800;900&display=swap",
@@ -553,11 +559,5 @@
 "https://fonts.googleapis.com/css2?family=Lilita+One&family=Nunito:wght@600;700;800;900&display=swap",
 "https://fonts.googleapis.com/css2?family=Lilita+One&family=Nunito:wght@700;800;900&display=swap",
 "https://fonts.googleapis.com/css2?family=Press+Start+2P&display=swap",
-"https://fonts.googleapis.com/css2?family=Press+Start+2P&family=VT323&family=Atkinson+Hyperlegible:wght@400;700&display=swap",
-"index.html",
-"kit.js",
-"sw.js",
-"tracker.js",
-"updated.json",
-"voice.js"
+"https://fonts.googleapis.com/css2?family=Press+Start+2P&family=VT323&family=Atkinson+Hyperlegible:wght@400;700&display=swap"
 ]
