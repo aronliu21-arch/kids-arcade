@@ -107,3 +107,12 @@ Part unlock counts apply to the 50 expansion items. Older owned upgrades are gra
 ## v3.4.6 feedback fixes
 
 The store uses the same six metrics for its left-side preview and selected-part comparison. Comparison stays in its own footer. Recruitment dialogs reuse the roster portrait. Chase rendering uses the projected lane clearance to size the rear sprite. The next chapter returns to the town map and School offers review at any time. Chromium checked the store, portrait, afternoon review, and chase rendering at all five target viewport sizes. The broader store and chase camera layouts are awaiting player selection.
+
+## v3.4.7
+
+- S1 adds a single-scroll all-parts catalog, category filters, 20% smaller component names, six comparison bars, and tighter cards. C2 uses the approved close, low chase framing.
+- Tester opens all five chapter intros and route maps. Earlier victories are seeded only for the disposable tester profile.
+- Campus lesson cards use the full available width. Each school answer has its own audio button that does not submit the choice.
+- Chapter 3 terrain survey, Chapter 4 pit inspector, and Chapter 5 timing desk use the existing shift and pay system. Existing travel art is reused.
+- Rival pace is 93% of the previous baseline. Deterministic testing at unfavorable speed rolls found 15–64 wins per race across at least three motors and four gears and tires. This is a simulated balance check.
+- All 48 teaching cards have card-specific visual supports, including labeled circuit states, diagrams for cornering, arithmetic groups, timing graphics, and bilingual vocabulary labels. Later weeks can review both teaching units.

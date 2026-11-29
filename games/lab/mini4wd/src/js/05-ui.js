@@ -191,7 +191,11 @@ function refreshMenu() {
 var STAGES = [["shop", "故事：模型店", "Story: hobby shop"], ["garage", "組車", "Build the car"], ["test", "測試跑道", "Test run"], ["park", "比賽日", "Race day"], ["race", "第一場比賽", "Race 1"], ["win", "結局", "Ending"], ["c2", "第二章", "Chapter 2"], ["c2pm", "第二章：下課後", "Ch 2: after school (Mon PM)"], ["c2cup", "第二章：比賽日", "Ch 2: cup day"], ["c2w2", "第二章：第二週", "Ch 2: week 2 (Mon)"]];
 function testerMenu() {
   var j = $("#jump");
-  j.innerHTML = STAGES.map(function (s) { return "<button class='btn white' data-s='" + s[0] + "'>" + bi(s[1], s[2]) + "</button>"; }).join("");
+  var chapters = CHAPTERS.map(function (chapter, index) {
+    var n = index + 1;
+    return ["campaign-" + n, "第" + n + "章 · " + chapter.title[0], "Chapter " + n + " · " + chapter.title[1]];
+  });
+  j.innerHTML = chapters.concat(STAGES).map(function (s) { return "<button class='btn white' data-s='" + s[0] + "'>" + bi(s[1], s[2]) + "</button>"; }).join("");
   j.classList.add("on");
   $$("button", j).forEach(function (b) { b.onclick = function () { sfx("tap"); if(!G.tester||!G.kd)pickKid("tester"); ensureIdentity(function(){if (b.dataset.s !== "shop" && b.dataset.s !== "garage") G.kd.build = JSON.parse(JSON.stringify(BEST)); go(b.dataset.s);}); }; });
 }
@@ -242,7 +246,31 @@ function storyNext() {
 }
 
 /* ---------- flow ---------- */
+function testChapter(chapter) {
+  if (!G.tester || chapter < 1 || chapter > CHAPTERS.length) return;
+  var k = G.kd, c = k.c2 = C2S.fresh(), first = (chapter - 1) * 5;
+  k.stage = "done";
+  c.intro = true;
+  c.day = first * 7;
+  c.money = 3500;
+  c.hasKit = true;
+  c.build = Object.assign({}, C2.KIT.build, BEST);
+  Object.keys(C2.KIT.build).forEach(function (slot) {
+    C2S.give(c, slot, C2.KIT.build[slot]);
+    if (c.build[slot] !== C2.KIT.build[slot]) C2S.give(c, slot, c.build[slot]);
+  });
+  C2.CUPS.slice(0, first).forEach(function (cup) { c.cups[cup.id] = { place: 1 }; });
+  c.chapterEndings = {};
+  for (var i = 1; i < chapter; i++) c.chapterEndings[i] = true;
+  playScene("cup-" + (chapter - 1) + "-intro", function () {
+    c.chapterIntroductions = {};
+    c.chapterIntroductions[chapter - 1] = true;
+    C2G.route(chapter);
+  });
+}
 function go(stage) {
+  var checkpoint = /^campaign-([1-5])$/.exec(stage);
+  if (checkpoint) return testChapter(+checkpoint[1]);
   var k = G.kd; k.stage = stage; save(); closeOvl();
   if (stage === "shop") playScene("shop", function () { k.step = 0; go("garage"); });
   else if (stage === "garage") {

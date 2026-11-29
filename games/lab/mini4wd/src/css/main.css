@@ -473,3 +473,77 @@ img.food.big{height:58px;max-width:80px}
 #storeCompare{flex:none;max-height:28vh;overflow:auto}
 #storeCompare .compareParts{position:static;margin:0;font-size:13px}
 #storeCompare .btn{font-size:13px;min-height:38px;padding:3px 9px}
+
+/* Compact store catalog. Part labels use 80% of the previous 14px tile size. */
+.shopGrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(103px,1fr));gap:5px;margin-bottom:5px}
+.shopGrid .opt{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;min-width:0;min-height:64px;padding:3px 2px;font-size:14px;border-width:2px;border-radius:9px;box-shadow:0 2px 0 var(--ink)}
+.shopGrid .shopPartName{display:block;max-width:100%;font-size:.8em;line-height:1.12;text-align:center;overflow-wrap:anywhere}
+.shopGrid .opt .thumb{display:block;width:80%;height:29px;object-fit:contain;margin:0 auto}
+.shopGrid .opt .pr{font-size:10px;margin:0;text-align:center}
+#c2Card .shopGrid .compactLock{min-height:52px}
+#c2Card .shopGrid .compactLock .thumb{height:23px}
+#c2Stats .storeStat .bar{display:block;width:100%;height:7px;background:#d6e1ea;border-radius:5px}
+#c2Stats .storeStat .bar i{display:block;height:100%;background:#2376c3;border-radius:5px}
+@media(max-width:450px){.shopGrid{grid-template-columns:repeat(auto-fill,minmax(78px,1fr))}}
+#sC2.fullLesson .side{display:none}
+#sC2.fullLesson .gmain{width:100%;max-width:1400px}
+#sC2.fullLesson #c2Card{padding:clamp(10px,2vw,26px)}
+#sC2.fullLesson .lessonContent{display:flex;flex:1;flex-direction:column;align-items:stretch;justify-content:space-between;min-height:0}
+#sC2.fullLesson .lessonContent .c2say{font-size:clamp(17px,2.4vw,32px)}
+#sC2.fullLesson .schoolVisual{flex:1;min-height:100px;gap:clamp(8px,2vw,26px)}
+#sC2.fullLesson .schoolVisual img,#sC2.fullLesson .schoolVisual svg{height:clamp(70px,34vh,320px);max-width:44%}
+#sC2.fullLesson .lessonContent .clockpic svg{width:clamp(90px,30vh,280px);height:auto}
+#sC2 .spokenAnswer{display:flex;gap:5px;align-items:stretch;min-width:0}
+#sC2 .spokenAnswer>[data-j]{flex:1;min-width:0}
+#sC2 .answerAudio{min-width:44px;padding:3px 6px}
+#sC2.catalogOpen #c2Card{padding:7px}
+#sC2.catalogOpen .c2slots .chip,#sC2.catalogOpen .c2tabs .btn{min-height:36px;padding:2px 6px;font-size:13px}
+#sC2.catalogOpen #storeCompare .pd{display:none}
+#sC2.catalogOpen #storeCompare .compareParts{padding:4px 6px}
+@media(max-width:760px) and (orientation:portrait){
+  #sC2.catalogOpen .side{width:100%;flex-direction:row;gap:5px}
+  #sC2.catalogOpen #c2Car{width:31%;height:94px}
+  #sC2.catalogOpen #c2Stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:4px}
+}
+@media(max-height:500px){
+  #sC2.fullLesson .schoolVisual{min-height:65px}
+  #sC2.fullLesson .schoolVisual img,#sC2.fullLesson .schoolVisual svg{height:clamp(53px,24vh,118px)}
+  #sC2.catalogOpen .side{width:145px}
+  #sC2.catalogOpen #c2Car{height:84px}
+  #sC2.catalogOpen .shopGrid .opt{min-height:51px}
+  #sC2.catalogOpen .shopGrid .thumb{height:23px}
+}
+.c2head #c2Money{color:#221803}
+@media(min-width:1000px) and (max-width:1199px){
+  #sC2.catalogOpen .side{width:208px}
+  #sC2.catalogOpen .shopGrid{grid-template-columns:repeat(auto-fill,minmax(88px,1fr))}
+}
+@media(max-height:450px) and (orientation:landscape){
+  #sC2.catalogOpen #c2Car{display:none}
+  #sC2.catalogOpen .shopGrid{grid-template-columns:repeat(auto-fill,minmax(84px,1fr))}
+  #sC2.catalogOpen #storeCompare .compareParts{display:flex;align-items:center;flex-wrap:wrap;gap:4px 8px}
+  #sC2.catalogOpen #storeCompare .compareMetrics{margin:0}
+  #sC2.catalogOpen #storeCompare .btn{min-height:31px}
+}
+#sC2.fullLesson .schoolDiagram{padding:clamp(8px,2vw,24px);font-size:clamp(13px,1.8vw,24px)}
+.schoolExample{display:flex;min-width:0;flex:0 1 auto;flex-direction:column;align-items:center;justify-content:center;gap:7px;text-align:center}
+#sC2.fullLesson .schoolExample img,#sC2.fullLesson .schoolExample svg{width:auto;max-width:min(29vw,360px);height:clamp(45px,24vh,236px);object-fit:contain}
+#sC2.fullLesson .schoolExample .schoolTrack{max-width:min(42vw,460px)}
+#sC2.fullLesson .schoolExample .clockpic svg{max-width:100%}
+.schoolSign{font-size:clamp(23px,4.3vw,62px);color:#14416c}
+.schoolArrow{color:#53677b;font-weight:900}
+.schoolDots{display:flex;min-height:42px;justify-content:center;align-items:center;gap:3px;padding:4px}
+.schoolDots i{width:clamp(7px,1.6vw,19px);height:clamp(7px,1.6vw,19px);border-radius:50%;background:#216bab}
+.schoolLength{display:block;width:26px;height:8px;border-radius:9px;background:#216bab}
+.schoolLength.long{width:60px}
+.schoolSpeed{width:100%;min-width:48px;background:#c7d8e8;border-radius:10px;height:7px}
+.schoolSpeed i{display:block;height:100%;background:#216bab;border-radius:10px}
+.schoolVisual i.colorSample{width:clamp(34px,8vw,120px);height:clamp(28px,6vw,85px);padding:0}
+@media(max-height:500px){#sC2.fullLesson .schoolExample img,#sC2.fullLesson .schoolExample svg{height:clamp(38px,20vh,95px)}}
+.shopGrid{flex:none;grid-auto-rows:70px}
+.shopGrid .opt{height:100%;min-height:0}
+.shopGrid .shopPartName .z{font-size:inherit}
+@media(max-height:450px) and (orientation:landscape){
+  #sC2.catalogOpen .shopGrid{grid-auto-rows:60px}
+  #sC2.catalogOpen .shopGrid .opt{min-height:0}
+}

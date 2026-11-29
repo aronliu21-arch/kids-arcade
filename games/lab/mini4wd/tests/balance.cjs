@@ -7,6 +7,16 @@ for(const file of ['00-zy','01-data','02-sim','09-ch2data','11-ch2']) {
   vm.runInContext(fs.readFileSync(dir + file + '.js','utf8'),context);
 }
 vm.runInContext(`
+setTrack("classic");
+const rookieRival = Math.min(...RIVALS.map(r => simulate({...r.build, luck:CUP_RIVAL_PACE}, 3).t));
+const rookieWins = [];
+for (const motor of ["normal", "turbo"]) for (const gear of ["speed", "power"])
+  for (const tire of ["hard", "soft"]) for (const body of ["boxy", "sleek"]) {
+    const car = simulate({motor, gear, tire, body, roller:"yes"}, 3);
+    if (car.done && car.t < rookieRival) rookieWins.push({motor, gear, tire, body});
+  }
+assert(rookieWins.length >= 3, "opening race should allow multiple builds");
+console.log("Opening race:", rookieWins.length, "winning starter builds");
 const record = C2S.fresh();
 assert.equal(C2.CUPS.length, 25);
 for (const cup of C2.CUPS) {
@@ -14,19 +24,23 @@ for (const cup of C2.CUPS) {
   record.cups[cup.id] = {place:2};
   assert.equal(C2S.nextCup(record).id, cup.id);
   setTrack(cup.track);
-  const rivals = cup.rivals.map(r => simulate({...r.build, luck:1.045},cup.laps));
+  const rivals = cup.rivals.map(r => simulate({...r.build, luck:CUP_RIVAL_PACE*1.045},cup.laps));
   assert(rivals.every(r => r.done && !r.out));
   const opponents = Math.min(...rivals.map(r=>r.t));
-  const candidates = [];
-  for(const gear of Object.keys(PHYS.gear)) for(const tire of Object.keys(PHYS.tire))
-    for(const wing of Object.keys(PHYS.wing)) {
-      const build = {motor:'mach',body:'aero',roller:'bearing',gear,tire,wing,luck:0.98};
+  const winners = [];
+  const motors = cup.chapter <= 2 ? ['rev', 'turbo', 'torque', 'light'] : ['torque', 'light', 'hyper', 'mach'];
+  for (const motor of motors) for (const gear of ['speed', 'power', 'mid', 'super'])
+    for (const tire of ['soft', 'low', 'sponge', 'large']) {
+      const build = {motor, gear, tire, body:cup.chapter <= 2 ? 'sleek' : 'aero',
+        roller:cup.chapter <= 2 ? 'four' : 'bearing', wing:cup.chapter <= 2 ? 'small' : 'big', luck:0.98};
       const driver = simulate(build,cup.laps);
-      if(driver.done && !driver.out) candidates.push({build,time:driver.t});
+      if (driver.done && !driver.out && driver.t < opponents) winners.push(build);
     }
-  const fastest = candidates.sort((a,b)=>a.time-b.time)[0];
-  assert(fastest && fastest.time < opponents, cup.id);
-  console.log(cup.id, cup.en, fastest.time.toFixed(2), opponents.toFixed(2), fastest.build.gear,fastest.build.tire,fastest.build.wing);
+  const motorCount = new Set(winners.map(b => b.motor)).size;
+  const gearCount = new Set(winners.map(b => b.gear)).size;
+  const tireCount = new Set(winners.map(b => b.tire)).size;
+  console.log(cup.id, cup.en, winners.length + ' winning builds', motorCount + ' motors', gearCount + ' gears', tireCount + ' tires');
+  assert(motorCount >= 3 && gearCount >= 2 && tireCount >= 2, cup.id);
   record.cups[cup.id] = {place:1,out:false};
 }
 assert.equal(C2S.nextCup(record),undefined);

@@ -1,3 +1,4 @@
+var CUP_RIVAL_PACE = 0.93;
 /* ===== Car physics (simple, kid-explainable) and the track ===== */
 var PHYS = {
   motor: { normal: { v: 1.0, t: 1.0 }, rev: { v: 1.1, t: 1.15 }, turbo: { v: 1.25, t: 1.15 }, torque: { v: 1.1, t: 1.5 }, light: { v: 1.32, t: 1.2 }, hyper: { v: 1.48, t: 0.94 }, sprint: { v: 1.58, t: 0.97 }, mach: { v: 1.5, t: 1.32 } },

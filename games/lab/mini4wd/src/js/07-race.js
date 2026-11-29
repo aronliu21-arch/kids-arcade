@@ -12,10 +12,10 @@ var Race = {
     var tid = opts ? opts.track : "classic"; if (tid !== this.trackId) { this._q = null; this.trackId = tid; } // track changed: rebuild cached pieces
     setTrack(tid);
     this.backdrop = opts && opts.backdrop ? img(opts.backdrop) : null;
-    this.mode = mode; this.laps = opts && opts.laps ? opts.laps : mode === "race" ? 3 : 1; this.over = false; this.endAt = null; this.t = 0; this.fx = []; this.said = {}; this.camD = 11;
+    this.mode = mode; this.laps = opts && opts.laps ? opts.laps : mode === "race" ? 3 : 1; this.over = false; this.endAt = null; this.t = 0; this.fx = []; this.said = {};
     this.cars = [{ who: "lucas", car: "c_blue", col: "blue", build: opts ? opts.build : null, r: new Racer(opts ? opts.build : k.build, { laps: this.laps, lane: 0 }) }];
     var rv0 = opts ? (opts.rivals || []) : mode === "race" ? RIVALS : [];
-    rv0.forEach(function (rv, i) { self.cars.push({ who: rv.who, car: rv.car || "c_red", col: rv.col, build: opts ? rv.build : null, r: new Racer(rv.build, { laps: self.laps, lane: i + 1 }) }); });
+    rv0.forEach(function (rv, i) { self.cars.push({ who: rv.who, car: rv.car || "c_red", col: rv.col, build: opts ? rv.build : null, r: new Racer(opts ? rv.build : Object.assign({}, rv.build, { luck: CUP_RIVAL_PACE }), { laps: self.laps, lane: i + 1 }) }); });
     show("sRace"); this.resize(); this.cam = null; this.camLabel();
     var q = $("#quitBtn"); q.style.display = opts && opts.onQuit ? "" : "none";
     q.onclick = function () { if (self.over) return; self.over = true; Engine.stop(); Read.stop(); var f = self.opts && self.opts.onQuit; self.opts = null; if (f) f(); };
@@ -256,14 +256,12 @@ var Race = {
   drawChase: function () {
     var cv = $("#raceCv"), x = cv.getContext("2d"), W = cv.width, H = cv.height, self = this;
     var me = this.cars[0], r = me.r, off0 = (r.lane - 1) * 2.4;
-    // follow closer in curves and aim at Lucas's car so it stays on the road in the middle of the screen
-    var inC = isCurve(r.s) || isCurve(r.s - 6) || isCurve(r.s + 4);
-    this.camD = (this.camD || 11) + ((inC ? 6.5 : 11) - (this.camD || 11)) * 0.06;
-    var camS = r.s - this.camD, cp = trackAt(camS), ahead = trackAt(r.s + 1);
+    // C2 follows closely and low, keeping the projected roller clearance check below.
+    var camS = r.s - 7.6, cp = trackAt(camS), ahead = trackAt(r.s + 1);
     var ch = Math.atan2(ahead.y - cp.y, ahead.x - cp.x);
     var cx = cp.x + Math.cos(cp.h + Math.PI / 2) * off0 * 0.6, cy = cp.y + Math.sin(cp.h + Math.PI / 2) * off0 * 0.6;
-    var mz = 0; for (var zs = camS; zs <= r.s; zs += 0.5) mz = Math.max(mz, this.zAt(zs)); var cz = mz + this.TH + 2.8, slope = (this.zAt(camS + 8) - this.zAt(camS)) / 8, frac = Math.min(1, r.v / (this.vmax || 30));
-    var F = W * (0.85 - frac * 0.18), hor = H * 0.4, co = Math.cos(ch), si = Math.sin(ch);
+    var mz = 0; for (var zs = camS; zs <= r.s; zs += 0.5) mz = Math.max(mz, this.zAt(zs)); var cz = mz + this.TH + 2, frac = Math.min(1, r.v / (this.vmax || 30));
+    var F = Math.min(W, H * 2.15) * (1 - frac * 0.1), hor = H * 0.4, co = Math.cos(ch), si = Math.sin(ch);
     // aim the camera so Lucas's car stays at the same spot: the whole world tilts on hills
     var lp = this.pos(me), lf = (lp.x - cx) * co + (lp.y - cy) * si;
     if (lf > 1) hor = Math.max(-H * 0.8, Math.min(H * 0.75, H * 0.74 + (lp.z - cz) / lf * F));

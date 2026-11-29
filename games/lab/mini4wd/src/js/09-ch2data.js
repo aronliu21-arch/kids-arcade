@@ -351,3 +351,36 @@ var SCHOOL_BONUS = [
   [["要過馬路了，上路前先做什麼？", "You are about to cross the street. What do you do before stepping out?"], [["停下來，看看左邊和右邊", "Stop and look both ways"], ["只看腳下", "Only look down"]], ["左右都看，才能注意兩邊來的車。", "Look both ways so you can see vehicles coming from either direction."]]
 ].forEach(function (q, i) { SCHOOL_BONUS.push([C2.LESSONS_W[2][i]].concat(q)); });
 SCHOOL_BONUS.forEach(function (row) { row[0].bonus = { q: row[1], a: row[2], c: 0, why: row[3] }; });
+
+C2.JOBS.push(
+  { id: "survey", chapter: 3, ic: "📐", zh: "地形測量", en: "Terrain survey", pay: 170, art: "travel/scene-3",
+    tip: ["用相同的單位記錄距離，才方便比較。", "Record distances in the same unit so they are easy to compare."],
+    questions: [
+      [["海邊路線長 24 公尺，山路長 18 公尺。海邊多幾公尺？", "The coastal route is 24 m and the mountain route is 18 m. How much longer is the coast?"],
+        [["6 公尺", "6 m"], ["8 公尺", "8 m"], ["42 公尺", "42 m"]], ["24 減 18 等於 6。", "24 minus 18 equals 6."]],
+      [["地圖上 1 公分代表 5 公尺。3 公分代表多遠？", "On the map 1 cm represents 5 m. How far is 3 cm?"],
+        [["15 公尺", "15 m"], ["8 公尺", "8 m"], ["10 公尺", "10 m"]], ["3 個 5 公尺等於 15 公尺。", "Three groups of 5 m make 15 m."]],
+      [["走完 3 段路，每段 12 公尺。一共走了多遠？", "You measured three sections, each 12 m long. What is the total?"],
+        [["36 公尺", "36 m"], ["24 公尺", "24 m"], ["15 公尺", "15 m"]], ["12 加 12 再加 12 等於 36。", "12 plus 12 plus 12 equals 36."]]
+    ] },
+  { id: "inspector", chapter: 4, ic: "🔧", zh: "賽前檢查員", en: "Pit inspector", pay: 200, art: "travel/scene-4",
+    tip: ["一次只調整一種零件，才能知道是哪裡變好。", "Change one part at a time so you know what improved."],
+    questions: [
+      [["滾輪卡住，應該先做什麼？", "A roller is stuck. What should you do first?"],
+        [["關掉電源再檢查", "Switch off the power and inspect it"], ["換更快的馬達", "Fit a faster motor"], ["繼續比賽", "Keep racing"]], ["先關電源，才能安心檢查滾輪。", "Switch the power off so you can inspect the roller safely."]],
+      [["想知道換輪胎有沒有幫助，哪一個測試最公平？", "Which test fairly checks whether different tires help?"],
+        [["只換輪胎，用同一條跑道", "Change only the tires and use the same track"], ["同時換輪胎和馬達", "Change tires and motor together"], ["每次都換跑道", "Use a different track each time"]], ["只換一個條件，才知道結果為什麼改變。", "Change one condition so you can tell what caused the result."]],
+      [["一台車需要兩顆電池。要檢查四台車，需準備幾顆？", "Each car needs two batteries. How many do you need for four cars?"],
+        [["8 顆", "8"], ["6 顆", "6"], ["4 顆", "4"]], ["4 乘以 2 等於 8。", "Four times two equals eight."]]
+    ] },
+  { id: "timing", chapter: 5, ic: "⏱", zh: "世界賽計時員", en: "World Cup timing desk", pay: 230, art: "travel/scene-5",
+    tip: ["用相同的方式計時，讓每一位車手都得到公平的成績。", "Use the same timing method for every racer to keep results fair."],
+    questions: [
+      [["兩圈分別是 12 秒和 11 秒。總共花多久？", "Two laps take 12 seconds and 11 seconds. What is the total time?"],
+        [["23 秒", "23 seconds"], ["21 秒", "21 seconds"], ["24 秒", "24 seconds"]], ["12 加 11 等於 23。", "12 plus 11 equals 23."]],
+      [["三圈分別是 14、12、13 秒。最快的一圈是哪一圈？", "The lap times are 14, 12, and 13 seconds. Which lap is fastest?"],
+        [["第 2 圈", "Lap 2"], ["第 1 圈", "Lap 1"], ["第 3 圈", "Lap 3"]], ["12 秒是最短的時間。", "12 seconds is the shortest time."]],
+      [["上一次是 45 秒，這次是 42 秒。快了幾秒？", "The previous run took 45 seconds. This one took 42. How many seconds faster?"],
+        [["3 秒", "3 seconds"], ["7 秒", "7 seconds"], ["2 秒", "2 seconds"]], ["45 減 42 等於 3。", "45 minus 42 equals 3."]]
+    ] }
+);

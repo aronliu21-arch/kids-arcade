@@ -45,44 +45,101 @@ function clockSVG(t) { // "h:mm" -> analog clock face for the clock lessons
   return "<div class='clockpic'><svg viewBox='0 0 100 100'><circle cx='50' cy='50' r='46' fill='#fff' stroke='#222' stroke-width='5'/>" + n + hand(ma, 34, 3.5, "#1c7ed6") + hand(ha, 22, 6, "#e03131") + "<circle cx='50' cy='50' r='4' fill='#222'/></svg></div>";
 }
 function schoolVisual(lesson, card, index) {
-  if (card[2]) return clockSVG(card[2]);
-  var title = lesson.title[1], en = card[1];
-  var art = function (name) { return "<img src='" + A(name) + "' alt=''>"; };
-  var labels = function (items) { return items.map(function (item) { return "<span>" + item + "</span>"; }).join(""); };
-  var graphic;
-  if (title === "Batteries and circuits") {
-    graphic = art("x_battery") + "<svg viewBox='0 0 120 60' aria-label='Circuit'><path d='M20 20V50H100V20H75 M45 20H20' fill='none' stroke='#173654' stroke-width='5'/><path d='" +
-      (index === 2 ? "M45 20L72 6" : "M45 20H75") + "' stroke='#275a89' stroke-width='5'/><circle cx='61' cy='50' r='9' fill='" +
-      (index === 2 ? "#adb5bd" : "#ffd43b") + "' stroke='#173654' stroke-width='3'/></svg>" + art("x_motor");
-  } else if (title === "Team colors") {
-    graphic = (index === 2 ? ["red", "green"] : index === 0 ? ["blue"] : ["red", "green", "yellow"]).map(function (color) {
-      return "<span class='colorSample " + color + "'>" + color + "</span>";
-    }).join("");
-  } else if (title === "How much do parts cost?") {
-    graphic = labels((en.match(/\d+/g) || []).slice(0, 3).map(function (n) { return "NT$" + n; })) + art("x_motor");
-  } else if (title === "Counting gear teeth") {
-    graphic = "<svg viewBox='-60 -41 120 82'><path fill='#b5d8f2' stroke='#173654' stroke-width='3' d='" + gearSVG(10, 24) +
-      "'/><circle cx='0' cy='0' r='6' fill='#173654'/></svg>" + labels((en.match(/\d+/g) || []).slice(0, 4));
-  } else if (title === "Laps and distance" || title === "Why cars fly off curves" || title === "Rollers and walls") {
-    graphic = "<img src='" + trackMap(title === "Laps and distance" ? "oval" : "twisty") + "' alt=''>" +
-      art(title === "Rollers and walls" ? "x_rollers" : "c_blue");
-  } else if (title === "Directions" || title === "Left, right, front, back") {
-    graphic = labels([bi("左", "Left"), bi("前", "Front") + art("c_blue") + bi("後", "Back"), bi("右", "Right")]);
-  } else if (title === "fast, faster, fastest") {
-    graphic = labels(["fast", "faster", "fastest"].slice(0, index + 2).map(function (word, rank) {
-      return art(["c_blue", "c_green", "c_red"][rank]) + word;
-    }));
-  } else if (title === "Opposites") {
-    graphic = labels(index === 0 ? ["快 · Fast", "慢 · Slow"] : index === 1 ? [
-      "<i class='sampleBig'></i>" + bi("大", "Big"), "<i class='sampleSmall'></i>" + bi("小", "Small")
-    ] : ["↗ " + bi("上坡", "Uphill"), "↘ " + bi("下坡", "Downhill")]);
-  } else if (title === "City words") {
-    graphic = art("travel/scene-2") + labels([bi("左看", "Look left"), bi("右看", "Look right")]);
-  } else {
-    var m = [["motor", "x_motor"], ["gear", "x_gears"], ["tire", "x_tires"], ["roller", "x_rollers"], ["chassis", "x_chassis"], ["body", "x_body"]];
-    graphic = m.filter(function (item) { return en.toLowerCase().includes(item[0]); }).map(function (item) { return art(item[1]); }).join("") || art("x_tires");
+  var title = lesson.title[1];
+  function art(name) { return "<img src='" + A(name) + "' alt=''>"; }
+  function item(content, z, e) { return "<div class='schoolExample'>" + content + (z ? bi(z, e) : "") + "</div>"; }
+  function sign(value) { return "<strong class='schoolSign'>" + value + "</strong>"; }
+  function steps(entries) { return entries.map(function (entry) { return item(sign(entry[0]), entry[1], entry[2]); }).join("<span class='schoolArrow' aria-hidden='true'>→</span>"); }
+  function racingLine(missed, twoPaths) {
+    return "<svg class='schoolTrack' viewBox='0 0 300 140' aria-label='賽道示意圖 · Track diagram'>" +
+      "<defs><marker id='schoolArrow' markerWidth='6' markerHeight='6' refX='4' refY='3' orient='auto'><path d='M0 0L6 3L0 6Z' fill='context-stroke'/></marker></defs>" +
+      "<path d='M35 101H143Q208 101 208 37' fill='none' stroke='#18334d' stroke-width='40' stroke-linecap='round'/>" +
+      "<path d='M35 101H143Q208 101 208 37' fill='none' stroke='#e0edf4' stroke-width='35' stroke-linecap='round'/>" +
+      (missed || twoPaths ? "<path d='M49 101H258' fill='none' stroke='#aa2529' stroke-width='5' stroke-dasharray='9 5' marker-end='url(#schoolArrow)'/>" : "") +
+      (!missed || twoPaths ? "<path d='M49 101H143Q208 101 208 29' fill='none' stroke='#16734d' stroke-width='5' marker-end='url(#schoolArrow)'/>" : "") +
+      "</svg>";
   }
-  return "<div class='schoolVisual'>" + graphic + "</div>";
+  function gearGroups(size, groups) {
+    if (index === 0) {
+      return item("<svg viewBox='-43 -43 86 86' aria-label='Gear teeth'><path fill='#b5d8f2' stroke='#173654' stroke-width='2' d='" +
+        gearSVG(10, 25) + "'/><circle cx='0' cy='0' r='7' fill='#173654'/><path d='M0 -41V-28' stroke='#a32628' stroke-width='4'/></svg>", "一個齒", "One tooth");
+    }
+    return Array.from({ length: groups }, function (_, group) {
+      return item("<div class='schoolDots'>" + "<i></i>".repeat(size) + "</div>", String((group + 1) * size), String((group + 1) * size));
+    }).join(sign("+"));
+  }
+  var graphic;
+  switch (title) {
+    case "Friction and tires":
+      graphic = item(art("L_rear_tire_soft"), "軟輪胎", "Soft tire") + item(racingLine(index === 2, index === 0), "彎中的路線", "Path through a turn") + item(art("L_rear_tire_hard"), "硬輪胎", "Hard tire");
+      break;
+    case "How much do parts cost?":
+      graphic = index === 0 ? item(art("x_tires"), "輪胎 160 元", "Tires · NT$160") + item(art("x_rollers"), "滾輪 140 元", "Rollers · NT$140") :
+        index === 1 ? item(art("x_tires"), "160 元", "NT$160") + sign("+") + item(art("x_rollers"), "140 元", "NT$140") + sign("=") + item(sign("300"), "合計", "Total") :
+        item(sign("500"), "付款", "Pay") + sign("−") + item(sign("300"), "花費", "Cost") + sign("=") + item(sign("200"), "找回", "Change");
+      break;
+    case "Part words in English":
+    case "Part words in Chinese":
+      graphic = index === 0 ? item(art("x_motor"), "馬達", "Motor") : index === 1 ? item(art("x_battery"), "電池", "Battery") :
+        item(art("x_gears"), "齒輪", "Gear") + item(art("x_tires"), "輪胎", "Tire") + item(art("x_rollers"), "滾輪", "Roller");
+      break;
+    case "Batteries and circuits":
+      graphic = item(art("x_battery"), "電池", "Battery") + item("<svg viewBox='0 0 120 66' aria-label='Circuit'><path d='M20 21V53H100V21H75 M45 21H20' fill='none' stroke='#173654' stroke-width='5'/><path d='" +
+        (index === 2 ? "M45 21L72 6" : "M45 21H75") + "' stroke='#275a89' stroke-width='5'/><circle cx='61' cy='53' r='9' fill='" +
+        (index === 2 ? "#adb5bd" : "#ffd43b") + "' stroke='#173654' stroke-width='3'/></svg>", index === 2 ? "電路斷開" : "完整電路", index === 2 ? "Open circuit" : "Closed circuit") +
+        item(art("x_motor"), index === 2 ? "馬達停止" : "馬達轉動", index === 2 ? "Motor stops" : "Motor runs");
+      break;
+    case "Reading the clock":
+      graphic = item(clockSVG(card[2]), card[2], card[2]) +
+        (index === 0 ? item(sign("3:00"), "短針看小時，長針看分鐘", "Short hand: hours. Long hand: minutes.") :
+          index === 1 ? item(sign("12 → 6"), "整點到半點", "O’clock to half past") :
+          steps([["8:30", "到達", "Arrive"], ["9:00", "開賽", "Race starts"]]));
+      break;
+    case "Team colors":
+      graphic = (index === 0 ? [["blue", "藍色"]] : index === 1 ? [["red", "紅色"], ["green", "綠色"], ["yellow", "黃色"]] :
+        [["red", "紅色"], ["green", "綠色"]]).map(function (color) {
+          return item(index === 2 ? art("c_" + color[0]) : "<i class='colorSample " + color[0] + "'></i>", color[1], color[0]);
+        }).join("");
+      break;
+    case "Opposites":
+      graphic = index === 0 ? item(sign("≫"), "快", "Fast") + item(sign("›"), "慢", "Slow") :
+        index === 1 ? item("<i class='sampleBig'></i>", "大", "Big") + item("<i class='sampleSmall'></i>", "小", "Small") +
+        item("<i class='schoolLength long'></i>", "長", "Long") + item("<i class='schoolLength'></i>", "短", "Short") :
+        item(sign("↗"), "上坡", "Uphill") + item(sign("↘"), "下坡", "Downhill");
+      break;
+    case "Why cars fly off curves":
+      graphic = item(racingLine(index !== 2, false), index === 2 ? "留在彎道" : "想直直走", index === 2 ? "Stays in the turn" : "Keeps moving straight") +
+        item(art(index === 2 ? "x_tires" : "c_blue"), index === 2 ? "軟輪胎抓地" : "車子", index === 2 ? "Soft tire grip" : "Car");
+      break;
+    case "Rollers and walls":
+      graphic = item(art("x_rollers"), "滾輪", "Roller") + item(racingLine(index === 2, false), index === 0 ? "跑道側牆" : index === 1 ? "沿著牆過彎" : "沒有滾輪", index === 0 ? "Track wall" : index === 1 ? "Follows the wall" : "Without rollers");
+      break;
+    case "Counting gear teeth":
+      graphic = gearGroups(index === 1 ? 2 : 5, 4);
+      break;
+    case "Laps and distance":
+      graphic = item("<img src='" + trackMap("oval") + "' alt=''>", "一圈 20 公尺", "One lap · 20 m") +
+        (index === 0 ? "" : item(sign(index === 1 ? "20 + 20 + 20 = 60" : "20 × 3 = 60"), "三圈 60 公尺", "Three laps · 60 m"));
+      break;
+    case "Directions":
+    case "Left, right, front, back":
+      graphic = index === 0 ? item(sign("←"), "左", "Left") + item(art("c_blue")) + item(sign("→"), "右", "Right") :
+        index === 1 ? (title === "Directions" ? item(sign("↑"), "直走", "Straight") + item(sign("↰"), "轉彎", "Turn") :
+          item(sign("↑"), "前", "Front") + item(art("c_blue")) + item(sign("↓"), "後", "Back")) :
+        item(sign(title === "Directions" ? "↰" : "↱"), title === "Directions" ? "左轉" : "右轉", title === "Directions" ? "Turn left" : "Turn right");
+      break;
+    case "fast, faster, fastest":
+      graphic = ["Fast", "Faster", "Fastest"].slice(0, index + 1).map(function (word, rank) {
+        return item(art(["c_blue", "c_green", "c_red"][rank]) + "<div class='schoolSpeed'><i style='width:" + (42 + rank * 27) + "%'></i></div>", ["快", "比較快", "最快"][rank], word);
+      }).join("");
+      break;
+    case "City words":
+      graphic = index === 0 ? item(art("travel/scene-2"), "大樓和馬路", "Buildings and roads") : index === 1 ?
+        item("<i class='colorSample red'></i>", "紅燈停", "Red: stop") + item("<i class='colorSample green'></i>", "綠燈走", "Green: go") :
+        item(sign("←"), "看左邊", "Look left") + item(sign("→"), "看右邊", "Look right");
+      break;
+  }
+  return "<div class='schoolVisual schoolDiagram'>" + graphic + "</div>";
 }
 function R(n) { return (Math.random() * n) | 0; }
 function stars(l) { return "⭐".repeat(l + 1); }
@@ -166,6 +223,7 @@ var C2G = {
   // which music each place plays
   LOCS: { town: "town", school: "school", lesson: "school", test: "school", quiz: "school", home: "home", sleep: "home", store: "store", shop: "store", event: "store", testResult: "store", work: "work", noodle: "work", job: "work", deliver: "work", bank: "work", wash: "work", books: "work", cup: "story", pit: "story", cupResult: "story", route: "story", scout: "story", crew: "story", fieldLesson: "story", pitLesson: "story" },
   frame: function (title) {
+    $("#sC2").classList.remove("fullLesson", "catalogOpen");
     var c = C2S.get(), d = C2.DAYS[C2S.dow(c)], sl = C2.SLOTNAMES[Math.min(2, c.slot)];
     $("#c2When").innerHTML = "📅 " + bi("第" + C2S.week(c) + "週 " + d[0] + " " + (c.slot > 2 ? "晚上" : sl[0]), "Week " + C2S.week(c) + " · " + d[1] + " · " + (c.slot > 2 ? "Night" : sl[1]));
     $("#c2Money").textContent = "💰 " + money(c.money);
@@ -207,7 +265,7 @@ var C2G = {
     cd.classList.remove("paged");
     cd.classList.toggle("c2Scroll", !!(opt && opt.scroll));
     cd.__pages = cd.__act = null;
-    cd.innerHTML = (this.loc === "work" && this.jobId ? "<img class='jobBanner pin' src='" + A("school-work/" + this.jobId) + "' alt=''>" : "") + html;
+    cd.innerHTML = (this.loc === "work" && this.jobId ? "<img class='jobBanner pin' src='" + A(this.jobArt || "school-work/" + this.jobId) + "' alt=''>" : "") + html;
     cd.scrollTop = 0;
     setTimeout(function () { Pager.fit(cd, opt || {}); }, 0);
     return cd;
@@ -283,7 +341,7 @@ var C2G = {
     var c = C2S.get(), dow = C2S.dow(c), w = C2S.week(c);
     var list = this.weekLessons(w);
     if (!list || dow >= 5 || c.slot !== 0) {
-      var self = this, review = list || this.weekLessons(2);
+      var self = this, review = list || C2.LESSONS.concat(this.weekLessons(2));
       this.frame(["自由複習", "Review lessons"]);
       var card = this.card("<div class='c2parts'>" + review.map(function (lesson, i) {
         return "<button class='btn white' data-review='" + i + "'>" + bi(lesson.title[0], lesson.title[1]) + "</button>";
@@ -303,10 +361,11 @@ var C2G = {
   lesson: function (L, then, key, review) {
     var c = C2S.get(), i = 0, self = this;
     this.frame([L.sub[0] + "：" + L.title[0], L.sub[1] + ": " + L.title[1]]);
+    $("#sC2").classList.add("fullLesson");
     function card() {
       if (i >= L.cards.length) return quiz();
       var cd = L.cards[i];
-      self.card("<div class='c2sub'>" + L.ic + " " + bi(L.sub[0], L.sub[1]) + "</div>" + "<div class='wclk lessonContent'>" + self.say("teacher", cd[0], cd[1]) + schoolVisual(L, cd, i) + "</div>" + "<div class='act'><button class='btn white' id='lAgain'>🔊</button><button class='btn blue' id='lNext'>" + bi("下一張", "Next") + " ▶</button></div>");
+      self.card("<div class='c2sub'>" + L.ic + " " + bi(L.sub[0], L.sub[1]) + "</div>" + "<div class='wclk lessonContent'>" + self.say("teacher", cd[0], cd[1]) + schoolVisual(L, cd, i) + "</div>" + "<div class='act'><button class='btn white' id='lAgain'>🔊</button><button class='btn blue' id='lNext'>" + bi("下一張", "Next") + " ▶</button></div>", { scroll: true });
       $("#lNext").onclick = function () { sfx("tap"); Read.stop(); i++; card(); };
       $("#lAgain").onclick = function () { Read.pair(cd[0], cd[1], CAST.teacher.pitch); };
     }
@@ -349,23 +408,27 @@ var C2G = {
       if (i >= qs.length) return done(pts, qs.length * 2);
       var q = qs[i], tries = 0, order = q.a.map(function (_, j) { return j; }).sort(function () { return Math.random() - 0.5; });
       var cd = self.card("<div class='c2sub teacherHeader'><img src='" + A(CAST.teacher.img) + "' alt=''>" + bi(title[0], title[1]) + " " + (i + 1) + " / " + qs.length + "</div><div class='quiz'>" + (q.clock ? "<div class='wclk'><div class='qq'>" + readWords(q.q[0], q.q[1]) + "</div>" + clockSVG(q.clock) + "</div>" : "<div class='qq'>" + readWords(q.q[0], q.q[1]) + "</div>") + "<div class='ans'>" +
-        order.map(function (j) { return "<button class='btn' data-j='" + j + "'>" + bi(q.a[j][0], q.a[j][1]) + "</button>"; }).join("") + "</div><div class='why'></div></div><div class='act'>" + (opt && opt.bonus ? "<button class='btn white' id='bonusSkip'>" + bi("先跳過", "Skip for now") + "</button>" : "") + "</div>");
+        order.map(function (j) { return "<div class='spokenAnswer'><button class='btn' data-j='" + j + "'>" + bi(q.a[j][0], q.a[j][1]) +
+          "</button><button class='btn white answerAudio' data-read-answer='" + j + "' aria-label='朗讀選項 · Read this answer'>🔊</button></div>"; }).join("") + "</div><div class='why'></div></div><div class='act'>" + (opt && opt.bonus ? "<button class='btn white' id='bonusSkip'>" + bi("先跳過", "Skip for now") + "</button>" : "") + "</div>");
+      $$("[data-read-answer]", cd).forEach(function (button) {
+        button.onclick = function () { var answer = q.a[+button.dataset.readAnswer]; Read.pair(answer[0], answer[1], CAST.teacher.pitch); };
+      });
       if ($("#bonusSkip")) $("#bonusSkip").onclick = function () { Read.stop(); done(pts, qs.length * 2); };
       Read.pair(q.q[0], q.q[1], CAST.teacher.pitch);
       if (!G.tester && window.KA) KA.shown();
-      $$(".ans .btn", cd).forEach(function (b) {
+      $$(".ans [data-j]", cd).forEach(function (b) {
         b.onclick = function () {
           if (b.disabled) return; var j = +b.dataset.j; tries++;
           if (!G.tester && window.KA) KA.answer({ qid: "school-" + q.q[1], q: q.q[1], given: q.a[j][1],
             expected: q.a[q.c][1], correct: j === q.c, tryNo: tries, topic: "School" });
           if (j === q.c) { b.classList.add("ok"); sfx("ding"); pts += tries === 1 ? 2 : 1; return next(); }
           b.classList.add("no"); b.disabled = true; sfx("buzz");
-          if (tries >= 2) { $$(".ans .btn", cd).forEach(function (x) { if (+x.dataset.j === q.c) x.classList.add("ok"); }); next(true); }
+          if (tries >= 2) { $$(".ans [data-j]", cd).forEach(function (x) { if (+x.dataset.j === q.c) x.classList.add("ok"); }); next(true); }
           else Read.pair("再試一次！", "Try again!");
         };
       });
       function next(reveal) {
-        $$(".ans .btn", cd).forEach(function (x) { x.disabled = true; });
+        $$(".ans [data-j]", cd).forEach(function (x) { x.disabled = true; });
         $(".why", cd).innerHTML = "<div class='tip'>" + (reveal ? "👉 " : "✅ ") + readWords(q.why[0], q.why[1]) + "</div>";
         var cheers = [["答對了！太棒了！", "That's right! Great job!"], ["做得好！", "Well done!"], ["你想對了！", "You figured it out!"]];
         var cheer = cheers[i % cheers.length];
@@ -426,10 +489,10 @@ var C2G = {
     if (ev.q) {
       var cd = this.card(this.say(ev.who, ev.zh, ev.en) + "<div class='quiz'><div class='ans'>" + ev.q.a.map(function (a, j) { return "<button class='btn' data-j='" + j + "'>" + bi(a[0], a[1]) + "</button>"; }).join("") + "</div><div class='why'></div></div><div class='act'></div>");
       var tries = 0;
-      $$(".ans .btn", cd).forEach(function (b) { b.onclick = function () {
+      $$(".ans [data-j]", cd).forEach(function (b) { b.onclick = function () {
         if (b.disabled) return; tries++; var ok = +b.dataset.j === ev.q.c;
         if (!ok && tries < 2) { b.classList.add("no"); b.disabled = true; sfx("buzz"); return; }
-        $$(".ans .btn", cd).forEach(function (x) { x.disabled = true; if (+x.dataset.j === ev.q.c) x.classList.add("ok"); });
+        $$(".ans [data-j]", cd).forEach(function (x) { x.disabled = true; if (+x.dataset.j === ev.q.c) x.classList.add("ok"); });
         if (ok) { sfx("ding"); self.gift(ev.gift); } else sfx("buzz");
         $(".why", cd).innerHTML = "<div class='tip'>" + (ok ? "🎁 " + bi("答對了！得到 50 元！", "Correct! You get NT$50!") + "<br>" : "") + bi(ev.q.why[0], ev.q.why[1]) + "</div>";
         $(".act", cd).innerHTML = "<button class='btn blue' id='eOk'>" + bi("謝謝", "Thanks") + " ▶</button>"; Pager.fit(cd, { keep: true });
@@ -467,24 +530,32 @@ var C2G = {
       $("#bOut").onclick = function () { Read.stop(); self.advance(); };
       return;
     }
-    var cur = this.shopSlot || "motor", slotBar = "<div class='c2slots'>" + C2.SLOTS.map(function (sl) { return "<button class='chip" + (sl[0] === cur ? " on" : "") + "' data-sl='" + sl[0] + "'>" + bi(sl[1], sl[2]) + "</button>"; }).join("") + "</div>";
+    var cur = this.shopSlot || (tab === "buy" ? "all" : "motor");
+    if (tab !== "buy" && cur === "all") cur = "motor";
+    var slots = tab === "buy" ? [["all", "全部零件", "All parts"]].concat(C2.SLOTS) : C2.SLOTS;
+    var slotBar = "<div class='c2slots'>" + slots.map(function (sl) {
+      return "<button class='chip" + (sl[0] === cur ? " on" : "") + "' data-sl='" + sl[0] + "'>" + bi(sl[1], sl[2]) + "</button>";
+    }).join("") + "</div>";
     if (tab === "buy") {
-      var sorted = C2.PARTS[cur].slice().sort(byPrice);
-      var fitted = C2S.part(cur, c.build[cur] || C2.KIT.build[cur]);
-      var available = sorted.filter(function (p) { return C2S.unlocked(c, p); });
-      var locked = sorted.filter(function (p) { return !C2S.unlocked(c, p); });
-      function partTile(p, isLocked) {
-        var own = C2S.has(c, cur, p.v), on = self.sel === cur + ":" + p.v;
+      $("#sC2").classList.add("catalogOpen");
+      var entries = (cur === "all" ? C2.SLOTS.map(function (entry) { return entry[0]; }) : [cur]).flatMap(function (slot) {
+        return C2.PARTS[slot].slice().sort(byPrice).map(function (part) { return { slot: slot, part: part }; });
+      });
+      var available = entries.filter(function (entry) { return C2S.unlocked(c, entry.part); });
+      var locked = entries.filter(function (entry) { return !C2S.unlocked(c, entry.part); });
+      function partTile(entry, isLocked) {
+        var slot = entry.slot, p = entry.part, key = slot + ":" + p.v;
+        var own = C2S.has(c, slot, p.v), on = self.sel === key;
+        var fitted = p.v === (c.build[slot] || C2.KIT.build[slot]);
         var tag = isLocked ? "🔒 " + bi("第" + p.chapter + "章", "Chapter " + p.chapter) :
-          p === fitted ? bi("目前使用", "Fitted") : own ? bi("已經有了", "Owned") : money(Team.price(c, p));
+          fitted ? bi("目前使用", "Fitted") : own ? bi("已經有了", "Owned") : money(Team.price(c, p));
         return "<button class='opt" + (isLocked ? " lockedPart compactLock" : "") + (own ? " own" : "") +
-          (on ? " sel" : "") + "' data-s='" + cur + "' data-v='" + p.v + "'><img class='thumb' src='" +
-          partImg(cur, p) + "' alt=''>" + bi(p.zh, p.en) + "<span class='pr'>" + tag + "</span></button>";
+          (on ? " sel" : "") + "' data-s='" + slot + "' data-v='" + p.v + "'><img class='thumb' loading='lazy' src='" +
+          partImg(slot, p) + "' alt=''><span class='shopPartName'>" + bi(p.zh, p.en) + "</span><span class='pr'>" + tag + "</span></button>";
       }
-      body = slotBar + (fitted ? "<div class='tip fittedPart'>" + bi("目前使用", "Fitted") + " · " + bi(fitted.zh, fitted.en) + "</div>" : "") +
-        chunks(available.map(function (p) { return partTile(p, false); }), partCols()) +
-        (locked.length ? "<div class='c2sub'>" + bi("未解鎖零件", "Locked parts") + "</div>" +
-          chunks(locked.map(function (p) { return partTile(p, true); }), partCols()) : "");
+      body = slotBar + "<div class='shopGrid'>" + available.map(function (entry) { return partTile(entry, false); }).join("") + "</div>" +
+        (locked.length ? "<div class='c2sub'>" + bi("未解鎖零件", "Locked parts") + "</div><div class='shopGrid'>" +
+          locked.map(function (entry) { return partTile(entry, true); }).join("") + "</div>" : "");
     } else if (tab === "equip") {
       body = slotBar + chunks(C2.PARTS[cur].filter(function (p) { return C2S.has(c, cur, p.v) && C2S.unlocked(c, p); }).sort(byPrice).map(function (p) {
         return "<button class='opt" + ((c.build[cur] || "stock") === p.v ? " sel" : "") + "' data-s='" + cur + "' data-v='" + p.v + "'>" + "<img class='thumb' src='" + (!p.asset && p.art && p.v === c.build.body && c.build.paint ? A("b/" + p.v + "_" + c.build.paint) : partImg(cur, p)) + "' alt=''>" + bi(p.zh, p.en) + "<small>" + zh(p.d[0]) + "<br>" + esc(p.d[1]) + "</small></button>";
@@ -573,7 +644,7 @@ var C2G = {
     $("#renameCar").onclick = function () {
       editIdentity(function () { self.shop(tab); }, "car", false);
     };
-    if (tab === "buy" && self.sel && self.sel.split(":")[0] === cur) self.showPick();
+    if (tab === "buy" && $(".shopGrid .sel", cd)) self.showPick();
     $$(".c2paint .paint", cd).forEach(function (b) { b.onclick = function () { sfx("tap"); c.build.paint = b.dataset.p; save(); self.shop("equip"); }; });
     $$(".c2slots .chip", cd).forEach(function (b) { b.onclick = function () { sfx("tap"); self.shopSlot = b.dataset.sl; self.shop(tab); }; });
     $$(".c2tabs .btn", cd).forEach(function (b) { b.onclick = function () { sfx("tap"); Read.stop(); self.sel = null; self.shop(b.dataset.t); }; });
@@ -658,13 +729,29 @@ var C2G = {
   /* ---------- work ---------- */
   work: function () {
     var self = this;
-    this.jobId = null;
+    this.jobId = this.jobArt = null;
     this.frame(["打工", "Work"]);
-    var wk = C2S.week(C2S.get()), isOpen = function (j) { return j.open || wk >= j.week; };
+    var c = C2S.get(), wk = C2S.week(c);
+    function isOpen(j) { return j.chapter ? C2S.chapter(c) >= j.chapter : j.open || wk >= j.week; }
+    function unlockText(j) { return j.chapter ? ["第" + j.chapter + "章開放", "Opens in Chapter " + j.chapter] : ["第" + j.week + "週開放", "Opens week " + j.week]; }
     var cd = this.card("<div class='c2sub'>" + bi("完成工作會用掉一段時間，中途離開不計薪。", "Finishing a shift uses one time slot. Leaving early ends the shift without pay.") + "</div><div class='c2jobs'>" + C2.JOBS.map(function (j) {
-      return "<button class='opt" + (isOpen(j) ? "" : " off") + "' data-j='" + j.id + "'><img class='jobThumb' src='" + A("school-work/" + j.id) + "' alt=''>" + bi(j.zh, j.en) + "<span class='pr'>" + (isOpen(j) ? money(j.pay + 10 * C2S.lvl(C2S.get(), j.id)) + "+ " + stars(C2S.lvl(C2S.get(), j.id)) : "🔒 " + bi("第" + j.week + "週開放", "Opens week " + j.week)) + "</span></button>";
-    }).join("") + "</div><div class='act'><button class='btn white' id='wBack'>🗺 " + bi("回地圖", "Back to map") + "</button></div>");
-    $$(".opt", cd).forEach(function (b) { b.onclick = function () { if (b.classList.contains("off")) { sfx("buzz"); return Read.pair("這個工作第二週才開放！", "This job opens in week 2!"); } sfx("tap"); ({ noodle: self.noodle, deliver: self.deliver, bank: self.bank, wash: self.wash, books: self.books })[b.dataset.j].call(self); }; });
+      var unlock = unlockText(j);
+      return "<button class='opt" + (isOpen(j) ? "" : " off") + "' data-j='" + j.id + "'><img class='jobThumb' src='" + A(j.art || "school-work/" + j.id) + "' alt=''>" + bi(j.zh, j.en) + "<span class='pr'>" + (isOpen(j) ? money(j.pay + 10 * C2S.lvl(c, j.id)) + "+ " + stars(C2S.lvl(c, j.id)) : "🔒 " + bi(unlock[0], unlock[1])) + "</span></button>";
+    }).join("") + "</div><div class='act'><button class='btn white' id='wBack'>🗺 " + bi("回地圖", "Back to map") + "</button></div>", { scroll: true });
+    $$(".opt", cd).forEach(function (b) { b.onclick = function () {
+      var job = C2.JOBS.find(function (entry) { return entry.id === b.dataset.j; });
+      if (!isOpen(job)) { var unlock = unlockText(job); sfx("buzz"); return Read.pair(unlock[0], unlock[1]); }
+      sfx("tap");
+      if (!job.questions) return self[job.id]();
+      self.job(job, job.questions.length, job.questions.map(function (q) {
+        return { min: 0, f: function () {
+          var html = shuffle(q[1].map(function (answer, i) {
+            return "<button class='btn white' data-a='" + i + "'>" + bi(answer[0], answer[1]) + "</button>";
+          })).join("");
+          return { say: q[0], ans: 0, why: q[2], html: "<div class='ans'>" + html + "</div>" };
+        } };
+      }), job.tip);
+    }; });
     $("#wBack").onclick = function () { Read.stop(); self.town(); };
   },
   /* noodle shop: make the tray for each order, then pick the right total */
@@ -672,7 +759,7 @@ var C2G = {
   noodle: function () {
     var self = this, c = C2S.get(), n = 0, tips = 0, N = 5, last = [], lastC = "", lvl = C2S.lvl(c, "noodle");
     var MW = { bowl: ["碗", "bowl"], plate: ["盤", "plate"], cup: ["杯", "cup"], steamer: ["籠", "basket"] };
-    this.jobId = "noodle";
+    this.jobId = "noodle"; this.jobArt = null;
     var session = this.workSession = (this.workSession || 0) + 1;
     this.frame(["麵店幫忙", "Noodle shop"]);
     function customer() {
@@ -761,7 +848,7 @@ var C2G = {
      f returns {say, ans, why, html} (tap [data-a]); or adds bind(cd, right, wrong) for its own controls and reveal(cd) for the answer. */
   job: function (job, N, kinds, tip) {
     var self = this, c = C2S.get(), n = 0, bonus = 0, lvl = C2S.lvl(c, job.id), lastK = -1;
-    this.jobId = job.id;
+    this.jobId = job.id; this.jobArt = job.art;
     var session = this.workSession = (this.workSession || 0) + 1;
     this.frame([job.zh, job.en]);
     function one() {
@@ -1176,7 +1263,7 @@ var C2G = {
       var boostTime = 1.5 + (Team.active(c, "sofia") ? 0.3 * Team.level(c, "sofia") : 0);
       if (c.lessonBoost === cup.id) boostTime += 0.5;
       Race.start("race", { interactive: interactive, boostTime: boostTime, backdrop: "travel/scene-" + cup.chapter, track: cup.track, laps: cup.laps, build: Team.build(c, Object.assign({}, c.build, { luck: luck(0.02) })),
-        rivals: cup.rivals.map(function (r) { return { who: r.who, col: C2.KIDS[r.who].col, car: "c_red", build: Object.assign({}, r.build, { luck: luck(0.045) }) }; }),
+        rivals: cup.rivals.map(function (r) { return { who: r.who, col: C2.KIDS[r.who].col, car: "c_red", build: Object.assign({}, r.build, { luck: CUP_RIVAL_PACE * luck(0.045) }) }; }),
         onDone: function (res) { self.cupResult(cup, res); } });
     }
   },
