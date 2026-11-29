@@ -646,3 +646,93 @@ img.food.big{height:58px;max-width:80px}
   #sC2.catalogOpen .shopGrid{grid-auto-rows:80px}
   #sC2.catalogOpen #c2Card .shopGrid .opt .thumb{height:41.4px}
 }
+
+/* ===== v3.5.0 ===== */
+/* Store cards: grow to fit, so art, names, prices and locks stay inside the box */
+#sC2 #c2Card .shopGrid{grid-template-columns:repeat(auto-fill,minmax(104px,1fr));grid-auto-rows:auto;align-items:stretch;gap:7px}
+#sC2 #c2Card .shopGrid .opt,#sC2 #c2Card .shopGrid .compactLock{height:auto;min-height:128px;display:flex;flex-direction:column;align-items:center;justify-content:flex-start;gap:3px;padding:6px 4px;overflow:hidden;position:relative}
+#sC2 #c2Card .shopGrid .opt .thumb,#sC2 #c2Card .shopGrid .compactLock .thumb{flex:none;width:100%;max-width:96px;height:58px;object-fit:contain;margin:0 auto}
+#sC2 #c2Card .shopGrid .shopPartName{font-size:14px;line-height:1.15;max-width:100%}
+#sC2 #c2Card .shopGrid .shopPartName .e{font-size:11.5px;line-height:1.1}
+#sC2 #c2Card .shopGrid .opt .pr{margin-top:auto;font-size:12.5px;line-height:1.1;max-width:100%}
+#sC2 #c2Card .shopGrid .opt .pr .e{font-size:10.5px}
+@media(max-height:500px){#sC2 #c2Card .shopGrid .opt,#sC2 #c2Card .shopGrid .compactLock{min-height:108px}#sC2 #c2Card .shopGrid .opt .thumb{height:44px}}
+.kitMini{display:flex;align-items:center;gap:10px;background:#dbeeff;border-radius:12px;padding:8px;margin:6px 0}
+.kitMini img{width:90px;height:64px;object-fit:contain;flex:none}
+/* Lessons: stack text and the hands-on lab; never wrap the lab into a clipped side column */
+#sC2.fullLesson .lessonContent{flex-wrap:nowrap;justify-content:flex-start;gap:10px}
+#sC2.fullLesson .lessonContent>.schoolLab{flex:none}
+/* Assembly bench */
+.asm{display:flex;flex-direction:column;gap:8px}
+.asmHint{font-weight:800;text-align:center}
+.asmWrap{display:flex;gap:10px;align-items:flex-start}
+.asmBench{position:relative;flex:none;height:clamp(250px,58vh,460px);aspect-ratio:3/4;max-width:100%;margin:0 auto;background:repeating-linear-gradient(0deg,#e8f1fa 0 18px,#dde9f5 18px 19px),repeating-linear-gradient(90deg,transparent 0 18px,#dde9f5 18px 19px);border:3px solid #1d3d5c;border-radius:16px;touch-action:none;overflow:hidden}
+.asmBench .asmChassis{position:absolute;left:18%;top:10%;width:64%;height:80%;object-fit:contain;opacity:.95;pointer-events:none}
+.asmZone{position:absolute;transform:translate(-50%,-50%);border:3px dashed #7c97b3;border-radius:12px;background:rgba(255,255,255,.45);display:flex;align-items:center;justify-content:center;flex-direction:column;font-size:11px;font-weight:800;color:#3b5875;text-align:center;line-height:1.05;padding:2px;cursor:pointer}
+.asmZone.filled{border-style:solid;border-color:transparent;background:transparent}
+.asmZone.filled .zl{display:none}
+.asmZone img{width:100%;height:100%;object-fit:contain;pointer-events:none}
+.asmZone.hot{border-color:#f59f00;background:rgba(255,212,59,.55);animation:asmPulse .8s infinite alternate}
+.asmZone.over{border-color:#2f9e44;background:rgba(140,233,154,.6)}
+.asmZone.need{border-color:#e03131}
+.asmZone[data-zone=body] img{opacity:.82}
+.asmZone[data-zone=body]{z-index:3}.asmZone[data-zone=wing]{z-index:4}
+@keyframes asmPulse{from{transform:translate(-50%,-50%) scale(1)}to{transform:translate(-50%,-50%) scale(1.07)}}
+.asmTray{display:grid;grid-template-columns:repeat(auto-fill,minmax(86px,1fr));gap:6px;flex:1;min-width:0}
+.asmPart{touch-action:none;user-select:none;-webkit-user-select:none;display:flex;flex-direction:column;align-items:center;gap:2px;padding:5px 3px;border:2px solid var(--ink);border-radius:10px;background:#fff;box-shadow:0 2px 0 var(--ink);font-size:13px;line-height:1.1;cursor:grab;min-height:96px;text-align:center}
+.asmPart img{width:100%;height:48px;object-fit:contain;pointer-events:none}
+.asmPart .e{font-size:10.5px}
+.asmPart.on{outline:4px solid #f59f00;background:#fff9db}
+.asmPart.fitted{background:#e6fcf5;border-color:#2b8a3e}
+.asmPart.fitted::after{content:"✓";color:#2b8a3e;font-weight:900}
+.asmGhost{position:fixed;z-index:9999;width:84px;height:84px;pointer-events:none;transform:translate(-50%,-50%) scale(1.1);filter:drop-shadow(0 6px 6px rgba(0,0,0,.35))}
+.asmGhost img{width:100%;height:100%;object-fit:contain}
+.asmTrayHead{font-weight:900;margin:4px 0 2px}
+.asmDesign{margin-top:8px;border-top:3px dashed #a2bdd7;padding-top:8px}
+@media(max-width:700px){.asmWrap{flex-direction:column;align-items:stretch}.asmBench{height:clamp(240px,52vh,420px)}}
+@media(max-height:500px){.asmBench{height:min(300px,78vh)}.asmPart{min-height:80px}.asmPart img{height:36px}}
+/* Chapter 1 hands-on labs */
+.duelCv{display:block;width:100%;height:clamp(180px,36vh,340px);background:#2f7d32;border-radius:12px}
+.duelLegend{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;font-weight:800;margin:4px 0}
+.duelLegend span{display:inline-flex;align-items:center;gap:4px}
+
+.duelTake{background:#fff3bf;border-radius:10px;padding:6px 8px;font-weight:800;margin-top:4px}
+.circuitBoard{position:relative;width:100%;max-width:520px;margin:0 auto}
+.circuitBoard svg{width:100%;height:auto;display:block}
+.circuitBoard .hit{cursor:pointer}
+.circuitBoard .wire{fill:none;stroke:#555;stroke-width:7;stroke-linecap:round;stroke-linejoin:round}
+.circuitBoard.on .wire{stroke:#f59f00}
+.circuitBoard .flow{fill:none;stroke:#fff59d;stroke-width:4;stroke-dasharray:6 14;opacity:0}
+.circuitBoard.on .flow{opacity:1;animation:flow .6s linear infinite}
+@keyframes flow{to{stroke-dashoffset:-20}}
+.circuitBoard .rotor{transform-origin:400px 150px;transform-box:view-box}
+.circuitBoard.on .rotor{animation:spin .35s linear infinite}
+@keyframes spin{to{transform:rotate(360deg)}}
+.circuitBoard .tapme{animation:asmBlink 1s infinite alternate}
+@keyframes asmBlink{from{opacity:1}to{opacity:.35}}
+.labBtns{display:flex;flex-wrap:wrap;gap:6px;justify-content:center;margin:6px 0}
+@media (prefers-reduced-motion:reduce){.circuitBoard.on .flow,.circuitBoard.on .rotor,.asmZone.hot,.circuitBoard .tapme{animation:none}}
+/* phones: the bench is the car preview, and the parts strip sits right under it so both stay on screen */
+@media(max-width:700px),(max-height:500px){#sC2.asmOpen .side{display:none}#sC2.asmOpen .gmain{width:100%}}
+@media(max-width:700px){
+  .asmBench{height:clamp(230px,46vh,400px)}
+  .asmTray{display:flex;flex-wrap:nowrap;overflow-x:auto;gap:6px;padding-bottom:4px}
+  .asmPart{flex:0 0 92px;touch-action:pan-x}
+}
+@media(max-height:500px) and (min-width:701px){.asmWrap{flex-direction:row}.asmBench{height:min(290px,74vh)}.asmTray{max-height:74vh;overflow-y:auto}}
+#rotHint{animation:hintFade 7s forwards}
+@keyframes hintFade{0%,75%{opacity:1}100%{opacity:0;visibility:hidden}}
+#sC2.fullLesson .lessonContent{flex:1 0 auto;min-height:auto}
+.duelLegend .sw{display:inline-block;width:16px;height:16px;border-radius:4px;border:2px solid #222;flex:none}
+#sC2.asmOpen .c2tabs .btn{min-height:40px;padding:2px 8px;font-size:13px}
+#sC2.asmOpen .asmHint{font-size:14px}
+.asmZone.later{border-color:transparent;background:transparent}
+.asmZone.later.hot{border-color:#f59f00;background:rgba(255,212,59,.55)}
+@media(max-width:700px){.asmBench{height:clamp(200px,38vh,360px)}}
+@media(max-height:500px){
+  #sC2.asmOpen .asmBench{height:max(170px,calc(100vh - 170px))}
+  #sC2.asmOpen .asmHint .e{display:none}
+  #sC2.asmOpen .asmTray{max-height:calc(100vh - 190px)}
+}
+@media(max-height:500px){.asmZone .e{display:none}.asmZone{font-size:9px}}
+.asmWrap>div:last-child{flex:1;min-width:0}

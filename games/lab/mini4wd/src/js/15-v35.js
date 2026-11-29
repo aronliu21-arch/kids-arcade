@@ -1,0 +1,503 @@
+/* ===== v3.5.0: drag-to-assemble garage, 30 cheers, auto read-aloud safety net, Chapter 1 hands-on labs ===== */
+
+/* ---------- Assembly bench: drag each owned part onto its spot on the chassis ---------- */
+var Assembly = {
+  // x, y = centre (% of bench), w, h = size (% of bench)
+  ZONES: {
+    chassis: [[50, 50, 66, 84]],
+    battery: [[50, 47, 26, 12]],
+    motor: [[50, 69, 22, 12]],
+    gear: [[50, 81, 22, 9]],
+    tire: [[19, 24, 17, 15], [81, 24, 17, 15], [19, 76, 17, 15], [81, 76, 17, 15]],
+    roller: [[8, 8, 13, 9], [92, 8, 13, 9], [8, 93, 13, 9], [92, 93, 13, 9]],
+    damper: [[8, 50, 12, 13], [92, 50, 12, 13]],
+    body: [[50, 45, 56, 60]],
+    wing: [[50, 95, 42, 8]]
+  },
+  WHERE: {
+    chassis: ["最底下", "at the very bottom"], battery: ["車子中間", "in the middle"], motor: ["車尾中間", "in the back middle"],
+    gear: ["馬達後面", "right behind the motor"], tire: ["四個車輪的位置", "on the four wheel spots"], roller: ["四個角落", "on the four corners"],
+    damper: ["左右兩側", "on the left and right sides"], body: ["蓋在最上面", "on top of everything"], wing: ["車尾最後面", "at the very back"]
+  },
+  img: function (slot, p) { // the big kit illustrations read better than the small icons
+    var kit = { chassis: ["stock", "x_chassis"], motor: ["normal", "x_motor"], gear: ["speed", "x_gears"], tire: ["hard", "x_tires"], battery: ["stock", "x_battery"] }[slot];
+    return kit && kit[0] === p.v ? A(kit[1]) : partImg(slot, p);
+  },
+  slotName: function (slot) { var e = C2.SLOTS.filter(function (s) { return s[0] === slot; })[0]; return e ? [e[1], e[2]] : [slot, slot]; },
+  fitted: function (c, slot) {
+    if (c.pending && c.pending.indexOf(slot) >= 0) return null;
+    var v = c.build[slot] || C2.KIT.build[slot] || (slot === "chassis" || slot === "battery" ? "stock" : null);
+    if (!v || v === "no" || v === "none" || (slot === "damper" && v === "stock")) return null;
+    return C2S.part(slot, v) || null;
+  },
+  html: function (c, cur) {
+    var self = this, missing = C2S.missingParts(c).map(function (s) { return s[0]; });
+    var hint = missing.length ? bi("把零件拖到車上正確的位置。", "Drag each part to the right spot on the car.") :
+      bi("車子組好了！拖新零件上去就能換。", "Your car is ready! Drag a new part on to swap it.");
+    var zones = Object.keys(this.ZONES).map(function (slot) {
+      var p = self.fitted(c, slot), nm = self.slotName(slot), need = missing.indexOf(slot) >= 0;
+      return self.ZONES[slot].map(function (z, i) {
+        var label = i === 0 || !p ? "<span class='zl'>" + bi(nm[0], nm[1]) + "</span>" : "";
+        var later = slot === "body" && !p && (c.pending || []).filter(function (s) { return s !== "body"; }).length > 0; // body goes on last
+        if (later) label = "";
+        return "<div class='asmZone" + (p ? " filled" : "") + (later ? " later" : need ? " need" : "") + "' data-zone='" + slot + "' style='left:" + z[0] + "%;top:" + z[1] + "%;width:" + z[2] + "%;height:" + z[3] + "%'>" +
+          (p ? "<img src='" + self.img(slot, p) + "' alt=''>" : label) + "</div>";
+      }).join("");
+    }).join("");
+    var owned = [];
+    C2.SLOTS.forEach(function (entry) {
+      var slot = entry[0];
+      C2.PARTS[slot].forEach(function (p) {
+        if (p.v === "no" || p.v === "none" || !C2S.has(c, slot, p.v) || !C2S.unlocked(c, p)) return;
+        if (slot === "damper" && p.v === "stock") return;
+        var f = self.fitted(c, slot);
+        owned.push({ slot: slot, p: p, fitted: !!(f && f.v === p.v), need: missing.indexOf(slot) >= 0 });
+      });
+    });
+    owned.sort(function (a, b) { return (b.need - a.need) || (a.fitted - b.fitted); });
+    var tray = owned.map(function (o) {
+      return "<div class='asmPart" + (o.fitted ? " fitted" : "") + "' data-s='" + o.slot + "' data-v='" + o.p.v + "' role='button' tabindex='0'>" +
+        "<img src='" + self.img(o.slot, o.p) + "' alt=''>" + bi(o.p.zh, o.p.en) + "</div>";
+    }).join("");
+    return "<div class='asm'><div class='asmHint'>" + hint + "</div><div class='asmWrap'><div class='asmBench'>" + zones + "</div>" +
+      "<div><div class='asmTrayHead'>" + bi("我的零件", "My parts") + "</div><div class='asmTray'>" +
+      (tray || "<i>" + bi("還沒有零件。到模型店買吧！", "No parts yet. Visit the hobby store!") + "</i>") + "</div></div></div></div>";
+  },
+  bind: function (cd, view) {
+    var self = this, c = C2S.get(), bench = $(".asmBench", cd), picked = null;
+    if (!bench) return;
+    var missing = C2S.missingParts(c);
+    if (missing.length && c.pending && c.pending.length && !this._spoken) {
+      this._spoken = true;
+      Read.pair("零件都在桌上了！把每個零件拖到車上正確的位置。", "Your parts are on the bench! Drag each part to the right spot on the car.", CAST.max.pitch);
+    }
+    function hot(slot, on) { $$(".asmZone", bench).forEach(function (z) { z.classList.toggle("hot", on && z.dataset.zone === slot); }); }
+    function zoneAt(x, y, slot) {
+      var zs = document.elementsFromPoint(x, y).filter(function (el) { return el.classList && el.classList.contains("asmZone"); });
+      return zs.filter(function (z) { return z.dataset.zone === slot; })[0] || zs[0] || null;
+    }
+    function place(el, zone) {
+      var slot = el.dataset.s, v = el.dataset.v, p = C2S.part(slot, v);
+      if (!zone) { hot(slot, false); return; }
+      if (zone.dataset.zone !== slot) {
+        sfx("buzz"); hot(slot, true);
+        var nm = self.slotName(slot), w = self.WHERE[slot];
+        return Read.pair(p.zh + "不是裝在這裡。" + nm[0] + "要裝在" + w[0] + "。", "Not there! This part goes " + w[1] + ".");
+      }
+      self.install(c, slot, v, view);
+    }
+    $$(".asmPart", cd).forEach(function (el) {
+      var start = null, ghost = null;
+      el.addEventListener("pointerdown", function (e) {
+        start = { x: e.clientX, y: e.clientY, id: e.pointerId }; el.setPointerCapture && el.setPointerCapture(e.pointerId);
+      });
+      el.addEventListener("pointermove", function (e) {
+        if (!start) return;
+        if (!ghost && Math.hypot(e.clientX - start.x, e.clientY - start.y) > 8) {
+          ghost = document.createElement("div"); ghost.className = "asmGhost"; ghost.innerHTML = $("img", el).outerHTML; document.body.append(ghost);
+          hot(el.dataset.s, true); sfx("tap");
+        }
+        if (ghost) {
+          ghost.style.left = e.clientX + "px"; ghost.style.top = e.clientY + "px";
+          var z = zoneAt(e.clientX, e.clientY, el.dataset.s);
+          $$(".asmZone.over", bench).forEach(function (o) { if (o !== z) o.classList.remove("over"); });
+          if (z && z.dataset.zone === el.dataset.s) z.classList.add("over");
+        }
+      });
+      function end(e) {
+        if (!start) return;
+        var wasDrag = !!ghost; start = null;
+        if (ghost) { ghost.remove(); ghost = null; $$(".asmZone.over", bench).forEach(function (o) { o.classList.remove("over"); }); }
+        if (wasDrag) return place(el, zoneAt(e.clientX, e.clientY, el.dataset.s));
+        // a tap picks the part up; tapping a spot on the car puts it down
+        $$(".asmPart.on", cd).forEach(function (o) { o.classList.remove("on"); });
+        picked = el; el.classList.add("on"); hot(el.dataset.s, true); sfx("tap");
+        var p = C2S.part(el.dataset.s, el.dataset.v);
+        Read.pair(p.zh + "。拖到車上，或點車上的位置。", p.en + ". Drag it onto the car, or tap its spot.");
+      }
+      el.addEventListener("pointerup", end);
+      el.addEventListener("pointercancel", function () { start = null; if (ghost) { ghost.remove(); ghost = null; } });
+      el.addEventListener("keydown", function (e) { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); picked = el; el.classList.add("on"); hot(el.dataset.s, true); } });
+    });
+    bench.addEventListener("click", function (e) {
+      var z = zoneAt(e.clientX, e.clientY, picked ? picked.dataset.s : "");
+      if (picked) return place(picked, z);
+      if (!z) return;
+      var slot = z.dataset.zone, nm = self.slotName(slot), f = self.fitted(c, slot);
+      Read.pair(nm[0] + (f ? "：" + f.zh : "：還沒裝") + "。", nm[1] + (f ? ": " + f.en : ": empty") + ".");
+    });
+  },
+  install: function (c, slot, v, view) {
+    var p = C2S.part(slot, v), wasPending = !!(c.pending && c.pending.length);
+    if (!C2S.has(c, slot, v) || !C2S.unlocked(c, p)) return;
+    if (slot === "body" && c.build.body !== v) c.build.paint = "orig";
+    c.build[slot] = v;
+    if (c.pending) { c.pending = c.pending.filter(function (s) { return s !== slot; }); if (!c.pending.length) delete c.pending; }
+    c.toolbox = (c.toolbox || []).filter(function (k) { return k !== slot + ":" + v; });
+    save(); sfx("win");
+    view.shopSlot = slot;
+    var done = !C2S.missingParts(c).length;
+    if (!G.kd.carName && done) return editIdentity(function () { view.shop("equip"); }, "car", true);
+    view.shop("equip");
+    if (wasPending && done) Read.pair("車子組好了！可以去比賽了！", "Your car is built! Time to race!", CAST.max.pitch);
+    else Read.pair(p.zh + "裝好了！", p.en + " installed!");
+  }
+};
+
+/* ---------- Cheering: 30 lines, none repeats until every line has been heard ---------- */
+var Cheers = {
+  LINES: [
+    ["加油！加油！{car}衝啊！", "Go, go, {car}!"], ["{team}加油！", "Go, {team}!"], ["相信你的車！", "Trust your car!"],
+    ["穩穩的過彎！", "Smooth through the turn!"], ["直道衝刺！", "Sprint down the straight!"], ["爬上去！爬上去！", "Climb, climb!"],
+    ["你做得到！", "You can do it!"], ["{hero}，加油！", "Come on, {hero}!"], ["導輪貼著牆，好穩！", "Rollers on the wall, nice and steady!"],
+    ["再快一點！", "A little faster!"], ["不要放棄！", "Don't give up!"], ["馬達轉起來了！", "The motor is spinning!"],
+    ["大家一起喊加油！", "Everybody cheer!"], ["追上去！", "Catch them!"], ["好帥的車！", "What a cool car!"],
+    ["一圈又一圈，繼續衝！", "Lap after lap, keep going!"], ["{car}最棒！", "{car} is the best!"], ["加油！終點在前面！", "Go! The finish is ahead!"],
+    ["保持速度！", "Keep up the speed!"], ["好漂亮的直道！", "Beautiful straight!"], ["衝過山坡！", "Over the hill!"],
+    ["我們是{team}！", "We are {team}!"], ["加油加油加油！", "Go, go, go!"], ["你的車組得真好！", "You built a great car!"],
+    ["穩住，穩住！", "Steady, steady!"], ["超越他們！", "Pass them!"], ["好快喔！", "So fast!"],
+    ["冠軍就是你！", "You're the champ!"], ["輪胎抓得好緊！", "Great tire grip!"], ["最後衝刺！", "Final sprint!"]
+  ],
+  next: function () {
+    var k = G.kd || {}, bag = Array.isArray(k.cheerBag) ? k.cheerBag : [];
+    if (!bag.length) { bag = this.LINES.map(function (_, i) { return i; }); for (var i = bag.length - 1; i > 0; i--) { var j = Math.random() * (i + 1) | 0, t = bag[i]; bag[i] = bag[j]; bag[j] = t; } }
+    var idx = bag.shift(); k.cheerBag = bag; try { save(); } catch (e) {}
+    var car = G.kd && G.kd.carName, team = G.kd && G.kd.teamName, hero = G.kd && G.kd.heroName;
+    var fill = function (s, zh) {
+      return s.replace("{car}", car || (zh ? "我們的車" : "our car")).replace("{team}", team || (zh ? "我們的車隊" : "team")).replace("{hero}", hero || (zh ? "賽車手" : "racer"));
+    };
+    var L = this.LINES[idx]; return [fill(L[0], true), fill(L[1], false)];
+  }
+};
+
+/* ---------- Read-aloud safety nets ---------- */
+(function () {
+  // English lines that contain a typed Chinese name are read by the Chinese voice, so the name is pronounced
+  var say0 = Read.say;
+  Read.say = function (z, e, pitch, onEnd) { Read._t = Date.now(); return say0.call(Read, z, e, pitch, onEnd); };
+  var speak0 = Read.speak;
+  Read.speak = function (parts, opts) {
+    Read._t = Date.now();
+    parts = parts.map(function (p) { return p[1] === "en-US" && /[一-鿿]/.test(p[0]) ? [p[0], "zh-TW"] : p; });
+    return speak0.call(Read, parts, opts);
+  };
+  function plain(el) {
+    var z = $(".z", el), e = $(".e", el), zc = z ? z.cloneNode(true) : null;
+    if (zc) $$(".zy,.zt", zc).forEach(function (n) { n.remove(); });
+    return [zc ? zc.textContent.trim() : "", e ? e.textContent.trim() : ""];
+  }
+  window.textOf = function (root) {
+    var zs = [], es = [];
+    var line = $(".dialogueLine", root);
+    var blocks = line ? [line] : $$(".bi", root).filter(function (b) { return !b.closest("button,.act,.btn") && !b.parentElement.closest(".bi"); });
+    blocks.forEach(function (b) { var t = b.classList.contains("bi") ? plain(b) : plain($(".bi", b) || b); if (t[0]) zs.push(t[0]); if (t[1]) es.push(t[1]); });
+    return [zs.join("。"), es.join(" ")];
+  };
+  // every dialog box reads itself aloud unless its own code already spoke
+  var ovl0 = window.ovl;
+  window.ovl = function (html, identityMode) {
+    var t0 = Date.now(), r = ovl0.apply(this, arguments);
+    if (!identityMode) setTimeout(function () {
+      if ((Read._t || 0) >= t0 || !$("#ovl").classList.contains("on")) return;
+      var t = textOf($("#ovlCard")); if (t[0] || t[1]) Read.pair(t[0], t[1]);
+    }, 120);
+    return r;
+  };
+  // every multiple-choice answer gets its own 🔊 button (listening never picks the answer)
+  function addAnswerAudio() {
+    $$(".ans > .btn").forEach(function (b) {
+      if (b.dataset.aa || b.classList.contains("answerAudio") || b.closest(".spokenAnswer")) return;
+      b.dataset.aa = "1";
+      var t = b.querySelector(".bi") ? plain(b.querySelector(".bi")) : [b.textContent.trim(), ""];
+      if (!t[0] && !t[1]) return;
+      var wrap = document.createElement("div"); wrap.className = "spokenAnswer";
+      b.parentNode.insertBefore(wrap, b); wrap.append(b);
+      var a = document.createElement("button"); a.type = "button"; a.className = "btn white answerAudio"; a.textContent = "🔊";
+      a.setAttribute("aria-label", "朗讀選項 · Read this answer");
+      a.onclick = function (e) {
+        e.stopPropagation();
+        if (t[1]) Read.say(t[0], t[1]); else Read.speak([[t[0], /[一-鿿]/.test(t[0]) ? "zh-TW" : "en-US"]], {});
+      };
+      wrap.append(a);
+    });
+  }
+  var pending = 0;
+  new MutationObserver(function () { if (pending) return; pending = setTimeout(function () { pending = 0; addAnswerAudio(); }, 40); })
+    .observe(document.body, { childList: true, subtree: true });
+})();
+
+/* ---------- Chapter 1 lessons: concept quiz + race question ---------- */
+(function () {
+  var Q = [
+    [["電路斷開時，馬達會怎樣？", "When the loop is broken, what does the motor do?"], [["停下來", "It stops"], ["轉得更快", "It spins faster"]],
+      ["電要繞一整圈才能讓馬達轉。少一段，馬達就停。", "Electricity must flow all the way around. One gap and the motor stops."]],
+    [["彎道很多的跑道，哪種輪胎比較快？", "On a track with lots of turns, which tires are faster?"], [["軟輪胎", "Soft tires"], ["硬輪胎", "Hard tires"]],
+      ["軟胎在彎道抓地好，不容易滑。", "Soft tires grip in the turns, so the car doesn't slide."]],
+    [["沒有導輪的車，在彎道會怎樣？", "What happens to a car with no rollers in a turn?"], [["飛出跑道", "It flies off the track"], ["跑得更快", "It goes faster"]],
+      ["導輪貼著牆，把車留在跑道裡。", "Rollers roll along the wall and keep the car on the track."]],
+    [["上坡的時候，哪種齒輪比較有力？", "Which gears are stronger going uphill?"], [["力量齒輪", "Power gears"], ["高速齒輪", "Speed gears"]],
+      ["力量齒輪讓輪子轉得慢一點，但更有力。", "Power gears turn the wheels a little slower, but with more push."]],
+    [["什麼時候按加速最好？", "When is the best time to boost?"], [["在直道上", "On a straight"], ["在急彎裡", "In a tight turn"]],
+      ["直道上沒有彎，加速的力量不會浪費。", "A straight has no turn, so none of the boost is wasted."]]
+  ];
+  CAMPAIGN_SCHOOL[0].forEach(function (L, i) {
+    var q = Q[i];
+    L.quiz = [{ q: q[0], a: q[1], c: 0, why: q[2] }].concat(L.quiz);
+  });
+  SCHOOL_LABS[0] = [
+    { mode: "circuit2" },
+    { mode: "duel", slot: "tire", parts: ["hard", "soft"], tracks: ["twisty", "oval"] },
+    { mode: "duel", slot: "roller", parts: ["no", "yes"], tracks: ["twisty"] },
+    { mode: "duel", slot: "gear", parts: ["speed", "power"], tracks: ["hills", "oval"] },
+    { mode: "timing2" }
+  ];
+  CAMPAIGN_SCHOOL[0].forEach(function (L, i) { L.lab = SCHOOL_LABS[0][i]; });
+})();
+
+/* ---------- Chapter 1 hands-on labs ---------- */
+var mountSchoolLab0 = mountSchoolLab;
+mountSchoolLab = function (host, config) {
+  if (["circuit2", "duel", "timing2"].indexOf(config.mode) < 0) return mountSchoolLab0(host, config);
+  host.innerHTML = "<div class='labHead'><b>" + bi("動手試試看", "Try it") + "</b><div class='labInstruction'></div></div><div class='labBody'></div><div class='labBtns'></div><div class='labResult' role='status' aria-live='polite'></div>";
+  var body = $(".labBody", host), btns = $(".labBtns", host), result = $(".labResult", host);
+  var api = {
+    prompt: function (z, e) { $(".labInstruction", host).innerHTML = readWords(z, e) + dialogueReplay(z, e, CAST.teacher.pitch); },
+    say: function (z, e, speak) { result.innerHTML = "<div class='duelTake'>" + readWords(z, e) + "</div>"; if (speak) Read.pair(z, e, CAST.teacher.pitch); },
+    button: function (z, e, fn, cls) { var b = document.createElement("button"); b.type = "button"; b.className = "btn " + (cls || "white"); b.innerHTML = bi(z, e); b.onclick = fn; btns.append(b); return b; },
+    press: function (el, on) { el.setAttribute("aria-pressed", on ? "true" : "false"); el.classList.toggle("blue", on); el.classList.toggle("white", !on); }
+  };
+  if (config.mode === "circuit2") return Labs.circuit(host, body, api);
+  if (config.mode === "duel") return Labs.duel(host, body, api, config);
+  return Labs.timing(host, body, api);
+};
+
+var Labs = {
+  /* Tap the real parts of the circuit: switch, battery and a loose wire. The motor only spins when the loop is complete. */
+  circuit: function (host, body, api) {
+    var st = { sw: false, bat: true, wire: true }, step = 0;
+    api.prompt("點電路上的開關，讓電繞一整圈。", "Tap the switch on the circuit so electricity can go all the way around.");
+    function svg() {
+      var on = st.sw && st.bat && st.wire;
+      return "<div class='circuitBoard" + (on ? " on" : "") + "'><svg viewBox='0 0 520 290' role='img' aria-label='circuit'>" +
+        "<rect x='0' y='0' width='520' height='290' rx='14' fill='#eef6ff'/>" +
+        "<path class='wire' d='M90 120V70H230'/><path class='wire' d='" + (st.sw ? "M230 70H300" : "M230 70L292 34") + "'/>" +
+        "<path class='wire' d='M300 70H430V116'/><path class='wire' d='M430 184V230H290'/>" +
+        "<path class='wire' d='" + (st.wire ? "M290 230H240" : "M290 230H278M252 230H240") + "'/><path class='wire' d='M240 230H90V180'/>" +
+        (on ? "<path class='flow' d='M90 120V70H430V230H90Z'/>" : "") +
+        // battery
+        (st.bat ? "<rect x='64' y='118' width='52' height='64' rx='8' fill='#ffd43b' stroke='#222' stroke-width='3'/><text x='90' y='142' font-size='20' text-anchor='middle' font-weight='900'>+</text><text x='90' y='172' font-size='22' text-anchor='middle' font-weight='900'>−</text>" :
+          "<rect x='64' y='118' width='52' height='64' rx='8' fill='none' stroke='#e03131' stroke-width='3' stroke-dasharray='6 5'/><text x='90' y='156' font-size='13' text-anchor='middle' fill='#e03131' font-weight='900'>?</text>") +
+        // switch
+        "<circle cx='230' cy='70' r='7' fill='#222'/><circle cx='300' cy='70' r='7' fill='#222'/>" +
+        // motor
+        "<circle cx='430' cy='150' r='36' fill='#ced4da' stroke='#222' stroke-width='3'/><g class='rotor'><path d='M430 122V178M402 150H458' stroke='#c92a2a' stroke-width='7' stroke-linecap='round'/></g>" +
+        (!st.wire ? "<text x='265' y='222' font-size='22' text-anchor='middle'>⚡</text>" : "") +
+        "<text x='90' y='205' font-size='15' text-anchor='middle' font-weight='800'>電池 Battery</text>" +
+        "<text x='265' y='24' font-size='15' text-anchor='middle' font-weight='800'>開關 Switch</text>" +
+        "<text x='430' y='208' font-size='15' text-anchor='middle' font-weight='800'>馬達 Motor</text>" +
+        "<text x='265' y='262' font-size='15' text-anchor='middle' font-weight='800'>電線 Wire</text>" +
+        "<text x='265' y='160' font-size='34' text-anchor='middle'>" + (on ? "🏎️💨" : "🏎️") + "</text>" +
+        "<rect class='hit" + (step === 0 ? " tapme" : "") + "' data-hit='sw' x='214' y='20' width='100' height='72' fill='" + (step === 0 ? "rgba(255,212,59,.35)" : "transparent") + "'/>" +
+        "<rect class='hit" + (step === 1 ? " tapme" : "") + "' data-hit='wire' x='228' y='206' width='76' height='48' fill='" + (step === 1 ? "rgba(255,212,59,.35)" : "transparent") + "'/>" +
+        "<rect class='hit" + (step >= 2 ? " tapme" : "") + "' data-hit='bat' x='52' y='108' width='76' height='84' fill='" + (step >= 2 ? "rgba(255,212,59,.35)" : "transparent") + "'/>" +
+        "</svg></div>";
+    }
+    function draw() {
+      body.innerHTML = svg();
+      $$("[data-hit]", body).forEach(function (h) { h.onclick = function () { tap(h.dataset.hit); }; });
+    }
+    function tap(what) {
+      sfx("tap");
+      if (what === "sw") st.sw = !st.sw;
+      if (what === "wire") st.wire = true;
+      if (what === "bat") st.bat = !st.bat;
+      var on = st.sw && st.bat && st.wire;
+      if (step === 0 && on) {
+        step = 1; draw();
+        api.say("馬達轉了！電從電池出來，繞一圈再回到電池。", "The motor spins! Electricity leaves the battery, goes all the way around and comes back.", true);
+        setTimeout(function () {
+          if (!host.isConnected) return;
+          st.wire = false; draw();
+          api.prompt("糟糕！有一條電線鬆了。找到斷掉的地方，點一下接回去。", "Oh no! A wire came loose. Find the break and tap it to fix it.");
+          api.say("馬達停了。電路斷了一段，電就過不去。", "The motor stopped. With a gap in the loop, electricity can't get through.", true);
+        }, 3200);
+        return;
+      }
+      if (step === 1 && what === "wire") {
+        step = 2; draw();
+        api.prompt("修好了！現在點電池，把它拿出來看看。", "Fixed! Now tap the battery to take it out and see what happens.");
+        return api.say("接好了，馬達又轉了！", "Fixed. The motor spins again!", true);
+      }
+      if (step === 2 && what === "bat" && !st.bat) {
+        step = 3; draw();
+        api.prompt("沒有電池，就沒有電。再點一次把電池放回去。", "No battery, no electricity. Tap again to put it back.");
+        return api.say("車子不動時，先查電池、開關和電線！", "If the car won't move, check the battery, switch and wires first!", true);
+      }
+      draw();
+      api.say(on ? "電路接通，馬達轉動。" : "電路斷開，馬達停止。", on ? "Closed loop: the motor runs." : "Open loop: the motor stops.");
+    }
+    draw();
+    api.say("現在開關是打開的，所以馬達不轉。", "The switch is open, so the motor isn't spinning.");
+  },
+
+  /* Two cars race on the real track with the real physics. Only one part is different. */
+  duel: function (host, body, api, cfg) {
+    var tracks = cfg.tracks, track = tracks[0], laps = cfg.laps || 1, anim = null;
+    var base = Object.assign({}, C2.KIT.build, { motor: "turbo", gear: "mid", tire: "soft", roller: "yes", luck: 1 });
+    var opts = cfg.parts.map(function (v) { var p = C2S.part(cfg.slot, v); var b = Object.assign({}, base); b[cfg.slot] = v; return { v: v, name: [p.zh, p.en], build: b }; });
+    var COL = ["#1c7ed6", "#e03131"];
+    api.prompt("兩台車只有" + opts[0].name[0] + "和" + opts[1].name[0] + "不一樣。按開始，看誰在哪裡比較快。",
+      "The two cars are the same except " + opts[0].name[1] + " vs " + opts[1].name[1] + ". Press start and watch where each one is faster.");
+    body.innerHTML = "<div class='duelLegend'>" + opts.map(function (o, i) { return "<span><b class='sw' style='background:" + COL[i] + "'></b>" + bi(o.name[0], o.name[1]) + "</span>"; }).join("") +
+      "<span><b class='sw' style='background:#adb5bd'></b>" + bi("直道", "Straight") + "</span><span><b class='sw' style='background:#ffa94d'></b>" + bi("彎道", "Turn") + "</span>" +
+      (TRACKS[track].hills.length || tracks.some(function (t) { return TRACKS[t].hills.length; }) ? "<span><b class='sw' style='background:#a0522d'></b>" + bi("上坡", "Uphill") + "</span>" : "") +
+      "</div><canvas class='duelCv'></canvas>";
+    var cv = $(".duelCv", body), trackBtns = [];
+    if (tracks.length > 1) trackBtns = tracks.map(function (t) {
+      return api.button(TRACKS[t].zh, TRACKS[t].en, function () { if (anim) return; track = t; trackBtns.forEach(function (b, i) { api.press(b, tracks[i] === t); }); geom = shape(); draw(null); result.innerHTML = ""; });
+    });
+    trackBtns.forEach(function (b, i) { api.press(b, i === 0); });
+    var go = api.button("開始比賽", "Start the race", function () { run(); }, "red");
+    var result = $(".labResult", host);
+    function withTrack(fn) { var old = TRACK; setTrack(track); try { return fn(); } finally { TRACK = old; } }
+    function shape() {
+      return withTrack(function () {
+        var pts = [], n = 360;
+        for (var i = 0; i < n; i++) { var s = TRACK.len * i / n, p = trackAt(s), hp = hillPhase(s); pts.push({ x: p.x, y: p.y, k: hp >= 0 && hp < 0.5 ? "up" : hp >= 0.5 ? "down" : isCurve(s) ? "c" : "s" }); }
+        var b = TRACK.box; return { pts: pts, box: b };
+      });
+    }
+    var geom = shape();
+    function fit() {
+      var r = cv.getBoundingClientRect(), d = Math.min(2, devicePixelRatio || 1);
+      cv.width = Math.max(10, r.width * d); cv.height = Math.max(10, r.height * d);
+      var b = geom.box, pad = 22 * d, sc = Math.min((cv.width - pad * 2) / (b[2] - b[0] || 1), (cv.height - pad * 2) / (b[3] - b[1] || 1));
+      return { d: d, sc: sc, ox: (cv.width - (b[2] - b[0]) * sc) / 2 - b[0] * sc, oy: (cv.height - (b[3] - b[1]) * sc) / 2 - b[1] * sc };
+    }
+    function draw(rs) {
+      var f = fit(), x = cv.getContext("2d"), P = function (p) { return [f.ox + p.x * f.sc, f.oy + p.y * f.sc]; };
+      x.fillStyle = "#2f7d32"; x.fillRect(0, 0, cv.width, cv.height);
+      var COLS = { s: "#adb5bd", c: "#ffa94d", up: "#a0522d", down: "#d9a066" };
+      x.lineCap = "round";
+      x.lineWidth = 16 * f.d; x.strokeStyle = "#1b4d1d";
+      x.beginPath(); geom.pts.forEach(function (p, i) { var q = P(p); i ? x.lineTo(q[0], q[1]) : x.moveTo(q[0], q[1]); }); x.closePath(); x.stroke();
+      x.lineWidth = 11 * f.d;
+      for (var i = 0; i < geom.pts.length; i++) {
+        var a = P(geom.pts[i]), b = P(geom.pts[(i + 1) % geom.pts.length]);
+        x.strokeStyle = COLS[geom.pts[i].k]; x.beginPath(); x.moveTo(a[0], a[1]); x.lineTo(b[0], b[1]); x.stroke();
+      }
+      var s0 = P(geom.pts[0]); x.fillStyle = "#fff"; x.fillRect(s0[0] - 2 * f.d, s0[1] - 9 * f.d, 4 * f.d, 18 * f.d);
+      if (!rs) return;
+      withTrack(function () {
+        rs.forEach(function (r, i) {
+          var p, h;
+          if (r.out && r.outPos) { p = { x: r.outPos.x, y: r.outPos.y }; h = r.outPos.rot; } else { var t = trackAt(r.s); p = t; h = t.h; }
+          var q = P(p), off = (i ? 4 : -4) * f.d, nx = -Math.sin(h), ny = Math.cos(h);
+          var cx = q[0] + nx * off, cy = q[1] + ny * off;
+          x.save(); x.translate(cx, cy); x.rotate(h); x.fillStyle = COL[i]; x.strokeStyle = "#111"; x.lineWidth = 2 * f.d;
+          x.beginPath(); x.rect(-9 * f.d, -5 * f.d, 18 * f.d, 10 * f.d); x.fill(); x.stroke(); x.restore();
+          var tag = r.out ? "💥 飛出去了 Off!" : r.scraping ? "擦牆變慢 Scrape" : (hillPhase(r.s) >= 0 && hillPhase(r.s) < 0.5 && r.v < r.st.top * 0.75) ? "爬坡變慢 Slow climb" : "";
+          if (tag) { x.font = "800 " + 12 * f.d + "px system-ui"; x.textAlign = "center"; x.lineWidth = 3 * f.d; x.strokeStyle = "#fff"; x.strokeText(tag, cx, cy - 12 * f.d - i * 13 * f.d); x.fillStyle = COL[i]; x.fillText(tag, cx, cy - 12 * f.d - i * 13 * f.d); }
+        });
+        // speed bars
+        rs.forEach(function (r, i) {
+          var w = Math.min(1, r.v / 32) * 90 * f.d;
+          x.fillStyle = "rgba(255,255,255,.85)"; x.fillRect(8 * f.d, (8 + i * 16) * f.d, 96 * f.d, 12 * f.d);
+          x.fillStyle = COL[i]; x.fillRect(11 * f.d, (10 + i * 16) * f.d, w, 8 * f.d);
+        });
+      });
+    }
+    function run() {
+      if (anim) return; result.innerHTML = ""; go.disabled = true; sfx("pop");
+      try { cv.scrollIntoView({ block: "nearest", behavior: "smooth" }); } catch (e) {}
+      var rs = opts.map(function (o) { return new Racer(o.build, { laps: laps, lane: 0 }); });
+      var seg = rs.map(function () { return { s: 0, c: 0, up: 0 }; });
+      var est = withTrack(function () { return Math.max.apply(null, opts.map(function (o) { var t = C2G.estimate(o.build, track, laps); return t.out ? 6 : t.t; })); });
+      var speed = Math.max(1, est / 8), last = performance.now();
+      function frame(now) {
+        if (!host.isConnected) { anim = null; return; }
+        var simDt = Math.min(0.1, (now - last) / 1000) * speed; last = now;
+        withTrack(function () {
+          for (var t = 0; t < simDt; t += 1 / 60) rs.forEach(function (r, i) {
+            if (r.done || r.out) return;
+            var hp = hillPhase(r.s), k = hp >= 0 && hp < 0.5 ? "up" : isCurve(r.s) ? "c" : "s";
+            r.step(1 / 60); seg[i][k] += 1 / 60;
+          });
+        });
+        draw(rs);
+        if (rs.every(function (r) { return r.done || r.out; })) { anim = null; go.disabled = false; return finish(rs, seg); }
+        anim = requestAnimationFrame(frame);
+      }
+      anim = requestAnimationFrame(frame);
+    }
+    function finish(rs, seg) {
+      var A = opts[0].name, B = opts[1].name;
+      if (rs[0].out || rs[1].out) {
+        var o = rs[0].out ? 0 : 1, nm = opts[o].name, ok = opts[1 - o].name;
+        sfx("buzz");
+        return api.say(nm[0] + "在彎道飛出跑道了！" + ok[0] + "把車留在跑道上。", nm[1] + " flew off in a turn! " + ok[1] + " kept the car on the track.", true);
+      }
+      var win = rs[0].t < rs[1].t ? 0 : 1, gap = Math.abs(rs[0].t - rs[1].t).toFixed(1);
+      var parts = [["s", "直道", "the straights"], ["c", "彎道", "the turns"], ["up", "上坡", "the climbs"]].map(function (k) {
+        var d = seg[1][k[0]] - seg[0][k[0]]; if (Math.abs(d) < 0.15) return null;
+        var f = d > 0 ? A : B; return [f[0] + "在" + k[1] + "快了 " + Math.abs(d).toFixed(1) + " 秒", f[1] + ": " + Math.abs(d).toFixed(1) + " s faster on " + k[2]];
+      }).filter(Boolean);
+      sfx("win");
+      api.say(opts[win].name[0] + "贏了 " + gap + " 秒！" + parts.map(function (p) { return p[0]; }).join("，") + "。",
+        opts[win].name[1] + " won by " + gap + " s! " + parts.map(function (p) { return p[1]; }).join("; ") + ".", true);
+    }
+    requestAnimationFrame(function () { draw(null); });
+  },
+
+  /* Boost practice on the real oval: tap Boost only while the car is on a green straight */
+  timing: function (host, body, api) {
+    var track = "oval", s = 0, boostUntil = 0, tries = 0, hits = 0, running = false, msg = null;
+    api.prompt("車子在綠色直道上時按加速。在彎道按就浪費了！三次機會。", "Tap Boost while the car is on a green straight. Boosting in a turn is wasted! You get 3 tries.");
+    body.innerHTML = "<canvas class='duelCv'></canvas>";
+    var cv = $(".duelCv", body);
+    function withTrack(fn) { var old = TRACK; setTrack(track); try { return fn(); } finally { TRACK = old; } }
+    var pts = withTrack(function () { var a = []; for (var i = 0; i < 300; i++) { var q = TRACK.len * i / 300; a.push({ x: trackAt(q).x, y: trackAt(q).y, c: isCurve(q) }); } return a; });
+    var box = TRACKS.oval.box, len = TRACKS.oval.len;
+    function draw() {
+      var r = cv.getBoundingClientRect(), d = Math.min(2, devicePixelRatio || 1); cv.width = Math.max(10, r.width * d); cv.height = Math.max(10, r.height * d);
+      var x = cv.getContext("2d"), pad = 24 * d, sc = Math.min((cv.width - pad * 2) / (box[2] - box[0]), (cv.height - pad * 2) / (box[3] - box[1]));
+      var ox = (cv.width - (box[2] - box[0]) * sc) / 2 - box[0] * sc, oy = (cv.height - (box[3] - box[1]) * sc) / 2 - box[1] * sc;
+      x.fillStyle = "#2f7d32"; x.fillRect(0, 0, cv.width, cv.height); x.lineCap = "round"; x.lineWidth = 14 * d;
+      for (var i = 0; i < pts.length; i++) { var a = pts[i], b = pts[(i + 1) % pts.length]; x.strokeStyle = a.c ? "#ffa94d" : "#69db7c"; x.beginPath(); x.moveTo(ox + a.x * sc, oy + a.y * sc); x.lineTo(ox + b.x * sc, oy + b.y * sc); x.stroke(); }
+      var p = withTrack(function () { return trackAt(s); }), cx = ox + p.x * sc, cy = oy + p.y * sc, now = performance.now();
+      x.save(); x.translate(cx, cy); x.rotate(p.h);
+      if (now < boostUntil) { x.fillStyle = "#ff922b"; x.beginPath(); x.moveTo(-10 * d, -4 * d); x.lineTo(-24 * d, 0); x.lineTo(-10 * d, 4 * d); x.fill(); }
+      x.fillStyle = "#1c7ed6"; x.strokeStyle = "#111"; x.lineWidth = 2 * d; x.beginPath(); x.rect(-10 * d, -6 * d, 20 * d, 12 * d); x.fill(); x.stroke(); x.restore();
+      x.fillStyle = "#fff"; x.font = "900 " + 16 * d + "px system-ui"; x.textAlign = "left";
+      x.fillText("加速 Boost: " + hits + " / " + tries + " (3)", 10 * d, 22 * d);
+      if (msg && now < msg.until) { x.textAlign = "center"; x.font = "900 " + 20 * d + "px system-ui"; x.lineWidth = 4 * d; x.strokeStyle = "#000"; x.strokeText(msg.t, cv.width / 2, cv.height / 2); x.fillStyle = msg.col; x.fillText(msg.t, cv.width / 2, cv.height / 2); }
+    }
+    var last = 0;
+    function loop(now) {
+      if (!host.isConnected || !running) return;
+      var dt = Math.min(0.05, (now - last) / 1000); last = now;
+      var curve = withTrack(function () { return isCurve(s); }), boosting = now < boostUntil;
+      s = (s + dt * len / 7 * (curve ? 0.75 : 1.1) * (boosting && !curve ? 1.6 : 1)) % len;
+      draw(); requestAnimationFrame(loop);
+    }
+    var start = api.button("開始練習", "Start practice", function () {
+      if (running) return; try { cv.scrollIntoView({ block: "nearest", behavior: "smooth" }); } catch (e) {} running = true; tries = 0; hits = 0; boost.disabled = false; start.disabled = true; last = performance.now(); requestAnimationFrame(loop);
+    }, "blue");
+    var boost = api.button("🔥 加速！", "Boost!", function () {
+      if (!running) return; tries++;
+      var curve = withTrack(function () { return isCurve(s); });
+      if (!curve) { hits++; sfx("win"); boostUntil = performance.now() + 1400; msg = { t: "好時機！ Great!", col: "#69db7c", until: performance.now() + 900 }; }
+      else { sfx("buzz"); msg = { t: "在彎道，浪費了 Wasted in a turn", col: "#ffa94d", until: performance.now() + 1100 }; }
+      if (tries >= 3) {
+        boost.disabled = true;
+        setTimeout(function () {
+          running = false; start.disabled = false;
+          api.say(hits === 3 ? "三次都在直道加速，太棒了！" : "你有 " + hits + " 次在直道加速。直道才是加速的好地方！",
+            hits === 3 ? "All three boosts on the straight. Excellent!" : hits + " of your boosts were on a straight. Straights are the place to boost!", true);
+        }, 1500);
+      }
+    });
+    boost.disabled = true;
+    requestAnimationFrame(draw);
+  }
+};

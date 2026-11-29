@@ -135,3 +135,14 @@ The store uses the same six metrics for its left-side preview and selected-part 
 ## v3.4.10 · Assembly garage
 
 Town and the hobby store link to a dedicated assembly view. Purchases go to owned parts without changing the equipped build. The workbench shows installed components and missing required slots, filters owned parts by slot, and updates the existing car preview and saved build after installation. The starter-kit purchase opens the workbench and highlights the first missing part.
+
+## v3.5.0 · Assembly bench, store cleanup, Chapter 1 hands-on lessons
+
+- Store opens on Buy, the "All parts" chip is gone, cards grow to fit so art, names, prices and lock labels stay inside. The big starter-kit page shows once; later visits get a compact kit card.
+- Assembly garage is a drag-to-assemble bench: the kit arrives in pieces (body, motor, gears, tires) and each part is dragged onto its spot; a wrong spot buzzes and says where it goes. Tap a part, then a spot, also works. Design (paint, sticker, logo, saved builds) now sits under the bench; the Design tab is gone.
+- Each new chapter (and the first Chapter 2 town visit) opens Monday-morning school.
+- Dialog boxes read themselves aloud when their own code didn't; every multiple-choice answer has a 🔊 button; English lines containing a typed Chinese name are read by the Chinese voice.
+- Cheer: 30 lines with the car, team and hero names; no repeats until all 30 have played.
+- Chapter 1 lessons: tap-the-circuit (switch, loose wire, battery), two-car duels on the real track and physics (tires, rollers, gears) with a per-section time breakdown, and a boost-on-the-straight practice on the oval. Each lesson adds a concept question before the race question.
+- Fixes: lesson labs no longer wrap into a clipped side column on phones; zhuyin added for 庫 置 必 擁 and new text; the title intro timer can no longer pull a player back to the menu.
+- Tested: headless Chromium at 393×660, 750×340, 768×1024, 1180×820, 1440×900 (kit showcase/compact card, drag assembly incl. a wrong drop, store card containment, all three Chapter 1 lab types, two-question quiz with answer audio, 30 unique cheers, dialog auto-read, no page errors). Not tested: real iPhone/iPad touch dragging, Safari, device voices.

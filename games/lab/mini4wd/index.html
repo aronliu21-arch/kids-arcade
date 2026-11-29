@@ -654,6 +654,96 @@ img.food.big{height:58px;max-width:80px}
   #sC2.catalogOpen .shopGrid{grid-auto-rows:80px}
   #sC2.catalogOpen #c2Card .shopGrid .opt .thumb{height:41.4px}
 }
+
+/* ===== v3.5.0 ===== */
+/* Store cards: grow to fit, so art, names, prices and locks stay inside the box */
+#sC2 #c2Card .shopGrid{grid-template-columns:repeat(auto-fill,minmax(104px,1fr));grid-auto-rows:auto;align-items:stretch;gap:7px}
+#sC2 #c2Card .shopGrid .opt,#sC2 #c2Card .shopGrid .compactLock{height:auto;min-height:128px;display:flex;flex-direction:column;align-items:center;justify-content:flex-start;gap:3px;padding:6px 4px;overflow:hidden;position:relative}
+#sC2 #c2Card .shopGrid .opt .thumb,#sC2 #c2Card .shopGrid .compactLock .thumb{flex:none;width:100%;max-width:96px;height:58px;object-fit:contain;margin:0 auto}
+#sC2 #c2Card .shopGrid .shopPartName{font-size:14px;line-height:1.15;max-width:100%}
+#sC2 #c2Card .shopGrid .shopPartName .e{font-size:11.5px;line-height:1.1}
+#sC2 #c2Card .shopGrid .opt .pr{margin-top:auto;font-size:12.5px;line-height:1.1;max-width:100%}
+#sC2 #c2Card .shopGrid .opt .pr .e{font-size:10.5px}
+@media(max-height:500px){#sC2 #c2Card .shopGrid .opt,#sC2 #c2Card .shopGrid .compactLock{min-height:108px}#sC2 #c2Card .shopGrid .opt .thumb{height:44px}}
+.kitMini{display:flex;align-items:center;gap:10px;background:#dbeeff;border-radius:12px;padding:8px;margin:6px 0}
+.kitMini img{width:90px;height:64px;object-fit:contain;flex:none}
+/* Lessons: stack text and the hands-on lab; never wrap the lab into a clipped side column */
+#sC2.fullLesson .lessonContent{flex-wrap:nowrap;justify-content:flex-start;gap:10px}
+#sC2.fullLesson .lessonContent>.schoolLab{flex:none}
+/* Assembly bench */
+.asm{display:flex;flex-direction:column;gap:8px}
+.asmHint{font-weight:800;text-align:center}
+.asmWrap{display:flex;gap:10px;align-items:flex-start}
+.asmBench{position:relative;flex:none;height:clamp(250px,58vh,460px);aspect-ratio:3/4;max-width:100%;margin:0 auto;background:repeating-linear-gradient(0deg,#e8f1fa 0 18px,#dde9f5 18px 19px),repeating-linear-gradient(90deg,transparent 0 18px,#dde9f5 18px 19px);border:3px solid #1d3d5c;border-radius:16px;touch-action:none;overflow:hidden}
+.asmBench .asmChassis{position:absolute;left:18%;top:10%;width:64%;height:80%;object-fit:contain;opacity:.95;pointer-events:none}
+.asmZone{position:absolute;transform:translate(-50%,-50%);border:3px dashed #7c97b3;border-radius:12px;background:rgba(255,255,255,.45);display:flex;align-items:center;justify-content:center;flex-direction:column;font-size:11px;font-weight:800;color:#3b5875;text-align:center;line-height:1.05;padding:2px;cursor:pointer}
+.asmZone.filled{border-style:solid;border-color:transparent;background:transparent}
+.asmZone.filled .zl{display:none}
+.asmZone img{width:100%;height:100%;object-fit:contain;pointer-events:none}
+.asmZone.hot{border-color:#f59f00;background:rgba(255,212,59,.55);animation:asmPulse .8s infinite alternate}
+.asmZone.over{border-color:#2f9e44;background:rgba(140,233,154,.6)}
+.asmZone.need{border-color:#e03131}
+.asmZone[data-zone=body] img{opacity:.82}
+.asmZone[data-zone=body]{z-index:3}.asmZone[data-zone=wing]{z-index:4}
+@keyframes asmPulse{from{transform:translate(-50%,-50%) scale(1)}to{transform:translate(-50%,-50%) scale(1.07)}}
+.asmTray{display:grid;grid-template-columns:repeat(auto-fill,minmax(86px,1fr));gap:6px;flex:1;min-width:0}
+.asmPart{touch-action:none;user-select:none;-webkit-user-select:none;display:flex;flex-direction:column;align-items:center;gap:2px;padding:5px 3px;border:2px solid var(--ink);border-radius:10px;background:#fff;box-shadow:0 2px 0 var(--ink);font-size:13px;line-height:1.1;cursor:grab;min-height:96px;text-align:center}
+.asmPart img{width:100%;height:48px;object-fit:contain;pointer-events:none}
+.asmPart .e{font-size:10.5px}
+.asmPart.on{outline:4px solid #f59f00;background:#fff9db}
+.asmPart.fitted{background:#e6fcf5;border-color:#2b8a3e}
+.asmPart.fitted::after{content:"✓";color:#2b8a3e;font-weight:900}
+.asmGhost{position:fixed;z-index:9999;width:84px;height:84px;pointer-events:none;transform:translate(-50%,-50%) scale(1.1);filter:drop-shadow(0 6px 6px rgba(0,0,0,.35))}
+.asmGhost img{width:100%;height:100%;object-fit:contain}
+.asmTrayHead{font-weight:900;margin:4px 0 2px}
+.asmDesign{margin-top:8px;border-top:3px dashed #a2bdd7;padding-top:8px}
+@media(max-width:700px){.asmWrap{flex-direction:column;align-items:stretch}.asmBench{height:clamp(240px,52vh,420px)}}
+@media(max-height:500px){.asmBench{height:min(300px,78vh)}.asmPart{min-height:80px}.asmPart img{height:36px}}
+/* Chapter 1 hands-on labs */
+.duelCv{display:block;width:100%;height:clamp(180px,36vh,340px);background:#2f7d32;border-radius:12px}
+.duelLegend{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;font-weight:800;margin:4px 0}
+.duelLegend span{display:inline-flex;align-items:center;gap:4px}
+
+.duelTake{background:#fff3bf;border-radius:10px;padding:6px 8px;font-weight:800;margin-top:4px}
+.circuitBoard{position:relative;width:100%;max-width:520px;margin:0 auto}
+.circuitBoard svg{width:100%;height:auto;display:block}
+.circuitBoard .hit{cursor:pointer}
+.circuitBoard .wire{fill:none;stroke:#555;stroke-width:7;stroke-linecap:round;stroke-linejoin:round}
+.circuitBoard.on .wire{stroke:#f59f00}
+.circuitBoard .flow{fill:none;stroke:#fff59d;stroke-width:4;stroke-dasharray:6 14;opacity:0}
+.circuitBoard.on .flow{opacity:1;animation:flow .6s linear infinite}
+@keyframes flow{to{stroke-dashoffset:-20}}
+.circuitBoard .rotor{transform-origin:400px 150px;transform-box:view-box}
+.circuitBoard.on .rotor{animation:spin .35s linear infinite}
+@keyframes spin{to{transform:rotate(360deg)}}
+.circuitBoard .tapme{animation:asmBlink 1s infinite alternate}
+@keyframes asmBlink{from{opacity:1}to{opacity:.35}}
+.labBtns{display:flex;flex-wrap:wrap;gap:6px;justify-content:center;margin:6px 0}
+@media (prefers-reduced-motion:reduce){.circuitBoard.on .flow,.circuitBoard.on .rotor,.asmZone.hot,.circuitBoard .tapme{animation:none}}
+/* phones: the bench is the car preview, and the parts strip sits right under it so both stay on screen */
+@media(max-width:700px),(max-height:500px){#sC2.asmOpen .side{display:none}#sC2.asmOpen .gmain{width:100%}}
+@media(max-width:700px){
+  .asmBench{height:clamp(230px,46vh,400px)}
+  .asmTray{display:flex;flex-wrap:nowrap;overflow-x:auto;gap:6px;padding-bottom:4px}
+  .asmPart{flex:0 0 92px;touch-action:pan-x}
+}
+@media(max-height:500px) and (min-width:701px){.asmWrap{flex-direction:row}.asmBench{height:min(290px,74vh)}.asmTray{max-height:74vh;overflow-y:auto}}
+#rotHint{animation:hintFade 7s forwards}
+@keyframes hintFade{0%,75%{opacity:1}100%{opacity:0;visibility:hidden}}
+#sC2.fullLesson .lessonContent{flex:1 0 auto;min-height:auto}
+.duelLegend .sw{display:inline-block;width:16px;height:16px;border-radius:4px;border:2px solid #222;flex:none}
+#sC2.asmOpen .c2tabs .btn{min-height:40px;padding:2px 8px;font-size:13px}
+#sC2.asmOpen .asmHint{font-size:14px}
+.asmZone.later{border-color:transparent;background:transparent}
+.asmZone.later.hot{border-color:#f59f00;background:rgba(255,212,59,.55)}
+@media(max-width:700px){.asmBench{height:clamp(200px,38vh,360px)}}
+@media(max-height:500px){
+  #sC2.asmOpen .asmBench{height:max(170px,calc(100vh - 170px))}
+  #sC2.asmOpen .asmHint .e{display:none}
+  #sC2.asmOpen .asmTray{max-height:calc(100vh - 190px)}
+}
+@media(max-height:500px){.asmZone .e{display:none}.asmZone{font-size:9px}}
+.asmWrap>div:last-child{flex:1;min-width:0}
 </style>
 </head>
 <body>
@@ -789,6 +879,8 @@ Object.assign(ZYC, {"卻":"ㄑㄩㄝˋ","另":"ㄌㄧㄥˋ","嗯":"ㄣ","懂":"�
 Object.assign(ZYR, {"處理":"ㄔㄨˇ ㄌㄧˇ","暖身":"ㄋㄨㄢˇ ㄕㄣ","同一把":"ㄊㄨㄥˊ ㄧˋ ㄅㄚˇ"});
 Object.assign(ZYC, {"調":"ㄊㄧㄠˊ"});
 Object.assign(ZYC, {"域":"ㄩˋ","尚":"ㄕㄤˋ"});
+Object.assign(ZYC, {"庫":"ㄎㄨˋ","置":"ㄓˋ","落":"ㄌㄨㄛˋ","蓋":"ㄍㄞˋ","桌":"ㄓㄨㄛ","棄":"ㄑㄧˋ","喊":"ㄏㄢˇ","漂":"ㄆㄧㄠˋ","糟":"ㄗㄠ","糕":"ㄍㄠ","檔":"ㄉㄤˇ","必":"ㄅㄧˋ","擁":"ㄩㄥˇ"});
+Object.assign(ZYR, {"轉得":"ㄓㄨㄢˋ ˙ㄉㄜ","抓得":"ㄓㄨㄚ ˙ㄉㄜ","組得":"ㄗㄨˇ ˙ㄉㄜ","漂亮":"ㄆㄧㄠˋ ˙ㄌㄧㄤ"});
 /* ===== Story, parts and science content (all bilingual) ===== */
 var CAST = {
   lucas: { zh: "賽車手", en: "Racer", img: "hero-B1_neutral", col: "#1c7ed6", pitch: 1.25 },
@@ -3049,7 +3141,7 @@ var CarArt = {
 function star(x, cx, cy, r) { x.beginPath(); for (var i = 0; i < 10; i++) { var a = -Math.PI / 2 + i * Math.PI / 5, rad = i % 2 ? r * 0.45 : r; x[i ? "lineTo" : "moveTo"](cx + Math.cos(a) * rad, cy + Math.sin(a) * rad); } x.closePath(); x.fill(); x.stroke(); }
 /* ===== Chapter 2: build your own car. Town map, day planner, store, home, school, job, cups ===== */
 var C2S = { // state helpers
-  fresh: function () { return { money: C2.START_MONEY, day: 0, slot: 0, hasKit: false, build: null, owned: {}, toolbox: [], trophies: [], lessons: {}, tests: {}, cups: {}, events: {}, coupon: 0, best: {}, gifts: [], intro: false, paid: {} }; },
+  fresh: function () { return { money: C2.START_MONEY, day: 0, slot: 0, hasKit: false, build: null, owned: {}, toolbox: [], trophies: [], lessons: {}, tests: {}, cups: {}, events: {}, coupon: 0, best: {}, gifts: [], intro: false, paid: {}, schoolFirst: true }; },
   get: function () { var k = G.kd; if (!k.c2) k.c2 = this.fresh(); return k.c2; },
   week: function (c) { return Math.floor(c.day / 7) + 1; },
   dow: function (c) { return c.day % 7; },
@@ -3071,6 +3163,7 @@ var C2S = { // state helpers
     if (c.schoolChapter && chapter > c.schoolChapter) {
       c.day = Math.max(c.day + (7 - this.dow(c)) % 7, (chapter - 1) * 7);
       c.slot = 0;
+      c.schoolFirst = true; // each new chapter opens with Monday-morning school
     }
     c.schoolChapter = chapter;
     return true;
@@ -3089,6 +3182,7 @@ var C2S = { // state helpers
     if (!c.hasKit || !c.build) return C2.SLOTS.filter(function (slot) { return slot[0] !== "wing" && slot[0] !== "damper"; });
     return C2.SLOTS.filter(function (slot) {
       var key = slot[0], value = c.build[key];
+      if (c.pending && c.pending.indexOf(key) >= 0) return true;
       if (key === "wing" || key === "damper") return false;
       if (value == null && (key === "chassis" || key === "battery")) value = "stock";
       return value === "no" || !C2S.has(c, key, value) || !C2S.unlocked(c, C2S.part(key, value));
@@ -3300,7 +3394,7 @@ var C2G = {
   // which music each place plays
   LOCS: { town: "town", calendarScreen: "town", schoolReview: "school", school: "school", lesson: "school", test: "school", quiz: "school", home: "home", sleep: "home", store: "store", shop: "store", event: "store", testResult: "store", work: "work", noodle: "work", job: "work", deliver: "work", bank: "work", wash: "work", books: "work", cup: "story", pit: "story", cupResult: "story", route: "story", scout: "story", crew: "story", fieldLesson: "story", pitLesson: "story" },
   frame: function (title) {
-    $("#sC2").classList.remove("fullLesson", "catalogOpen", "kitShowcase", "plannerOpen");
+    $("#sC2").classList.remove("fullLesson", "catalogOpen", "kitShowcase", "plannerOpen", "asmOpen");
     var c = C2S.get(), d = C2.DAYS[C2S.dow(c)], sl = C2.SLOTNAMES[Math.min(2, c.slot)];
     var chapter = C2S.campaignChapter(c);
     $("#c2When").innerHTML = "<span aria-hidden='true'>📅</span>" + bi("第" + chapter + "章 · " + d[0] + " " + (c.slot > 2 ? "晚上" : sl[0]),
@@ -3327,8 +3421,10 @@ var C2G = {
       st.innerHTML = "<b>" + bi("入門底盤套件", "Starter chassis kit") + " · " + money(C2.KIT.price) + "</b><div>" +
         bi("到模型店用遊戲幣購買。", "Buy it at the hobby store with game money.") + "</div>"; return;
     }
+    if (c.pending && c.pending.length && b === c.build) x.globalAlpha = 0.3; // kit still in pieces on the bench
     CarArt.draw(x, b, "rear", W * 0.3, H * 0.88, s, { col: "blue" });   // chase-cam view
     CarArt.draw(x, b, "top", W * 0.76, H * 0.5, Math.min(W * 0.22, H * 0.5), { col: "blue", center: true }); // top view
+    x.globalAlpha = 1;
     if (this.loc === "store") st.innerHTML = storeBars(b, b);
     else renderStats(st, b);
     if (G.kd.carName) {
@@ -3396,6 +3492,7 @@ var C2G = {
     var c = C2S.get(), dow = C2S.dow(c), school = dow < 5 && c.slot === 0, night = c.slot > 2, cup = C2S.nextCup(c);
     if (C2S.syncSchoolWeek(c)) { dow = C2S.dow(c); school = dow < 5 && c.slot === 0; night = c.slot > 2; save(); }
     if (c.resumeRace) { c.resumeRace = false; save(); }
+    if (c.schoolFirst && C2S.dow(c) === 0 && c.slot === 0 && this.weekLessons(C2S.campaignChapter(c))) { c.schoolFirst = false; save(); return this.school(); }
     function loc(id, ic, z, e, sub, ok) { return "<button class='loc" + (ok ? "" : " off") + "' data-l='" + id + "'" + (ok ? "" : " aria-disabled='true'") + "><span class='ic'>" + ic + "</span>" + bi(z, e) + "<small>" + sub + "</small></button>"; }
     var lockS = bi("上學時間", "School time"), lockN = bi("太晚了", "Too late");
     var schoolLesson = CAMPAIGN_SCHOOL[C2S.campaignChapter(c) - 1][dow];
@@ -3606,8 +3703,9 @@ var C2G = {
     this.shopRuns = C2.SHOP_TESTS;
     // surprise event?
     var evs = C2.EVENTS.filter(function (e) { return !(e.once && c.events[e.id]); });
-    if (c.hasKit && Math.random() < 0.4 && evs.length) { var ev = evs[Math.random() * evs.length | 0]; c.events[ev.id] = (c.events[ev.id] || 0) + 1; save(); return this.event(ev, function () { self.shop(); }); }
-    this.shop();
+    this.shopSlot = null; this.sel = null;
+    if (c.hasKit && Math.random() < 0.4 && evs.length) { var ev = evs[Math.random() * evs.length | 0]; c.events[ev.id] = (c.events[ev.id] || 0) + 1; save(); return this.event(ev, function () { self.shop("buy"); }); }
+    this.shop("buy");
   },
   event: function (ev, done) {
     var c = C2S.get(), self = this;
@@ -3644,8 +3742,9 @@ var C2G = {
   },
   shop: function (tab) {
     var c = C2S.get(), self = this; tab = tab || (c.hasKit ? "buy" : "kit");
+    if (tab === "design") tab = "equip";
     this.frame(tab === "equip" ? ["組裝車庫", "Assembly garage"] : ["模型店", "Hobby store"]);
-    var tabs = "<div class='c2tabs'>" + [["buy", "🛒", "買零件", "Buy"], ["equip", "🔧", "組裝車庫", "Assembly garage"], ["test", "🏁", "測試", "Test"], ["design", "🎨", "外觀", "Design"]].map(function (t) {
+    var tabs = "<div class='c2tabs'>" + [["buy", "🛒", "買零件", "Buy"], ["equip", "🔧", "組裝車庫", "Assembly garage"], ["test", "🏁", "測試", "Test"]].map(function (t) {
       return "<button class='btn " + (tab === t[0] ? "blue" : "white") + "' data-t='" + t[0] + "'>" + t[1] + " " + bi(t[2], t[3]) + "</button>"; }).join("") + "</div>";
     var body = "";
     if (!c.hasKit) {
@@ -3658,20 +3757,31 @@ var C2G = {
         "<b>" + bi(K.zh, K.en) + " · " + money(K.price) + "</b></div><div class='kitParts'>" +
         kitParts.map(function (part) { return "<figure><img src='" + A(part[0]) + "' alt=''><figcaption>" + bi(part[1], part[2]) +
           "</figcaption></figure>"; }).join("") + "<div class='kitRoller'>" + bi("滾輪需另外選購。", "Choose rollers separately before racing.") + "</div></div></div>";
-      $("#sC2").classList.add("kitShowcase");
-      this.card(body.replace("<div class='act'>", kitDisplay + "<div class='act'>"), { scroll: true });
+      if (c.kitSeen) { // the big showcase is shown only on the first visit
+        body = "<div class='kitMini'><img src='" + A("c_blue") + "' alt=''><div>" + bi(K.zh, K.en) + " · <b>" + money(K.price) + "</b><div>" +
+          bi("滾輪需另外選購。", "Rollers are sold separately.") + "</div></div></div>" +
+          "<div class='act'><button class='btn yellowBuy' id='bKit'>" + bi("買 " + K.zh, "Buy " + K.en) + " " + money(K.price) + "</button><button class='btn white' id='bOut'>🗺 " + bi("離開", "Leave") + "</button></div>";
+        this.card(body, { scroll: true });
+        Read.pair("先買" + K.zh + "。", "Buy the " + K.en + " first.");
+      } else {
+        c.kitSeen = true; save();
+        $("#sC2").classList.add("kitShowcase");
+        this.card(body.replace("<div class='act'>", kitDisplay + "<div class='act'>"), { scroll: true });
+      }
       $("#bKit").onclick = function () {
         if (c.money < K.price) { sfx("buzz"); return Read.pair("錢不夠喔。", "Not enough money."); }
         c.money -= K.price; c.hasKit = true; c.build = JSON.parse(JSON.stringify(K.build)); if (c.sticker) c.build.sticker = true;
-        Object.keys(K.build).forEach(function (s) { C2S.give(c, s, K.build[s]); }); save(); sfx("win"); Read.stop();
-        self.workbench();
+        Object.keys(K.build).forEach(function (s) { C2S.give(c, s, K.build[s]); });
+        c.pending = ["body", "motor", "gear", "tire"]; save(); sfx("win"); Read.stop();
+        self.workbench("motor");
       };
       $("#bOut").onclick = function () { Read.stop(); self.advance(); };
       return;
     }
-    var cur = this.shopSlot || (tab === "buy" ? "all" : "motor");
-    if (tab !== "buy" && cur === "all") cur = "motor";
-    var slots = tab === "buy" ? [["all", "全部零件", "All parts"]].concat(C2.SLOTS) : C2.SLOTS;
+    var firstMissing = C2S.missingParts(c)[0];
+    var cur = this.shopSlot || (firstMissing && !(c.pending && c.pending.length) ? firstMissing[0] : "body");
+    if (cur === "all") cur = "body";
+    var slots = C2.SLOTS;
     var slotBar = "<div class='c2slots'>" + slots.map(function (sl) {
       return "<button class='chip" + (sl[0] === cur ? " on" : "") + "' data-sl='" + sl[0] + "'>" + bi(sl[1], sl[2]) + "</button>";
     }).join("") + "</div>";
@@ -3696,57 +3806,12 @@ var C2G = {
         (locked.length ? "<div class='c2sub'>" + bi("未解鎖零件", "Locked parts") + "</div><div class='shopGrid'>" +
           locked.map(function (entry) { return partTile(entry, true); }).join("") + "</div>" : "");
     } else if (tab === "equip") {
-      var missing = C2S.missingParts(c).map(function (slot) { return slot[0]; });
-      var bench = "<div class='benchSlots'>" + C2.SLOTS.map(function (entry) {
-        var slot = entry[0], part = C2S.part(slot, c.build[slot] || C2.KIT.build[slot]);
-        var empty = !part || missing.includes(slot) || part.v === "none" || (slot === "damper" && part.v === "stock");
-        var optional = slot === "wing" || slot === "damper";
-        return "<button type='button' class='benchSlot" + (slot === cur ? " sel" : "") + "' data-bench-slot='" + slot + "' aria-pressed='" +
-          (slot === cur) + "'>" + bi(entry[1], entry[2]) + (!empty ? "<img src='" + partImg(slot, part) + "' alt=''>" + bi(part.zh, part.en) :
-          "<span class='benchEmpty'>" + (optional ? bi("選配", "Optional") : bi("待安裝", "Missing")) + "</span>") + "</button>";
-      }).join("") + "</div>";
-      var ownedParts = C2.PARTS[cur].filter(function (p) { return C2S.has(c, cur, p.v) && C2S.unlocked(c, p); }).sort(byPrice);
-      body = slotBar + "<div class='benchIntro'>" +
-        (missing.length ? bi("選一個位置，再點零件安裝。", "Choose a slot, then tap an owned part to install it.") :
-          bi("必備零件已裝好，可以比賽。", "All required parts installed. Ready to race.")) + "</div>" + bench +
-        "<h3 class='benchHeading'>" + bi("已擁有的零件", "Owned parts") + "</h3><div class='shopGrid'>" + ownedParts.map(function (p) {
-          var fitted = (c.build[cur] || C2.KIT.build[cur]) === p.v;
-          return "<button class='opt" + (fitted ? " sel" : "") + "' data-s='" + cur + "' data-v='" + p.v + "'" +
-            (p.v === "no" && cur === "roller" ? " hidden" : "") + "><img class='thumb' src='" + partImg(cur, p) + "' alt=''>" +
-            "<span class='shopPartName'>" + bi(p.zh, p.en) + "</span><span class='pr'>" + (fitted ? bi("已安裝", "Installed") : bi("安裝", "Install")) + "</span></button>";
-        }).join("") + "</div>";
-      if (!ownedParts.some(function (p) { return cur !== "roller" || p.v !== "no"; })) {
-        body += "<div class='tip'>" + bi("這裡還沒有零件。可以到模型店選購。", "No parts for this slot yet. Visit the hobby store.") + "</div>";
-      }
-      if (this.fitTrack) body = slotBar + "<div class='c2sub'>🗺 " + bi("調整給：" + TRACKS[this.fitTrack].zh, "Tuning for: " + TRACKS[this.fitTrack].en) + " — " + bi(TRACKNOTE[this.fitTrack][0], TRACKNOTE[this.fitTrack][1]) + "</div>" + body.slice(slotBar.length);
-      var cb = C2S.part("body", c.build.body);
-      if (cur === "body" && cb && cb.art) body = slotBar + "<div class='c2sub'>🎨 " + bi("車殼顏色（免費換）", "Body color (free to change)") + "</div><div class='c2paint'>" + cb.cols.map(function (k) {
-        return "<button class='paint" + ((c.build.paint || "orig") === k ? " on" : "") + "' data-p='" + k + "'><img src='" + A("b/" + cb.v + "_" + k) + "' alt='" + k + "'></button>"; }).join("") + "</div>" + body.slice(slotBar.length); // paint row goes under the pinned slot bar
+      $("#sC2").classList.add("asmOpen");
+      body = (this.fitTrack ? "<div class='c2sub'>🗺 " + bi("調整給：" + TRACKS[this.fitTrack].zh, "Tuning for: " + TRACKS[this.fitTrack].en) + " — " + bi(TRACKNOTE[this.fitTrack][0], TRACKNOTE[this.fitTrack][1]) + "</div>" : "") +
+        Assembly.html(c, cur) + "<div class='asmDesign'>" + this.designHTML(c) + "</div>";
     } else if (tab === "test") {
       body = "<div class='c2sub'>" + bi("選一條跑道測試（這次還能測 " + this.shopRuns + " 次）", "Pick a track to test (" + this.shopRuns + " runs left this visit)") + "</div>" + ["oval", "twisty", "hills"].map(function (id) {
         return "<button class='opt trkopt' data-tr='" + id + "'>" + trackCard(id, c.best[id]) + "</button>";
-      }).join("");
-    } else if (tab === "design") {
-      var paints = [["orig", "原色", "Original"], ["red", "紅色", "Red"], ["green", "綠色", "Green"], ["purple", "紫色", "Purple"]];
-      var championshipColors = [
-        ["#8ca8c5", "巴黎銀", "Paris Silver"], ["#9f3b52", "倫敦紅", "London Red"],
-        ["#12a3b4", "紐約藍", "New York Blue"], ["#7948cc", "挑戰紫", "Challenge Violet"], ["#e3ae26", "冠軍金", "Champion Gold"]
-      ];
-      var paintRaces = ["c21", "c21", "c23", "c23", "c25"];
-      championshipColors.forEach(function (entry, index) {
-        if (C2S.won(c, { id: "c" + (21 + index) }) || C2S.won(c, { id: paintRaces[index] })) paints.push(entry);
-      });
-      body = "<div class='box'><b>" + bi("車隊配色", "Team paint") + "</b><div class='act'>" + paints.map(function (paint) {
-        return "<button class='btn white' data-livery='" + paint[0] + "' aria-pressed='" + ((c.build.livery || "orig") === paint[0]) + "'>" +
-          bi(paint[1], paint[2]) + "</button>";
-      }).join("") + "</div></div>" +
-      "<div class='box'><label><input id='designSticker' type='checkbox'" + (c.build.sticker ? " checked" : "") + "> " + bi("星星貼紙", "Star sticker") + "</label>" +
-      "<label for='designLogo'>" + bi("隊徽文字", "Team logo letters") + "</label><input id='designLogo' maxlength='4' autocomplete='off'></div>" +
-      [0, 1, 2].map(function (index) {
-        return "<div class='box'><b>" + bi("組裝紀錄 " + (index + 1), "Build slot " + (index + 1)) + "</b><div class='act'>" +
-          "<button class='btn blue' data-save-build='" + index + "'>" + bi("儲存組裝", "Save build") + "</button>" +
-          "<button class='btn white' data-load-build='" + index + "'" + (c.savedBuilds && c.savedBuilds[index] ? "" : " disabled") + ">" +
-          bi("載入組裝", "Load build") + "</button></div></div>";
       }).join("");
     } else if (tab === "box") {
       var spares = Object.keys(c.owned).filter(function (k) { var a = k.split(":"); return c.owned[k] > 0 && c.build[a[0]] !== a[1] && C2S.part(a[0], a[1]).price > 0; });
@@ -3759,13 +3824,13 @@ var C2G = {
     var rename = "<button class='btn white' id='renameCar'>" + bi("車子名稱", "Car name") + "</button>";
     var cd = this.card("<div class='pin'>" + tabs + pinned + "</div>" + body +
       "<div class='act'>" + rename + "<button class='btn white' id='bOut'>🗺 " + (tab === "equip" ? bi("回小鎮", "Back to town") : bi("離開模型店", "Leave the store")) + "</button></div>",
-      { keep: same, scroll: tab === "design" || tab === "buy" || tab === "equip" });
-    if (tab === "design") {
+      { keep: same, scroll: tab === "buy" || tab === "equip" });
+    if ($("#designSticker", cd)) {
       $$(".btn[data-livery]", cd).forEach(function (button) {
         button.onclick = function () {
           c.build.livery = button.dataset.livery;
           save();
-          self.shop("design");
+          self.shop("equip");
         };
       });
       $("#designSticker").onchange = function () { c.build.sticker = this.checked; save(); self.drawCar(); };
@@ -3782,7 +3847,7 @@ var C2G = {
           c.savedBuilds = c.savedBuilds || {};
           c.savedBuilds[button.dataset.saveBuild] = Object.assign({}, c.build);
           save();
-          self.shop("design");
+          self.shop("equip");
         };
       });
       $$("[data-load-build]", cd).forEach(function (button) {
@@ -3796,7 +3861,7 @@ var C2G = {
           });
           c.build = loaded;
           save();
-          self.shop("design");
+          self.shop("equip");
         };
       });
     }
@@ -3807,6 +3872,7 @@ var C2G = {
     $$(".c2paint .paint", cd).forEach(function (b) { b.onclick = function () { sfx("tap"); c.build.paint = b.dataset.p; save(); self.shop("equip"); }; });
     $$(".c2slots .chip", cd).forEach(function (b) { b.onclick = function () { sfx("tap"); self.shopSlot = b.dataset.sl; self.shop(tab); }; });
     $$(".c2tabs .btn", cd).forEach(function (b) { b.onclick = function () { sfx("tap"); Read.stop(); self.sel = null; self.shop(b.dataset.t); }; });
+    if (tab === "equip") Assembly.bind(cd, self, cur);
     $$("[data-bench-slot]", cd).forEach(function (button) {
       button.onclick = function () { self.shopSlot = button.dataset.benchSlot; self.shop("equip"); };
     });
@@ -3828,6 +3894,32 @@ var C2G = {
         Race.start("practice", { track: id, laps: 1, build: Object.assign({ luck: 1 }, c.build), rivals: [], onDone: function (res) { self.testResult(id, res); }, onQuit: function () { self.shop("test"); } });
       };
     });
+  },
+  designHTML: function (c) {
+      var paints = [["orig", "原色", "Original"], ["red", "紅色", "Red"], ["green", "綠色", "Green"], ["purple", "紫色", "Purple"]];
+      var championshipColors = [
+        ["#8ca8c5", "巴黎銀", "Paris Silver"], ["#9f3b52", "倫敦紅", "London Red"],
+        ["#12a3b4", "紐約藍", "New York Blue"], ["#7948cc", "挑戰紫", "Challenge Violet"], ["#e3ae26", "冠軍金", "Champion Gold"]
+      ];
+      var paintRaces = ["c21", "c21", "c23", "c23", "c25"];
+      championshipColors.forEach(function (entry, index) {
+        if (C2S.won(c, { id: "c" + (21 + index) }) || C2S.won(c, { id: paintRaces[index] })) paints.push(entry);
+      });
+      var cb = C2S.part("body", c.build.body);
+      var paintRow = cb && cb.art ? "<div class='c2sub'>🎨 " + bi("車殼顏色（免費換）", "Body color (free to change)") + "</div><div class='c2paint'>" + cb.cols.map(function (k) {
+        return "<button class='paint" + ((c.build.paint || "orig") === k ? " on" : "") + "' data-p='" + k + "'><img src='" + A("b/" + cb.v + "_" + k) + "' alt='" + k + "'></button>"; }).join("") + "</div>" : "";
+      return "<h3 class='benchHeading'>🎨 " + bi("外觀", "Design") + "</h3>" + paintRow + "<div class='box'><b>" + bi("車隊配色", "Team paint") + "</b><div class='act'>" + paints.map(function (paint) {
+        return "<button class='btn white' data-livery='" + paint[0] + "' aria-pressed='" + ((c.build.livery || "orig") === paint[0]) + "'>" +
+          bi(paint[1], paint[2]) + "</button>";
+      }).join("") + "</div></div>" +
+      "<div class='box'><label><input id='designSticker' type='checkbox'" + (c.build.sticker ? " checked" : "") + "> " + bi("星星貼紙", "Star sticker") + "</label>" +
+      "<label for='designLogo'>" + bi("隊徽文字", "Team logo letters") + "</label><input id='designLogo' maxlength='4' autocomplete='off'></div>" +
+      [0, 1, 2].map(function (index) {
+        return "<div class='box'><b>" + bi("組裝紀錄 " + (index + 1), "Build slot " + (index + 1)) + "</b><div class='act'>" +
+          "<button class='btn blue' data-save-build='" + index + "'>" + bi("儲存組裝", "Save build") + "</button>" +
+          "<button class='btn white' data-load-build='" + index + "'" + (c.savedBuilds && c.savedBuilds[index] ? "" : " disabled") + ">" +
+          bi("載入組裝", "Load build") + "</button></div></div>";
+      }).join("");
   },
   showPick: function () { // side panel: the car with this part, stats, what changes, and the Buy button
     var c = C2S.get(), self = this, a = this.sel.split(":"), sl = a[0], v = a[1], p = C2S.part(sl, v), own = C2S.has(c, sl, v), price = Team.price(c, p);
@@ -5059,6 +5151,509 @@ function mountSchoolLab(host, config) {
   });
   render();
 }
+/* ===== v3.5.0: drag-to-assemble garage, 30 cheers, auto read-aloud safety net, Chapter 1 hands-on labs ===== */
+
+/* ---------- Assembly bench: drag each owned part onto its spot on the chassis ---------- */
+var Assembly = {
+  // x, y = centre (% of bench), w, h = size (% of bench)
+  ZONES: {
+    chassis: [[50, 50, 66, 84]],
+    battery: [[50, 47, 26, 12]],
+    motor: [[50, 69, 22, 12]],
+    gear: [[50, 81, 22, 9]],
+    tire: [[19, 24, 17, 15], [81, 24, 17, 15], [19, 76, 17, 15], [81, 76, 17, 15]],
+    roller: [[8, 8, 13, 9], [92, 8, 13, 9], [8, 93, 13, 9], [92, 93, 13, 9]],
+    damper: [[8, 50, 12, 13], [92, 50, 12, 13]],
+    body: [[50, 45, 56, 60]],
+    wing: [[50, 95, 42, 8]]
+  },
+  WHERE: {
+    chassis: ["最底下", "at the very bottom"], battery: ["車子中間", "in the middle"], motor: ["車尾中間", "in the back middle"],
+    gear: ["馬達後面", "right behind the motor"], tire: ["四個車輪的位置", "on the four wheel spots"], roller: ["四個角落", "on the four corners"],
+    damper: ["左右兩側", "on the left and right sides"], body: ["蓋在最上面", "on top of everything"], wing: ["車尾最後面", "at the very back"]
+  },
+  img: function (slot, p) { // the big kit illustrations read better than the small icons
+    var kit = { chassis: ["stock", "x_chassis"], motor: ["normal", "x_motor"], gear: ["speed", "x_gears"], tire: ["hard", "x_tires"], battery: ["stock", "x_battery"] }[slot];
+    return kit && kit[0] === p.v ? A(kit[1]) : partImg(slot, p);
+  },
+  slotName: function (slot) { var e = C2.SLOTS.filter(function (s) { return s[0] === slot; })[0]; return e ? [e[1], e[2]] : [slot, slot]; },
+  fitted: function (c, slot) {
+    if (c.pending && c.pending.indexOf(slot) >= 0) return null;
+    var v = c.build[slot] || C2.KIT.build[slot] || (slot === "chassis" || slot === "battery" ? "stock" : null);
+    if (!v || v === "no" || v === "none" || (slot === "damper" && v === "stock")) return null;
+    return C2S.part(slot, v) || null;
+  },
+  html: function (c, cur) {
+    var self = this, missing = C2S.missingParts(c).map(function (s) { return s[0]; });
+    var hint = missing.length ? bi("把零件拖到車上正確的位置。", "Drag each part to the right spot on the car.") :
+      bi("車子組好了！拖新零件上去就能換。", "Your car is ready! Drag a new part on to swap it.");
+    var zones = Object.keys(this.ZONES).map(function (slot) {
+      var p = self.fitted(c, slot), nm = self.slotName(slot), need = missing.indexOf(slot) >= 0;
+      return self.ZONES[slot].map(function (z, i) {
+        var label = i === 0 || !p ? "<span class='zl'>" + bi(nm[0], nm[1]) + "</span>" : "";
+        var later = slot === "body" && !p && (c.pending || []).filter(function (s) { return s !== "body"; }).length > 0; // body goes on last
+        if (later) label = "";
+        return "<div class='asmZone" + (p ? " filled" : "") + (later ? " later" : need ? " need" : "") + "' data-zone='" + slot + "' style='left:" + z[0] + "%;top:" + z[1] + "%;width:" + z[2] + "%;height:" + z[3] + "%'>" +
+          (p ? "<img src='" + self.img(slot, p) + "' alt=''>" : label) + "</div>";
+      }).join("");
+    }).join("");
+    var owned = [];
+    C2.SLOTS.forEach(function (entry) {
+      var slot = entry[0];
+      C2.PARTS[slot].forEach(function (p) {
+        if (p.v === "no" || p.v === "none" || !C2S.has(c, slot, p.v) || !C2S.unlocked(c, p)) return;
+        if (slot === "damper" && p.v === "stock") return;
+        var f = self.fitted(c, slot);
+        owned.push({ slot: slot, p: p, fitted: !!(f && f.v === p.v), need: missing.indexOf(slot) >= 0 });
+      });
+    });
+    owned.sort(function (a, b) { return (b.need - a.need) || (a.fitted - b.fitted); });
+    var tray = owned.map(function (o) {
+      return "<div class='asmPart" + (o.fitted ? " fitted" : "") + "' data-s='" + o.slot + "' data-v='" + o.p.v + "' role='button' tabindex='0'>" +
+        "<img src='" + self.img(o.slot, o.p) + "' alt=''>" + bi(o.p.zh, o.p.en) + "</div>";
+    }).join("");
+    return "<div class='asm'><div class='asmHint'>" + hint + "</div><div class='asmWrap'><div class='asmBench'>" + zones + "</div>" +
+      "<div><div class='asmTrayHead'>" + bi("我的零件", "My parts") + "</div><div class='asmTray'>" +
+      (tray || "<i>" + bi("還沒有零件。到模型店買吧！", "No parts yet. Visit the hobby store!") + "</i>") + "</div></div></div></div>";
+  },
+  bind: function (cd, view) {
+    var self = this, c = C2S.get(), bench = $(".asmBench", cd), picked = null;
+    if (!bench) return;
+    var missing = C2S.missingParts(c);
+    if (missing.length && c.pending && c.pending.length && !this._spoken) {
+      this._spoken = true;
+      Read.pair("零件都在桌上了！把每個零件拖到車上正確的位置。", "Your parts are on the bench! Drag each part to the right spot on the car.", CAST.max.pitch);
+    }
+    function hot(slot, on) { $$(".asmZone", bench).forEach(function (z) { z.classList.toggle("hot", on && z.dataset.zone === slot); }); }
+    function zoneAt(x, y, slot) {
+      var zs = document.elementsFromPoint(x, y).filter(function (el) { return el.classList && el.classList.contains("asmZone"); });
+      return zs.filter(function (z) { return z.dataset.zone === slot; })[0] || zs[0] || null;
+    }
+    function place(el, zone) {
+      var slot = el.dataset.s, v = el.dataset.v, p = C2S.part(slot, v);
+      if (!zone) { hot(slot, false); return; }
+      if (zone.dataset.zone !== slot) {
+        sfx("buzz"); hot(slot, true);
+        var nm = self.slotName(slot), w = self.WHERE[slot];
+        return Read.pair(p.zh + "不是裝在這裡。" + nm[0] + "要裝在" + w[0] + "。", "Not there! This part goes " + w[1] + ".");
+      }
+      self.install(c, slot, v, view);
+    }
+    $$(".asmPart", cd).forEach(function (el) {
+      var start = null, ghost = null;
+      el.addEventListener("pointerdown", function (e) {
+        start = { x: e.clientX, y: e.clientY, id: e.pointerId }; el.setPointerCapture && el.setPointerCapture(e.pointerId);
+      });
+      el.addEventListener("pointermove", function (e) {
+        if (!start) return;
+        if (!ghost && Math.hypot(e.clientX - start.x, e.clientY - start.y) > 8) {
+          ghost = document.createElement("div"); ghost.className = "asmGhost"; ghost.innerHTML = $("img", el).outerHTML; document.body.append(ghost);
+          hot(el.dataset.s, true); sfx("tap");
+        }
+        if (ghost) {
+          ghost.style.left = e.clientX + "px"; ghost.style.top = e.clientY + "px";
+          var z = zoneAt(e.clientX, e.clientY, el.dataset.s);
+          $$(".asmZone.over", bench).forEach(function (o) { if (o !== z) o.classList.remove("over"); });
+          if (z && z.dataset.zone === el.dataset.s) z.classList.add("over");
+        }
+      });
+      function end(e) {
+        if (!start) return;
+        var wasDrag = !!ghost; start = null;
+        if (ghost) { ghost.remove(); ghost = null; $$(".asmZone.over", bench).forEach(function (o) { o.classList.remove("over"); }); }
+        if (wasDrag) return place(el, zoneAt(e.clientX, e.clientY, el.dataset.s));
+        // a tap picks the part up; tapping a spot on the car puts it down
+        $$(".asmPart.on", cd).forEach(function (o) { o.classList.remove("on"); });
+        picked = el; el.classList.add("on"); hot(el.dataset.s, true); sfx("tap");
+        var p = C2S.part(el.dataset.s, el.dataset.v);
+        Read.pair(p.zh + "。拖到車上，或點車上的位置。", p.en + ". Drag it onto the car, or tap its spot.");
+      }
+      el.addEventListener("pointerup", end);
+      el.addEventListener("pointercancel", function () { start = null; if (ghost) { ghost.remove(); ghost = null; } });
+      el.addEventListener("keydown", function (e) { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); picked = el; el.classList.add("on"); hot(el.dataset.s, true); } });
+    });
+    bench.addEventListener("click", function (e) {
+      var z = zoneAt(e.clientX, e.clientY, picked ? picked.dataset.s : "");
+      if (picked) return place(picked, z);
+      if (!z) return;
+      var slot = z.dataset.zone, nm = self.slotName(slot), f = self.fitted(c, slot);
+      Read.pair(nm[0] + (f ? "：" + f.zh : "：還沒裝") + "。", nm[1] + (f ? ": " + f.en : ": empty") + ".");
+    });
+  },
+  install: function (c, slot, v, view) {
+    var p = C2S.part(slot, v), wasPending = !!(c.pending && c.pending.length);
+    if (!C2S.has(c, slot, v) || !C2S.unlocked(c, p)) return;
+    if (slot === "body" && c.build.body !== v) c.build.paint = "orig";
+    c.build[slot] = v;
+    if (c.pending) { c.pending = c.pending.filter(function (s) { return s !== slot; }); if (!c.pending.length) delete c.pending; }
+    c.toolbox = (c.toolbox || []).filter(function (k) { return k !== slot + ":" + v; });
+    save(); sfx("win");
+    view.shopSlot = slot;
+    var done = !C2S.missingParts(c).length;
+    if (!G.kd.carName && done) return editIdentity(function () { view.shop("equip"); }, "car", true);
+    view.shop("equip");
+    if (wasPending && done) Read.pair("車子組好了！可以去比賽了！", "Your car is built! Time to race!", CAST.max.pitch);
+    else Read.pair(p.zh + "裝好了！", p.en + " installed!");
+  }
+};
+
+/* ---------- Cheering: 30 lines, none repeats until every line has been heard ---------- */
+var Cheers = {
+  LINES: [
+    ["加油！加油！{car}衝啊！", "Go, go, {car}!"], ["{team}加油！", "Go, {team}!"], ["相信你的車！", "Trust your car!"],
+    ["穩穩的過彎！", "Smooth through the turn!"], ["直道衝刺！", "Sprint down the straight!"], ["爬上去！爬上去！", "Climb, climb!"],
+    ["你做得到！", "You can do it!"], ["{hero}，加油！", "Come on, {hero}!"], ["導輪貼著牆，好穩！", "Rollers on the wall, nice and steady!"],
+    ["再快一點！", "A little faster!"], ["不要放棄！", "Don't give up!"], ["馬達轉起來了！", "The motor is spinning!"],
+    ["大家一起喊加油！", "Everybody cheer!"], ["追上去！", "Catch them!"], ["好帥的車！", "What a cool car!"],
+    ["一圈又一圈，繼續衝！", "Lap after lap, keep going!"], ["{car}最棒！", "{car} is the best!"], ["加油！終點在前面！", "Go! The finish is ahead!"],
+    ["保持速度！", "Keep up the speed!"], ["好漂亮的直道！", "Beautiful straight!"], ["衝過山坡！", "Over the hill!"],
+    ["我們是{team}！", "We are {team}!"], ["加油加油加油！", "Go, go, go!"], ["你的車組得真好！", "You built a great car!"],
+    ["穩住，穩住！", "Steady, steady!"], ["超越他們！", "Pass them!"], ["好快喔！", "So fast!"],
+    ["冠軍就是你！", "You're the champ!"], ["輪胎抓得好緊！", "Great tire grip!"], ["最後衝刺！", "Final sprint!"]
+  ],
+  next: function () {
+    var k = G.kd || {}, bag = Array.isArray(k.cheerBag) ? k.cheerBag : [];
+    if (!bag.length) { bag = this.LINES.map(function (_, i) { return i; }); for (var i = bag.length - 1; i > 0; i--) { var j = Math.random() * (i + 1) | 0, t = bag[i]; bag[i] = bag[j]; bag[j] = t; } }
+    var idx = bag.shift(); k.cheerBag = bag; try { save(); } catch (e) {}
+    var car = G.kd && G.kd.carName, team = G.kd && G.kd.teamName, hero = G.kd && G.kd.heroName;
+    var fill = function (s, zh) {
+      return s.replace("{car}", car || (zh ? "我們的車" : "our car")).replace("{team}", team || (zh ? "我們的車隊" : "team")).replace("{hero}", hero || (zh ? "賽車手" : "racer"));
+    };
+    var L = this.LINES[idx]; return [fill(L[0], true), fill(L[1], false)];
+  }
+};
+
+/* ---------- Read-aloud safety nets ---------- */
+(function () {
+  // English lines that contain a typed Chinese name are read by the Chinese voice, so the name is pronounced
+  var say0 = Read.say;
+  Read.say = function (z, e, pitch, onEnd) { Read._t = Date.now(); return say0.call(Read, z, e, pitch, onEnd); };
+  var speak0 = Read.speak;
+  Read.speak = function (parts, opts) {
+    Read._t = Date.now();
+    parts = parts.map(function (p) { return p[1] === "en-US" && /[一-鿿]/.test(p[0]) ? [p[0], "zh-TW"] : p; });
+    return speak0.call(Read, parts, opts);
+  };
+  function plain(el) {
+    var z = $(".z", el), e = $(".e", el), zc = z ? z.cloneNode(true) : null;
+    if (zc) $$(".zy,.zt", zc).forEach(function (n) { n.remove(); });
+    return [zc ? zc.textContent.trim() : "", e ? e.textContent.trim() : ""];
+  }
+  window.textOf = function (root) {
+    var zs = [], es = [];
+    var line = $(".dialogueLine", root);
+    var blocks = line ? [line] : $$(".bi", root).filter(function (b) { return !b.closest("button,.act,.btn") && !b.parentElement.closest(".bi"); });
+    blocks.forEach(function (b) { var t = b.classList.contains("bi") ? plain(b) : plain($(".bi", b) || b); if (t[0]) zs.push(t[0]); if (t[1]) es.push(t[1]); });
+    return [zs.join("。"), es.join(" ")];
+  };
+  // every dialog box reads itself aloud unless its own code already spoke
+  var ovl0 = window.ovl;
+  window.ovl = function (html, identityMode) {
+    var t0 = Date.now(), r = ovl0.apply(this, arguments);
+    if (!identityMode) setTimeout(function () {
+      if ((Read._t || 0) >= t0 || !$("#ovl").classList.contains("on")) return;
+      var t = textOf($("#ovlCard")); if (t[0] || t[1]) Read.pair(t[0], t[1]);
+    }, 120);
+    return r;
+  };
+  // every multiple-choice answer gets its own 🔊 button (listening never picks the answer)
+  function addAnswerAudio() {
+    $$(".ans > .btn").forEach(function (b) {
+      if (b.dataset.aa || b.classList.contains("answerAudio") || b.closest(".spokenAnswer")) return;
+      b.dataset.aa = "1";
+      var t = b.querySelector(".bi") ? plain(b.querySelector(".bi")) : [b.textContent.trim(), ""];
+      if (!t[0] && !t[1]) return;
+      var wrap = document.createElement("div"); wrap.className = "spokenAnswer";
+      b.parentNode.insertBefore(wrap, b); wrap.append(b);
+      var a = document.createElement("button"); a.type = "button"; a.className = "btn white answerAudio"; a.textContent = "🔊";
+      a.setAttribute("aria-label", "朗讀選項 · Read this answer");
+      a.onclick = function (e) {
+        e.stopPropagation();
+        if (t[1]) Read.say(t[0], t[1]); else Read.speak([[t[0], /[一-鿿]/.test(t[0]) ? "zh-TW" : "en-US"]], {});
+      };
+      wrap.append(a);
+    });
+  }
+  var pending = 0;
+  new MutationObserver(function () { if (pending) return; pending = setTimeout(function () { pending = 0; addAnswerAudio(); }, 40); })
+    .observe(document.body, { childList: true, subtree: true });
+})();
+
+/* ---------- Chapter 1 lessons: concept quiz + race question ---------- */
+(function () {
+  var Q = [
+    [["電路斷開時，馬達會怎樣？", "When the loop is broken, what does the motor do?"], [["停下來", "It stops"], ["轉得更快", "It spins faster"]],
+      ["電要繞一整圈才能讓馬達轉。少一段，馬達就停。", "Electricity must flow all the way around. One gap and the motor stops."]],
+    [["彎道很多的跑道，哪種輪胎比較快？", "On a track with lots of turns, which tires are faster?"], [["軟輪胎", "Soft tires"], ["硬輪胎", "Hard tires"]],
+      ["軟胎在彎道抓地好，不容易滑。", "Soft tires grip in the turns, so the car doesn't slide."]],
+    [["沒有導輪的車，在彎道會怎樣？", "What happens to a car with no rollers in a turn?"], [["飛出跑道", "It flies off the track"], ["跑得更快", "It goes faster"]],
+      ["導輪貼著牆，把車留在跑道裡。", "Rollers roll along the wall and keep the car on the track."]],
+    [["上坡的時候，哪種齒輪比較有力？", "Which gears are stronger going uphill?"], [["力量齒輪", "Power gears"], ["高速齒輪", "Speed gears"]],
+      ["力量齒輪讓輪子轉得慢一點，但更有力。", "Power gears turn the wheels a little slower, but with more push."]],
+    [["什麼時候按加速最好？", "When is the best time to boost?"], [["在直道上", "On a straight"], ["在急彎裡", "In a tight turn"]],
+      ["直道上沒有彎，加速的力量不會浪費。", "A straight has no turn, so none of the boost is wasted."]]
+  ];
+  CAMPAIGN_SCHOOL[0].forEach(function (L, i) {
+    var q = Q[i];
+    L.quiz = [{ q: q[0], a: q[1], c: 0, why: q[2] }].concat(L.quiz);
+  });
+  SCHOOL_LABS[0] = [
+    { mode: "circuit2" },
+    { mode: "duel", slot: "tire", parts: ["hard", "soft"], tracks: ["twisty", "oval"] },
+    { mode: "duel", slot: "roller", parts: ["no", "yes"], tracks: ["twisty"] },
+    { mode: "duel", slot: "gear", parts: ["speed", "power"], tracks: ["hills", "oval"] },
+    { mode: "timing2" }
+  ];
+  CAMPAIGN_SCHOOL[0].forEach(function (L, i) { L.lab = SCHOOL_LABS[0][i]; });
+})();
+
+/* ---------- Chapter 1 hands-on labs ---------- */
+var mountSchoolLab0 = mountSchoolLab;
+mountSchoolLab = function (host, config) {
+  if (["circuit2", "duel", "timing2"].indexOf(config.mode) < 0) return mountSchoolLab0(host, config);
+  host.innerHTML = "<div class='labHead'><b>" + bi("動手試試看", "Try it") + "</b><div class='labInstruction'></div></div><div class='labBody'></div><div class='labBtns'></div><div class='labResult' role='status' aria-live='polite'></div>";
+  var body = $(".labBody", host), btns = $(".labBtns", host), result = $(".labResult", host);
+  var api = {
+    prompt: function (z, e) { $(".labInstruction", host).innerHTML = readWords(z, e) + dialogueReplay(z, e, CAST.teacher.pitch); },
+    say: function (z, e, speak) { result.innerHTML = "<div class='duelTake'>" + readWords(z, e) + "</div>"; if (speak) Read.pair(z, e, CAST.teacher.pitch); },
+    button: function (z, e, fn, cls) { var b = document.createElement("button"); b.type = "button"; b.className = "btn " + (cls || "white"); b.innerHTML = bi(z, e); b.onclick = fn; btns.append(b); return b; },
+    press: function (el, on) { el.setAttribute("aria-pressed", on ? "true" : "false"); el.classList.toggle("blue", on); el.classList.toggle("white", !on); }
+  };
+  if (config.mode === "circuit2") return Labs.circuit(host, body, api);
+  if (config.mode === "duel") return Labs.duel(host, body, api, config);
+  return Labs.timing(host, body, api);
+};
+
+var Labs = {
+  /* Tap the real parts of the circuit: switch, battery and a loose wire. The motor only spins when the loop is complete. */
+  circuit: function (host, body, api) {
+    var st = { sw: false, bat: true, wire: true }, step = 0;
+    api.prompt("點電路上的開關，讓電繞一整圈。", "Tap the switch on the circuit so electricity can go all the way around.");
+    function svg() {
+      var on = st.sw && st.bat && st.wire;
+      return "<div class='circuitBoard" + (on ? " on" : "") + "'><svg viewBox='0 0 520 290' role='img' aria-label='circuit'>" +
+        "<rect x='0' y='0' width='520' height='290' rx='14' fill='#eef6ff'/>" +
+        "<path class='wire' d='M90 120V70H230'/><path class='wire' d='" + (st.sw ? "M230 70H300" : "M230 70L292 34") + "'/>" +
+        "<path class='wire' d='M300 70H430V116'/><path class='wire' d='M430 184V230H290'/>" +
+        "<path class='wire' d='" + (st.wire ? "M290 230H240" : "M290 230H278M252 230H240") + "'/><path class='wire' d='M240 230H90V180'/>" +
+        (on ? "<path class='flow' d='M90 120V70H430V230H90Z'/>" : "") +
+        // battery
+        (st.bat ? "<rect x='64' y='118' width='52' height='64' rx='8' fill='#ffd43b' stroke='#222' stroke-width='3'/><text x='90' y='142' font-size='20' text-anchor='middle' font-weight='900'>+</text><text x='90' y='172' font-size='22' text-anchor='middle' font-weight='900'>−</text>" :
+          "<rect x='64' y='118' width='52' height='64' rx='8' fill='none' stroke='#e03131' stroke-width='3' stroke-dasharray='6 5'/><text x='90' y='156' font-size='13' text-anchor='middle' fill='#e03131' font-weight='900'>?</text>") +
+        // switch
+        "<circle cx='230' cy='70' r='7' fill='#222'/><circle cx='300' cy='70' r='7' fill='#222'/>" +
+        // motor
+        "<circle cx='430' cy='150' r='36' fill='#ced4da' stroke='#222' stroke-width='3'/><g class='rotor'><path d='M430 122V178M402 150H458' stroke='#c92a2a' stroke-width='7' stroke-linecap='round'/></g>" +
+        (!st.wire ? "<text x='265' y='222' font-size='22' text-anchor='middle'>⚡</text>" : "") +
+        "<text x='90' y='205' font-size='15' text-anchor='middle' font-weight='800'>電池 Battery</text>" +
+        "<text x='265' y='24' font-size='15' text-anchor='middle' font-weight='800'>開關 Switch</text>" +
+        "<text x='430' y='208' font-size='15' text-anchor='middle' font-weight='800'>馬達 Motor</text>" +
+        "<text x='265' y='262' font-size='15' text-anchor='middle' font-weight='800'>電線 Wire</text>" +
+        "<text x='265' y='160' font-size='34' text-anchor='middle'>" + (on ? "🏎️💨" : "🏎️") + "</text>" +
+        "<rect class='hit" + (step === 0 ? " tapme" : "") + "' data-hit='sw' x='214' y='20' width='100' height='72' fill='" + (step === 0 ? "rgba(255,212,59,.35)" : "transparent") + "'/>" +
+        "<rect class='hit" + (step === 1 ? " tapme" : "") + "' data-hit='wire' x='228' y='206' width='76' height='48' fill='" + (step === 1 ? "rgba(255,212,59,.35)" : "transparent") + "'/>" +
+        "<rect class='hit" + (step >= 2 ? " tapme" : "") + "' data-hit='bat' x='52' y='108' width='76' height='84' fill='" + (step >= 2 ? "rgba(255,212,59,.35)" : "transparent") + "'/>" +
+        "</svg></div>";
+    }
+    function draw() {
+      body.innerHTML = svg();
+      $$("[data-hit]", body).forEach(function (h) { h.onclick = function () { tap(h.dataset.hit); }; });
+    }
+    function tap(what) {
+      sfx("tap");
+      if (what === "sw") st.sw = !st.sw;
+      if (what === "wire") st.wire = true;
+      if (what === "bat") st.bat = !st.bat;
+      var on = st.sw && st.bat && st.wire;
+      if (step === 0 && on) {
+        step = 1; draw();
+        api.say("馬達轉了！電從電池出來，繞一圈再回到電池。", "The motor spins! Electricity leaves the battery, goes all the way around and comes back.", true);
+        setTimeout(function () {
+          if (!host.isConnected) return;
+          st.wire = false; draw();
+          api.prompt("糟糕！有一條電線鬆了。找到斷掉的地方，點一下接回去。", "Oh no! A wire came loose. Find the break and tap it to fix it.");
+          api.say("馬達停了。電路斷了一段，電就過不去。", "The motor stopped. With a gap in the loop, electricity can't get through.", true);
+        }, 3200);
+        return;
+      }
+      if (step === 1 && what === "wire") {
+        step = 2; draw();
+        api.prompt("修好了！現在點電池，把它拿出來看看。", "Fixed! Now tap the battery to take it out and see what happens.");
+        return api.say("接好了，馬達又轉了！", "Fixed. The motor spins again!", true);
+      }
+      if (step === 2 && what === "bat" && !st.bat) {
+        step = 3; draw();
+        api.prompt("沒有電池，就沒有電。再點一次把電池放回去。", "No battery, no electricity. Tap again to put it back.");
+        return api.say("車子不動時，先查電池、開關和電線！", "If the car won't move, check the battery, switch and wires first!", true);
+      }
+      draw();
+      api.say(on ? "電路接通，馬達轉動。" : "電路斷開，馬達停止。", on ? "Closed loop: the motor runs." : "Open loop: the motor stops.");
+    }
+    draw();
+    api.say("現在開關是打開的，所以馬達不轉。", "The switch is open, so the motor isn't spinning.");
+  },
+
+  /* Two cars race on the real track with the real physics. Only one part is different. */
+  duel: function (host, body, api, cfg) {
+    var tracks = cfg.tracks, track = tracks[0], laps = cfg.laps || 1, anim = null;
+    var base = Object.assign({}, C2.KIT.build, { motor: "turbo", gear: "mid", tire: "soft", roller: "yes", luck: 1 });
+    var opts = cfg.parts.map(function (v) { var p = C2S.part(cfg.slot, v); var b = Object.assign({}, base); b[cfg.slot] = v; return { v: v, name: [p.zh, p.en], build: b }; });
+    var COL = ["#1c7ed6", "#e03131"];
+    api.prompt("兩台車只有" + opts[0].name[0] + "和" + opts[1].name[0] + "不一樣。按開始，看誰在哪裡比較快。",
+      "The two cars are the same except " + opts[0].name[1] + " vs " + opts[1].name[1] + ". Press start and watch where each one is faster.");
+    body.innerHTML = "<div class='duelLegend'>" + opts.map(function (o, i) { return "<span><b class='sw' style='background:" + COL[i] + "'></b>" + bi(o.name[0], o.name[1]) + "</span>"; }).join("") +
+      "<span><b class='sw' style='background:#adb5bd'></b>" + bi("直道", "Straight") + "</span><span><b class='sw' style='background:#ffa94d'></b>" + bi("彎道", "Turn") + "</span>" +
+      (TRACKS[track].hills.length || tracks.some(function (t) { return TRACKS[t].hills.length; }) ? "<span><b class='sw' style='background:#a0522d'></b>" + bi("上坡", "Uphill") + "</span>" : "") +
+      "</div><canvas class='duelCv'></canvas>";
+    var cv = $(".duelCv", body), trackBtns = [];
+    if (tracks.length > 1) trackBtns = tracks.map(function (t) {
+      return api.button(TRACKS[t].zh, TRACKS[t].en, function () { if (anim) return; track = t; trackBtns.forEach(function (b, i) { api.press(b, tracks[i] === t); }); geom = shape(); draw(null); result.innerHTML = ""; });
+    });
+    trackBtns.forEach(function (b, i) { api.press(b, i === 0); });
+    var go = api.button("開始比賽", "Start the race", function () { run(); }, "red");
+    var result = $(".labResult", host);
+    function withTrack(fn) { var old = TRACK; setTrack(track); try { return fn(); } finally { TRACK = old; } }
+    function shape() {
+      return withTrack(function () {
+        var pts = [], n = 360;
+        for (var i = 0; i < n; i++) { var s = TRACK.len * i / n, p = trackAt(s), hp = hillPhase(s); pts.push({ x: p.x, y: p.y, k: hp >= 0 && hp < 0.5 ? "up" : hp >= 0.5 ? "down" : isCurve(s) ? "c" : "s" }); }
+        var b = TRACK.box; return { pts: pts, box: b };
+      });
+    }
+    var geom = shape();
+    function fit() {
+      var r = cv.getBoundingClientRect(), d = Math.min(2, devicePixelRatio || 1);
+      cv.width = Math.max(10, r.width * d); cv.height = Math.max(10, r.height * d);
+      var b = geom.box, pad = 22 * d, sc = Math.min((cv.width - pad * 2) / (b[2] - b[0] || 1), (cv.height - pad * 2) / (b[3] - b[1] || 1));
+      return { d: d, sc: sc, ox: (cv.width - (b[2] - b[0]) * sc) / 2 - b[0] * sc, oy: (cv.height - (b[3] - b[1]) * sc) / 2 - b[1] * sc };
+    }
+    function draw(rs) {
+      var f = fit(), x = cv.getContext("2d"), P = function (p) { return [f.ox + p.x * f.sc, f.oy + p.y * f.sc]; };
+      x.fillStyle = "#2f7d32"; x.fillRect(0, 0, cv.width, cv.height);
+      var COLS = { s: "#adb5bd", c: "#ffa94d", up: "#a0522d", down: "#d9a066" };
+      x.lineCap = "round";
+      x.lineWidth = 16 * f.d; x.strokeStyle = "#1b4d1d";
+      x.beginPath(); geom.pts.forEach(function (p, i) { var q = P(p); i ? x.lineTo(q[0], q[1]) : x.moveTo(q[0], q[1]); }); x.closePath(); x.stroke();
+      x.lineWidth = 11 * f.d;
+      for (var i = 0; i < geom.pts.length; i++) {
+        var a = P(geom.pts[i]), b = P(geom.pts[(i + 1) % geom.pts.length]);
+        x.strokeStyle = COLS[geom.pts[i].k]; x.beginPath(); x.moveTo(a[0], a[1]); x.lineTo(b[0], b[1]); x.stroke();
+      }
+      var s0 = P(geom.pts[0]); x.fillStyle = "#fff"; x.fillRect(s0[0] - 2 * f.d, s0[1] - 9 * f.d, 4 * f.d, 18 * f.d);
+      if (!rs) return;
+      withTrack(function () {
+        rs.forEach(function (r, i) {
+          var p, h;
+          if (r.out && r.outPos) { p = { x: r.outPos.x, y: r.outPos.y }; h = r.outPos.rot; } else { var t = trackAt(r.s); p = t; h = t.h; }
+          var q = P(p), off = (i ? 4 : -4) * f.d, nx = -Math.sin(h), ny = Math.cos(h);
+          var cx = q[0] + nx * off, cy = q[1] + ny * off;
+          x.save(); x.translate(cx, cy); x.rotate(h); x.fillStyle = COL[i]; x.strokeStyle = "#111"; x.lineWidth = 2 * f.d;
+          x.beginPath(); x.rect(-9 * f.d, -5 * f.d, 18 * f.d, 10 * f.d); x.fill(); x.stroke(); x.restore();
+          var tag = r.out ? "💥 飛出去了 Off!" : r.scraping ? "擦牆變慢 Scrape" : (hillPhase(r.s) >= 0 && hillPhase(r.s) < 0.5 && r.v < r.st.top * 0.75) ? "爬坡變慢 Slow climb" : "";
+          if (tag) { x.font = "800 " + 12 * f.d + "px system-ui"; x.textAlign = "center"; x.lineWidth = 3 * f.d; x.strokeStyle = "#fff"; x.strokeText(tag, cx, cy - 12 * f.d - i * 13 * f.d); x.fillStyle = COL[i]; x.fillText(tag, cx, cy - 12 * f.d - i * 13 * f.d); }
+        });
+        // speed bars
+        rs.forEach(function (r, i) {
+          var w = Math.min(1, r.v / 32) * 90 * f.d;
+          x.fillStyle = "rgba(255,255,255,.85)"; x.fillRect(8 * f.d, (8 + i * 16) * f.d, 96 * f.d, 12 * f.d);
+          x.fillStyle = COL[i]; x.fillRect(11 * f.d, (10 + i * 16) * f.d, w, 8 * f.d);
+        });
+      });
+    }
+    function run() {
+      if (anim) return; result.innerHTML = ""; go.disabled = true; sfx("pop");
+      try { cv.scrollIntoView({ block: "nearest", behavior: "smooth" }); } catch (e) {}
+      var rs = opts.map(function (o) { return new Racer(o.build, { laps: laps, lane: 0 }); });
+      var seg = rs.map(function () { return { s: 0, c: 0, up: 0 }; });
+      var est = withTrack(function () { return Math.max.apply(null, opts.map(function (o) { var t = C2G.estimate(o.build, track, laps); return t.out ? 6 : t.t; })); });
+      var speed = Math.max(1, est / 8), last = performance.now();
+      function frame(now) {
+        if (!host.isConnected) { anim = null; return; }
+        var simDt = Math.min(0.1, (now - last) / 1000) * speed; last = now;
+        withTrack(function () {
+          for (var t = 0; t < simDt; t += 1 / 60) rs.forEach(function (r, i) {
+            if (r.done || r.out) return;
+            var hp = hillPhase(r.s), k = hp >= 0 && hp < 0.5 ? "up" : isCurve(r.s) ? "c" : "s";
+            r.step(1 / 60); seg[i][k] += 1 / 60;
+          });
+        });
+        draw(rs);
+        if (rs.every(function (r) { return r.done || r.out; })) { anim = null; go.disabled = false; return finish(rs, seg); }
+        anim = requestAnimationFrame(frame);
+      }
+      anim = requestAnimationFrame(frame);
+    }
+    function finish(rs, seg) {
+      var A = opts[0].name, B = opts[1].name;
+      if (rs[0].out || rs[1].out) {
+        var o = rs[0].out ? 0 : 1, nm = opts[o].name, ok = opts[1 - o].name;
+        sfx("buzz");
+        return api.say(nm[0] + "在彎道飛出跑道了！" + ok[0] + "把車留在跑道上。", nm[1] + " flew off in a turn! " + ok[1] + " kept the car on the track.", true);
+      }
+      var win = rs[0].t < rs[1].t ? 0 : 1, gap = Math.abs(rs[0].t - rs[1].t).toFixed(1);
+      var parts = [["s", "直道", "the straights"], ["c", "彎道", "the turns"], ["up", "上坡", "the climbs"]].map(function (k) {
+        var d = seg[1][k[0]] - seg[0][k[0]]; if (Math.abs(d) < 0.15) return null;
+        var f = d > 0 ? A : B; return [f[0] + "在" + k[1] + "快了 " + Math.abs(d).toFixed(1) + " 秒", f[1] + ": " + Math.abs(d).toFixed(1) + " s faster on " + k[2]];
+      }).filter(Boolean);
+      sfx("win");
+      api.say(opts[win].name[0] + "贏了 " + gap + " 秒！" + parts.map(function (p) { return p[0]; }).join("，") + "。",
+        opts[win].name[1] + " won by " + gap + " s! " + parts.map(function (p) { return p[1]; }).join("; ") + ".", true);
+    }
+    requestAnimationFrame(function () { draw(null); });
+  },
+
+  /* Boost practice on the real oval: tap Boost only while the car is on a green straight */
+  timing: function (host, body, api) {
+    var track = "oval", s = 0, boostUntil = 0, tries = 0, hits = 0, running = false, msg = null;
+    api.prompt("車子在綠色直道上時按加速。在彎道按就浪費了！三次機會。", "Tap Boost while the car is on a green straight. Boosting in a turn is wasted! You get 3 tries.");
+    body.innerHTML = "<canvas class='duelCv'></canvas>";
+    var cv = $(".duelCv", body);
+    function withTrack(fn) { var old = TRACK; setTrack(track); try { return fn(); } finally { TRACK = old; } }
+    var pts = withTrack(function () { var a = []; for (var i = 0; i < 300; i++) { var q = TRACK.len * i / 300; a.push({ x: trackAt(q).x, y: trackAt(q).y, c: isCurve(q) }); } return a; });
+    var box = TRACKS.oval.box, len = TRACKS.oval.len;
+    function draw() {
+      var r = cv.getBoundingClientRect(), d = Math.min(2, devicePixelRatio || 1); cv.width = Math.max(10, r.width * d); cv.height = Math.max(10, r.height * d);
+      var x = cv.getContext("2d"), pad = 24 * d, sc = Math.min((cv.width - pad * 2) / (box[2] - box[0]), (cv.height - pad * 2) / (box[3] - box[1]));
+      var ox = (cv.width - (box[2] - box[0]) * sc) / 2 - box[0] * sc, oy = (cv.height - (box[3] - box[1]) * sc) / 2 - box[1] * sc;
+      x.fillStyle = "#2f7d32"; x.fillRect(0, 0, cv.width, cv.height); x.lineCap = "round"; x.lineWidth = 14 * d;
+      for (var i = 0; i < pts.length; i++) { var a = pts[i], b = pts[(i + 1) % pts.length]; x.strokeStyle = a.c ? "#ffa94d" : "#69db7c"; x.beginPath(); x.moveTo(ox + a.x * sc, oy + a.y * sc); x.lineTo(ox + b.x * sc, oy + b.y * sc); x.stroke(); }
+      var p = withTrack(function () { return trackAt(s); }), cx = ox + p.x * sc, cy = oy + p.y * sc, now = performance.now();
+      x.save(); x.translate(cx, cy); x.rotate(p.h);
+      if (now < boostUntil) { x.fillStyle = "#ff922b"; x.beginPath(); x.moveTo(-10 * d, -4 * d); x.lineTo(-24 * d, 0); x.lineTo(-10 * d, 4 * d); x.fill(); }
+      x.fillStyle = "#1c7ed6"; x.strokeStyle = "#111"; x.lineWidth = 2 * d; x.beginPath(); x.rect(-10 * d, -6 * d, 20 * d, 12 * d); x.fill(); x.stroke(); x.restore();
+      x.fillStyle = "#fff"; x.font = "900 " + 16 * d + "px system-ui"; x.textAlign = "left";
+      x.fillText("加速 Boost: " + hits + " / " + tries + " (3)", 10 * d, 22 * d);
+      if (msg && now < msg.until) { x.textAlign = "center"; x.font = "900 " + 20 * d + "px system-ui"; x.lineWidth = 4 * d; x.strokeStyle = "#000"; x.strokeText(msg.t, cv.width / 2, cv.height / 2); x.fillStyle = msg.col; x.fillText(msg.t, cv.width / 2, cv.height / 2); }
+    }
+    var last = 0;
+    function loop(now) {
+      if (!host.isConnected || !running) return;
+      var dt = Math.min(0.05, (now - last) / 1000); last = now;
+      var curve = withTrack(function () { return isCurve(s); }), boosting = now < boostUntil;
+      s = (s + dt * len / 7 * (curve ? 0.75 : 1.1) * (boosting && !curve ? 1.6 : 1)) % len;
+      draw(); requestAnimationFrame(loop);
+    }
+    var start = api.button("開始練習", "Start practice", function () {
+      if (running) return; try { cv.scrollIntoView({ block: "nearest", behavior: "smooth" }); } catch (e) {} running = true; tries = 0; hits = 0; boost.disabled = false; start.disabled = true; last = performance.now(); requestAnimationFrame(loop);
+    }, "blue");
+    var boost = api.button("🔥 加速！", "Boost!", function () {
+      if (!running) return; tries++;
+      var curve = withTrack(function () { return isCurve(s); });
+      if (!curve) { hits++; sfx("win"); boostUntil = performance.now() + 1400; msg = { t: "好時機！ Great!", col: "#69db7c", until: performance.now() + 900 }; }
+      else { sfx("buzz"); msg = { t: "在彎道，浪費了 Wasted in a turn", col: "#ffa94d", until: performance.now() + 1100 }; }
+      if (tries >= 3) {
+        boost.disabled = true;
+        setTimeout(function () {
+          running = false; start.disabled = false;
+          api.say(hits === 3 ? "三次都在直道加速，太棒了！" : "你有 " + hits + " 次在直道加速。直道才是加速的好地方！",
+            hits === 3 ? "All three boosts on the straight. Excellent!" : hits + " of your boosts were on a straight. Straights are the place to boost!", true);
+        }, 1500);
+      }
+    });
+    boost.disabled = true;
+    requestAnimationFrame(draw);
+  }
+};
 /* ===== Boot: title intro, menu, buttons, test hook ===== */
 (function () {
   Read.on = !(DB.settings && DB.settings.readOff);
@@ -5069,7 +5664,7 @@ function mountSchoolLab(host, config) {
   $("#bSound").textContent = KAKit.muted() ? "🔇" : "🔊";
 
   var t = $("#sTitle"), introT = null;
-  function toMenu() { clearTimeout(introT); t.classList.remove("play"); t.classList.add("done"); refreshMenu(); show("sMenu"); }
+  function toMenu() { clearTimeout(introT); if (CUR !== "sTitle") return; t.classList.remove("play"); t.classList.add("done"); refreshMenu(); show("sMenu"); }
   $("#tapStart").innerHTML = "▶ " + bi("開始遊戲", "Tap to start");
   $("#quitBtn").innerHTML = "✕ " + bi("離開", "Leave");
   $("#tapStart").onclick = function (e) {
@@ -5126,8 +5721,7 @@ function mountSchoolLab(host, config) {
     if (Race.timing) return Race.boost();
     sfx("pop"); var c = Race.cars && Race.cars[0];
     if (c) { var p = Race.pos(c); Race.fx.push({ x: p.x, y: p.y - 2, vx: 0, vy: -6, life: 0.6 }); }
-    var lines = [["衝啊！藍色閃電！", "Go, Blue Bolt!"], ["加油！加油！", "Go, go, go!"], ["相信你的車！", "Trust your car!"]];
-    var line = lines[Math.floor(Math.random() * lines.length)];
+    var line = Cheers.next();
     Race.tick(line);
     if (!KAKit.muted()) Read.say(line[0], line[1]);
   };
@@ -5158,6 +5752,6 @@ window.__test = {
   }
 };
 </script>
-<div id="kaVer" data-v="3.4.11" data-d="2026-11-29">v3.4.11 · 2026-11-29</div>
+<div id="kaVer" data-v="3.5.0" data-d="2026-11-29">v3.5.0 · 2026-11-29</div>
 </body>
 </html>

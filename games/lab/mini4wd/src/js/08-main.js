@@ -8,7 +8,7 @@
   $("#bSound").textContent = KAKit.muted() ? "🔇" : "🔊";
 
   var t = $("#sTitle"), introT = null;
-  function toMenu() { clearTimeout(introT); t.classList.remove("play"); t.classList.add("done"); refreshMenu(); show("sMenu"); }
+  function toMenu() { clearTimeout(introT); if (CUR !== "sTitle") return; t.classList.remove("play"); t.classList.add("done"); refreshMenu(); show("sMenu"); }
   $("#tapStart").innerHTML = "▶ " + bi("開始遊戲", "Tap to start");
   $("#quitBtn").innerHTML = "✕ " + bi("離開", "Leave");
   $("#tapStart").onclick = function (e) {
@@ -65,8 +65,7 @@
     if (Race.timing) return Race.boost();
     sfx("pop"); var c = Race.cars && Race.cars[0];
     if (c) { var p = Race.pos(c); Race.fx.push({ x: p.x, y: p.y - 2, vx: 0, vy: -6, life: 0.6 }); }
-    var lines = [["衝啊！藍色閃電！", "Go, Blue Bolt!"], ["加油！加油！", "Go, go, go!"], ["相信你的車！", "Trust your car!"]];
-    var line = lines[Math.floor(Math.random() * lines.length)];
+    var line = Cheers.next();
     Race.tick(line);
     if (!KAKit.muted()) Read.say(line[0], line[1]);
   };
