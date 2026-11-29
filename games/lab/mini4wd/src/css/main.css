@@ -758,3 +758,61 @@ img.food.big{height:58px;max-width:80px}
 @media(max-height:500px){#sC2.fullLesson #c2Card.hasLab .lessonContent .c2say{font-size:13px}#c2Card.hasLab .c2say img{width:34px}#c2Card.hasLab .labInstruction{font-size:12px}}
 #c2Card.hasLab .lessonContent.labOnly>.c2say{display:none}
 @media(max-height:500px){#sC2.fullLesson #c2Card.hasLab{display:flex;flex-direction:row;align-items:stretch;gap:8px}#sC2.fullLesson #c2Card.hasLab>.lessonContent{flex:1 1 auto;min-width:0}#c2Card.hasLab>.act{flex-direction:column;justify-content:flex-end;position:static;background:none;margin:0;padding:0;width:auto;flex:none}#c2Card.hasLab>.act .btn{min-height:48px}}
+/* v3.5.2 exploded assembly bench, part tabs, remove bar */
+.asmBench{aspect-ratio:4/3;height:clamp(240px,52vh,440px)}
+.asmSplit{position:absolute;left:68%;top:2%;bottom:2%;border-left:3px dashed #a2bdd7;pointer-events:none}
+.asmSplit span{position:absolute;left:6px;top:0;white-space:nowrap;font-size:11px;font-weight:800;color:#5c7a99}
+.asmSplit .e{font-size:10px}
+.asmZone[data-zone=body] img{opacity:1}
+.asmZone[data-zone=chassis]{z-index:0}.asmZone[data-zone=battery],.asmZone[data-zone=motor],.asmZone[data-zone=gear]{z-index:2;background:rgba(255,255,255,.7)}
+.asmZone.filled[data-zone=battery],.asmZone.filled[data-zone=motor],.asmZone.filled[data-zone=gear]{background:rgba(255,255,255,.35)}
+.asmZone.sel{outline:4px solid #e03131;outline-offset:2px;background:rgba(255,201,201,.45)}
+.asmSel{display:flex;align-items:center;justify-content:center;gap:8px;flex-wrap:wrap;background:#fff5f5;border:2px solid #e03131;border-radius:10px;padding:5px 8px}
+.asmSel[hidden]{display:none}
+.asmSel .btn{min-height:48px;padding:4px 12px}
+.asmTabs{display:flex;gap:5px;margin:2px 0 6px;flex-wrap:wrap}
+.asmTab{flex:1 1 0;min-width:64px;min-height:48px;border:2px solid var(--ink);border-radius:10px;background:#fff;font:inherit;font-weight:800;font-size:13px;line-height:1.05;padding:3px 4px;position:relative;cursor:pointer}
+.asmTab .e{font-size:10.5px;display:block}
+.asmTab small{position:absolute;top:-7px;right:-5px;background:#1c7ed6;color:#fff;border-radius:9px;font-size:10px;padding:1px 5px}
+.asmTab.on{background:#1c7ed6;color:#fff}.asmTab.on .e{color:#fff}
+.asmTab.warn small{background:#e03131}
+.asmPart[hidden]{display:none}
+@media(max-width:700px){.asmBench{width:100%;height:auto}}
+@media(max-height:500px){#sC2.asmOpen .asmBench{height:max(170px,calc(100vh - 170px));width:auto}.asmTab{min-height:42px;font-size:11px}.asmTab .e{display:none}}
+.buildSlots{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:8px}
+.buildSlot{display:flex;flex-direction:column;gap:5px}
+.buildName{font:inherit;font-weight:800;font-size:15px;padding:8px;border:2px solid var(--ink);border-radius:8px;min-height:44px;width:100%;box-sizing:border-box}
+.buildPic{height:110px;background:#e7f3fb;border-radius:8px}.buildPic canvas{width:100%;height:100%;display:block}
+.buildBars .storeStat{display:grid;grid-template-columns:1fr 1fr;align-items:center;gap:4px;font-size:11px}.buildBars .storeStat .e{font-size:9.5px}
+.buildBars .bar{display:block;position:relative;height:7px;background:#d6e1ea;border-radius:5px}.buildBars .bar i{display:block;height:100%;background:#2376c3;border-radius:5px}
+.buildEmpty{height:110px;display:flex;align-items:center;justify-content:center;color:#868e96;background:#f1f3f5;border-radius:8px}
+.buildSlot .act .btn{min-height:44px;flex:1}
+.eqTabs{display:flex;gap:6px;margin:2px 0 6px}
+.eqTab{flex:1;min-height:48px;border:2px solid var(--ink);border-radius:10px;background:#fff;font:inherit;font-weight:800;font-size:14px;line-height:1.05;cursor:pointer}
+.eqTab .e{font-size:11px;display:block}.eqTab.on{background:#ffd43b}
+.asmSplit span{left:0;right:auto;width:100%;font-size:10px;white-space:normal}
+.asmSplit{width:31%}.asmSplit span{left:4px;text-align:center}
+.asmSplit .bi{display:inline}.asmSplit .bi .z,.asmSplit .bi .e{display:inline}
+/* v3.5.2 upright phone: compact header and car panel so every card fits without scrolling */
+@media(max-width:560px) and (orientation:portrait){
+  #sC2 .ghead{gap:4px 6px;margin-bottom:4px;font-size:12px;margin-right:0}
+  #sC2 .ghead .e{font-size:10px}
+  #sC2 .gwrap{padding-top:8px}
+  #sC2 .gmain{gap:6px}
+  #sC2 .side{display:flex;flex-direction:row;gap:6px;flex:none;max-height:96px;width:100%}
+  #sC2 #c2Car{width:34%;height:92px}
+  #sC2 #c2Stats{flex:1;padding:3px 6px;font-size:10px;overflow:hidden}
+  #sC2 #c2Stats>b{display:none}
+  #sC2 #c2Stats .storeStat{margin:0;line-height:1}
+  #sC2 #c2Stats .storeStat .z{display:none}
+  #sC2 #c2Stats .storeStat .e{font-size:9.5px}
+  #sC2 .c2tabs .btn{min-height:44px;padding:2px 6px;font-size:13px}
+}
+.chip .slotIc,.asmTab .slotIc{width:26px;height:26px;object-fit:contain;vertical-align:middle;margin-right:3px;flex:none}
+.chip:has(.slotIc){display:inline-flex;align-items:center;gap:2px}
+.asmTab{display:flex;align-items:center;justify-content:center;gap:3px}
+.ownTag{display:inline-block;background:#2f9e44;color:#fff;border-radius:8px;padding:1px 7px;font-size:12px;font-weight:900}
+.ownTag .e{color:#fff;font-size:10px}.ownTag .bi{display:inline}.ownTag .bi .z,.ownTag .bi .e{display:inline}
+@media(max-height:500px){#c2Card .shopGrid .opt .thumb{height:44px}#c2Card .shopGrid .opt{min-height:0;padding:4px}.chip .slotIc{width:20px;height:20px}}
+@media(max-height:500px){#sC2 #c2Card .shopGrid .opt,#sC2 #c2Card .shopGrid .compactLock{min-height:0;padding:3px;gap:1px}#sC2 #c2Card .shopGrid .opt .thumb{height:30px}#sC2 #c2Card .shopGrid .shopPartName{font-size:12px}#sC2 #c2Card .shopGrid .shopPartName .e{font-size:10px}#sC2 #c2Card .shopGrid .opt .pr{font-size:11px}#sC2 #c2Card .c2slots .chip{min-height:40px;padding:2px 6px}}
+@media(max-height:500px){#sC2 #c2Card .shopGrid{grid-auto-rows:88px}#sC2 #c2Card .shopGrid .opt,#sC2 #c2Card .shopGrid .compactLock{height:88px;max-height:88px}.ownTag .z{display:none!important}}

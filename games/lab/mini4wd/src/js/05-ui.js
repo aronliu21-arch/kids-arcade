@@ -139,7 +139,7 @@ var Pager = {
     if (nav) { if (act && act.__home) { act.__home.insertBefore(act, act.__next || null); act.style.display = ""; } nav.remove(); }
     var blocks = opt.blocks ? opt.blocks() : $$(":scope > *", card).filter(function (b) { return !b.classList.contains("act") && !b.classList.contains("pin"); }); // .pin blocks stay on every page
     act = opt.act ? opt.act() : card.querySelector(":scope > .act");
-    blocks.forEach(function (b) { b.style.display = ""; b.style.zoom = ""; });
+    blocks.forEach(function (b) { b.style.display = ""; b.style.zoom = ""; $$(":scope > *", b).forEach(function (k) { if (k.__pgHid) { k.style.display = ""; k.__pgHid = false; } }); });
     card.classList.remove("paged"); card.__pages = null; card.__act = null;
     if (!FIT.matches) return;
     $$("img", card).forEach(function (im) { if (!im.complete) im.addEventListener("load", function () { if (card.__opt === opt) Pager.fit(card, Object.assign({}, opt, { keep: true, find: null })); }, { once: true }); });
@@ -152,7 +152,23 @@ var Pager = {
     var avail = card.clientHeight - parseFloat(cs.paddingTop) - parseFloat(cs.paddingBottom) - nav.offsetHeight - 10;
     $$(":scope > .pin", card).forEach(function (pn) { avail -= pn.getBoundingClientRect().height + 6; });
     var pages = [[]], h = 0;
+    // v3.5.2: a block taller than a page (a grid of options, a list of places) is split into its own items
+    var flat = [];
     blocks.forEach(function (b) {
+      var bh0 = b.getBoundingClientRect().height, kids = $$(":scope > *", b).filter(function (k) { return k.getClientRects().length; });
+      if (bh0 > avail && kids.length > 1 && !b.matches(".asm,.asmWrap,.schoolLab,.lessonContent,svg,canvas")) {
+        var rows = [], lastTop = null;
+        kids.forEach(function (k) { var t = Math.round(k.getBoundingClientRect().top); if (t !== lastTop) { rows.push([]); lastTop = t; } rows[rows.length - 1].push(k); });
+        rows.forEach(function (row) { flat.push({ row: row }); });
+      } else flat.push(b);
+    });
+    blocks = flat;
+    blocks.forEach(function (b) {
+      if (b.row) {
+        var rh = Math.max.apply(null, b.row.map(function (k) { var ks = getComputedStyle(k); return k.getBoundingClientRect().height + parseFloat(ks.marginTop) + parseFloat(ks.marginBottom); })) + 6;
+        if (h + rh > avail && pages[pages.length - 1].length) { pages.push([]); h = 0; }
+        b.row.forEach(function (k) { pages[pages.length - 1].push(k); }); h += rh; return;
+      }
       var bs = getComputedStyle(b), bh = b.getBoundingClientRect().height + parseFloat(bs.marginTop) + parseFloat(bs.marginBottom);
       if (bh > avail) b.style.zoom = Math.max(0.55, avail / bh).toFixed(3), bh = avail;
       if (h + bh > avail && pages[pages.length - 1].length) { pages.push([]); h = 0; }
@@ -168,7 +184,7 @@ var Pager = {
   go: function (card, i) {
     var pages = card.__pages; if (!pages) return;
     i = Math.max(0, Math.min(pages.length - 1, i)); card.__pg = i;
-    pages.forEach(function (pg, j) { pg.forEach(function (b) { b.style.display = j === i ? "" : "none"; }); });
+    pages.forEach(function (pg, j) { pg.forEach(function (b) { b.style.display = j === i ? "" : "none"; b.__pgHid = j !== i; }); });
     var nav = card.querySelector(".pgnav"), last = i === pages.length - 1;
     $(".pgp", nav).style.visibility = i ? "" : "hidden";
     $(".pgn", nav).style.display = last ? "none" : "";

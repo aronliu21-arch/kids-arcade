@@ -2,18 +2,22 @@
 
 /* ---------- Assembly bench: drag each owned part onto its spot on the chassis ---------- */
 var Assembly = {
-  // x, y = centre (% of bench), w, h = size (% of bench)
+  // v3.5.2 exploded view (bench is 4:3): chassis with its parts on the left, body and wing set aside on the right,
+  // so nothing covers anything. x, y = centre (% of bench), w, h = size (% of bench)
   ZONES: {
-    chassis: [[50, 50, 66, 84]],
-    battery: [[50, 47, 26, 12]],
-    motor: [[50, 69, 22, 12]],
-    gear: [[50, 81, 22, 9]],
-    tire: [[19, 24, 17, 15], [81, 24, 17, 15], [19, 76, 17, 15], [81, 76, 17, 15]],
-    roller: [[8, 8, 13, 9], [92, 8, 13, 9], [8, 93, 13, 9], [92, 93, 13, 9]],
-    damper: [[8, 50, 12, 13], [92, 50, 12, 13]],
-    body: [[50, 45, 56, 60]],
-    wing: [[50, 95, 42, 8]]
+    chassis: [[32, 50, 32, 80]],
+    battery: [[32, 33, 15, 13]],
+    motor: [[32, 55, 15, 13]],
+    gear: [[32, 75, 15, 11]],
+    tire: [[10, 25, 13, 17], [54, 25, 13, 17], [10, 75, 13, 17], [54, 75, 13, 17]],
+    roller: [[5, 6, 9, 10], [59, 6, 9, 10], [5, 94, 9, 10], [59, 94, 9, 10]],
+    damper: [[7, 50, 11, 13], [57, 50, 11, 13]],
+    body: [[83, 40, 30, 62]],
+    wing: [[83, 86, 30, 14]]
   },
+  TABS: [["power", "動力", "Power", ["motor", "gear", "battery"]], ["wheels", "輪子", "Wheels", ["tire", "roller"]],
+    ["frame", "底盤", "Chassis", ["chassis", "damper"]], ["shell", "車殼", "Body", ["body", "wing"]]],
+  tabOf: function (slot) { return this.TABS.filter(function (t) { return t[3].indexOf(slot) >= 0; })[0][0]; },
   WHERE: {
     chassis: ["最底下", "at the very bottom"], battery: ["車子中間", "in the middle"], motor: ["車尾中間", "in the back middle"],
     gear: ["馬達後面", "right behind the motor"], tire: ["四個車輪的位置", "on the four wheel spots"], roller: ["四個角落", "on the four corners"],
@@ -32,15 +36,13 @@ var Assembly = {
   },
   html: function (c, cur) {
     var self = this, missing = C2S.missingParts(c).map(function (s) { return s[0]; });
-    var hint = missing.length ? bi("把零件拖到車上正確的位置。", "Drag each part to the right spot on the car.") :
-      bi("車子組好了！拖新零件上去就能換。", "Your car is ready! Drag a new part on to swap it.");
+    var hint = missing.length ? bi("拖到車上，或點兩下零件就裝好。", "Drag a part onto the car, or double-tap it to install.") :
+      bi("車子組好了！點車上的零件可以拆下來換。", "Your car is ready! Tap a part on the car to remove or swap it.");
     var zones = Object.keys(this.ZONES).map(function (slot) {
       var p = self.fitted(c, slot), nm = self.slotName(slot), need = missing.indexOf(slot) >= 0;
       return self.ZONES[slot].map(function (z, i) {
         var label = i === 0 || !p ? "<span class='zl'>" + bi(nm[0], nm[1]) + "</span>" : "";
-        var later = slot === "body" && !p && (c.pending || []).filter(function (s) { return s !== "body"; }).length > 0; // body goes on last
-        if (later) label = "";
-        return "<div class='asmZone" + (p ? " filled" : "") + (later ? " later" : need ? " need" : "") + "' data-zone='" + slot + "' style='left:" + z[0] + "%;top:" + z[1] + "%;width:" + z[2] + "%;height:" + z[3] + "%'>" +
+        return "<div class='asmZone" + (p ? " filled" : "") + (need ? " need" : "") + "' data-zone='" + slot + "' style='left:" + z[0] + "%;top:" + z[1] + "%;width:" + z[2] + "%;height:" + z[3] + "%'>" +
           (p ? "<img src='" + self.img(slot, p) + "' alt=''>" : label) + "</div>";
       }).join("");
     }).join("");
@@ -55,22 +57,38 @@ var Assembly = {
       });
     });
     owned.sort(function (a, b) { return (b.need - a.need) || (a.fitted - b.fitted); });
+    var tab = this._tab;
+    if (!tab || !owned.some(function (o) { return self.tabOf(o.slot) === tab; })) {
+      var needTab = owned.filter(function (o) { return o.need; })[0];
+      tab = needTab ? this.tabOf(needTab.slot) : "power";
+    }
+    this._tab = tab;
+    var tabs = this.TABS.map(function (t) {
+      var n = owned.filter(function (o) { return t[3].indexOf(o.slot) >= 0; }).length, warn = t[3].some(function (s) { return missing.indexOf(s) >= 0; });
+      return "<button type='button' class='asmTab" + (t[0] === tab ? " on" : "") + (warn ? " warn" : "") + "' data-tab='" + t[0] + "'>" + slotIcon(t[3][0]) + bi(t[1], t[2]) + "<small>" + n + "</small></button>";
+    }).join("");
     var tray = owned.map(function (o) {
-      return "<div class='asmPart" + (o.fitted ? " fitted" : "") + "' data-s='" + o.slot + "' data-v='" + o.p.v + "' role='button' tabindex='0'>" +
+      return "<div class='asmPart" + (o.fitted ? " fitted" : "") + "' data-s='" + o.slot + "' data-t='" + self.tabOf(o.slot) + "' data-v='" + o.p.v + "' role='button' tabindex='0'" + (self.tabOf(o.slot) !== tab ? " hidden" : "") + ">" +
         "<img src='" + self.img(o.slot, o.p) + "' alt=''>" + bi(o.p.zh, o.p.en) + "</div>";
     }).join("");
-    return "<div class='asm'><div class='asmHint'>" + hint + "</div><div class='asmWrap'><div class='asmBench'>" + zones + "</div>" +
-      "<div><div class='asmTrayHead'>" + bi("我的零件", "My parts") + "</div><div class='asmTray'>" +
+    return "<div class='asm'><div class='asmHint'>" + hint + "</div><div class='asmSel' hidden></div><div class='asmWrap'><div class='asmBench'><div class='asmSplit'><span>" + zh("車殼") + " Body</span></div>" + zones + "</div>" +
+      "<div><div class='asmTabs'>" + tabs + "</div><div class='asmTray'>" +
       (tray || "<i>" + bi("還沒有零件。到模型店買吧！", "No parts yet. Visit the hobby store!") + "</i>") + "</div></div></div></div>";
   },
   bind: function (cd, view) {
-    var self = this, c = C2S.get(), bench = $(".asmBench", cd), picked = null;
+    var self = this, c = C2S.get(), bench = $(".asmBench", cd), picked = null, selBar = $(".asmSel", cd);
     if (!bench) return;
     var missing = C2S.missingParts(c);
     if (missing.length && c.pending && c.pending.length && !this._spoken) {
       this._spoken = true;
-      Read.pair("零件都在桌上了！把每個零件拖到車上正確的位置。", "Your parts are on the bench! Drag each part to the right spot on the car.", CAST.max.pitch);
+      Read.pair("零件都在桌上了！把每個零件拖到車上正確的位置，或點兩下零件。", "Your parts are on the bench! Drag each part to its spot on the car, or double-tap it.", CAST.max.pitch);
     }
+    function setTab(t) {
+      self._tab = t;
+      $$(".asmTab", cd).forEach(function (b) { b.classList.toggle("on", b.dataset.tab === t); });
+      $$(".asmPart", cd).forEach(function (p) { p.hidden = p.dataset.t !== t; });
+    }
+    $$(".asmTab", cd).forEach(function (b) { b.onclick = function () { sfx("tap"); setTab(b.dataset.tab); var t = self.TABS.filter(function (x) { return x[0] === b.dataset.tab; })[0]; Read.pair(t[1], t[2]); }; });
     function hot(slot, on) { $$(".asmZone", bench).forEach(function (z) { z.classList.toggle("hot", on && z.dataset.zone === slot); }); }
     function zoneAt(x, y, slot) {
       var zs = document.elementsFromPoint(x, y).filter(function (el) { return el.classList && el.classList.contains("asmZone"); });
@@ -86,8 +104,19 @@ var Assembly = {
       }
       self.install(c, slot, v, view);
     }
+    function showSel(slot) { // a fitted part on the car was tapped: offer Remove
+      var f = self.fitted(c, slot), nm = self.slotName(slot);
+      $$(".asmZone.sel", bench).forEach(function (z) { z.classList.remove("sel"); });
+      if (!f) { selBar.hidden = true; return; }
+      $$(".asmZone[data-zone='" + slot + "']", bench).forEach(function (z) { z.classList.add("sel"); });
+      selBar.hidden = false;
+      selBar.innerHTML = "<span>" + bi(nm[0] + "：" + f.zh, nm[1] + ": " + f.en) + "</span><button type='button' class='btn red asmRm'>🔧 " + bi("拆下來", "Remove") + "</button><button type='button' class='btn white asmNo'>" + bi("留著", "Keep") + "</button>";
+      $(".asmRm", selBar).onclick = function () { self.remove(c, slot, view); };
+      $(".asmNo", selBar).onclick = function () { selBar.hidden = true; $$(".asmZone.sel", bench).forEach(function (z) { z.classList.remove("sel"); }); };
+      Read.pair(nm[0] + "：" + f.zh + "。要拆下來嗎？", nm[1] + ": " + f.en + ". Remove it?");
+    }
     $$(".asmPart", cd).forEach(function (el) {
-      var start = null, ghost = null;
+      var start = null, ghost = null, lastTap = 0;
       el.addEventListener("pointerdown", function (e) {
         start = { x: e.clientX, y: e.clientY, id: e.pointerId }; el.setPointerCapture && el.setPointerCapture(e.pointerId);
       });
@@ -109,23 +138,45 @@ var Assembly = {
         var wasDrag = !!ghost; start = null;
         if (ghost) { ghost.remove(); ghost = null; $$(".asmZone.over", bench).forEach(function (o) { o.classList.remove("over"); }); }
         if (wasDrag) return place(el, zoneAt(e.clientX, e.clientY, el.dataset.s));
-        // a tap picks the part up; tapping a spot on the car puts it down
+        var now = Date.now();
+        if (now - lastTap < 450) { lastTap = 0; return self.install(c, el.dataset.s, el.dataset.v, view); } // double-tap installs
+        lastTap = now;
+        // one tap picks the part up; tapping its spot on the car puts it down
         $$(".asmPart.on", cd).forEach(function (o) { o.classList.remove("on"); });
         picked = el; el.classList.add("on"); hot(el.dataset.s, true); sfx("tap");
         var p = C2S.part(el.dataset.s, el.dataset.v);
-        Read.pair(p.zh + "。拖到車上，或點車上的位置。", p.en + ". Drag it onto the car, or tap its spot.");
+        Read.pair(p.zh + "。拖到車上，點車上的位置，或再點一下裝上去。", p.en + ". Drag it on, tap its spot, or tap again to install.");
       }
       el.addEventListener("pointerup", end);
       el.addEventListener("pointercancel", function () { start = null; if (ghost) { ghost.remove(); ghost = null; } });
-      el.addEventListener("keydown", function (e) { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); picked = el; el.classList.add("on"); hot(el.dataset.s, true); } });
+      el.addEventListener("keydown", function (e) { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); self.install(c, el.dataset.s, el.dataset.v, view); } });
     });
+    var lastZone = { t: 0, slot: null };
     bench.addEventListener("click", function (e) {
       var z = zoneAt(e.clientX, e.clientY, picked ? picked.dataset.s : "");
-      if (picked) return place(picked, z);
+      if (picked) { var pk = picked; picked = null; $$(".asmPart.on", cd).forEach(function (o) { o.classList.remove("on"); }); return place(pk, z); }
       if (!z) return;
-      var slot = z.dataset.zone, nm = self.slotName(slot), f = self.fitted(c, slot);
-      Read.pair(nm[0] + (f ? "：" + f.zh : "：還沒裝") + "。", nm[1] + (f ? ": " + f.en : ": empty") + ".");
+      var slot = z.dataset.zone, now = Date.now();
+      if (self.fitted(c, slot)) {
+        if (lastZone.slot === slot && now - lastZone.t < 450) { lastZone.t = 0; return self.remove(c, slot, view); } // double-tap on the car removes
+        lastZone = { t: now, slot: slot };
+        return showSel(slot);
+      }
+      setTab(self.tabOf(slot)); hot(slot, true); setTimeout(function () { hot(slot, false); }, 900);
+      var nm = self.slotName(slot);
+      Read.pair(nm[0] + "：還沒裝。", nm[1] + ": empty. Pick one below.");
     });
+  },
+  remove: function (c, slot, view) {
+    var p = this.fitted(c, slot); if (!p) return;
+    if (slot === "roller") c.build.roller = "no";
+    else if (slot === "wing") c.build.wing = "none";
+    else if (slot === "damper") c.build.damper = "stock";
+    else { c.pending = (c.pending || []).filter(function (s) { return s !== slot; }); c.pending.push(slot); }
+    save(); sfx("pop");
+    view.shopSlot = slot; this._tab = this.tabOf(slot);
+    view.shop("equip");
+    Read.pair(p.zh + "拆下來了，放回零件盒。", p.en + " removed. It's back in your parts.");
   },
   install: function (c, slot, v, view) {
     var p = C2S.part(slot, v), wasPending = !!(c.pending && c.pending.length);

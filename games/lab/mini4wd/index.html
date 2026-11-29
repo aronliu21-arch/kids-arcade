@@ -766,6 +766,64 @@ img.food.big{height:58px;max-width:80px}
 @media(max-height:500px){#sC2.fullLesson #c2Card.hasLab .lessonContent .c2say{font-size:13px}#c2Card.hasLab .c2say img{width:34px}#c2Card.hasLab .labInstruction{font-size:12px}}
 #c2Card.hasLab .lessonContent.labOnly>.c2say{display:none}
 @media(max-height:500px){#sC2.fullLesson #c2Card.hasLab{display:flex;flex-direction:row;align-items:stretch;gap:8px}#sC2.fullLesson #c2Card.hasLab>.lessonContent{flex:1 1 auto;min-width:0}#c2Card.hasLab>.act{flex-direction:column;justify-content:flex-end;position:static;background:none;margin:0;padding:0;width:auto;flex:none}#c2Card.hasLab>.act .btn{min-height:48px}}
+/* v3.5.2 exploded assembly bench, part tabs, remove bar */
+.asmBench{aspect-ratio:4/3;height:clamp(240px,52vh,440px)}
+.asmSplit{position:absolute;left:68%;top:2%;bottom:2%;border-left:3px dashed #a2bdd7;pointer-events:none}
+.asmSplit span{position:absolute;left:6px;top:0;white-space:nowrap;font-size:11px;font-weight:800;color:#5c7a99}
+.asmSplit .e{font-size:10px}
+.asmZone[data-zone=body] img{opacity:1}
+.asmZone[data-zone=chassis]{z-index:0}.asmZone[data-zone=battery],.asmZone[data-zone=motor],.asmZone[data-zone=gear]{z-index:2;background:rgba(255,255,255,.7)}
+.asmZone.filled[data-zone=battery],.asmZone.filled[data-zone=motor],.asmZone.filled[data-zone=gear]{background:rgba(255,255,255,.35)}
+.asmZone.sel{outline:4px solid #e03131;outline-offset:2px;background:rgba(255,201,201,.45)}
+.asmSel{display:flex;align-items:center;justify-content:center;gap:8px;flex-wrap:wrap;background:#fff5f5;border:2px solid #e03131;border-radius:10px;padding:5px 8px}
+.asmSel[hidden]{display:none}
+.asmSel .btn{min-height:48px;padding:4px 12px}
+.asmTabs{display:flex;gap:5px;margin:2px 0 6px;flex-wrap:wrap}
+.asmTab{flex:1 1 0;min-width:64px;min-height:48px;border:2px solid var(--ink);border-radius:10px;background:#fff;font:inherit;font-weight:800;font-size:13px;line-height:1.05;padding:3px 4px;position:relative;cursor:pointer}
+.asmTab .e{font-size:10.5px;display:block}
+.asmTab small{position:absolute;top:-7px;right:-5px;background:#1c7ed6;color:#fff;border-radius:9px;font-size:10px;padding:1px 5px}
+.asmTab.on{background:#1c7ed6;color:#fff}.asmTab.on .e{color:#fff}
+.asmTab.warn small{background:#e03131}
+.asmPart[hidden]{display:none}
+@media(max-width:700px){.asmBench{width:100%;height:auto}}
+@media(max-height:500px){#sC2.asmOpen .asmBench{height:max(170px,calc(100vh - 170px));width:auto}.asmTab{min-height:42px;font-size:11px}.asmTab .e{display:none}}
+.buildSlots{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:8px}
+.buildSlot{display:flex;flex-direction:column;gap:5px}
+.buildName{font:inherit;font-weight:800;font-size:15px;padding:8px;border:2px solid var(--ink);border-radius:8px;min-height:44px;width:100%;box-sizing:border-box}
+.buildPic{height:110px;background:#e7f3fb;border-radius:8px}.buildPic canvas{width:100%;height:100%;display:block}
+.buildBars .storeStat{display:grid;grid-template-columns:1fr 1fr;align-items:center;gap:4px;font-size:11px}.buildBars .storeStat .e{font-size:9.5px}
+.buildBars .bar{display:block;position:relative;height:7px;background:#d6e1ea;border-radius:5px}.buildBars .bar i{display:block;height:100%;background:#2376c3;border-radius:5px}
+.buildEmpty{height:110px;display:flex;align-items:center;justify-content:center;color:#868e96;background:#f1f3f5;border-radius:8px}
+.buildSlot .act .btn{min-height:44px;flex:1}
+.eqTabs{display:flex;gap:6px;margin:2px 0 6px}
+.eqTab{flex:1;min-height:48px;border:2px solid var(--ink);border-radius:10px;background:#fff;font:inherit;font-weight:800;font-size:14px;line-height:1.05;cursor:pointer}
+.eqTab .e{font-size:11px;display:block}.eqTab.on{background:#ffd43b}
+.asmSplit span{left:0;right:auto;width:100%;font-size:10px;white-space:normal}
+.asmSplit{width:31%}.asmSplit span{left:4px;text-align:center}
+.asmSplit .bi{display:inline}.asmSplit .bi .z,.asmSplit .bi .e{display:inline}
+/* v3.5.2 upright phone: compact header and car panel so every card fits without scrolling */
+@media(max-width:560px) and (orientation:portrait){
+  #sC2 .ghead{gap:4px 6px;margin-bottom:4px;font-size:12px;margin-right:0}
+  #sC2 .ghead .e{font-size:10px}
+  #sC2 .gwrap{padding-top:8px}
+  #sC2 .gmain{gap:6px}
+  #sC2 .side{display:flex;flex-direction:row;gap:6px;flex:none;max-height:96px;width:100%}
+  #sC2 #c2Car{width:34%;height:92px}
+  #sC2 #c2Stats{flex:1;padding:3px 6px;font-size:10px;overflow:hidden}
+  #sC2 #c2Stats>b{display:none}
+  #sC2 #c2Stats .storeStat{margin:0;line-height:1}
+  #sC2 #c2Stats .storeStat .z{display:none}
+  #sC2 #c2Stats .storeStat .e{font-size:9.5px}
+  #sC2 .c2tabs .btn{min-height:44px;padding:2px 6px;font-size:13px}
+}
+.chip .slotIc,.asmTab .slotIc{width:26px;height:26px;object-fit:contain;vertical-align:middle;margin-right:3px;flex:none}
+.chip:has(.slotIc){display:inline-flex;align-items:center;gap:2px}
+.asmTab{display:flex;align-items:center;justify-content:center;gap:3px}
+.ownTag{display:inline-block;background:#2f9e44;color:#fff;border-radius:8px;padding:1px 7px;font-size:12px;font-weight:900}
+.ownTag .e{color:#fff;font-size:10px}.ownTag .bi{display:inline}.ownTag .bi .z,.ownTag .bi .e{display:inline}
+@media(max-height:500px){#c2Card .shopGrid .opt .thumb{height:44px}#c2Card .shopGrid .opt{min-height:0;padding:4px}.chip .slotIc{width:20px;height:20px}}
+@media(max-height:500px){#sC2 #c2Card .shopGrid .opt,#sC2 #c2Card .shopGrid .compactLock{min-height:0;padding:3px;gap:1px}#sC2 #c2Card .shopGrid .opt .thumb{height:30px}#sC2 #c2Card .shopGrid .shopPartName{font-size:12px}#sC2 #c2Card .shopGrid .shopPartName .e{font-size:10px}#sC2 #c2Card .shopGrid .opt .pr{font-size:11px}#sC2 #c2Card .c2slots .chip{min-height:40px;padding:2px 6px}}
+@media(max-height:500px){#sC2 #c2Card .shopGrid{grid-auto-rows:88px}#sC2 #c2Card .shopGrid .opt,#sC2 #c2Card .shopGrid .compactLock{height:88px;max-height:88px}.ownTag .z{display:none!important}}
 </style>
 </head>
 <body>
@@ -1572,7 +1630,7 @@ var Pager = {
     if (nav) { if (act && act.__home) { act.__home.insertBefore(act, act.__next || null); act.style.display = ""; } nav.remove(); }
     var blocks = opt.blocks ? opt.blocks() : $$(":scope > *", card).filter(function (b) { return !b.classList.contains("act") && !b.classList.contains("pin"); }); // .pin blocks stay on every page
     act = opt.act ? opt.act() : card.querySelector(":scope > .act");
-    blocks.forEach(function (b) { b.style.display = ""; b.style.zoom = ""; });
+    blocks.forEach(function (b) { b.style.display = ""; b.style.zoom = ""; $$(":scope > *", b).forEach(function (k) { if (k.__pgHid) { k.style.display = ""; k.__pgHid = false; } }); });
     card.classList.remove("paged"); card.__pages = null; card.__act = null;
     if (!FIT.matches) return;
     $$("img", card).forEach(function (im) { if (!im.complete) im.addEventListener("load", function () { if (card.__opt === opt) Pager.fit(card, Object.assign({}, opt, { keep: true, find: null })); }, { once: true }); });
@@ -1585,7 +1643,23 @@ var Pager = {
     var avail = card.clientHeight - parseFloat(cs.paddingTop) - parseFloat(cs.paddingBottom) - nav.offsetHeight - 10;
     $$(":scope > .pin", card).forEach(function (pn) { avail -= pn.getBoundingClientRect().height + 6; });
     var pages = [[]], h = 0;
+    // v3.5.2: a block taller than a page (a grid of options, a list of places) is split into its own items
+    var flat = [];
     blocks.forEach(function (b) {
+      var bh0 = b.getBoundingClientRect().height, kids = $$(":scope > *", b).filter(function (k) { return k.getClientRects().length; });
+      if (bh0 > avail && kids.length > 1 && !b.matches(".asm,.asmWrap,.schoolLab,.lessonContent,svg,canvas")) {
+        var rows = [], lastTop = null;
+        kids.forEach(function (k) { var t = Math.round(k.getBoundingClientRect().top); if (t !== lastTop) { rows.push([]); lastTop = t; } rows[rows.length - 1].push(k); });
+        rows.forEach(function (row) { flat.push({ row: row }); });
+      } else flat.push(b);
+    });
+    blocks = flat;
+    blocks.forEach(function (b) {
+      if (b.row) {
+        var rh = Math.max.apply(null, b.row.map(function (k) { var ks = getComputedStyle(k); return k.getBoundingClientRect().height + parseFloat(ks.marginTop) + parseFloat(ks.marginBottom); })) + 6;
+        if (h + rh > avail && pages[pages.length - 1].length) { pages.push([]); h = 0; }
+        b.row.forEach(function (k) { pages[pages.length - 1].push(k); }); h += rh; return;
+      }
       var bs = getComputedStyle(b), bh = b.getBoundingClientRect().height + parseFloat(bs.marginTop) + parseFloat(bs.marginBottom);
       if (bh > avail) b.style.zoom = Math.max(0.55, avail / bh).toFixed(3), bh = avail;
       if (h + bh > avail && pages[pages.length - 1].length) { pages.push([]); h = 0; }
@@ -1601,7 +1675,7 @@ var Pager = {
   go: function (card, i) {
     var pages = card.__pages; if (!pages) return;
     i = Math.max(0, Math.min(pages.length - 1, i)); card.__pg = i;
-    pages.forEach(function (pg, j) { pg.forEach(function (b) { b.style.display = j === i ? "" : "none"; }); });
+    pages.forEach(function (pg, j) { pg.forEach(function (b) { b.style.display = j === i ? "" : "none"; b.__pgHid = j !== i; }); });
     var nav = card.querySelector(".pgnav"), last = i === pages.length - 1;
     $(".pgp", nav).style.visibility = i ? "" : "hidden";
     $(".pgn", nav).style.display = last ? "none" : "";
@@ -1758,8 +1832,8 @@ function finishEpisode() {
 }
 /* ===== Garage: build the car part by part, with demos, choices and a quiz ===== */
 function renderStats(el, b) {
-  var s = carBars(b), rows = [
-    ["最高速度", "Top speed", s.speed], ["上坡力氣", "Hill power", s.hill], ["彎道抓地", "Curve grip", s.grip], ["安全", "Safety", s.safe]];
+  // v3.5.2: the same six stats as Chapter 2's store
+  var st = carStats(b), maxima = [32, 24, 2, 28, 1.6, 1.8], rows = PART_METRICS.map(function (m, i) { return [m[1], m[2], st[m[0]] / maxima[i]]; });
   var prev = el._prev || {}, now = {};
   el.innerHTML = "<b>" + bi("你的車", "Your car") + "</b>" + rows.map(function (r) {
     var v = Math.max(0.04, Math.min(1, r[2])), was = prev[r[1]], d = was == null ? 0 : v - was;
@@ -2899,10 +2973,12 @@ var CarArt = {
   },
   // Chapter 2 art bodies (top view only from ChatGPT): assets/b/<id>_<color>.webp
   artBody: function (b) { var id = b.body, f = typeof C2BODIES !== "undefined" && C2BODIES.filter(function (x) { return x.v === id; })[0]; if (!f) return null;
-    var path = f.asset || "b/" + id + "_" + (f.cols.indexOf(b.paint) >= 0 ? b.paint : "orig");
+    var lv = b.livery && b.livery !== "orig" && this.COL[b.livery] ? b.livery : null;
+    var path = f.asset || "b/" + id + "_" + (lv && f.cols.indexOf("blue") >= 0 ? "blue" : f.cols.indexOf(b.paint) >= 0 ? b.paint : "orig");
     var im = img(path);
     if (!im.complete || !im.naturalWidth) return null;
-    if (!f.asset || !b.livery || !this.COL[b.livery]) return im;
+    if (!lv) return im;
+    if (!f.asset && f.cols.indexOf("blue") < 0) return this.hueTint(path, im, b.livery) || im;
     return this.tinted(path, im, b.livery) || im; },
   isArt: function (b) { return typeof C2BODIES !== "undefined" && C2BODIES.some(function (x) { return x.v === b.body; }); },
   /* store pictures for every part (drawn in code, same style) */
@@ -2963,6 +3039,21 @@ var CarArt = {
   },
   img: function (n) { if (!this.LAYERS[n]) return null; var im = img("L_" + n); return im.complete && im.naturalWidth ? im : null; },
   _tint: {},
+  hueTint: function (n, im, col) { // bodies with no blue version: move every strongly colored pixel to the paint's hue
+    var key = "h:" + n + ":" + col; if (this._tint[key] !== undefined) return this._tint[key];
+    var t = null;
+    try {
+      var cv = document.createElement("canvas"); cv.width = im.naturalWidth; cv.height = im.naturalHeight;
+      var x = cv.getContext("2d"); x.drawImage(im, 0, 0); var d = x.getImageData(0, 0, cv.width, cv.height), p = d.data;
+      var m = this.COL[col].main, tr = parseInt(m.substr(1, 2), 16), tg = parseInt(m.substr(3, 2), 16), tb = parseInt(m.substr(5, 2), 16), tl = (tr + tg + tb) / 3 || 1;
+      for (var i = 0; i < p.length; i += 4) {
+        var r = p[i], g = p[i + 1], bl = p[i + 2], mx = Math.max(r, g, bl), mn = Math.min(r, g, bl);
+        if (mx - mn > 60) { var k = Math.min(1.5, ((r + g + bl) / 3) / tl); p[i] = Math.min(255, tr * k); p[i + 1] = Math.min(255, tg * k); p[i + 2] = Math.min(255, tb * k); }
+      }
+      x.putImageData(d, 0, 0); t = cv;
+    } catch (e) { t = null; }
+    return (this._tint[key] = t);
+  },
   tinted: function (n, im, col) { // recolor the blue art to a team color (blue parts only; white, black and red stay)
     var key = n + ":" + col; if (this._tint[key] !== undefined) return this._tint[key];
     var t = null;
@@ -2979,7 +3070,15 @@ var CarArt = {
     this._tint[key] = t; return t;
   },
   draw: function (x, b, view, X, Y, w, o) {
-    o = o || {}; var c = this.COL[o.col || "blue"] || this.COL.blue; this.cn = this.COL[o.col] ? o.col : "blue";
+    o = o || {};
+    // v3.5.2: the Design paint (livery) really repaints the car, also with the championship hex colors
+    var lv = b && b.livery && b.livery !== "orig" ? b.livery : null;
+    if (lv && !this.COL[lv] && /^#[0-9a-f]{6}$/i.test(lv)) {
+      var sh = function (hex, k) { return "#" + [1, 3, 5].map(function (i) { var v = parseInt(hex.substr(i, 2), 16); v = k < 0 ? v * (1 + k) : v + (255 - v) * k; return ("0" + Math.round(v).toString(16)).slice(-2); }).join(""); };
+      this.COL[lv] = { main: lv, dark: sh(lv, -0.3), light: sh(lv, 0.45) };
+    }
+    if (lv && this.COL[lv]) o = Object.assign({}, o, { col: lv });
+    var c = this.COL[o.col || "blue"] || this.COL.blue; this.cn = this.COL[o.col] ? o.col : "blue";
     x.save(); x.translate(X, Y); x.lineJoin = "round"; x.lineCap = "round";
     var h = view === "rear" ? this.rear(x, b, w, c) : this.top(x, b, w, c, o.center);
     x.restore(); return h;
@@ -3360,6 +3459,10 @@ function money(n) { return "NT$" + n; }
 function chunks(items, n) { var out = ""; for (var i = 0; i < items.length; i += n) out += "<div class='c2parts compact'>" + items.slice(i, i + n).join("") + "</div>"; return out; }
 function partCols() { var cd = $("#c2Card"); return Math.max(3, Math.floor(((cd && cd.clientWidth) || 600) - 40) / 128 | 0); } // one row per block
 function partImg(slot, p) { return p.asset ? A(p.asset) : p.art ? A("b/" + p.v + "_orig") : slot === "body" ? A("L_top_body_" + p.v) : CarArt.icon(slot, p.v); }
+function slotIcon(slot) { // v3.5.2: a small picture on each part-type tab
+  var list = (C2.PARTS[slot] || []).filter(function (p) { return p.v !== "no" && p.v !== "none" && !(slot === "damper" && p.v === "stock"); });
+  return list.length ? "<img class='slotIc' src='" + Assembly.img(slot, list[0]) + "' alt=''>" : "";
+}
 function byPrice(a, b) { return a.price - b.price; }
 var PART_METRICS = [
   ["top", "最高速度", "Top speed"], ["accel", "加速度", "Acceleration"], ["hill", "爬坡力", "Hill power"],
@@ -3472,7 +3575,7 @@ var C2G = {
     $("#storeCompare").replaceChildren();
     cd.classList.remove("paged");
     cd.classList.remove("hasLab");
-    cd.classList.toggle("c2Scroll", !!(opt && opt.scroll));
+    cd.classList.toggle("c2Scroll", false); // v3.5.2: never scroll; Pager splits long cards into pages
     cd.__pages = cd.__act = null;
     cd.innerHTML = (this.loc === "work" && this.jobId ? "<img class='jobBanner pin' src='" + A(this.jobArt || "school-work/" + this.jobId) + "' alt=''>" : "") + html;
     cd.classList.toggle("dialogFit", !!cd.querySelector(".c2say") && !cd.querySelector(".lessonContent,.kitDisplay,.quiz,.join,.c2town,.menu,.jobBanner") && cd.children.length <= 3);
@@ -3820,7 +3923,7 @@ var C2G = {
     if (cur === "all") cur = "body";
     var slots = C2.SLOTS;
     var slotBar = "<div class='c2slots'>" + slots.map(function (sl) {
-      return "<button class='chip" + (sl[0] === cur ? " on" : "") + "' data-sl='" + sl[0] + "'>" + bi(sl[1], sl[2]) + "</button>";
+      return "<button class='chip" + (sl[0] === cur ? " on" : "") + "' data-sl='" + sl[0] + "'>" + slotIcon(sl[0]) + bi(sl[1], sl[2]) + "</button>";
     }).join("") + "</div>";
     if (tab === "buy") {
       $("#sC2").classList.add("catalogOpen");
@@ -3834,7 +3937,7 @@ var C2G = {
         var own = C2S.has(c, slot, p.v), on = self.sel === key;
         var fitted = p.v === (c.build[slot] || C2.KIT.build[slot]);
         var tag = isLocked ? "🔒 " + bi("第" + p.chapter + "章", "Chapter " + p.chapter) :
-          fitted ? bi("目前使用", "Fitted") : own ? bi("已經有了", "Owned") : money(Team.price(c, p));
+          own ? "<span class='ownTag'>✓ " + bi("已擁有", "Owned") + "</span>" : money(Team.price(c, p));
         return "<button class='opt" + (isLocked ? " lockedPart compactLock" : "") + (own ? " own" : "") +
           (on ? " sel" : "") + "' data-s='" + slot + "' data-v='" + p.v + "'><img class='thumb' loading='lazy' src='" +
           partImg(slot, p) + "' alt=''><span class='shopPartName'>" + bi(p.zh, p.en) + "</span><span class='pr'>" + tag + "</span></button>";
@@ -3845,7 +3948,11 @@ var C2G = {
     } else if (tab === "equip") {
       $("#sC2").classList.add("asmOpen");
       body = (this.fitTrack ? "<div class='c2sub'>🗺 " + bi("調整給：" + TRACKS[this.fitTrack].zh, "Tuning for: " + TRACKS[this.fitTrack].en) + " — " + bi(TRACKNOTE[this.fitTrack][0], TRACKNOTE[this.fitTrack][1]) + "</div>" : "") +
-        Assembly.html(c, cur) + "<div class='asmDesign'>" + this.designHTML(c) + "</div>";
+        (function (self) { // v3.5.2: Assemble / Design / Build records are separate views so each fits one screen
+          var ev = self.eqView || "asm", sub = "<div class='eqTabs'>" + [["asm", "🔧", "組裝", "Assemble"], ["design", "🎨", "外觀", "Design"], ["builds", "💾", "組裝紀錄", "Build records"]].map(function (t) {
+            return "<button type='button' class='eqTab" + (ev === t[0] ? " on" : "") + "' data-eq='" + t[0] + "'>" + t[1] + " " + bi(t[2], t[3]) + "</button>"; }).join("") + "</div>";
+          return sub + (ev === "asm" ? Assembly.html(c, cur) : "<div class='asmDesign eq-" + ev + "'>" + self.designHTML(c, ev) + "</div>");
+        })(this);
     } else if (tab === "test") {
       body = "<div class='c2sub'>" + bi("選一條跑道測試（這次還能測 " + this.shopRuns + " 次）", "Pick a track to test (" + this.shopRuns + " runs left this visit)") + "</div>" + ["oval", "twisty", "hills"].map(function (id) {
         return "<button class='opt trkopt' data-tr='" + id + "'>" + trackCard(id, c.best[id]) + "</button>";
@@ -3862,7 +3969,8 @@ var C2G = {
     var cd = this.card("<div class='pin'>" + tabs + pinned + "</div>" + body +
       "<div class='act'>" + rename + "<button class='btn white' id='bOut'>🗺 " + (tab === "equip" ? bi("回小鎮", "Back to town") : bi("離開模型店", "Leave the store")) + "</button></div>",
       { keep: same, scroll: tab === "buy" || tab === "equip" });
-    if ($("#designSticker", cd)) {
+    $$(".eqTab", cd).forEach(function (b) { b.onclick = function () { sfx("tap"); self.eqView = b.dataset.eq; self.shop("equip"); }; });
+    if ($("#designSticker", cd) || $("[data-save-build]", cd)) {
       $$(".btn[data-livery]", cd).forEach(function (button) {
         button.onclick = function () {
           c.build.livery = button.dataset.livery;
@@ -3870,8 +3978,8 @@ var C2G = {
           self.shop("equip");
         };
       });
-      $("#designSticker").onchange = function () { c.build.sticker = this.checked; save(); self.drawCar(); };
-      var logo = $("#designLogo");
+      if ($("#designSticker", cd)) $("#designSticker").onchange = function () { c.build.sticker = this.checked; save(); self.drawCar(); };
+      var logo = $("#designLogo", cd) || document.createElement("input");
       logo.value = c.build.logo || "";
       logo.onchange = function () {
         c.build.logo = cleanRacerName(logo.value, 4);
@@ -3886,6 +3994,14 @@ var C2G = {
           save();
           self.shop("equip");
         };
+      });
+      $$("[data-name-build]", cd).forEach(function (input) {
+        input.onchange = function () { c.buildNames = c.buildNames || {}; c.buildNames[input.dataset.nameBuild] = cleanRacerName(input.value, 14); input.value = c.buildNames[input.dataset.nameBuild]; save(); };
+      });
+      $$("[data-build-pic]", cd).forEach(function (cv) {
+        var snap = c.savedBuilds[cv.dataset.buildPic], d = Math.min(2, devicePixelRatio || 1);
+        function paint() { var r = cv.getBoundingClientRect(); if (!r.width) return; cv.width = r.width * d; cv.height = r.height * d; var x = cv.getContext("2d"); x.clearRect(0, 0, cv.width, cv.height); CarArt.draw(x, snap, "top", cv.width / 2, cv.height / 2, Math.min(cv.width * 0.62, cv.height * 0.5), { col: "blue", center: true }); }
+        setTimeout(paint, 0); setTimeout(paint, 600);
       });
       $$("[data-load-build]", cd).forEach(function (button) {
         button.onclick = function () {
@@ -3932,7 +4048,7 @@ var C2G = {
       };
     });
   },
-  designHTML: function (c) {
+  designHTML: function (c, part) {
       var paints = [["orig", "原色", "Original"], ["red", "紅色", "Red"], ["green", "綠色", "Green"], ["purple", "紫色", "Purple"]];
       var championshipColors = [
         ["#8ca8c5", "巴黎銀", "Paris Silver"], ["#9f3b52", "倫敦紅", "London Red"],
@@ -3945,18 +4061,22 @@ var C2G = {
       var cb = C2S.part("body", c.build.body);
       var paintRow = cb && cb.art ? "<div class='c2sub'>🎨 " + bi("車殼顏色（免費換）", "Body color (free to change)") + "</div><div class='c2paint'>" + cb.cols.map(function (k) {
         return "<button class='paint" + ((c.build.paint || "orig") === k ? " on" : "") + "' data-p='" + k + "'><img src='" + A("b/" + cb.v + "_" + k) + "' alt='" + k + "'></button>"; }).join("") + "</div>" : "";
-      return "<h3 class='benchHeading'>🎨 " + bi("外觀", "Design") + "</h3>" + paintRow + "<div class='box'><b>" + bi("車隊配色", "Team paint") + "</b><div class='act'>" + paints.map(function (paint) {
+      var looks = paintRow + "<div class='box'><b>" + bi("車隊配色", "Team paint") + "</b><div class='act'>" + paints.map(function (paint) {
         return "<button class='btn white' data-livery='" + paint[0] + "' aria-pressed='" + ((c.build.livery || "orig") === paint[0]) + "'>" +
           bi(paint[1], paint[2]) + "</button>";
       }).join("") + "</div></div>" +
       "<div class='box'><label><input id='designSticker' type='checkbox'" + (c.build.sticker ? " checked" : "") + "> " + bi("星星貼紙", "Star sticker") + "</label>" +
-      "<label for='designLogo'>" + bi("隊徽文字", "Team logo letters") + "</label><input id='designLogo' maxlength='4' autocomplete='off'></div>" +
-      [0, 1, 2].map(function (index) {
-        return "<div class='box'><b>" + bi("組裝紀錄 " + (index + 1), "Build slot " + (index + 1)) + "</b><div class='act'>" +
-          "<button class='btn blue' data-save-build='" + index + "'>" + bi("儲存組裝", "Save build") + "</button>" +
-          "<button class='btn white' data-load-build='" + index + "'" + (c.savedBuilds && c.savedBuilds[index] ? "" : " disabled") + ">" +
-          bi("載入組裝", "Load build") + "</button></div></div>";
-      }).join("");
+      "<label for='designLogo'>" + bi("隊徽文字", "Team logo letters") + "</label><input id='designLogo' maxlength='4' autocomplete='off'></div>";
+      var builds = "<div class='buildSlots'>" +
+      [0, 1, 2].map(function (index) { // v3.5.2: each record shows its car and performance, and has its own name
+        var snap = c.savedBuilds && c.savedBuilds[index], nm = (c.buildNames && c.buildNames[index]) || "";
+        return "<div class='box buildSlot'><input class='buildName' data-name-build='" + index + "' maxlength='14' autocomplete='off' placeholder='組裝 " + (index + 1) + " · Build " + (index + 1) + "' value=\"" + esc(nm) + "\">" +
+          (snap ? "<div class='buildPic'><canvas data-build-pic='" + index + "'></canvas></div><div class='buildBars'>" + storeBars(snap, snap) + "</div>" :
+            "<div class='buildEmpty'>" + bi("還沒儲存", "Empty") + "</div>") +
+          "<div class='act'><button class='btn blue' data-save-build='" + index + "'>" + bi("儲存", "Save") + "</button>" +
+          "<button class='btn white' data-load-build='" + index + "'" + (snap ? "" : " disabled") + ">" + bi("載入", "Load") + "</button></div></div>";
+      }).join("") + "</div>";
+      return part === "builds" ? builds : part === "design" ? looks : looks + builds;
   },
   showPick: function () { // side panel: the car with this part, stats, what changes, and the Buy button
     var c = C2S.get(), self = this, a = this.sel.split(":"), sl = a[0], v = a[1], p = C2S.part(sl, v), own = C2S.has(c, sl, v), price = Team.price(c, p);
@@ -4526,7 +4646,7 @@ var C2G = {
     }
     var schoolNote = "<div class='pitSchool'>" + (gains || bi("答對學校小考可提升賽車能力。", "Answer correctly in school to earn race bonuses.")) + schoolTime +
       "<button class='btn white' id='puSchool'>" + bi("複習課程", "Review lessons") + "</button></div>";
-    var slotBar = "<div class='c2slots'>" + C2.SLOTS.map(function (sl) { return "<button class='chip" + (sl[0] === slot ? " on" : "") + "' data-sl='" + sl[0] + "'>" + bi(sl[1], sl[2]) + "</button>"; }).join("") + "</div>";
+    var slotBar = "<div class='c2slots'>" + C2.SLOTS.map(function (sl) { return "<button class='chip" + (sl[0] === slot ? " on" : "") + "' data-sl='" + sl[0] + "'>" + slotIcon(sl[0]) + bi(sl[1], sl[2]) + "</button>"; }).join("") + "</div>";
     var items = C2.PARTS[slot].filter(function (p) { return C2S.has(c, slot, p.v) && C2S.unlocked(c, p); }).sort(byPrice).map(function (p) {
       return "<button class='opt" + ((c.build[slot] || "stock") === p.v ? " sel" : "") + "' data-v='" + p.v + "'><img class='thumb' src='" + partImg(slot, p) + "' alt=''>" + bi(p.zh, p.en) + partTags(slot, p.v) + "</button>"; });
     var cd = this.card("<div class='pin'><b>" + bi(cup.location[0] + " · " + cup.zh, cup.location[1] + " · " + cup.en) + "</b>" + trackCard(cup.track) + "<div class='est'>⏱ " + bi("預估 " + cup.laps + " 圈：", "Estimated " + cup.laps + " laps: ") + "<b>" + (est.out ? bi("會飛出去！", "Flies off!") : est.t.toFixed(1) + "s") + "</b>" +
@@ -5192,18 +5312,22 @@ function mountSchoolLab(host, config) {
 
 /* ---------- Assembly bench: drag each owned part onto its spot on the chassis ---------- */
 var Assembly = {
-  // x, y = centre (% of bench), w, h = size (% of bench)
+  // v3.5.2 exploded view (bench is 4:3): chassis with its parts on the left, body and wing set aside on the right,
+  // so nothing covers anything. x, y = centre (% of bench), w, h = size (% of bench)
   ZONES: {
-    chassis: [[50, 50, 66, 84]],
-    battery: [[50, 47, 26, 12]],
-    motor: [[50, 69, 22, 12]],
-    gear: [[50, 81, 22, 9]],
-    tire: [[19, 24, 17, 15], [81, 24, 17, 15], [19, 76, 17, 15], [81, 76, 17, 15]],
-    roller: [[8, 8, 13, 9], [92, 8, 13, 9], [8, 93, 13, 9], [92, 93, 13, 9]],
-    damper: [[8, 50, 12, 13], [92, 50, 12, 13]],
-    body: [[50, 45, 56, 60]],
-    wing: [[50, 95, 42, 8]]
+    chassis: [[32, 50, 32, 80]],
+    battery: [[32, 33, 15, 13]],
+    motor: [[32, 55, 15, 13]],
+    gear: [[32, 75, 15, 11]],
+    tire: [[10, 25, 13, 17], [54, 25, 13, 17], [10, 75, 13, 17], [54, 75, 13, 17]],
+    roller: [[5, 6, 9, 10], [59, 6, 9, 10], [5, 94, 9, 10], [59, 94, 9, 10]],
+    damper: [[7, 50, 11, 13], [57, 50, 11, 13]],
+    body: [[83, 40, 30, 62]],
+    wing: [[83, 86, 30, 14]]
   },
+  TABS: [["power", "動力", "Power", ["motor", "gear", "battery"]], ["wheels", "輪子", "Wheels", ["tire", "roller"]],
+    ["frame", "底盤", "Chassis", ["chassis", "damper"]], ["shell", "車殼", "Body", ["body", "wing"]]],
+  tabOf: function (slot) { return this.TABS.filter(function (t) { return t[3].indexOf(slot) >= 0; })[0][0]; },
   WHERE: {
     chassis: ["最底下", "at the very bottom"], battery: ["車子中間", "in the middle"], motor: ["車尾中間", "in the back middle"],
     gear: ["馬達後面", "right behind the motor"], tire: ["四個車輪的位置", "on the four wheel spots"], roller: ["四個角落", "on the four corners"],
@@ -5222,15 +5346,13 @@ var Assembly = {
   },
   html: function (c, cur) {
     var self = this, missing = C2S.missingParts(c).map(function (s) { return s[0]; });
-    var hint = missing.length ? bi("把零件拖到車上正確的位置。", "Drag each part to the right spot on the car.") :
-      bi("車子組好了！拖新零件上去就能換。", "Your car is ready! Drag a new part on to swap it.");
+    var hint = missing.length ? bi("拖到車上，或點兩下零件就裝好。", "Drag a part onto the car, or double-tap it to install.") :
+      bi("車子組好了！點車上的零件可以拆下來換。", "Your car is ready! Tap a part on the car to remove or swap it.");
     var zones = Object.keys(this.ZONES).map(function (slot) {
       var p = self.fitted(c, slot), nm = self.slotName(slot), need = missing.indexOf(slot) >= 0;
       return self.ZONES[slot].map(function (z, i) {
         var label = i === 0 || !p ? "<span class='zl'>" + bi(nm[0], nm[1]) + "</span>" : "";
-        var later = slot === "body" && !p && (c.pending || []).filter(function (s) { return s !== "body"; }).length > 0; // body goes on last
-        if (later) label = "";
-        return "<div class='asmZone" + (p ? " filled" : "") + (later ? " later" : need ? " need" : "") + "' data-zone='" + slot + "' style='left:" + z[0] + "%;top:" + z[1] + "%;width:" + z[2] + "%;height:" + z[3] + "%'>" +
+        return "<div class='asmZone" + (p ? " filled" : "") + (need ? " need" : "") + "' data-zone='" + slot + "' style='left:" + z[0] + "%;top:" + z[1] + "%;width:" + z[2] + "%;height:" + z[3] + "%'>" +
           (p ? "<img src='" + self.img(slot, p) + "' alt=''>" : label) + "</div>";
       }).join("");
     }).join("");
@@ -5245,22 +5367,38 @@ var Assembly = {
       });
     });
     owned.sort(function (a, b) { return (b.need - a.need) || (a.fitted - b.fitted); });
+    var tab = this._tab;
+    if (!tab || !owned.some(function (o) { return self.tabOf(o.slot) === tab; })) {
+      var needTab = owned.filter(function (o) { return o.need; })[0];
+      tab = needTab ? this.tabOf(needTab.slot) : "power";
+    }
+    this._tab = tab;
+    var tabs = this.TABS.map(function (t) {
+      var n = owned.filter(function (o) { return t[3].indexOf(o.slot) >= 0; }).length, warn = t[3].some(function (s) { return missing.indexOf(s) >= 0; });
+      return "<button type='button' class='asmTab" + (t[0] === tab ? " on" : "") + (warn ? " warn" : "") + "' data-tab='" + t[0] + "'>" + slotIcon(t[3][0]) + bi(t[1], t[2]) + "<small>" + n + "</small></button>";
+    }).join("");
     var tray = owned.map(function (o) {
-      return "<div class='asmPart" + (o.fitted ? " fitted" : "") + "' data-s='" + o.slot + "' data-v='" + o.p.v + "' role='button' tabindex='0'>" +
+      return "<div class='asmPart" + (o.fitted ? " fitted" : "") + "' data-s='" + o.slot + "' data-t='" + self.tabOf(o.slot) + "' data-v='" + o.p.v + "' role='button' tabindex='0'" + (self.tabOf(o.slot) !== tab ? " hidden" : "") + ">" +
         "<img src='" + self.img(o.slot, o.p) + "' alt=''>" + bi(o.p.zh, o.p.en) + "</div>";
     }).join("");
-    return "<div class='asm'><div class='asmHint'>" + hint + "</div><div class='asmWrap'><div class='asmBench'>" + zones + "</div>" +
-      "<div><div class='asmTrayHead'>" + bi("我的零件", "My parts") + "</div><div class='asmTray'>" +
+    return "<div class='asm'><div class='asmHint'>" + hint + "</div><div class='asmSel' hidden></div><div class='asmWrap'><div class='asmBench'><div class='asmSplit'><span>" + zh("車殼") + " Body</span></div>" + zones + "</div>" +
+      "<div><div class='asmTabs'>" + tabs + "</div><div class='asmTray'>" +
       (tray || "<i>" + bi("還沒有零件。到模型店買吧！", "No parts yet. Visit the hobby store!") + "</i>") + "</div></div></div></div>";
   },
   bind: function (cd, view) {
-    var self = this, c = C2S.get(), bench = $(".asmBench", cd), picked = null;
+    var self = this, c = C2S.get(), bench = $(".asmBench", cd), picked = null, selBar = $(".asmSel", cd);
     if (!bench) return;
     var missing = C2S.missingParts(c);
     if (missing.length && c.pending && c.pending.length && !this._spoken) {
       this._spoken = true;
-      Read.pair("零件都在桌上了！把每個零件拖到車上正確的位置。", "Your parts are on the bench! Drag each part to the right spot on the car.", CAST.max.pitch);
+      Read.pair("零件都在桌上了！把每個零件拖到車上正確的位置，或點兩下零件。", "Your parts are on the bench! Drag each part to its spot on the car, or double-tap it.", CAST.max.pitch);
     }
+    function setTab(t) {
+      self._tab = t;
+      $$(".asmTab", cd).forEach(function (b) { b.classList.toggle("on", b.dataset.tab === t); });
+      $$(".asmPart", cd).forEach(function (p) { p.hidden = p.dataset.t !== t; });
+    }
+    $$(".asmTab", cd).forEach(function (b) { b.onclick = function () { sfx("tap"); setTab(b.dataset.tab); var t = self.TABS.filter(function (x) { return x[0] === b.dataset.tab; })[0]; Read.pair(t[1], t[2]); }; });
     function hot(slot, on) { $$(".asmZone", bench).forEach(function (z) { z.classList.toggle("hot", on && z.dataset.zone === slot); }); }
     function zoneAt(x, y, slot) {
       var zs = document.elementsFromPoint(x, y).filter(function (el) { return el.classList && el.classList.contains("asmZone"); });
@@ -5276,8 +5414,19 @@ var Assembly = {
       }
       self.install(c, slot, v, view);
     }
+    function showSel(slot) { // a fitted part on the car was tapped: offer Remove
+      var f = self.fitted(c, slot), nm = self.slotName(slot);
+      $$(".asmZone.sel", bench).forEach(function (z) { z.classList.remove("sel"); });
+      if (!f) { selBar.hidden = true; return; }
+      $$(".asmZone[data-zone='" + slot + "']", bench).forEach(function (z) { z.classList.add("sel"); });
+      selBar.hidden = false;
+      selBar.innerHTML = "<span>" + bi(nm[0] + "：" + f.zh, nm[1] + ": " + f.en) + "</span><button type='button' class='btn red asmRm'>🔧 " + bi("拆下來", "Remove") + "</button><button type='button' class='btn white asmNo'>" + bi("留著", "Keep") + "</button>";
+      $(".asmRm", selBar).onclick = function () { self.remove(c, slot, view); };
+      $(".asmNo", selBar).onclick = function () { selBar.hidden = true; $$(".asmZone.sel", bench).forEach(function (z) { z.classList.remove("sel"); }); };
+      Read.pair(nm[0] + "：" + f.zh + "。要拆下來嗎？", nm[1] + ": " + f.en + ". Remove it?");
+    }
     $$(".asmPart", cd).forEach(function (el) {
-      var start = null, ghost = null;
+      var start = null, ghost = null, lastTap = 0;
       el.addEventListener("pointerdown", function (e) {
         start = { x: e.clientX, y: e.clientY, id: e.pointerId }; el.setPointerCapture && el.setPointerCapture(e.pointerId);
       });
@@ -5299,23 +5448,45 @@ var Assembly = {
         var wasDrag = !!ghost; start = null;
         if (ghost) { ghost.remove(); ghost = null; $$(".asmZone.over", bench).forEach(function (o) { o.classList.remove("over"); }); }
         if (wasDrag) return place(el, zoneAt(e.clientX, e.clientY, el.dataset.s));
-        // a tap picks the part up; tapping a spot on the car puts it down
+        var now = Date.now();
+        if (now - lastTap < 450) { lastTap = 0; return self.install(c, el.dataset.s, el.dataset.v, view); } // double-tap installs
+        lastTap = now;
+        // one tap picks the part up; tapping its spot on the car puts it down
         $$(".asmPart.on", cd).forEach(function (o) { o.classList.remove("on"); });
         picked = el; el.classList.add("on"); hot(el.dataset.s, true); sfx("tap");
         var p = C2S.part(el.dataset.s, el.dataset.v);
-        Read.pair(p.zh + "。拖到車上，或點車上的位置。", p.en + ". Drag it onto the car, or tap its spot.");
+        Read.pair(p.zh + "。拖到車上，點車上的位置，或再點一下裝上去。", p.en + ". Drag it on, tap its spot, or tap again to install.");
       }
       el.addEventListener("pointerup", end);
       el.addEventListener("pointercancel", function () { start = null; if (ghost) { ghost.remove(); ghost = null; } });
-      el.addEventListener("keydown", function (e) { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); picked = el; el.classList.add("on"); hot(el.dataset.s, true); } });
+      el.addEventListener("keydown", function (e) { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); self.install(c, el.dataset.s, el.dataset.v, view); } });
     });
+    var lastZone = { t: 0, slot: null };
     bench.addEventListener("click", function (e) {
       var z = zoneAt(e.clientX, e.clientY, picked ? picked.dataset.s : "");
-      if (picked) return place(picked, z);
+      if (picked) { var pk = picked; picked = null; $$(".asmPart.on", cd).forEach(function (o) { o.classList.remove("on"); }); return place(pk, z); }
       if (!z) return;
-      var slot = z.dataset.zone, nm = self.slotName(slot), f = self.fitted(c, slot);
-      Read.pair(nm[0] + (f ? "：" + f.zh : "：還沒裝") + "。", nm[1] + (f ? ": " + f.en : ": empty") + ".");
+      var slot = z.dataset.zone, now = Date.now();
+      if (self.fitted(c, slot)) {
+        if (lastZone.slot === slot && now - lastZone.t < 450) { lastZone.t = 0; return self.remove(c, slot, view); } // double-tap on the car removes
+        lastZone = { t: now, slot: slot };
+        return showSel(slot);
+      }
+      setTab(self.tabOf(slot)); hot(slot, true); setTimeout(function () { hot(slot, false); }, 900);
+      var nm = self.slotName(slot);
+      Read.pair(nm[0] + "：還沒裝。", nm[1] + ": empty. Pick one below.");
     });
+  },
+  remove: function (c, slot, view) {
+    var p = this.fitted(c, slot); if (!p) return;
+    if (slot === "roller") c.build.roller = "no";
+    else if (slot === "wing") c.build.wing = "none";
+    else if (slot === "damper") c.build.damper = "stock";
+    else { c.pending = (c.pending || []).filter(function (s) { return s !== slot; }); c.pending.push(slot); }
+    save(); sfx("pop");
+    view.shopSlot = slot; this._tab = this.tabOf(slot);
+    view.shop("equip");
+    Read.pair(p.zh + "拆下來了，放回零件盒。", p.en + " removed. It's back in your parts.");
   },
   install: function (c, slot, v, view) {
     var p = C2S.part(slot, v), wasPending = !!(c.pending && c.pending.length);
@@ -5820,6 +5991,6 @@ window.__test = {
   }
 };
 </script>
-<div id="kaVer" data-v="3.5.1" data-d="2026-11-29">v3.5.1 · 2026-11-29</div>
+<div id="kaVer" data-v="3.5.2" data-d="2026-11-29">v3.5.2 · 2026-11-29</div>
 </body>
 </html>

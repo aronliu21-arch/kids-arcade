@@ -32,10 +32,12 @@ var CarArt = {
   },
   // Chapter 2 art bodies (top view only from ChatGPT): assets/b/<id>_<color>.webp
   artBody: function (b) { var id = b.body, f = typeof C2BODIES !== "undefined" && C2BODIES.filter(function (x) { return x.v === id; })[0]; if (!f) return null;
-    var path = f.asset || "b/" + id + "_" + (f.cols.indexOf(b.paint) >= 0 ? b.paint : "orig");
+    var lv = b.livery && b.livery !== "orig" && this.COL[b.livery] ? b.livery : null;
+    var path = f.asset || "b/" + id + "_" + (lv && f.cols.indexOf("blue") >= 0 ? "blue" : f.cols.indexOf(b.paint) >= 0 ? b.paint : "orig");
     var im = img(path);
     if (!im.complete || !im.naturalWidth) return null;
-    if (!f.asset || !b.livery || !this.COL[b.livery]) return im;
+    if (!lv) return im;
+    if (!f.asset && f.cols.indexOf("blue") < 0) return this.hueTint(path, im, b.livery) || im;
     return this.tinted(path, im, b.livery) || im; },
   isArt: function (b) { return typeof C2BODIES !== "undefined" && C2BODIES.some(function (x) { return x.v === b.body; }); },
   /* store pictures for every part (drawn in code, same style) */
@@ -96,6 +98,21 @@ var CarArt = {
   },
   img: function (n) { if (!this.LAYERS[n]) return null; var im = img("L_" + n); return im.complete && im.naturalWidth ? im : null; },
   _tint: {},
+  hueTint: function (n, im, col) { // bodies with no blue version: move every strongly colored pixel to the paint's hue
+    var key = "h:" + n + ":" + col; if (this._tint[key] !== undefined) return this._tint[key];
+    var t = null;
+    try {
+      var cv = document.createElement("canvas"); cv.width = im.naturalWidth; cv.height = im.naturalHeight;
+      var x = cv.getContext("2d"); x.drawImage(im, 0, 0); var d = x.getImageData(0, 0, cv.width, cv.height), p = d.data;
+      var m = this.COL[col].main, tr = parseInt(m.substr(1, 2), 16), tg = parseInt(m.substr(3, 2), 16), tb = parseInt(m.substr(5, 2), 16), tl = (tr + tg + tb) / 3 || 1;
+      for (var i = 0; i < p.length; i += 4) {
+        var r = p[i], g = p[i + 1], bl = p[i + 2], mx = Math.max(r, g, bl), mn = Math.min(r, g, bl);
+        if (mx - mn > 60) { var k = Math.min(1.5, ((r + g + bl) / 3) / tl); p[i] = Math.min(255, tr * k); p[i + 1] = Math.min(255, tg * k); p[i + 2] = Math.min(255, tb * k); }
+      }
+      x.putImageData(d, 0, 0); t = cv;
+    } catch (e) { t = null; }
+    return (this._tint[key] = t);
+  },
   tinted: function (n, im, col) { // recolor the blue art to a team color (blue parts only; white, black and red stay)
     var key = n + ":" + col; if (this._tint[key] !== undefined) return this._tint[key];
     var t = null;
@@ -112,7 +129,15 @@ var CarArt = {
     this._tint[key] = t; return t;
   },
   draw: function (x, b, view, X, Y, w, o) {
-    o = o || {}; var c = this.COL[o.col || "blue"] || this.COL.blue; this.cn = this.COL[o.col] ? o.col : "blue";
+    o = o || {};
+    // v3.5.2: the Design paint (livery) really repaints the car, also with the championship hex colors
+    var lv = b && b.livery && b.livery !== "orig" ? b.livery : null;
+    if (lv && !this.COL[lv] && /^#[0-9a-f]{6}$/i.test(lv)) {
+      var sh = function (hex, k) { return "#" + [1, 3, 5].map(function (i) { var v = parseInt(hex.substr(i, 2), 16); v = k < 0 ? v * (1 + k) : v + (255 - v) * k; return ("0" + Math.round(v).toString(16)).slice(-2); }).join(""); };
+      this.COL[lv] = { main: lv, dark: sh(lv, -0.3), light: sh(lv, 0.45) };
+    }
+    if (lv && this.COL[lv]) o = Object.assign({}, o, { col: lv });
+    var c = this.COL[o.col || "blue"] || this.COL.blue; this.cn = this.COL[o.col] ? o.col : "blue";
     x.save(); x.translate(X, Y); x.lineJoin = "round"; x.lineCap = "round";
     var h = view === "rear" ? this.rear(x, b, w, c) : this.top(x, b, w, c, o.center);
     x.restore(); return h;

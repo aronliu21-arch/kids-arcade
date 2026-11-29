@@ -1,7 +1,7 @@
 /* ===== Garage: build the car part by part, with demos, choices and a quiz ===== */
 function renderStats(el, b) {
-  var s = carBars(b), rows = [
-    ["最高速度", "Top speed", s.speed], ["上坡力氣", "Hill power", s.hill], ["彎道抓地", "Curve grip", s.grip], ["安全", "Safety", s.safe]];
+  // v3.5.2: the same six stats as Chapter 2's store
+  var st = carStats(b), maxima = [32, 24, 2, 28, 1.6, 1.8], rows = PART_METRICS.map(function (m, i) { return [m[1], m[2], st[m[0]] / maxima[i]]; });
   var prev = el._prev || {}, now = {};
   el.innerHTML = "<b>" + bi("你的車", "Your car") + "</b>" + rows.map(function (r) {
     var v = Math.max(0.04, Math.min(1, r[2])), was = prev[r[1]], d = was == null ? 0 : v - was;
