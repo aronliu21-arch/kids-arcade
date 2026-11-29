@@ -10,10 +10,11 @@
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
 html,body{margin:0;height:100%;background:var(--bg);color:var(--ink);font:600 16px/1.35 system-ui,-apple-system,"PingFang TC","Heiti TC",sans-serif;overflow:hidden}
 button{font:inherit;cursor:pointer;color:inherit}
-.zc{letter-spacing:0;display:inline-flex;align-items:center;vertical-align:middle;margin:0 .1em 0 0;line-height:1.15}
-.zy{display:inline-flex;align-items:center;font-size:.5em;line-height:.98;font-weight:700;color:#555;margin-left:.1em;letter-spacing:0;font-style:normal}
-.zb{display:inline-flex;flex-direction:column;align-items:center}.zb i{font-style:normal;display:block}.zb .zl{line-height:.6}
-.zt{margin-left:.04em;align-self:center;font-size:1.35em;font-weight:900;line-height:1}
+.zc{letter-spacing:0;display:inline-flex;align-items:center;vertical-align:middle;margin:0 .07em 0 0;line-height:1.25;white-space:nowrap;height:1.25em}
+.zy{display:inline-grid;grid-template-columns:.95em .45em;align-items:center;font-size:.35em;line-height:1;font-weight:600;color:#555;margin-left:.12em;letter-spacing:0;font-style:normal;width:1.4em;height:3.4em}
+.zb{display:flex;flex-direction:column;align-items:center;justify-content:center;line-height:1}.zb i{font-style:normal;display:block;line-height:1}.zb .zl{line-height:.35}
+.zt{margin:0;align-self:center;text-align:center;font-size:1.15em;font-weight:700;line-height:1}
+.identityTitle{font-size:clamp(20px,6.5vw,30px);text-align:center;margin:0 0 8px}.identityTitle .bi{align-items:center}.identityForm{display:grid;gap:8px;text-align:left}.identityForm label{display:block;font-size:18px}.identityForm input{display:block;width:100%;font:inherit;font-size:18px;padding:9px;box-sizing:border-box;border:2px solid #1c7ed6;border-radius:9px;background:white;color:#111}.identityForm .bi{align-items:flex-start}.identityTitle .bi .z{white-space:normal}.identityForm .bi .z{line-height:1.4}
 .bi{display:inline-flex;flex-direction:column;align-items:inherit;line-height:1.15}.bi .z{font-weight:900}.bi .e{font-size:.78em;opacity:.85;font-weight:700}
 .title-font{font-family:Bangers,Impact,"Arial Black",sans-serif;letter-spacing:1px}
 .scr{position:fixed;inset:0;display:none;overflow:hidden}.scr.on{display:block}
@@ -477,6 +478,7 @@ Object.assign(ZYC,{"朋":"ㄆㄥˊ","友":"ㄧㄡˇ","族":"ㄗㄨˊ","趕":"ㄍ
 Object.assign(ZYR,{"朋友":"ㄆㄥˊ ˙ㄧㄡ","哥哥":"ㄍㄜ ˙ㄍㄜ","弟弟":"ㄉㄧˋ ˙ㄉㄧ","伯伯":"ㄅㄛˊ ˙ㄅㄛ","爺爺":"ㄧㄝˊ ˙ㄧㄝ","叔叔":"ㄕㄨˊ ˙ㄕㄨ","農夫":"ㄋㄨㄥˊ ㄈㄨ","辛苦":"ㄒㄧㄣ ㄎㄨˇ","步驟":"ㄅㄨˋ ㄗㄡˋ"});
 Object.assign(ZYC,{"賣":"ㄇㄞˋ","八":"ㄅㄚ","引":"ㄧㄣˇ","擎":"ㄑㄧㄥˊ","聲":"ㄕㄥ"});
 Object.assign(ZYR,{"八成":"ㄅㄚ ㄔㄥˊ","引擎":"ㄧㄣˇ ㄑㄧㄥˊ"});
+Object.assign(ZYC,{"命":"ㄇㄧㄥˋ","雄":"ㄒㄩㄥˊ","稱":"ㄔㄥ","取":"ㄑㄩˇ","消":"ㄒㄧㄠ","儲":"ㄔㄨˊ","擇":"ㄗㄜˊ","男":"ㄋㄢˊ","孩":"ㄏㄞˊ","女":"ㄋㄩˇ","建":"ㄐㄧㄢˋ","立":"ㄌㄧˋ","認":"ㄖㄣˋ","返":"ㄈㄢˇ","們":"˙ㄇㄣ","組":"ㄗㄨˇ"});
 /* ===== Story, parts and science content (all bilingual) ===== */
 var CAST = {
   lucas: { zh: "陸晨", en: "Lucas", img: "p_lucas", col: "#f76707", pitch: 1.25 },
@@ -916,19 +918,18 @@ function personalText(value) {
 function applyIdentity() {
   CAST.lucas.zh = heroName(); CAST.lucas.en = heroName();
 }
-function editIdentity(done) {
-  var k = G.kd;
-  ovl("<div class='big'>"+bi("命名你的賽車手","Name your racer")+"</div><div style='display:grid;gap:12px;text-align:left'><label for='heroNameInput'>"+bi("英雄名稱","Hero name")+"<input id='heroNameInput' maxlength='18' autocomplete='off' style='display:block;width:100%;font:inherit;padding:9px;box-sizing:border-box;border:2px solid #1c7ed6;border-radius:9px'></label><label for='teamNameInput'>"+bi("隊伍名稱","Team name")+"<input id='teamNameInput' maxlength='24' autocomplete='off' style='display:block;width:100%;font:inherit;padding:9px;box-sizing:border-box;border:2px solid #1c7ed6;border-radius:9px'></label><div id='identityError' role='alert' style='color:#b42318'></div></div><div class='act'><button class='btn white' id='identityCancel'>"+bi("取消","Cancel")+"</button><button class='btn blue' id='identityOK'>"+bi("儲存","Save")+" ▶</button></div>");
-  $("#heroNameInput").value=k.heroName || "";
-  $("#teamNameInput").value=k.teamName || "";
-  $("#identityCancel").onclick=function(){closeOvl();refreshMenu();};
-  $("#identityOK").onclick=function(){
-    var h=cleanRacerName($("#heroNameInput").value,18), t=cleanRacerName($("#teamNameInput").value,24);
-    if(!h||!t){$("#identityError").textContent="請輸入兩個名稱 · Enter both names";return;}
-    k.heroName=h;k.teamName=t;applyIdentity();save();closeOvl();refreshMenu();if(done)done();
-  };
+function editIdentity(done, kind, required) {
+  kind=kind==="team"?"team":"hero";
+  var k=G.kd, isTeam=kind==="team", field=isTeam?"teamName":"heroName", limit=isTeam?24:18;
+  var title=isTeam?bi("建立隊伍","Name your team"):bi("英雄名稱","Name your hero");
+  ovl("<div class='identityTitle'>"+title+"</div><div class='identityForm'><label for='identityInput'>"+(isTeam?bi("隊伍名稱","Team name"):bi("英雄名稱","Hero name"))+"<input type='text' inputmode='text' id='identityInput' maxlength='"+limit+"' autocomplete='off' autocapitalize='words' spellcheck='false'></label><div id='identityError' role='alert' style='color:#b42318'></div></div><div class='act'>"+(required?"":"<button class='btn white' id='identityCancel'>"+bi("取消","Cancel")+"</button>")+"<button class='btn blue' id='identityOK'>"+bi("儲存","Save")+" ▶</button></div>");
+  var input=$("#identityInput");input.value=k[field]||"";
+  if($("#identityCancel"))$("#identityCancel").onclick=function(){closeOvl();refreshMenu();};
+  function confirmName(){var name=cleanRacerName(input.value,limit);if(!name){$("#identityError").innerHTML=bi("請輸入名稱","Enter a name");return;}k[field]=name;if(isTeam)k.teamFormed=true;applyIdentity();save();input.blur();closeOvl();refreshMenu();if(done)done();}
+  $("#identityOK").onclick=confirmName;
+  input.addEventListener("keydown",function(e){if(e.key==="Enter"&&!e.isComposing){e.preventDefault();confirmName();}});
 }
-function ensureIdentity(done) { if(!G.kd.heroName||!G.kd.teamName)editIdentity(done);else {applyIdentity();done();} }
+function ensureIdentity(done) { if(!G.kd.heroName)editIdentity(done,"hero",false);else {applyIdentity();done();} }
 
 
 function freshKid() { return { stage: "shop", step: 0, build: JSON.parse(JSON.stringify(DEFAULT_BUILD)), points: 0, quizDone: {}, ep1: false, races: 0, settings: {} }; }
@@ -1045,8 +1046,10 @@ function storyLine() {
   Read.pair(ln[1], ln[2], c.pitch);
 }
 function storyNext() {
+  if($("#ovl").classList.contains("on"))return;
   Read.stop(); sfx("tap");
   var sc = SCENES[Story.key];
+  if(Story.key==="win" && Story.i===3 && !G.kd.teamFormed){editIdentity(function(){storyNext();},"team",true);return;}
   if (++Story.i >= sc.lines.length) { var f = Story.done; Story.done = null; if (f) f(); return; }
   storyLine();
 }
@@ -3050,7 +3053,7 @@ Object.keys(C2G.LOCS).forEach(function (k) {
     go(st === "done" ? (G.kd.stage = "shop", G.kd.step = 0, "shop") : st || "shop");
     });
   };
-  $("#bIdentity").onclick=function(){if(!G.kd||G.kid!==activeProfile)pickKid(activeProfile);editIdentity();};
+  $("#bIdentity").onclick=function(){if(!G.kd||G.kid!==activeProfile)pickKid(activeProfile);if(G.kd.teamFormed||G.kd.ep1){ovl("<div class='identityTitle'>"+bi("名稱","Names")+"</div><div class='act'><button class='btn white' id='editHero'>"+bi("英雄名稱","Hero name")+"</button><button class='btn blue' id='editTeam'>"+bi("隊伍名稱","Team name")+"</button><button class='btn white' id='editClose'>"+bi("取消","Cancel")+"</button></div>");$("#editHero").onclick=function(){editIdentity(null,"hero");};$("#editTeam").onclick=function(){editIdentity(null,"team");};$("#editClose").onclick=closeOvl;}else editIdentity(null,"hero");};
   $("#pTester").onclick = function () { sfx("tap"); testerMenu(); };
   $("#bLang").onclick = function () { sfx("tap"); Read.setLang({ both: "zh", zh: "en", en: "both" }[Read.lang]); };
   $("#bVoice").onclick = function () { try { KAVoice.picker(); } catch (e) {} };
@@ -3100,6 +3103,6 @@ window.__test = {
   }
 };
 </script>
-<div id="kaVer" data-v="2.9" data-d="2026-11-28">v2.9 · 2026-11-28</div>
+<div id="kaVer" data-v="3.0" data-d="2026-11-28">v3.0 · 2026-11-28</div>
 </body>
 </html>
