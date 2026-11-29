@@ -58,7 +58,11 @@ var Read = {
     var t = this.LANGS[l]; this.pair(t[1], t[2]);
   },
   pair: function (z, e, pitch, onEnd) {
-    if (!this.on || !window.KAVoice) { if (onEnd) onEnd(); return; }
+    if (!this.on) { if (onEnd) onEnd(); return; }
+    this.say(z, e, pitch, onEnd);
+  },
+  say: function (z, e, pitch, onEnd) {
+    if (!window.KAVoice) { if (onEnd) onEnd(); return; }
     z=personalText(z); e=personalText(e);
     if (this.lang === "zh" && z) e = ""; else if (this.lang === "en" && e) z = "";
     try { KAVoice.stop(); KAVoice.sayParts([[e, "en-US"], [z, "zh-TW"]].filter(function (p) { return p[0]; }), { pitch: pitch || 1, onEnd: onEnd }); } catch (x) { if (onEnd) onEnd(); }

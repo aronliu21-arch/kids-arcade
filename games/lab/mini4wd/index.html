@@ -901,7 +901,11 @@ var Read = {
     var t = this.LANGS[l]; this.pair(t[1], t[2]);
   },
   pair: function (z, e, pitch, onEnd) {
-    if (!this.on || !window.KAVoice) { if (onEnd) onEnd(); return; }
+    if (!this.on) { if (onEnd) onEnd(); return; }
+    this.say(z, e, pitch, onEnd);
+  },
+  say: function (z, e, pitch, onEnd) {
+    if (!window.KAVoice) { if (onEnd) onEnd(); return; }
     z=personalText(z); e=personalText(e);
     if (this.lang === "zh" && z) e = ""; else if (this.lang === "en" && e) z = "";
     try { KAVoice.stop(); KAVoice.sayParts([[e, "en-US"], [z, "zh-TW"]].filter(function (p) { return p[0]; }), { pitch: pitch || 1, onEnd: onEnd }); } catch (x) { if (onEnd) onEnd(); }
@@ -4085,7 +4089,9 @@ EXPANSION_PARTS.filter(function (part) { return part.slot === "roller"; }).forEa
     sfx("pop"); var c = Race.cars && Race.cars[0];
     if (c) { var p = Race.pos(c); Race.fx.push({ x: p.x, y: p.y - 2, vx: 0, vy: -6, life: 0.6 }); }
     var lines = [["衝啊！藍色閃電！", "Go, Blue Bolt!"], ["加油！加油！", "Go, go, go!"], ["相信你的車！", "Trust your car!"]];
-    Race.tick(lines[Math.random() * lines.length | 0]);
+    var line = lines[Math.floor(Math.random() * lines.length)];
+    Race.tick(line);
+    if (!KAKit.muted()) Read.say(line[0], line[1]);
   };
   addEventListener("resize", function () { if (CUR === "sRace") { Race.resize(); Race.draw(); } });
   ["hero-B1_neutral","hero-G1_neutral", "p_max", "p_kai", "bg_shop"].forEach(function (n) { new Image().src = A(n); });
@@ -4114,6 +4120,6 @@ window.__test = {
   }
 };
 </script>
-<div id="kaVer" data-v="3.4.3" data-d="2026-11-28">v3.4.3 · 2026-11-28</div>
+<div id="kaVer" data-v="3.4.4" data-d="2026-11-28">v3.4.4 · 2026-11-28</div>
 </body>
 </html>

@@ -62,3 +62,7 @@ Release commit [3372eaf](https://github.com/aronliu21-arch/kids-arcade/commit/33
 
 - At phone portrait, phone landscape and tablet landscape sizes, tapped words in a racer bio, story dialogue and a garage lesson. Checked the voice payload for the single tapped token and correct language, including Chinese with English-only automatic narration. Confirmed word taps do not advance the story, Next still works and the full lesson speaker still sends both passages.
 - Ran the Hills practice track in top and chase camera views. The repeated ramp arrows are gone. The road's slope colors, simple bilingual slope labels and racing physics remain.
+
+## v3.4.4 regression check
+
+- Tapped Cheer during a practice race and checked that its displayed team line was sent to the voice interface for bilingual, Chinese-only and English-only modes. Verified the manual button with automatic narration off and verified global mute suppressed it. Timing mode still delegates the button to Boost.

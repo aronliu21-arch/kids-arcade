@@ -67,7 +67,9 @@
     sfx("pop"); var c = Race.cars && Race.cars[0];
     if (c) { var p = Race.pos(c); Race.fx.push({ x: p.x, y: p.y - 2, vx: 0, vy: -6, life: 0.6 }); }
     var lines = [["衝啊！藍色閃電！", "Go, Blue Bolt!"], ["加油！加油！", "Go, go, go!"], ["相信你的車！", "Trust your car!"]];
-    Race.tick(lines[Math.random() * lines.length | 0]);
+    var line = lines[Math.floor(Math.random() * lines.length)];
+    Race.tick(line);
+    if (!KAKit.muted()) Read.say(line[0], line[1]);
   };
   addEventListener("resize", function () { if (CUR === "sRace") { Race.resize(); Race.draw(); } });
   ["hero-B1_neutral","hero-G1_neutral", "p_max", "p_kai", "bg_shop"].forEach(function (n) { new Image().src = A(n); });
