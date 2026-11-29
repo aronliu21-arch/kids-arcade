@@ -50,3 +50,10 @@ Release commit [3372eaf](https://github.com/aronliu21-arch/kids-arcade/commit/33
 **Release decision.** The campaign is playable on GitHub Pages under Tester. Physical Safari, device voices, full contextual pronunciation review and end-to-end dashboard delivery remain acceptance checks for the children's Arcade listing.
 
 **Start instructions.** Tap Start, Tester, then Ch 2: cup day for the short route into the competition town. Choose and name a hero. Race route opens the chapter stops and walkable discoveries. Race arena opens tuning, teammate selection, pit lessons, automatic races and timing races. To play from the beginning, choose the main Racer button at the menu.
+
+## v3.4.2 regression checks
+
+- Won the Taipei Final, chose **Back to town**, and verified that the first ending played. Interrupted it and recovered it from the earned chapter's route tab. Verified that an older save with a recorded win and no ending flag could also open the scene.
+- Ran the starter loss at 844×390. The result offered a specific upgrade based on a comparison of simulated lap times. **Tune and retry** was immediately reachable, and the shop button opened the recommended part. The custom hero name appeared once in the live board and result.
+- At all five viewport sizes, chose each of the ten racers and checked their unique bilingual descriptions. The white Back button displayed dark Chinese text. Story dialogue showed one hero name and used the full-size scene character without the inset portrait. Naming dialogs likewise use one image.
+- Verified the battery lesson's merged card sends both passages to narration automatically and on replay. Checked both bilingual and Chinese-only payloads through the shared voice interface. Physical device audio remains a separate check.

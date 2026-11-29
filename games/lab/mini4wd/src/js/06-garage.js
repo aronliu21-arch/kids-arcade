@@ -35,13 +35,15 @@ var Garage = {
     $("#gTitle").innerHTML = "<span class='gfull'>" + bi("組裝你的四驅車", "Build your Mini 4WD") + "</span><span class='gpart'>" + bi(p.zh, p.en) + "</span>";
     this.slots();
     var c = $("#gCard");
+    var lesson = [p.what[0] + " " + p.sci[0], p.what[1] + " " + p.sci[1]];
+    function readLesson() { Read.pair(lesson[0], lesson[1]); }
     c.innerHTML = "<div class='top'><img class='pimg' src='" + A(p.img) + "' alt=''><h2>" + bi(p.zh, p.en) + "</h2></div>" +
-      "<div class='box what'><span class='lab'>🔧</span><span class='txt'>" + bi(p.what[0], p.what[1]) + "</span><button class='say' data-r='what'>🔊</button></div>" +
-      "<div class='box sci'><span class='lab'>🔬</span><span class='txt'>" + bi(p.sci[0], p.sci[1]) + "</span><button class='say' data-r='sci'>🔊</button></div>" +
+      "<div class='box what'><span class='lab' aria-hidden='true'>🔧</span><span class='txt'>" + bi(lesson[0], lesson[1]) +
+      "</span><button class='say' id='readGarageLesson' aria-label='朗讀課程 · Read lesson'>🔊</button></div>" +
       (p.demo ? "<div class='demo' id='demo'></div>" : "") +
       (p.pick ? pickHTML(p.pick, k.build, false) : "") +
       "<div class='act'><button class='btn blue' id='gInstall'>🔧 " + bi("裝上去", "Install") + " ▶</button></div>";
-    $$(".say", c).forEach(function (b) { b.onclick = function () { var t = p[b.dataset.r]; Read.pair(t[0], t[1]); }; });
+    $("#readGarageLesson").onclick = readLesson;
     $$(".opt", c).forEach(function (b) {
       b.onclick = function () {
         sfx("pop"); k.build[b.dataset.k] = b.dataset.v; self.picked = true; save();
@@ -55,7 +57,7 @@ var Garage = {
     this.gate();
     $("#sGarage .gwrap").scrollTop = 0;
     Pager.fit(c);
-    Read.pair(p.what[0], p.what[1]);
+    readLesson();
   },
   gate: function () { var b = $("#gInstall"); if (b) b.disabled = !(this.picked && this.demoOk); },
   quiz: function () {

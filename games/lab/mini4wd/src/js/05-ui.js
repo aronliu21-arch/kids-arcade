@@ -9,6 +9,11 @@ var AVATAR_COLORS = { B1:"#1971c2",B2:"#d9480f",B3:"#2b8a3e",B4:"#c92a2a",B5:"#7
 function validAvatar(id){return typeof id==="string" && /^[BG][1-5]$/.test(id);}
 function cleanRacerName(value, limit) { return String(value || "").normalize("NFC").replace(/[^\p{L}\p{M}\p{N} _'\-]/gu, "").replace(/\s+/g," ").trim().slice(0,limit); }
 function heroName() { return G&&G.kd && cleanRacerName(G.kd.heroName,18) || "Racer"; }
+function racerLabel(id, stacked) {
+  if (id === "lucas") return G.kd && G.kd.heroName ? zh(heroName()) : bi("賽車手", "Racer");
+  var racer = CAST[id];
+  return zh(racer.zh) + (stacked ? "<small>" + esc(racer.en) + "</small>" : " " + esc(racer.en));
+}
 function teamName() { return G&&G.kd && G.kd.teamFormed && cleanRacerName(G.kd.teamName,24) || "Blue Bolt"; }
 function heroAsset(mood,id){id=validAvatar(id)?id:G&&G.kd&&validAvatar(G.kd.avatar)?G.kd.avatar:"B1";return "hero-"+id+"_"+(["body","neutral","happy","determined"].includes(mood)?mood:"neutral");}
 function personalText(value) {
@@ -19,6 +24,18 @@ function applyIdentity() {
   CAST.lucas.zh = G.kd&&G.kd.heroName ? heroName() : "賽車手"; CAST.lucas.en = heroName();
   CAST.lucas.img=heroAsset("neutral");CAST.lucas.col=AVATAR_COLORS[id]||"#1c7ed6";CAST.lucas.pitch=validAvatar(id)&&id[0]==="G"?1.35:1.2;
 }
+var AVATAR_PROFILES = {
+  B1: ["藍色試車手", "Blue Test Driver", "放學後常到河邊試車。每次只換一個零件，再記下圈速。", "Tests cars by the river after school. Changes one part at a time and records the lap times."],
+  B2: ["修車小幫手", "Workshop Helper", "從幫忙修腳踏車開始，練出一雙靈巧的手。最喜歡讓舊零件再派上用場。", "Learned to fix things by helping with bicycles. Loves giving old parts a second run."],
+  B3: ["綠衣探險家", "Trail Scout", "愛把公園裡的小路畫成地圖。到新賽場，總會先去看看哪裡有急彎。", "Maps the little paths through the park. At a new track, scouts the tight corners first."],
+  B4: ["紅衣衝刺手", "Red Sprinter", "喜歡在操場計時，也愛看車子衝過終點。輸了就回去找能快一點的方法。", "Times laps on the playground and loves a close finish. After a loss, looks for one way to get faster."],
+  B5: ["銀髮零件迷", "Silver-Haired Tinkerer", "收藏各種齒輪，還會把壞掉的玩具拆開研究。常想到別人沒試過的組法。", "Collects gears and takes broken toys apart to see how they work. Often tries a build nobody else has considered."],
+  G1: ["精準記錄員", "Lap-Time Detective", "把每次練習的圈速寫進小本子。最開心的是找到車子忽快忽慢的原因。", "Keeps every practice lap in a notebook. Loves solving the mystery of a car that changes speed."],
+  G2: ["陽光設計師", "Sunny Designer", "先在紙上畫出喜歡的車殼，再想辦法做出來。也會幫隊友設計隊徽。", "Sketches car bodies before building them. Makes team logos for friends."],
+  G3: ["彎道觀察家", "Corner Watcher", "喜歡觀察輪子在不同路面上怎麼轉。別人看直線，她常在彎道旁找到答案。", "Watches how wheels behave on different surfaces. Often finds the answer by watching a corner."],
+  G4: ["公園尋寶家", "Park Explorer", "週末會去公園找有趣的小東西。遇到新零件，會先猜猜它能做什麼。", "Spends weekends looking for little discoveries in the park. Guesses what new parts do before testing them."],
+  G5: ["耐心練習生", "Steady Racer", "喜歡跟朋友一起練習。就算第一圈不順，也會慢慢調整到車子跑穩。", "Likes practicing with friends. If the first lap goes poorly, keeps tuning until the car runs smoothly."]
+};
 var AvatarSelect={gender:null,draft:null,done:null};
 function renderAvatarSelect(){
   var a=AvatarSelect;
@@ -26,10 +43,28 @@ function renderAvatarSelect(){
   $("#genderBoy").innerHTML=bi("男孩","Boy");$("#genderGirl").innerHTML=bi("女孩","Girl");
   $("#avatarCancel").innerHTML=bi("返回","Back");$("#avatarContinue").innerHTML=bi("繼續","Continue")+" ▶";
   $$("#genderRow [data-gender]").forEach(function(b){var on=b.dataset.gender===a.gender;b.classList.toggle("sel",on);b.setAttribute("aria-pressed",String(on));});
-  $("#avatarGrid").innerHTML=a.gender?AVATARS[a.gender].map(function(id,i){return "<button type='button' class='avatarCard"+(id===a.draft?" sel":"")+"' data-avatar='"+id+"' aria-label='Appearance "+(i+1)+"' aria-pressed='"+String(id===a.draft)+"'><img src='"+A(heroAsset("body",id))+"' alt=''><b>"+id+"</b></button>";}).join(""):"";
-  $("#selectHint").innerHTML=a.gender?bi("選擇你喜歡的角色","Pick one appearance"):bi("先選男孩或女孩","Choose boy or girl first");
-  $("#avatarContinue").disabled=!validAvatar(a.draft);
-  $$("#avatarGrid [data-avatar]").forEach(function(b){b.onclick=function(){if(!validAvatar(b.dataset.avatar))return;a.draft=b.dataset.avatar;sfx("tap");renderAvatarSelect();};});
+  $("#avatarGrid").innerHTML = a.gender ? AVATARS[a.gender].map(function (id) {
+    var profile = AVATAR_PROFILES[id];
+    return "<button type='button' class='avatarCard" + (id === a.draft ? " sel" : "") +
+      "' data-avatar='" + id + "' aria-pressed='" + (id === a.draft) +
+      "' style='--racer-accent:" + AVATAR_COLORS[id] + "'><img src='" + A(heroAsset("body", id)) +
+      "' alt=''><span class='avatarLabel'>" + bi(profile[0], profile[1]) + "</span></button>";
+  }).join("") : "";
+  var profile = AVATAR_PROFILES[a.draft];
+  var details = $("#selectHint");
+  details.classList.toggle("avatarBio", !!profile);
+  details.innerHTML = profile ?
+    "<strong>" + bi(profile[0], profile[1]) + "</strong>" + bi(profile[2], profile[3]) :
+    a.gender ? bi("點選角色，看看他的故事。", "Choose a racer to read their story.") : bi("先選男孩或女孩", "Choose boy or girl first");
+  $("#avatarContinue").disabled = !profile;
+  $$("#avatarGrid [data-avatar]").forEach(function (button) {
+    button.onclick = function (event) {
+      a.draft = button.dataset.avatar;
+      sfx("tap");
+      renderAvatarSelect();
+      if (event.detail === 0) $("#avatarGrid [data-avatar='" + a.draft + "']").focus();
+    };
+  });
 }
 function chooseAvatar(done){
   var id=G.kd.avatar;AvatarSelect={gender:validAvatar(id)?id[0]:null,draft:validAvatar(id)?id:null,done:done};
@@ -44,7 +79,7 @@ function editIdentity(done, kind, required) {
   var limit = isTeam || isCar ? 24 : 18;
   var title = isCar ? bi("替車子取名", "Name your car") : isTeam ? bi("建立隊伍", "Name your team") : bi("英雄名稱", "Name your hero");
   var label = isCar ? bi("車子名稱", "Car name") : isTeam ? bi("隊伍名稱", "Team name") : bi("英雄名稱", "Hero name");
-  var preview="<div class='identityHero'><img src='"+A(heroAsset("body"))+"' alt=''><img class='face' src='"+A(heroAsset(isTeam?"happy":"neutral"))+"' alt=''></div>";
+  var preview="<div class='identityHero'><img src='"+A(heroAsset("body"))+"' alt=''></div>";
   ovl("<div class='identityTitle'>"+title+"</div>"+preview+"<div class='identityForm'><label for='identityInput'>"+label+"<input type='text' inputmode='text' id='identityInput' maxlength='"+limit+"' autocomplete='off' autocapitalize='words' spellcheck='false'></label><div id='identityError' role='alert' style='color:#b42318'></div></div><div class='act'>"+(required?"":"<button class='btn white' id='identityCancel'>"+bi("取消","Cancel")+"</button>")+"<button class='btn blue' id='identityOK'>"+bi("儲存","Save")+" ▶</button></div>",true);
   var input=$("#identityInput");input.value=k[field]||"";
   if($("#identityCancel"))$("#identityCancel").onclick=function(){closeOvl();refreshMenu();};
@@ -174,8 +209,7 @@ function playScene(key, done) {
 function storyLine() {
   var sc = SCENES[Story.key], ln = sc.lines[Story.i], who = ln[0], c = CAST[who];
   var L = $(".por.L"), R = $(".por.R"), d = $("#dlg");
-  var face=$("#dlgHeroFace"), speaking=who==="lucas", mood=Story.key==="win"?"happy":/[！!]/.test(ln[1])?"determined":"neutral";
-  face.hidden=!speaking;$(".dialogueCopy",d).classList.toggle("hasHeroFace",speaking);if(speaking)face.src=A(heroAsset(mood));else face.removeAttribute("src");
+  var speaking = who === "lucas";
   if (speaking) { L.src = A(heroAsset("body")); L.classList.add("on", "hero"); }
   else if (who !== "narr") {
     var portrait = c.img;
@@ -193,7 +227,7 @@ function storyLine() {
   L.classList.toggle("talk", who === "lucas"); R.classList.toggle("talk", who !== "lucas" && who !== "narr");
   L.classList.toggle("dim", who !== "lucas" && who !== "narr"); R.classList.toggle("dim", who === "lucas");
   d.classList.toggle("narr", who === "narr");
-  var nm = $(".nm", d); nm.innerHTML = who === "narr" ? "" : zh(c.zh) + " " + esc(c.en); nm.style.background = c.col;
+  var nm = $(".nm", d); nm.innerHTML = who === "narr" ? "" : racerLabel(who); nm.style.background = c.col;
   $(".zh", d).innerHTML = zh(personalText(ln[1])); $(".en", d).textContent = personalText(ln[2]);
   Read.pair(ln[1], ln[2], c.pitch);
 }

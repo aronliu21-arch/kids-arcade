@@ -824,6 +824,15 @@ var C2G = {
       };
     });
   },
+  chapterEnding: function (chapter, done) {
+    var c = C2S.get();
+    playScene("cup-" + (chapter - 1) + "-end", function () {
+      c.chapterEndings = c.chapterEndings || {};
+      c.chapterEndings[chapter] = true;
+      save();
+      done();
+    });
+  },
   route: function (chapter) {
     var c = C2S.get(), self = this, next = C2S.nextCup(c);
     chapter = chapter || (next || C2.CUPS[24]).chapter;
@@ -841,12 +850,17 @@ var C2G = {
       return "<div class='routeStop'><button class='btn white' data-stop='" + cup.id + "'" + (open ? "" : " disabled") + ">" +
         bi(cup.zh, cup.en) + " · " + bi(cup.location[0], cup.location[1]) + "</button><div>" + status + "</div></div>";
     }).join("");
-    var card = this.card("<div class='c2slots'>" + tabs + "</div><h2>" + bi(current.title[0], current.title[1]) + "</h2>" + stops +
+    var finale = C2.CUPS[chapter * 5 - 1];
+    var ending = C2S.won(c, finale) ? "<button class='btn white' id='routeEnding'>" + bi("觀看章節結局", "Watch chapter ending") + "</button>" : "";
+    var card = this.card("<div class='c2slots'>" + tabs + "</div><h2>" + bi(current.title[0], current.title[1]) + "</h2>" + ending + stops +
       "<div class='act'><button class='btn white' id='routeBack'>" + bi("回小鎮", "Back to town") + "</button></div>", { scroll: true });
     $$("[data-chapter]", card).forEach(function (b) { b.onclick = function () { self.route(+b.dataset.chapter); }; });
     $$("[data-stop]", card).forEach(function (b) {
       b.onclick = function () { self.scout(C2.CUPS.find(function (cup) { return cup.id === b.dataset.stop; })); };
     });
+    if (ending) $("#routeEnding").onclick = function () {
+      self.chapterEnding(chapter, function () { self.route(chapter); });
+    };
     $("#routeBack").onclick = function () { self.town(); };
   },
   scout: function (cup) {
@@ -1022,6 +1036,31 @@ var C2G = {
     while (!R.done && !R.out && t < 400) { R.step(1 / 30); t += 1 / 30; }
     TRACK = old; return { t: R.t, out: R.out };
   },
+  retryTip: function (c, cup, res) {
+    if (res.out) return { slot: "roller", copy: ADVICE.crash };
+    var baseline = this.estimate(Team.build(c, c.build), cup.track, cup.laps).t;
+    var choices = [["motor", "turbo"], ["gear", "power"], ["gear", "super"], ["tire", "soft"], ["roller", "bearing"], ["body", "sleek"]];
+    var best = null;
+    choices.forEach(function (choice) {
+      var slot = choice[0], id = choice[1];
+      if (c.build[slot] === id) return;
+      var build = Object.assign({}, c.build, { [slot]: id });
+      var trial = this.estimate(Team.build(c, build), cup.track, cup.laps);
+      if (!trial.out && trial.t < baseline - 0.15 && (!best || trial.t < best.time)) {
+        best = { slot: slot, part: C2S.part(slot, id), time: trial.t };
+      }
+    }, this);
+    if (!best) return { copy: TRACKNOTE[cup.track] };
+    var gain = (baseline - best.time).toFixed(1);
+    var owned = C2S.has(c, best.slot, best.part.v);
+    best.copy = [
+      "試試" + best.part.zh + "。在這條跑道上，預估可以快 " + gain + " 秒。" + (owned ? "你已經有這個零件。" : "模型店有賣。"),
+      "Try " + best.part.en + ". The practice estimate is " + gain + " seconds faster on this track. " +
+        (owned ? "You already own this part." : "Find it in the hobby store.")
+    ];
+    best.shop = !owned;
+    return best;
+  },
   cupResult: function (cup, res) {
     var c = C2S.get(), self = this, place = res.place, prize = !res.out && place <= 3 ? cup.prize[place - 1] : 0;
     if (prize && Team.active(c, "benny")) prize += 30 * Team.level(c, "benny");
@@ -1041,32 +1080,43 @@ var C2G = {
     save();
     var winner = res.order[0], friend = winner === "lucas" ? (res.order[1] || "kai") : winner;
     var line = winner === "lucas" ? [CAST[friend].zh + "：「恭喜你！下次我會更快喔！」", CAST[friend].en + ": \"Congrats! I'll be faster next time!\""] : [CAST[winner].zh + "：「好精彩的比賽！你的車也很快！」", CAST[winner].en + ": \"What a great race! Your car is fast too!\""];
+    var retry = won ? null : this.retryTip(c, cup, res);
+    var ending = won && cup.week % 5 === 0 && !(c.chapterEndings && c.chapterEndings[cup.chapter]);
     this.frame([cup.zh + " 結果", cup.en + " results"]);
-    this.card("<img class='resultHero' src='"+A(heroAsset(!res.out&&place===1?"happy":"determined"))+"' alt=''><div class='big'>" + (res.out ? "💥" : cup.trophy[place - 1] || "🏁") + " " + bi(res.out ? "脫軌" : "第 " + place + " 名", res.out ? "Course out" : "Place " + place) + "</div>" +
-      "<div class='c2sub'>" + res.order.map(function (w, i) { return (i + 1) + ". " + zh(CAST[w].zh) + " " + esc(CAST[w].en); }).join(" · ") + "</div>" +
-      "<div class='tip'>" + bi(line[0], line[1]) + "</div>" +
+    this.card("<div class='act cupResultActions'><button class='btn white' id='crOk'>" + bi("回小鎮", "Back to town") +
+      "</button>" + (retry && retry.shop ? "<button class='btn white' id='crShop'>" + bi("查看推薦零件", "View suggested part") + "</button>" : "") +
+      "<button class='btn blue' id='crNext'>" + (won && next ? bi("下一場", "Next race") :
+        won ? bi("旅行地圖", "Race route") : bi("調整再試", "Tune and retry")) + "</button></div>" +
+      "<div class='big'>" + (res.out ? "💥" : cup.trophy[place - 1] || "🏁") + " " + bi(res.out ? "脫軌" : "第 " + place + " 名", res.out ? "Course out" : "Place " + place) + "</div>" +
+      (retry ? "<div class='tip'>" + bi(retry.copy[0], retry.copy[1]) + "</div>" : "") +
+      "<div class='c2sub'>" + res.order.map(function (w, i) { return (i + 1) + ". " + racerLabel(w); }).join(" · ") + "</div>" +
+      "<img class='resultHero' src='"+A(heroAsset(won?"happy":"determined"))+"' alt=''><div class='tip'>" + bi(line[0], line[1]) + "</div>" +
       (prize ? "<div class='tip'>💰 " + bi("獎金 " + prize + " 元，獎盃放在家裡的獎盃架！", "Prize NT$" + prize + ". The trophy goes on your shelf at home!") + "</div>" : "") +
       "<div class='tip' style='background:#fff4e6'>🎁 " + bi("神秘禮物：" + gift.zh, "Mystery gift: " + gift.en) + "</div>" +
-      (res.out ? "<div class='tip'>" + bi(ADVICE.crash[0], ADVICE.crash[1]) + "</div>" : "") +
       (res.timing ? "<div class='tip'>" + bi("成功加速 " + res.timing.hits + " 次，共嘗試 " + res.timing.tries + " 次。",
         res.timing.hits + " successful boosts in " + res.timing.tries + " attempts.") + "</div>" : "") +
-      "<div class='tip'>" + (won ? (next ? bi("下一場：" + next.zh, "Next race: " + next.en) :
-        bi("你是世界冠軍！", "You're the World Champion!")) : bi("調整零件，再試一次！", "Tune your parts and try again!")) + "</div>" +
-      "<div class='act'><button class='btn white' id='crOk'>" + bi("回小鎮", "Back to town") +
-      "</button><button class='btn blue' id='crNext'>" + (won && next ? bi("下一場", "Next race") : bi("再跑一次", "Race again")) + "</button></div>");
-    Read.pair(line[0], line[1]); sfx(place === 1 && !res.out ? "win" : "pop");
-    $("#crOk").onclick = function () { Read.stop(); self.town(); };
-    $("#crNext").onclick = function () {
+      (won ? "<div class='tip'>" + (next ? bi("下一場：" + next.zh, "Next race: " + next.en) :
+        bi("你是世界冠軍！", "You're the World Champion!")) + "</div>" : ""), { scroll: true });
+    var spoken = retry ? retry.copy : line;
+    Read.pair(spoken[0], spoken[1]); sfx(won ? "win" : "pop");
+    function leave(done) {
       Read.stop();
-      var advance = function () {
-        if (!won) return self.pit(cup);
+      if (ending) self.chapterEnding(cup.chapter, done);
+      else done();
+    }
+    $("#crOk").onclick = function () { leave(function () { self.town(); }); };
+    $("#crNext").onclick = function () {
+      leave(function () {
+        if (!won) return self.pit(cup, retry.slot);
         if (next) return self.enterCup(next);
         self.route(cup.chapter);
-      };
-      if (won && cup.week % 5 === 0 && !(previous && previous.place === 1 && !previous.out)) {
-        return playScene("cup-" + (cup.chapter - 1) + "-end", advance);
-      }
-      advance();
+      });
+    };
+    if (retry && retry.shop) $("#crShop").onclick = function () {
+      Read.stop();
+      self.shopSlot = retry.slot;
+      self.sel = retry.slot + ":" + retry.part.v;
+      self.shop("buy");
     };
   }
 };
