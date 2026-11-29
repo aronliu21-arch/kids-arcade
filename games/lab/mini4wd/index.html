@@ -645,6 +645,15 @@ img.food.big{height:58px;max-width:80px}
 .benchIntro{font-size:.86rem;font-weight:700}
 .benchHeading{margin:4px 0;font-size:1rem}
 .shopGrid .opt[hidden]{display:none}
+
+/* Enlarge store art without resizing the assembly garage tiles. */
+#sC2.catalogOpen .shopGrid{grid-auto-rows:94px}
+#sC2.catalogOpen #c2Card .shopGrid .opt .thumb{width:100%;height:52.2px;flex:none}
+#sC2.catalogOpen #c2Card .shopGrid .compactLock .thumb{height:41.4px}
+@media(max-height:500px){
+  #sC2.catalogOpen .shopGrid{grid-auto-rows:80px}
+  #sC2.catalogOpen #c2Card .shopGrid .opt .thumb{height:41.4px}
+}
 </style>
 </head>
 <body>
@@ -5149,6 +5158,6 @@ window.__test = {
   }
 };
 </script>
-<div id="kaVer" data-v="3.4.10" data-d="2026-11-29">v3.4.10 · 2026-11-29</div>
+<div id="kaVer" data-v="3.4.11" data-d="2026-11-29">v3.4.11 · 2026-11-29</div>
 </body>
 </html>
