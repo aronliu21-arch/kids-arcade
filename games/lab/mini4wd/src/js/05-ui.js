@@ -149,7 +149,7 @@ var Pager = {
     if (act) { act.__home = act.parentNode; act.__next = act.nextSibling; nav.appendChild(act); card.__act = act; }
     card.appendChild(nav); card.classList.add("paged");
     var cs = getComputedStyle(card);
-    var avail = card.clientHeight - parseFloat(cs.paddingTop) - parseFloat(cs.paddingBottom) - nav.offsetHeight - 10;
+    var avail = card.clientHeight - parseFloat(cs.paddingTop) - parseFloat(cs.paddingBottom) - nav.offsetHeight - 18;
     $$(":scope > .pin", card).forEach(function (pn) { avail -= pn.getBoundingClientRect().height + 6; });
     var pages = [[]], h = 0;
     // v3.5.2: a block taller than a page (a grid of options, a list of places) is split into its own items
@@ -336,6 +336,6 @@ function finishEpisode() {
     "<div class='tip' style='background:#fff4e6'>🚧 " + bi("賽車旅程開放了：第一站是台北！", "The racing campaign is open. First stop: Taipei!") + "</div>" +
     "<div class='act'><button class='btn blue' id='rContinue'>" + bi("開始賽車旅程", "Start the racing campaign") + "</button></div>");
   sfx("win");
-  Read.pair(TIP[0], TIP[1]);
+  var all = textOf($("#ovlCard")); Read.pair(all[0], all[1]); // read the whole result card, not only the tip
   $("#rContinue").onclick = function () { Read.stop(); go("c2"); };
 }

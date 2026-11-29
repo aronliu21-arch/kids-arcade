@@ -40,8 +40,8 @@ var SCENES = {
     ["rex", "嗯……上坡要有力氣。下次我也試試力量齒輪。", "That hill took power. I might try power gears next time."],
     ["kai", "陸晨，我們一起研究彎道吧！我們組一隊！", "Lucas, let's work on cornering together. We can form a team!"],
     ["benny", "我也要！我負責加油，也要學組車！", "Me too! I'll cheer, and I'll learn to build!"],
-    ["lucas", "好！我們就叫藍色閃電隊！從社區盃一路挑戰世界大賽！", "Yes! We're Team Blue Bolt! From the Neighborhood Cup all the way to Worlds!"],
-    ["narr", "第一集完。待續……", "End of Episode 1. To be continued..."]
+    ["lucas", "好！我們就叫藍色閃電隊！從社區盃一路挑戰世界大賽！", "Yes! We're Team Blue Bolt! From the Neighborhood Cup all the way to Worlds!"]
+
   ]}
 };
 

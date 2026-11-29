@@ -188,7 +188,7 @@ var Race = {
     function E(p, off, z) { return self.P(p.x + Math.cos(p.h + Math.PI / 2) * off, p.y + Math.sin(p.h + Math.PI / 2) * off, z); }
     function poly(ps, fill) { x.beginPath(); ps.forEach(function (p, i) { i ? x.lineTo(p[0], p[1]) : x.moveTo(p[0], p[1]); }); x.closePath(); x.fillStyle = fill; x.fill(); }
     var a = q.a, b = q.b, ta = q.za + T, tb = q.zb + T;
-    if (q.hill && q.i % 8 === 0 && q.za > 0.6) { // pillar under the ramp
+    if (false) { // v3.5.2: no pillars; the solid side walls already show the hill (pillars poked through the track)
       var c0 = self.P(a.x, a.y, 0), c1 = self.P(a.x, a.y, q.za);
       x.fillStyle = "#868e96"; x.fillRect(c0[0] - 0.55, c1[1], 1.1, c0[1] - c1[1]); x.fillStyle = "#495057"; x.fillRect(c0[0] + 0.15, c1[1], 0.4, c0[1] - c1[1]);
     }

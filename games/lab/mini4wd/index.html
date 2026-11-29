@@ -824,6 +824,10 @@ img.food.big{height:58px;max-width:80px}
 @media(max-height:500px){#c2Card .shopGrid .opt .thumb{height:44px}#c2Card .shopGrid .opt{min-height:0;padding:4px}.chip .slotIc{width:20px;height:20px}}
 @media(max-height:500px){#sC2 #c2Card .shopGrid .opt,#sC2 #c2Card .shopGrid .compactLock{min-height:0;padding:3px;gap:1px}#sC2 #c2Card .shopGrid .opt .thumb{height:30px}#sC2 #c2Card .shopGrid .shopPartName{font-size:12px}#sC2 #c2Card .shopGrid .shopPartName .e{font-size:10px}#sC2 #c2Card .shopGrid .opt .pr{font-size:11px}#sC2 #c2Card .c2slots .chip{min-height:40px;padding:2px 6px}}
 @media(max-height:500px){#sC2 #c2Card .shopGrid{grid-auto-rows:88px}#sC2 #c2Card .shopGrid .opt,#sC2 #c2Card .shopGrid .compactLock{height:88px;max-height:88px}.ownTag .z{display:none!important}}
+@media(max-height:500px),(max-width:560px) and (orientation:portrait){#c2Card .jobBanner{display:none}}
+@media(max-width:560px) and (orientation:portrait){img.food{height:36px}.menu .opt .mn small{display:none}.menu .opt .mn{font-size:12px}#sC2 .side{max-height:80px}#sC2 #c2Car{height:76px}}
+@media(max-height:500px){img.food{height:26px}.menu .opt{padding:2px}#c2Card .c2say .bubble{font-size:12px}#c2Card .c2say img{width:36px;height:36px}}
+@media(max-height:500px){#workExit{position:fixed;top:8px;right:200px;z-index:20;min-height:44px;padding:2px 8px;font-size:12px}#workExit .e{font-size:9.5px}}
 </style>
 </head>
 <body>
@@ -1003,8 +1007,8 @@ var SCENES = {
     ["rex", "嗯……上坡要有力氣。下次我也試試力量齒輪。", "That hill took power. I might try power gears next time."],
     ["kai", "陸晨，我們一起研究彎道吧！我們組一隊！", "Lucas, let's work on cornering together. We can form a team!"],
     ["benny", "我也要！我負責加油，也要學組車！", "Me too! I'll cheer, and I'll learn to build!"],
-    ["lucas", "好！我們就叫藍色閃電隊！從社區盃一路挑戰世界大賽！", "Yes! We're Team Blue Bolt! From the Neighborhood Cup all the way to Worlds!"],
-    ["narr", "第一集完。待續……", "End of Episode 1. To be continued..."]
+    ["lucas", "好！我們就叫藍色閃電隊！從社區盃一路挑戰世界大賽！", "Yes! We're Team Blue Bolt! From the Neighborhood Cup all the way to Worlds!"]
+
   ]}
 };
 
@@ -1640,7 +1644,7 @@ var Pager = {
     if (act) { act.__home = act.parentNode; act.__next = act.nextSibling; nav.appendChild(act); card.__act = act; }
     card.appendChild(nav); card.classList.add("paged");
     var cs = getComputedStyle(card);
-    var avail = card.clientHeight - parseFloat(cs.paddingTop) - parseFloat(cs.paddingBottom) - nav.offsetHeight - 10;
+    var avail = card.clientHeight - parseFloat(cs.paddingTop) - parseFloat(cs.paddingBottom) - nav.offsetHeight - 18;
     $$(":scope > .pin", card).forEach(function (pn) { avail -= pn.getBoundingClientRect().height + 6; });
     var pages = [[]], h = 0;
     // v3.5.2: a block taller than a page (a grid of options, a list of places) is split into its own items
@@ -1827,7 +1831,7 @@ function finishEpisode() {
     "<div class='tip' style='background:#fff4e6'>🚧 " + bi("賽車旅程開放了：第一站是台北！", "The racing campaign is open. First stop: Taipei!") + "</div>" +
     "<div class='act'><button class='btn blue' id='rContinue'>" + bi("開始賽車旅程", "Start the racing campaign") + "</button></div>");
   sfx("win");
-  Read.pair(TIP[0], TIP[1]);
+  var all = textOf($("#ovlCard")); Read.pair(all[0], all[1]); // read the whole result card, not only the tip
   $("#rContinue").onclick = function () { Read.stop(); go("c2"); };
 }
 /* ===== Garage: build the car part by part, with demos, choices and a quiz ===== */
@@ -2258,7 +2262,7 @@ var Race = {
     function E(p, off, z) { return self.P(p.x + Math.cos(p.h + Math.PI / 2) * off, p.y + Math.sin(p.h + Math.PI / 2) * off, z); }
     function poly(ps, fill) { x.beginPath(); ps.forEach(function (p, i) { i ? x.lineTo(p[0], p[1]) : x.moveTo(p[0], p[1]); }); x.closePath(); x.fillStyle = fill; x.fill(); }
     var a = q.a, b = q.b, ta = q.za + T, tb = q.zb + T;
-    if (q.hill && q.i % 8 === 0 && q.za > 0.6) { // pillar under the ramp
+    if (false) { // v3.5.2: no pillars; the solid side walls already show the hill (pillars poked through the track)
       var c0 = self.P(a.x, a.y, 0), c1 = self.P(a.x, a.y, q.za);
       x.fillStyle = "#868e96"; x.fillRect(c0[0] - 0.55, c1[1], 1.1, c0[1] - c1[1]); x.fillStyle = "#495057"; x.fillRect(c0[0] + 0.15, c1[1], 0.4, c0[1] - c1[1]);
     }

@@ -816,3 +816,7 @@ img.food.big{height:58px;max-width:80px}
 @media(max-height:500px){#c2Card .shopGrid .opt .thumb{height:44px}#c2Card .shopGrid .opt{min-height:0;padding:4px}.chip .slotIc{width:20px;height:20px}}
 @media(max-height:500px){#sC2 #c2Card .shopGrid .opt,#sC2 #c2Card .shopGrid .compactLock{min-height:0;padding:3px;gap:1px}#sC2 #c2Card .shopGrid .opt .thumb{height:30px}#sC2 #c2Card .shopGrid .shopPartName{font-size:12px}#sC2 #c2Card .shopGrid .shopPartName .e{font-size:10px}#sC2 #c2Card .shopGrid .opt .pr{font-size:11px}#sC2 #c2Card .c2slots .chip{min-height:40px;padding:2px 6px}}
 @media(max-height:500px){#sC2 #c2Card .shopGrid{grid-auto-rows:88px}#sC2 #c2Card .shopGrid .opt,#sC2 #c2Card .shopGrid .compactLock{height:88px;max-height:88px}.ownTag .z{display:none!important}}
+@media(max-height:500px),(max-width:560px) and (orientation:portrait){#c2Card .jobBanner{display:none}}
+@media(max-width:560px) and (orientation:portrait){img.food{height:36px}.menu .opt .mn small{display:none}.menu .opt .mn{font-size:12px}#sC2 .side{max-height:80px}#sC2 #c2Car{height:76px}}
+@media(max-height:500px){img.food{height:26px}.menu .opt{padding:2px}#c2Card .c2say .bubble{font-size:12px}#c2Card .c2say img{width:36px;height:36px}}
+@media(max-height:500px){#workExit{position:fixed;top:8px;right:200px;z-index:20;min-height:44px;padding:2px 8px;font-size:12px}#workExit .e{font-size:9.5px}}
