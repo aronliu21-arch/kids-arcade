@@ -156,7 +156,7 @@ var Pager = {
     var flat = [];
     blocks.forEach(function (b) {
       var bh0 = b.getBoundingClientRect().height, kids = $$(":scope > *", b).filter(function (k) { return k.getClientRects().length; });
-      if (bh0 > avail && kids.length > 1 && !b.matches(".asm,.asmWrap,.schoolLab,.lessonContent,svg,canvas")) {
+      if (bh0 > avail && kids.length > 1 && !b.matches(".asm,.asmWrap,.schoolLab,.lessonContent,.townMap,svg,canvas")) {
         var rows = [], lastTop = null;
         kids.forEach(function (k) { var t = Math.round(k.getBoundingClientRect().top); if (t !== lastTop) { rows.push([]); lastTop = t; } rows[rows.length - 1].push(k); });
         rows.forEach(function (row) { flat.push({ row: row }); });

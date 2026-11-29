@@ -362,19 +362,30 @@ var C2G = {
     var lockS = bi("上學時間", "School time"), lockN = bi("太晚了", "Too late");
     var schoolLesson = CAMPAIGN_SCHOOL[C2S.campaignChapter(c) - 1][dow];
     var schoolSub = school && schoolLesson ? bi(schoolLesson.title[0], schoolLesson.title[1]) : bi("自由複習", "Review lessons");
-    var html = "<div class='c2town'>" +
-      loc("school", "🏫", "學校", "School", schoolSub, true) +
-      loc("store", "🏪", "模型店", "Hobby store", night ? lockN : school ? lockS : bi("買零件、測試", "Parts & testing"), !school && !night) +
-      loc("workbench", "🔧", "組裝車庫", "Assembly garage", bi("安裝已購買的零件", "Install owned parts"), true) +
-      loc("work", "💼", "打工", "Work", night ? lockN : school ? lockS : bi("賺錢", "Earn money"), !school && !night) +
-      loc("home", "🏠", "家", "Home", night ? bi("睡覺時間", "Bedtime") : bi("收藏、家人", "Collection, family"), !school) +
-      loc("cup", "🏆", "比賽場", "Race arena", cup ? bi(cup.zh, cup.en) : bi("重玩冠軍賽", "Replay championship"), true) +
-      loc("crew", "🛠", "隊友", "Teammates", bi("招募與安排", "Recruit and select"), true) +
-      loc("route", "🗺", "旅行地圖", "Race route", bi("故事與發現", "Story and discoveries"), true) +
+    // v3.6: illustrated hometown map (Riverside Bikeway, ChatGPT art) with 8 tappable spots at the art's numbered badges
+    function spot(id, ic, z, e, sub, ok, x, y) {
+      return "<button class='tSpot" + (ok ? "" : " off") + (x > 80 ? " r" : x < 20 ? " l" : "") + "' data-l='" + id + "' style='left:" + x + "%;top:" + y + "%'" +
+        (ok ? "" : " aria-disabled='true'") + " aria-label='" + e + "'><span class='tIc'>" + (ok ? ic : "🔒") + "</span><span class='tNm'>" + bi(z, e) +
+        (ok ? "" : "<small>" + sub + "</small>") + "</span></button>";
+    }
+    var html = "<div class='townMap'><img src='" + A("town/riverside") + "' alt='' draggable='false'>" +
+      spot("school", "🏫", "學校", "School", schoolSub, true, 16.1, 9.5) +
+      spot("store", "🏪", "模型店", "Hobby store", night ? lockN : lockS, !school && !night, 35.2, 25.3) +
+      spot("workbench", "🔧", "組裝車庫", "Garage", "", true, 51, 23.3) +
+      spot("work", "💼", "打工", "Work", night ? lockN : lockS, !school && !night, 67.3, 28) +
+      spot("home", "🏠", "家", "Home", lockS, !school, 16, 42.4) +
+      spot("cup", "🏆", "比賽場", "Race arena", "", true, 53.7, 53.3) +
+      spot("crew", "🛠", "隊友", "Teammates", "", true, 85.6, 14) +
+      spot("route", "🗺", "旅行地圖", "Race route", "", true, 91.1, 38.4) +
       "</div>" + this.joinList() + this.calendar(c);
     this.frame(["小鎮地圖", "Town map"]);
-    var cd = this.card(html);
-    $$(".loc", cd).forEach(function (b) { b.onclick = function () { if (b.classList.contains("off")) { sfx("buzz"); return; } sfx("tap"); Read.stop(); C2G[b.dataset.l](); }; });
+    var cd = this.card(html), tm = cd.querySelector(".townMap");
+    if (tm) { // size the map so it fits the card without scrolling (room left for the page buttons)
+      var cs = getComputedStyle(cd), w = cd.clientWidth - parseFloat(cs.paddingLeft) - parseFloat(cs.paddingRight),
+        h = cd.clientHeight - parseFloat(cs.paddingTop) - parseFloat(cs.paddingBottom) - 78;
+      w = Math.max(240, Math.min(w, h * 16 / 9)); tm.style.width = w + "px"; tm.classList.toggle("small", w < 560);
+    }
+    $$(".loc,.tSpot", cd).forEach(function (b) { b.onclick = function () { if (b.classList.contains("off")) { sfx("buzz"); return; } sfx("tap"); Read.stop(); C2G[b.dataset.l](); }; });
     if (school) Read.pair("早上要去上學喔！", "Morning: time for school!");
     else if (night) Read.pair("晚上了，回家睡覺吧。", "It's night. Go home to sleep.");
   },
