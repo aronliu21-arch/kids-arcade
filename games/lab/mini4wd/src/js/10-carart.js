@@ -163,7 +163,7 @@ var CarArt = {
     var rearArt = bodyPart && bodyPart.asset ? img(bodyPart.asset + "-rear") : null;
     if (rearArt && rearArt.complete && rearArt.naturalWidth) {
       var rearWidth = 0.93;
-      var rearHeight = rearWidth * rearArt.naturalHeight / rearArt.naturalWidth * 0.78;
+      var rearHeight = rearWidth * rearArt.naturalHeight / rearArt.naturalWidth;
       top = -0.13 - rearHeight;
       var painted = b.livery && this.COL[b.livery] ? this.tinted(bodyPart.asset + "-rear", rearArt, b.livery) : rearArt;
       x.drawImage(painted || rearArt, -rearWidth / 2 * w, top * w, rearWidth * w, rearHeight * w);

@@ -12,8 +12,17 @@ var C2S = { // state helpers
     return !!(result && result.place === 1 && !result.out);
   },
   unlocked: function (c, p) {
-    return !!p && (!p.gate || (this.won(c, { id: p.gate }) &&
-      (!p.discovery || (c.discoveries && c.discoveries[p.discovery]))));
+    return !!p && (!p.chapter || this.chapter(c) >= p.chapter || this.has(c, p.slot, p.v));
+  },
+  chapter: function (c) { var next = this.nextCup(c); return next ? Math.max(2, next.chapter) : 5; },
+  missingParts: function (c) {
+    if (!c.hasKit || !c.build) return C2.SLOTS.filter(function (slot) { return slot[0] !== "wing" && slot[0] !== "damper"; });
+    return C2.SLOTS.filter(function (slot) {
+      var key = slot[0], value = c.build[key];
+      if (key === "wing" || key === "damper") return false;
+      if (value == null && (key === "chassis" || key === "battery")) value = "stock";
+      return value === "no" || !C2S.has(c, key, value) || !C2S.unlocked(c, C2S.part(key, value));
+    });
   },
   nextCup: function (c) {
     return C2.CUPS.find(function (cup) { return !C2S.won(c, cup); });
@@ -35,6 +44,46 @@ function clockSVG(t) { // "h:mm" -> analog clock face for the clock lessons
   var hand = function (deg, len, w, col) { var a = deg * Math.PI / 180; return "<line x1='50' y1='50' x2='" + (50 + len * Math.sin(a)).toFixed(1) + "' y2='" + (50 - len * Math.cos(a)).toFixed(1) + "' stroke='" + col + "' stroke-width='" + w + "' stroke-linecap='round'/>"; };
   return "<div class='clockpic'><svg viewBox='0 0 100 100'><circle cx='50' cy='50' r='46' fill='#fff' stroke='#222' stroke-width='5'/>" + n + hand(ma, 34, 3.5, "#1c7ed6") + hand(ha, 22, 6, "#e03131") + "<circle cx='50' cy='50' r='4' fill='#222'/></svg></div>";
 }
+function schoolVisual(lesson, card, index) {
+  if (card[2]) return clockSVG(card[2]);
+  var title = lesson.title[1], en = card[1];
+  var art = function (name) { return "<img src='" + A(name) + "' alt=''>"; };
+  var labels = function (items) { return items.map(function (item) { return "<span>" + item + "</span>"; }).join(""); };
+  var graphic;
+  if (title === "Batteries and circuits") {
+    graphic = art("x_battery") + "<svg viewBox='0 0 120 60' aria-label='Circuit'><path d='M20 20V50H100V20H75 M45 20H20' fill='none' stroke='#173654' stroke-width='5'/><path d='" +
+      (index === 2 ? "M45 20L72 6" : "M45 20H75") + "' stroke='#275a89' stroke-width='5'/><circle cx='61' cy='50' r='9' fill='" +
+      (index === 2 ? "#adb5bd" : "#ffd43b") + "' stroke='#173654' stroke-width='3'/></svg>" + art("x_motor");
+  } else if (title === "Team colors") {
+    graphic = (index === 2 ? ["red", "green"] : index === 0 ? ["blue"] : ["red", "green", "yellow"]).map(function (color) {
+      return "<span class='colorSample " + color + "'>" + color + "</span>";
+    }).join("");
+  } else if (title === "How much do parts cost?") {
+    graphic = labels((en.match(/\d+/g) || []).slice(0, 3).map(function (n) { return "NT$" + n; })) + art("x_motor");
+  } else if (title === "Counting gear teeth") {
+    graphic = "<svg viewBox='-60 -41 120 82'><path fill='#b5d8f2' stroke='#173654' stroke-width='3' d='" + gearSVG(10, 24) +
+      "'/><circle cx='0' cy='0' r='6' fill='#173654'/></svg>" + labels((en.match(/\d+/g) || []).slice(0, 4));
+  } else if (title === "Laps and distance" || title === "Why cars fly off curves" || title === "Rollers and walls") {
+    graphic = "<img src='" + trackMap(title === "Laps and distance" ? "oval" : "twisty") + "' alt=''>" +
+      art(title === "Rollers and walls" ? "x_rollers" : "c_blue");
+  } else if (title === "Directions" || title === "Left, right, front, back") {
+    graphic = labels([bi("左", "Left"), bi("前", "Front") + art("c_blue") + bi("後", "Back"), bi("右", "Right")]);
+  } else if (title === "fast, faster, fastest") {
+    graphic = labels(["fast", "faster", "fastest"].slice(0, index + 2).map(function (word, rank) {
+      return art(["c_blue", "c_green", "c_red"][rank]) + word;
+    }));
+  } else if (title === "Opposites") {
+    graphic = labels(index === 0 ? ["快 · Fast", "慢 · Slow"] : index === 1 ? [
+      "<i class='sampleBig'></i>" + bi("大", "Big"), "<i class='sampleSmall'></i>" + bi("小", "Small")
+    ] : ["↗ " + bi("上坡", "Uphill"), "↘ " + bi("下坡", "Downhill")]);
+  } else if (title === "City words") {
+    graphic = art("travel/scene-2") + labels([bi("左看", "Look left"), bi("右看", "Look right")]);
+  } else {
+    var m = [["motor", "x_motor"], ["gear", "x_gears"], ["tire", "x_tires"], ["roller", "x_rollers"], ["chassis", "x_chassis"], ["body", "x_body"]];
+    graphic = m.filter(function (item) { return en.toLowerCase().includes(item[0]); }).map(function (item) { return art(item[1]); }).join("") || art("x_tires");
+  }
+  return "<div class='schoolVisual'>" + graphic + "</div>";
+}
 function R(n) { return (Math.random() * n) | 0; }
 function stars(l) { return "⭐".repeat(l + 1); }
 function lvlNote(up, id) { var l = C2S.lvl(C2S.get(), id); return up ? "<div class='tip lvup'>🆙 " + bi("升級了！現在是 " + stars(l) + "，工作變難，薪水多 10 元！", "Level up! Now " + stars(l) + ": harder work, NT$10 more pay!") + "</div>" : ""; }
@@ -52,12 +101,25 @@ function chunks(items, n) { var out = ""; for (var i = 0; i < items.length; i +=
 function partCols() { var cd = $("#c2Card"); return Math.max(3, Math.floor(((cd && cd.clientWidth) || 600) - 40) / 128 | 0); } // one row per block
 function partImg(slot, p) { return p.asset ? A(p.asset) : p.art ? A("b/" + p.v + "_orig") : slot === "body" ? A("L_top_body_" + p.v) : CarArt.icon(slot, p.v); }
 function byPrice(a, b) { return a.price - b.price; }
-var TAGREF = { motor: "normal", gear: "speed", tire: "hard", roller: "yes", body: "boxy", wing: "none" };
-function partTags(slot, v) { // 👍/👎 icons: what this part is good and bad for, compared with the kit part
-  var r = Object.assign({}, TAGREF), b = Object.assign({}, TAGREF); b[slot] = v;
-  var A0 = carBars(r), A1 = carBars(b), good = "", bad = "";
-  [["speed", "🚀"], ["hill", "⛰️"], ["grip", "🌀"], ["safe", "🛡️"]].forEach(function (d) { var dv = A1[d[0]] - A0[d[0]]; if (dv > 0.025) good += d[1]; else if (dv < -0.025) bad += d[1]; });
-  return "<span class='tags'>" + (good ? "<span class='g'>👍" + good + "</span>" : "") + (bad ? "<span class='b'>👎" + bad + "</span>" : "") + "</span>";
+var PART_METRICS = [
+  ["top", "最高速度", "Top speed"], ["accel", "加速度", "Acceleration"], ["hill", "爬坡力", "Hill power"],
+  ["curve", "彎道穩定", "Corner stability"], ["grip", "輪胎抓地力", "Tire grip"], ["endurance", "續航力", "Endurance"]
+];
+function partComparison(base, next, compact) {
+  var before = carStats(base), after = carStats(next);
+  return PART_METRICS.map(function (metric) {
+    var key = metric[0], first = before[key], second = after[key];
+    var delta = Math.round((second / first - 1) * 100);
+    if (compact && (!delta || Math.abs(delta) < 2)) return "";
+    var change = (delta > 0 ? "+" : "") + delta + "%";
+    return "<div class='partDelta " + (delta > 0 ? "gain" : delta < 0 ? "loss" : "") + "'>" +
+      bi(metric[1], metric[2]) + (compact ? "" : "<span>" + first.toFixed(2) + " → " + second.toFixed(2) + "</span>") +
+      "<strong>" + change + "</strong></div>";
+  }).join("");
+}
+function partTags(slot, value) {
+  var base = C2S.get().build;
+  return base ? "<span class='tags readableTags'>" + partComparison(base, Object.assign({}, base, { [slot]: value }), true) + "</span>" : "";
 }
 function dish(m, big) { return "<img class='food" + (big ? " big" : "") + "' src='" + A("food/" + m.id) + "' alt=''>"; } // Gemini food art, each in its own bowl, plate, cup or steamer
 function cash(v) { return v >= 100 ? "<span class='bill b" + v + "'>" + v + "</span>" : "<span class='coin c" + v + "'>" + v + "</span>"; }
@@ -93,12 +155,16 @@ function trackCard(id, best) {
 var C2G = {
   /* ---------- screen frame ---------- */
   // which music each place plays
-  LOCS: { town: "town", school: "school", lesson: "school", test: "school", quiz: "school", home: "home", sleep: "home", store: "store", shop: "store", event: "store", testResult: "store", work: "work", noodle: "work", job: "work", deliver: "work", bank: "work", wash: "work", books: "work", cup: "anthem", pit: "anthem", cupResult: "anthem" },
+  LOCS: { town: "town", school: "school", lesson: "school", test: "school", quiz: "school", home: "home", sleep: "home", store: "store", shop: "store", event: "store", testResult: "store", work: "work", noodle: "work", job: "work", deliver: "work", bank: "work", wash: "work", books: "work", cup: "story", pit: "story", cupResult: "story", route: "story", scout: "story", crew: "story", fieldLesson: "story", pitLesson: "story" },
   frame: function (title) {
     var c = C2S.get(), d = C2.DAYS[C2S.dow(c)], sl = C2.SLOTNAMES[Math.min(2, c.slot)];
     $("#c2When").innerHTML = "📅 " + bi("第" + C2S.week(c) + "週 " + d[0] + " " + (c.slot > 2 ? "晚上" : sl[0]), "Week " + C2S.week(c) + " · " + d[1] + " · " + (c.slot > 2 ? "Night" : sl[1]));
     $("#c2Money").textContent = "💰 " + money(c.money);
     $("#c2Title").innerHTML = title ? bi(title[0], title[1]) : "";
+    var exit = $("#workExit"), self = this;
+    exit.hidden = this.loc !== "work" || !this.jobId;
+    exit.innerHTML = bi("回城鎮地圖", "Back to town");
+    exit.onclick = function () { self.workSession++; Read.stop(); self.town(); };
     show("sC2"); this.drawCar(); // show first: a hidden canvas has no size
   },
   drawCar: function (b) {
@@ -110,8 +176,9 @@ var C2G = {
     if (!b) { // no car yet: show the starter kit faded, with where to get it
       x.globalAlpha = 0.28; CarArt.draw(x, C2.KIT.build, "rear", W * 0.3, H * 0.8, s * 0.9, { col: "blue" }); CarArt.draw(x, C2.KIT.build, "top", W * 0.76, H * 0.45, Math.min(W * 0.2, H * 0.45), { col: "blue", center: true });
       x.globalAlpha = 1; x.textAlign = "center"; x.fillStyle = "#1864ab"; x.font = "900 " + Math.round(H * 0.11) + "px system-ui,sans-serif";
-      x.fillText("🏪 " + C2.KIT.price + " → 🚗", W / 2, H * 0.94);
-      st.innerHTML = "<b>" + bi("還沒有車", "No car yet") + "</b><div>" + bi("放學後去模型店買底盤套件，就有自己的車了！", "After school, buy the chassis kit at the store to get your own car!") + "</div>"; return;
+      x.fillText("入門底盤 · " + money(C2.KIT.price), W / 2, H * 0.94, W * 0.94);
+      st.innerHTML = "<b>" + bi("入門底盤套件", "Starter chassis kit") + " · " + money(C2.KIT.price) + "</b><div>" +
+        bi("到模型店用遊戲幣購買。", "Buy it at the hobby store with game money.") + "</div>"; return;
     }
     CarArt.draw(x, b, "rear", W * 0.3, H * 0.88, s, { col: "blue" });   // chase-cam view
     CarArt.draw(x, b, "top", W * 0.76, H * 0.5, Math.min(W * 0.22, H * 0.5), { col: "blue", center: true }); // top view
@@ -128,7 +195,7 @@ var C2G = {
     cd.classList.remove("paged");
     cd.classList.toggle("c2Scroll", !!(opt && opt.scroll));
     cd.__pages = cd.__act = null;
-    cd.innerHTML = html;
+    cd.innerHTML = (this.loc === "work" && this.jobId ? "<img class='jobBanner pin' src='" + A("school-work/" + this.jobId) + "' alt=''>" : "") + html;
     cd.scrollTop = 0;
     setTimeout(function () { Pager.fit(cd, opt || {}); }, 0);
     return cd;
@@ -139,7 +206,25 @@ var C2G = {
   /* ---------- start ---------- */
   start: function () {
     var c = C2S.get();
-    if (!c.intro) { c.intro = true; save(); return playScene("c2intro", function () { C2G.town(); }); }
+    if (!c.intro) return playScene("c2intro", function () {
+      c.intro = true;
+      save();
+      C2G.town();
+    });
+    if (c.resumeRace && c.hasKit) {
+      var next = C2S.nextCup(c), self = this;
+      if (next) {
+        var previous = C2.CUPS[C2.CUPS.indexOf(next) - 1];
+        if (previous && previous.chapter !== next.chapter && !(c.chapterEndings && c.chapterEndings[previous.chapter])) {
+          return this.chapterEnding(previous.chapter, function () { self.enterCup(next); });
+        }
+        return this.enterCup(next);
+      }
+      if (!(c.chapterEndings && c.chapterEndings[5])) {
+        return this.chapterEnding(5, function () { self.route(5); });
+      }
+      return this.route(5);
+    }
     this.town();
   },
   joinList: function () {
@@ -152,6 +237,7 @@ var C2G = {
   /* ---------- town map ---------- */
   town: function () {
     var c = C2S.get(), dow = C2S.dow(c), school = dow < 5 && c.slot === 0, night = c.slot > 2, cup = C2S.nextCup(c);
+    if (c.resumeRace) { c.resumeRace = false; save(); }
     function loc(id, ic, z, e, sub, ok) { return "<button class='loc" + (ok ? "" : " off") + "' data-l='" + id + "'" + (ok ? "" : " aria-disabled='true'") + "><span class='ic'>" + ic + "</span>" + bi(z, e) + "<small>" + sub + "</small></button>"; }
     var lockS = bi("上學時間", "School time"), lockN = bi("太晚了", "Too late");
     var testDone = c.tests[C2S.week(c)];
@@ -191,21 +277,26 @@ var C2G = {
   },
   weekLessons: function (w) { return w === 1 ? C2.LESSONS : (C2.LESSONS_W[w] || null); },
   lesson: function (L, then, key) {
-    var c = C2S.get(), i = 0, self = this, tip = L.tip || ["在家試試看：數一數家裡有幾個輪子？", "Try at home: how many wheels can you find at home?"];
+    var c = C2S.get(), i = 0, self = this;
     this.frame([L.sub[0] + "：" + L.title[0], L.sub[1] + ": " + L.title[1]]);
     function card() {
       if (i >= L.cards.length) return quiz();
       var cd = L.cards[i];
-      self.card("<div class='c2sub'>" + L.ic + " " + bi(L.sub[0], L.sub[1]) + "</div>" + (cd[2] ? "<div class='wclk'>" + self.say("teacher", cd[0], cd[1]) + clockSVG(cd[2]) + "</div>" : self.say("teacher", cd[0], cd[1])) + "<div class='act'><button class='btn white' id='lAgain'>🔊</button><button class='btn blue' id='lNext'>" + bi("下一張", "Next") + " ▶</button></div>");
+      self.card("<div class='c2sub'>" + L.ic + " " + bi(L.sub[0], L.sub[1]) + "</div>" + "<div class='wclk lessonContent'>" + self.say("teacher", cd[0], cd[1]) + schoolVisual(L, cd, i) + "</div>" + "<div class='act'><button class='btn white' id='lAgain'>🔊</button><button class='btn blue' id='lNext'>" + bi("下一張", "Next") + " ▶</button></div>");
       $("#lNext").onclick = function () { sfx("tap"); Read.stop(); i++; card(); };
       $("#lAgain").onclick = function () { Read.pair(cd[0], cd[1], CAST.teacher.pitch); };
     }
     function quiz() {
       self.quiz(L.quiz, ["小考", "Quick quiz"], function (pts, max) {
         c.lessons[key || L.day] = true; save();
-        self.card(self.say("teacher", (then ? "這節課上完了！你得到 " : "上完課了！你得到 ") + pts + " / " + max + " 分。星期五考試會考這些喔。", "Lesson done! You got " + pts + " / " + max + ". Friday's test covers this.") +
-          "<div class='tip'>💡 " + bi(tip[0], tip[1]) + "</div><div class='act'><button class='btn blue' id='lDone'>" + (then ? bi("下一節課", "Next lesson") : bi("下課", "Class over")) + " ▶</button></div>");
-        sfx("win"); $("#lDone").onclick = function () { Read.stop(); if (then) then(); else C2G.advance(); };
+        if (L.bonus) self.quiz([L.bonus], ["加分想一想", "Bonus challenge"], finish, { bonus: true });
+        else finish();
+        function finish() {
+          self.card(self.say("teacher", "上完課了！你得到 " + pts + " / " + max + " 分。", "Lesson done! You got " + pts + " / " + max + ".") +
+            "<div class='act'><button class='btn blue' id='lDone'>" + (then ? bi("下一節課", "Next lesson") : bi("下課", "Class over")) + " ▶</button></div>");
+          sfx("win");
+          $("#lDone").onclick = function () { Read.stop(); if (then) then(); else C2G.advance(); };
+        }
       });
     }
     card();
@@ -228,14 +319,15 @@ var C2G = {
     };
   },
   /* two tries: 2 points first try, 1 point second try, then show the answer with a reason */
-  quiz: function (qs, title, done) {
+  quiz: function (qs, title, done, opt) {
     var i = 0, pts = 0, self = this;
     function one() {
       if (i >= qs.length) return done(pts, qs.length * 2);
       var q = qs[i], tries = 0, order = q.a.map(function (_, j) { return j; }).sort(function () { return Math.random() - 0.5; });
-      var cd = self.card("<div class='c2sub'>" + bi(title[0], title[1]) + " " + (i + 1) + " / " + qs.length + "</div><div class='quiz'>" + (q.clock ? "<div class='wclk'><div class='qq'>" + readWords(q.q[0], q.q[1]) + "</div>" + clockSVG(q.clock) + "</div>" : "<div class='qq'>" + readWords(q.q[0], q.q[1]) + "</div>") + "<div class='ans'>" +
-        order.map(function (j) { return "<button class='btn' data-j='" + j + "'>" + bi(q.a[j][0], q.a[j][1]) + "</button>"; }).join("") + "</div><div class='why'></div></div><div class='act'></div>");
-      Read.pair(q.q[0], q.q[1]);
+      var cd = self.card("<div class='c2sub teacherHeader'><img src='" + A(CAST.teacher.img) + "' alt=''>" + bi(title[0], title[1]) + " " + (i + 1) + " / " + qs.length + "</div><div class='quiz'>" + (q.clock ? "<div class='wclk'><div class='qq'>" + readWords(q.q[0], q.q[1]) + "</div>" + clockSVG(q.clock) + "</div>" : "<div class='qq'>" + readWords(q.q[0], q.q[1]) + "</div>") + "<div class='ans'>" +
+        order.map(function (j) { return "<button class='btn' data-j='" + j + "'>" + bi(q.a[j][0], q.a[j][1]) + "</button>"; }).join("") + "</div><div class='why'></div></div><div class='act'>" + (opt && opt.bonus ? "<button class='btn white' id='bonusSkip'>" + bi("先跳過", "Skip for now") + "</button>" : "") + "</div>");
+      if ($("#bonusSkip")) $("#bonusSkip").onclick = function () { Read.stop(); done(pts, qs.length * 2); };
+      Read.pair(q.q[0], q.q[1], CAST.teacher.pitch);
       if (!G.tester && window.KA) KA.shown();
       $$(".ans .btn", cd).forEach(function (b) {
         b.onclick = function () {
@@ -251,7 +343,10 @@ var C2G = {
       function next(reveal) {
         $$(".ans .btn", cd).forEach(function (x) { x.disabled = true; });
         $(".why", cd).innerHTML = "<div class='tip'>" + (reveal ? "👉 " : "✅ ") + readWords(q.why[0], q.why[1]) + "</div>";
-        if (reveal) Read.pair(q.why[0], q.why[1]);
+        var cheers = [["答對了！太棒了！", "That's right! Great job!"], ["做得好！", "Well done!"], ["你想對了！", "You figured it out!"]];
+        var cheer = cheers[i % cheers.length];
+        if (!reveal) $(".why", cd).insertAdjacentHTML("afterbegin", "<strong>" + bi(cheer[0], cheer[1]) + "</strong>");
+        Read.pair((reveal ? "" : cheer[0]) + q.why[0], (reveal ? "" : cheer[1] + " ") + q.why[1], CAST.teacher.pitch);
         $(".act", cd).innerHTML = "<button class='btn blue' id='qNext2'>" + bi("下一題", "Next") + " ▶</button>";
         Pager.fit(cd, { keep: true });
         $("#qNext2").onclick = function () { sfx("tap"); Read.stop(); i++; one(); };
@@ -337,27 +432,36 @@ var C2G = {
     if (!c.hasKit) {
       var K = C2.KIT;
       body = this.say("max", "從頭做一台自己的車吧！先買入門底盤套件，裡面有底盤、車殼、普通馬達、高速齒輪和硬輪胎。", "Let's build your own car from scratch! First get the starter chassis kit: chassis, body, stock motor, speed gears and hard tires.") +
-        "<div class='act'><button class='btn red' id='bKit'>" + bi("買 " + K.zh, "Buy " + K.en) + " " + money(K.price) + "</button><button class='btn white' id='bOut'>🗺 " + bi("離開", "Leave") + "</button></div>";
+        "<div class='act'><button class='btn yellowBuy' id='bKit'>" + bi("買 " + K.zh, "Buy " + K.en) + " " + money(K.price) + "</button><button class='btn white' id='bOut'>🗺 " + bi("離開", "Leave") + "</button></div>";
       this.card(body);
       $("#bKit").onclick = function () {
         if (c.money < K.price) { sfx("buzz"); return Read.pair("錢不夠喔。", "Not enough money."); }
         c.money -= K.price; c.hasKit = true; c.build = JSON.parse(JSON.stringify(K.build)); if (c.sticker) c.build.sticker = true;
         Object.keys(K.build).forEach(function (s) { C2S.give(c, s, K.build[s]); }); save(); sfx("win"); Read.stop();
-        editIdentity(function () { self.shop("buy"); }, "car", true);
+        self.shop("buy");
       };
       $("#bOut").onclick = function () { Read.stop(); self.advance(); };
       return;
     }
     var cur = this.shopSlot || "motor", slotBar = "<div class='c2slots'>" + C2.SLOTS.map(function (sl) { return "<button class='chip" + (sl[0] === cur ? " on" : "") + "' data-sl='" + sl[0] + "'>" + bi(sl[1], sl[2]) + "</button>"; }).join("") + "</div>";
     if (tab === "buy") {
-      body = slotBar + chunks(C2.PARTS[cur].filter(function (p) { return p.price > 0; }).sort(byPrice).map(function (p) {
-        var locked = !C2S.unlocked(c, p);
-        var own = C2S.has(c, cur, p.v), price = Team.price(c, p);
-        var on = self.sel === cur + ":" + p.v, kitPart = C2.KIT.build[cur] === p.v;
-        var tag = locked ? "🔒 " + bi("未解鎖", "Locked") : own ? (on && !kitPart ? "<span class='mbuy sell' role='button' data-sell='1' aria-label='Sell'>💰 " + bi("賣", "Sell") + " " + C2S.sellPrice(p) + "</span>" : "✅ " + bi("已經有了", "Owned"))
-          : on ? "<span class='mbuy' role='button' data-buy='1' aria-label='Buy'>🛒 " + price + "</span>" : money(price); // the small Buy / Sell button replaces the price line
-        return "<button class='opt" + (locked ? " lockedPart" : "") + (own ? " own" : "") + (on ? " sel" : "") + "' data-s='" + cur + "' data-v='" + p.v + "'>" + "<img class='thumb' src='" + partImg(cur, p) + "' alt=''>" + bi(p.zh, p.en) + "<small>" + zh(p.d[0]) + "<br>" + esc(p.d[1]) + "</small><span class='pr'>" + tag + "</span>" + partTags(cur, p.v) + "</button>";
-      }), partCols());
+      var sorted = C2.PARTS[cur].slice().sort(byPrice);
+      var fitted = C2S.part(cur, c.build[cur] || C2.KIT.build[cur]);
+      var available = sorted.filter(function (p) { return C2S.unlocked(c, p); });
+      var locked = sorted.filter(function (p) { return !C2S.unlocked(c, p); });
+      function partTile(p, isLocked) {
+        var own = C2S.has(c, cur, p.v), on = self.sel === cur + ":" + p.v;
+        var tag = isLocked ? "🔒 " + bi("第" + p.chapter + "章", "Chapter " + p.chapter) :
+          p === fitted ? bi("目前使用", "Fitted") : own ? bi("已經有了", "Owned") : money(Team.price(c, p));
+        return "<button class='opt" + (isLocked ? " lockedPart compactLock" : "") + (own ? " own" : "") +
+          (on ? " sel" : "") + "' data-s='" + cur + "' data-v='" + p.v + "'><img class='thumb' src='" +
+          partImg(cur, p) + "' alt=''>" + bi(p.zh, p.en) + "<span class='pr'>" + tag + "</span>" +
+          (isLocked ? "" : partTags(cur, p.v)) + "</button>";
+      }
+      body = slotBar + (fitted ? "<div class='tip fittedPart'>" + bi("目前使用", "Fitted") + " · " + bi(fitted.zh, fitted.en) + "</div>" : "") +
+        chunks(available.map(function (p) { return partTile(p, false); }), partCols()) +
+        (locked.length ? "<div class='c2sub'>" + bi("未解鎖零件", "Locked parts") + "</div>" +
+          chunks(locked.map(function (p) { return partTile(p, true); }), partCols()) : "");
     } else if (tab === "equip") {
       body = slotBar + chunks(C2.PARTS[cur].filter(function (p) { return C2S.has(c, cur, p.v) && C2S.unlocked(c, p); }).sort(byPrice).map(function (p) {
         return "<button class='opt" + ((c.build[cur] || "stock") === p.v ? " sel" : "") + "' data-s='" + cur + "' data-v='" + p.v + "'>" + "<img class='thumb' src='" + (!p.asset && p.art && p.v === c.build.body && c.build.paint ? A("b/" + p.v + "_" + c.build.paint) : partImg(cur, p)) + "' alt=''>" + bi(p.zh, p.en) + "<small>" + zh(p.d[0]) + "<br>" + esc(p.d[1]) + "</small></button>";
@@ -402,7 +506,7 @@ var C2G = {
     var rename = "<button class='btn white' id='renameCar'>" + bi("車子名稱", "Car name") + "</button>";
     var cd = this.card("<div class='pin'>" + tabs + pinned + "</div>" + body +
       "<div class='act'>" + rename + "<button class='btn white' id='bOut'>🗺 " + bi("離開模型店", "Leave the store") + "</button></div>",
-      tab === "buy" && self.sel ? { find: function () { var e = $("#c2Card .opt.sel"); return e && e.closest(".c2parts"); } } : { keep: same, scroll: tab === "design" });
+      { keep: same, scroll: tab === "design" || tab === "buy" });
     if (tab === "design") {
       $$(".btn[data-livery]", cd).forEach(function (button) {
         button.onclick = function () {
@@ -452,10 +556,11 @@ var C2G = {
     $$(".c2tabs .btn", cd).forEach(function (b) { b.onclick = function () { sfx("tap"); Read.stop(); self.sel = null; self.shop(b.dataset.t); }; });
     $("#bOut").onclick = function () { Read.stop(); self.advance(); };
     $$(".opt", cd).forEach(function (b) {
-      if (tab === "buy") b.onclick = function (ev) { // select first; the small Buy / Sell button sits inside the selected item
-        var t = ev.target.closest(".mbuy"); if (t) { ev.stopPropagation(); return t.dataset.sell ? self.sell(b.dataset.s, b.dataset.v) : self.buy(b.dataset.s, b.dataset.v); }
+      if (tab === "buy") b.onclick = function () {
         sfx("tap"); self.sel = b.dataset.s + ":" + b.dataset.v; self.shop("buy"); };
-      if (tab === "equip") b.onclick = function () { if (!C2S.unlocked(c, C2S.part(b.dataset.s, b.dataset.v))) return; sfx("tap"); c.build[b.dataset.s] = b.dataset.v; c.toolbox = c.toolbox.filter(function (k) { return k !== b.dataset.s + ":" + b.dataset.v; }); save(); self.shop("equip"); };
+      if (tab === "equip") b.onclick = function () { if (!C2S.unlocked(c, C2S.part(b.dataset.s, b.dataset.v))) return; sfx("tap"); c.build[b.dataset.s] = b.dataset.v; c.toolbox = c.toolbox.filter(function (k) { return k !== b.dataset.s + ":" + b.dataset.v; }); save();
+        if (!G.kd.carName && !C2S.missingParts(c).length) return editIdentity(function () { self.shop("equip"); }, "car", true);
+        self.shop("equip"); };
       if (tab === "box") b.onclick = function () { var k = b.dataset.k, i = c.toolbox.indexOf(k); if (i >= 0) c.toolbox.splice(i, 1); else if (c.toolbox.length < C2.TOOLBOX) c.toolbox.push(k); else { sfx("buzz"); return; } sfx("tap"); save(); self.shop("box"); };
       if (tab === "test") b.onclick = function () {
         if (self.shopRuns <= 0) { sfx("buzz"); return Read.pair("今天測試次數用完了。", "No test runs left this visit."); }
@@ -467,27 +572,21 @@ var C2G = {
   showPick: function () { // side panel: the car with this part, stats, what changes, and the Buy button
     var c = C2S.get(), self = this, a = this.sel.split(":"), sl = a[0], v = a[1], p = C2S.part(sl, v), own = C2S.has(c, sl, v), price = Team.price(c, p);
     var unlocked = C2S.unlocked(c, p);
-    if (!unlocked) {
-      var gate = C2.CUPS.find(function (cup) { return cup.id === p.gate; });
-      var record = p.discovery && CUP_DISCOVERIES[gate.week - 1];
-      var note = bi("贏得" + gate.zh, "Win the " + gate.en) + (record ? " · " +
-        bi("找到" + record[0], "Discover " + record[1]) : "");
-      $("#c2Stats").insertAdjacentHTML("afterbegin", "<div class='pick'>🔒 " + bi(p.zh, p.en) + "<div>" + note + "</div></div>");
-      return;
-    }
     var nb = Object.assign({}, c.build); nb[sl] = v; if (sl === "body") nb.paint = "orig";
+    var fitted = C2S.part(sl, c.build[sl] || C2.KIT.build[sl]);
+    var diff = partComparison(c.build, nb, false);
     this.drawCar(nb);
-    var b0 = carStats(c.build), b1 = carStats(nb);
-    var diff = [["top", "速度", "Speed"], ["accel", "加速度", "Acceleration"], ["hill", "爬坡", "Climbing"],
-      ["curve", "彎道", "Cornering"], ["endurance", "續航力", "Endurance"]].map(function (d) {
-      var delta = Math.round((b1[d[0]] / b0[d[0]] - 1) * 100);
-      return !delta ? "" : "<div class='partDelta' style='background:" + (delta > 0 ? "#d3f9d8" : "#ffe3e3") + "'>" +
-        bi(d[1], d[2]) + " " + (delta > 0 ? "+" : "") + delta + "%</div>";
-    }).join(" ");
-    var st = $("#c2Stats"), box = document.createElement("div"); box.className = "pick";
-    box.innerHTML = "<b>" + bi(p.zh, p.en) + "</b>" + (p.asset ? "<div>" + bi(EXPANSION_RARITY[p.tier][0], EXPANSION_RARITY[p.tier][1]) + "</div>" : "") + "<div class='pd'>" + bi(p.d[0], p.d[1]) + "</div><div>" + (diff || bi("跟現在差不多", "About the same")) + "</div>" +
-      (own ? "<div class='pr'>✅ " + bi("已經有了", "Owned") + "</div>" : "<div class='pr'>" + money(price) + "</div>");
-    st.insertBefore(box, st.firstChild);
+    var selected = $("#c2Card .opt.sel"), box = document.createElement("div"); box.className = "pick compareParts";
+    if (!selected) return;
+    box.innerHTML = "<b>" + (fitted ? bi(fitted.zh, fitted.en) + " → " : "") + bi(p.zh, p.en) +
+      "</b><div class='pd'>" + bi(p.d[0], p.d[1]) + "</div><div class='compareMetrics'>" + diff + "</div>" +
+      (!unlocked ? "<div class='pr'>🔒 " + bi("第" + p.chapter + "章解鎖", "Unlocks in Chapter " + p.chapter) + "</div>" :
+        !own && p.price ? "<button class='btn yellowBuy' id='buyPreview'>" + bi("購買", "Buy") + " " + money(price) + "</button>" :
+        own && p.price && C2.KIT.build[sl] !== v ? "<button class='btn white' id='sellPreview'>" + bi("賣出", "Sell") + " " + money(C2S.sellPrice(p)) + "</button>" : "");
+    selected.closest(".c2parts").after(box);
+    requestAnimationFrame(function () { if (box.isConnected) box.scrollIntoView({ block: "nearest" }); });
+    if ($("#buyPreview")) $("#buyPreview").onclick = function () { self.buy(sl, v); };
+    if ($("#sellPreview")) $("#sellPreview").onclick = function () { self.sell(sl, v); };
     Read.pair(p.zh + "。" + p.d[0], p.en + ". " + p.d[1]);
   },
   buy: function (sl, v) {
@@ -532,10 +631,11 @@ var C2G = {
   /* ---------- work ---------- */
   work: function () {
     var self = this;
+    this.jobId = null;
     this.frame(["打工", "Work"]);
     var wk = C2S.week(C2S.get()), isOpen = function (j) { return j.open || wk >= j.week; };
-    var cd = this.card("<div class='c2sub'>" + bi("選一個工作（一次工作用掉一段時間）", "Pick a job (one job uses one time slot)") + "</div><div class='c2jobs'>" + C2.JOBS.map(function (j) {
-      return "<button class='opt" + (isOpen(j) ? "" : " off") + "' data-j='" + j.id + "'><span class='ic'>" + j.ic + "</span>" + bi(j.zh, j.en) + "<span class='pr'>" + (isOpen(j) ? money(j.pay + 10 * C2S.lvl(C2S.get(), j.id)) + "+ " + stars(C2S.lvl(C2S.get(), j.id)) : "🔒 " + bi("第" + j.week + "週開放", "Opens week " + j.week)) + "</span></button>";
+    var cd = this.card("<div class='c2sub'>" + bi("完成工作會用掉一段時間，中途離開不計薪。", "Finishing a shift uses one time slot. Leaving early ends the shift without pay.") + "</div><div class='c2jobs'>" + C2.JOBS.map(function (j) {
+      return "<button class='opt" + (isOpen(j) ? "" : " off") + "' data-j='" + j.id + "'><img class='jobThumb' src='" + A("school-work/" + j.id) + "' alt=''>" + bi(j.zh, j.en) + "<span class='pr'>" + (isOpen(j) ? money(j.pay + 10 * C2S.lvl(C2S.get(), j.id)) + "+ " + stars(C2S.lvl(C2S.get(), j.id)) : "🔒 " + bi("第" + j.week + "週開放", "Opens week " + j.week)) + "</span></button>";
     }).join("") + "</div><div class='act'><button class='btn white' id='wBack'>🗺 " + bi("回地圖", "Back to map") + "</button></div>");
     $$(".opt", cd).forEach(function (b) { b.onclick = function () { if (b.classList.contains("off")) { sfx("buzz"); return Read.pair("這個工作第二週才開放！", "This job opens in week 2!"); } sfx("tap"); ({ noodle: self.noodle, deliver: self.deliver, bank: self.bank, wash: self.wash, books: self.books })[b.dataset.j].call(self); }; });
     $("#wBack").onclick = function () { Read.stop(); self.town(); };
@@ -545,8 +645,11 @@ var C2G = {
   noodle: function () {
     var self = this, c = C2S.get(), n = 0, tips = 0, N = 5, last = [], lastC = "", lvl = C2S.lvl(c, "noodle");
     var MW = { bowl: ["碗", "bowl"], plate: ["盤", "plate"], cup: ["杯", "cup"], steamer: ["籠", "basket"] };
+    this.jobId = "noodle";
+    var session = this.workSession = (this.workSession || 0) + 1;
     this.frame(["麵店幫忙", "Noodle shop"]);
     function customer() {
+      if (self.loc !== "work" || self.workSession !== session) return;
       if (n >= N) return pay();
       var cu = C2.CUST.filter(function (x) { return x.id !== lastC; }), who = cu[R(cu.length)]; lastC = who.id;
       // more dishes as Lucas levels up; level 2+ can order two of one dish; level 1+ can pay with a big bill and want change
@@ -610,6 +713,7 @@ var C2G = {
           };
         }
         function thanks(tip) { // thanks + small talk in the same bubble
+          if (self.loc !== "work" || self.workSession !== session) return;
           var t = C2.TALK[R(C2.TALK.length)]; n++; if (tip) tips += C2.TIP;
           var e = [(change ? "謝謝你找錢！" : "給你 " + sum + " 元。") + (tip ? "這 10 元小費給你！" : "") + t[0], (change ? "Thanks for the change!" : "Here's NT$" + sum + ".") + (tip ? " And NT$10 tip for you!" : "") + " " + t[1]];
           draw2(tip ? "💰 +" + money(C2.TIP) + " " + bi("小費", "tip") : "", e, e);
@@ -619,7 +723,7 @@ var C2G = {
     }
     function pay() {
       var job = C2.JOBS[0], pay = job.pay + 10 * lvl, got = pay + tips, up = C2S.shiftDone(c, "noodle", lvl); c.money += got; save(); sfx("win");
-      self.frame(["下班了", "Shift done"]);
+      self.frame(["下班了", "Shift done"]); $("#workExit").hidden = true;
       self.card("<div class='big'>💰 +" + money(got) + "</div>" + self.say("boss", "做得很好！薪水 " + pay + " 元，小費 " + tips + " 元。", "Great work! Pay NT$" + pay + ", tips NT$" + tips + ".") + lvlNote(up, "noodle") +
         "<div class='tip'>💡 " + bi("生活小技巧：去店裡買東西時，先算算看總共多少錢！", "Try it next time you shop: add up the total before you pay!") + "</div><div class='act'><button class='btn blue' id='pOk'>" + bi("回家路上", "Head out") + " ▶</button></div>");
       $("#pOk").onclick = function () { Read.stop(); self.advance(); };
@@ -630,10 +734,13 @@ var C2G = {
      f returns {say, ans, why, html} (tap [data-a]); or adds bind(cd, right, wrong) for its own controls and reveal(cd) for the answer. */
   job: function (job, N, kinds, tip) {
     var self = this, c = C2S.get(), n = 0, bonus = 0, lvl = C2S.lvl(c, job.id), lastK = -1;
+    this.jobId = job.id;
+    var session = this.workSession = (this.workSession || 0) + 1;
     this.frame([job.zh, job.en]);
     function one() {
+      if (self.loc !== "work" || self.workSession !== session) return;
       if (n >= N) {
-        var pay = job.pay + 10 * lvl, got = pay + bonus, up = C2S.shiftDone(c, job.id, lvl); c.money += got; save(); sfx("win"); self.frame(["下班了", "Shift done"]);
+        var pay = job.pay + 10 * lvl, got = pay + bonus, up = C2S.shiftDone(c, job.id, lvl); c.money += got; save(); sfx("win"); self.frame(["下班了", "Shift done"]); $("#workExit").hidden = true;
         self.card("<div class='big'>💰 +" + money(got) + "</div><div style='text-align:center'>" + bi("薪水 " + pay + " 元，獎金 " + bonus + " 元", "Pay NT$" + pay + ", bonus NT$" + bonus) + "</div>" + lvlNote(up, job.id) + "<div class='tip'>💡 " + bi(tip[0], tip[1]) + "</div><div class='act'><button class='btn blue' id='jOk'>" + bi("回家路上", "Head out") + " ▶</button></div>");
         $("#jOk").onclick = function () { Read.stop(); self.advance(); }; return;
       }
@@ -992,6 +1099,7 @@ var C2G = {
   },
   pit: function (cup, slot) { // prep before the race: every part he owns, the track, and how the car will do
     var c = C2S.get(), self = this; slot = slot || this.pitSlot || "motor"; this.pitSlot = slot;
+    if (cup === C2S.nextCup(c) && !c.resumeRace) { c.resumeRace = true; save(); }
     this.frame(["比賽前準備", "Get ready to race"]);
     var est = this.estimate(Team.build(c, c.build), cup.track, cup.laps);
     var slotBar = "<div class='c2slots'>" + C2.SLOTS.map(function (sl) { return "<button class='chip" + (sl[0] === slot ? " on" : "") + "' data-sl='" + sl[0] + "'>" + bi(sl[1], sl[2]) + "</button>"; }).join("") + "</div>";
@@ -1008,6 +1116,18 @@ var C2G = {
     $("#puTiming").onclick = function () { start(true); };
     function start(interactive) {
       Read.stop();
+      var missing = C2S.missingParts(c);
+      if (missing.length) {
+        self.shopSlot = missing[0][0];
+        var msg = ["比賽前先裝好：" + missing.map(function (p) { return p[1]; }).join("、"),
+          "Fit these before racing: " + missing.map(function (p) { return p[2]; }).join(", ")];
+        ovl("<div class='tip'>" + bi(msg[0], msg[1]) + "</div><div class='act'><button class='btn blue' id='missingFit'>" +
+          bi("去裝零件", "Fit parts") + "</button><button class='btn white' id='missingShop'>" + bi("去模型店", "Hobby store") + "</button></div>");
+        Read.pair(msg[0], msg[1]);
+        $("#missingFit").onclick = function () { closeOvl(); self.shop("equip"); };
+        $("#missingShop").onclick = function () { closeOvl(); self.shop("buy"); };
+        return;
+      }
       if (c.needsRepair && Team.active(c, "mei")) {
         c.needsRepair = false;
         save();
@@ -1082,10 +1202,12 @@ var C2G = {
     var line = winner === "lucas" ? [CAST[friend].zh + "：「恭喜你！下次我會更快喔！」", CAST[friend].en + ": \"Congrats! I'll be faster next time!\""] : [CAST[winner].zh + "：「好精彩的比賽！你的車也很快！」", CAST[winner].en + ": \"What a great race! Your car is fast too!\""];
     var retry = won ? null : this.retryTip(c, cup, res);
     var ending = won && cup.week % 5 === 0 && !(c.chapterEndings && c.chapterEndings[cup.chapter]);
+    var nextLabel = won && next && next.chapter > cup.chapter ?
+      bi("繼續第 " + next.chapter + " 章", "Continue to Chapter " + next.chapter) : bi("下一場", "Next race");
     this.frame([cup.zh + " 結果", cup.en + " results"]);
     this.card("<div class='act cupResultActions'><button class='btn white' id='crOk'>" + bi("回小鎮", "Back to town") +
       "</button>" + (retry && retry.shop ? "<button class='btn white' id='crShop'>" + bi("查看推薦零件", "View suggested part") + "</button>" : "") +
-      "<button class='btn blue' id='crNext'>" + (won && next ? bi("下一場", "Next race") :
+      "<button class='btn blue' id='crNext'>" + (won && next ? nextLabel :
         won ? bi("旅行地圖", "Race route") : bi("調整再試", "Tune and retry")) + "</button></div>" +
       "<div class='big'>" + (res.out ? "💥" : cup.trophy[place - 1] || "🏁") + " " + bi(res.out ? "脫軌" : "第 " + place + " 名", res.out ? "Course out" : "Place " + place) + "</div>" +
       (retry ? "<div class='tip'>" + readWords(retry.copy[0], retry.copy[1]) + "</div>" : "") +

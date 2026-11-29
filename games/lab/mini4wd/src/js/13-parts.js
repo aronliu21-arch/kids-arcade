@@ -118,3 +118,14 @@ for (var index = 0; index < 10; index++) {
 }
 var ROLLER_SPEED = {};
 EXPANSION_PARTS.filter(function (part) { return part.slot === "roller"; }).forEach(function (part) { ROLLER_SPEED[part.v] = part.speedFactor; });
+
+// Rank upgrades within their own category so inexpensive tires and dampers
+// can still appear among the late-game parts.
+var ratedUpgrades = Object.keys(EXPANSION).flatMap(function (slot) {
+  var parts = EXPANSION_PARTS.filter(function (p) { return p.slot === slot; }).sort(byPrice);
+  return parts.map(function (part, i) { return { part: part, rank: (i + 1) / parts.length }; });
+});
+ratedUpgrades.sort(function (a, b) { return a.rank - b.rank || a.part.price - b.part.price; });
+ratedUpgrades.forEach(function (entry, i) {
+  entry.part.chapter = i < 25 ? 2 : i < 35 ? 3 : i < 45 ? 4 : 5;
+});

@@ -21,15 +21,9 @@
 
   $("#pLucas").onclick = function () {
     sfx("tap"); $("#jump").classList.remove("on"); if(activeProfile!=="tester"||!G.tester||!G.kd)pickKid(activeProfile);
-    ensureIdentity(function(){
-    var st = G.kd.stage;
-    if (G.kd.ep1) { // Chapter 1 done: pick a chapter
-      ovl("<div class='big title-font'>CHAPTER?</div><div class='act'><button class='btn white' id='ch1'>" + bi("第一章：再玩一次", "Chapter 1: play again") + "</button><button class='btn red' id='ch2'>🏁 " + bi("第二章：做自己的車", "Chapter 2: build your own car") + "</button></div>");
-      $("#ch1").onclick = function () { closeOvl(); G.kd.stage = "shop"; G.kd.step = 0; go("shop"); };
-      $("#ch2").onclick = function () { closeOvl(); go("c2"); };
-      return;
-    }
-    go(st === "done" ? (G.kd.stage = "shop", G.kd.step = 0, "shop") : st || "shop");
+    ensureIdentity(function () {
+      if (G.kd.ep1 || G.kd.c2) return go("c2");
+      go(G.kd.stage === "done" ? "shop" : G.kd.stage || "shop");
     });
   };
   $("#bAppearance").onclick=function(){if(!G.kd||G.kid!==activeProfile)pickKid(activeProfile);chooseAvatar(function(){if(!G.kd.heroNamed||!G.kd.heroName)editIdentity(null,"hero",false);});};
@@ -47,7 +41,7 @@
   $("#bHome").onclick = function () { if(CUR==="sSelect")AvatarSelect.done=null;Read.stop(); closeOvl(); Engine.stop(); refreshMenu(); show("sMenu"); };
   $("#bSound").onclick = function () {
     var m = !KAKit.muted(); KAKit.muted(m); $("#bSound").textContent = m ? "🔇" : "🔊";
-    if (m) { Music.stop(); Engine.stop(); Read.stop(); } else if (CUR === "sMenu" || CUR === "sTitle") Music.play("anthem"); else if (CUR === "sC2" && C2G.loc) Music.play(C2G.loc);
+    if (m) { Music.stop(); Engine.stop(); Read.stop(); } else { Music.start(); if (CUR === "sRace" && Race.t > 0 && !Race.over) Engine.start(); }
   };
   $("#dNext").onclick = function (e) { e.stopPropagation(); storyNext(); };
   $("#dlg").onclick = function (event) {
@@ -56,7 +50,7 @@
   document.addEventListener("click", function (event) {
     var word = event.target.closest(".speakWord");
     if (!word || KAKit.muted() || !window.KAVoice) return;
-    KAVoice.sayParts([[word.dataset.speakWord, word.lang]], { rate: word.lang === "zh-TW" ? 0.75 : 0.82 });
+    Read.speak([[word.dataset.speakWord, word.lang]], { rate: word.lang === "zh-TW" ? 0.75 : 0.82 });
   });
   $("#dSay").onclick = function (e) { e.stopPropagation(); var ln = SCENES[Story.key].lines[Story.i]; Read.pair(ln[1], ln[2], CAST[ln[0]].pitch); };
   var engLbl = function () { $("#engBtn").textContent = Engine.off() ? "🏎️🔇" : "🏎️🔈"; }; engLbl();

@@ -30,6 +30,7 @@ function carStats(b) {
     top: top * (1 + 0.02 * (b.crewMotor || 0)),
     accel: 9 * torque,
     endurance: battery.c,
+    grip: t.grip,
     hill: 0.75 * torque, // uncapped: steep tracks divide it (classic track caps at 1)
     curve: (b.roller !== "no" ? PHYS.CURVE * t.grip * rl * wg.c : PHYS.CRASH_NO_ROLLERS * wg.c) * bs.c * frame.a * damper.a * (1 + 0.025 * (b.crewCurve || 0)),
     rollers: b.roller !== "no"

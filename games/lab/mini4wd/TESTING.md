@@ -66,3 +66,7 @@ Release commit [3372eaf](https://github.com/aronliu21-arch/kids-arcade/commit/33
 ## v3.4.4 regression check
 
 - Tapped Cheer during a practice race and checked that its displayed team line was sent to the voice interface for bilingual, Chinese-only and English-only modes. Verified the manual button with automatic narration off and verified global mute suppressed it. Timing mode still delegates the button to Boost.
+
+## v3.4.5 targeted browser regression
+
+Local Chromium checked 390×844, 844×390, 768×1024, 1024×768, and 1440×900. The tested paths exercised the real generated game UI for the illustrated batteries lesson, optional bonus question, narration calls and teacher cheer, job exit, locked inventory, current versus preview tire performance, incomplete competition build, and first car naming. Speech output was intercepted to verify the text dispatched. Physical iOS speech output was not exercised. The balance simulation completed a legal winning time for all 25 competitions.

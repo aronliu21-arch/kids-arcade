@@ -115,8 +115,9 @@ function show(id) {
   CUR = id;
   var home = id !== "sTitle" && id !== "sMenu";
   $("#bHome").style.display = home ? "" : "none";
-  if (id === "sC2") {} // Chapter 2 picks music per location (C2G.frame)
-  else if (home) Music.stop(); else Music.play("anthem");
+  if (id !== "sC2") {
+    Music.play(id === "sRace" ? "race" : home ? "story" : "anthem");
+  }
   if (id !== "sRace") Engine.stop();
 }
 
@@ -183,7 +184,7 @@ function refreshMenu() {
   $("#heroMenuName").textContent = k && k.heroName ? k.heroName : "Racer · 賽車手";
   $("#heroMenuArt").innerHTML=k&&validAvatar(k.avatar)?"<img src='"+A(heroAsset("neutral",k.avatar))+"' alt=''>":"<img src='"+A(heroAsset("neutral","B1"))+"' alt=''><img src='"+A(heroAsset("neutral","G1"))+"' alt=''>";
   $("#bAppearance").innerHTML="🎨 "+bi("選擇角色","Character");$("#bIdentity").innerHTML="✏️ "+bi("名稱","Names");
-  var sub = !k ? bi("新的冒險！", "A new adventure!") : k.ep1 ? bi("第一集完成 ⭐", "Episode 1 done ⭐") : bi("繼續", "Continue");
+  var sub = !k ? bi("新的冒險！", "A new adventure!") : bi("繼續", "Continue");
   $("#lucasSub").innerHTML = sub;
   $("#bRead").innerHTML = (Read.on ? "🔊 " : "🔇 ") + bi("讀出來", "Read aloud");
 }
@@ -244,10 +245,25 @@ function storyNext() {
 function go(stage) {
   var k = G.kd; k.stage = stage; save(); closeOvl();
   if (stage === "shop") playScene("shop", function () { k.step = 0; go("garage"); });
-  else if (stage === "garage") Garage.start(k.step || 0, function () { go("test"); });
+  else if (stage === "garage") {
+    if (k.step >= PARTS.length) return go("nameCar");
+    Garage.start(k.step || 0, function () { go("nameCar"); });
+  }
+  else if (stage === "nameCar") {
+    if (k.carName) return go("test");
+    editIdentity(function () { go("test"); }, "car", true);
+  }
   else if (stage === "test") playScene("test", function () { Race.start("practice"); });
   else if (stage === "park") playScene("park", function () { go("race"); });
-  else if (stage === "race") Race.start("race");
+  else if (stage === "race") {
+    if (!G.tester && k.step < PARTS.length) return go("garage");
+    if (!G.tester && k.build.roller !== "yes") {
+      Tune.open(function () { go("race"); });
+      if (!k.build.roller || k.build.roller === "no") Read.pair("先裝上滾輪，再去比賽。", "Fit rollers before racing.");
+      return;
+    }
+    Race.start("race");
+  }
   else if (stage === "win") playScene("win", finishEpisode);
   else if (stage === "c2") { k.stage = "done"; save(); C2G.start(); }
   else if (stage === "c2pm" || stage === "c2cup" || stage === "c2w2") { // test shortcuts: skip Monday's class
@@ -271,8 +287,8 @@ function finishEpisode() {
     "<div style='text-align:center'>" + bi("科學問題：" + pts + " / " + max + " 分", "Science quiz: " + pts + " / " + max + " points") + "</div>" +
     "<div class='tip'>💡 " + bi(TIP[0], TIP[1]) + "</div>" +
     "<div class='tip' style='background:#fff4e6'>🚧 " + bi("第二章開放了：自己做一台車！", "Chapter 2 is open: build your own car!") + "</div>" +
-    "<div class='act'><button class='btn blue' id='rHome'>🏠 " + bi("回到選單", "Back to menu") + "</button></div>");
+    "<div class='act'><button class='btn blue' id='rContinue'>" + bi("繼續第二章", "Continue to Chapter 2") + "</button></div>");
   sfx("win");
   Read.pair(TIP[0], TIP[1]);
-  $("#rHome").onclick = function () { closeOvl(); Read.stop(); refreshMenu(); show("sMenu"); };
+  $("#rContinue").onclick = function () { Read.stop(); go("c2"); };
 }

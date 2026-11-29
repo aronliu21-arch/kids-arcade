@@ -90,3 +90,16 @@ Status vocabulary: Not started, Implementing, Implemented, Tested, Verified on d
 - **Tested** — Each of the five championship races was played to its winning result in Chromium, and the trophy and ending were verified from that result. The world title completed progression and left the championship available to replay. These championship tests used seeded builds.
 - **Tested** — The shared Arcade tracker queued two Geography answer attempts with correct attempt numbers and correctness flags plus a discovery progress event. Outbound test telemetry was blocked. Production dashboard receipt still requires verification.
 - **Asset catalog** — [v3.4.1 catalog with 83 new production assets](https://drive.google.com/file/d/1k2-h8Loka7Qg88LKGIczAqbAqU8k6UO4/view?usp=drivesdk). Dedicated rear views are integrated for the ten new shells. Other parts use illustrated layers in the two vehicle projections, and five shared destination environments cover the 25 stops.
+
+## v3.4.5 player feedback
+
+| Requirement | Status | Source | Test status |
+|---|---|---|---|
+| Story and race music, speech ducking, chase sprite proportions, chapter continuation, clear NT$480 price | Implemented | src/js/04-audio.js, 07-race.js, 08-main.js, 10-carart.js, 11-ch2.js | Full release playthrough pending |
+| Teacher portrait, lesson diagrams, spoken optional challenges and correct-answer cheers | Tested | src/js/09-ch2data.js, 11-ch2.js, assets/school-work | Chromium at five requested sizes |
+| Illustrated jobs and safe early exit to town | Tested | src/js/11-ch2.js, src/shell.html, assets/school-work | Delivery exit checked at five sizes |
+| Car naming after assembly and mandatory competition parts | Tested | src/js/05-ui.js, 11-ch2.js | Naming and missing-roller block checked |
+| Compact chapter locks, fitted vs preview stats, yellow Buy, visible tire trade-off | Tested | src/js/02-sim.js, 11-ch2.js, 13-parts.js, src/css/main.css | Checked 25/15/5/0 locks and soft tire deltas |
+| New artwork master and WebP derivatives | Implemented | asset-catalog-v3.4.csv, offline-files.json | Drive accepted the original and all six derivatives |
+
+Part unlock counts apply to the 50 expansion items. Older owned upgrades are grandfathered. The chapter schedule replaces individual victory/discovery gates for store items. Discovery quests and their rewards remain.

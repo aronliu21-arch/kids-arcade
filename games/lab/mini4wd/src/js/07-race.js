@@ -310,26 +310,32 @@ var Race = {
     var me = c.who === "lucas", p = this.pos(c), q = pr(p.x, p.y, p.z); if (!q || (!me && q[2] < 4)) return;
     var s = (me ? 1.15 : 1) / q[2] * F, col = { c_blue: "#1c7ed6", c_red: "#e03131", c_green: "#2f9e44" }[c.car] || "#1c7ed6";
     var X = q[0], Y = q[1], w = 2.2 * s, h = 1.0 * s;
-    x.save(); x.lineWidth = Math.max(1, s * 0.08); x.strokeStyle = "#111"; if (!me && q[2] < 8) x.globalAlpha = 0.55;
-    x.fillStyle = "rgba(0,0,0,.3)"; x.beginPath(); x.ellipse(X, Y, w * 0.6, h * 0.18, 0, 0, 7); x.fill();
-    if (c.build) { // Chapter 2: layered car art, every part shows
-      var a2 = this.pos(c), q3 = pr(a2.x + Math.cos(a2.h) * 1.5, a2.y + Math.sin(a2.h) * 1.5, a2.z), k2 = 0;
-      if (q3 && q[1] - q3[1] > 0.5) k2 = Math.max(-0.7, Math.min(0.7, (q3[0] - X) / (q[1] - q3[1])));
-      x.save(); x.translate(X, Y); x.transform(1, 0, -k2, 1, 0, 0); var hh = CarArt.draw(x, c.build, "rear", 0, 0, w * 1.05, { col: c.col }); x.restore();
-      if (me) { x.globalAlpha = 1; x.shadowColor = "#ffd43b"; x.shadowBlur = 10; x.fillStyle = "#f76707"; x.font = "900 " + Math.min(H * 0.06, Math.max(12, s * 0.7)) + "px system-ui"; x.textAlign = "center"; x.fillText(heroName(), X + k2 * hh * 0.5, Y - hh * 1.1); }
-      x.restore(); return;
-    }
-    var rim = img(c.car.replace("c_", "r_"));
-    if (rim.complete && rim.naturalWidth) { // ChatGPT rear-view sprite, same style as the title art
-      // flatten the steep top-down sprite so the car sits on the road instead of pointing up a hill,
-      // and lean its top along the road direction so it follows curves
-      var rw = w * 1.05, rh = rw * rim.naturalHeight / rim.naturalWidth * 0.6;
-      var a = this.pos(c), hd = a.h, q2 = pr(a.x + Math.cos(hd) * 1.5, a.y + Math.sin(hd) * 1.5, a.z), k = 0;
-      if (q2 && q[1] - q2[1] > 0.5) k = Math.max(-0.7, Math.min(0.7, (q2[0] - X) / (q[1] - q2[1])));
-      x.save(); x.translate(X, Y); x.transform(1, 0, -k, 1, 0, 0);
-      x.drawImage(rim, -rw / 2, -rh * 0.92, rw, rh); x.restore();
-      X += k * rh * 0.5;
-      if (me) { x.globalAlpha = 1; x.shadowColor = "#ffd43b"; x.shadowBlur = 10; x.fillStyle = "#f76707"; x.font = "900 " + Math.min(H * 0.06, Math.max(12, s * 0.7)) + "px system-ui"; x.textAlign = "center"; x.fillText(heroName(), X, Y - rh * 1.02); }
+    var acrossX = -Math.sin(p.h), acrossY = Math.cos(p.h);
+    var left = pr(p.x - acrossX, p.y - acrossY, p.z);
+    var right = pr(p.x + acrossX, p.y + acrossY, p.z);
+    if (left && right && left[0] > right[0]) { var swap = left; left = right; right = swap; }
+    var bank = left && right ? Math.max(-0.12, Math.min(0.12, Math.atan2(right[1] - left[1], right[0] - left[0]))) : 0;
+    var ground = pr(p.x, p.y, p.gz) || q;
+    x.save(); x.lineWidth = Math.max(1, s * 0.08); x.strokeStyle = "#111";
+    if (!me && q[2] < 8) x.globalAlpha = 0.55;
+    x.fillStyle = "rgba(0,0,0,.28)"; x.beginPath();
+    x.ellipse(ground[0], ground[1] + h * 0.03, w * 0.51, h * 0.16, bank, 0, 7); x.fill();
+    var rim = c.build ? null : img(c.car.replace("c_", "r_"));
+    if (c.build || (rim.complete && rim.naturalWidth)) {
+      var width = w * 1.05, height;
+      x.save(); x.translate(X, Y); x.rotate(bank);
+      if (c.build) {
+        height = CarArt.draw(x, c.build, "rear", 0, 0, width, { col: c.col });
+      } else {
+        height = width * rim.naturalHeight / rim.naturalWidth;
+        x.drawImage(rim, -width / 2, -height * 0.96, width, height);
+      }
+      x.restore();
+      if (me) {
+        x.globalAlpha = 1; x.shadowColor = "#ffd43b"; x.shadowBlur = 10;
+        x.fillStyle = "#f76707"; x.font = "900 " + Math.min(H * 0.06, Math.max(12, s * 0.7)) + "px system-ui";
+        x.textAlign = "center"; x.fillText(heroName(), X + Math.sin(bank) * height, Y - height * 1.12);
+      }
       x.restore(); return;
     }
     x.fillStyle = "#212529"; [-1, 1].forEach(function (k) { x.fillRect(X + k * w * 0.36 - w * 0.13, Y - h * 0.55, w * 0.26, h * 0.55); x.strokeRect(X + k * w * 0.36 - w * 0.13, Y - h * 0.55, w * 0.26, h * 0.55); });

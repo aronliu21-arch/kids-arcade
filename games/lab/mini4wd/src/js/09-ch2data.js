@@ -317,7 +317,7 @@ var C2 = {
   DAYS: [["星期一", "Monday"], ["星期二", "Tuesday"], ["星期三", "Wednesday"], ["星期四", "Thursday"], ["星期五", "Friday"], ["星期六", "Saturday"], ["星期日", "Sunday"]],
   SLOTNAMES: [["早上", "Morning", "🌅"], ["下午", "Afternoon", "☀️"], ["晚上", "Evening", "🌙"]]
 };
-CAST.teacher = { zh: "王老師", en: "Mr. Wang", img: "", ic: "👨‍🏫", col: "#5c940d", pitch: 0.9 };
+CAST.teacher = { zh: "王老師", en: "Mr. Wang", img: "school-work/teacher", ic: "👨‍🏫", col: "#5c940d", pitch: 0.9 };
 CAST.dad = { zh: "爸爸", en: "Dad", img: "", ic: "👨", col: "#1864ab", pitch: 0.85 };
 CAST.boss = { zh: "麵店老闆", en: "Noodle boss", img: "", ic: "👨‍🍳", col: "#e8590c", pitch: 0.85 };
 
@@ -328,3 +328,26 @@ SCENES.c2intro = { bg: "bg_shop", lines: [
   ["max", "每條跑道都不一樣：直線、急彎、大坡。想一想哪種車適合哪條跑道！", "Every track is different: straights, tight curves, big hills. Think about which car fits which track!"],
   ["lucas", "我會把學校學到的知識，用在比賽上！", "I can use what I learn at school on the track!"],
   ["narr", "陸晨存了 2000 元紅包錢。第二章開始！", "Lucas has NT$2000 of red-envelope savings. Chapter 2 begins!"]] };
+
+// The first answer is correct. Each question applies the lesson to a new situation.
+var SCHOOL_BONUS = [
+  [C2.LESSONS[0], ["哪種輪胎比較不容易在彎道打滑？", "Which tire is less likely to slip in a turn?"], [["抓地力強的輪胎", "A high-grip tire"], ["表面很滑的輪胎", "A slippery tire"]], ["抓地力強，輪胎比較不容易滑動。", "More grip makes it harder for the tire to slide."]],
+  [C2.LESSONS[1], ["你有 50 元，零件要 35 元。還剩多少？", "You have NT$50. A part costs NT$35. How much is left?"], [["15 元", "NT$15"], ["25 元", "NT$25"], ["85 元", "NT$85"]], ["50 減 35 等於 15。", "50 minus 35 equals 15."]],
+  [C2.LESSONS[2], ["車子需要什麼來帶動齒輪？用英文回答。", "What drives the gears? Answer in English."], [["motor", "motor"], ["tire", "tire"], ["body", "body"]], ["馬達叫做 motor，它帶動齒輪。", "The motor turns the gears."]],
+  [C2.LESSONS[3], ["哪個零件會沿著跑道的牆滾動？", "Which part rolls along the track wall?"], [["滾輪", "Roller"], ["電池", "Battery"], ["車殼", "Body"]], ["滾輪碰到牆時會轉動，幫車子留在跑道上。", "Rollers spin along the wall and help keep the car in its lane."]],
+  [C2.LESSONS[4], ["手電筒的開關關掉，燈為什麼不亮？", "Why does a flashlight go dark when you switch it off?"], [["電路斷開了", "The circuit opens"], ["電池變大了", "The battery gets bigger"], ["燈泡變重了", "The bulb gets heavier"]], ["開關把電路斷開，電流就無法流過燈泡。", "The switch opens the circuit, so current cannot flow through the bulb."]],
+  [C2.LESSONS[5], ["下午 3 點半出門，再過半小時會是幾點？", "You leave at 3:30 p.m. What time is it half an hour later?"], [["4:00", "4:00"], ["3:00", "3:00"], ["4:30", "4:30"]], ["3 點半加 30 分鐘，正好是 4 點。", "3:30 plus 30 minutes is 4:00."]],
+  [C2.LESSONS[6], ["假如你的衣服是綠色，用英文怎麼說？", "Imagine your shirt is 綠色. How do you say that in English?"], [["green", "green"], ["yellow", "yellow"], ["blue", "blue"]], ["綠色的英文是 green。", "綠色 is green."]],
+  [C2.LESSONS[7], ["大球和小球放在一起，「大」的相反是什麼？", "Think of a big ball and a small ball. What is the opposite of 大?"], [["小", "小"], ["長", "長"], ["上", "上"]], ["大和小是一對相反詞。", "大 and 小 are opposites."]]
+];
+[
+  [["騎腳踏車時，什麼時候要減速？", "When should you slow down on a bike?"], [["轉彎前", "Before the turn"], ["轉彎後", "After the turn"]], ["轉彎前先減速，比較容易控制方向。", "Slowing down before the turn makes it easier to stay in control."]],
+  [["把球沿著牆滾，牆有什麼用？", "Roll a ball along a wall. What does the wall do?"], [["擋住球往牆的方向跑", "Stops the ball moving through it"], ["幫球充電", "Charges the ball"]], ["牆會擋住球，像跑道牆擋住滾輪一樣。", "The wall stops the ball the way a track wall stops a roller."]],
+  [["從 35 開始，每次加 5。接下來是什麼？", "Start at 35 and count by fives. What comes next?"], [["40", "40"], ["36", "36"], ["30", "30"]], ["35 加 5 等於 40。", "35 plus 5 equals 40."]],
+  [["在房間走一圈要 12 步，兩圈要幾步？", "One lap of your room takes 12 steps. How many steps are two laps?"], [["24 步", "24 steps"], ["14 步", "14 steps"], ["12 步", "12 steps"]], ["12 加 12 等於 24。", "12 plus 12 equals 24."]],
+  [["伸出 left hand。你伸出哪一隻手？", "Hold out your left hand. Which hand did you hold out?"], [["左手", "左手"], ["右手", "右手"]], ["left hand 就是左手。", "Left hand means 左手."]],
+  [["三個人走路比賽，誰是 the fastest？", "Three people race at a walk. Who is the fastest?"], [["最先到終點的人", "The first person to finish"], ["最後到終點的人", "The last person to finish"]], ["最快的人用最少的時間走完同一段路。", "The fastest person covers the same distance in the least time."]],
+  [["你轉身面向後方，原本在你前面的東西現在在哪裡？", "Turn around. Where is the thing that was in front of you?"], [["後面", "Behind you"], ["前面", "In front of you"]], ["轉身後，原本的前面變成後面。", "After you turn around, what was in front is behind you."]],
+  [["要過馬路了，上路前先做什麼？", "You are about to cross the street. What do you do before stepping out?"], [["停下來，看看左邊和右邊", "Stop and look both ways"], ["只看腳下", "Only look down"]], ["左右都看，才能注意兩邊來的車。", "Look both ways so you can see vehicles coming from either direction."]]
+].forEach(function (q, i) { SCHOOL_BONUS.push([C2.LESSONS_W[2][i]].concat(q)); });
+SCHOOL_BONUS.forEach(function (row) { row[0].bonus = { q: row[1], a: row[2], c: 0, why: row[3] }; });

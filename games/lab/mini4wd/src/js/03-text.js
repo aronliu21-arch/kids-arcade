@@ -65,7 +65,22 @@ var Read = {
     if (!window.KAVoice) { if (onEnd) onEnd(); return; }
     z=personalText(z); e=personalText(e);
     if (this.lang === "zh" && z) e = ""; else if (this.lang === "en" && e) z = "";
-    try { KAVoice.stop(); KAVoice.sayParts([[e, "en-US"], [z, "zh-TW"]].filter(function (p) { return p[0]; }), { pitch: pitch || 1, onEnd: onEnd }); } catch (x) { if (onEnd) onEnd(); }
+    this.speak([[e, "en-US"], [z, "zh-TW"]].filter(function (p) { return p[0]; }), { pitch: pitch || 1, onEnd: onEnd });
   },
-  stop: function () { try { window.KAVoice && KAVoice.stop(); } catch (x) {} }
+  speak: function (parts, opts) {
+    if (!window.KAVoice || !parts.length) { if (opts.onEnd) opts.onEnd(); return; }
+    var duration = parts.reduce(function (seconds, part) {
+      return seconds + part[0].length / (part[1] === "zh-TW" ? 3.6 : 10);
+    }, 1.2);
+    var duckId = Music.duck(duration);
+    var done = function () {
+      Music.unduck(duckId);
+      if (opts.onEnd) opts.onEnd();
+    };
+    try { KAVoice.sayParts(parts, Object.assign({}, opts, { onEnd: done })); } catch (error) { done(); }
+  },
+  stop: function () {
+    try { window.KAVoice && KAVoice.stop(); } catch (e) {}
+    Music.unduck();
+  }
 };
