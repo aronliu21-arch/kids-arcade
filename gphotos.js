@@ -14,7 +14,7 @@
   const NAME={nora:'Nora',lucas:'Lucas',milo:'Milo'};
   const ls={get:k=>{try{return localStorage.getItem(k)}catch(e){return null}},set:(k,v)=>{try{localStorage.setItem(k,v)}catch(e){}},del:k=>{try{localStorage.removeItem(k)}catch(e){}}};
   // Helper on the parent's Google account (tools/photos-helper): one tap, no sign-in. Empty = old sign-in way.
-  const HOOK='';
+  const HOOK='https://script.google.com/macros/s/AKfycbyLtVLG2CuxnNfpAkylhQwCU4ZfZHUVkTtIQJ14roFSuRKdECaQdpynw197TF0aQzW0bQ/exec';
   const MAXB=35e6; // Apps Script takes ~50 MB per request; base64 adds a third
   const helperOn=()=>!!(HOOK&&ls.get('gp.code'));
   const listeners=[];let tokenClient=null,tokenWait=null,flushing=false;
