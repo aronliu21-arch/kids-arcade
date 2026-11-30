@@ -3308,6 +3308,8 @@ const BIGE=(x,y,s,o={})=>`<ellipse cx="${x}" cy="${y+40*s}" rx="${330*s}" ry="${
 // the Whisper's lavender lamp (from Year 2)
 const LAMP=(x,y,s=1,o={})=>`<g transform="translate(${x},${y}) scale(${s})"><ellipse cx="0" cy="-10" rx="120" ry="120" fill="#d0bfff" opacity="${o.dim?.2:.45}" filter="url(#glow)"/><rect x="-14" y="-150" width="28" height="30" rx="6" fill="#5c4a12"/><path d="M-60 -120h120l-20 150h-80z" fill="#e5dbff" stroke="#5c4a12" stroke-width="6"/><circle cx="0" cy="-40" r="${o.dim?10:22}" fill="#b197fc" filter="url(#glow)"/><rect x="-70" y="30" width="140" height="18" rx="8" fill="#5c4a12"/></g>`;
 const Y4CARD=(top,big)=>Y3CARD(top,big);
+// painted Year 4 pictures (Gemini), each game has its own copy with its own hero
+const PIC4=(f,x='')=>svg(`<rect width="1024" height="640" fill="#1b1440"/><image href="art/y4-${f}.webp" x="0" y="0" width="1024" height="640" preserveAspectRatio="xMidYMid slice"/>`+x);
 const Y4={};
 Y4.INTRO=()=>[
  say(null,`On the last morning of summer, ${N} wakes up to a warm, rumbling purr. Ember is curled around the whole house like a giant golden cat.`,s4('home',[['nora',330,250,1,{expr:'happy',arm:'wave'}]],D2(720,320,.9,{expr:'happy'}))),
@@ -3664,8 +3666,8 @@ Y4.STORIES={
  y4finalPost:done=>playStory([
   say(null,`Golden fire and real ${CUR} light up the whole sky. With a sound like a thousand bells, the giant mirror breaks into sparkling dust.`,s4('peaks',[],BIGE(512,260,.7,{fly:true,expr:'happy'})),{sfx:'gold'}),
   say(null,`When ${N} opens ${H.her} eyes, ${H.she} is back in the real castle. The doors are on the right side. The writing goes the right way. And Ember…`,s4('hall',[['nora',360,250,1,{expr:'wow'}]])),
-  say(null,`Ember is HUGE. Bigger than ever. Her scales shine like the sun. She lowers her giant head and very, very gently, nuzzles ${N}.`,s4('field',[['nora',300,250,1,{expr:'happy',arm:'wave'}]],BIGE(680,280,.75,{expr:'happy'})),{sfx:'chime'}),
-  say('nora',`You came back. I knew you'd come back.`,s4('field',[['nora',300,250,1,{expr:'happy'}]],BIGE(680,280,.75,{expr:'happy'}))),
+  say(null,`Ember is HUGE. Bigger than ever. Her scales shine like the sun. She lowers her giant head and very, very gently, nuzzles ${N}.`,PIC4('reunion'),{sfx:'chime'}),
+  say('nora',`You came back. I knew you'd come back.`,PIC4('reunion')),
  ],done),
  y4grad:done=>{ const s=(list,x)=>s4('hall',list,x); playStory([
   say(null,`The copy stands alone in the corner of the great hall. ${H.Her} reflection-robe is fading. ${H.She} looks very small.`,s([],MIRROR(512,250,.95,{expr:'sad'}))),
@@ -3733,8 +3735,8 @@ Y4.CH_TEXT={
     end:()=>[ say('nora',`I'm going up. And this time, I know exactly what to say.`,s4('m-tower',[['nora',512,250,1.05,{arm:'wand',expr:'smirk'}]])) ]},
  6:{start:()=>[ say(null,`The last chapter. The last climb.`,s4('m-tower',[['nora',512,250,1.05,{arm:'wand'}]])) ],
     end:()=>[
-   say(null,`After the party, Ember carries ${N} high above the castle. Up through the clouds, past the stars of four whole years.`,s4('peaks',[],BIGE(512,260,.8,{fly:true,expr:'happy'})),{sfx:'whoosh',finale:true}),
-   say(null,`Far below, a paper bird flies toward the mountains. On it, in brand new handwriting, is a name: Echo.`,s4('peaks',[],BIGE(512,260,.6,{fly:true,expr:'happy'})+SILVER('Echo',640,180,60))),
+   say(null,`After the party, Ember carries ${N} high above the castle. Up through the clouds, past the stars of four whole years.`,PIC4('flight'),{sfx:'whoosh',finale:true}),
+   say(null,`Far below, a paper bird flies toward the mountains. On it, in brand new handwriting, is a name: Echo.`,PIC4('night',SILVER('Echo',300,520,56))),
    say(null,`The End`,Y4CARD('INKWELL ACADEMY','The End'),{sfx:'fanfare'}) ]},
 };
 // ================= YEAR 4 ENGINE (the finale) =================
@@ -3829,7 +3831,7 @@ $('#rdGo').onclick=()=>readCheck();
 { const _rn4=readNext; readNext=function(){ const wasY4=R&&R.y4; const r=_rn4.apply(this,arguments); if(wasY4&&!R){ y4Mode(false); $('#read').classList.remove('y4back'); $('.rdPrompt').textContent=RD_PROMPT4; } return r; }; }
 
 // ---------- finale: a line marked finale:true plays Ember's flight video, if it has been made
-let Y4VID=null; // set by the video file: {src:'art/finale.mp4'}
+let Y4VID={src:'art/finale.mp4'}; // set by the video file: {src:'art/finale.mp4'}
 { const _ss4=stepStory; stepStory=function(){ const L=storyLines[storyIdx]; if(L&&L.finale&&!L._played&&Y4VID){ L._played=true; return playFinaleVideo(()=>_ss4()); } return _ss4(); }; }
 function playFinaleVideo(next){ Snd.stopMusic&&Snd.stopMusic(); Voice.stop(); const o=document.createElement('div'); o.id='y4Vid'; o.innerHTML=`<video src="${Y4VID.src}" playsinline autoplay></video><button class="btn ghost sm" id="y4VidSkip">Skip ⏭</button>`; document.body.appendChild(o);
  const v=o.querySelector('video'), end=()=>{ if(!o.parentNode) return; o.remove(); next(); }; v.onended=end; v.onerror=end; o.querySelector('#y4VidSkip').onclick=end; try{ const p=v.play(); if(p&&p.catch) p.catch(()=>{ v.controls=true; }); }catch(e){} }
@@ -3866,7 +3868,7 @@ renderYears();
  setTimeout(report,2500);
 })();
 </script>
-<div id="kaVer" data-v="2.7" data-d="2026-11-29" style="position:fixed;left:8px;bottom:6px;z-index:2147483000;pointer-events:none;font:700 11px/1.2 system-ui,sans-serif;color:#000;opacity:.7;background:#fffc;padding:3px 8px;font-size:12px;border-radius:999px">v2.7 · 2026-11-29</div>
+<div id="kaVer" data-v="2.8" data-d="2026-11-29" style="position:fixed;left:8px;bottom:6px;z-index:2147483000;pointer-events:none;font:700 11px/1.2 system-ui,sans-serif;color:#000;opacity:.7;background:#fffc;padding:3px 8px;font-size:12px;border-radius:999px">v2.8 · 2026-11-29</div>
 <script>(function(){var e=document.getElementById('kaVer');function go(){setTimeout(function(){if(e)e.style.display='none';},400);removeEventListener('pointerdown',go,true);}addEventListener('pointerdown',go,true);})();</script>
 </body>
 </html>
