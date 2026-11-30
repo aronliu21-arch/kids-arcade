@@ -13,6 +13,10 @@
   const ALBUM={nora:"Nora's Creations 幼晴的作品",lucas:"Lucas's Creations 陸晨的作品",milo:"Milo's Creations 洛明的作品"};
   const NAME={nora:'Nora',lucas:'Lucas',milo:'Milo'};
   const ls={get:k=>{try{return localStorage.getItem(k)}catch(e){return null}},set:(k,v)=>{try{localStorage.setItem(k,v)}catch(e){}},del:k=>{try{localStorage.removeItem(k)}catch(e){}}};
+  // Helper on the parent's Google account (tools/photos-helper): one tap, no sign-in. Empty = old sign-in way.
+  const HOOK='';
+  const MAXB=35e6; // Apps Script takes ~50 MB per request; base64 adds a third
+  const helperOn=()=>!!(HOOK&&ls.get('gp.code'));
   const listeners=[];let tokenClient=null,tokenWait=null,flushing=false;
   const tokenValid=()=>!!ls.get('gp.token')&&+ls.get('gp.exp')>Date.now();
 
@@ -48,11 +52,16 @@
       body:JSON.stringify({albumId:await albumId(it.kid,fresh),newMediaItems:[{description:[it.label||it.name,it.game,NAME[it.kid]].filter(Boolean).join(' · ').slice(0,990),simpleMediaItem:{fileName:it.name,uploadToken:utok}}]})});
     let r;try{r=await make(false)}catch(e){if(String(e).includes('auth'))throw e;ls.del('gp.album2.'+it.kid);r=await make(true)}
     const st=((await r.json()).newMediaItemResults||[{}])[0].status||{};if(st.code)throw new Error(st.message||'create failed')}
-  async function flush(){if(flushing||!tokenValid())return 0;flushing=true;let n=0;
-    try{for(const it of await qAll()){try{await uploadOne(it);await qDel(it.key);n++}catch(e){console.warn('upload',e);break}}}finally{flushing=false;emit()}
+  const b64=blob=>new Promise((res,rej)=>{const r=new FileReader();r.onload=()=>res(String(r.result).split(',')[1]||'');r.onerror=()=>rej(r.error);r.readAsDataURL(blob)});
+  async function hook(body){const r=await fetch(HOOK,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify(body)});
+    if(!r.ok)throw new Error('http '+r.status);const j=await r.json();if(j.error==='code'){ls.del('gp.code');throw new Error('code')}if(!j.ok)throw new Error(j.error||'helper');return j}
+  async function uploadHelper(it){if(it.blob.size>MAXB)throw new Error('big');
+    await hook({code:ls.get('gp.code'),kid:it.kid,name:it.name,mime:it.blob.type||'image/png',label:it.label||'',game:it.game||'',data:await b64(it.blob)})}
+  async function flush(){const viaHook=helperOn();if(flushing||!(viaHook||tokenValid()))return 0;flushing=true;let n=0;
+    try{for(const it of await qAll()){try{await (viaHook?uploadHelper(it):uploadOne(it));await qDel(it.key);n++}catch(e){console.warn('upload',e);if(String(e).includes('big')){toast('Too big for the album — save it to Photos instead 檔案太大');continue}break}}}finally{flushing=false;emit()}
     return n}
 
-  async function state(){const waiting=(await qAll().catch(()=>[])).length;return{ready:!!tokenClient,connected:!!ls.get('gp.connected'),waiting}}
+  async function state(){const waiting=(await qAll().catch(()=>[])).length;return{ready:!!tokenClient,connected:helperOn()||!!ls.get('gp.connected'),waiting}}
   async function emit(){const s=await state();listeners.forEach(f=>{try{f(s)}catch(e){}})}
 
   /* ---- parent gate (3-digit × 2-digit) ---- */
@@ -67,14 +76,24 @@
       '<div style="display:flex;gap:10px;justify-content:center"><button data-ok style="min-height:52px;padding:0 20px;font-size:18px;font-weight:700;border:0;border-radius:14px;background:#2f9e44;color:#fff">Connect 連結</button>'+
       '<button data-no style="min-height:52px;padding:0 20px;font-size:18px;font-weight:700;border:0;border-radius:14px;background:#e9ecef">Cancel 取消</button></div></div>';
     document.body.appendChild(gate);const q=s=>gate.querySelector(s);
-    q('[data-no]').onclick=()=>gate.style.display='none';
+    q('[data-no]').onclick=()=>{gate.remove();gate=null};
     q('[data-a]').addEventListener('keydown',e=>{if(e.key==='Enter')q('[data-ok]').click()});
     q('[data-ok]').onclick=()=>{if(+q('[data-a]').value!==ans){q('[data-m]').textContent='Try again 再試一次';newQ();return}
+      if(HOOK){codeStep();return}
       gate.style.display='none';
       askToken('consent').then(()=>flush()).then(n=>toast('Google Photos connected ✓ 已連結'+(n?` · ${n} uploaded 已上傳`:''))).catch(()=>toast('Not connected 沒有連結'))};
     return gate}
+  // after the math: type the parent code once; this device remembers it
+  function codeStep(){const q=s=>gate.querySelector(s);let busy=false;
+    q('p').textContent='Type the parent code (once per device) 輸入家長密碼(每台只要一次)';q('[data-q]').textContent='🔑';
+    const a=q('[data-a]');a.value='';a.type='password';a.removeAttribute('inputmode');q('[data-m]').textContent='';a.focus();
+    q('[data-ok]').onclick=async()=>{if(busy)return;const code=a.value.trim();if(!code)return;busy=true;q('[data-m]').textContent='Checking… 檢查中';
+      try{await hook({code,check:true});ls.set('gp.code',code);gate.remove();gate=null;emit();
+        const n=await flush();toast('Google Photos connected ✓ 已連結'+(n?` · ${n} uploaded 已上傳`:''))}
+      catch(e){q('[data-m]').textContent=String(e).includes('code')?'Wrong code 密碼不對':'No connection — try again 連不上,再試一次'}busy=false}}
   function newQ(){const a=100+Math.floor(Math.random()*900),b=10+Math.floor(Math.random()*90);ans=a*b;gate.querySelector('[data-q]').textContent=`${a} × ${b} = ?`;gate.querySelector('[data-a]').value=''}
-  function connect(){if(!tokenClient){toast('Google is still loading… 載入中');loadGIS();return}gateUI();newQ();gate.querySelector('[data-m]').textContent='';gate.style.display='flex';setTimeout(()=>gate.querySelector('[data-a]').focus(),50)}
+  function connect(){if(HOOK){gateUI();newQ();gate.querySelector('[data-m]').textContent='';gate.style.display='flex';setTimeout(()=>gate.querySelector('[data-a]').focus(),50);return}
+    if(!tokenClient){toast('Google is still loading… 載入中');loadGIS();return}gateUI();newQ();gate.querySelector('[data-m]').textContent='';gate.style.display='flex';setTimeout(()=>gate.querySelector('[data-a]').focus(),50)}
 
   let tEl=null,tT=0;
   function toast(m){if(!tEl){tEl=document.createElement('div');tEl.style.cssText='position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:#212529;color:#fff;padding:12px 18px;border-radius:14px;font:600 16px -apple-system,system-ui,"PingFang TC",sans-serif;z-index:2147483200;max-width:90%;text-align:center;transition:opacity .3s';document.body.appendChild(tEl)}
@@ -84,7 +103,7 @@
      returns {uploaded:n, queued:m}. Items wait on this device until Google is connected. */
   function upload(kid,items,game){
     // ask for a fresh token right away while we're still inside the tap
-    const tokP=ls.get('gp.connected')&&!tokenValid()&&tokenClient?askToken('').catch(()=>{}):null;
+    const tokP=!helperOn()&&ls.get('gp.connected')&&!tokenValid()&&tokenClient?askToken('').catch(()=>{}):null;
     return (async()=>{const list=await items;const t=Date.now();
       for(const it of list)await qAdd({kid,blob:it.blob,name:it.name,label:it.label||'',game:game||'',time:t});
       if(tokP)await tokP;
@@ -101,5 +120,5 @@
   if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',loadGIS);else loadGIS();
   window.KAPhotos={connect,upload,flush,stash,unstash,state,toast,albumName:k=>ALBUM[k],
     onChange(f){listeners.push(f);state().then(s=>{try{f(s)}catch(e){}})},
-    isConnected:()=>!!ls.get('gp.connected')};
+    isConnected:()=>helperOn()||!!ls.get('gp.connected')};
 })();
