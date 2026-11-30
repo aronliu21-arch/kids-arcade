@@ -24,7 +24,7 @@ $('stkDel').onclick=()=>{if(sel<0)return;snap();stk.splice(sel,1);sel=-1;dDirty=
 function fitDraw(){const st=dc.parentElement.getBoundingClientRect();const s=Math.min((st.width-16)/CW,(st.height-16)/CH);dc.style.width=CW*s+'px';dc.style.height=CH*s+'px'}
 addEventListener('resize',()=>{if($('draw').classList.contains('on'))fitDraw()});
 function compose(ctx2,withUI){ctx2.clearRect(0,0,CW,CH);if(!dTrans){ctx2.fillStyle='#fff';ctx2.fillRect(0,0,CW,CH)}
-  if(dScene&&!baseImg){const g2=ctx2.createLinearGradient(0,0,0,CH);g2.addColorStop(0,'#d0ebff');g2.addColorStop(.68,'#e7f5ff');g2.addColorStop(.68,'#d3f9d8');g2.addColorStop(1,'#b2f2bb');ctx2.fillStyle=g2;ctx2.fillRect(0,0,CW,CH)}
+  // v2.6: a new background starts plain white (no sky/grass)
   if(baseImg)ctx2.drawImage(baseImg.c,0,0);
   for(const s of stk){ctx2.font=s.s+'px '+EMOFONT;ctx2.textAlign='center';ctx2.textBaseline='middle';ctx2.fillText(s.e,s.x,s.y)}
   ctx2.drawImage(ink,0,0);
