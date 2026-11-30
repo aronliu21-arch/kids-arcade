@@ -10,18 +10,17 @@
  *      Open appsscript.json and replace it with the appsscript.json next to this file.
  *   3. ⚙ Project Settings → Google Cloud Platform (GCP) Project → Change project →
  *      project number 394910817371 (the arcade's Google project, where Photos is already on) → Set project.
- *   4. Back in Code.gs, set PARENT_CODE below to a code only you know (4–8 digits). Save.
- *   5. Choose the function "setup" and press Run → allow the permissions
+ *   4. Choose the function "setup" and press Run → allow the permissions
  *      (if Google says "unverified app": Advanced → Go to Kids Arcade Photos).
- *   6. Deploy → New deployment → type "Web app" → Execute as: Me → Who has access: Anyone → Deploy.
+ *   5. Deploy → New deployment → type "Web app" → Execute as: Me → Who has access: Anyone → Deploy.
  *      Copy the Web app URL (ends in /exec) and send it to Claude.
- * Then on each device (iPad, iPhone, Mac): tap ☁️ once, answer the parent math, type PARENT_CODE. Done for good.
+ * Then on each device (iPad, iPhone, Mac): tap ☁️ once, answer the parent math, type the parent code. Done for good.
+ * The first code ever typed on any device becomes the parent code (kept in Script Properties, not in this file).
+ * To change it: Project Settings → Script Properties → delete "code"; the next code typed becomes the new one.
  *
  * Important: in Google Cloud → Google Auth Platform → Audience, the app must be "In production"
  * (not "Testing"), or Google stops the helper after 7 days.
  */
-
-var PARENT_CODE = "CHANGE-ME";
 
 var ALBUM = {
   nora: "Nora's Creations 幼晴的作品",
@@ -34,7 +33,7 @@ var API = "https://photoslibrary.googleapis.com/v1/";
 function setup() {
   // Running this once asks for the permissions and makes the three albums.
   Object.keys(ALBUM).forEach(function (k) { albumId_(k, false); });
-  Logger.log("Ready. Albums: " + JSON.stringify(PropertiesService.getScriptProperties().getProperties()));
+  Logger.log("Ready. Albums made: " + Object.keys(PropertiesService.getScriptProperties().getProperties()).join(", "));
 }
 
 function doGet() { return out_({ ok: true, app: "kids-arcade-photos" }); }
@@ -42,7 +41,10 @@ function doGet() { return out_({ ok: true, app: "kids-arcade-photos" }); }
 function doPost(e) {
   try {
     var q = JSON.parse(e.postData.contents);
-    if (String(q.code) !== String(PARENT_CODE) || PARENT_CODE === "CHANGE-ME") return out_({ ok: false, error: "code" });
+    var props = PropertiesService.getScriptProperties();
+    var code = props.getProperty("code");
+    if (!code && q.check && String(q.code).length >= 4) { props.setProperty("code", String(q.code)); code = String(q.code); }
+    if (!code || String(q.code) !== code) return out_({ ok: false, error: "code" });
     if (q.check) return out_({ ok: true });
     if (!ALBUM[q.kid]) return out_({ ok: false, error: "kid" });
     var blob = Utilities.newBlob(Utilities.base64Decode(q.data), q.mime || "image/png", q.name || "picture.png");
