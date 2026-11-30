@@ -61,16 +61,18 @@
         parts.push(full('ctts',neg?1:0,0,be32(ct.length),...ct.map(([c,v])=>cat([be32(c),be32(v>>>0)]))))}
       parts.push(full('stsc',0,0,be32(1),be32(1),be32(1),be32(1)));
       parts.push(full('stsz',0,0,be32(0),be32(s.length),...s.map(x=>be32(x.sz))));
-      parts.push(full('co64',0,0,be32(s.length),...s.map(x=>be64(base+x.rel))));
+      parts.push(big?full('co64',0,0,be32(s.length),...s.map(x=>be64(base+x.rel))):full('stco',0,0,be32(s.length),...s.map(x=>be32(base+x.rel))));
       if(T.vide&&s.some(x=>!x.sync)){const ix=[];s.forEach((x,i)=>{if(x.sync)ix.push(be32(i+1))});parts.push(full('stss',0,0,be32(ix.length),...ix))}
       return box('stbl',...parts)};
+    const big=rel+8>4294967295;
     const buildMoov=base=>{let movieDur=0;const tr=traks.filter(T=>T.s.length).map(T=>{const md=T.s.reduce((a,x)=>a+x.du,0),mv=Math.round(md*movieTS/T.ts);movieDur=Math.max(movieDur,mv);
         const minf=find(d,T.mdia,'minf'),minfKids=kids(d,minf.b,minf.e).map(k=>k.t==='stbl'?stbl(T,base):raw(d,k));
         const mdiaKids=kids(d,T.mdia.b,T.mdia.e).map(k=>k.t==='mdhd'?withDur(d,k,md):k.t==='minf'?box('minf',...minfKids):raw(d,k));
         return box('trak',...kids(d,T.k.b,T.k.e).filter(k=>k.t!=='edts').map(k=>k.t==='tkhd'?withDur(d,k,mv):k.t==='mdia'?box('mdia',...mdiaKids):raw(d,k)))});
       return box('moov',withDur(d,mvhd,movieDur),...tr,...kids(d,moov.b,moov.e).filter(k=>k.t!=='mvhd'&&k.t!=='trak'&&k.t!=='mvex').map(k=>raw(d,k)))};
-    const head=ftyp?raw(d,ftyp):box('ftyp',tag('isom'),be32(512),tag('isomiso2avc1mp41'));
-    const moovLen=buildMoov(0).length,big=rel+8>4294967295,mdatHead=big?16:8,newMoov=buildMoov(head.length+moovLen+mdatHead);
+    // always a plain 'isom' brand: Google refuses files still labelled iso5/iso6 (the fragmented brands)
+    const head=box('ftyp',tag('isom'),be32(512),tag('isomiso2avc1mp41'));
+    const moovLen=buildMoov(0).length,mdatHead=big?16:8,newMoov=buildMoov(head.length+moovLen+mdatHead);
     const out=new Uint8Array(head.length+newMoov.length+mdatHead+rel);let o=0;out.set(head,o);o+=head.length;out.set(newMoov,o);o+=newMoov.length;
     if(big){out.set(be32(1),o);out.set(tag('mdat'),o+4);out.set(be64(rel+16),o+8)}else{out.set(be32(rel+8),o);out.set(tag('mdat'),o+4)}o+=mdatHead;
     order.forEach(S=>{out.set(d.subarray(S.pos,S.pos+S.sz),o+S.rel)});
