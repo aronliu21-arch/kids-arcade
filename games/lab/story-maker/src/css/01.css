@@ -114,7 +114,8 @@ button:focus-visible,.cell:focus-visible{outline:4px solid #1c7ed6;outline-offse
 .cell[aria-pressed="true"]{outline:4px solid #e8590c}
 .cell span{display:block}
 .who .done{background:#2f9e44;color:#fff;font-weight:900;padding:0 12px}
-.cnt2{font-weight:800;font-size:12px;color:#8a7a66;white-space:nowrap}
+.cnt2{font-weight:800;font-size:12px;color:#8a7a66;white-space:nowrap}.cnt2.full{color:#e03131}
+#draw .emo button.dd{font-size:17px;min-width:0;padding:0 12px;font-weight:800;color:#fff;flex:0 1 auto;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}@media(max-width:500px){#draw .emo button.dd{font-size:14px;padding:0 8px}}
 .chip.now{animation:pulse 1s ease-in-out 3}
 .choose2{display:grid;grid-template-columns:1fr 1fr;gap:10px}.choose2 button{min-height:110px;font-size:22px;font-weight:900;border-radius:18px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;background:#fff;box-shadow:0 4px 0 #e6d6bb}
 .choose2 button i{font-style:normal;font-size:40px}

@@ -47,6 +47,7 @@ try{navigator.storage&&navigator.storage.persist&&navigator.storage.persist()}ca
 const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,7);
 const AUTHORS={nora:['Nora','幼晴','#7048e8'],lucas:['Lucas','陸晨','#f76707'],milo:['Milo','洛明','#2f9e44']};
 const MAXI=30;// items per page: characters + story steps
+const MAXS=8;// v2.3: story steps (moves) per page
 const today=()=>{const d=new Date();return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`};
 function newPage(prev){return{id:uid(),bg:prev?prev.bg:'meadow',fx:'none',actors:prev?prev.actors.map(a=>({...a,id:uid()})):[],steps:[]}}
 function pageItems(pg){return pg.actors.length+pg.steps.length}

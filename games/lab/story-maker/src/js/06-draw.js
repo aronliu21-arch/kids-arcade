@@ -3,9 +3,17 @@ const dc=$('dc'),vx=dc.getContext('2d'),ink=document.createElement('canvas'),dx=
 let dColor=COLORS[0],dSize=10,dTool='pen',dUndo=[],dCb=null,dDirty=false,CW=800,CH=600,dTrans=false,baseImg=null,stk=[],sel=-1;
 const EMOFONT='"Apple Color Emoji","Segoe UI Emoji","Noto Color Emoji",serif';
 $('dbar2').innerHTML=COLORS.map((c,i)=>`<button class="sw${i?'':' sel'}" style="background:${c}" data-col="${c}"></button>`).join('')+
+  `<button class="tool" id="dMoreCol" aria-label="More colors 更多顏色">🌈<small>More 更多</small></button>`+
   `<button class="tool sel" data-t="pen" aria-label="Pen 畫筆">✏️<small>Pen 畫筆</small></button><button class="tool" data-t="fill" aria-label="Fill 填色">🪣<small>Fill 填色</small></button><button class="tool" data-t="eraser" aria-label="Eraser 橡皮擦">🧽<small>Erase 擦掉</small></button><button class="tool" id="dSize" aria-label="Pen size 粗細">● ${dSize}</button><button class="tool" data-t="move" aria-label="Move stickers 移動貼圖">✋<small>Move sticker 移動貼圖</small></button>
    <span class="stkbtns" id="stkBtns"><button class="tool" id="stkSmall">➖</button><button class="tool" id="stkBig">➕</button><button class="tool" id="stkDel">🗑️</button></span>`;
 $('dbar2').querySelectorAll('[data-col]').forEach(b=>b.onclick=()=>{dColor=b.dataset.col;if(dTool!=='fill')setTool('pen');$('dbar2').querySelectorAll('.sw').forEach(x=>x.classList.toggle('sel',x===b))});
+// v2.3: more colors — 40 extra swatches plus "any color" in a pop-up
+const MORECOL=['#000000','#495057','#adb5bd','#dee2e6','#c92a2a','#ff8787','#ffc9c9','#a61e4d','#f783ac','#fcc2d7','#862e9c','#da77f2','#eebefa','#5f3dc4','#9775fa','#d0bfff','#364fc7','#748ffc','#bac8ff','#1864ab','#4dabf7','#a5d8ff','#0b7285','#3bc9db','#99e9f2','#087f5b','#38d9a9','#96f2d7','#2b8a3e','#69db7c','#b2f2bb','#5c940d','#a9e34b','#d8f5a2','#e67700','#ffd43b','#fff3bf','#d9480f','#ffa94d','#ffe8cc','#5c3d2e','#a0522d','#d2a679','#f1d3b3'];
+function pickCol(c){dColor=c;if(dTool!=='fill')setTool('pen');$('dbar2').querySelectorAll('.sw').forEach(x=>x.classList.toggle('sel',x.dataset.col===c));$('dMoreCol').style.boxShadow=COLORS.includes(c)?'':`inset 0 -8px 0 ${c}`}
+$('dMoreCol').onclick=()=>{const b=sheet('🌈 More colors 更多顏色',true);
+  const row=document.createElement('div');row.className='bigrow';row.innerHTML=`<label class="btn" style="display:flex;align-items:center;gap:8px;min-height:52px">🎨 Any color 任何顏色 <input type="color" id="dAnyCol" value="${dColor.length===7?dColor:'#ff0000'}" style="width:52px;height:40px;border:0;padding:0;background:none"></label>`;
+  const g=document.createElement('div');b.append(row,g);$('dAnyCol').oninput=e=>pickCol(e.target.value);$('dAnyCol').onchange=e=>{pickCol(e.target.value);closeSheet()};
+  pagedGrid(g,MORECOL,c=>{const x=cellBtn('',()=>{pickCol(c);closeSheet()},'',c,c===dColor);x.style.background=c;if(c===dColor)x.style.outline='4px solid #e8590c';return x},{min:44})};
 function setTool(t){dTool=t;if(t!=='move'){sel=-1;$('dbar3').querySelectorAll('[data-em]').forEach(x=>x.classList.remove('sel'))}$('dbar2').querySelectorAll('[data-t]').forEach(x=>x.classList.toggle('sel',x.dataset.t===t));showStkBtns();render()}
 $('dbar2').querySelectorAll('[data-t]').forEach(b=>b.onclick=()=>setTool(b.dataset.t));
 const SIZES=[4,10,20,36];$('dSize').onclick=()=>{dSize=SIZES[(SIZES.indexOf(dSize)+1)%SIZES.length];$('dSize').textContent='● '+dSize;if(dTool==='move')setTool('pen')};
@@ -26,24 +34,43 @@ let rq=0;function render(){if(rq)return;rq=requestAnimationFrame(()=>{rq=0;compo
 const handleR=()=>Math.max(18,26*CW/(dc.clientWidth||CW));
 const EMO_MORE=['😀','😎','🥳','😴','😡','👑','🎩','🕶️','🎀','⭐','❤️','🌈','☀️','🌙','☁️','⚡','🔥','💧','🌸','🌳','🍄','🏠','🚀','⚽','🎈','🎁','🍦','🍕','🐾','✨'];
 let drawEmojis=[];
-function fillEmo(){const list=[...new Set([...drawEmojis,...EMO_MORE])];$('dbar3').innerHTML=`<span>😀 貼圖 Stickers:</span>`+list.map(e=>`<button data-em="${e}">${e}</button>`).join('');
-  $('dbar3').querySelectorAll('[data-em]').forEach(b=>b.onclick=()=>{snap();const n=stk.filter(s=>s.e===b.dataset.em).length;
-    stk.push({e:b.dataset.em,x:CW/2+n*30,y:CH/2+n*30,s:Math.round(CW*.32)});sel=stk.length-1;dDirty=true;setTool('move');sel=stk.length-1;showStkBtns();render();
-    toast('Drag, resize, then draw on it! 拖曳、縮放,再畫上去!')})}
+// v2.3: stickers and saved drawings open from two dropdown buttons instead of one long row
+function fillEmo(){$('dbar3').innerHTML=`<button class="dd" id="dStkDD">😀 Stickers 貼圖 ▾</button>`+(dTrans?`<button class="dd" id="dMineDD">🖼️ My drawings 我的畫 ▾</button>`:'');
+  $('dStkDD').onclick=()=>{const list=[...new Set([...drawEmojis,...EMO_MORE])];const b=sheet('😀 Stickers 貼圖',true);
+    pagedGrid(b,list,e=>cellBtn(`<span style="font-size:34px">${e}</span>`,()=>{closeSheet();addSticker(e)},'',e),{min:52})};
+  if(dTrans)$('dMineDD').onclick=openMine}
+function addSticker(e){snap();const n=stk.filter(s=>s.e===e).length;
+  stk.push({e,x:CW/2+n*30,y:CH/2+n*30,s:Math.round(CW*.32)});sel=stk.length-1;dDirty=true;setTool('move');sel=stk.length-1;showStkBtns();render();
+  toast('Drag, resize, then draw on it! 拖曳、縮放,再畫上去!')}
+/* saved character drawings: their own IndexedDB (story-drawings-1), so book saving is untouched */
+let gdbp=null;const GMAX=40;
+function gdb(){if(gdbp)return gdbp;gdbp=new Promise((res,rej)=>{try{const r=indexedDB.open('story-drawings-1',1);r.onupgradeneeded=()=>r.result.createObjectStore('d',{keyPath:'id'});
+  r.onsuccess=()=>{const d=r.result;d.onclose=d.onversionchange=()=>{try{d.close()}catch(e){}gdbp=null};res(d)};r.onerror=()=>{gdbp=null;rej(r.error)};r.onblocked=()=>{gdbp=null;rej(new Error('blocked'))}}catch(e){gdbp=null;rej(e)}});return gdbp}
+async function mineAll(){try{const d=await gdb();return ((await reqP(d.transaction('d').objectStore('d').getAll()))||[]).sort((a,b)=>b.t-a.t)}catch(e){return[]}}
+async function saveMine(img){if(!img)return;try{const all=await mineAll();if(all.some(x=>x.img===img))return;const d=await gdb(),t=d.transaction('d','readwrite'),o=t.objectStore('d');
+  o.put({id:uid(),img,t:Date.now(),by:book&&book.author||''});all.slice(GMAX-1).forEach(x=>o.delete(x.id));await txDone(t)}catch(e){console.warn('drawings',e)}}
+async function openMine(){const saved=await mineAll(),seen=new Set(saved.map(x=>x.img)),list=saved.map(x=>x.img);
+  // drawings already in this book count too (older books made before v2.3)
+  if(book)for(const pg of book.pages)for(const a of pg.actors)if(a.img&&book.media[a.img]&&!seen.has(book.media[a.img])){seen.add(book.media[a.img]);list.push(book.media[a.img])}
+  const b=sheet('🖼️ My drawings 我的畫',true);
+  if(!list.length){b.innerHTML='<div class="hint" style="font-size:18px;padding:20px">No drawings yet — draw one and tap ✓ Done. 還沒有畫,畫好按 ✓ 完成就會存在這裡。</div>';return}
+  pagedGrid(b,list,img=>cellBtn(`<img src="${img}" style="width:86%;height:86%;object-fit:contain">`,()=>{closeSheet();snap();dx.clearRect(0,0,CW,CH);stk=[];sel=-1;loadBase(img);dDirty=true;showStkBtns();toast('Change it or tap ✓ Done 可以修改,或按 ✓ 完成')},'','Drawing 畫'),{min:76})}
+function loadBase(img){const im=new Image();im.onload=()=>{const c=document.createElement('canvas');c.width=CW;c.height=CH;const x=c.getContext('2d');
+  if(dTrans){const r=Math.min(560/im.width,560/im.height);x.drawImage(im,(CW-im.width*r)/2,(CH-im.height*r)/2,im.width*r,im.height*r)}else x.drawImage(im,0,0,CW,CH);baseImg={c};render()};im.src=img}
 let dScene=false;
-function openDraw(what,img,cb,trans,scene){dScene=!!scene;fillEmo();dCb=cb;dUndo=[];dDirty=false;dTrans=!!trans;CW=dTrans?640:800;CH=dTrans?640:600;dc.width=ink.width=CW;dc.height=ink.height=CH;
+function openDraw(what,img,cb,trans,scene){dScene=!!scene;dCb=cb;dUndo=[];dDirty=false;dTrans=!!trans;fillEmo();CW=dTrans?640:800;CH=dTrans?640:600;dc.width=ink.width=CW;dc.height=ink.height=CH;
   stk=[];sel=-1;baseImg=null;dx.clearRect(0,0,CW,CH);setTool('pen');
   dc.classList.toggle('trans',dTrans);$('dWhat').textContent='🎨 '+what+(dTrans?' — draw just the character 只畫角色,不用畫背景':dScene?' — draw the whole background 畫整個背景,它會換掉原本的背景':'');$('draw').classList.add('on');
-  if(img){const im=new Image();im.onload=()=>{const c=document.createElement('canvas');c.width=CW;c.height=CH;const x=c.getContext('2d');
-    if(dTrans){const r=Math.min(560/im.width,560/im.height);x.drawImage(im,(CW-im.width*r)/2,(CH-im.height*r)/2,im.width*r,im.height*r)}else x.drawImage(im,0,0,CW,CH);baseImg={c};render()};im.src=img}
+  if(img)loadBase(img);
   if(book&&book.author==='milo'&&dSize<20){dSize=20;$('dSize').textContent='● 20'}requestAnimationFrame(()=>{fitDraw();render()})}
 function closeDraw(){$('draw').classList.remove('on')}
 function flat(){const c=document.createElement('canvas');c.width=CW;c.height=CH;compose(c.getContext('2d'),false);return c}
 function trimmed(){const c=flat(),d=c.getContext('2d').getImageData(0,0,CW,CH).data;let x0=CW,y0=CH,x1=-1,y1=-1;
   for(let y=0;y<CH;y++)for(let x=0;x<CW;x++)if(d[(y*CW+x)*4+3]>20){if(x<x0)x0=x;if(x>x1)x1=x;if(y<y0)y0=y;if(y>y1)y1=y}
   if(x1<0)return'';const o=document.createElement('canvas');o.width=x1-x0+1;o.height=y1-y0+1;o.getContext('2d').drawImage(c,-x0,-y0);return o.toDataURL('image/png')}
-$('dCancel').onclick=closeDraw;
-$('dDone').onclick=()=>{sel=-1;if(dDirty&&dCb)dCb(dTrans?trimmed():flat().toDataURL('image/jpeg',.85));closeDraw()};
+// v2.3: a drawn character is saved to My drawings automatically (on Done, and on Cancel so nothing is lost)
+$('dCancel').onclick=()=>{if(dTrans&&dDirty){sel=-1;saveMine(trimmed())}closeDraw()};
+$('dDone').onclick=()=>{sel=-1;if(dDirty&&dCb){const out=dTrans?trimmed():flat().toDataURL('image/jpeg',.85);if(dTrans)saveMine(out);dCb(out)}closeDraw()};
 $('dUndo').onclick=()=>{const u=dUndo.pop();if(!u)return;dx.putImageData(u.ink,0,0);stk=JSON.parse(u.stk);baseImg=u.base;sel=-1;showStkBtns();render()};
 $('dClear').onclick=()=>{snap();dx.clearRect(0,0,CW,CH);stk=[];baseImg=null;sel=-1;dDirty=true;showStkBtns();render()};
 function snap(){try{dUndo.push({ink:dx.getImageData(0,0,CW,CH),stk:JSON.stringify(stk),base:baseImg});if(dUndo.length>12)dUndo.shift()}catch(e){}}

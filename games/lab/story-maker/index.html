@@ -120,7 +120,8 @@ button:focus-visible,.cell:focus-visible{outline:4px solid #1c7ed6;outline-offse
 .cell[aria-pressed="true"]{outline:4px solid #e8590c}
 .cell span{display:block}
 .who .done{background:#2f9e44;color:#fff;font-weight:900;padding:0 12px}
-.cnt2{font-weight:800;font-size:12px;color:#8a7a66;white-space:nowrap}
+.cnt2{font-weight:800;font-size:12px;color:#8a7a66;white-space:nowrap}.cnt2.full{color:#e03131}
+#draw .emo button.dd{font-size:17px;min-width:0;padding:0 12px;font-weight:800;color:#fff;flex:0 1 auto;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}@media(max-width:500px){#draw .emo button.dd{font-size:14px;padding:0 8px}}
 .chip.now{animation:pulse 1s ease-in-out 3}
 .choose2{display:grid;grid-template-columns:1fr 1fr;gap:10px}.choose2 button{min-height:110px;font-size:22px;font-weight:900;border-radius:18px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;background:#fff;box-shadow:0 4px 0 #e6d6bb}
 .choose2 button i{font-style:normal;font-size:40px}
@@ -266,7 +267,7 @@ const spriteOf=(a,media)=>a.img?sticker(((media||(book&&book.media)||{})[a.img])
 /* ---- one audio output for everything (so the book movie can record voices + sounds) ---- */
 let OUT=null;function ACX(){AC=AC||new (window.AudioContext||window.webkitAudioContext)();if(AC.state==='suspended')AC.resume();return AC}
 function OUTN(){ACX();if(!OUT){OUT=AC.createGain();OUT.connect(AC.destination)}return OUT}
-const VERSION='v2.2';
+const VERSION='v2.3';
 let book=null,dirty=false;
 
 // story steps → groups that start together (step.with joins the step before)
@@ -521,6 +522,7 @@ try{navigator.storage&&navigator.storage.persist&&navigator.storage.persist()}ca
 const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,7);
 const AUTHORS={nora:['Nora','幼晴','#7048e8'],lucas:['Lucas','陸晨','#f76707'],milo:['Milo','洛明','#2f9e44']};
 const MAXI=30;// items per page: characters + story steps
+const MAXS=8;// v2.3: story steps (moves) per page
 const today=()=>{const d=new Date();return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`};
 function newPage(prev){return{id:uid(),bg:prev?prev.bg:'meadow',fx:'none',actors:prev?prev.actors.map(a=>({...a,id:uid()})):[],steps:[]}}
 function pageItems(pg){return pg.actors.length+pg.steps.length}
@@ -550,6 +552,8 @@ const FXN={none:'None 無',sparkle:'Sparkles 閃亮',stars:'Night stars 星空',
 const FXI={none:'🚫',sparkle:'✨',stars:'🌟',rain:'🌧️',storm:'⛈️',snow:'❄️',bubbles:'🫧',hearts:'💖',confetti:'🎉',candy:'🍬',shake:'💥'};
 const canAdd=pg=>pageItems(pg)<MAXI;
 const fullMsg=()=>toast('This page is full (30) — make a new page! 這頁滿了,加一頁吧!');
+const canStep=pg=>canAdd(pg)&&pg.steps.length<MAXS;
+const stepsMsg=()=>canAdd(curPg())?toast(`${MAXS} moves is the most for one page — make a new page! 一頁最多 ${MAXS} 個步驟,加一頁吧!`):fullMsg();
 
 /* ---------- pop-up card ---------- */
 function sheet(title,tall){$('shT').textContent=title;const b=$('shB');b.innerHTML='';$('sheet').querySelector('.card').style.height=tall?'min(100%,640px)':'';$('sheet').classList.add('on');$('shX').onclick=closeSheet;return b}
@@ -658,7 +662,7 @@ const chipWho=a=>!a?'🔊':a.img?`<img src="${book.media[a.img]||''}" style="wid
 function stepLabel(s){if(s.k==='say'||s.k==='shout'||s.k==='think'){const ic={say:'💬',shout:'📢',think:'💭'}[s.k];return ic+(s.rec?'🎤':'')+' '+esc(s.t||'')}
   if(s.k==='sound')return s.rec?'🎤 sound 聲音':(SNDMAP[s.snd]?SNDMAP[s.snd][1]+' '+SNDMAP[s.snd][2]:'🔊');const A=ACTMAP[s.k];return A?A[1]+' '+A[2]:s.k}
 function renderPanel(){const pg=curPg(),P=$('ePanel'),n=pageItems(pg);if(!pg)return;
-  const ns=pg.steps.length,cnt=`<span class="cnt2">${ns} story step${ns===1?'':'s'} 故事步驟</span><span class="cnt${n>=MAXI?' full':''}">· items ${n}/${MAXI} 項目</span>`;
+  const ns=pg.steps.length,cnt=`<span class="cnt2${ns>=MAXS?' full':''}">moves ${ns}/${MAXS} 步驟</span><span class="cnt${n>=MAXI?' full':''}">· items ${n}/${MAXI} 項目</span>`;
   if(ed.playing){P.innerHTML=`<div class="stepsH">▶️ Playing page ${ed.pi+1}… 播放中 <span style="flex:1"></span>${cnt}</div><div class="bigrow"><button class="btn red" id="pStop" style="min-height:60px">⏹ Stop 停</button></div><div class="hint">Watch your page come alive! 看你的故事動起來!</div>`;$('pStop').onclick=()=>$('ePlay').onclick();return}
   const a=ed.sel&&actorOf(ed.sel);if(ed.sel&&!a)ED_sel(null);
   let h='';
@@ -671,11 +675,11 @@ function renderPanel(){const pg=curPg(),P=$('ePanel'),n=pageItems(pg);if(!pg)ret
     <div class="hint"${pg.actors.length&&!cueDone()?' style="color:#e8590c;font-size:15px"':''}>${pg.actors.length?'👆 Tap a character to make it move, talk or make sounds. 點角色,讓它動、說話、發出聲音':'👆 Add a character first. 先加一個角色'}</div>`;
   h+=`<div class="stepsH">📜 ${pg.steps.length>1?'<span class="draghint" style="color:#e8590c;font-size:12px;font-weight:800">✋ Drag to reorder 拖曳換順序</span>':''}<span style="flex:1"></span>${cnt}</div><div class="steps" id="pSteps"></div><div class="pager" id="pStepsPg" style="padding:0"></div>`;
   P.innerHTML=h;drawSteps();
-  const on=(id,f)=>{const e=$(id);if(e)e.onclick=f};const need=f=>()=>{if(!canAdd(pg))return fullMsg();f()};
+  const on=(id,f)=>{const e=$(id);if(e)e.onclick=f};const need=f=>()=>{if(!canAdd(pg))return fullMsg();f()};const needS=f=>()=>{if(!canStep(pg))return stepsMsg();f()};
   on('pDraw',need(()=>openDraw('Draw a character 畫角色',null,img=>{if(!img)return;const mid=uid();book.media[mid]=img;addActor({img:mid,s:.42})},true)));
-  on('pStk',need(pickChar));on('pBgd',pickBg);on('pFx',pickFx);on('pSnd2',need(()=>soundSheet(null)));on('pWait',need(()=>addStep({who:null,k:'wait'})));
+  on('pStk',need(pickChar));on('pBgd',pickBg);on('pFx',pickFx);on('pSnd2',needS(()=>soundSheet(null)));on('pWait',needS(()=>addStep({who:null,k:'wait'})));
   if(a){on('pDone',()=>{ED_sel(null);renderPanel()});on('pName',()=>askText('Name 名字',a.name,'Sparky 小火花',v=>{a.name=v.slice(0,20);touch();renderPanel()}));
-    on('pSay',need(()=>saySheet(a)));on('pAct',need(()=>actSheet(a)));on('pSnd',need(()=>soundSheet(a)));
+    on('pSay',needS(()=>saySheet(a)));on('pAct',needS(()=>actSheet(a)));on('pSnd',needS(()=>soundSheet(a)));
     on('pIdle',()=>{const i=IDLE.findIndex(x=>x[0]===(a.m||'stay'));a.m=IDLE[(i+1)%IDLE.length][0];delete a.air;touch();delete ES.st[a.id];renderPanel()});
     on('pSm',()=>{a.s=clamp(a.s/1.2,.08,.95);touch()});on('pBg',()=>{a.s=clamp(a.s*1.2,.08,.95);touch()});on('pFl',()=>{a.face=-(a.face||1);touch();const s=ES.st[a.id];if(s)s.face=a.face});
     on('pRe',()=>openDraw('Fix your drawing 修改角色',book.media[a.img],img=>{if(!img)return;const mid=uid();book.media[mid]=img;a.img=mid;pruneMedia(book);touch();renderPanel()},true));
@@ -719,7 +723,7 @@ function previewStep(s){if(!ES)return;ES.reset();const g=groupSteps(curPg().step
 function addActor(o){const pg=curPg(),n=pg.actors.length;const a={id:uid(),x:clamp(.3+((n*.17)%.5),.08,.92),y:.86,s:.34,m:'stay',name:'',...o};pg.actors.push(a);touch();ED_sel(a.id);renderPanel();
   toast('Drag it where you want. Then tap Say, Action or Sound! 拖到想要的位置,再加說話、動作或聲音')}
 let lastAdded=null;
-function addStep(o){const pg=curPg();if(!canAdd(pg))return fullMsg();const s={id:uid(),...o};pg.steps.push(s);touch();stepsPg=99;lastAdded=s.id;renderPanel();previewStep(s);
+function addStep(o){const pg=curPg();if(!canStep(pg))return stepsMsg();const s={id:uid(),...o};pg.steps.push(s);touch();stepsPg=99;lastAdded=s.id;renderPanel();previewStep(s);
   const a=s.who&&actorOf(s.who);toast(`✅ Added step ${pg.steps.length} 已加入第 ${pg.steps.length} 步: ${stepLabel(s).replace(/<[^>]+>/g,'')}${a?' — '+actorName(a):''}`)}
 
 /* ---------- pickers ---------- */
@@ -849,9 +853,17 @@ const dc=$('dc'),vx=dc.getContext('2d'),ink=document.createElement('canvas'),dx=
 let dColor=COLORS[0],dSize=10,dTool='pen',dUndo=[],dCb=null,dDirty=false,CW=800,CH=600,dTrans=false,baseImg=null,stk=[],sel=-1;
 const EMOFONT='"Apple Color Emoji","Segoe UI Emoji","Noto Color Emoji",serif';
 $('dbar2').innerHTML=COLORS.map((c,i)=>`<button class="sw${i?'':' sel'}" style="background:${c}" data-col="${c}"></button>`).join('')+
+  `<button class="tool" id="dMoreCol" aria-label="More colors 更多顏色">🌈<small>More 更多</small></button>`+
   `<button class="tool sel" data-t="pen" aria-label="Pen 畫筆">✏️<small>Pen 畫筆</small></button><button class="tool" data-t="fill" aria-label="Fill 填色">🪣<small>Fill 填色</small></button><button class="tool" data-t="eraser" aria-label="Eraser 橡皮擦">🧽<small>Erase 擦掉</small></button><button class="tool" id="dSize" aria-label="Pen size 粗細">● ${dSize}</button><button class="tool" data-t="move" aria-label="Move stickers 移動貼圖">✋<small>Move sticker 移動貼圖</small></button>
    <span class="stkbtns" id="stkBtns"><button class="tool" id="stkSmall">➖</button><button class="tool" id="stkBig">➕</button><button class="tool" id="stkDel">🗑️</button></span>`;
 $('dbar2').querySelectorAll('[data-col]').forEach(b=>b.onclick=()=>{dColor=b.dataset.col;if(dTool!=='fill')setTool('pen');$('dbar2').querySelectorAll('.sw').forEach(x=>x.classList.toggle('sel',x===b))});
+// v2.3: more colors — 40 extra swatches plus "any color" in a pop-up
+const MORECOL=['#000000','#495057','#adb5bd','#dee2e6','#c92a2a','#ff8787','#ffc9c9','#a61e4d','#f783ac','#fcc2d7','#862e9c','#da77f2','#eebefa','#5f3dc4','#9775fa','#d0bfff','#364fc7','#748ffc','#bac8ff','#1864ab','#4dabf7','#a5d8ff','#0b7285','#3bc9db','#99e9f2','#087f5b','#38d9a9','#96f2d7','#2b8a3e','#69db7c','#b2f2bb','#5c940d','#a9e34b','#d8f5a2','#e67700','#ffd43b','#fff3bf','#d9480f','#ffa94d','#ffe8cc','#5c3d2e','#a0522d','#d2a679','#f1d3b3'];
+function pickCol(c){dColor=c;if(dTool!=='fill')setTool('pen');$('dbar2').querySelectorAll('.sw').forEach(x=>x.classList.toggle('sel',x.dataset.col===c));$('dMoreCol').style.boxShadow=COLORS.includes(c)?'':`inset 0 -8px 0 ${c}`}
+$('dMoreCol').onclick=()=>{const b=sheet('🌈 More colors 更多顏色',true);
+  const row=document.createElement('div');row.className='bigrow';row.innerHTML=`<label class="btn" style="display:flex;align-items:center;gap:8px;min-height:52px">🎨 Any color 任何顏色 <input type="color" id="dAnyCol" value="${dColor.length===7?dColor:'#ff0000'}" style="width:52px;height:40px;border:0;padding:0;background:none"></label>`;
+  const g=document.createElement('div');b.append(row,g);$('dAnyCol').oninput=e=>pickCol(e.target.value);$('dAnyCol').onchange=e=>{pickCol(e.target.value);closeSheet()};
+  pagedGrid(g,MORECOL,c=>{const x=cellBtn('',()=>{pickCol(c);closeSheet()},'',c,c===dColor);x.style.background=c;if(c===dColor)x.style.outline='4px solid #e8590c';return x},{min:44})};
 function setTool(t){dTool=t;if(t!=='move'){sel=-1;$('dbar3').querySelectorAll('[data-em]').forEach(x=>x.classList.remove('sel'))}$('dbar2').querySelectorAll('[data-t]').forEach(x=>x.classList.toggle('sel',x.dataset.t===t));showStkBtns();render()}
 $('dbar2').querySelectorAll('[data-t]').forEach(b=>b.onclick=()=>setTool(b.dataset.t));
 const SIZES=[4,10,20,36];$('dSize').onclick=()=>{dSize=SIZES[(SIZES.indexOf(dSize)+1)%SIZES.length];$('dSize').textContent='● '+dSize;if(dTool==='move')setTool('pen')};
@@ -872,24 +884,43 @@ let rq=0;function render(){if(rq)return;rq=requestAnimationFrame(()=>{rq=0;compo
 const handleR=()=>Math.max(18,26*CW/(dc.clientWidth||CW));
 const EMO_MORE=['😀','😎','🥳','😴','😡','👑','🎩','🕶️','🎀','⭐','❤️','🌈','☀️','🌙','☁️','⚡','🔥','💧','🌸','🌳','🍄','🏠','🚀','⚽','🎈','🎁','🍦','🍕','🐾','✨'];
 let drawEmojis=[];
-function fillEmo(){const list=[...new Set([...drawEmojis,...EMO_MORE])];$('dbar3').innerHTML=`<span>😀 貼圖 Stickers:</span>`+list.map(e=>`<button data-em="${e}">${e}</button>`).join('');
-  $('dbar3').querySelectorAll('[data-em]').forEach(b=>b.onclick=()=>{snap();const n=stk.filter(s=>s.e===b.dataset.em).length;
-    stk.push({e:b.dataset.em,x:CW/2+n*30,y:CH/2+n*30,s:Math.round(CW*.32)});sel=stk.length-1;dDirty=true;setTool('move');sel=stk.length-1;showStkBtns();render();
-    toast('Drag, resize, then draw on it! 拖曳、縮放,再畫上去!')})}
+// v2.3: stickers and saved drawings open from two dropdown buttons instead of one long row
+function fillEmo(){$('dbar3').innerHTML=`<button class="dd" id="dStkDD">😀 Stickers 貼圖 ▾</button>`+(dTrans?`<button class="dd" id="dMineDD">🖼️ My drawings 我的畫 ▾</button>`:'');
+  $('dStkDD').onclick=()=>{const list=[...new Set([...drawEmojis,...EMO_MORE])];const b=sheet('😀 Stickers 貼圖',true);
+    pagedGrid(b,list,e=>cellBtn(`<span style="font-size:34px">${e}</span>`,()=>{closeSheet();addSticker(e)},'',e),{min:52})};
+  if(dTrans)$('dMineDD').onclick=openMine}
+function addSticker(e){snap();const n=stk.filter(s=>s.e===e).length;
+  stk.push({e,x:CW/2+n*30,y:CH/2+n*30,s:Math.round(CW*.32)});sel=stk.length-1;dDirty=true;setTool('move');sel=stk.length-1;showStkBtns();render();
+  toast('Drag, resize, then draw on it! 拖曳、縮放,再畫上去!')}
+/* saved character drawings: their own IndexedDB (story-drawings-1), so book saving is untouched */
+let gdbp=null;const GMAX=40;
+function gdb(){if(gdbp)return gdbp;gdbp=new Promise((res,rej)=>{try{const r=indexedDB.open('story-drawings-1',1);r.onupgradeneeded=()=>r.result.createObjectStore('d',{keyPath:'id'});
+  r.onsuccess=()=>{const d=r.result;d.onclose=d.onversionchange=()=>{try{d.close()}catch(e){}gdbp=null};res(d)};r.onerror=()=>{gdbp=null;rej(r.error)};r.onblocked=()=>{gdbp=null;rej(new Error('blocked'))}}catch(e){gdbp=null;rej(e)}});return gdbp}
+async function mineAll(){try{const d=await gdb();return ((await reqP(d.transaction('d').objectStore('d').getAll()))||[]).sort((a,b)=>b.t-a.t)}catch(e){return[]}}
+async function saveMine(img){if(!img)return;try{const all=await mineAll();if(all.some(x=>x.img===img))return;const d=await gdb(),t=d.transaction('d','readwrite'),o=t.objectStore('d');
+  o.put({id:uid(),img,t:Date.now(),by:book&&book.author||''});all.slice(GMAX-1).forEach(x=>o.delete(x.id));await txDone(t)}catch(e){console.warn('drawings',e)}}
+async function openMine(){const saved=await mineAll(),seen=new Set(saved.map(x=>x.img)),list=saved.map(x=>x.img);
+  // drawings already in this book count too (older books made before v2.3)
+  if(book)for(const pg of book.pages)for(const a of pg.actors)if(a.img&&book.media[a.img]&&!seen.has(book.media[a.img])){seen.add(book.media[a.img]);list.push(book.media[a.img])}
+  const b=sheet('🖼️ My drawings 我的畫',true);
+  if(!list.length){b.innerHTML='<div class="hint" style="font-size:18px;padding:20px">No drawings yet — draw one and tap ✓ Done. 還沒有畫,畫好按 ✓ 完成就會存在這裡。</div>';return}
+  pagedGrid(b,list,img=>cellBtn(`<img src="${img}" style="width:86%;height:86%;object-fit:contain">`,()=>{closeSheet();snap();dx.clearRect(0,0,CW,CH);stk=[];sel=-1;loadBase(img);dDirty=true;showStkBtns();toast('Change it or tap ✓ Done 可以修改,或按 ✓ 完成')},'','Drawing 畫'),{min:76})}
+function loadBase(img){const im=new Image();im.onload=()=>{const c=document.createElement('canvas');c.width=CW;c.height=CH;const x=c.getContext('2d');
+  if(dTrans){const r=Math.min(560/im.width,560/im.height);x.drawImage(im,(CW-im.width*r)/2,(CH-im.height*r)/2,im.width*r,im.height*r)}else x.drawImage(im,0,0,CW,CH);baseImg={c};render()};im.src=img}
 let dScene=false;
-function openDraw(what,img,cb,trans,scene){dScene=!!scene;fillEmo();dCb=cb;dUndo=[];dDirty=false;dTrans=!!trans;CW=dTrans?640:800;CH=dTrans?640:600;dc.width=ink.width=CW;dc.height=ink.height=CH;
+function openDraw(what,img,cb,trans,scene){dScene=!!scene;dCb=cb;dUndo=[];dDirty=false;dTrans=!!trans;fillEmo();CW=dTrans?640:800;CH=dTrans?640:600;dc.width=ink.width=CW;dc.height=ink.height=CH;
   stk=[];sel=-1;baseImg=null;dx.clearRect(0,0,CW,CH);setTool('pen');
   dc.classList.toggle('trans',dTrans);$('dWhat').textContent='🎨 '+what+(dTrans?' — draw just the character 只畫角色,不用畫背景':dScene?' — draw the whole background 畫整個背景,它會換掉原本的背景':'');$('draw').classList.add('on');
-  if(img){const im=new Image();im.onload=()=>{const c=document.createElement('canvas');c.width=CW;c.height=CH;const x=c.getContext('2d');
-    if(dTrans){const r=Math.min(560/im.width,560/im.height);x.drawImage(im,(CW-im.width*r)/2,(CH-im.height*r)/2,im.width*r,im.height*r)}else x.drawImage(im,0,0,CW,CH);baseImg={c};render()};im.src=img}
+  if(img)loadBase(img);
   if(book&&book.author==='milo'&&dSize<20){dSize=20;$('dSize').textContent='● 20'}requestAnimationFrame(()=>{fitDraw();render()})}
 function closeDraw(){$('draw').classList.remove('on')}
 function flat(){const c=document.createElement('canvas');c.width=CW;c.height=CH;compose(c.getContext('2d'),false);return c}
 function trimmed(){const c=flat(),d=c.getContext('2d').getImageData(0,0,CW,CH).data;let x0=CW,y0=CH,x1=-1,y1=-1;
   for(let y=0;y<CH;y++)for(let x=0;x<CW;x++)if(d[(y*CW+x)*4+3]>20){if(x<x0)x0=x;if(x>x1)x1=x;if(y<y0)y0=y;if(y>y1)y1=y}
   if(x1<0)return'';const o=document.createElement('canvas');o.width=x1-x0+1;o.height=y1-y0+1;o.getContext('2d').drawImage(c,-x0,-y0);return o.toDataURL('image/png')}
-$('dCancel').onclick=closeDraw;
-$('dDone').onclick=()=>{sel=-1;if(dDirty&&dCb)dCb(dTrans?trimmed():flat().toDataURL('image/jpeg',.85));closeDraw()};
+// v2.3: a drawn character is saved to My drawings automatically (on Done, and on Cancel so nothing is lost)
+$('dCancel').onclick=()=>{if(dTrans&&dDirty){sel=-1;saveMine(trimmed())}closeDraw()};
+$('dDone').onclick=()=>{sel=-1;if(dDirty&&dCb){const out=dTrans?trimmed():flat().toDataURL('image/jpeg',.85);if(dTrans)saveMine(out);dCb(out)}closeDraw()};
 $('dUndo').onclick=()=>{const u=dUndo.pop();if(!u)return;dx.putImageData(u.ink,0,0);stk=JSON.parse(u.stk);baseImg=u.base;sel=-1;showStkBtns();render()};
 $('dClear').onclick=()=>{snap();dx.clearRect(0,0,CW,CH);stk=[];baseImg=null;sel=-1;dDirty=true;showStkBtns();render()};
 function snap(){try{dUndo.push({ink:dx.getImageData(0,0,CW,CH),stk:JSON.stringify(stk),base:baseImg});if(dUndo.length>12)dUndo.shift()}catch(e){}}
@@ -1076,6 +1107,6 @@ $('intro').addEventListener('click',()=>{if(running)endIntro()});
 }
 </script>
 <script src="../../../tracker.js" data-game="story-maker"></script>
-<div id="kaVer" data-v="2.2" data-d="2026-11-29" style="position:fixed;left:8px;bottom:6px;z-index:2147483000;pointer-events:none;font:700 11px/1.2 system-ui,sans-serif;color:#000;opacity:.7;background:#fffc;padding:3px 8px;font-size:12px;border-radius:999px">v2.2 · 2026-11-29</div>
+<div id="kaVer" data-v="2.3" data-d="2026-11-29" style="position:fixed;left:8px;bottom:6px;z-index:2147483000;pointer-events:none;font:700 11px/1.2 system-ui,sans-serif;color:#000;opacity:.7;background:#fffc;padding:3px 8px;font-size:12px;border-radius:999px">v2.3 · 2026-11-29</div>
 </body>
 </html>

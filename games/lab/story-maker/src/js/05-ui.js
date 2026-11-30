@@ -21,6 +21,8 @@ const FXN={none:'None 無',sparkle:'Sparkles 閃亮',stars:'Night stars 星空',
 const FXI={none:'🚫',sparkle:'✨',stars:'🌟',rain:'🌧️',storm:'⛈️',snow:'❄️',bubbles:'🫧',hearts:'💖',confetti:'🎉',candy:'🍬',shake:'💥'};
 const canAdd=pg=>pageItems(pg)<MAXI;
 const fullMsg=()=>toast('This page is full (30) — make a new page! 這頁滿了,加一頁吧!');
+const canStep=pg=>canAdd(pg)&&pg.steps.length<MAXS;
+const stepsMsg=()=>canAdd(curPg())?toast(`${MAXS} moves is the most for one page — make a new page! 一頁最多 ${MAXS} 個步驟,加一頁吧!`):fullMsg();
 
 /* ---------- pop-up card ---------- */
 function sheet(title,tall){$('shT').textContent=title;const b=$('shB');b.innerHTML='';$('sheet').querySelector('.card').style.height=tall?'min(100%,640px)':'';$('sheet').classList.add('on');$('shX').onclick=closeSheet;return b}
@@ -129,7 +131,7 @@ const chipWho=a=>!a?'🔊':a.img?`<img src="${book.media[a.img]||''}" style="wid
 function stepLabel(s){if(s.k==='say'||s.k==='shout'||s.k==='think'){const ic={say:'💬',shout:'📢',think:'💭'}[s.k];return ic+(s.rec?'🎤':'')+' '+esc(s.t||'')}
   if(s.k==='sound')return s.rec?'🎤 sound 聲音':(SNDMAP[s.snd]?SNDMAP[s.snd][1]+' '+SNDMAP[s.snd][2]:'🔊');const A=ACTMAP[s.k];return A?A[1]+' '+A[2]:s.k}
 function renderPanel(){const pg=curPg(),P=$('ePanel'),n=pageItems(pg);if(!pg)return;
-  const ns=pg.steps.length,cnt=`<span class="cnt2">${ns} story step${ns===1?'':'s'} 故事步驟</span><span class="cnt${n>=MAXI?' full':''}">· items ${n}/${MAXI} 項目</span>`;
+  const ns=pg.steps.length,cnt=`<span class="cnt2${ns>=MAXS?' full':''}">moves ${ns}/${MAXS} 步驟</span><span class="cnt${n>=MAXI?' full':''}">· items ${n}/${MAXI} 項目</span>`;
   if(ed.playing){P.innerHTML=`<div class="stepsH">▶️ Playing page ${ed.pi+1}… 播放中 <span style="flex:1"></span>${cnt}</div><div class="bigrow"><button class="btn red" id="pStop" style="min-height:60px">⏹ Stop 停</button></div><div class="hint">Watch your page come alive! 看你的故事動起來!</div>`;$('pStop').onclick=()=>$('ePlay').onclick();return}
   const a=ed.sel&&actorOf(ed.sel);if(ed.sel&&!a)ED_sel(null);
   let h='';
@@ -142,11 +144,11 @@ function renderPanel(){const pg=curPg(),P=$('ePanel'),n=pageItems(pg);if(!pg)ret
     <div class="hint"${pg.actors.length&&!cueDone()?' style="color:#e8590c;font-size:15px"':''}>${pg.actors.length?'👆 Tap a character to make it move, talk or make sounds. 點角色,讓它動、說話、發出聲音':'👆 Add a character first. 先加一個角色'}</div>`;
   h+=`<div class="stepsH">📜 ${pg.steps.length>1?'<span class="draghint" style="color:#e8590c;font-size:12px;font-weight:800">✋ Drag to reorder 拖曳換順序</span>':''}<span style="flex:1"></span>${cnt}</div><div class="steps" id="pSteps"></div><div class="pager" id="pStepsPg" style="padding:0"></div>`;
   P.innerHTML=h;drawSteps();
-  const on=(id,f)=>{const e=$(id);if(e)e.onclick=f};const need=f=>()=>{if(!canAdd(pg))return fullMsg();f()};
+  const on=(id,f)=>{const e=$(id);if(e)e.onclick=f};const need=f=>()=>{if(!canAdd(pg))return fullMsg();f()};const needS=f=>()=>{if(!canStep(pg))return stepsMsg();f()};
   on('pDraw',need(()=>openDraw('Draw a character 畫角色',null,img=>{if(!img)return;const mid=uid();book.media[mid]=img;addActor({img:mid,s:.42})},true)));
-  on('pStk',need(pickChar));on('pBgd',pickBg);on('pFx',pickFx);on('pSnd2',need(()=>soundSheet(null)));on('pWait',need(()=>addStep({who:null,k:'wait'})));
+  on('pStk',need(pickChar));on('pBgd',pickBg);on('pFx',pickFx);on('pSnd2',needS(()=>soundSheet(null)));on('pWait',needS(()=>addStep({who:null,k:'wait'})));
   if(a){on('pDone',()=>{ED_sel(null);renderPanel()});on('pName',()=>askText('Name 名字',a.name,'Sparky 小火花',v=>{a.name=v.slice(0,20);touch();renderPanel()}));
-    on('pSay',need(()=>saySheet(a)));on('pAct',need(()=>actSheet(a)));on('pSnd',need(()=>soundSheet(a)));
+    on('pSay',needS(()=>saySheet(a)));on('pAct',needS(()=>actSheet(a)));on('pSnd',needS(()=>soundSheet(a)));
     on('pIdle',()=>{const i=IDLE.findIndex(x=>x[0]===(a.m||'stay'));a.m=IDLE[(i+1)%IDLE.length][0];delete a.air;touch();delete ES.st[a.id];renderPanel()});
     on('pSm',()=>{a.s=clamp(a.s/1.2,.08,.95);touch()});on('pBg',()=>{a.s=clamp(a.s*1.2,.08,.95);touch()});on('pFl',()=>{a.face=-(a.face||1);touch();const s=ES.st[a.id];if(s)s.face=a.face});
     on('pRe',()=>openDraw('Fix your drawing 修改角色',book.media[a.img],img=>{if(!img)return;const mid=uid();book.media[mid]=img;a.img=mid;pruneMedia(book);touch();renderPanel()},true));
@@ -190,7 +192,7 @@ function previewStep(s){if(!ES)return;ES.reset();const g=groupSteps(curPg().step
 function addActor(o){const pg=curPg(),n=pg.actors.length;const a={id:uid(),x:clamp(.3+((n*.17)%.5),.08,.92),y:.86,s:.34,m:'stay',name:'',...o};pg.actors.push(a);touch();ED_sel(a.id);renderPanel();
   toast('Drag it where you want. Then tap Say, Action or Sound! 拖到想要的位置,再加說話、動作或聲音')}
 let lastAdded=null;
-function addStep(o){const pg=curPg();if(!canAdd(pg))return fullMsg();const s={id:uid(),...o};pg.steps.push(s);touch();stepsPg=99;lastAdded=s.id;renderPanel();previewStep(s);
+function addStep(o){const pg=curPg();if(!canStep(pg))return stepsMsg();const s={id:uid(),...o};pg.steps.push(s);touch();stepsPg=99;lastAdded=s.id;renderPanel();previewStep(s);
   const a=s.who&&actorOf(s.who);toast(`✅ Added step ${pg.steps.length} 已加入第 ${pg.steps.length} 步: ${stepLabel(s).replace(/<[^>]+>/g,'')}${a?' — '+actorName(a):''}`)}
 
 /* ---------- pickers ---------- */
