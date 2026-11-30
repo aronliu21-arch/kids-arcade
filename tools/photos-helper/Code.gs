@@ -46,6 +46,12 @@ function doPost(e) {
     if (!code && q.check && String(q.code).length >= 4) { props.setProperty("code", String(q.code)); code = String(q.code); }
     if (!code || String(q.code) !== code) return out_({ ok: false, error: "code" });
     if (q.check) return out_({ ok: true });
+    if (q.token) {
+      // big files (movies): hand the device a 1-hour Photos pass and the album ids; it uploads straight to Google Photos
+      var albums = {};
+      Object.keys(ALBUM).forEach(function (k) { albums[k] = albumId_(k, !!q.fresh); });
+      return out_({ ok: true, token: ScriptApp.getOAuthToken(), albums: albums });
+    }
     if (!ALBUM[q.kid]) return out_({ ok: false, error: "kid" });
     var blob = Utilities.newBlob(Utilities.base64Decode(q.data), q.mime || "image/png", q.name || "picture.png");
     var up = api_("uploads", {

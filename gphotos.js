@@ -15,7 +15,6 @@
   const ls={get:k=>{try{return localStorage.getItem(k)}catch(e){return null}},set:(k,v)=>{try{localStorage.setItem(k,v)}catch(e){}},del:k=>{try{localStorage.removeItem(k)}catch(e){}}};
   // Helper on the parent's Google account (tools/photos-helper): one tap, no sign-in. Empty = old sign-in way.
   const HOOK='https://script.google.com/macros/s/AKfycbyLtVLG2CuxnNfpAkylhQwCU4ZfZHUVkTtIQJ14roFSuRKdECaQdpynw197TF0aQzW0bQ/exec';
-  const MAXB=35e6; // Apps Script takes ~50 MB per request; base64 adds a third
   const helperOn=()=>!!(HOOK&&ls.get('gp.code'));
   const listeners=[];let tokenClient=null,tokenWait=null,flushing=false;
   const tokenValid=()=>!!ls.get('gp.token')&&+ls.get('gp.exp')>Date.now();
@@ -52,17 +51,20 @@
       body:JSON.stringify({albumId:await albumId(it.kid,fresh),newMediaItems:[{description:[it.label||it.name,it.game,NAME[it.kid]].filter(Boolean).join(' · ').slice(0,990),simpleMediaItem:{fileName:it.name,uploadToken:utok}}]})});
     let r;try{r=await make(false)}catch(e){if(String(e).includes('auth'))throw e;ls.del('gp.album2.'+it.kid);r=await make(true)}
     const st=((await r.json()).newMediaItemResults||[{}])[0].status||{};if(st.code)throw new Error(st.message||'create failed')}
-  const b64=blob=>new Promise((res,rej)=>{const r=new FileReader();r.onload=()=>res(String(r.result).split(',')[1]||'');r.onerror=()=>rej(r.error);r.readAsDataURL(blob)});
   async function hook(body){const r=await fetch(HOOK,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify(body)});
     if(!r.ok)throw new Error('http '+r.status);const j=await r.json();if(j.error==='code'){ls.del('gp.code');throw new Error('code')}if(!j.ok)throw new Error(j.error||'helper');return j}
-  async function uploadHelper(it){if(it.blob.size>MAXB)throw new Error('big');
-    await hook({code:ls.get('gp.code'),kid:it.kid,name:it.name,mime:it.blob.type||'image/png',label:it.label||'',game:it.game||'',data:await b64(it.blob)})}
+  // the helper hands out a 1-hour Photos pass + album ids; the file then goes straight to Google Photos (no size limit)
+  async function helperPass(fresh){const j=await hook({code:ls.get('gp.code'),token:true,fresh:!!fresh});
+    ls.set('gp.token',j.token);ls.set('gp.exp',Date.now()+45*60*1000);Object.keys(j.albums||{}).forEach(k=>ls.set('gp.album2.'+k,j.albums[k]))}
+  async function uploadHelper(it){
+    if(!tokenValid())await helperPass();
+    try{await uploadOne(it)}catch(e){if(!String(e).includes('auth'))throw e;await helperPass(true);await uploadOne(it)}}
   // one flush at a time; a second call waits for the running one, then runs (so a fresh upload is never skipped)
   let flushP=null,lastKids=[],lastErr='';
   async function flush(){while(flushP)await flushP.catch(()=>{});const viaHook=helperOn();if(!(viaHook||tokenValid()))return 0;
     flushing=true;let n=0;lastKids=[];lastErr='';
     flushP=(async()=>{for(const it of await qAll()){try{await (viaHook?uploadHelper(it):uploadOne(it));await qDel(it.key);n++;if(!lastKids.includes(it.kid))lastKids.push(it.kid)}
-      catch(e){console.warn('upload',e);lastErr=String(e&&e.message||e);if(lastErr.includes('big')){toast('Too big for the album — save it to Photos instead 檔案太大');continue}break}}})();
+      catch(e){console.warn('upload',e);lastErr=String(e&&e.message||e);break}}})();
     try{await flushP}finally{flushP=null;flushing=false;emit()}
     return n}
   const savedMsg=n=>'✅ Saved to Google Photos 已存到 Google 相簿 → '+lastKids.map(k=>'“'+ALBUM[k]+'”').join(', ');
