@@ -45,21 +45,27 @@
     const a=await (await gfetch('albums',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({album:{title:ALBUM[kid]}})})).json();
     ls.set('gp.album2.'+kid,a.id);return a.id}
   async function uploadOne(it){
-    const utok=await sendBytes(it.blob);prog({stage:'album'});
+    const utok=await sendBytes(live.get(it.time+'|'+it.name)||it.blob);prog({stage:'album'});
     const make=async fresh=>gfetch('mediaItems:batchCreate',{method:'POST',headers:{'Content-Type':'application/json'},
       body:JSON.stringify({albumId:await albumId(it.kid,fresh),newMediaItems:[{description:[it.label||it.name,it.game,NAME[it.kid]].filter(Boolean).join(' · ').slice(0,990),simpleMediaItem:{fileName:it.name,uploadToken:utok}}]})});
     let r;try{r=await make(false)}catch(e){if(String(e).includes('auth'))throw e;ls.del('gp.album2.'+it.kid);r=await make(true)}
-    const st=((await r.json()).newMediaItemResults||[{}])[0].status||{};if(st.code)throw new Error(st.message||'create failed')}
+    const st=((await r.json()).newMediaItemResults||[{}])[0].status||{};if(st.code)throw new Error((st.message||'create failed')+' ['+sentInfo+']');live.delete(it.time+'|'+it.name)}
   // progress for the screen that started the upload: {stage:'pass'|'send'|'album', loaded, total, i, n}
   let progCb=null,progI=0,progN=0;const prog=o=>{if(progCb)try{progCb({i:progI,n:progN,...o})}catch(e){}};
   // raw bytes go up with XHR so we can see how far along it is (fetch can't report upload progress)
-  function sendBytes(blob){return new Promise((res,rej)=>{const x=new XMLHttpRequest();x.open('POST',API+'uploads');
+  // fresh files are kept in memory too: iPad Safari can hand back an empty or damaged copy of a big file read from IndexedDB
+  const live=new Map();let sentInfo='';
+  async function sendBytes(blob){let buf;try{buf=await blob.arrayBuffer()}catch(e){throw new Error('this device could not read the saved file 讀不到檔案 — make the movie again')}
+    const u=new Uint8Array(buf),tag=String.fromCharCode(...u.slice(4,8)),head=tag==='ftyp'?'mp4':(u[0]===0x1a&&u[1]===0x45)?'webm':u[0]===0xff&&u[1]===0xd8?'jpg':u[0]===0x89?'png':'unknown '+[...u.slice(0,8)].map(x=>x.toString(16)).join('');
+    sentInfo=(u.length/1048576).toFixed(1)+' MB '+head+(u.length!==blob.size?' of '+(blob.size/1048576).toFixed(1):'');
+    if(!u.length)throw new Error('the saved file is empty on this device 檔案是空的 — make the movie again');
+    return new Promise((res,rej)=>{const x=new XMLHttpRequest();x.open('POST',API+'uploads');
     x.setRequestHeader('Authorization','Bearer '+ls.get('gp.token'));x.setRequestHeader('Content-type','application/octet-stream');
     x.setRequestHeader('X-Goog-Upload-Content-Type',blob.type||'image/png');x.setRequestHeader('X-Goog-Upload-Protocol','raw');
-    x.upload.onprogress=e=>prog({stage:'send',loaded:e.loaded,total:e.lengthComputable?e.total:blob.size});
+    x.upload.onprogress=e=>prog({stage:'send',loaded:e.loaded,total:e.lengthComputable?e.total:u.length});
     x.onload=()=>{if(x.status===401){ls.del('gp.token');rej(new Error('auth'))}else if(x.status<200||x.status>299)rej(new Error('http '+x.status+' '+String(x.responseText||'').slice(0,80)));else res(x.responseText)};
     x.onerror=()=>rej(new Error('network — check Wi-Fi 網路斷了'));x.ontimeout=()=>rej(new Error('timed out 太久了'));
-    prog({stage:'send',loaded:0,total:blob.size});x.send(blob)})}
+    prog({stage:'send',loaded:0,total:u.length});x.send(u)})}
   async function hook(body){const r=await fetch(HOOK,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify(body)});
     if(!r.ok)throw new Error('http '+r.status);const j=await r.json();if(j.error==='code'){ls.del('gp.code');throw new Error('code')}if(!j.ok)throw new Error(j.error||'helper');return j}
   // the helper hands out a 1-hour Photos pass + album ids; the file then goes straight to Google Photos (no size limit)
@@ -73,7 +79,7 @@
   async function flush(opt){while(flushP)await flushP.catch(()=>{});const viaHook=helperOn();if(!(viaHook||tokenValid()))return 0;
     flushing=true;let n=0;lastKids=[];lastErr='';progCb=opt&&opt.onProgress||null;
     flushP=(async()=>{const all=await qAll();progN=all.length;progI=0;for(const it of all){progI++;try{await (viaHook?uploadHelper(it):uploadOne(it));await qDel(it.key);n++;if(!lastKids.includes(it.kid))lastKids.push(it.kid)}
-      catch(e){console.warn('upload',e);lastErr=String(e&&e.message||e);break}}})();
+      catch(e){console.warn('upload',e);lastErr=String(e&&e.message||e);if(/auth|network|timed out|http 5|code|helper/.test(lastErr))break}}})();
     try{await flushP}finally{flushP=null;flushing=false;progCb=null;emit()}
     return n}
   const savedMsg=n=>'✅ Saved to Google Photos 已存到 Google 相簿 → '+lastKids.map(k=>'“'+ALBUM[k]+'”').join(', ');
@@ -123,7 +129,7 @@
     // ask for a fresh token right away while we're still inside the tap
     const tokP=!HOOK&&ls.get('gp.connected')&&!tokenValid()&&tokenClient?askToken('').catch(()=>{}):null;
     return (async()=>{const list=await items;const t=Date.now();
-      for(const it of list)await qAdd({kid,blob:it.blob,name:it.name,label:it.label||'',game:game||'',time:t});
+      for(const it of list){live.set(t+'|'+it.name,it.blob);await qAdd({kid,blob:it.blob,name:it.name,label:it.label||'',game:game||'',time:t})}
       if(tokP)await tokP;
       await flush(opt);const left=(await qAll()).filter(x=>x.time===t).length;emit();
       if(HOOK&&helperOn()&&left===list.length&&!(opt&&opt.onProgress))toast(failMsg());
