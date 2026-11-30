@@ -4,10 +4,12 @@
    the older copy: the draft stays open with a "Try again" message. Safari can drop the database connection, so a
    failed call reopens it once before giving up. */
 let dbp=null,DBH=null;
-function db(){if(dbp)return dbp;dbp=new Promise((res,rej)=>{try{const r=indexedDB.open('story-books-1',1);r.onupgradeneeded=()=>r.result.createObjectStore('books',{keyPath:'id'});
+function db(){if(dbp)return dbp;try{indexedDB.databases&&indexedDB.databases().catch(()=>{})}catch(e){}dbp=new Promise((res,rej)=>{try{const r=indexedDB.open('story-books-1',1);r.onupgradeneeded=()=>r.result.createObjectStore('books',{keyPath:'id'});
   r.onsuccess=()=>{const d=r.result;DBH=d;d.onclose=()=>{dbp=null;DBH=null};d.onversionchange=()=>{try{d.close()}catch(e){}dbp=null;DBH=null};res(d)};r.onerror=()=>{dbp=null;rej(r.error)};r.onblocked=()=>{dbp=null;rej(new Error('blocked'))}}catch(e){dbp=null;rej(e)}});return dbp}
 const pause=ms=>new Promise(r=>setTimeout(r,ms));
-async function withDb(fn){let err;for(let k=0;k<2;k++){try{return await fn(await db())}catch(e){err=e;console.warn('db',e);try{dbp&&(await dbp).close()}catch(_){}dbp=null;await pause(200)}}throw err}
+// v2.7: Safari can leave IndexedDB hanging with no answer at all; give up after a few seconds so saving never sticks on "Saving…" (it retries, and a localStorage backup is kept)
+const withTO=(p,ms,w)=>Promise.race([p,new Promise((_,rej)=>setTimeout(()=>rej(new Error('timeout '+w)),ms))]);
+async function withDb(fn){let err;for(let k=0;k<2;k++){try{return await withTO((async()=>fn(await withTO(db(),5000,'open')))(),12000,'db')}catch(e){err=e;console.warn('db',e);try{DBH&&DBH.close()}catch(_){}DBH=null;dbp=null;await pause(200)}}throw err}
 const txDone=t=>new Promise((res,rej)=>{t.oncomplete=res;t.onerror=()=>rej(t.error||new Error('tx error'));t.onabort=()=>rej(t.error||new Error('tx abort'))});
 const reqP=r=>new Promise((res,rej)=>{r.onsuccess=()=>res(r.result);r.onerror=()=>rej(r.error)});
 function dbPut(s){return withDb(async d=>{const t=d.transaction('books','readwrite');t.objectStore('books').put(s);await txDone(t)})}
@@ -21,7 +23,7 @@ function markLoaded(bk){SV.saved[bk.id]=bk.rev||0;setSaveUI('saved')}
 function touch(){if(!book)return;book.updated=Date.now();book.rev=(book.rev||0)+1;dirty=true;setSaveUI('dirty');clearTimeout(SV.timer);SV.timer=setTimeout(flushSave,400)}
 // save the open book now (queued after any save in flight). Resolves true once the newest edits are safely stored.
 function flushSave(){clearTimeout(SV.timer);const bk=book;if(!bk||window.BOOK_EMBED)return Promise.resolve(true);SV.chain=SV.chain.then(()=>saveBook(bk),()=>saveBook(bk));return SV.chain}
-async function saveBook(bk){const want=bk.rev||0;if((SV.saved[bk.id]??-1)>=want&&SV.saved[bk.id]!=null)return true;
+async function saveBook(bk){const want=bk.rev||0;if((SV.saved[bk.id]??-1)>=want&&SV.saved[bk.id]!=null){if(bk===book){dirty=false;setSaveUI('saved')}return true}// v2.7: nothing new to save → show Saved (was stuck on Saving…)
   if(bk===book)setSaveUI('saving');
   try{let rev=0;await withDb(async d=>{rev=bk.rev||0;const t=d.transaction('books','readwrite');t.objectStore('books').put(bk);await txDone(t)});
     const back=await dbGet(bk.id);if(!back||(back.rev||0)<rev)throw new Error('read-back mismatch');
