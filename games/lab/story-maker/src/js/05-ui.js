@@ -91,7 +91,7 @@ const curPg=()=>book&&book.pages[ed.pi];
 function openEdit(pi){ed.pi=clamp(pi,0,book.pages.length-1);ed.sel=null;ed.preview=null;ed.playing=false;show('edit');$('eTitle').textContent='✏️ '+book.title;mountEdit()}
 const cueDone=()=>{try{return localStorage.getItem('sm.cueDone')==='1'}catch(e){return false}};
 function mountEdit(){ed.playing=false;ed.preview=null;ES=mountStage($('eStage'),()=>ed.preview||curPg(),{cue:()=>{const pg=curPg();return !ed.playing&&!ed.sel&&!cueDone()&&pg&&pg.actors.length?pg.actors[pg.actors.length-1].id:null}});
-  ES.director=true;ES.onSel=id=>{if(ed.playing)return;if(id){try{localStorage.setItem('sm.cueDone','1')}catch(e){}}ed.sel=id;renderPanel()};ES.onChange=()=>touch();ES.onDone=()=>{if(ed.preview){ed.preview=null;ES.reset()}if(ed.playing){ed.playing=false;ES.reset();renderPanel()}};
+  ES.director=true;ES.onSel=id=>{if(ed.playing)return;if(id){try{localStorage.setItem('sm.cueDone','1')}catch(e){}}ed.sel=id;renderPanel()};ES.onChange=()=>touch();ES.onDone=()=>setTimeout(()=>{if(!ES||ES.running)return;if(ed.preview){ed.preview=null;ES.reset()}if(ed.playing){ed.playing=false;ES.reset();renderPanel()}},900);// v2.8: hold the last pose a moment
   ES.sel=ed.sel;renderTop();renderPanel()}
 function renderTop(){const n=book.pages.length;$('ePg').innerHTML=`📄 <span class="pw">Page </span>${ed.pi+1} / ${n}<br><small>第 ${ed.pi+1} 頁,共 ${n} 頁</small>`;$('ePrev').disabled=ed.pi===0;$('eNext').disabled=ed.pi>=n-1;setSaveUI(SV.state)}
 function goPage(i){flushSave();ed.pi=i;ed.sel=null;mountEdit()}
@@ -145,13 +145,15 @@ function renderPanel(){const pg=curPg(),P=$('ePanel'),n=pageItems(pg);if(!pg)ret
   else h+=`<div class="tools"><button class="tb" id="pDraw"><i>🎨</i>Draw a character 畫角色</button><button class="tb" id="pStk"><i>😀</i>Pick a character 選角色</button><button class="tb" id="pBgd"><i>🏞️</i>Background 背景</button>
     <button class="tb" id="pFx"><i>${FXI[pg.fx]||'✨'}</i>Effects 特效</button><button class="tb" id="pSnd2"><i>🔊</i>Sound 音效</button><button class="tb" id="pWait"><i>⏱️</i>Pause 停一下</button><button class="tb" id="pText"><i>🔤</i>Words 文字</button></div>
     <div class="hint"${pg.actors.length&&!cueDone()?' style="color:#e8590c;font-size:15px"':''}>${pg.actors.length?'👆 Tap a character to make it move, talk or make sounds. 點角色,讓它動、說話、發出聲音':'👆 Add a character first. 先加一個角色'}</div>`;
-  h+=`<div class="stepsH">📜 ${pg.steps.length>1?'<span class="draghint" style="color:#e8590c;font-size:12px;font-weight:800">✋ Drag to reorder 拖曳換順序</span>':''}<span style="flex:1"></span>${cnt}</div><div class="steps" id="pSteps"></div><div class="pager" id="pStepsPg" style="padding:0"></div>`;
+  const tg=ed.together&&ed.togPi===ed.pi;
+  h+=`<div class="stepsH">📜 ${pg.steps.length?`<button class="tog${tg?' on':''}" id="pTog" aria-pressed="${tg}">🔗 ${tg?'Same time ON 同時':'Same time 同時'}</button>`:''}${pg.steps.length>1?'<span class="draghint" style="color:#e8590c;font-size:12px;font-weight:800">✋ Drag to reorder 拖曳換順序</span>':''}<span style="flex:1"></span>${cnt}</div><div class="steps" id="pSteps"></div><div class="pager" id="pStepsPg" style="padding:0"></div>`;
   P.innerHTML=h;drawSteps();
   const on=(id,f)=>{const e=$(id);if(e)e.onclick=f};const need=f=>()=>{if(!canAdd(pg))return fullMsg();f()};const needS=f=>()=>{if(!canStep(pg))return stepsMsg();f()};
   on('pDraw',need(()=>openDraw('Draw a character 畫角色',null,img=>{if(!img)return;const mid=uid();book.media[mid]=img;addActor({img:mid,s:.42})},true)));
   on('pText',need(()=>askText('🔤 Words on the page 頁面上的文字','','Once upon a time… 從前從前…',v=>{v=v.trim();if(!v)return;addActor({txt:v,col:'#2b2118',x:.5,y:.12+.1*Math.ceil(v.length/16),s:.1*Math.min(3,Math.ceil(v.length/16)),m:'stay'})})));
   if(a&&a.txt!=null){const ch=()=>askText('✏️ Change words 改文字',a.txt,'',v=>{v=v.trim();if(!v)return;a.txt=v;touch();renderPanel()});on('pTxt',ch);on('pTxt2',ch);
     on('pCol',()=>{const L=['#2b2118','#ffffff','#e03131','#f76707','#fcc419','#2f9e44','#1c7ed6','#7048e8','#e64980'];a.col=L[(L.indexOf(a.col||'#2b2118')+1)%L.length];touch();renderPanel()})}
+  on('pTog',()=>{const on=!(ed.together&&ed.togPi===ed.pi);ed.together=on;ed.togPi=ed.pi;renderPanel();toast(on?'🔗 Next steps play at the SAME TIME as the step before 接下來的步驟會和上一步同時播放':'⏭ Next steps play one after another 接下來的步驟一個接一個播放',3500)});
   on('pStk',need(pickChar));on('pBgd',pickBg);on('pFx',pickFx);on('pSnd2',needS(()=>soundSheet(null)));on('pWait',needS(()=>addStep({who:null,k:'wait'})));
   if(a){on('pDone',()=>{ED_sel(null);renderPanel()});on('pName',()=>askText('Name 名字',a.name,'Sparky 小火花',v=>{a.name=v.slice(0,20);touch();renderPanel()}));
     on('pSay',needS(()=>saySheet(a)));on('pAct',needS(()=>actSheet(a)));on('pSnd',needS(()=>soundSheet(a)));
@@ -198,7 +200,10 @@ function previewStep(s){if(!ES)return;ES.reset();const g=groupSteps(curPg().step
 function addActor(o){const pg=curPg(),n=pg.actors.length;const a={id:uid(),x:clamp(.3+((n*.17)%.5),.08,.92),y:.86,s:.34,m:'stay',name:'',...o};pg.actors.push(a);touch();ED_sel(a.id);renderPanel();
   toast('Drag it where you want. Then tap Say, Action or Sound! 拖到想要的位置,再加說話、動作或聲音')}
 let lastAdded=null;
-function addStep(o){const pg=curPg();if(!canStep(pg))return stepsMsg();const s={id:uid(),...o};pg.steps.push(s);touch();stepsPg=99;lastAdded=s.id;renderPanel();previewStep(s);
+function addStep(o){const pg=curPg();if(!canStep(pg))return stepsMsg();const s={id:uid(),...o};
+  // v2.8: "Same time" switch links the new step to the one before (one move per character at a time)
+  if(ed.together&&ed.togPi===ed.pi&&pg.steps.length){const grp=groupSteps(pg.steps).pop(),aud=k=>k==='say'||k==='shout'||k==='think'||k==='sound'||k==='wait';
+    if(s.who&&!aud(s.k)&&grp.some(x=>x.who===s.who&&!aud(x.k))){const a=actorOf(s.who);setTimeout(()=>toast(`${actorName(a)} is already moving — this move plays next 已經在動了,這個動作排在下一步`,3500),900)}else s.with=true}pg.steps.push(s);touch();stepsPg=99;lastAdded=s.id;renderPanel();previewStep(s);
   const a=s.who&&actorOf(s.who);toast(`✅ Added step ${pg.steps.length} 已加入第 ${pg.steps.length} 步: ${stepLabel(s).replace(/<[^>]+>/g,'')}${a?' — '+actorName(a):''}`)}
 
 /* ---------- pickers ---------- */

@@ -136,3 +136,5 @@ button:focus-visible,.cell:focus-visible{outline:4px solid #1c7ed6;outline-offse
 
 /* v2.5: 7 tools (Words added) → 4 across */
 #ePanel .tools:has(#pText){grid-template-columns:repeat(4,1fr)}
+/* v2.8: Same time switch */
+.stepsH .tog{border-radius:999px;background:#fff;box-shadow:0 2px 0 #e6d6bb;font-weight:800;font-size:13px;padding:4px 10px;min-height:34px;white-space:nowrap}.stepsH .tog.on{background:#e8590c;color:#fff;box-shadow:0 2px 0 #a63e06}
