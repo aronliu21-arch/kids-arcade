@@ -78,8 +78,10 @@
   let flushP=null,lastKids=[],lastErr='';
   async function flush(opt){while(flushP)await flushP.catch(()=>{});const viaHook=helperOn();if(!(viaHook||tokenValid()))return 0;
     flushing=true;let n=0;lastKids=[];lastErr='';progCb=opt&&opt.onProgress||null;
-    flushP=(async()=>{const all=await qAll();progN=all.length;progI=0;for(const it of all){progI++;try{await (viaHook?uploadHelper(it):uploadOne(it));await qDel(it.key);n++;if(!lastKids.includes(it.kid))lastKids.push(it.kid)}
-      catch(e){console.warn('upload',e);lastErr=String(e&&e.message||e);if(/auth|network|timed out|http 5|code|helper/.test(lastErr))break}}})();
+    flushP=(async()=>{const all=(await qAll()).filter(x=>!(opt&&opt.only)||x.time===opt.only);progN=all.length;progI=0;for(const it of all){progI++;try{await (viaHook?uploadHelper(it):uploadOne(it));await qDel(it.key);n++;if(!lastKids.includes(it.kid))lastKids.push(it.kid)}
+      catch(e){console.warn('upload',e);lastErr=String(e&&e.message||e);if(/auth|network|timed out|http 5|code|helper/.test(lastErr))break;
+        // Google refused the file itself: drop it after 2 tries so it can't block or re-upload forever (the kid can still Save it)
+        const fk='gp.fail.'+it.key,f=(+ls.get(fk)||0)+1;if(f>=2){await qDel(it.key);ls.del(fk)}else ls.set(fk,f)}}})();
     try{await flushP}finally{flushP=null;flushing=false;progCb=null;emit()}
     return n}
   const savedMsg=n=>'✅ Saved to Google Photos 已存到 Google 相簿 → '+lastKids.map(k=>'“'+ALBUM[k]+'”').join(', ');
@@ -131,7 +133,7 @@
     return (async()=>{const list=await items;const t=Date.now();
       for(const it of list){live.set(t+'|'+it.name,it.blob);await qAdd({kid,blob:it.blob,name:it.name,label:it.label||'',game:game||'',time:t})}
       if(tokP)await tokP;
-      await flush(opt);const left=(await qAll()).filter(x=>x.time===t).length;emit();
+      await flush({...(opt||{}),only:t});const left=(await qAll()).filter(x=>x.time===t).length;emit();
       if(HOOK&&helperOn()&&left===list.length&&!(opt&&opt.onProgress))toast(failMsg());
       return{uploaded:list.length-left,queued:left,error:left?lastErr:''}})()}
 
