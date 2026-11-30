@@ -61,7 +61,7 @@ async function bookMovie(V,onProg){const mime=vidMime();if(!mime)throw new Error
     if(stc){g.drawImage(stc,0,0,VW,VH);g.font=`700 ${VW*.022}px ${F}`;g.textAlign='right';g.fillStyle='rgba(255,255,255,.8)';g.fillText(pageNo,VW-14,VH-14)}}
   ACX();const dest=AC.createMediaStreamDestination();OUTN().connect(dest);
   const stream=V.captureStream(30);dest.stream.getAudioTracks().forEach(t=>stream.addTrack(t));
-  const rec=new MediaRecorder(stream,{mimeType:mime,videoBitsPerSecond:3500000}),chunks=[];rec.ondataavailable=e=>{if(e.data&&e.data.size)chunks.push(e.data)};
+  const rec=new MediaRecorder(stream,{mimeType:mime,videoBitsPerSecond:1500000,audioBitsPerSecond:64000}),chunks=[];rec.ondataavailable=e=>{if(e.data&&e.data.size)chunks.push(e.data)};
   frame();rec.start(1000);
   try{await wait(2500);const n=book.pages.length;
     for(let i=0;i<n;i++){onProg&&onProg(i+1,n);mode='page';pageNo=`${i+1} / ${n}`;const pg=book.pages[i];
