@@ -45,27 +45,36 @@
     const a=await (await gfetch('albums',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({album:{title:ALBUM[kid]}})})).json();
     ls.set('gp.album2.'+kid,a.id);return a.id}
   async function uploadOne(it){
-    const up=await gfetch('uploads',{method:'POST',headers:{'Content-type':'application/octet-stream','X-Goog-Upload-Content-Type':it.blob.type||'image/png','X-Goog-Upload-Protocol':'raw'},body:it.blob});
-    const utok=await up.text();
+    const utok=await sendBytes(it.blob);prog({stage:'album'});
     const make=async fresh=>gfetch('mediaItems:batchCreate',{method:'POST',headers:{'Content-Type':'application/json'},
       body:JSON.stringify({albumId:await albumId(it.kid,fresh),newMediaItems:[{description:[it.label||it.name,it.game,NAME[it.kid]].filter(Boolean).join(' · ').slice(0,990),simpleMediaItem:{fileName:it.name,uploadToken:utok}}]})});
     let r;try{r=await make(false)}catch(e){if(String(e).includes('auth'))throw e;ls.del('gp.album2.'+it.kid);r=await make(true)}
     const st=((await r.json()).newMediaItemResults||[{}])[0].status||{};if(st.code)throw new Error(st.message||'create failed')}
+  // progress for the screen that started the upload: {stage:'pass'|'send'|'album', loaded, total, i, n}
+  let progCb=null,progI=0,progN=0;const prog=o=>{if(progCb)try{progCb({i:progI,n:progN,...o})}catch(e){}};
+  // raw bytes go up with XHR so we can see how far along it is (fetch can't report upload progress)
+  function sendBytes(blob){return new Promise((res,rej)=>{const x=new XMLHttpRequest();x.open('POST',API+'uploads');
+    x.setRequestHeader('Authorization','Bearer '+ls.get('gp.token'));x.setRequestHeader('Content-type','application/octet-stream');
+    x.setRequestHeader('X-Goog-Upload-Content-Type',blob.type||'image/png');x.setRequestHeader('X-Goog-Upload-Protocol','raw');
+    x.upload.onprogress=e=>prog({stage:'send',loaded:e.loaded,total:e.lengthComputable?e.total:blob.size});
+    x.onload=()=>{if(x.status===401){ls.del('gp.token');rej(new Error('auth'))}else if(x.status<200||x.status>299)rej(new Error('http '+x.status+' '+String(x.responseText||'').slice(0,80)));else res(x.responseText)};
+    x.onerror=()=>rej(new Error('network — check Wi-Fi 網路斷了'));x.ontimeout=()=>rej(new Error('timed out 太久了'));
+    prog({stage:'send',loaded:0,total:blob.size});x.send(blob)})}
   async function hook(body){const r=await fetch(HOOK,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify(body)});
     if(!r.ok)throw new Error('http '+r.status);const j=await r.json();if(j.error==='code'){ls.del('gp.code');throw new Error('code')}if(!j.ok)throw new Error(j.error||'helper');return j}
   // the helper hands out a 1-hour Photos pass + album ids; the file then goes straight to Google Photos (no size limit)
-  async function helperPass(fresh){const j=await hook({code:ls.get('gp.code'),token:true,fresh:!!fresh});
+  async function helperPass(fresh){prog({stage:'pass'});const j=await hook({code:ls.get('gp.code'),token:true,fresh:!!fresh});
     ls.set('gp.token',j.token);ls.set('gp.exp',Date.now()+45*60*1000);Object.keys(j.albums||{}).forEach(k=>ls.set('gp.album2.'+k,j.albums[k]))}
   async function uploadHelper(it){
     if(!tokenValid())await helperPass();
     try{await uploadOne(it)}catch(e){if(!String(e).includes('auth'))throw e;await helperPass(true);await uploadOne(it)}}
   // one flush at a time; a second call waits for the running one, then runs (so a fresh upload is never skipped)
   let flushP=null,lastKids=[],lastErr='';
-  async function flush(){while(flushP)await flushP.catch(()=>{});const viaHook=helperOn();if(!(viaHook||tokenValid()))return 0;
-    flushing=true;let n=0;lastKids=[];lastErr='';
-    flushP=(async()=>{for(const it of await qAll()){try{await (viaHook?uploadHelper(it):uploadOne(it));await qDel(it.key);n++;if(!lastKids.includes(it.kid))lastKids.push(it.kid)}
+  async function flush(opt){while(flushP)await flushP.catch(()=>{});const viaHook=helperOn();if(!(viaHook||tokenValid()))return 0;
+    flushing=true;let n=0;lastKids=[];lastErr='';progCb=opt&&opt.onProgress||null;
+    flushP=(async()=>{const all=await qAll();progN=all.length;progI=0;for(const it of all){progI++;try{await (viaHook?uploadHelper(it):uploadOne(it));await qDel(it.key);n++;if(!lastKids.includes(it.kid))lastKids.push(it.kid)}
       catch(e){console.warn('upload',e);lastErr=String(e&&e.message||e);break}}})();
-    try{await flushP}finally{flushP=null;flushing=false;emit()}
+    try{await flushP}finally{flushP=null;flushing=false;progCb=null;emit()}
     return n}
   const savedMsg=n=>'✅ Saved to Google Photos 已存到 Google 相簿 → '+lastKids.map(k=>'“'+ALBUM[k]+'”').join(', ');
   const failMsg=()=>'⚠️ Not uploaded yet — it will try again 還沒上傳,會再試'+(lastErr?' ('+lastErr.slice(0,60)+')':'');
@@ -110,15 +119,15 @@
 
   /* ---- upload: call straight from the kid's tap ----
      returns {uploaded:n, queued:m}. Items wait on this device until Google is connected. */
-  function upload(kid,items,game){
+  function upload(kid,items,game,opt){
     // ask for a fresh token right away while we're still inside the tap
     const tokP=!HOOK&&ls.get('gp.connected')&&!tokenValid()&&tokenClient?askToken('').catch(()=>{}):null;
     return (async()=>{const list=await items;const t=Date.now();
       for(const it of list)await qAdd({kid,blob:it.blob,name:it.name,label:it.label||'',game:game||'',time:t});
       if(tokP)await tokP;
-      await flush();const left=(await qAll()).filter(x=>x.time===t).length;emit();
-      if(HOOK&&helperOn()&&left===list.length)toast(failMsg());
-      return{uploaded:list.length-left,queued:left}})()}
+      await flush(opt);const left=(await qAll()).filter(x=>x.time===t).length;emit();
+      if(HOOK&&helperOn()&&left===list.length&&!(opt&&opt.onProgress))toast(failMsg());
+      return{uploaded:list.length-left,queued:left,error:left?lastErr:''}})()}
 
   /* stash: put a picture in the queue without uploading now (used when a kid leaves without saving).
      unstash(key) takes it back out if it hasn't uploaded yet (e.g. the kid came back and kept drawing). */
@@ -132,5 +141,5 @@
   if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',boot);else boot();
   window.KAPhotos={connect,upload,flush,stash,unstash,state,toast,albumName:k=>ALBUM[k],
     onChange(f){listeners.push(f);state().then(s=>{try{f(s)}catch(e){}})},
-    isConnected:()=>helperOn()||!!ls.get('gp.connected')};
+    isConnected:()=>helperOn()||!!ls.get('gp.connected'),lastError:()=>lastErr};
 })();

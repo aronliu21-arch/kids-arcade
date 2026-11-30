@@ -6,7 +6,7 @@ const fileBase=()=>`${AUTHORS[book.author]?AUTHORS[book.author][0]+' - ':''}${sa
 function shareFiles(files,title){if(window.KASave)return KASave.share(files,title);
   const fs=files.map(f=>new File([f.blob],f.name,{type:f.blob.type}));try{if(navigator.canShare&&navigator.canShare({files:fs}))return navigator.share({files:fs,title}).then(()=>'shared',()=>'cancelled')}catch(e){}
   fs.forEach((f,i)=>setTimeout(()=>{const a=document.createElement('a');a.href=URL.createObjectURL(f);a.download=f.name;document.body.appendChild(a);a.click();a.remove()},i*300));return Promise.resolve('downloaded')}
-const busy=(msg,btns)=>{$('gpBusy').style.display='flex';$('gpMsg').innerHTML=msg;$('gpBtns').innerHTML='';(btns||[]).forEach(([t,cls,f])=>{const b=document.createElement('button');b.className='btn '+(cls||'');b.style.cssText='font-size:20px;min-height:58px;color:'+(cls?'#fff':'#2b2118');b.innerHTML=t;b.onclick=f;$('gpBtns').appendChild(b)})};
+const busy=(msg,btns)=>{$('gpBusy').style.display='flex';$('gpMsg').innerHTML=msg;$('gpBtns').innerHTML='';(btns||[]).forEach(([t,cls,f])=>{const b=document.createElement('button');b.className='btn '+(cls||'');b.style.cssText='font-size:20px;min-height:58px;color:'+(cls?'#fff':'#2b2118');b.innerHTML=t;b.onclick=function(){return f.call(b)};$('gpBtns').appendChild(b)})};
 const unbusy=()=>{$('gpBusy').style.display='none';$('gpPrev').style.display='none';$('gpBar').style.display='none'};
 const sub=t=>`<small style="display:block;font-size:15px;font-weight:600;margin-top:6px;opacity:.85">${t}</small>`;
 
@@ -19,10 +19,21 @@ async function shareMenu(){if(!await ensureSaved())return;const b=sheet('📤 Sh
   if($('smMovie'))$('smMovie').onclick=()=>{closeSheet();makeMovie()};$('smPics').onclick=()=>{closeSheet();makePictures()};$('smFile').onclick=()=>{closeSheet();makeBookFile()}}
 
 // Google Photos album (shared arcade uploader), shown after a movie or pictures are made
-function gpButton(items,label){if(!window.KAPhotos||!AUTHORS[book.author])return null;return['☁️ Google album 上傳相簿','blue',()=>{
-  toast('☁️ Uploading… 上傳中',20000);
-  const r=KAPhotos.upload(book.author,items.map(f=>({blob:f.blob,name:f.name,label})),'Story Maker');
-  r.then(x=>{if(x.uploaded)toast('✅ Saved to Google Photos → album “'+KAPhotos.albumName(book.author)+'” 已存到 Google 相簿',7000);else if(KAPhotos.isConnected())toast('⚠️ Not uploaded yet — it will try again 還沒上傳,會再試',6000);else{toast('A parent needs to connect Google once 需要家長連結 Google一次',4000);try{KAPhotos.connect()}catch(e){}}}).catch(()=>toast('Upload failed 上傳失敗'))}]}
+function gpButton(items,label){if(!window.KAPhotos||!AUTHORS[book.author])return null;return['☁️ Google album 上傳相簿','blue',function(){
+  if(!KAPhotos.isConnected()){toast('A parent needs to connect Google once 需要家長連結 Google一次',4000);try{KAPhotos.connect()}catch(e){}return}
+  const btn=this,keepMsg=$('gpMsg').innerHTML,keep=[...$('gpBtns').children],tot=items.reduce((t,f)=>t+f.blob.size,0),MB=x=>(x/1048576).toFixed(1);
+  const bar=v=>{$('gpBar').style.display='block';$('gpBarIn').style.width=Math.round(v*100)+'%'};
+  busy('☁️ Uploading to Google Photos… 上傳中'+sub('Getting ready 準備中 · Keep this screen open 請不要離開'));bar(0);
+  const onProgress=p=>{const lab=p.n>1?` · ${p.i}/${p.n}`:'';
+    if(p.stage==='pass')$('gpMsg').innerHTML='☁️ Uploading to Google Photos… 上傳中'+sub('Asking Google for a pass 向 Google 取得通行證'+lab);
+    else if(p.stage==='send'){const f=p.total?p.loaded/p.total:0;bar(((p.i-1)+f)/(p.n||1));$('gpMsg').innerHTML=`☁️ Uploading… 上傳中 ${Math.round(f*100)}%`+sub(`${MB(p.loaded)} / ${MB(p.total)} MB${lab} · Keep this screen open 請不要離開`)}
+    else if(p.stage==='album'){bar(p.i/(p.n||1));$('gpMsg').innerHTML='☁️ Adding to the album… 放進相簿中'+sub('“'+KAPhotos.albumName(book.author)+'”'+lab)}};
+  const back=(line,ok)=>{$('gpBar').style.display='none';$('gpMsg').innerHTML=line+'<hr style="border:0;border-top:1px solid #fff3;margin:10px 0">'+keepMsg;$('gpBtns').innerHTML='';keep.forEach(n=>{if(!(ok&&n===btn))$('gpBtns').appendChild(n)})};
+  const retry=()=>{busy('☁️ Trying again… 再試一次');bar(0);KAPhotos.flush({onProgress}).then(()=>done({uploaded:KAPhotos.lastError()?0:1,error:KAPhotos.lastError()}))};
+  const done=x=>{if(x.uploaded){back(`✅ Saved to Google Photos 已存到 Google 相簿`+sub('Album 相簿: “'+KAPhotos.albumName(book.author)+'” · '+MB(tot)+' MB'),true);SFX('tada')}
+    else{back('⚠️ Upload didn’t finish 沒有上傳完成'+sub((x.error||'unknown error')+' · It stays on this iPad and will try again 會保留並自動再試'),true);
+      const r=document.createElement('button');r.className='btn blue';r.style.cssText='font-size:20px;min-height:58px;color:#fff';r.innerHTML='🔁 Try again 再試一次';r.onclick=retry;$('gpBtns').prepend(r)}};
+  KAPhotos.upload(book.author,items.map(f=>({blob:f.blob,name:f.name,label})),'Story Maker',{onProgress}).then(done).catch(e=>done({uploaded:0,error:String(e&&e.message||e)}))}]}
 
 function makePictures(){busy('🖼️ Making your pages… 製作頁面中…'+sub('Keep this screen open 請不要離開'));
   (async()=>{const bk=book,out=[];for(let i=0;i<bk.pages.length;i++){const c=await pageStill(bk.pages[i],bk,1200,true);const blob=await new Promise(r=>c.toBlob(r,'image/jpeg',.9));out.push({blob,name:`${fileBase()} - p${i+1}.jpg`})}return out})()
