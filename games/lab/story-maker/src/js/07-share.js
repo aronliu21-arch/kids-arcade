@@ -21,7 +21,7 @@ async function shareMenu(){if(!await ensureSaved())return;const b=sheet('📤 Sh
 // Google Photos album (shared arcade uploader), shown after a movie or pictures are made
 function gpButton(items,label){if(!window.KAPhotos||!AUTHORS[book.author])return null;return['☁️ Google album 上傳相簿','blue',()=>{
   const r=KAPhotos.upload(book.author,items.map(f=>({blob:f.blob,name:f.name,label})),'Story Maker');
-  r.then(x=>{if(x.uploaded)toast('☁️ Uploaded to '+AUTHORS[book.author][0]+'’s album 已上傳');else{toast('Waiting for Google — a parent needs to connect it once 需要家長連結 Google');try{KAPhotos.connect()}catch(e){}}}).catch(()=>toast('Upload failed 上傳失敗'))}]}
+  r.then(x=>{if(x.uploaded)toast('✅ Saved to Google Photos → album “'+KAPhotos.albumName(book.author)+'” 已存到 Google 相簿',6000);else{toast('Waiting for Google — a parent needs to connect it once 需要家長連結 Google');try{KAPhotos.connect()}catch(e){}}}).catch(()=>toast('Upload failed 上傳失敗'))}]}
 
 function makePictures(){busy('🖼️ Making your pages… 製作頁面中…'+sub('Keep this screen open 請不要離開'));
   (async()=>{const bk=book,out=[];for(let i=0;i<bk.pages.length;i++){const c=await pageStill(bk.pages[i],bk,1200,true);const blob=await new Promise(r=>c.toBlob(r,'image/jpeg',.9));out.push({blob,name:`${fileBase()} - p${i+1}.jpg`})}return out})()
