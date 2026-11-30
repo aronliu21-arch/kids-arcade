@@ -877,10 +877,24 @@ img.food.big{height:58px;max-width:80px}
 .tSpot .tNm small{display:block;font-size:10px;color:#c92a2a;font-weight:700}
 .tSpot.r{transform:translate(-80%,-22%)}.tSpot.l{transform:translate(-30%,-22%)}
 .tSpot:active .tIc,.tSpot:focus-visible .tIc{transform:scale(1.12);background:#ffe066}
-.tSpot.off .tIc,.tSpot.off .tNm{background:#dee2e6;opacity:.85}
 .townMap.small .tNm{display:none}
 .townMap.small .tSpot{transform:translate(-50%,-30%)}
 .townMap.small .tIc{width:34px;height:34px;font-size:19px}
+/* v3.8: greyed locked places + phone name list */
+.tIc{position:relative}
+.tSpot.off .tIc,.tLeg.off .tIc{background:#ced4da;border-color:#868e96}
+.tEm{font-weight:400}.off .tEm{filter:grayscale(1);opacity:.45}
+.tSpot.off .tNm,.tLeg.off .tLn{background:#e9ecef;color:#868e96;opacity:1}
+.tLock{position:absolute;right:-6px;bottom:-5px;font-size:12px;font-style:normal;filter:none;line-height:1}
+.townBox{display:flex;flex-direction:column;align-items:center;gap:6px;flex:none;width:100%}
+.townBox.side{flex-direction:row;justify-content:center;align-items:flex-start}
+.tLegend{display:none}
+.townBox.small .tLegend{display:grid;grid-template-columns:repeat(3,1fr);gap:4px;width:100%}
+.townBox.side .tLegend{width:310px;flex:none}
+.tLeg{display:flex;align-items:center;gap:4px;min-height:48px;padding:2px 4px;background:#fff;border:2px solid var(--ink);border-radius:10px;font:inherit;font-size:11px;line-height:1.1;text-align:left;min-width:0;color:var(--ink);cursor:pointer;touch-action:manipulation}
+.tLeg .tIc{width:24px;height:24px;flex:none;border-radius:50%;border:2px solid var(--ink);display:grid;place-items:center;font-size:14px;background:#fff}
+.tLeg.off{background:#f1f3f5;border-color:#adb5bd}
+.tLeg:active{background:#ffe066}
 </style>
 </head>
 <body>
@@ -1708,7 +1722,7 @@ var Pager = {
     var flat = [];
     blocks.forEach(function (b) {
       var bh0 = b.getBoundingClientRect().height, kids = $$(":scope > *", b).filter(function (k) { return k.getClientRects().length; });
-      if (bh0 > avail && kids.length > 1 && !b.matches(".asm,.asmWrap,.schoolLab,.lessonContent,.townMap,svg,canvas")) {
+      if (bh0 > avail && kids.length > 1 && !b.matches(".asm,.asmWrap,.schoolLab,.lessonContent,.townMap,.townBox,svg,canvas")) {
         var rows = [], lastTop = null;
         kids.forEach(function (k) { var t = Math.round(k.getBoundingClientRect().top); if (t !== lastTop) { rows.push([]); lastTop = t; } rows[rows.length - 1].push(k); });
         rows.forEach(function (row) { flat.push({ row: row }); });
@@ -1722,8 +1736,9 @@ var Pager = {
         b.row.forEach(function (k) { pages[pages.length - 1].push(k); }); h += rh; return;
       }
       var bs = getComputedStyle(b), bh = b.getBoundingClientRect().height + parseFloat(bs.marginTop) + parseFloat(bs.marginBottom);
-      if (bh > avail && b.matches && b.matches(".townMap")) { // v3.7: shrink the map's width, not zoom, so its spots stay 48px+
-        var tw = b.getBoundingClientRect().width * avail / bh; b.style.width = tw + "px"; b.classList.toggle("small", tw < 560); bh = avail;
+      if (bh > avail && b.matches && b.matches(".townMap,.townBox")) { // v3.7: shrink the map's width, not zoom, so its spots stay 48px+
+        var tm0 = b.matches(".townMap") ? b : b.querySelector(".townMap"), r0 = tm0.getBoundingClientRect(), side0 = b.classList.contains("side");
+        var tw = side0 ? r0.width * avail / bh : Math.max(200, (r0.height - (bh - avail)) * 16 / 9); tm0.style.width = tw + "px"; bh = avail;
       } else if (bh > avail) b.style.zoom = Math.max(0.55, avail / bh).toFixed(3), bh = avail;
       if (h + bh > avail && pages[pages.length - 1].length) {
         // v3.5.6: don't leave a page with only a small header on it; shrink the block a little instead
@@ -3706,27 +3721,37 @@ var C2G = {
     // v3.6: illustrated hometown map (Riverside Bikeway, ChatGPT art) with 8 tappable spots at the art's numbered badges
     function spot(id, ic, z, e, sub, ok, x, y) {
       return "<button class='tSpot" + (ok ? "" : " off") + (x > 80 ? " r" : x < 20 ? " l" : "") + "' data-l='" + id + "' style='left:" + x + "%;top:" + y + "%'" +
-        (ok ? "" : " aria-disabled='true'") + " aria-label='" + e + "'><span class='tIc'>" + (ok ? ic : "🔒") + "</span><span class='tNm'>" + bi(z, e) +
+        (ok ? "" : " aria-disabled='true'") + " aria-label='" + e + "'><span class='tIc'><b class='tEm'>" + ic + "</b>" + (ok ? "" : "<i class='tLock'>🔒</i>") + "</span><span class='tNm'>" + bi(z, e) +
         (ok ? "" : "<small>" + sub + "</small>") + "</span></button>";
     }
-    var html = "<div class='townMap'><img src='" + A("town/riverside") + "' alt='' draggable='false'>" +
-      spot("school", "🏫", "學校", "School", schoolSub, true, 16.1, 9.5) +
-      spot("store", "🏪", "模型店", "Hobby store", night ? lockN : lockS, !school && !night, 35.2, 25.3) +
-      spot("workbench", "🔧", "組裝車庫", "Garage", "", true, 51, 23.3) +
-      spot("work", "💼", "打工", "Work", night ? lockN : lockS, !school && !night, 67.3, 28) +
-      spot("home", "🏠", "家", "Home", lockS, !school, 16, 42.4) +
-      spot("cup", "🏆", "比賽場", "Race arena", "", true, 53.7, 53.3) +
-      spot("crew", "🛠", "隊友", "Teammates", "", true, 85.6, 14) +
-      spot("route", "🗺", "旅行地圖", "Race route", "", true, 91.1, 38.4) +
+    // v3.8: phone name list (shown only when the map is small): what each place is, greyed + 🔒 when locked
+    function leg(id, ic, z, e, sub, ok) {
+      return "<button class='tLeg" + (ok ? "" : " off") + "' data-l='" + id + "'" + (ok ? "" : " aria-disabled='true'") + "><span class='tIc'><b class='tEm'>" + ic + "</b>" +
+        (ok ? "" : "<i class='tLock'>🔒</i>") + "</span><span class='tLn'>" + bi(z, e) + "</span></button>";
+    }
+    var P = [["school", "🏫", "學校", "School", schoolSub, true, 16.1, 9.5],
+      ["store", "🏪", "模型店", "Hobby store", night ? lockN : lockS, !school && !night, 35.2, 25.3],
+      ["workbench", "🔧", "組裝車庫", "Garage", "", true, 51, 23.3],
+      ["work", "💼", "打工", "Work", night ? lockN : lockS, !school && !night, 67.3, 28],
+      ["home", "🏠", "家", "Home", lockS, !school, 16, 42.4],
+      ["cup", "🏆", "比賽場", "Race arena", "", true, 53.7, 53.3],
+      ["crew", "🛠", "隊友", "Teammates", "", true, 85.6, 14],
+      ["route", "🗺", "旅行地圖", "Race route", "", true, 91.1, 38.4]];
+    var html = "<div class='townBox'><div class='townMap'><img src='" + A("town/riverside") + "' alt='' draggable='false'>" +
+      P.map(function (q) { return spot.apply(null, q); }).join("") + "</div><div class='tLegend'>" +
+      P.map(function (q) { return leg.apply(null, q); }).join("") + "</div>" +
       "</div>" + this.joinList() + this.calendar(c);
     this.frame(["小鎮地圖", "Town map"]);
     var cd = this.card(html), tm = cd.querySelector(".townMap");
     if (tm) { // size the map so it fits the card without scrolling (room left for the page buttons)
       var cs = getComputedStyle(cd), w = cd.clientWidth - parseFloat(cs.paddingLeft) - parseFloat(cs.paddingRight),
         h = cd.clientHeight - parseFloat(cs.paddingTop) - parseFloat(cs.paddingBottom) - 78;
-      w = Math.max(240, Math.min(w, h * 16 / 9)); tm.style.width = w + "px"; tm.classList.toggle("small", w < 560);
+      var box = cd.querySelector(".townBox"), full = Math.min(w, h * 16 / 9), small = full < 560, side = false;
+      if (small) { side = w - 320 > Math.min(w, (h - 170) * 16 / 9); full = side ? Math.min(w - 320, h * 16 / 9) : Math.min(w, (h - 170) * 16 / 9); }
+      w = Math.max(200, full); tm.style.width = w + "px"; tm.classList.toggle("small", small);
+      box.classList.toggle("small", small); box.classList.toggle("side", side);
     }
-    $$(".loc,.tSpot", cd).forEach(function (b) { b.onclick = function () { if (b.classList.contains("off")) { sfx("buzz"); return; } sfx("tap"); Read.stop(); C2G[b.dataset.l](); }; });
+    $$(".loc,.tSpot,.tLeg", cd).forEach(function (b) { b.onclick = function () { if (b.classList.contains("off")) { sfx("buzz"); return; } sfx("tap"); Read.stop(); C2G[b.dataset.l](); }; });
     if (school) Read.pair("早上要去上學喔！", "Morning: time for school!");
     else if (night) Read.pair("晚上了，回家睡覺吧。", "It's night. Go home to sleep.");
   },
@@ -6200,6 +6225,6 @@ window.__test = {
   }
 };
 </script>
-<div id="kaVer" data-v="3.7" data-d="2026-11-29">v3.7 · 2026-11-29</div>
+<div id="kaVer" data-v="3.8" data-d="2026-11-29">v3.8 · 2026-11-29</div>
 </body>
 </html>

@@ -156,7 +156,7 @@ var Pager = {
     var flat = [];
     blocks.forEach(function (b) {
       var bh0 = b.getBoundingClientRect().height, kids = $$(":scope > *", b).filter(function (k) { return k.getClientRects().length; });
-      if (bh0 > avail && kids.length > 1 && !b.matches(".asm,.asmWrap,.schoolLab,.lessonContent,.townMap,svg,canvas")) {
+      if (bh0 > avail && kids.length > 1 && !b.matches(".asm,.asmWrap,.schoolLab,.lessonContent,.townMap,.townBox,svg,canvas")) {
         var rows = [], lastTop = null;
         kids.forEach(function (k) { var t = Math.round(k.getBoundingClientRect().top); if (t !== lastTop) { rows.push([]); lastTop = t; } rows[rows.length - 1].push(k); });
         rows.forEach(function (row) { flat.push({ row: row }); });
@@ -170,8 +170,9 @@ var Pager = {
         b.row.forEach(function (k) { pages[pages.length - 1].push(k); }); h += rh; return;
       }
       var bs = getComputedStyle(b), bh = b.getBoundingClientRect().height + parseFloat(bs.marginTop) + parseFloat(bs.marginBottom);
-      if (bh > avail && b.matches && b.matches(".townMap")) { // v3.7: shrink the map's width, not zoom, so its spots stay 48px+
-        var tw = b.getBoundingClientRect().width * avail / bh; b.style.width = tw + "px"; b.classList.toggle("small", tw < 560); bh = avail;
+      if (bh > avail && b.matches && b.matches(".townMap,.townBox")) { // v3.7: shrink the map's width, not zoom, so its spots stay 48px+
+        var tm0 = b.matches(".townMap") ? b : b.querySelector(".townMap"), r0 = tm0.getBoundingClientRect(), side0 = b.classList.contains("side");
+        var tw = side0 ? r0.width * avail / bh : Math.max(200, (r0.height - (bh - avail)) * 16 / 9); tm0.style.width = tw + "px"; bh = avail;
       } else if (bh > avail) b.style.zoom = Math.max(0.55, avail / bh).toFixed(3), bh = avail;
       if (h + bh > avail && pages[pages.length - 1].length) {
         // v3.5.6: don't leave a page with only a small header on it; shrink the block a little instead

@@ -869,7 +869,21 @@ img.food.big{height:58px;max-width:80px}
 .tSpot .tNm small{display:block;font-size:10px;color:#c92a2a;font-weight:700}
 .tSpot.r{transform:translate(-80%,-22%)}.tSpot.l{transform:translate(-30%,-22%)}
 .tSpot:active .tIc,.tSpot:focus-visible .tIc{transform:scale(1.12);background:#ffe066}
-.tSpot.off .tIc,.tSpot.off .tNm{background:#dee2e6;opacity:.85}
 .townMap.small .tNm{display:none}
 .townMap.small .tSpot{transform:translate(-50%,-30%)}
 .townMap.small .tIc{width:34px;height:34px;font-size:19px}
+/* v3.8: greyed locked places + phone name list */
+.tIc{position:relative}
+.tSpot.off .tIc,.tLeg.off .tIc{background:#ced4da;border-color:#868e96}
+.tEm{font-weight:400}.off .tEm{filter:grayscale(1);opacity:.45}
+.tSpot.off .tNm,.tLeg.off .tLn{background:#e9ecef;color:#868e96;opacity:1}
+.tLock{position:absolute;right:-6px;bottom:-5px;font-size:12px;font-style:normal;filter:none;line-height:1}
+.townBox{display:flex;flex-direction:column;align-items:center;gap:6px;flex:none;width:100%}
+.townBox.side{flex-direction:row;justify-content:center;align-items:flex-start}
+.tLegend{display:none}
+.townBox.small .tLegend{display:grid;grid-template-columns:repeat(3,1fr);gap:4px;width:100%}
+.townBox.side .tLegend{width:310px;flex:none}
+.tLeg{display:flex;align-items:center;gap:4px;min-height:48px;padding:2px 4px;background:#fff;border:2px solid var(--ink);border-radius:10px;font:inherit;font-size:11px;line-height:1.1;text-align:left;min-width:0;color:var(--ink);cursor:pointer;touch-action:manipulation}
+.tLeg .tIc{width:24px;height:24px;flex:none;border-radius:50%;border:2px solid var(--ink);display:grid;place-items:center;font-size:14px;background:#fff}
+.tLeg.off{background:#f1f3f5;border-color:#adb5bd}
+.tLeg:active{background:#ffe066}

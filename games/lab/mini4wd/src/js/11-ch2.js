@@ -365,27 +365,37 @@ var C2G = {
     // v3.6: illustrated hometown map (Riverside Bikeway, ChatGPT art) with 8 tappable spots at the art's numbered badges
     function spot(id, ic, z, e, sub, ok, x, y) {
       return "<button class='tSpot" + (ok ? "" : " off") + (x > 80 ? " r" : x < 20 ? " l" : "") + "' data-l='" + id + "' style='left:" + x + "%;top:" + y + "%'" +
-        (ok ? "" : " aria-disabled='true'") + " aria-label='" + e + "'><span class='tIc'>" + (ok ? ic : "🔒") + "</span><span class='tNm'>" + bi(z, e) +
+        (ok ? "" : " aria-disabled='true'") + " aria-label='" + e + "'><span class='tIc'><b class='tEm'>" + ic + "</b>" + (ok ? "" : "<i class='tLock'>🔒</i>") + "</span><span class='tNm'>" + bi(z, e) +
         (ok ? "" : "<small>" + sub + "</small>") + "</span></button>";
     }
-    var html = "<div class='townMap'><img src='" + A("town/riverside") + "' alt='' draggable='false'>" +
-      spot("school", "🏫", "學校", "School", schoolSub, true, 16.1, 9.5) +
-      spot("store", "🏪", "模型店", "Hobby store", night ? lockN : lockS, !school && !night, 35.2, 25.3) +
-      spot("workbench", "🔧", "組裝車庫", "Garage", "", true, 51, 23.3) +
-      spot("work", "💼", "打工", "Work", night ? lockN : lockS, !school && !night, 67.3, 28) +
-      spot("home", "🏠", "家", "Home", lockS, !school, 16, 42.4) +
-      spot("cup", "🏆", "比賽場", "Race arena", "", true, 53.7, 53.3) +
-      spot("crew", "🛠", "隊友", "Teammates", "", true, 85.6, 14) +
-      spot("route", "🗺", "旅行地圖", "Race route", "", true, 91.1, 38.4) +
+    // v3.8: phone name list (shown only when the map is small): what each place is, greyed + 🔒 when locked
+    function leg(id, ic, z, e, sub, ok) {
+      return "<button class='tLeg" + (ok ? "" : " off") + "' data-l='" + id + "'" + (ok ? "" : " aria-disabled='true'") + "><span class='tIc'><b class='tEm'>" + ic + "</b>" +
+        (ok ? "" : "<i class='tLock'>🔒</i>") + "</span><span class='tLn'>" + bi(z, e) + "</span></button>";
+    }
+    var P = [["school", "🏫", "學校", "School", schoolSub, true, 16.1, 9.5],
+      ["store", "🏪", "模型店", "Hobby store", night ? lockN : lockS, !school && !night, 35.2, 25.3],
+      ["workbench", "🔧", "組裝車庫", "Garage", "", true, 51, 23.3],
+      ["work", "💼", "打工", "Work", night ? lockN : lockS, !school && !night, 67.3, 28],
+      ["home", "🏠", "家", "Home", lockS, !school, 16, 42.4],
+      ["cup", "🏆", "比賽場", "Race arena", "", true, 53.7, 53.3],
+      ["crew", "🛠", "隊友", "Teammates", "", true, 85.6, 14],
+      ["route", "🗺", "旅行地圖", "Race route", "", true, 91.1, 38.4]];
+    var html = "<div class='townBox'><div class='townMap'><img src='" + A("town/riverside") + "' alt='' draggable='false'>" +
+      P.map(function (q) { return spot.apply(null, q); }).join("") + "</div><div class='tLegend'>" +
+      P.map(function (q) { return leg.apply(null, q); }).join("") + "</div>" +
       "</div>" + this.joinList() + this.calendar(c);
     this.frame(["小鎮地圖", "Town map"]);
     var cd = this.card(html), tm = cd.querySelector(".townMap");
     if (tm) { // size the map so it fits the card without scrolling (room left for the page buttons)
       var cs = getComputedStyle(cd), w = cd.clientWidth - parseFloat(cs.paddingLeft) - parseFloat(cs.paddingRight),
         h = cd.clientHeight - parseFloat(cs.paddingTop) - parseFloat(cs.paddingBottom) - 78;
-      w = Math.max(240, Math.min(w, h * 16 / 9)); tm.style.width = w + "px"; tm.classList.toggle("small", w < 560);
+      var box = cd.querySelector(".townBox"), full = Math.min(w, h * 16 / 9), small = full < 560, side = false;
+      if (small) { side = w - 320 > Math.min(w, (h - 170) * 16 / 9); full = side ? Math.min(w - 320, h * 16 / 9) : Math.min(w, (h - 170) * 16 / 9); }
+      w = Math.max(200, full); tm.style.width = w + "px"; tm.classList.toggle("small", small);
+      box.classList.toggle("small", small); box.classList.toggle("side", side);
     }
-    $$(".loc,.tSpot", cd).forEach(function (b) { b.onclick = function () { if (b.classList.contains("off")) { sfx("buzz"); return; } sfx("tap"); Read.stop(); C2G[b.dataset.l](); }; });
+    $$(".loc,.tSpot,.tLeg", cd).forEach(function (b) { b.onclick = function () { if (b.classList.contains("off")) { sfx("buzz"); return; } sfx("tap"); Read.stop(); C2G[b.dataset.l](); }; });
     if (school) Read.pair("早上要去上學喔！", "Morning: time for school!");
     else if (night) Read.pair("晚上了，回家睡覺吧。", "It's night. Go home to sleep.");
   },
