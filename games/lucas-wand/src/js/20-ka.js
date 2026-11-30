@@ -16,7 +16,7 @@
 (function(){ if(!window.KA||!KA.progress) return;
  function frac(list,done){ let t=0,d=0; (list||[]).forEach((c,i)=>(c.missions||[]).forEach(m=>{ if(m.kind==='mini') return; t++; if(done&&done[`c${i+1}:${m.id}`]) d++; })); return {t:t,d:d}; }
  function report(){ try{
-  const L={1:CH1,2:Y2.CH}; if(typeof Y3!=='undefined'&&Y3.CH) L[3]=Y3.CH;
+  const L={1:CH1,2:Y2.CH}; if(typeof Y3!=='undefined'&&Y3.CH) L[3]=Y3.CH; if(typeof Y4!=='undefined'&&Y4.CH) L[4]=Y4.CH;
   const ys=Object.keys(L).map(Number), y=yearOf(); let sum=0, here={t:0,d:0};
   ys.forEach(k=>{ const st=k===y?S:(S.years&&S.years[k]); if(!st) return; const f=frac(L[k],st.done); if(k===y) here=f; sum+=st.allDone?1:(f.t?f.d/f.t:0); });
   const n=Math.max(1,Math.min(S.ch||1,CHAPTERS.length)), c=CH(n);

@@ -36,7 +36,7 @@ function setYear(y){ S.years=S.years||{}; const cur=yearOf();
 applyYear();
 // transitions: Year 2 keys are looked up first while in Year 2
 const _afterMission=afterMission;
-afterMission=function(next){ if(yearOf()<2) return _afterMission(next); const k=lastDoneKey; lastDoneKey=null; S.seenT=S.seenT||{}; const T=k&&(yearOf()===3?Y3.TRANS:Y2_TRANS)[k]; if(T&&!S.seenT[k]){ S.seenT[k]=true; save(); const L=T(); if(L.length) return playStory(L,next); } next(); };
+afterMission=function(next){ if(yearOf()<2) return _afterMission(next); const k=lastDoneKey; lastDoneKey=null; S.seenT=S.seenT||{}; const T=k&&(yearOf()===4?Y4.TRANS:yearOf()===3?Y3.TRANS:Y2_TRANS)[k]; if(T&&!S.seenT[k]){ S.seenT[k]=true; save(); const L=T(); if(L.length) return playStory(L,next); } next(); };
 
 // ---------- Year 2 writing: no tracing at first, a faint path only after two fizzles, five words per mission
 const _guideFor=guideFor; guideFor=function(t,i){ return yearOf()>=2?'free':_guideFor(t,i); };
@@ -72,8 +72,8 @@ function renderMap2(){ const n=S.view, ch=CH(n), nm=nextMain(n); $('#m2Ttl').tex
  ch.missions.forEach((m,i)=>{ const open=isOpen(n,m), done=isDone(n,m.id); const b=document.createElement('button'); b.className='room'+(open?'':' lock')+(done?' done':'')+(m===nm?' next':'')+(m.kind==='mini'?' mini':''); b.dataset.id=m.id;
   b.innerHTML=`<span class="pic" style="background-image:url(art/bg-${bgKey(m.bg)}.webp)"></span><span class="lbl">${open?m.icon:'🔒'} ${m.name}<small>${m.title||({mini:'Mini game'}[m.kind])||''}</small></span>${done?'<span class="tick">✓</span>':''}${m===nm?`<span class="here">${girl('nora',0,0,1,{arm:'wave',badge:false}).replace(/^/,'<svg viewBox="-160 -120 320 420">')+'</svg>'}</span>`:''}`;
   b.onclick=()=>{ if(!open){ Snd.sfx('fizz'); $('#m2Msg').textContent='Locked! Finish the glowing room first.'; return; } Snd.sfx('tap'); FX.burst(...FX.center(b),{n:40,speed:7}); setTimeout(()=>startMission(m,n),300); };
-  const tk=`${n}:${m.id}`; if(((yearOf()===3?Y3.TREASURE:TREASURE)[n]||[]).includes(m.id)&&!S.found[tk]&&(done||open)){ const t=document.createElement('span'); t.className='treasure'; t.textContent='✨'; t.style.left=(20+((i*37)%60))+'%'; t.style.top=(18+((i*23)%40))+'%';
-   t.onclick=e=>{ e.stopPropagation(); S.found[tk]=true; S.stars+=2; save(); refreshStars(); Snd.sfx('gold'); FX.burst(e.clientX,e.clientY,{n:60,speed:9}); const TT=yearOf()===3?Y3.TREASURE_TXT:TREASURE_TXT, what=TT[(n*7+i)%TT.length]; $('#m2Msg').textContent=`You found ${what}! +2 ✨`; Voice.say(`You found ${what}!`); t.remove(); };
+  const tk=`${n}:${m.id}`; if(((yearOf()===4?Y4.TREASURE:yearOf()===3?Y3.TREASURE:TREASURE)[n]||[]).includes(m.id)&&!S.found[tk]&&(done||open)){ const t=document.createElement('span'); t.className='treasure'; t.textContent='✨'; t.style.left=(20+((i*37)%60))+'%'; t.style.top=(18+((i*23)%40))+'%';
+   t.onclick=e=>{ e.stopPropagation(); S.found[tk]=true; S.stars+=2; save(); refreshStars(); Snd.sfx('gold'); FX.burst(e.clientX,e.clientY,{n:60,speed:9}); const TT=yearOf()===4?Y4.TREASURE_TXT:yearOf()===3?Y3.TREASURE_TXT:TREASURE_TXT, what=TT[(n*7+i)%TT.length]; $('#m2Msg').textContent=`You found ${what}! +2 ✨`; Voice.say(`You found ${what}!`); t.remove(); };
    b.appendChild(t); }
   box.appendChild(b); });
  $('#m2Msg').textContent= nm ? `Go to the ${nm.name}! ${nm.icon}   ·   Psst… look for hidden ✨ treasures` : (n<CHAPTERS.length?`Chapter ${n} complete! ▶`:`You finished Year ${yearOf()}! ✨`);
