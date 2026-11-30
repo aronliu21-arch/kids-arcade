@@ -104,7 +104,7 @@ canvas.living{display:block;border-radius:12px;background:#eef7ff;touch-action:n
 #iskip{position:absolute;bottom:14px;left:0;right:0;text-align:center;color:#a08b70;font-size:14px;display:none;z-index:2}
 @keyframes pulse{50%{transform:scale(1.06)}}
 @media (max-height:500px){#iskip{bottom:auto;top:8px;right:12px;left:auto;text-align:right}}
-.toast{position:fixed;left:50%;bottom:18px;transform:translateX(-50%);background:#2b2118;color:#fff;padding:12px 18px;border-radius:14px;opacity:0;transition:.3s;pointer-events:none;z-index:60;max-width:90vw;text-align:center}
+.toast{position:fixed;left:50%;bottom:18px;transform:translateX(-50%);background:#fff;color:#2b2118;border:3px solid #ffd43b;box-shadow:0 6px 24px #000a;font-weight:800;padding:12px 18px;border-radius:14px;opacity:0;transition:.3s;pointer-events:none;z-index:60;max-width:90vw;text-align:center}
 .toast.on{opacity:1}
 @media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
 
@@ -280,7 +280,7 @@ const spriteOf=(a,media)=>a.txt!=null?textSticker(a.txt,a.col):a.img?sticker(((m
 /* ---- one audio output for everything (so the book movie can record voices + sounds) ---- */
 let OUT=null;function ACX(){AC=AC||new (window.AudioContext||window.webkitAudioContext)();if(AC.state==='suspended')AC.resume();return AC}
 function OUTN(){ACX();if(!OUT){OUT=AC.createGain();OUT.connect(AC.destination)}return OUT}
-const VERSION='v2.9';
+const VERSION='v3.0';
 let book=null,dirty=false;
 
 // story steps → groups that start together (step.with joins the step before)
@@ -1008,8 +1008,9 @@ async function shareMenu(){if(!await ensureSaved())return;const b=sheet('📤 Sh
 
 // Google Photos album (shared arcade uploader), shown after a movie or pictures are made
 function gpButton(items,label){if(!window.KAPhotos||!AUTHORS[book.author])return null;return['☁️ Google album 上傳相簿','blue',()=>{
+  toast('☁️ Uploading… 上傳中',20000);
   const r=KAPhotos.upload(book.author,items.map(f=>({blob:f.blob,name:f.name,label})),'Story Maker');
-  r.then(x=>{if(x.uploaded)toast('✅ Saved to Google Photos → album “'+KAPhotos.albumName(book.author)+'” 已存到 Google 相簿',6000);else{toast('Waiting for Google — a parent needs to connect it once 需要家長連結 Google');try{KAPhotos.connect()}catch(e){}}}).catch(()=>toast('Upload failed 上傳失敗'))}]}
+  r.then(x=>{if(x.uploaded)toast('✅ Saved to Google Photos → album “'+KAPhotos.albumName(book.author)+'” 已存到 Google 相簿',7000);else if(KAPhotos.isConnected())toast('⚠️ Not uploaded yet — it will try again 還沒上傳,會再試',6000);else{toast('A parent needs to connect Google once 需要家長連結 Google一次',4000);try{KAPhotos.connect()}catch(e){}}}).catch(()=>toast('Upload failed 上傳失敗'))}]}
 
 function makePictures(){busy('🖼️ Making your pages… 製作頁面中…'+sub('Keep this screen open 請不要離開'));
   (async()=>{const bk=book,out=[];for(let i=0;i<bk.pages.length;i++){const c=await pageStill(bk.pages[i],bk,1200,true);const blob=await new Promise(r=>c.toBlob(r,'image/jpeg',.9));out.push({blob,name:`${fileBase()} - p${i+1}.jpg`})}return out})()
@@ -1136,6 +1137,6 @@ $('intro').addEventListener('click',()=>{if(running)endIntro()});
 }
 </script>
 <script src="../../../tracker.js" data-game="story-maker"></script>
-<div id="kaVer" data-v="2.9" data-d="2026-11-29" style="position:fixed;left:8px;bottom:6px;z-index:2147483000;pointer-events:none;font:700 11px/1.2 system-ui,sans-serif;color:#000;opacity:.7;background:#fffc;padding:3px 8px;font-size:12px;border-radius:999px">v2.9 · 2026-11-29</div>
+<div id="kaVer" data-v="3.0" data-d="2026-11-29" style="position:fixed;left:8px;bottom:6px;z-index:2147483000;pointer-events:none;font:700 11px/1.2 system-ui,sans-serif;color:#000;opacity:.7;background:#fffc;padding:3px 8px;font-size:12px;border-radius:999px">v3.0 · 2026-11-29</div>
 </body>
 </html>

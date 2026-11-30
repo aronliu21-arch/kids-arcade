@@ -98,7 +98,7 @@ canvas.living{display:block;border-radius:12px;background:#eef7ff;touch-action:n
 #iskip{position:absolute;bottom:14px;left:0;right:0;text-align:center;color:#a08b70;font-size:14px;display:none;z-index:2}
 @keyframes pulse{50%{transform:scale(1.06)}}
 @media (max-height:500px){#iskip{bottom:auto;top:8px;right:12px;left:auto;text-align:right}}
-.toast{position:fixed;left:50%;bottom:18px;transform:translateX(-50%);background:#2b2118;color:#fff;padding:12px 18px;border-radius:14px;opacity:0;transition:.3s;pointer-events:none;z-index:60;max-width:90vw;text-align:center}
+.toast{position:fixed;left:50%;bottom:18px;transform:translateX(-50%);background:#fff;color:#2b2118;border:3px solid #ffd43b;box-shadow:0 6px 24px #000a;font-weight:800;padding:12px 18px;border-radius:14px;opacity:0;transition:.3s;pointer-events:none;z-index:60;max-width:90vw;text-align:center}
 .toast.on{opacity:1}
 @media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
 

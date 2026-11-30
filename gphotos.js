@@ -57,11 +57,18 @@
     if(!r.ok)throw new Error('http '+r.status);const j=await r.json();if(j.error==='code'){ls.del('gp.code');throw new Error('code')}if(!j.ok)throw new Error(j.error||'helper');return j}
   async function uploadHelper(it){if(it.blob.size>MAXB)throw new Error('big');
     await hook({code:ls.get('gp.code'),kid:it.kid,name:it.name,mime:it.blob.type||'image/png',label:it.label||'',game:it.game||'',data:await b64(it.blob)})}
-  async function flush(){const viaHook=helperOn();if(flushing||!(viaHook||tokenValid()))return 0;flushing=true;let n=0;
-    try{for(const it of await qAll()){try{await (viaHook?uploadHelper(it):uploadOne(it));await qDel(it.key);n++}catch(e){console.warn('upload',e);if(String(e).includes('big')){toast('Too big for the album — save it to Photos instead 檔案太大');continue}break}}}finally{flushing=false;emit()}
+  // one flush at a time; a second call waits for the running one, then runs (so a fresh upload is never skipped)
+  let flushP=null,lastKids=[],lastErr='';
+  async function flush(){while(flushP)await flushP.catch(()=>{});const viaHook=helperOn();if(!(viaHook||tokenValid()))return 0;
+    flushing=true;let n=0;lastKids=[];lastErr='';
+    flushP=(async()=>{for(const it of await qAll()){try{await (viaHook?uploadHelper(it):uploadOne(it));await qDel(it.key);n++;if(!lastKids.includes(it.kid))lastKids.push(it.kid)}
+      catch(e){console.warn('upload',e);lastErr=String(e&&e.message||e);if(lastErr.includes('big')){toast('Too big for the album — save it to Photos instead 檔案太大');continue}break}}})();
+    try{await flushP}finally{flushP=null;flushing=false;emit()}
     return n}
+  const savedMsg=n=>'✅ Saved to Google Photos 已存到 Google 相簿 → '+lastKids.map(k=>'“'+ALBUM[k]+'”').join(', ');
+  const failMsg=()=>'⚠️ Not uploaded yet — it will try again 還沒上傳,會再試'+(lastErr?' ('+lastErr.slice(0,60)+')':'');
 
-  async function state(){const waiting=(await qAll().catch(()=>[])).length;return{ready:!!tokenClient,connected:helperOn()||!!ls.get('gp.connected'),waiting}}
+  async function state(){const waiting=(await qAll().catch(()=>[])).length;return{ready:!!(HOOK||tokenClient),connected:helperOn()||!!ls.get('gp.connected'),waiting}}
   async function emit(){const s=await state();listeners.forEach(f=>{try{f(s)}catch(e){}})}
 
   /* ---- parent gate (3-digit × 2-digit) ---- */
@@ -89,25 +96,26 @@
     const a=q('[data-a]');a.value='';a.type='password';a.removeAttribute('inputmode');q('[data-m]').textContent='';a.focus();
     q('[data-ok]').onclick=async()=>{if(busy)return;const code=a.value.trim();if(!code)return;busy=true;q('[data-m]').textContent='Checking… 檢查中';
       try{await hook({code,check:true});ls.set('gp.code',code);gate.remove();gate=null;emit();
-        const n=await flush();toast('Google Photos connected ✓ 已連結'+(n?` · ${n} uploaded 已上傳`:''))}
+        const n=await flush();toast(n?savedMsg(n):lastErr?failMsg():'Google Photos connected ✓ 已連結')}
       catch(e){q('[data-m]').textContent=String(e).includes('code')?'Wrong code 密碼不對':'No connection — try again 連不上,再試一次'}busy=false}}
   function newQ(){const a=100+Math.floor(Math.random()*900),b=10+Math.floor(Math.random()*90);ans=a*b;gate.querySelector('[data-q]').textContent=`${a} × ${b} = ?`;gate.querySelector('[data-a]').value=''}
   function connect(){if(HOOK){gateUI();newQ();gate.querySelector('[data-m]').textContent='';gate.style.display='flex';setTimeout(()=>gate.querySelector('[data-a]').focus(),50);return}
     if(!tokenClient){toast('Google is still loading… 載入中');loadGIS();return}gateUI();newQ();gate.querySelector('[data-m]').textContent='';gate.style.display='flex';setTimeout(()=>gate.querySelector('[data-a]').focus(),50)}
 
   let tEl=null,tT=0;
-  function toast(m){if(!tEl){tEl=document.createElement('div');tEl.style.cssText='position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:#212529;color:#fff;padding:12px 18px;border-radius:14px;font:600 16px -apple-system,system-ui,"PingFang TC",sans-serif;z-index:2147483200;max-width:90%;text-align:center;transition:opacity .3s';document.body.appendChild(tEl)}
+  function toast(m){if(!tEl){tEl=document.createElement('div');tEl.style.cssText='position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:#fff;color:#212529;border:3px solid #ffd43b;box-shadow:0 6px 24px #000a;padding:12px 18px;border-radius:14px;font:600 16px -apple-system,system-ui,"PingFang TC",sans-serif;z-index:2147483200;max-width:90%;text-align:center;transition:opacity .3s';document.body.appendChild(tEl)}
     tEl.textContent=m;tEl.style.opacity=1;clearTimeout(tT);tT=setTimeout(()=>tEl.style.opacity=0,3200)}
 
   /* ---- upload: call straight from the kid's tap ----
      returns {uploaded:n, queued:m}. Items wait on this device until Google is connected. */
   function upload(kid,items,game){
     // ask for a fresh token right away while we're still inside the tap
-    const tokP=!helperOn()&&ls.get('gp.connected')&&!tokenValid()&&tokenClient?askToken('').catch(()=>{}):null;
+    const tokP=!HOOK&&ls.get('gp.connected')&&!tokenValid()&&tokenClient?askToken('').catch(()=>{}):null;
     return (async()=>{const list=await items;const t=Date.now();
       for(const it of list)await qAdd({kid,blob:it.blob,name:it.name,label:it.label||'',game:game||'',time:t});
       if(tokP)await tokP;
       await flush();const left=(await qAll()).filter(x=>x.time===t).length;emit();
+      if(HOOK&&helperOn()&&left===list.length)toast(failMsg());
       return{uploaded:list.length-left,queued:left}})()}
 
   /* stash: put a picture in the queue without uploading now (used when a kid leaves without saving).
@@ -117,7 +125,9 @@
   async function unstash(key){if(key==null||flushing)return false;const all=await qAll();if(!all.some(x=>x.key===key))return false;await qDel(key);emit();return true}
 
   addEventListener('online',()=>flush());
-  if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',loadGIS);else loadGIS();
+  // with the helper, the old Google sign-in is never loaded (its popup fails in Home Screen apps)
+  const boot=()=>{if(HOOK){emit();flush()}else loadGIS()};
+  if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',boot);else boot();
   window.KAPhotos={connect,upload,flush,stash,unstash,state,toast,albumName:k=>ALBUM[k],
     onChange(f){listeners.push(f);state().then(s=>{try{f(s)}catch(e){}})},
     isConnected:()=>helperOn()||!!ls.get('gp.connected')};
