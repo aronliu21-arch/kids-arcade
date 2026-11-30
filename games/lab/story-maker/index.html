@@ -139,6 +139,9 @@ button:focus-visible,.cell:focus-visible{outline:4px solid #1c7ed6;outline-offse
 @media (orientation:landscape) and (max-height:500px){#edit .btn.lb span{white-space:normal;text-align:center;max-width:58px;font-size:9px;line-height:1.05}}
 @media (orientation:portrait) and (max-width:500px){.pw{display:none}}
 .chip.linked{background:#e7f5ff;box-shadow:0 2px 0 #74c0fc;margin-left:-3px}.chip em{font-style:normal;font-size:13px}
+
+/* v2.5: 7 tools (Words added) → 4 across */
+#ePanel .tools:has(#pText){grid-template-columns:repeat(4,1fr)}
 </style>
 </head>
 <body>
@@ -262,12 +265,20 @@ const EMO={};
 function emojiSticker(e){if(EMO[e])return EMO[e];const c=document.createElement('canvas');c.width=c.height=260;const x=c.getContext('2d');x.font='200px "Apple Color Emoji","Segoe UI Emoji","Noto Color Emoji",serif';x.textAlign='center';x.textBaseline='middle';x.fillText(e,130,140);
   const d=x.getImageData(0,0,260,260).data;let x0=260,y0=260,x1=-1,y1=-1;for(let y=0;y<260;y++)for(let xx=0;xx<260;xx++)if(d[(y*260+xx)*4+3]>20){if(xx<x0)x0=xx;if(xx>x1)x1=xx;if(y<y0)y0=y;if(y>y1)y1=y}
   if(x1<0){x0=y0=0;x1=y1=259}const o=document.createElement('canvas');o.width=x1-x0+1;o.height=y1-y0+1;o.getContext('2d').drawImage(c,-x0,-y0);EMO[e]=sticker(o.toDataURL());return EMO[e]}
-const spriteOf=(a,media)=>a.img?sticker(((media||(book&&book.media)||{})[a.img])||''):emojiSticker(a.e);
+// v2.5: words on the picture (no speech bubble) — a text item is an actor {txt,col}
+const TXT={};
+function textSticker(t,col){const key=t+'|'+col;if(TXT[key])return TXT[key];const c=document.createElement('canvas'),x=c.getContext('2d'),F='800 80px -apple-system,system-ui,"PingFang TC",sans-serif',MAXW=760;x.font=F;
+  const lines=[];for(const para of String(t||' ').replace(/ /g,'\u2002').split('\n')){let cur='';for(const tok of para.match(/[⺀-鿿豈-﫿＀-￯]|[^\s⺀-鿿豈-﫿＀-￯]+|\s+/g)||[' ']){const tr=cur+tok;if(x.measureText(tr).width>MAXW&&cur.trim()){lines.push(cur.trim());cur=tok.trim()}else cur=tr}lines.push(cur.trim()||' ')}
+  const w=Math.ceil(Math.max(...lines.map(l=>x.measureText(l).width)))+40,h=lines.length*96+30;c.width=w;c.height=h;x.font=F;x.textAlign='center';x.textBaseline='middle';x.lineJoin='round';
+  const dark=['#2b2118','#1c7ed6','#7048e8','#e03131','#2f9e44'].includes(col);x.lineWidth=13;x.strokeStyle=dark?'#fff':'#2b2118';
+  lines.forEach((l,i)=>{x.strokeText(l,w/2,15+48+i*96);x.fillStyle=col||'#2b2118';x.fillText(l,w/2,15+48+i*96)});
+  return TXT[key]=sticker(c.toDataURL())}
+const spriteOf=(a,media)=>a.txt!=null?textSticker(a.txt,a.col):a.img?sticker(((media||(book&&book.media)||{})[a.img])||''):emojiSticker(a.e);
 
 /* ---- one audio output for everything (so the book movie can record voices + sounds) ---- */
 let OUT=null;function ACX(){AC=AC||new (window.AudioContext||window.webkitAudioContext)();if(AC.state==='suspended')AC.resume();return AC}
 function OUTN(){ACX();if(!OUT){OUT=AC.createGain();OUT.connect(AC.destination)}return OUT}
-const VERSION='v2.4';
+const VERSION='v2.5';
 let book=null,dirty=false;
 
 // story steps → groups that start together (step.with joins the step before)
@@ -369,9 +380,9 @@ function mountStage(el,getScene,opts={}){stopStage();const box=document.createEl
     if(ty==='stars'){for(const s of starsA){g.globalAlpha=.5+.5*Math.sin(t*2.5+s.p);circ(g,s.x,s.y,s.r,'#fff')}g.globalAlpha=1;if(shoot){const q=shoot.t/.9;g.strokeStyle=`rgba(255,255,255,${1-q})`;g.lineWidth=3;g.beginPath();g.moveTo(shoot.x-q*300,shoot.y+q*120);g.lineTo(shoot.x-q*300+70,shoot.y+q*120-28);g.stroke()}}
     const order=[...sc.actors].sort((p,q)=>stOf(p).y-stOf(q).y);
     for(const a of order){const s=stOf(a),sp=spriteOf(a);if(!sp||!sp.ready)continue;const hh=a.s*H*(.3+.7*easeBack(s.pop))*(s.k||1),ww=hh*sp.c.width/sp.c.height;const al=s.alpha??1;if(al<.02)continue;g.globalAlpha=al;
-      if(a.m!=='fly'&&a.m!=='float'&&!(s.lift>0)){const ss=1-clamp(s.h/160,0,.6);g.fillStyle='rgba(0,0,0,.18)';g.beginPath();g.ellipse(s.x,s.y,Math.max(.5,ww*.38*ss),Math.max(.5,ww*.09*ss),0,0,7);g.fill()}
-      g.save();g.translate(s.x,s.y-s.h-(s.lift||0));g.rotate((reduced?0:Math.sin(t*.8+s.phase)*(a.m==='fly'?.12:.05))+(s.rot||0));const br=a.m==='stay'&&!reduced?Math.sin(t*2.2+s.phase)*.025:0;
-      g.scale((1-s.sq*.5-br*.5)*s.face*(a.e&&!a.img?-1:1),1+s.sq+br);g.drawImage(sp.c,-ww/2,-hh,ww,hh);g.restore();g.globalAlpha=1;
+      if(a.txt==null&&a.m!=='fly'&&a.m!=='float'&&!(s.lift>0)){const ss=1-clamp(s.h/160,0,.6);g.fillStyle='rgba(0,0,0,.18)';g.beginPath();g.ellipse(s.x,s.y,Math.max(.5,ww*.38*ss),Math.max(.5,ww*.09*ss),0,0,7);g.fill()}
+      g.save();g.translate(s.x,s.y-s.h-(s.lift||0));g.rotate((reduced||a.txt!=null?0:Math.sin(t*.8+s.phase)*(a.m==='fly'?.12:.05))+(s.rot||0));const br=a.m==='stay'&&a.txt==null&&!reduced?Math.sin(t*2.2+s.phase)*.025:0;
+      g.scale((1-s.sq*.5-br*.5)*(a.txt!=null?1:s.face*(a.e&&!a.img?-1:1)),1+s.sq+br);g.drawImage(sp.c,-ww/2,-hh,ww,hh);g.restore();g.globalAlpha=1;
       if(S.director&&S.sel===a.id){const bx=s.x-ww/2-8,by=s.y-s.h-(s.lift||0)-hh-8;g.save();g.shadowColor='#ffd43b';g.shadowBlur=18;g.setLineDash([14,8]);g.lineWidth=7;g.strokeStyle='#e8590c';g.strokeRect(bx,by,ww+16,hh+16);g.restore();
         g.font='800 20px -apple-system,system-ui,"PingFang TC",sans-serif';g.textAlign='left';const tl='✓ Selected 已選',tw=g.measureText(tl).width+14;g.fillStyle='#e8590c';g.fillRect(clamp(bx,0,W-tw),Math.max(0,by-28),tw,28);g.fillStyle='#fff';g.fillText(tl,clamp(bx,0,W-tw)+7,Math.max(0,by-28)+21)}
       if(opts.cue&&opts.cue()===a.id&&!reduced){const bob=Math.abs(Math.sin(t*4))*16,cy=Math.max(70,s.y-s.h-(s.lift||0)-hh-20-bob);g.font='54px serif';g.textAlign='center';g.fillText('👇',s.x,cy);
@@ -580,7 +591,7 @@ async function pageStill(pg,bk,w,withWords){const c=document.createElement('canv
   if(pg.bg.startsWith('img:')){const im=await loadImg(bk.media[pg.bg.slice(4)]||'');g.fillStyle='#fff';g.fillRect(0,0,W,H);if(im)g.drawImage(im,0,0,W,H)}else g.drawImage(bgCanvas(pg.bg,M),0,0);
   const sps=pg.actors.map(a=>spriteOf(a,M));for(let t=0;t<40&&!sps.every(s=>s.ready);t++)await new Promise(r=>setTimeout(r,50));
   [...pg.actors].sort((p,q)=>p.y-q.y).forEach(a=>{const sp=spriteOf(a,M);if(!sp.ready)return;const hh=a.s*H,ww=hh*sp.c.width/sp.c.height,lift=a.m==='fly'?90:0;
-    g.save();g.translate(a.x*W,a.y*H-lift);g.scale((a.face||1)*(a.e&&!a.img?-1:1),1);g.drawImage(sp.c,-ww/2,-hh,ww,hh);g.restore()});
+    g.save();g.translate(a.x*W,a.y*H-lift);g.scale(a.txt!=null?1:(a.face||1)*(a.e&&!a.img?-1:1),1);g.drawImage(sp.c,-ww/2,-hh,ww,hh);g.restore()});
   if(withWords){const lines=pg.steps.filter(s=>s.t&&(s.k==='say'||s.k==='shout'||s.k==='think')).map(s=>{const a=pg.actors.find(x=>x.id===s.who);return (a&&a.name?a.name+': ':'')+s.t});
     if(lines.length){g.font='600 22px -apple-system,system-ui,"PingFang TC",sans-serif';g.textAlign='left';const ls=lines.slice(0,5),bh=ls.length*30+16;g.fillStyle='rgba(255,255,255,.88)';g.fillRect(0,H-bh,W,bh);g.fillStyle='#2b2118';ls.forEach((l,i)=>g.fillText(l.length>60?l.slice(0,58)+'…':l,16,H-bh+30+i*30))}}
   }return c}
@@ -630,7 +641,7 @@ $('ePrev').onclick=()=>{if(ed.pi>0)goPage(ed.pi-1)};
 $('eNext').onclick=()=>{if(ed.pi<book.pages.length-1)goPage(ed.pi+1)};
 $('eAdd').onclick=()=>{if(book.pages.length>=60)return toast('60 pages max 最多 60 頁');addPage(ed.pi+1,true)};
 const bgName=k=>{const b=BGS.find(x=>x[0]===k);return b?b[1]+' '+b[2]:'your drawing 你畫的'};
-const actorName=a=>a.name||(a.e?CHARN[a.e]||a.e:'your drawing 你畫的角色');
+const actorName=a=>a.txt!=null?'“'+(a.txt.length>14?a.txt.slice(0,14)+'…':a.txt)+'”':a.name||(a.e?CHARN[a.e]||a.e:'your drawing 你畫的角色');
 function addPage(at,keepCast){const from=curPg();const np=newPage(keepCast?from:null);book.pages.splice(at,0,np);touch();goPage(at);
   const who=np.actors.map(actorName);
   if(keepCast)toast(`📄 Page ${at+1} added! Came along 帶過來了: ${who.length?who.slice(0,3).join(', ')+(who.length>3?' +'+(who.length-3):'')+' · ':''}🏞️ ${bgName(np.bg)}. Story steps start empty 故事步驟從空白開始`,5000);
@@ -657,8 +668,8 @@ $('ePg').onclick=()=>{const n=book.pages.length,b=sheet(`📄 Page ${ed.pi+1} of
     bb.querySelectorAll('[data-au]').forEach(x=>x.onclick=()=>{book.author=x.dataset.au;touch();closeSheet();toast('✍️ '+AUTHORS[book.author][0])})}};
 function ED_sel(id){ed.sel=id;if(ES)ES.sel=id}
 const actorOf=id=>curPg().actors.find(a=>a.id===id);
-const thumbOf=a=>!a?'📢':a.img?`<img src="${book.media[a.img]||''}" alt="">`:`<span class="em">${a.e}</span>`;
-const chipWho=a=>!a?'🔊':a.img?`<img src="${book.media[a.img]||''}" style="width:26px;height:26px;object-fit:contain">`:a.e;
+const thumbOf=a=>!a?'📢':a.txt!=null?'<span class="em">🔤</span>':a.img?`<img src="${book.media[a.img]||''}" alt="">`:`<span class="em">${a.e}</span>`;
+const chipWho=a=>!a?'🔊':a.txt!=null?'🔤':a.img?`<img src="${book.media[a.img]||''}" style="width:26px;height:26px;object-fit:contain">`:a.e;
 function stepLabel(s){if(s.k==='say'||s.k==='shout'||s.k==='think'){const ic={say:'💬',shout:'📢',think:'💭'}[s.k];return ic+(s.rec?'🎤':'')+' '+esc(s.t||'')}
   if(s.k==='sound')return s.rec?'🎤 sound 聲音':(SNDMAP[s.snd]?SNDMAP[s.snd][1]+' '+SNDMAP[s.snd][2]:'🔊');const A=ACTMAP[s.k];return A?A[1]+' '+A[2]:s.k}
 function renderPanel(){const pg=curPg(),P=$('ePanel'),n=pageItems(pg);if(!pg)return;
@@ -666,17 +677,23 @@ function renderPanel(){const pg=curPg(),P=$('ePanel'),n=pageItems(pg);if(!pg)ret
   if(ed.playing){P.innerHTML=`<div class="stepsH">▶️ Playing page ${ed.pi+1}… 播放中 <span style="flex:1"></span>${cnt}</div><div class="bigrow"><button class="btn red" id="pStop" style="min-height:60px">⏹ Stop 停</button></div><div class="hint">Watch your page come alive! 看你的故事動起來!</div>`;$('pStop').onclick=()=>$('ePlay').onclick();return}
   const a=ed.sel&&actorOf(ed.sel);if(ed.sel&&!a)ED_sel(null);
   let h='';
-  if(a){const I=IDLE.find(x=>x[0]===(a.m||'stay'))||IDLE[0];
+  if(a&&a.txt!=null){h+=`<div class="who">${thumbOf(a)}<button class="nm" id="pTxt">✏️ ${esc(actorName(a))}</button><button class="btn done" id="pDone">✓ Done 完成</button></div><div class="hint" style="color:#e8590c">✓ Words selected 已選文字 — drag them anywhere, or add an action 拖到任何地方,或加動作</div>
+    <div class="tools"><button class="tb" id="pTxt2"><i>✏️</i>Change words 改文字</button><button class="tb" id="pCol"><i style="color:${a.col||'#2b2118'}">🎨</i>Color 顏色</button><button class="tb" id="pAct"><i>🎬</i>Action 動作</button></div>
+    <div class="mini"><button class="btn" id="pSm">➖</button><button class="btn" id="pBg">➕</button><button class="btn" id="pCp">📑</button><button class="btn" id="pDel">🗑️</button></div>`}
+  else if(a){const I=IDLE.find(x=>x[0]===(a.m||'stay'))||IDLE[0];
     h+=`<div class="who">${thumbOf(a)}<button class="nm" id="pName">${a.name?esc(a.name):'🏷️ Name 取名字'}</button><button class="btn done" id="pDone">✓ Done 完成</button></div><div class="hint" style="color:#e8590c">✓ ${esc(actorName(a))} is selected 已選好 — add what it does: 加入它要做的事:</div>
     <div class="tools"><button class="tb" id="pSay"><i>💬</i>Say 說話</button><button class="tb" id="pAct"><i>🎬</i>Action 動作</button><button class="tb" id="pSnd"><i>🔊</i>Sound 聲音</button></div>
     <div class="mini"><button class="btn" id="pIdle">${I[1]} ${I[2]}</button><button class="btn" id="pSm">➖</button><button class="btn" id="pBg">➕</button><button class="btn" id="pFl">↔️</button>${a.img?'<button class="btn" id="pRe">✏️</button>':''}<button class="btn" id="pCp">📑</button><button class="btn" id="pDel">🗑️</button></div>`}
   else h+=`<div class="tools"><button class="tb" id="pDraw"><i>🎨</i>Draw a character 畫角色</button><button class="tb" id="pStk"><i>😀</i>Pick a character 選角色</button><button class="tb" id="pBgd"><i>🏞️</i>Background 背景</button>
-    <button class="tb" id="pFx"><i>${FXI[pg.fx]||'✨'}</i>Effects 特效</button><button class="tb" id="pSnd2"><i>🔊</i>Sound 音效</button><button class="tb" id="pWait"><i>⏱️</i>Pause 停一下</button></div>
+    <button class="tb" id="pFx"><i>${FXI[pg.fx]||'✨'}</i>Effects 特效</button><button class="tb" id="pSnd2"><i>🔊</i>Sound 音效</button><button class="tb" id="pWait"><i>⏱️</i>Pause 停一下</button><button class="tb" id="pText"><i>🔤</i>Words 文字</button></div>
     <div class="hint"${pg.actors.length&&!cueDone()?' style="color:#e8590c;font-size:15px"':''}>${pg.actors.length?'👆 Tap a character to make it move, talk or make sounds. 點角色,讓它動、說話、發出聲音':'👆 Add a character first. 先加一個角色'}</div>`;
   h+=`<div class="stepsH">📜 ${pg.steps.length>1?'<span class="draghint" style="color:#e8590c;font-size:12px;font-weight:800">✋ Drag to reorder 拖曳換順序</span>':''}<span style="flex:1"></span>${cnt}</div><div class="steps" id="pSteps"></div><div class="pager" id="pStepsPg" style="padding:0"></div>`;
   P.innerHTML=h;drawSteps();
   const on=(id,f)=>{const e=$(id);if(e)e.onclick=f};const need=f=>()=>{if(!canAdd(pg))return fullMsg();f()};const needS=f=>()=>{if(!canStep(pg))return stepsMsg();f()};
   on('pDraw',need(()=>openDraw('Draw a character 畫角色',null,img=>{if(!img)return;const mid=uid();book.media[mid]=img;addActor({img:mid,s:.42})},true)));
+  on('pText',need(()=>askText('🔤 Words on the page 頁面上的文字','','Once upon a time… 從前從前…',v=>{v=v.trim();if(!v)return;addActor({txt:v,col:'#2b2118',x:.5,y:.12+.1*Math.ceil(v.length/16),s:.1*Math.min(3,Math.ceil(v.length/16)),m:'stay'})})));
+  if(a&&a.txt!=null){const ch=()=>askText('✏️ Change words 改文字',a.txt,'',v=>{v=v.trim();if(!v)return;a.txt=v;touch();renderPanel()});on('pTxt',ch);on('pTxt2',ch);
+    on('pCol',()=>{const L=['#2b2118','#ffffff','#e03131','#f76707','#fcc419','#2f9e44','#1c7ed6','#7048e8','#e64980'];a.col=L[(L.indexOf(a.col||'#2b2118')+1)%L.length];touch();renderPanel()})}
   on('pStk',need(pickChar));on('pBgd',pickBg);on('pFx',pickFx);on('pSnd2',needS(()=>soundSheet(null)));on('pWait',needS(()=>addStep({who:null,k:'wait'})));
   if(a){on('pDone',()=>{ED_sel(null);renderPanel()});on('pName',()=>askText('Name 名字',a.name,'Sparky 小火花',v=>{a.name=v.slice(0,20);touch();renderPanel()}));
     on('pSay',needS(()=>saySheet(a)));on('pAct',needS(()=>actSheet(a)));on('pSnd',needS(()=>soundSheet(a)));
@@ -1108,6 +1125,6 @@ $('intro').addEventListener('click',()=>{if(running)endIntro()});
 }
 </script>
 <script src="../../../tracker.js" data-game="story-maker"></script>
-<div id="kaVer" data-v="2.4" data-d="2026-11-29" style="position:fixed;left:8px;bottom:6px;z-index:2147483000;pointer-events:none;font:700 11px/1.2 system-ui,sans-serif;color:#000;opacity:.7;background:#fffc;padding:3px 8px;font-size:12px;border-radius:999px">v2.4 · 2026-11-29</div>
+<div id="kaVer" data-v="2.5" data-d="2026-11-29" style="position:fixed;left:8px;bottom:6px;z-index:2147483000;pointer-events:none;font:700 11px/1.2 system-ui,sans-serif;color:#000;opacity:.7;background:#fffc;padding:3px 8px;font-size:12px;border-radius:999px">v2.5 · 2026-11-29</div>
 </body>
 </html>

@@ -49,7 +49,7 @@ async function pageStill(pg,bk,w,withWords){const c=document.createElement('canv
   if(pg.bg.startsWith('img:')){const im=await loadImg(bk.media[pg.bg.slice(4)]||'');g.fillStyle='#fff';g.fillRect(0,0,W,H);if(im)g.drawImage(im,0,0,W,H)}else g.drawImage(bgCanvas(pg.bg,M),0,0);
   const sps=pg.actors.map(a=>spriteOf(a,M));for(let t=0;t<40&&!sps.every(s=>s.ready);t++)await new Promise(r=>setTimeout(r,50));
   [...pg.actors].sort((p,q)=>p.y-q.y).forEach(a=>{const sp=spriteOf(a,M);if(!sp.ready)return;const hh=a.s*H,ww=hh*sp.c.width/sp.c.height,lift=a.m==='fly'?90:0;
-    g.save();g.translate(a.x*W,a.y*H-lift);g.scale((a.face||1)*(a.e&&!a.img?-1:1),1);g.drawImage(sp.c,-ww/2,-hh,ww,hh);g.restore()});
+    g.save();g.translate(a.x*W,a.y*H-lift);g.scale(a.txt!=null?1:(a.face||1)*(a.e&&!a.img?-1:1),1);g.drawImage(sp.c,-ww/2,-hh,ww,hh);g.restore()});
   if(withWords){const lines=pg.steps.filter(s=>s.t&&(s.k==='say'||s.k==='shout'||s.k==='think')).map(s=>{const a=pg.actors.find(x=>x.id===s.who);return (a&&a.name?a.name+': ':'')+s.t});
     if(lines.length){g.font='600 22px -apple-system,system-ui,"PingFang TC",sans-serif';g.textAlign='left';const ls=lines.slice(0,5),bh=ls.length*30+16;g.fillStyle='rgba(255,255,255,.88)';g.fillRect(0,H-bh,W,bh);g.fillStyle='#2b2118';ls.forEach((l,i)=>g.fillText(l.length>60?l.slice(0,58)+'…':l,16,H-bh+30+i*30))}}
   }return c}
@@ -99,7 +99,7 @@ $('ePrev').onclick=()=>{if(ed.pi>0)goPage(ed.pi-1)};
 $('eNext').onclick=()=>{if(ed.pi<book.pages.length-1)goPage(ed.pi+1)};
 $('eAdd').onclick=()=>{if(book.pages.length>=60)return toast('60 pages max 最多 60 頁');addPage(ed.pi+1,true)};
 const bgName=k=>{const b=BGS.find(x=>x[0]===k);return b?b[1]+' '+b[2]:'your drawing 你畫的'};
-const actorName=a=>a.name||(a.e?CHARN[a.e]||a.e:'your drawing 你畫的角色');
+const actorName=a=>a.txt!=null?'“'+(a.txt.length>14?a.txt.slice(0,14)+'…':a.txt)+'”':a.name||(a.e?CHARN[a.e]||a.e:'your drawing 你畫的角色');
 function addPage(at,keepCast){const from=curPg();const np=newPage(keepCast?from:null);book.pages.splice(at,0,np);touch();goPage(at);
   const who=np.actors.map(actorName);
   if(keepCast)toast(`📄 Page ${at+1} added! Came along 帶過來了: ${who.length?who.slice(0,3).join(', ')+(who.length>3?' +'+(who.length-3):'')+' · ':''}🏞️ ${bgName(np.bg)}. Story steps start empty 故事步驟從空白開始`,5000);
@@ -126,8 +126,8 @@ $('ePg').onclick=()=>{const n=book.pages.length,b=sheet(`📄 Page ${ed.pi+1} of
     bb.querySelectorAll('[data-au]').forEach(x=>x.onclick=()=>{book.author=x.dataset.au;touch();closeSheet();toast('✍️ '+AUTHORS[book.author][0])})}};
 function ED_sel(id){ed.sel=id;if(ES)ES.sel=id}
 const actorOf=id=>curPg().actors.find(a=>a.id===id);
-const thumbOf=a=>!a?'📢':a.img?`<img src="${book.media[a.img]||''}" alt="">`:`<span class="em">${a.e}</span>`;
-const chipWho=a=>!a?'🔊':a.img?`<img src="${book.media[a.img]||''}" style="width:26px;height:26px;object-fit:contain">`:a.e;
+const thumbOf=a=>!a?'📢':a.txt!=null?'<span class="em">🔤</span>':a.img?`<img src="${book.media[a.img]||''}" alt="">`:`<span class="em">${a.e}</span>`;
+const chipWho=a=>!a?'🔊':a.txt!=null?'🔤':a.img?`<img src="${book.media[a.img]||''}" style="width:26px;height:26px;object-fit:contain">`:a.e;
 function stepLabel(s){if(s.k==='say'||s.k==='shout'||s.k==='think'){const ic={say:'💬',shout:'📢',think:'💭'}[s.k];return ic+(s.rec?'🎤':'')+' '+esc(s.t||'')}
   if(s.k==='sound')return s.rec?'🎤 sound 聲音':(SNDMAP[s.snd]?SNDMAP[s.snd][1]+' '+SNDMAP[s.snd][2]:'🔊');const A=ACTMAP[s.k];return A?A[1]+' '+A[2]:s.k}
 function renderPanel(){const pg=curPg(),P=$('ePanel'),n=pageItems(pg);if(!pg)return;
@@ -135,17 +135,23 @@ function renderPanel(){const pg=curPg(),P=$('ePanel'),n=pageItems(pg);if(!pg)ret
   if(ed.playing){P.innerHTML=`<div class="stepsH">▶️ Playing page ${ed.pi+1}… 播放中 <span style="flex:1"></span>${cnt}</div><div class="bigrow"><button class="btn red" id="pStop" style="min-height:60px">⏹ Stop 停</button></div><div class="hint">Watch your page come alive! 看你的故事動起來!</div>`;$('pStop').onclick=()=>$('ePlay').onclick();return}
   const a=ed.sel&&actorOf(ed.sel);if(ed.sel&&!a)ED_sel(null);
   let h='';
-  if(a){const I=IDLE.find(x=>x[0]===(a.m||'stay'))||IDLE[0];
+  if(a&&a.txt!=null){h+=`<div class="who">${thumbOf(a)}<button class="nm" id="pTxt">✏️ ${esc(actorName(a))}</button><button class="btn done" id="pDone">✓ Done 完成</button></div><div class="hint" style="color:#e8590c">✓ Words selected 已選文字 — drag them anywhere, or add an action 拖到任何地方,或加動作</div>
+    <div class="tools"><button class="tb" id="pTxt2"><i>✏️</i>Change words 改文字</button><button class="tb" id="pCol"><i style="color:${a.col||'#2b2118'}">🎨</i>Color 顏色</button><button class="tb" id="pAct"><i>🎬</i>Action 動作</button></div>
+    <div class="mini"><button class="btn" id="pSm">➖</button><button class="btn" id="pBg">➕</button><button class="btn" id="pCp">📑</button><button class="btn" id="pDel">🗑️</button></div>`}
+  else if(a){const I=IDLE.find(x=>x[0]===(a.m||'stay'))||IDLE[0];
     h+=`<div class="who">${thumbOf(a)}<button class="nm" id="pName">${a.name?esc(a.name):'🏷️ Name 取名字'}</button><button class="btn done" id="pDone">✓ Done 完成</button></div><div class="hint" style="color:#e8590c">✓ ${esc(actorName(a))} is selected 已選好 — add what it does: 加入它要做的事:</div>
     <div class="tools"><button class="tb" id="pSay"><i>💬</i>Say 說話</button><button class="tb" id="pAct"><i>🎬</i>Action 動作</button><button class="tb" id="pSnd"><i>🔊</i>Sound 聲音</button></div>
     <div class="mini"><button class="btn" id="pIdle">${I[1]} ${I[2]}</button><button class="btn" id="pSm">➖</button><button class="btn" id="pBg">➕</button><button class="btn" id="pFl">↔️</button>${a.img?'<button class="btn" id="pRe">✏️</button>':''}<button class="btn" id="pCp">📑</button><button class="btn" id="pDel">🗑️</button></div>`}
   else h+=`<div class="tools"><button class="tb" id="pDraw"><i>🎨</i>Draw a character 畫角色</button><button class="tb" id="pStk"><i>😀</i>Pick a character 選角色</button><button class="tb" id="pBgd"><i>🏞️</i>Background 背景</button>
-    <button class="tb" id="pFx"><i>${FXI[pg.fx]||'✨'}</i>Effects 特效</button><button class="tb" id="pSnd2"><i>🔊</i>Sound 音效</button><button class="tb" id="pWait"><i>⏱️</i>Pause 停一下</button></div>
+    <button class="tb" id="pFx"><i>${FXI[pg.fx]||'✨'}</i>Effects 特效</button><button class="tb" id="pSnd2"><i>🔊</i>Sound 音效</button><button class="tb" id="pWait"><i>⏱️</i>Pause 停一下</button><button class="tb" id="pText"><i>🔤</i>Words 文字</button></div>
     <div class="hint"${pg.actors.length&&!cueDone()?' style="color:#e8590c;font-size:15px"':''}>${pg.actors.length?'👆 Tap a character to make it move, talk or make sounds. 點角色,讓它動、說話、發出聲音':'👆 Add a character first. 先加一個角色'}</div>`;
   h+=`<div class="stepsH">📜 ${pg.steps.length>1?'<span class="draghint" style="color:#e8590c;font-size:12px;font-weight:800">✋ Drag to reorder 拖曳換順序</span>':''}<span style="flex:1"></span>${cnt}</div><div class="steps" id="pSteps"></div><div class="pager" id="pStepsPg" style="padding:0"></div>`;
   P.innerHTML=h;drawSteps();
   const on=(id,f)=>{const e=$(id);if(e)e.onclick=f};const need=f=>()=>{if(!canAdd(pg))return fullMsg();f()};const needS=f=>()=>{if(!canStep(pg))return stepsMsg();f()};
   on('pDraw',need(()=>openDraw('Draw a character 畫角色',null,img=>{if(!img)return;const mid=uid();book.media[mid]=img;addActor({img:mid,s:.42})},true)));
+  on('pText',need(()=>askText('🔤 Words on the page 頁面上的文字','','Once upon a time… 從前從前…',v=>{v=v.trim();if(!v)return;addActor({txt:v,col:'#2b2118',x:.5,y:.12+.1*Math.ceil(v.length/16),s:.1*Math.min(3,Math.ceil(v.length/16)),m:'stay'})})));
+  if(a&&a.txt!=null){const ch=()=>askText('✏️ Change words 改文字',a.txt,'',v=>{v=v.trim();if(!v)return;a.txt=v;touch();renderPanel()});on('pTxt',ch);on('pTxt2',ch);
+    on('pCol',()=>{const L=['#2b2118','#ffffff','#e03131','#f76707','#fcc419','#2f9e44','#1c7ed6','#7048e8','#e64980'];a.col=L[(L.indexOf(a.col||'#2b2118')+1)%L.length];touch();renderPanel()})}
   on('pStk',need(pickChar));on('pBgd',pickBg);on('pFx',pickFx);on('pSnd2',needS(()=>soundSheet(null)));on('pWait',needS(()=>addStep({who:null,k:'wait'})));
   if(a){on('pDone',()=>{ED_sel(null);renderPanel()});on('pName',()=>askText('Name 名字',a.name,'Sparky 小火花',v=>{a.name=v.slice(0,20);touch();renderPanel()}));
     on('pSay',needS(()=>saySheet(a)));on('pAct',needS(()=>actSheet(a)));on('pSnd',needS(()=>soundSheet(a)));

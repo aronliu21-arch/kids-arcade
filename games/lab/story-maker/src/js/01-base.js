@@ -74,12 +74,20 @@ const EMO={};
 function emojiSticker(e){if(EMO[e])return EMO[e];const c=document.createElement('canvas');c.width=c.height=260;const x=c.getContext('2d');x.font='200px "Apple Color Emoji","Segoe UI Emoji","Noto Color Emoji",serif';x.textAlign='center';x.textBaseline='middle';x.fillText(e,130,140);
   const d=x.getImageData(0,0,260,260).data;let x0=260,y0=260,x1=-1,y1=-1;for(let y=0;y<260;y++)for(let xx=0;xx<260;xx++)if(d[(y*260+xx)*4+3]>20){if(xx<x0)x0=xx;if(xx>x1)x1=xx;if(y<y0)y0=y;if(y>y1)y1=y}
   if(x1<0){x0=y0=0;x1=y1=259}const o=document.createElement('canvas');o.width=x1-x0+1;o.height=y1-y0+1;o.getContext('2d').drawImage(c,-x0,-y0);EMO[e]=sticker(o.toDataURL());return EMO[e]}
-const spriteOf=(a,media)=>a.img?sticker(((media||(book&&book.media)||{})[a.img])||''):emojiSticker(a.e);
+// v2.5: words on the picture (no speech bubble) — a text item is an actor {txt,col}
+const TXT={};
+function textSticker(t,col){const key=t+'|'+col;if(TXT[key])return TXT[key];const c=document.createElement('canvas'),x=c.getContext('2d'),F='800 80px -apple-system,system-ui,"PingFang TC",sans-serif',MAXW=760;x.font=F;
+  const lines=[];for(const para of String(t||' ').replace(/ /g,'\u2002').split('\n')){let cur='';for(const tok of para.match(/[⺀-鿿豈-﫿＀-￯]|[^\s⺀-鿿豈-﫿＀-￯]+|\s+/g)||[' ']){const tr=cur+tok;if(x.measureText(tr).width>MAXW&&cur.trim()){lines.push(cur.trim());cur=tok.trim()}else cur=tr}lines.push(cur.trim()||' ')}
+  const w=Math.ceil(Math.max(...lines.map(l=>x.measureText(l).width)))+40,h=lines.length*96+30;c.width=w;c.height=h;x.font=F;x.textAlign='center';x.textBaseline='middle';x.lineJoin='round';
+  const dark=['#2b2118','#1c7ed6','#7048e8','#e03131','#2f9e44'].includes(col);x.lineWidth=13;x.strokeStyle=dark?'#fff':'#2b2118';
+  lines.forEach((l,i)=>{x.strokeText(l,w/2,15+48+i*96);x.fillStyle=col||'#2b2118';x.fillText(l,w/2,15+48+i*96)});
+  return TXT[key]=sticker(c.toDataURL())}
+const spriteOf=(a,media)=>a.txt!=null?textSticker(a.txt,a.col):a.img?sticker(((media||(book&&book.media)||{})[a.img])||''):emojiSticker(a.e);
 
 /* ---- one audio output for everything (so the book movie can record voices + sounds) ---- */
 let OUT=null;function ACX(){AC=AC||new (window.AudioContext||window.webkitAudioContext)();if(AC.state==='suspended')AC.resume();return AC}
 function OUTN(){ACX();if(!OUT){OUT=AC.createGain();OUT.connect(AC.destination)}return OUT}
-const VERSION='v2.4';
+const VERSION='v2.5';
 let book=null,dirty=false;
 
 // story steps → groups that start together (step.with joins the step before)
