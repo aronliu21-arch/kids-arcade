@@ -267,7 +267,7 @@ const spriteOf=(a,media)=>a.img?sticker(((media||(book&&book.media)||{})[a.img])
 /* ---- one audio output for everything (so the book movie can record voices + sounds) ---- */
 let OUT=null;function ACX(){AC=AC||new (window.AudioContext||window.webkitAudioContext)();if(AC.state==='suspended')AC.resume();return AC}
 function OUTN(){ACX();if(!OUT){OUT=AC.createGain();OUT.connect(AC.destination)}return OUT}
-const VERSION='v2.3';
+const VERSION='v2.4';
 let book=null,dirty=false;
 
 // story steps → groups that start together (step.with joins the step before)
@@ -885,10 +885,10 @@ const handleR=()=>Math.max(18,26*CW/(dc.clientWidth||CW));
 const EMO_MORE=['😀','😎','🥳','😴','😡','👑','🎩','🕶️','🎀','⭐','❤️','🌈','☀️','🌙','☁️','⚡','🔥','💧','🌸','🌳','🍄','🏠','🚀','⚽','🎈','🎁','🍦','🍕','🐾','✨'];
 let drawEmojis=[];
 // v2.3: stickers and saved drawings open from two dropdown buttons instead of one long row
-function fillEmo(){$('dbar3').innerHTML=`<button class="dd" id="dStkDD">😀 Stickers 貼圖 ▾</button>`+(dTrans?`<button class="dd" id="dMineDD">🖼️ My drawings 我的畫 ▾</button>`:'');
+function fillEmo(){$('dbar3').innerHTML=`<button class="dd" id="dStkDD">😀 Stickers 貼圖 ▾</button>`+(dTrans?`<button class="dd" id="dMineDD">🖼️ My drawings 我的畫 ▾</button>`:dScene?`<button class="dd" id="dMineDD">🏞️ My backgrounds 我的背景 ▾</button>`:'');
   $('dStkDD').onclick=()=>{const list=[...new Set([...drawEmojis,...EMO_MORE])];const b=sheet('😀 Stickers 貼圖',true);
     pagedGrid(b,list,e=>cellBtn(`<span style="font-size:34px">${e}</span>`,()=>{closeSheet();addSticker(e)},'',e),{min:52})};
-  if(dTrans)$('dMineDD').onclick=openMine}
+  if(dTrans||dScene)$('dMineDD').onclick=openMine}
 function addSticker(e){snap();const n=stk.filter(s=>s.e===e).length;
   stk.push({e,x:CW/2+n*30,y:CH/2+n*30,s:Math.round(CW*.32)});sel=stk.length-1;dDirty=true;setTool('move');sel=stk.length-1;showStkBtns();render();
   toast('Drag, resize, then draw on it! 拖曳、縮放,再畫上去!')}
@@ -896,15 +896,16 @@ function addSticker(e){snap();const n=stk.filter(s=>s.e===e).length;
 let gdbp=null;const GMAX=40;
 function gdb(){if(gdbp)return gdbp;gdbp=new Promise((res,rej)=>{try{const r=indexedDB.open('story-drawings-1',1);r.onupgradeneeded=()=>r.result.createObjectStore('d',{keyPath:'id'});
   r.onsuccess=()=>{const d=r.result;d.onclose=d.onversionchange=()=>{try{d.close()}catch(e){}gdbp=null};res(d)};r.onerror=()=>{gdbp=null;rej(r.error)};r.onblocked=()=>{gdbp=null;rej(new Error('blocked'))}}catch(e){gdbp=null;rej(e)}});return gdbp}
-async function mineAll(){try{const d=await gdb();return ((await reqP(d.transaction('d').objectStore('d').getAll()))||[]).sort((a,b)=>b.t-a.t)}catch(e){return[]}}
-async function saveMine(img){if(!img)return;try{const all=await mineAll();if(all.some(x=>x.img===img))return;const d=await gdb(),t=d.transaction('d','readwrite'),o=t.objectStore('d');
-  o.put({id:uid(),img,t:Date.now(),by:book&&book.author||''});all.slice(GMAX-1).forEach(x=>o.delete(x.id));await txDone(t)}catch(e){console.warn('drawings',e)}}
-async function openMine(){const saved=await mineAll(),seen=new Set(saved.map(x=>x.img)),list=saved.map(x=>x.img);
+// kind: 'char' (drawn characters) or 'bg' (drawn backgrounds, v2.3)
+async function mineAll(kind){try{const d=await gdb();return ((await reqP(d.transaction('d').objectStore('d').getAll()))||[]).filter(x=>(x.kind||'char')===kind).sort((a,b)=>b.t-a.t)}catch(e){return[]}}
+async function saveMine(img,kind='char'){if(!img)return;try{const all=await mineAll(kind);if(all.some(x=>x.img===img))return;const d=await gdb(),t=d.transaction('d','readwrite'),o=t.objectStore('d');
+  o.put({id:uid(),img,kind,t:Date.now(),by:book&&book.author||''});all.slice(GMAX-1).forEach(x=>o.delete(x.id));await txDone(t)}catch(e){console.warn('drawings',e)}}
+async function openMine(){const kind=dTrans?'char':'bg',saved=await mineAll(kind),seen=new Set(saved.map(x=>x.img)),list=saved.map(x=>x.img);const add=img=>{if(img&&!seen.has(img)){seen.add(img);list.push(img)}};
   // drawings already in this book count too (older books made before v2.3)
-  if(book)for(const pg of book.pages)for(const a of pg.actors)if(a.img&&book.media[a.img]&&!seen.has(book.media[a.img])){seen.add(book.media[a.img]);list.push(book.media[a.img])}
-  const b=sheet('🖼️ My drawings 我的畫',true);
-  if(!list.length){b.innerHTML='<div class="hint" style="font-size:18px;padding:20px">No drawings yet — draw one and tap ✓ Done. 還沒有畫,畫好按 ✓ 完成就會存在這裡。</div>';return}
-  pagedGrid(b,list,img=>cellBtn(`<img src="${img}" style="width:86%;height:86%;object-fit:contain">`,()=>{closeSheet();snap();dx.clearRect(0,0,CW,CH);stk=[];sel=-1;loadBase(img);dDirty=true;showStkBtns();toast('Change it or tap ✓ Done 可以修改,或按 ✓ 完成')},'','Drawing 畫'),{min:76})}
+  if(book)for(const pg of book.pages){if(kind==='char')pg.actors.forEach(a=>a.img&&add(book.media[a.img]));else if(String(pg.bg).startsWith('img:'))add(book.media[pg.bg.slice(4)])}
+  const b=sheet(kind==='char'?'🖼️ My drawings 我的畫':'🏞️ My backgrounds 我的背景',true);
+  if(!list.length){b.innerHTML='<div class="hint" style="font-size:18px;padding:20px">Nothing saved yet — draw one and tap ✓ Done. 還沒有畫,畫好按 ✓ 完成就會存在這裡。</div>';return}
+  pagedGrid(b,list,img=>cellBtn(`<img src="${img}" style="width:92%;height:92%;object-fit:contain">`,()=>{closeSheet();snap();dx.clearRect(0,0,CW,CH);stk=[];sel=-1;loadBase(img);dDirty=true;showStkBtns();toast('Change it or tap ✓ Done 可以修改,或按 ✓ 完成')},'','Drawing 畫'),kind==='char'?{min:76}:{min:96,ratio:4/3})}
 function loadBase(img){const im=new Image();im.onload=()=>{const c=document.createElement('canvas');c.width=CW;c.height=CH;const x=c.getContext('2d');
   if(dTrans){const r=Math.min(560/im.width,560/im.height);x.drawImage(im,(CW-im.width*r)/2,(CH-im.height*r)/2,im.width*r,im.height*r)}else x.drawImage(im,0,0,CW,CH);baseImg={c};render()};im.src=img}
 let dScene=false;
@@ -919,8 +920,8 @@ function trimmed(){const c=flat(),d=c.getContext('2d').getImageData(0,0,CW,CH).d
   for(let y=0;y<CH;y++)for(let x=0;x<CW;x++)if(d[(y*CW+x)*4+3]>20){if(x<x0)x0=x;if(x>x1)x1=x;if(y<y0)y0=y;if(y>y1)y1=y}
   if(x1<0)return'';const o=document.createElement('canvas');o.width=x1-x0+1;o.height=y1-y0+1;o.getContext('2d').drawImage(c,-x0,-y0);return o.toDataURL('image/png')}
 // v2.3: a drawn character is saved to My drawings automatically (on Done, and on Cancel so nothing is lost)
-$('dCancel').onclick=()=>{if(dTrans&&dDirty){sel=-1;saveMine(trimmed())}closeDraw()};
-$('dDone').onclick=()=>{sel=-1;if(dDirty&&dCb){const out=dTrans?trimmed():flat().toDataURL('image/jpeg',.85);if(dTrans)saveMine(out);dCb(out)}closeDraw()};
+$('dCancel').onclick=()=>{if(dDirty&&(dTrans||dScene)){sel=-1;dTrans?saveMine(trimmed()):saveMine(flat().toDataURL('image/jpeg',.85),'bg')}closeDraw()};
+$('dDone').onclick=()=>{sel=-1;if(dDirty&&dCb){const out=dTrans?trimmed():flat().toDataURL('image/jpeg',.85);if(dTrans)saveMine(out);else if(dScene)saveMine(out,'bg');dCb(out)}closeDraw()};
 $('dUndo').onclick=()=>{const u=dUndo.pop();if(!u)return;dx.putImageData(u.ink,0,0);stk=JSON.parse(u.stk);baseImg=u.base;sel=-1;showStkBtns();render()};
 $('dClear').onclick=()=>{snap();dx.clearRect(0,0,CW,CH);stk=[];baseImg=null;sel=-1;dDirty=true;showStkBtns();render()};
 function snap(){try{dUndo.push({ink:dx.getImageData(0,0,CW,CH),stk:JSON.stringify(stk),base:baseImg});if(dUndo.length>12)dUndo.shift()}catch(e){}}
@@ -1107,6 +1108,6 @@ $('intro').addEventListener('click',()=>{if(running)endIntro()});
 }
 </script>
 <script src="../../../tracker.js" data-game="story-maker"></script>
-<div id="kaVer" data-v="2.3" data-d="2026-11-29" style="position:fixed;left:8px;bottom:6px;z-index:2147483000;pointer-events:none;font:700 11px/1.2 system-ui,sans-serif;color:#000;opacity:.7;background:#fffc;padding:3px 8px;font-size:12px;border-radius:999px">v2.3 · 2026-11-29</div>
+<div id="kaVer" data-v="2.4" data-d="2026-11-29" style="position:fixed;left:8px;bottom:6px;z-index:2147483000;pointer-events:none;font:700 11px/1.2 system-ui,sans-serif;color:#000;opacity:.7;background:#fffc;padding:3px 8px;font-size:12px;border-radius:999px">v2.4 · 2026-11-29</div>
 </body>
 </html>
