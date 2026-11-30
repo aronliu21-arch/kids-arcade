@@ -49,13 +49,16 @@
     const make=async fresh=>gfetch('mediaItems:batchCreate',{method:'POST',headers:{'Content-Type':'application/json'},
       body:JSON.stringify({albumId:await albumId(it.kid,fresh),newMediaItems:[{description:[it.label||it.name,it.game,NAME[it.kid]].filter(Boolean).join(' · ').slice(0,990),simpleMediaItem:{fileName:it.name,uploadToken:utok}}]})});
     let r;try{r=await make(false)}catch(e){if(String(e).includes('auth'))throw e;ls.del('gp.album2.'+it.kid);r=await make(true)}
-    const st=((await r.json()).newMediaItemResults||[{}])[0].status||{};if(st.code)throw new Error((st.message||'create failed')+' ['+sentInfo+']');live.delete(it.time+'|'+it.name)}
+    const st=((await r.json()).newMediaItemResults||[{}])[0].status||{};if(st.code)throw new Error((st.message||'create failed')+' ['+sentInfo+']');ls.set('gp.sent.'+it.name+'|'+(it.blob&&it.blob.size),Date.now());live.delete(it.time+'|'+it.name)}
   // progress for the screen that started the upload: {stage:'pass'|'send'|'album', loaded, total, i, n}
   let progCb=null,progI=0,progN=0;const prog=o=>{if(progCb)try{progCb({i:progI,n:progN,...o})}catch(e){}};
   // raw bytes go up with XHR so we can see how far along it is (fetch can't report upload progress)
   // fresh files are kept in memory too: iPad Safari can hand back an empty or damaged copy of a big file read from IndexedDB
   const live=new Map();let sentInfo='';
-  async function sendBytes(blob){let buf;try{buf=await blob.arrayBuffer()}catch(e){throw new Error('this device could not read the saved file 讀不到檔案 — make the movie again')}
+  async function sendBytes(blob){
+    // browsers record "fragmented" MP4, which Google Photos refuses or never finishes processing: repack it first
+    if(window.KAmp4&&/mp4/.test(blob.type||'')){prog({stage:'fix'});try{blob=await KAmp4.fix(blob)}catch(e){console.warn('mp4fix',e)}}
+    let buf;try{buf=await blob.arrayBuffer()}catch(e){throw new Error('this device could not read the saved file 讀不到檔案 — make the movie again')}
     const u=new Uint8Array(buf),tag=String.fromCharCode(...u.slice(4,8)),head=tag==='ftyp'?'mp4':(u[0]===0x1a&&u[1]===0x45)?'webm':u[0]===0xff&&u[1]===0xd8?'jpg':u[0]===0x89?'png':'unknown '+[...u.slice(0,8)].map(x=>x.toString(16)).join('');
     sentInfo=(u.length/1048576).toFixed(1)+' MB '+head+(u.length!==blob.size?' of '+(blob.size/1048576).toFixed(1):'');
     if(!u.length)throw new Error('the saved file is empty on this device 檔案是空的 — make the movie again');
@@ -131,11 +134,13 @@
     // ask for a fresh token right away while we're still inside the tap
     const tokP=!HOOK&&ls.get('gp.connected')&&!tokenValid()&&tokenClient?askToken('').catch(()=>{}):null;
     return (async()=>{const list=await items;const t=Date.now();
-      for(const it of list){live.set(t+'|'+it.name,it.blob);await qAdd({kid,blob:it.blob,name:it.name,label:it.label||'',game:game||'',time:t})}
+      const fresh=list.filter(it=>{const k='gp.sent.'+it.name+'|'+(it.blob&&it.blob.size);return !(+ls.get(k)>Date.now()-30*60*1000)});
+      if(!fresh.length){toast('✅ Already in Google Photos 已經上傳過了');return{uploaded:list.length,queued:0,dup:true}}
+      for(const it of fresh){live.set(t+'|'+it.name,it.blob);await qAdd({kid,blob:it.blob,name:it.name,label:it.label||'',game:game||'',time:t})}
       if(tokP)await tokP;
       await flush({...(opt||{}),only:t});const left=(await qAll()).filter(x=>x.time===t).length;emit();
-      if(HOOK&&helperOn()&&left===list.length&&!(opt&&opt.onProgress))toast(failMsg());
-      return{uploaded:list.length-left,queued:left,error:left?lastErr:''}})()}
+      if(HOOK&&helperOn()&&left===fresh.length&&!(opt&&opt.onProgress))toast(failMsg());
+      return{uploaded:fresh.length-left,queued:left,error:left?lastErr:''}})()}
 
   /* stash: put a picture in the queue without uploading now (used when a kid leaves without saving).
      unstash(key) takes it back out if it hasn't uploaded yet (e.g. the kid came back and kept drawing). */
