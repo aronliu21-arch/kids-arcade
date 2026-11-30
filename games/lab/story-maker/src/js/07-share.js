@@ -55,7 +55,19 @@ let moviePrev=null;
 async function bookMovie(V,onProg){const mime=vidMime();if(!mime)throw new Error('no recorder');const VW=V.width,VH=V.height,g=V.getContext('2d');
   const host=document.createElement('div');host.style.cssText='position:fixed;left:-4000px;top:0;width:1200px;height:900px;pointer-events:none';document.body.appendChild(host);
   const F='-apple-system,system-ui,"PingFang TC",sans-serif',A=AUTHORS[book.author];let mode='title',stc=null,raf=0,alive=true,pageNo='';
-  const card=(big,small)=>{g.fillStyle='#fff4e0';g.fillRect(0,0,VW,VH);g.fillStyle='#e8590c';g.textAlign='center';g.font=`900 ${VW*.07}px ${F}`;g.fillText(big.length>22?big.slice(0,21)+'…':big,VW/2,VH*.45);g.fillStyle='#5c4a36';g.font=`700 ${VW*.035}px ${F}`;g.fillText(small,VW/2,VH*.6)};
+  // title cards: wrap the text and shrink it until every line fits (Chinese can break between any two characters)
+  const fitLines=(t,px,wt,maxW,maxL)=>{for(let sz=px;sz>=12;sz=Math.floor(sz*.9)){g.font=`${wt} ${sz}px ${F}`;
+      const toks=String(t).match(/[\u2e80-\u9fff\uf900-\ufaff\uff00-\uffef]|[^\s\u2e80-\u9fff\uf900-\ufaff\uff00-\uffef]+|\s+/g)||[''],lines=[];let cur='';
+      for(let tk of toks){if(/^\s+$/.test(tk)){if(cur)cur+=' ';continue}
+        if(g.measureText(cur+tk).width<=maxW){cur+=tk;continue}if(cur.trim())lines.push(cur.trim());cur='';
+        while(g.measureText(tk).width>maxW&&tk.length>1){let i=tk.length;while(i>1&&g.measureText(tk.slice(0,i)).width>maxW)i--;lines.push(tk.slice(0,i));tk=tk.slice(i)}cur=tk}
+      if(cur.trim())lines.push(cur.trim());if(lines.length<=maxL)return{lines,sz}}
+    return{lines:[String(t).slice(0,30)],sz:12}};
+  const cardFit={};const card=(big,small)=>{g.fillStyle='#fff4e0';g.fillRect(0,0,VW,VH);g.textAlign='center';g.textBaseline='middle';
+    const ck=big+'\n'+small,L=cardFit[ck]||(cardFit[ck]=[fitLines(big,VW*.075,900,VW*.86,3),small?fitLines(small,VW*.04,700,VW*.86,2):{lines:[],sz:0}]),B=L[0],S=L[1];
+    const bh=B.sz*1.2,sh=S.sz*1.3,gap=S.lines.length?VH*.05:0,tot=B.lines.length*bh+gap+S.lines.length*sh;let y=(VH-tot)/2+bh/2;
+    g.fillStyle='#e8590c';g.font=`900 ${B.sz}px ${F}`;B.lines.forEach(l=>{g.fillText(l,VW/2,y);y+=bh});
+    y+=gap-bh/2+sh/2;g.fillStyle='#5c4a36';g.font=`700 ${S.sz}px ${F}`;S.lines.forEach(l=>{g.fillText(l,VW/2,y);y+=sh});g.textBaseline='alphabetic'};
   function frame(){if(!alive)return;raf=requestAnimationFrame(frame);
     if(mode==='title'){card('📖 '+book.title,A?'by '+A[0]+' '+A[1]:'');return}if(mode==='end'){card('The End 完',book.title);return}
     if(stc){g.drawImage(stc,0,0,VW,VH);g.font=`700 ${VW*.022}px ${F}`;g.textAlign='right';g.fillStyle='rgba(255,255,255,.8)';g.fillText(pageNo,VW-14,VH-14)}}
