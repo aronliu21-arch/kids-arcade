@@ -67,7 +67,7 @@
     x.onerror=()=>rej(new Error('network — check Wi-Fi 網路斷了'));x.ontimeout=()=>rej(new Error('timed out 太久了'));
     prog({stage:'send',loaded:0,total:u.length});x.send(u)})}
   async function hook(body){const r=await fetch(HOOK,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify(body)});
-    if(!r.ok)throw new Error('http '+r.status);const j=await r.json();if(j.error==='code'){ls.del('gp.code');throw new Error('code')}if(!j.ok)throw new Error(j.error||'helper');return j}
+    if(!r.ok)throw new Error('http '+r.status);const j=await r.json();if(j.error==='code'){ls.del('gp.code');throw new Error('parent code not accepted — enter it again 代碼不對,請重新輸入')}if(!j.ok)throw new Error(j.error||'helper');return j}
   // the helper hands out a 1-hour Photos pass + album ids; the file then goes straight to Google Photos (no size limit)
   async function helperPass(fresh){prog({stage:'pass'});const j=await hook({code:ls.get('gp.code'),token:true,fresh:!!fresh});
     ls.set('gp.token',j.token);ls.set('gp.exp',Date.now()+45*60*1000);Object.keys(j.albums||{}).forEach(k=>ls.set('gp.album2.'+k,j.albums[k]))}
@@ -76,7 +76,7 @@
     try{await uploadOne(it)}catch(e){if(!String(e).includes('auth'))throw e;await helperPass(true);await uploadOne(it)}}
   // one flush at a time; a second call waits for the running one, then runs (so a fresh upload is never skipped)
   let flushP=null,lastKids=[],lastErr='';
-  async function flush(opt){while(flushP)await flushP.catch(()=>{});const viaHook=helperOn();if(!(viaHook||tokenValid()))return 0;
+  async function flush(opt){while(flushP)await flushP.catch(()=>{});const viaHook=helperOn();if(!(viaHook||tokenValid())){lastErr='not connected on this device — a parent needs to enter the code again 這台需要家長重新輸入代碼';return 0}
     flushing=true;let n=0;lastKids=[];lastErr='';progCb=opt&&opt.onProgress||null;
     flushP=(async()=>{const all=(await qAll()).filter(x=>!(opt&&opt.only)||x.time===opt.only);progN=all.length;progI=0;for(const it of all){progI++;try{await (viaHook?uploadHelper(it):uploadOne(it));await qDel(it.key);n++;if(!lastKids.includes(it.kid))lastKids.push(it.kid)}
       catch(e){console.warn('upload',e);lastErr=String(e&&e.message||e);if(/auth|network|timed out|http 5|code|helper/.test(lastErr))break;
@@ -87,7 +87,7 @@
   const savedMsg=n=>'✅ Saved to Google Photos 已存到 Google 相簿 → '+lastKids.map(k=>'“'+ALBUM[k]+'”').join(', ');
   const failMsg=()=>'⚠️ Not uploaded yet — it will try again 還沒上傳,會再試'+(lastErr?' ('+lastErr.slice(0,60)+')':'');
 
-  async function state(){const waiting=(await qAll().catch(()=>[])).length;return{ready:!!(HOOK||tokenClient),connected:helperOn()||!!ls.get('gp.connected'),waiting}}
+  async function state(){const waiting=(await qAll().catch(()=>[])).length;return{ready:!!(HOOK||tokenClient),connected:HOOK?helperOn():!!ls.get('gp.connected'),waiting}}
   async function emit(){const s=await state();listeners.forEach(f=>{try{f(s)}catch(e){}})}
 
   /* ---- parent gate (3-digit × 2-digit) ---- */
@@ -149,5 +149,5 @@
   if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',boot);else boot();
   window.KAPhotos={connect,upload,flush,stash,unstash,state,toast,albumName:k=>ALBUM[k],
     onChange(f){listeners.push(f);state().then(s=>{try{f(s)}catch(e){}})},
-    isConnected:()=>helperOn()||!!ls.get('gp.connected'),lastError:()=>lastErr};
+    isConnected:()=>HOOK?helperOn():!!ls.get('gp.connected'),lastError:()=>lastErr};
 })();
