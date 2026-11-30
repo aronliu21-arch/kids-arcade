@@ -155,7 +155,7 @@ function renderPanel(){const pg=curPg(),P=$('ePanel'),n=pageItems(pg);if(!pg)ret
 let stepsPg=0;
 function drawSteps(){const pg=curPg(),el=$('pSteps'),pgEl=$('pStepsPg');if(!el)return;const all=pg.steps;
   if(!all.length){el.innerHTML=`<div class="empty">No steps yet. Each action, word or sound you add plays in order. 還沒有步驟,加進來的動作、話和聲音會照順序播放。</div>`;pgEl.innerHTML='';return}
-  const mk=(s,i)=>{const a=s.who&&actorOf(s.who);return `<button class="chip${ed.sel&&s.who===ed.sel?' mine':''}${s.id===lastAdded?' now':''}" data-i="${i}" aria-label="Step ${i+1}: ${esc(stepLabel(s).replace(/<[^>]+>/g,''))}"><b>${i+1}</b>${chipWho(a)}<span>${stepLabel(s)}</span></button>`};
+  const mk=(s,i)=>{const a=s.who&&actorOf(s.who);const ln=s.with&&i>0;return `<button class="chip${ed.sel&&s.who===ed.sel?' mine':''}${s.id===lastAdded?' now':''}${ln?' linked':''}" data-i="${i}" aria-label="Step ${i+1}${ln?', together with step '+i:''}: ${esc(stepLabel(s).replace(/<[^>]+>/g,''))}">${ln?'<em aria-hidden="true">🔗</em>':''}<b>${i+1}</b>${chipWho(a)}<span>${stepLabel(s)}</span></button>`};
   // fit as many chips as the box holds; page the rest
   let per=all.length;pgEl.innerHTML='';
   const fill=from=>{el.innerHTML=all.slice(from,from+per).map((s,k)=>mk(s,from+k)).join('')};
@@ -176,12 +176,17 @@ function dragChip(c){c.onclick=null;c.addEventListener('pointerdown',e=>{e.preve
   c.addEventListener('pointermove',move);c.addEventListener('pointerup',up);c.addEventListener('pointercancel',up)})}
 function stepMenu(i){const pg=curPg(),s=pg.steps[i],a=s.who&&actorOf(s.who);const b=sheet(`Step ${i+1} 第 ${i+1} 步: ${stepLabel(s).replace(/<[^>]+>/g,'')}`);
   b.innerHTML=`<div class="opt3"><button id="smP"><i>▶️</i><span>Try it 試試看</span></button>${(s.k==='say'||s.k==='shout'||s.k==='think')?'<button id="smE"><i>✏️</i><span>Change words 改說的話</span></button>':''}
+   ${i>0?`<button id="smW"><i>🔗</i><span>${s.with?'Play on its own 自己播放<small>Unlink from step '+i+' 取消連結</small>':'Together with step '+i+' 跟上一步一起<small>Starts at the same time 同時開始</small>'}</span></button>`:''}
    <button id="smU"><i>⬆️</i><span>Earlier 往前</span></button><button id="smD"><i>⬇️</i><span>Later 往後</span></button><button id="smX"><i>🗑️</i><span>Delete 刪除</span></button></div>`;
-  $('smP').onclick=()=>{closeSheet();previewStep(s)};if($('smE'))$('smE').onclick=()=>saySheet(a,s);
+  $('smP').onclick=()=>{closeSheet();previewStep(s)};
+  if($('smW'))$('smW').onclick=()=>{s.with=!s.with;if(!s.with)delete s.with;touch();closeSheet();lastAdded=s.id;renderPanel();
+    if(s.with){const g=groupSteps(pg.steps).find(x=>x.includes(s));const typed=g.filter(x=>x.t&&!x.rec&&x.k!=='sound').length;
+      toast(typed>1?'🔗 Linked! Note: the iPad reads one typed line at a time — record 🎤 one of them to hear both 只能同時念一句打字的話,請用錄音':`🔗 Step ${i+1} now plays together with step ${i} 第 ${i+1} 步和第 ${i} 步同時播放`,4500);previewStep(s)}
+    else toast(`Step ${i+1} plays on its own again 第 ${i+1} 步自己播放`)};if($('smE'))$('smE').onclick=()=>saySheet(a,s);
   $('smU').onclick=()=>{if(i>0){pg.steps.splice(i-1,0,pg.steps.splice(i,1)[0]);touch()}closeSheet();renderPanel()};
   $('smD').onclick=()=>{if(i<pg.steps.length-1){pg.steps.splice(i+1,0,pg.steps.splice(i,1)[0]);touch()}closeSheet();renderPanel()};
   $('smX').onclick=()=>{pg.steps.splice(i,1);pruneMedia(book);touch();closeSheet();renderPanel()}}
-function previewStep(s){if(!ES)return;ES.reset();ed.preview={...curPg(),steps:[s]};ES.play()}
+function previewStep(s){if(!ES)return;ES.reset();const g=groupSteps(curPg().steps).find(x=>x.includes(s))||[s];ed.preview={...curPg(),steps:g.map((x,k)=>k?{...x,with:true}:{...x,with:false})};ES.play()}
 function addActor(o){const pg=curPg(),n=pg.actors.length;const a={id:uid(),x:clamp(.3+((n*.17)%.5),.08,.92),y:.86,s:.34,m:'stay',name:'',...o};pg.actors.push(a);touch();ED_sel(a.id);renderPanel();
   toast('Drag it where you want. Then tap Say, Action or Sound! 拖到想要的位置,再加說話、動作或聲音')}
 let lastAdded=null;

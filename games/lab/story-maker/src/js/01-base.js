@@ -79,5 +79,8 @@ const spriteOf=(a,media)=>a.img?sticker(((media||(book&&book.media)||{})[a.img])
 /* ---- one audio output for everything (so the book movie can record voices + sounds) ---- */
 let OUT=null;function ACX(){AC=AC||new (window.AudioContext||window.webkitAudioContext)();if(AC.state==='suspended')AC.resume();return AC}
 function OUTN(){ACX();if(!OUT){OUT=AC.createGain();OUT.connect(AC.destination)}return OUT}
-const VERSION='v2.1';
+const VERSION='v2.2';
 let book=null,dirty=false;
+
+// story steps → groups that start together (step.with joins the step before)
+function groupSteps(st){const g=[];st.forEach((s,i)=>{if(s.with&&g.length)g[g.length-1].push(s);else g.push([s])});return g}

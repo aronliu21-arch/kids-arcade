@@ -16,8 +16,17 @@ function mountStage(el,getScene,opts={}){stopStage();const box=document.createEl
     if(ty==='candy')return{x:rand(0,W),y:-30,vx:rand(-15,15),vy:rand(90,140),life:8,e:Math.random()<.5?'🍬':'🍭',s:rand(24,34),r:0,vr:rand(-2,2)};return null}
   const DUR={right:1,left:1,jump:.8,flip:.9,spin:.8,dance:1.6,grow:.4,shrink:.4,hide:.5,show:.5,up:.9,down:.9,say:2.2,happy:.6,sad:.6,angry:.6,wow:.6,sleep:2,wait:1,back:.8,front:.8,runr:.8,runl:.8,hop:1.4,turn:.35,zigzag:1.4,circle:1.8,shake:.8,bounce3:1.5,fall:1.6,bow:1,wave:1.4,laugh:1.4,hearts:1,stars:1,notes:1.6,think:2.4,shout:2,ding:.4,drum:.6,wait2:2};
   const MOODS={happy:'😄',sad:'😢',angry:'😡',wow:'😲',sleep:'💤'};
-  S.play=()=>{const sc=getScene();if(!sc)return;S.si=0;S.stepOn=false;S.g=null;stopLines();for(const a of sc.actors){const s=stOf(a);Object.assign(s,{cur:null,x:a.x*W,y:a.y*H,pc:0,bt:0,k:1,alpha:1,rot:0,lift:(a.air!=null?a.air:(a.m==='fly'?90:0)),mood2:null,sayT:0,h:0,face:a.face||1})}S.running=true};
-  S.reset=()=>{S.running=false;S.g=null;stopLines();const sc=getScene();if(!sc)return;for(const a of sc.actors){const s=stOf(a);Object.assign(s,{cur:null,x:a.x*W,y:a.y*H,pc:0,bt:0,k:1,alpha:1,rot:0,lift:(a.air!=null?a.air:(a.m==='fly'?90:0)),mood2:null,sayT:0,h:0,face:a.face||1})}};
+  S.play=()=>{const sc=getScene();if(!sc)return;S.si=0;S.stepOn=false;S.gs=[];stopLines();for(const a of sc.actors){const s=stOf(a);Object.assign(s,{cur:null,x:a.x*W,y:a.y*H,pc:0,bt:0,k:1,alpha:1,rot:0,lift:(a.air!=null?a.air:(a.m==='fly'?90:0)),mood2:null,sayT:0,h:0,face:a.face||1})}S.running=true};
+  // steps marked "with" start together with the step before; each character takes one move, extra lines/sounds play alongside
+  const isAud=k=>k==='say'||k==='shout'||k==='think'||k==='sound';
+  function startGroup(sc,grp){S.gs=S.gs||[];const used=new Set(),find=b=>b.who&&sc.actors.find(x=>x.id===b.who);
+    for(const b of grp){const a=find(b);if(a&&!isAud(b.k)&&!used.has(a.id)){used.add(a.id);startBlock(a,stOf(a),b)}}
+    for(const b of grp){if(b.who&&!isAud(b.k))continue;const a=find(b);if(b.who&&!a)continue;
+      if(a&&!used.has(a.id)){used.add(a.id);startBlock(a,stOf(a),b);continue}
+      const G={bt:0,D:b.k==='wait'?1:60};S.gs.push(G);
+      if(a&&b.k!=='sound'){const st=stOf(a);st.sayT=60;st.sayTxt=b.k==='think'?'💭 '+(b.t||'…'):b.t?(b.k==='shout'?b.t+'!!':b.t):'🔊 …'}
+      if(b.k!=='wait')playLine(b,()=>{G.D=Math.min(G.D,G.bt+.2);if(a&&b.k!=='sound')stOf(a).sayT=Math.min(stOf(a).sayT,.6)},opts)}}
+  S.reset=()=>{S.running=false;S.gs=[];stopLines();const sc=getScene();if(!sc)return;for(const a of sc.actors){const s=stOf(a);Object.assign(s,{cur:null,x:a.x*W,y:a.y*H,pc:0,bt:0,k:1,alpha:1,rot:0,lift:(a.air!=null?a.air:(a.m==='fly'?90:0)),mood2:null,sayT:0,h:0,face:a.face||1})}};
   function sfx(k){SFX(k)}
   function burst(s,e,n){for(let i=0;i<n;i++)parts.push({x:s.x+rand(-30,30),y:s.y-(s.lift||0)-60,vx:rand(-3,3),vy:rand(-6,-2),t:0,e})}
   function startBlock(a,s,b){s.cur=b;s.bt=0;s.fx=s.x;s.fy=s.y;s.fk=s.k||1;s.fl=s.lift||0;s.D=DUR[b.k]||1;
@@ -61,9 +70,9 @@ function mountStage(el,getScene,opts={}){stopStage();const box=document.createEl
   let last=performance.now();
   function loop(now){S.raf=requestAnimationFrame(loop);const dt=Math.min(.05,(now-last)/1000);last=now;const t=now/1000,sc=getScene();if(!sc)return;
     const ty=sc.fx||'none';
-    const scr=(sc.steps||[]).map(b=>[b]);if(S.running&&!S.stepOn&&S.si>=scr.length){S.running=false;S.onDone&&S.onDone()}
-    if(S.running&&S.si<scr.length&&!S.stepOn){for(const b of scr[S.si]){const a=b.who&&sc.actors.find(x=>x.id===b.who);if(a)startBlock(a,stOf(a),b);else if(!b.who){const G=S.g={bt:0,D:b.k==='wait'?1:60};if(b.k!=='wait')playLine(b,()=>{G.D=Math.min(G.D,G.bt+.2)},opts)}}S.stepOn=true}
-    if(S.g){S.g.bt+=dt;if(S.g.bt>=S.g.D)S.g=null}
+    const scr=groupSteps(sc.steps||[]);if(S.running&&!S.stepOn&&S.si>=scr.length){S.running=false;S.onDone&&S.onDone()}
+    if(S.running&&S.si<scr.length&&!S.stepOn){startGroup(sc,scr[S.si]);S.stepOn=true}
+    if(S.gs&&S.gs.length){S.gs.forEach(G=>G.bt+=dt);S.gs=S.gs.filter(G=>G.bt<G.D)}
     for(const a of sc.actors){const s=stOf(a);if(s.sayT>0)s.sayT-=dt;s.pop=Math.min(1,s.pop+dt*3);s.sqv+=(-180*s.sq-12*s.sqv)*dt;s.sq+=s.sqv*dt;if(reduced){s.h=0;continue}
       if(s.jump>0){s.hopT+=dt*2.2;s.h=Math.sin(Math.min(1,s.hopT)*Math.PI)*120*s.jump;if(s.hopT>=1){s.hopT=0;s.jump=0;s.sqv-=10}continue}
       if(s.cur){stepBlock(a,s,dt,t);continue}
@@ -73,7 +82,7 @@ function mountStage(el,getScene,opts={}){stopStage();const box=document.createEl
       else if(m==='bounce'){s.hopT+=dt*1.6;if(s.hopT>=1){s.hopT-=1;s.sqv-=7}s.h=Math.sin(s.hopT*Math.PI)*40}
       else if(m==='fly'){const nx=a.x*W+Math.sin(t*.55+s.phase)*150,ny=a.y*H-90+Math.sin(t*1.1+s.phase)*30;if(Math.abs(nx-s.x)>.3)s.face=nx>s.x?1:-1;s.x=clamp(nx,40,W-40);s.y=ny;s.h=0}
       else if(m==='float'){s.h=10+Math.sin(t*1.5+s.phase)*10}else s.h=0}
-    if(S.running&&S.stepOn&&!S.g&&sc.actors.every(a=>!stOf(a).cur)){S.stepOn=false;S.si++;if(S.si>=scr.length&&sc.loop&&scr.length)S.si=0}
+    if(S.running&&S.stepOn&&!(S.gs&&S.gs.length)&&sc.actors.every(a=>!stOf(a).cur)){S.stepOn=false;S.si++;if(S.si>=scr.length&&sc.loop&&scr.length)S.si=0}
     if(ty!=='none'&&!reduced){const n=(RATE[ty]||0)*dt;let k=Math.floor(n)+(Math.random()<n%1?1:0);while(k--&&fxp.length<320){const q=spawn(ty);if(q){q.age=0;q.ty=ty;fxp.push(q)}}}
     for(let i=fxp.length-1;i>=0;i--){const q=fxp[i];q.age+=dt;if(q.ty!==ty||q.age>q.life||q.y>H+40||q.y<-60){fxp.splice(i,1);continue}if(q.vx!=null)q.x+=(q.vx+(q.p!=null?Math.sin(t*2+q.p)*18:0))*dt;if(q.vy!=null)q.y+=q.vy*dt;if(q.vr)q.r+=q.vr*dt}
     if(ty==='storm'){nextFlash-=dt;if(nextFlash<0){flash=1;nextFlash=rand(2.5,5)}}flash=Math.max(0,flash-dt*2.5);
