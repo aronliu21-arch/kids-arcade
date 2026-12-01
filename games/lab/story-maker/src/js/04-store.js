@@ -48,7 +48,7 @@ async function recoverDrafts(){let keys=[];try{keys=Object.keys(localStorage).fi
 try{navigator.storage&&navigator.storage.persist&&navigator.storage.persist()}catch(e){}
 const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,7);
 const AUTHORS={nora:['Nora','幼晴','#7048e8'],lucas:['Lucas','陸晨','#f76707'],milo:['Milo','洛明','#2f9e44']};
-const MAXI=30;// items per page: characters + story steps
+const MAXI=10;// items per page: characters + story steps (v3.12: 10 for every kid)
 const MAXS=8;// v2.3: story steps (moves) per page
 // v3.11: per-author page limits — Lucas gets short pages (fewer items, less talking) so his story spreads over more pages
 const LIMS={lucas:{items:10,moves:5,rec:6,audio:15,txt:50}};

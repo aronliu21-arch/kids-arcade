@@ -281,7 +281,7 @@ const spriteOf=(a,media)=>a.txt!=null?textSticker(a.txt,a.col):a.img?sticker(((m
 /* ---- one audio output for everything (so the book movie can record voices + sounds) ---- */
 let OUT=null;function ACX(){AC=AC||new (window.AudioContext||window.webkitAudioContext)();if(AC.state==='suspended')AC.resume();return AC}
 function OUTN(){ACX();if(!OUT){OUT=AC.createGain();OUT.connect(AC.destination)}return OUT}
-const VERSION='v3.11';
+const VERSION='v3.12';
 let book=null,dirty=false;
 
 // story steps → groups that start together (step.with joins the step before)
@@ -539,7 +539,7 @@ async function recoverDrafts(){let keys=[];try{keys=Object.keys(localStorage).fi
 try{navigator.storage&&navigator.storage.persist&&navigator.storage.persist()}catch(e){}
 const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,7);
 const AUTHORS={nora:['Nora','幼晴','#7048e8'],lucas:['Lucas','陸晨','#f76707'],milo:['Milo','洛明','#2f9e44']};
-const MAXI=30;// items per page: characters + story steps
+const MAXI=10;// items per page: characters + story steps (v3.12: 10 for every kid)
 const MAXS=8;// v2.3: story steps (moves) per page
 // v3.11: per-author page limits — Lucas gets short pages (fewer items, less talking) so his story spreads over more pages
 const LIMS={lucas:{items:10,moves:5,rec:6,audio:15,txt:50}};
@@ -1188,6 +1188,6 @@ $('intro').addEventListener('click',()=>{if(running)endIntro()});
 }
 </script>
 <script src="../../../tracker.js" data-game="story-maker"></script>
-<div id="kaVer" data-v="3.11" data-d="2026-11-30" style="position:fixed;left:8px;bottom:6px;z-index:2147483000;pointer-events:none;font:700 11px/1.2 system-ui,sans-serif;color:#000;opacity:.7;background:#fffc;padding:3px 8px;font-size:12px;border-radius:999px">v3.11 · 2026-11-30</div>
+<div id="kaVer" data-v="3.12" data-d="2026-11-30" style="position:fixed;left:8px;bottom:6px;z-index:2147483000;pointer-events:none;font:700 11px/1.2 system-ui,sans-serif;color:#000;opacity:.7;background:#fffc;padding:3px 8px;font-size:12px;border-radius:999px">v3.12 · 2026-11-30</div>
 </body>
 </html>
