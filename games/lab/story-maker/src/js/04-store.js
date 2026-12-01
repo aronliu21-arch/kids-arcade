@@ -49,10 +49,11 @@ try{navigator.storage&&navigator.storage.persist&&navigator.storage.persist()}ca
 const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,7);
 const AUTHORS={nora:['Nora','幼晴','#7048e8'],lucas:['Lucas','陸晨','#f76707'],milo:['Milo','洛明','#2f9e44']};
 const MAXI=10;// items per page: characters + story steps (v3.12: 10 for every kid)
-const MAXS=8;// v2.3: story steps (moves) per page
+const MAXS=8;// v2.3: story steps (moves) per page (same for every kid)
 // v3.11: per-author page limits — Lucas gets short pages (fewer items, less talking) so his story spreads over more pages
-const LIMS={lucas:{items:10,moves:5,rec:6,audio:15,txt:50}};
-const LIM=()=>LIMS[book&&book.author]||{items:MAXI,moves:MAXS,rec:10,audio:0,txt:120};// audio 0 = no talk budget
+// v3.13: the same for every kid — 10 items, 8 moves, 15 s of talking, 10 s per recording
+const PAGE_LIM={items:MAXI,moves:MAXS,rec:10,audio:15,txt:120};
+const LIM=()=>PAGE_LIM;
 const txtSecs=t=>[...(t||'')].reduce((n,c)=>n+(/[㐀-鿿]/.test(c)?.25:.07),0);
 const stepSecs=s=>(s.rec?(s.sec||(book.media[s.rec]||'').length/10700):0)+(s.k==='say'||s.k==='shout'||s.k==='think'?txtSecs(s.t):0);
 function pageAudio(pg){return pg.steps.reduce((n,s)=>n+stepSecs(s),0)}

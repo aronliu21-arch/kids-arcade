@@ -3,19 +3,37 @@ const dc=$('dc'),vx=dc.getContext('2d'),ink=document.createElement('canvas'),dx=
 let dColor=COLORS[0],dSize=10,dTool='pen',dUndo=[],dCb=null,dDirty=false,CW=800,CH=600,dTrans=false,baseImg=null,stk=[],sel=-1;
 const EMOFONT='"Apple Color Emoji","Segoe UI Emoji","Noto Color Emoji",serif';
 $('dbar2').innerHTML=COLORS.map((c,i)=>`<button class="sw${i?'':' sel'}" style="background:${c}" data-col="${c}"></button>`).join('')+
-  `<button class="tool" id="dMoreCol" aria-label="More colors 更多顏色">🌈<small>More 更多</small></button>`+
-  `<button class="tool sel" data-t="pen" aria-label="Pen 畫筆">✏️<small>Pen 畫筆</small></button><button class="tool" data-t="fill" aria-label="Fill 填色">🪣<small>Fill 填色</small></button><button class="tool" data-t="eraser" aria-label="Eraser 橡皮擦">🧽<small>Erase 擦掉</small></button><button class="tool" id="dSize" aria-label="Pen size 粗細">● ${dSize}</button><button class="tool" data-t="move" aria-label="Move stickers 移動貼圖">✋<small>Move sticker 移動貼圖</small></button>
+  `<button class="tool" id="dMoreCol" aria-label="Colors 顏色">🎨<small>Colors 顏色 ▾</small></button>`+
+  `<button class="tool sel" data-t="pen" id="dBrush" aria-label="Brush type 筆的種類">✏️<small>Pen 畫筆 ▾</small></button><button class="tool" data-t="fill" aria-label="Fill 填色">🪣<small>Fill 填色</small></button><button class="tool" data-t="eraser" aria-label="Eraser 橡皮擦">🧽<small>Erase 擦掉</small></button><button class="tool" id="dSize" aria-label="Pen size 粗細">● ${dSize}</button><button class="tool" data-t="move" aria-label="Move stickers 移動貼圖">✋<small>Move sticker 移動貼圖</small></button>
    <span class="stkbtns" id="stkBtns"><button class="tool" id="stkSmall">➖</button><button class="tool" id="stkBig">➕</button><button class="tool" id="stkDel">🗑️</button></span>`;
 $('dbar2').querySelectorAll('[data-col]').forEach(b=>b.onclick=()=>{dColor=b.dataset.col;if(dTool!=='fill')setTool('pen');$('dbar2').querySelectorAll('.sw').forEach(x=>x.classList.toggle('sel',x===b))});
-// v2.3: more colors — 40 extra swatches plus "any color" in a pop-up
-const MORECOL=['#000000','#495057','#adb5bd','#dee2e6','#c92a2a','#ff8787','#ffc9c9','#a61e4d','#f783ac','#fcc2d7','#862e9c','#da77f2','#eebefa','#5f3dc4','#9775fa','#d0bfff','#364fc7','#748ffc','#bac8ff','#1864ab','#4dabf7','#a5d8ff','#0b7285','#3bc9db','#99e9f2','#087f5b','#38d9a9','#96f2d7','#2b8a3e','#69db7c','#b2f2bb','#5c940d','#a9e34b','#d8f5a2','#e67700','#ffd43b','#fff3bf','#d9480f','#ffa94d','#ffe8cc','#5c3d2e','#a0522d','#d2a679','#f1d3b3'];
-function pickCol(c){dColor=c;if(dTool!=='fill')setTool('pen');$('dbar2').querySelectorAll('.sw').forEach(x=>x.classList.toggle('sel',x.dataset.col===c));$('dMoreCol').style.boxShadow=COLORS.includes(c)?'':`inset 0 -8px 0 ${c}`}
-$('dMoreCol').onclick=()=>{const b=sheet('🌈 More colors 更多顏色',true);
-  const row=document.createElement('div');row.className='bigrow';row.innerHTML=`<label class="btn" style="display:flex;align-items:center;gap:8px;min-height:52px">🎨 Any color 任何顏色 <input type="color" id="dAnyCol" value="${dColor.length===7?dColor:'#ff0000'}" style="width:52px;height:40px;border:0;padding:0;background:none"></label>`;
-  const g=document.createElement('div');b.append(row,g);$('dAnyCol').oninput=e=>pickCol(e.target.value);$('dAnyCol').onchange=e=>{pickCol(e.target.value);closeSheet()};
-  pagedGrid(g,MORECOL,c=>{const x=cellBtn('',()=>{pickCol(c);closeSheet()},'',c,c===dColor);x.style.background=c;if(c===dColor)x.style.outline='4px solid #e8590c';return x},{min:44})};
+let pickCol=function(c){dColor=c;if(dTool!=='fill')setTool('pen');$('dbar2').querySelectorAll('.sw').forEach(x=>x.classList.toggle('sel',x.dataset.col===c));$('dMoreCol').style.boxShadow=COLORS.includes(c)?'':`inset 0 -8px 0 ${c}`}
+/* v3.13: color palette — recent, 12 colors, 7 light→dark shades of the chosen one, skin & hair, grays, any color */
+const hsl2hex=(h,s,l)=>{s/=100;l/=100;const k=n=>(n+h/30)%12,a=s*Math.min(l,1-l),f=n=>Math.round(255*(l-a*Math.max(-1,Math.min(k(n)-3,9-k(n),1)))).toString(16).padStart(2,'0');return '#'+f(0)+f(8)+f(4)};
+const CP_HUES=[0,22,38,52,80,125,165,192,212,240,272,320],CP_L=[90,78,64,50,38,26,16];
+const CP_SKIN=['#fde7d6','#f9c182','#e8a87c','#c68642','#8d5524','#6b3a1e','#3b2414','#1b1b1b'],CP_GRAY=['#ffffff','#dee2e6','#adb5bd','#868e96','#495057','#212529','#000000'];
+let cpHue=0,recentCols=[];try{recentCols=JSON.parse(localStorage.getItem('storymaker.recentcols')||'[]')}catch(e){}
+const pickCol0=pickCol;pickCol=c=>{pickCol0(c);recentCols=[c,...recentCols.filter(x=>x!==c)].slice(0,8);try{localStorage.setItem('storymaker.recentcols',JSON.stringify(recentCols))}catch(e){}};
+$('dMoreCol').onclick=()=>{const h=sheet('🎨 Colors 顏色',true),b=document.createElement('div');b.className='cpk';h.style.cssText+=';display:flex;flex-direction:column;min-height:0';h.appendChild(b);
+  const sw=(c,lab)=>`<button class="cpS${c===dColor?' sel':''}" data-c="${c}" style="background:${c}" aria-label="${lab||c}"></button>`;
+  const row=(lab,html,id)=>`<div class="cpR"${id?` id="${id}"`:''}><span class="cpL">${lab}</span><div class="cpW">${html}</div></div>`;
+  const shades=()=>CP_L.map(l=>sw(hsl2hex(CP_HUES[cpHue],l>80?85:78,l))).join('');
+  b.innerHTML=row(`<span class="cpNow" style="background:${dColor}"></span>Recent 最近`,recentCols.length?recentCols.map(c=>sw(c)).join(''):'<small>—</small>')+
+    row('1️⃣ Color 顏色',CP_HUES.map((h,i)=>`<button class="cpS cpH${i===cpHue?' on':''}" data-h="${i}" style="background:${hsl2hex(h,80,50)}" aria-label="color ${i+1}"></button>`).join(''))+
+    row('2️⃣ Light ↔ dark 淺↔深',shades(),'cpShadeR')+row('🙂 Skin & hair 皮膚頭髮',CP_SKIN.map(c=>sw(c)).join(''))+
+    row('⚪ Gray 灰色',CP_GRAY.map(c=>sw(c)).join('')+`<label class="cpS cpAny" aria-label="Any color 任何顏色">🎨<input type="color" id="dAnyCol" value="${dColor.length===7?dColor:'#ff0000'}"></label>`);
+  const wire=()=>{b.querySelectorAll('[data-c]').forEach(x=>x.onclick=()=>{pickCol(x.dataset.c);closeSheet()})};wire();
+  b.querySelectorAll('[data-h]').forEach(x=>x.onclick=()=>{cpHue=+x.dataset.h;b.querySelectorAll('.cpH').forEach(y=>y.classList.toggle('on',y===x));$('cpShadeR').querySelector('.cpW').innerHTML=shades();wire();try{SFX('pop')}catch(e){}});
+  $('dAnyCol').onchange=e=>{pickCol(e.target.value);closeSheet()};
+  // shrink swatches until the whole palette fits with no scrolling
+  const fit=()=>{let z=52;b.style.setProperty('--sw',z+'px');while(z>30&&(b.scrollHeight>b.clientHeight+1||b.scrollWidth>b.clientWidth+1)){z-=2;b.style.setProperty('--sw',z+'px')}};fit();requestAnimationFrame(()=>requestAnimationFrame(fit))};
 function setTool(t){dTool=t;if(t!=='move'){sel=-1;$('dbar3').querySelectorAll('[data-em]').forEach(x=>x.classList.remove('sel'))}$('dbar2').querySelectorAll('[data-t]').forEach(x=>x.classList.toggle('sel',x.dataset.t===t));showStkBtns();render()}
 $('dbar2').querySelectorAll('[data-t]').forEach(b=>b.onclick=()=>setTool(b.dataset.t));
+/* v3.13: six brush types, picked from the ✏️ ▾ dropdown */
+const BRUSHES=[['pen','✏️','Pen','畫筆'],['crayon','🖍️','Crayon','蠟筆'],['paint','🖌️','Paintbrush','水彩筆'],['marker','🖊️','Marker','螢光筆'],['spray','💨','Spray','噴漆'],['rainbow','🌈','Rainbow','彩虹筆']];
+let dBrush='pen',bPts=null,bBase=null,bHue=0;
+function setBrush(k){dBrush=k;const B=BRUSHES.find(x=>x[0]===k);$('dBrush').innerHTML=`${B[1]}<small>${B[2]} ${B[3]} ▾</small>`;setTool('pen')}
+$('dBrush').onclick=()=>{const b=sheet('✏️ Brush 筆',true);pagedGrid(b,BRUSHES,B=>cellBtn(`<i aria-hidden="true">${B[1]}</i>${B[2]}<br>${B[3]}`,()=>{closeSheet();setBrush(B[0]);toast(B[1]+' '+B[2]+' '+B[3])},dBrush===B[0]?'sel':'',`${B[2]} ${B[3]}`,dBrush===B[0]),{min:84})};
 const SIZES=[4,10,20,36];$('dSize').onclick=()=>{dSize=SIZES[(SIZES.indexOf(dSize)+1)%SIZES.length];$('dSize').textContent='● '+dSize;if(dTool==='move')setTool('pen')};
 function showStkBtns(){$('stkBtns').style.display=sel>=0?'contents':'none'}
 const resizeSel=f=>{if(sel<0)return;snap();stk[sel].s=clamp(stk[sel].s*f,40,CW*1.2);dDirty=true;render()};
@@ -93,9 +111,20 @@ dc.addEventListener('pointermove',e=>{if(ptrs.has(e.pointerId))ptrs.set(e.pointe
     else if(!grab.pinch){const p=dp(e);s.x=clamp(p.x+grab.dx,0,CW);s.y=clamp(p.y+grab.dy,0,CH)}
     dDirty=true;render();return}
   if(!dDown)return;for(const ev of(e.getCoalescedEvents?e.getCoalescedEvents():[e])){const p=dp(ev);stroke(dLast,p);dLast=p}render()});
-['pointerup','pointercancel'].forEach(t=>dc.addEventListener(t,e=>{ptrs.delete(e.pointerId);dDown=false;if(ptrs.size===0)grab=null;else if(grab&&grab.pinch)grab=null}));
-function stroke(a,b){const er=dTool==='eraser';dx.globalCompositeOperation=er?'destination-out':'source-over';
+['pointerup','pointercancel'].forEach(t=>dc.addEventListener(t,e=>{ptrs.delete(e.pointerId);dDown=false;bPts=bBase=null;if(ptrs.size===0)grab=null;else if(grab&&grab.pinch)grab=null}));
+function stroke(a,b){const er=dTool==='eraser';if(!er&&dBrush!=='pen')return brushStroke(a,b);dx.globalCompositeOperation=er?'destination-out':'source-over';
   dx.strokeStyle=er?'#000':dColor;dx.lineWidth=er?dSize*2:dSize;dx.lineCap=dx.lineJoin='round';dx.beginPath();dx.moveTo(a.x,a.y);dx.lineTo(b.x+.01,b.y);dx.stroke();dx.globalCompositeOperation='source-over'}
+function brushStroke(a,b){const g=dx,w=dSize,start=a===b;g.globalCompositeOperation='source-over';g.save();
+  if(dBrush==='paint'||dBrush==='marker'){// see-through brushes redraw the whole stroke so overlaps don't make dark beads
+    if(start||!bPts){bBase=g.getImageData(0,0,CW,CH);bPts=[a]}else{bPts.push(b);g.putImageData(bBase,0,0)}
+    g.strokeStyle=dColor;g.lineJoin='round';
+    if(dBrush==='paint'){g.globalAlpha=.45;g.lineWidth=w*1.6;g.lineCap='round';g.shadowColor=dColor;g.shadowBlur=w*.6}else{g.globalAlpha=.5;g.lineWidth=w*1.5;g.lineCap='square'}
+    g.beginPath();g.moveTo(bPts[0].x,bPts[0].y);bPts.forEach(q=>g.lineTo(q.x+.01,q.y));g.stroke()}
+  else if(dBrush==='crayon'){g.fillStyle=dColor;const d=Math.hypot(b.x-a.x,b.y-a.y),n=Math.max(1,Math.ceil(d/2));
+    for(let i=0;i<=n;i++){const x=a.x+(b.x-a.x)*i/n,y=a.y+(b.y-a.y)*i/n;for(let j=0;j<w*1.2;j++){const r=Math.random()*w/2,t=Math.random()*6.283;g.globalAlpha=.35+Math.random()*.55;g.fillRect(x+r*Math.cos(t),y+r*Math.sin(t),1.8,1.8)}}}
+  else if(dBrush==='spray'){g.fillStyle=dColor;for(let j=0;j<w*2.5;j++){const r=Math.sqrt(Math.random())*w*1.5,t=Math.random()*6.283;g.fillRect(b.x+r*Math.cos(t),b.y+r*Math.sin(t),1.6,1.6)}}
+  else if(dBrush==='rainbow'){bHue=(bHue+Math.hypot(b.x-a.x,b.y-a.y)*.6)%360;g.strokeStyle=`hsl(${bHue},90%,55%)`;g.lineWidth=w;g.lineCap=g.lineJoin='round';g.beginPath();g.moveTo(a.x,a.y);g.lineTo(b.x+.01,b.y);g.stroke()}
+  g.restore()}
 // paint bucket: edges come from everything you can see (stickers + lines), paint goes on the ink layer
 function flood(x,y,hex){if(x<0||y<0||x>=CW||y>=CH)return;const cv=flat(),cd=cv.getContext('2d').getImageData(0,0,CW,CH),d=cd.data,im=dx.getImageData(0,0,CW,CH),o=im.data,i0=(y*CW+x)*4,R=CW*4;
   const t=[d[i0],d[i0+1],d[i0+2],d[i0+3]],c=[parseInt(hex.slice(1,3),16),parseInt(hex.slice(3,5),16),parseInt(hex.slice(5,7),16),255];if(t.every((v,i)=>Math.abs(v-c[i])<8))return;

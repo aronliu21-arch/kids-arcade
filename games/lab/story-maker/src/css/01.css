@@ -138,3 +138,16 @@ button:focus-visible,.cell:focus-visible{outline:4px solid #1c7ed6;outline-offse
 #ePanel .tools:has(#pText){grid-template-columns:repeat(4,1fr)}
 /* v2.8: Same time switch */
 .stepsH .tog{border-radius:999px;background:#fff;box-shadow:0 2px 0 #e6d6bb;font-weight:800;font-size:13px;padding:4px 10px;min-height:34px;white-space:nowrap}.stepsH .tog.on{background:#e8590c;color:#fff;box-shadow:0 2px 0 #a63e06}
+
+/* v3.13 color palette */
+.cpk{--sw:48px;flex:1;min-height:0;display:flex;flex-direction:column;gap:6px;overflow:hidden}
+.cpR{display:flex;align-items:center;gap:8px}.cpL{flex:0 0 92px;font-weight:800;font-size:13px;line-height:1.15;display:flex;align-items:center;gap:6px}
+.cpW{flex:1;display:flex;flex-wrap:wrap;gap:5px;align-items:center}
+.cpS{width:var(--sw);height:var(--sw);border-radius:50%;border:3px solid #fff;box-shadow:0 0 0 1.5px #0003;padding:0;cursor:pointer;flex:0 0 auto;position:relative}
+.cpS.sel{outline:4px solid #e8590c;outline-offset:1px}.cpH.on{transform:scale(1.12);outline:4px solid #2b2118;outline-offset:1px}
+.cpNow{width:26px;height:26px;border-radius:50%;border:2px solid #fff;box-shadow:0 0 0 1.5px #0004;flex:0 0 auto}
+.cpAny{display:grid;place-items:center;font-size:calc(var(--sw)*.5);background:conic-gradient(red,orange,yellow,lime,cyan,blue,magenta,red)}.cpAny input{position:absolute;inset:0;opacity:0;width:100%;height:100%}
+@media(max-width:500px){.cpL{flex-basis:64px;font-size:11px}}
+@media(max-height:500px) and (orientation:landscape){.cpk{display:grid;grid-template-columns:1fr 1fr;align-content:start;column-gap:14px;row-gap:6px}.cpL{flex-basis:62px;font-size:11px}.cpR:first-child{grid-column:1/-1}}
+.cpk .cpS{min-width:0;min-height:0;max-width:none}
+.cpk .cpW{padding:5px}.cpk .cpH.on{transform:none}

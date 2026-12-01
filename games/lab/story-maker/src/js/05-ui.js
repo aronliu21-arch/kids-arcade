@@ -213,7 +213,7 @@ function addStep(o){const pg=curPg();if(!canStep(pg))return stepsMsg();const s={
   // v2.8: "Same time" switch links the new step to the one before (one move per character at a time)
   if(ed.together&&ed.togPi===ed.pi&&pg.steps.length){const grp=groupSteps(pg.steps).pop(),aud=k=>k==='say'||k==='shout'||k==='think'||k==='sound'||k==='wait';
     if(s.who&&!aud(s.k)&&grp.some(x=>x.who===s.who&&!aud(x.k))){const a=actorOf(s.who);setTimeout(()=>toast(`${actorName(a)} is already moving — this move plays next 已經在動了,這個動作排在下一步`,3500),900)}else s.with=true}pg.steps.push(s);touch();stepsPg=99;lastAdded=s.id;renderPanel();previewStep(s);
-  if(LIMS[book.author]){const L=LIM(),why=pageItems(pg)>=L.items?'items':pg.steps.length>=L.moves?'moves':!canAudio(pg)?'audio':'';if(why)setTimeout(()=>{if(!$('sheet').classList.contains('on')&&curPg()===pg)pageFull(why)},2200)}
+  {const L=LIM(),why=pageItems(pg)>=L.items?'items':pg.steps.length>=L.moves?'moves':!canAudio(pg)?'audio':'';if(why)setTimeout(()=>{if(!$('sheet').classList.contains('on')&&curPg()===pg)pageFull(why)},2200)}
   const a=s.who&&actorOf(s.who);toast(`✅ Added step ${pg.steps.length} 已加入第 ${pg.steps.length} 步: ${stepLabel(s).replace(/<[^>]+>/g,'')}${a?' — '+actorName(a):''}`)}
 
 /* ---------- pickers ---------- */
