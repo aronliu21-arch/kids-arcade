@@ -34,9 +34,11 @@ const canStep=pg=>canAdd(pg)&&pg.steps.length<LIM().moves;
 const stepsMsg=()=>pageFull(canAdd(curPg())?'moves':'items');
 
 /* ---------- pop-up card ---------- */
-function sheet(title,tall){$('shT').textContent=title;const b=$('shB');b.innerHTML='';$('sheet').querySelector('.card').style.height=tall?'min(100%,640px)':'';$('sheet').classList.add('on');$('shX').onclick=closeSheet;return b}
+function sheet(title,tall){$('shT').textContent=title;const b=$('shB');b.innerHTML='';$('sheet').querySelector('.card').style.height=tall?'min(100%,640px)':'';$('sheet').classList.add('on');sheetGuard=null;$('shX').onclick=userClose;return b}
+// v3.14: a sheet can ask before the kid closes it (× or tapping outside), e.g. an unused custom color
+let sheetGuard=null;function userClose(){if(sheetGuard&&sheetGuard()===false)return;closeSheet()}
 function closeSheet(){$('sheet').classList.remove('on');if(REC.mr)recStop()}
-$('sheet').addEventListener('pointerdown',e=>{if(e.target.id==='sheet')closeSheet()});
+$('sheet').addEventListener('pointerdown',e=>{if(e.target.id==='sheet')userClose()});
 // a grid that always fits without scrolling: shrinks the cells, then splits into pages
 function pagedGrid(host,items,mk,o={}){const min=o.min||58,ratio=o.ratio||1;host.style.cssText+=';flex:1;min-height:0;display:flex;flex-direction:column;gap:6px';let pg=0;
   function draw(){host.innerHTML='';const W0=host.clientWidth||300,H0=host.clientHeight||300,n=items.length;let best=null;

@@ -16,15 +16,21 @@ let cpHue=0,recentCols=[];try{recentCols=JSON.parse(localStorage.getItem('storym
 const pickCol0=pickCol;pickCol=c=>{pickCol0(c);recentCols=[c,...recentCols.filter(x=>x!==c)].slice(0,8);try{localStorage.setItem('storymaker.recentcols',JSON.stringify(recentCols))}catch(e){}};
 $('dMoreCol').onclick=()=>{const h=sheet('🎨 Colors 顏色',true),b=document.createElement('div');b.className='cpk';h.style.cssText+=';display:flex;flex-direction:column;min-height:0';h.appendChild(b);
   const sw=(c,lab)=>`<button class="cpS${c===dColor?' sel':''}" data-c="${c}" style="background:${c}" aria-label="${lab||c}"></button>`;
-  const row=(lab,html,id)=>`<div class="cpR"${id?` id="${id}"`:''}><span class="cpL">${lab}</span><div class="cpW">${html}</div></div>`;
+  const row=(lab,html,id)=>`<div class="cpR"${id?` id="${id}"`:''}><span class="cpL" data-ic="${lab.startsWith('<')?'🕘':lab.split(' ')[0]}">${lab}</span><div class="cpW">${html}</div></div>`;
   const shades=()=>CP_L.map(l=>sw(hsl2hex(CP_HUES[cpHue],l>80?85:78,l))).join('');
   b.innerHTML=row(`<span class="cpNow" style="background:${dColor}"></span>Recent 最近`,recentCols.length?recentCols.map(c=>sw(c)).join(''):'<small>—</small>')+
     row('1️⃣ Color 顏色',CP_HUES.map((h,i)=>`<button class="cpS cpH${i===cpHue?' on':''}" data-h="${i}" style="background:${hsl2hex(h,80,50)}" aria-label="color ${i+1}"></button>`).join(''))+
     row('2️⃣ Light ↔ dark 淺↔深',shades(),'cpShadeR')+row('🙂 Skin & hair 皮膚頭髮',CP_SKIN.map(c=>sw(c)).join(''))+
-    row('⚪ Gray 灰色',CP_GRAY.map(c=>sw(c)).join('')+`<label class="cpS cpAny" aria-label="Any color 任何顏色">🎨<input type="color" id="dAnyCol" value="${dColor.length===7?dColor:'#ff0000'}"></label>`);
+    row('⚪ Gray 灰色',CP_GRAY.map(c=>sw(c)).join(''))+
+    row('🎨 My color 自己調',`<label class="cpS cpAny" aria-label="Make any color 自己調顏色">🎨<input type="color" id="dAnyCol" value="${dColor.length===7?dColor:'#ff0000'}"></label><span class="cpS cpPend" id="cpPend" style="background:${dColor}"></span><button class="btn go cpUse" id="cpUse" disabled>✓ Use 用這個</button>`)+`<div class="cpAsk" id="cpAsk"><b>Use your new color? 要用你調的顏色嗎?</b><span class="cpS" id="cpAskSw"></span><button class="btn go" id="cpAskY">✓ Yes 要</button><button class="btn" id="cpAskN">✗ No 不要</button></div>`;
   const wire=()=>{b.querySelectorAll('[data-c]').forEach(x=>x.onclick=()=>{pickCol(x.dataset.c);closeSheet()})};wire();
   b.querySelectorAll('[data-h]').forEach(x=>x.onclick=()=>{cpHue=+x.dataset.h;b.querySelectorAll('.cpH').forEach(y=>y.classList.toggle('on',y===x));$('cpShadeR').querySelector('.cpW').innerHTML=shades();wire();try{SFX('pop')}catch(e){}});
-  $('dAnyCol').onchange=e=>{pickCol(e.target.value);closeSheet()};
+  // custom color: iPhone fires change on every slider move, so nothing closes until the kid taps ✓ Use
+  let pend=null;const setPend=v=>{pend=v;$('cpPend').style.background=v;$('cpUse').disabled=false;$('cpUse').classList.add('ready')};
+  $('dAnyCol').oninput=e=>setPend(e.target.value);$('dAnyCol').onchange=e=>setPend(e.target.value);
+  const usePend=()=>{const c=pend;pend=null;pickCol(c);closeSheet();toast('🎨 New color! 新顏色!')};$('cpUse').onclick=usePend;
+  sheetGuard=()=>{if(!pend||pend===dColor)return true;$('cpAskSw').style.background=pend;$('cpAsk').classList.add('on');return false};
+  $('cpAskY').onclick=usePend;$('cpAskN').onclick=()=>{pend=null;closeSheet()};
   // shrink swatches until the whole palette fits with no scrolling
   const fit=()=>{let z=52;b.style.setProperty('--sw',z+'px');while(z>30&&(b.scrollHeight>b.clientHeight+1||b.scrollWidth>b.clientWidth+1)){z-=2;b.style.setProperty('--sw',z+'px')}};fit();requestAnimationFrame(()=>requestAnimationFrame(fit))};
 function setTool(t){dTool=t;if(t!=='move'){sel=-1;$('dbar3').querySelectorAll('[data-em]').forEach(x=>x.classList.remove('sel'))}$('dbar2').querySelectorAll('[data-t]').forEach(x=>x.classList.toggle('sel',x.dataset.t===t));showStkBtns();render()}
