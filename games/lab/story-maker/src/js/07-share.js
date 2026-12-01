@@ -86,6 +86,26 @@ async function bookMovie(V,onProg){const mime=vidMime();if(!mime)throw new Error
   finally{alive=false;cancelAnimationFrame(raf);stopStage();host.remove();try{OUTN().disconnect(dest)}catch(e){}}
   await new Promise(r=>{rec.onstop=r;rec.stop()});stream.getTracks().forEach(t=>t.stop());
   const type=mime.split(';')[0];return{blob:new Blob(chunks,{type}),name:fileBase()+(type==='video/mp4'?'.mp4':'.webm')}}
+// v3.15: several books in a row — each movie is made, then sent to its author's album; a summary at the end
+async function batchPhotos(ids){if(!ids.length)return;const V=$('gpPrev');V.width=960;V.height=720;const res=[];let stop=false,lock=null;
+  try{lock=await navigator.wakeLock.request('screen')}catch(e){}
+  const stopBtn=()=>[['⏹ Stop after this book 這本做完就停','',function(){stop=true;this.disabled=true;this.innerHTML='Stopping after this book 這本做完就停'}]];
+  for(let i=0;i<ids.length&&!stop;i++){const bk=await dbGet(ids[i]);if(!bk)continue;book=bk;SV.saved[bk.id]=bk.rev||0;
+    const head=`☁️ Book ${i+1} of ${ids.length} 第 ${i+1}/${ids.length} 本<br><b>“${esc(bk.title)}”</b>`;
+    V.style.display='block';$('gpBar').style.display='block';$('gpBarIn').style.width='0%';
+    busy(head+sub('🎬 Making the movie 做影片中 · Keep this screen open 請不要離開'),stopBtn());
+    let file=null;try{file=await bookMovie(V,(a,n)=>{$('gpBarIn').style.width=Math.round(a/n*100)+'%'})}catch(e){console.warn(e)}
+    V.style.display='none';if(!file){res.push([bk,'⚠️ Movie not made 影片沒做成']);continue}
+    const MB=x=>(x/1048576).toFixed(1),msg=t=>{$('gpMsg').innerHTML=head+sub(t)};msg('☁️ Uploading 上傳中…');$('gpBarIn').style.width='0%';
+    const onProgress=p=>{if(p.stage==='pass')msg('☁️ Asking Google for a pass 取得通行證');else if(p.stage==='fix')msg('☁️ Getting the movie ready 整理影片中');
+      else if(p.stage==='send'){const f=p.total?p.loaded/p.total:0;$('gpBarIn').style.width=Math.round(f*100)+'%';msg(`☁️ Uploading 上傳中 ${Math.round(f*100)}% · ${MB(p.loaded)} / ${MB(p.total)} MB`)}
+      else if(p.stage==='album')msg('☁️ Adding to the album 放進相簿 “'+KAPhotos.albumName(bk.author)+'”')};
+    try{const x=await KAPhotos.upload(bk.author,[{blob:file.blob,name:file.name,label:bk.title}],'Story Maker',{onProgress});
+      res.push([bk,x.dup?'✅ Already there 已經上傳過':x.uploaded?`✅ Uploaded 已上傳 · ${MB(file.blob.size)} MB`:'⚠️ Not yet — will try again 還沒上傳,會再試'+(x.error?' ('+String(x.error).slice(0,50)+')':'')])}
+    catch(e){res.push([bk,'⚠️ '+String(e&&e.message||e).slice(0,60)])}}
+  try{lock&&lock.release()}catch(e){}book=null;$('gpBar').style.display='none';V.style.display='none';
+  const good=res.filter(r=>r[1][0]==='✅').length;if(good)SFX('tada');
+  busy(`☁️ Google Photos: ${good} of ${res.length} done 完成 ${good}/${res.length}${stop&&res.length<ids.length?' · stopped 已停':''}<div class="gpList">${res.slice(0,8).map(([b,t])=>`<div><b>${esc(b.title)}</b> <small>${AUTHORS[b.author]?AUTHORS[b.author][0]:''}</small><br>${t}</div>`).join('')}${res.length>8?`<div>+${res.length-8} more 還有 ${res.length-8} 本</div>`:''}</div>`,[['OK 好','go',()=>{unbusy();openLib()}]])}
 function makeMovie(){const V=$('gpPrev');V.width=960;V.height=720;V.style.display='block';$('gpBar').style.display='block';$('gpBarIn').style.width='0%';
   const typed=book.pages.some(p=>p.steps.some(s=>s.t&&!s.rec));
   busy('🎬 Making your book movie… 正在做書的影片…'+sub('Keep this screen open 請不要離開'+(typed?' · Typed words show in bubbles; only recorded 🎤 voices are heard in the movie 打字的話會出現在對話框,錄音的聲音才會在影片裡':'')));
@@ -100,5 +120,5 @@ if(window.BOOK_EMBED){book=window.BOOK_EMBED;$('intro').classList.add('gone');op
 window.__test={state:()=>({screen:[...document.querySelectorAll('.screen.on')].map(s=>s.id)[0],book:book?{pages:book.pages.length,items:book.pages.map(pageItems),title:book.title}:null,pi:ed.pi,sel:ed.sel,playing:ed.playing,version:VERSION}),
   solve:()=>{}};
 // handles for automated playtests (harmless for players)
-window.__sm={openLib,newBook,openEdit,openRead,pickChar,pickBg,pickFx,actSheet,soundSheet,saySheet,shareMenu,makeBookFile,makePictures,makeMovie,bookMovie,addActor,addStep,curPg,ed,theEnd,stepMenu,recSheet,renderPanel,closeSheet,flushSave,saveNow:flushSave,dbGet,SV,
+window.__sm={batchPhotos,setPick,openLib,newBook,openEdit,openRead,pickChar,pickBg,pickFx,actSheet,soundSheet,saySheet,shareMenu,makeBookFile,makePictures,makeMovie,bookMovie,addActor,addStep,curPg,ed,theEnd,stepMenu,recSheet,renderPanel,closeSheet,flushSave,saveNow:flushSave,dbGet,SV,
   get book(){return book},set book(v){book=v},get ES(){return ES},get RS(){return RS},PAGE_SRC_len:()=>PAGE_SRC.length};

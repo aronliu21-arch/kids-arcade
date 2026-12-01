@@ -161,6 +161,12 @@ button:focus-visible,.cell:focus-visible{outline:4px solid #1c7ed6;outline-offse
 @keyframes cpPulse{50%{transform:scale(1.06)}}@media(prefers-reduced-motion:reduce){.cpk .cpUse.ready{animation:none}}
 .cpk{position:relative}.cpAsk{display:none;position:absolute;inset:0;background:#fbf3e2f2;z-index:5;flex-direction:column;align-items:center;justify-content:center;gap:12px;text-align:center;font-size:18px}.cpAsk.on{display:flex}.cpAsk .cpS{width:64px;height:64px}.cpAsk .btn{min-width:160px;min-height:56px;font-size:18px}
 @media(max-height:500px) and (orientation:landscape){.cpk .cpL{flex:0 0 26px;font-size:0;gap:0}.cpk .cpL::before{content:attr(data-ic);font-size:20px}.cpk .cpL .cpNow{display:none}.cpk .cpUse{font-size:13px;padding:0 8px}}
+.pickbar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;justify-content:center;padding:4px 8px}.pickbar:empty{display:none}.pickbar .pbT{font-weight:800}.pickbar .btn:disabled{opacity:.4}
+#lib .book{position:relative}#lib .book .pk{position:absolute;top:6px;right:6px;width:40px;height:40px;border-radius:50%;background:#fff;border:3px solid #1c7ed6;display:grid;place-items:center;font-size:24px;font-weight:900;color:#fff}
+#lib .book.picked{outline:5px solid #1c7ed6;outline-offset:-2px}#lib .book.picked .pk{background:#1c7ed6}#lib .book.noau{opacity:.5}#lib .book.noau .pk{border-color:#868e96;color:#495057;font-size:15px}
+#lib.picking .book.new{display:none}.gpList{max-height:40vh;overflow:hidden;text-align:left;font-size:15px;margin-top:8px;display:grid;gap:6px}
+@media(max-height:500px){.pickbar{flex-wrap:nowrap;padding:2px 6px;gap:6px}.pickbar .pbT{display:none}.pickbar .btn{min-height:44px;padding:0 10px;font-size:15px}}
+@media(max-width:500px){#libGP .gpL{display:none}}
 </style>
 </head>
 <body>
@@ -170,10 +176,11 @@ button:focus-visible,.cell:focus-visible{outline:4px solid #1c7ed6;outline-offse
   <div id="iskip">Tap to skip 點一下跳過</div></div>
 <!-- LIBRARY -->
 <section id="lib" class="screen on">
-  <div class="top"><div class="t">📚 My Books 我的書</div><button class="btn" id="libOpen" title="Open a book file">📥</button><button class="btn" id="voiceBtn">🗣 Voice 聲音</button></div>
+  <div class="top"><div class="t">📚 My Books 我的書</div><button class="btn" id="libOpen" title="Add book files (pick one or many) 加入書檔(可選很多本)">📥</button><button class="btn blue" id="libGP" style="color:#fff">☁️ <span class="gpL">Google </span>Photos</button><button class="btn" id="voiceBtn">🗣 Voice 聲音</button></div>
   <div class="shelf" id="shelf"></div>
   <div class="pager" id="shelfPg"></div>
-  <input type="file" id="fileIn" accept=".html,.htm,.json,text/html,application/json" style="display:none">
+  <div class="pickbar" id="pickBar"></div>
+  <input type="file" id="fileIn" multiple accept=".html,.htm,.json,text/html,application/json" style="display:none">
 </section>
 <!-- EDITOR -->
 <section id="edit" class="screen">
@@ -298,7 +305,7 @@ const spriteOf=(a,media)=>a.txt!=null?textSticker(a.txt,a.col):a.img?sticker(((m
 /* ---- one audio output for everything (so the book movie can record voices + sounds) ---- */
 let OUT=null;function ACX(){AC=AC||new (window.AudioContext||window.webkitAudioContext)();if(AC.state==='suspended')AC.resume();return AC}
 function OUTN(){ACX();if(!OUT){OUT=AC.createGain();OUT.connect(AC.destination)}return OUT}
-const VERSION='v3.14';
+const VERSION='v3.15';
 let book=null,dirty=false;
 
 // story steps → groups that start together (step.with joins the step before)
@@ -641,13 +648,26 @@ async function pageStill(pg,bk,w,withWords){const c=document.createElement('canv
 /* ---------- library ---------- */
 let shelfPage=0,books=[];
 async function openLib(){if(!await ensureSaved())return;book=null;dirty=false;show('lib');books=(await dbAll()).sort((a,b)=>b.updated-a.updated);drawShelf()}
-function drawShelf(){const el=$('shelf'),W0=el.clientWidth-24,H0=el.clientHeight-24;const cw=Math.max(140,Math.min(240,W0/3)),cols=Math.max(1,Math.floor((W0+12)/(cw+12)));
-  const ch=cw*.75+58,rows=Math.max(1,Math.floor((H0+12)/(ch+12))),per=cols*rows,items=[null,...books],pages=Math.max(1,Math.ceil(items.length/per));shelfPage=Math.min(shelfPage,pages-1);
+/* v3.15: pick several books → make each movie and send it to Google Photos */
+let pickMode=false;const picked=new Set();
+function setPick(on){pickMode=on;picked.clear();$('lib').classList.toggle('picking',on);drawPickBar();drawShelf()}
+function drawPickBar(){const pb=$('pickBar');if(!pickMode){pb.innerHTML='';return}const n=picked.size;
+  pb.innerHTML=`<span class="pbT">☁️ Tap books to pick 點書來選 · ${n} picked 已選</span><button class="btn" id="pkAll">✓ All 全選</button><button class="btn" id="pkNo">✗ Cancel 取消</button><button class="btn go" id="pkGo"${n?'':' disabled'}>☁️ Upload ${n} 上傳</button>`;
+  $('pkAll').onclick=()=>{books.forEach(b=>{if(AUTHORS[b.author])picked.add(b.id)});drawPickBar();drawShelf()};$('pkNo').onclick=()=>setPick(false);
+  $('pkGo').onclick=()=>{const ids=books.filter(b=>picked.has(b.id)).map(b=>b.id);setPick(false);batchPhotos(ids)}}
+$('libGP').onclick=async()=>{if(!window.KAPhotos)return toast('Google Photos is not available here 這裡不能用 Google 相簿');
+  try{const st=await KAPhotos.state();if(!st.connected){toast('A parent needs to connect Google once 需要家長連結 Google一次',4000);try{KAPhotos.connect()}catch(e){}return}}catch(e){}
+  if(pickMode)return setPick(false);if(!books.length)return toast('No books yet 還沒有書');setPick(true)};
+function drawShelf(){const el=$('shelf'),W0=el.clientWidth-24,H0=el.clientHeight-24;const cw=Math.max(90,Math.min(240,W0/3,(H0-58)/.75)),cols=Math.max(1,Math.floor((W0+12)/(cw+12)));
+  const ch=cw*.75+58,rows=Math.max(1,Math.floor((H0+12)/(ch+12))),per=cols*rows,items=pickMode?[...books]:[null,...books],pages=Math.max(1,Math.ceil(items.length/per));shelfPage=Math.min(shelfPage,pages-1);
   el.style.gridTemplateColumns=`repeat(${cols},1fr)`;el.style.gridAutoRows=ch+'px';el.innerHTML='';
   items.slice(shelfPage*per,(shelfPage+1)*per).forEach(bk=>{const b=document.createElement('button');
     if(!bk){b.className='book new';b.innerHTML='<span>➕</span>New book<br>做一本新書';b.onclick=newBook}
     else{b.className='book';const A=AUTHORS[bk.author];b.innerHTML=`<div class="cv"></div><b>${esc(bk.title)}</b><small>${A?'✍️ '+A[0]+' · ':''}${bk.pages.length} page${bk.pages.length>1?'s':''} 頁 · ${new Date(bk.updated).toLocaleDateString()}</small>`;
-      b.onclick=()=>bookMenu(bk);pageStill(bk.pages[0],bk,320).then(c=>{const im=new Image();im.src=c.toDataURL('image/jpeg',.7);b.querySelector('.cv').appendChild(im)})}
+      b.onclick=()=>bookMenu(bk);
+      if(pickMode){const ok=!!A;b.classList.toggle('picked',picked.has(bk.id));b.classList.toggle('noau',!ok);b.insertAdjacentHTML('beforeend',`<span class="pk">${ok?(picked.has(bk.id)?'✓':''):'✍️?'}</span>`);
+        b.onclick=()=>{if(!ok)return toast('Pick who wrote this book first (Edit → ✍️ Author) 先選作者',4000);picked.has(bk.id)?picked.delete(bk.id):picked.add(bk.id);drawPickBar();drawShelf()}}
+      pageStill(bk.pages[0],bk,320).then(c=>{const im=new Image();im.src=c.toDataURL('image/jpeg',.7);b.querySelector('.cv').appendChild(im)})}
     el.appendChild(b)});
   $('shelfPg').innerHTML=pages>1?`<button class="btn" id="shP">◀</button><span>${shelfPage+1} / ${pages}</span><button class="btn" id="shN">▶</button>`:'';
   if(pages>1){$('shP').onclick=()=>{shelfPage=(shelfPage-1+pages)%pages;drawShelf()};$('shN').onclick=()=>{shelfPage=(shelfPage+1)%pages;drawShelf()}}}
@@ -665,8 +685,13 @@ function newBook(){const make=au=>{book={id:uid(),title:'My Book 我的書',auth
   b.querySelectorAll('[data-au]').forEach(x=>x.onclick=()=>{closeSheet();make(x.dataset.au)})}
 $('voiceBtn').onclick=()=>{if(window.KAVoice)KAVoice.picker();else toast('Voice picker not available here')};
 $('libOpen').onclick=()=>$('fileIn').click();
-$('fileIn').onchange=async e=>{const f=e.target.files[0];e.target.value='';if(!f)return;let bk=null;try{bk=readBookFile(await f.text())}catch(err){}if(!bk||!bk.pages)return toast('That is not a Story Maker book file 這不是故事工坊的書');bk.media=bk.media||{};try{
-  const exists=(await dbAll()).some(x=>x.id===bk.id);if(exists)bk.id=uid();bk.updated=Date.now();bk.rev=(bk.rev||0)+1;await dbPut(bk);toast('📥 Book added to your shelf! 書放進書架了');openLib()}catch(err){toast('⚠️ Could not add the book — try again 沒有加進去,再試一次')}};
+// v3.15: pick several book files at once; each is added in turn, then one summary
+$('fileIn').onchange=async e=>{const files=[...e.target.files];e.target.value='';if(!files.length)return;let ok=0,bad=[],fail=0;const have=new Set((await dbAll()).map(x=>x.id));
+  for(let i=0;i<files.length;i++){const f=files[i];if(files.length>1)toast(`📥 Adding ${i+1} of ${files.length}… 加入中`,60000);let bk=null;try{bk=readBookFile(await f.text())}catch(err){}
+    if(!bk||!bk.pages){bad.push(f.name);continue}bk.media=bk.media||{};
+    try{if(have.has(bk.id))bk.id=uid();have.add(bk.id);bk.updated=Date.now();bk.rev=(bk.rev||0)+1;await dbPut(bk);ok++}catch(err){fail++}}
+  const msg=[ok?`📥 ${ok} book${ok>1?'s':''} added to your shelf! ${ok} 本書放進書架了`:'',bad.length?`⚠️ Not a Story Maker book 不是故事工坊的書: ${bad.join(', ')}`:'',fail?`⚠️ ${fail} could not be added — try again ${fail} 本沒加進去,再試一次`:''].filter(Boolean).join(' · ');
+  toast(msg,bad.length||fail?6000:3000);if(ok)openLib()};
 function readBookFile(t){t=t.trim();if(t[0]==='{'){const o=JSON.parse(t);return o.pages?o:null}const m=t.match(/window\.BOOK_EMBED=(\{[\s\S]*?\});<\/script>/);return m?JSON.parse(m[1]):null}
 
 /* ---------- editor ---------- */
@@ -1156,6 +1181,26 @@ async function bookMovie(V,onProg){const mime=vidMime();if(!mime)throw new Error
   finally{alive=false;cancelAnimationFrame(raf);stopStage();host.remove();try{OUTN().disconnect(dest)}catch(e){}}
   await new Promise(r=>{rec.onstop=r;rec.stop()});stream.getTracks().forEach(t=>t.stop());
   const type=mime.split(';')[0];return{blob:new Blob(chunks,{type}),name:fileBase()+(type==='video/mp4'?'.mp4':'.webm')}}
+// v3.15: several books in a row — each movie is made, then sent to its author's album; a summary at the end
+async function batchPhotos(ids){if(!ids.length)return;const V=$('gpPrev');V.width=960;V.height=720;const res=[];let stop=false,lock=null;
+  try{lock=await navigator.wakeLock.request('screen')}catch(e){}
+  const stopBtn=()=>[['⏹ Stop after this book 這本做完就停','',function(){stop=true;this.disabled=true;this.innerHTML='Stopping after this book 這本做完就停'}]];
+  for(let i=0;i<ids.length&&!stop;i++){const bk=await dbGet(ids[i]);if(!bk)continue;book=bk;SV.saved[bk.id]=bk.rev||0;
+    const head=`☁️ Book ${i+1} of ${ids.length} 第 ${i+1}/${ids.length} 本<br><b>“${esc(bk.title)}”</b>`;
+    V.style.display='block';$('gpBar').style.display='block';$('gpBarIn').style.width='0%';
+    busy(head+sub('🎬 Making the movie 做影片中 · Keep this screen open 請不要離開'),stopBtn());
+    let file=null;try{file=await bookMovie(V,(a,n)=>{$('gpBarIn').style.width=Math.round(a/n*100)+'%'})}catch(e){console.warn(e)}
+    V.style.display='none';if(!file){res.push([bk,'⚠️ Movie not made 影片沒做成']);continue}
+    const MB=x=>(x/1048576).toFixed(1),msg=t=>{$('gpMsg').innerHTML=head+sub(t)};msg('☁️ Uploading 上傳中…');$('gpBarIn').style.width='0%';
+    const onProgress=p=>{if(p.stage==='pass')msg('☁️ Asking Google for a pass 取得通行證');else if(p.stage==='fix')msg('☁️ Getting the movie ready 整理影片中');
+      else if(p.stage==='send'){const f=p.total?p.loaded/p.total:0;$('gpBarIn').style.width=Math.round(f*100)+'%';msg(`☁️ Uploading 上傳中 ${Math.round(f*100)}% · ${MB(p.loaded)} / ${MB(p.total)} MB`)}
+      else if(p.stage==='album')msg('☁️ Adding to the album 放進相簿 “'+KAPhotos.albumName(bk.author)+'”')};
+    try{const x=await KAPhotos.upload(bk.author,[{blob:file.blob,name:file.name,label:bk.title}],'Story Maker',{onProgress});
+      res.push([bk,x.dup?'✅ Already there 已經上傳過':x.uploaded?`✅ Uploaded 已上傳 · ${MB(file.blob.size)} MB`:'⚠️ Not yet — will try again 還沒上傳,會再試'+(x.error?' ('+String(x.error).slice(0,50)+')':'')])}
+    catch(e){res.push([bk,'⚠️ '+String(e&&e.message||e).slice(0,60)])}}
+  try{lock&&lock.release()}catch(e){}book=null;$('gpBar').style.display='none';V.style.display='none';
+  const good=res.filter(r=>r[1][0]==='✅').length;if(good)SFX('tada');
+  busy(`☁️ Google Photos: ${good} of ${res.length} done 完成 ${good}/${res.length}${stop&&res.length<ids.length?' · stopped 已停':''}<div class="gpList">${res.slice(0,8).map(([b,t])=>`<div><b>${esc(b.title)}</b> <small>${AUTHORS[b.author]?AUTHORS[b.author][0]:''}</small><br>${t}</div>`).join('')}${res.length>8?`<div>+${res.length-8} more 還有 ${res.length-8} 本</div>`:''}</div>`,[['OK 好','go',()=>{unbusy();openLib()}]])}
 function makeMovie(){const V=$('gpPrev');V.width=960;V.height=720;V.style.display='block';$('gpBar').style.display='block';$('gpBarIn').style.width='0%';
   const typed=book.pages.some(p=>p.steps.some(s=>s.t&&!s.rec));
   busy('🎬 Making your book movie… 正在做書的影片…'+sub('Keep this screen open 請不要離開'+(typed?' · Typed words show in bubbles; only recorded 🎤 voices are heard in the movie 打字的話會出現在對話框,錄音的聲音才會在影片裡':'')));
@@ -1170,7 +1215,7 @@ if(window.BOOK_EMBED){book=window.BOOK_EMBED;$('intro').classList.add('gone');op
 window.__test={state:()=>({screen:[...document.querySelectorAll('.screen.on')].map(s=>s.id)[0],book:book?{pages:book.pages.length,items:book.pages.map(pageItems),title:book.title}:null,pi:ed.pi,sel:ed.sel,playing:ed.playing,version:VERSION}),
   solve:()=>{}};
 // handles for automated playtests (harmless for players)
-window.__sm={openLib,newBook,openEdit,openRead,pickChar,pickBg,pickFx,actSheet,soundSheet,saySheet,shareMenu,makeBookFile,makePictures,makeMovie,bookMovie,addActor,addStep,curPg,ed,theEnd,stepMenu,recSheet,renderPanel,closeSheet,flushSave,saveNow:flushSave,dbGet,SV,
+window.__sm={batchPhotos,setPick,openLib,newBook,openEdit,openRead,pickChar,pickBg,pickFx,actSheet,soundSheet,saySheet,shareMenu,makeBookFile,makePictures,makeMovie,bookMovie,addActor,addStep,curPg,ed,theEnd,stepMenu,recSheet,renderPanel,closeSheet,flushSave,saveNow:flushSave,dbGet,SV,
   get book(){return book},set book(v){book=v},get ES(){return ES},get RS(){return RS},PAGE_SRC_len:()=>PAGE_SRC.length};
 /* ---------- opening animation: a crayon pen draws two characters, they pop alive, title bursts in ---------- */
 {
@@ -1243,6 +1288,6 @@ $('intro').addEventListener('click',()=>{if(running)endIntro()});
 }
 </script>
 <script src="../../../tracker.js" data-game="story-maker"></script>
-<div id="kaVer" data-v="3.14" data-d="2026-11-30" style="position:fixed;left:8px;bottom:6px;z-index:2147483000;pointer-events:none;font:700 11px/1.2 system-ui,sans-serif;color:#000;opacity:.7;background:#fffc;padding:3px 8px;font-size:12px;border-radius:999px">v3.14 · 2026-11-30</div>
+<div id="kaVer" data-v="3.15" data-d="2026-11-30" style="position:fixed;left:8px;bottom:6px;z-index:2147483000;pointer-events:none;font:700 11px/1.2 system-ui,sans-serif;color:#000;opacity:.7;background:#fffc;padding:3px 8px;font-size:12px;border-radius:999px">v3.15 · 2026-11-30</div>
 </body>
 </html>

@@ -13,10 +13,11 @@
   <div id="iskip">Tap to skip 點一下跳過</div></div>
 <!-- LIBRARY -->
 <section id="lib" class="screen on">
-  <div class="top"><div class="t">📚 My Books 我的書</div><button class="btn" id="libOpen" title="Open a book file">📥</button><button class="btn" id="voiceBtn">🗣 Voice 聲音</button></div>
+  <div class="top"><div class="t">📚 My Books 我的書</div><button class="btn" id="libOpen" title="Add book files (pick one or many) 加入書檔(可選很多本)">📥</button><button class="btn blue" id="libGP" style="color:#fff">☁️ <span class="gpL">Google </span>Photos</button><button class="btn" id="voiceBtn">🗣 Voice 聲音</button></div>
   <div class="shelf" id="shelf"></div>
   <div class="pager" id="shelfPg"></div>
-  <input type="file" id="fileIn" accept=".html,.htm,.json,text/html,application/json" style="display:none">
+  <div class="pickbar" id="pickBar"></div>
+  <input type="file" id="fileIn" multiple accept=".html,.htm,.json,text/html,application/json" style="display:none">
 </section>
 <!-- EDITOR -->
 <section id="edit" class="screen">
@@ -54,6 +55,6 @@
 <script src="../../../gphotos.js?v=3.9"></script>
 <script>/*@inc js/01-base.js js/02-stage.js js/03-sound.js js/04-store.js js/05-ui.js js/01b-bgmore.js js/06-draw.js js/07-share.js js/09-intro.js*/</script>
 <script src="../../../tracker.js" data-game="story-maker"></script>
-<div id="kaVer" data-v="3.14" data-d="2026-11-30" style="position:fixed;left:8px;bottom:6px;z-index:2147483000;pointer-events:none;font:700 11px/1.2 system-ui,sans-serif;color:#000;opacity:.7;background:#fffc;padding:3px 8px;font-size:12px;border-radius:999px">v3.14 · 2026-11-30</div>
+<div id="kaVer" data-v="3.15" data-d="2026-11-30" style="position:fixed;left:8px;bottom:6px;z-index:2147483000;pointer-events:none;font:700 11px/1.2 system-ui,sans-serif;color:#000;opacity:.7;background:#fffc;padding:3px 8px;font-size:12px;border-radius:999px">v3.15 · 2026-11-30</div>
 </body>
 </html>

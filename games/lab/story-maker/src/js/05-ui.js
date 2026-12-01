@@ -68,13 +68,26 @@ async function pageStill(pg,bk,w,withWords){const c=document.createElement('canv
 /* ---------- library ---------- */
 let shelfPage=0,books=[];
 async function openLib(){if(!await ensureSaved())return;book=null;dirty=false;show('lib');books=(await dbAll()).sort((a,b)=>b.updated-a.updated);drawShelf()}
-function drawShelf(){const el=$('shelf'),W0=el.clientWidth-24,H0=el.clientHeight-24;const cw=Math.max(140,Math.min(240,W0/3)),cols=Math.max(1,Math.floor((W0+12)/(cw+12)));
-  const ch=cw*.75+58,rows=Math.max(1,Math.floor((H0+12)/(ch+12))),per=cols*rows,items=[null,...books],pages=Math.max(1,Math.ceil(items.length/per));shelfPage=Math.min(shelfPage,pages-1);
+/* v3.15: pick several books → make each movie and send it to Google Photos */
+let pickMode=false;const picked=new Set();
+function setPick(on){pickMode=on;picked.clear();$('lib').classList.toggle('picking',on);drawPickBar();drawShelf()}
+function drawPickBar(){const pb=$('pickBar');if(!pickMode){pb.innerHTML='';return}const n=picked.size;
+  pb.innerHTML=`<span class="pbT">☁️ Tap books to pick 點書來選 · ${n} picked 已選</span><button class="btn" id="pkAll">✓ All 全選</button><button class="btn" id="pkNo">✗ Cancel 取消</button><button class="btn go" id="pkGo"${n?'':' disabled'}>☁️ Upload ${n} 上傳</button>`;
+  $('pkAll').onclick=()=>{books.forEach(b=>{if(AUTHORS[b.author])picked.add(b.id)});drawPickBar();drawShelf()};$('pkNo').onclick=()=>setPick(false);
+  $('pkGo').onclick=()=>{const ids=books.filter(b=>picked.has(b.id)).map(b=>b.id);setPick(false);batchPhotos(ids)}}
+$('libGP').onclick=async()=>{if(!window.KAPhotos)return toast('Google Photos is not available here 這裡不能用 Google 相簿');
+  try{const st=await KAPhotos.state();if(!st.connected){toast('A parent needs to connect Google once 需要家長連結 Google一次',4000);try{KAPhotos.connect()}catch(e){}return}}catch(e){}
+  if(pickMode)return setPick(false);if(!books.length)return toast('No books yet 還沒有書');setPick(true)};
+function drawShelf(){const el=$('shelf'),W0=el.clientWidth-24,H0=el.clientHeight-24;const cw=Math.max(90,Math.min(240,W0/3,(H0-58)/.75)),cols=Math.max(1,Math.floor((W0+12)/(cw+12)));
+  const ch=cw*.75+58,rows=Math.max(1,Math.floor((H0+12)/(ch+12))),per=cols*rows,items=pickMode?[...books]:[null,...books],pages=Math.max(1,Math.ceil(items.length/per));shelfPage=Math.min(shelfPage,pages-1);
   el.style.gridTemplateColumns=`repeat(${cols},1fr)`;el.style.gridAutoRows=ch+'px';el.innerHTML='';
   items.slice(shelfPage*per,(shelfPage+1)*per).forEach(bk=>{const b=document.createElement('button');
     if(!bk){b.className='book new';b.innerHTML='<span>➕</span>New book<br>做一本新書';b.onclick=newBook}
     else{b.className='book';const A=AUTHORS[bk.author];b.innerHTML=`<div class="cv"></div><b>${esc(bk.title)}</b><small>${A?'✍️ '+A[0]+' · ':''}${bk.pages.length} page${bk.pages.length>1?'s':''} 頁 · ${new Date(bk.updated).toLocaleDateString()}</small>`;
-      b.onclick=()=>bookMenu(bk);pageStill(bk.pages[0],bk,320).then(c=>{const im=new Image();im.src=c.toDataURL('image/jpeg',.7);b.querySelector('.cv').appendChild(im)})}
+      b.onclick=()=>bookMenu(bk);
+      if(pickMode){const ok=!!A;b.classList.toggle('picked',picked.has(bk.id));b.classList.toggle('noau',!ok);b.insertAdjacentHTML('beforeend',`<span class="pk">${ok?(picked.has(bk.id)?'✓':''):'✍️?'}</span>`);
+        b.onclick=()=>{if(!ok)return toast('Pick who wrote this book first (Edit → ✍️ Author) 先選作者',4000);picked.has(bk.id)?picked.delete(bk.id):picked.add(bk.id);drawPickBar();drawShelf()}}
+      pageStill(bk.pages[0],bk,320).then(c=>{const im=new Image();im.src=c.toDataURL('image/jpeg',.7);b.querySelector('.cv').appendChild(im)})}
     el.appendChild(b)});
   $('shelfPg').innerHTML=pages>1?`<button class="btn" id="shP">◀</button><span>${shelfPage+1} / ${pages}</span><button class="btn" id="shN">▶</button>`:'';
   if(pages>1){$('shP').onclick=()=>{shelfPage=(shelfPage-1+pages)%pages;drawShelf()};$('shN').onclick=()=>{shelfPage=(shelfPage+1)%pages;drawShelf()}}}
@@ -92,8 +105,13 @@ function newBook(){const make=au=>{book={id:uid(),title:'My Book 我的書',auth
   b.querySelectorAll('[data-au]').forEach(x=>x.onclick=()=>{closeSheet();make(x.dataset.au)})}
 $('voiceBtn').onclick=()=>{if(window.KAVoice)KAVoice.picker();else toast('Voice picker not available here')};
 $('libOpen').onclick=()=>$('fileIn').click();
-$('fileIn').onchange=async e=>{const f=e.target.files[0];e.target.value='';if(!f)return;let bk=null;try{bk=readBookFile(await f.text())}catch(err){}if(!bk||!bk.pages)return toast('That is not a Story Maker book file 這不是故事工坊的書');bk.media=bk.media||{};try{
-  const exists=(await dbAll()).some(x=>x.id===bk.id);if(exists)bk.id=uid();bk.updated=Date.now();bk.rev=(bk.rev||0)+1;await dbPut(bk);toast('📥 Book added to your shelf! 書放進書架了');openLib()}catch(err){toast('⚠️ Could not add the book — try again 沒有加進去,再試一次')}};
+// v3.15: pick several book files at once; each is added in turn, then one summary
+$('fileIn').onchange=async e=>{const files=[...e.target.files];e.target.value='';if(!files.length)return;let ok=0,bad=[],fail=0;const have=new Set((await dbAll()).map(x=>x.id));
+  for(let i=0;i<files.length;i++){const f=files[i];if(files.length>1)toast(`📥 Adding ${i+1} of ${files.length}… 加入中`,60000);let bk=null;try{bk=readBookFile(await f.text())}catch(err){}
+    if(!bk||!bk.pages){bad.push(f.name);continue}bk.media=bk.media||{};
+    try{if(have.has(bk.id))bk.id=uid();have.add(bk.id);bk.updated=Date.now();bk.rev=(bk.rev||0)+1;await dbPut(bk);ok++}catch(err){fail++}}
+  const msg=[ok?`📥 ${ok} book${ok>1?'s':''} added to your shelf! ${ok} 本書放進書架了`:'',bad.length?`⚠️ Not a Story Maker book 不是故事工坊的書: ${bad.join(', ')}`:'',fail?`⚠️ ${fail} could not be added — try again ${fail} 本沒加進去,再試一次`:''].filter(Boolean).join(' · ');
+  toast(msg,bad.length||fail?6000:3000);if(ok)openLib()};
 function readBookFile(t){t=t.trim();if(t[0]==='{'){const o=JSON.parse(t);return o.pages?o:null}const m=t.match(/window\.BOOK_EMBED=(\{[\s\S]*?\});<\/script>/);return m?JSON.parse(m[1]):null}
 
 /* ---------- editor ---------- */
