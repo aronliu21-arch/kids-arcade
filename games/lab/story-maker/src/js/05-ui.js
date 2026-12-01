@@ -209,8 +209,17 @@ function addStep(o){const pg=curPg();if(!canStep(pg))return stepsMsg();const s={
 /* ---------- pickers ---------- */
 function pickChar(){const b=sheet('😀 Pick a character 選一個角色',true);pagedGrid(b,CHAR_EMO,e=>cellBtn(`<i style="font-size:34px" aria-hidden="true">${e}</i>`,()=>{closeSheet();addActor({e,s:e.match(/🏰|🏠|🌳/)?.5:.3})},'',CHARN[e]||e),{min:56})}
 const BGTH={};function bgThumb(k){if(BGTH[k])return BGTH[k];const c=document.createElement('canvas');c.width=200;c.height=150;c.getContext('2d').drawImage(bgCanvas(k),0,0,200,150);return BGTH[k]=c.toDataURL('image/jpeg',.7)}
-function pickBg(){const pg=curPg(),b=sheet('🏞️ Background 背景',true);const items=[['__draw','🎨','Draw my own','自己畫'],...BGS];
-  pagedGrid(b,items,it=>it[0]==='__draw'?cellBtn(`<i aria-hidden="true">🎨</i>Draw my own<br>自己畫`,()=>{closeSheet();const cur=pg.bg.startsWith('img:')?book.media[pg.bg.slice(4)]:null;
+async function pickBg(){const pg=curPg(),b=sheet('🏞️ Background 背景',true);
+  // v3.10: the kids' own drawn backgrounds (saved drawings + ones in this book) sit right after "Draw my own"
+  const mine=[],seen=new Set(),add=img=>{if(img&&!seen.has(img)){seen.add(img);mine.push(['__mine',img])}};
+  if(typeof mineAll==='function')(await mineAll('bg')).forEach(x=>add(x.img));
+  book.pages.forEach(p=>{if(String(p.bg).startsWith('img:'))add(book.media[p.bg.slice(4)])});
+  const curImg=pg.bg.startsWith('img:')?book.media[pg.bg.slice(4)]:null;
+  const items=[['__draw','🎨','Draw my own','自己畫'],...mine,...BGS];
+  pagedGrid(b,items,it=>it[0]==='__mine'?cellBtn(`<img src="${it[1]}" alt=""><span>🖼️ Mine 我的</span>`,()=>{
+      let mid=Object.keys(book.media).find(k=>book.media[k]===it[1]);if(!mid){mid=uid();book.media[mid]=it[1]}
+      pg.bg='img:'+mid;pruneMedia(book);touch();closeSheet();mountEdit();toast('🏞️ Background: my drawing 我畫的背景')},curImg===it[1]?'sel':'','My background 我的背景',curImg===it[1]):
+    it[0]==='__draw'?cellBtn(`<i aria-hidden="true">🎨</i>Draw my own<br>自己畫`,()=>{closeSheet();const cur=pg.bg.startsWith('img:')?book.media[pg.bg.slice(4)]:null;
       openDraw('Draw a background 畫背景',cur,img=>{if(!img)return;const mid=uid();book.media[mid]=img;pg.bg='img:'+mid;pruneMedia(book);touch();mountEdit()},false,true)}):
     cellBtn(`<img src="${bgThumb(it[0])}" alt=""><span>${it[1]} ${it[2]}</span>`,()=>{pg.bg=it[0];pruneMedia(book);touch();closeSheet();mountEdit();toast('🏞️ Background: '+it[1]+' '+it[2])},pg.bg===it[0]?'sel':'',`${it[1]} ${it[2]} background 背景`,pg.bg===it[0]),{min:84,ratio:1.15})}
 function pickFx(){const pg=curPg(),b=sheet('✨ Effects 特效 (weather & magic)',true);pagedGrid(b,Object.keys(FXN),k=>cellBtn(`<i aria-hidden="true">${FXI[k]}</i>${FXN[k]}`,()=>{pg.fx=k;touch();closeSheet();renderPanel()},pg.fx===k?'sel':'',FXN[k]+' effect 特效',pg.fx===k),{min:70})}
