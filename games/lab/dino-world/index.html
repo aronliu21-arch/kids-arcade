@@ -1177,7 +1177,7 @@ function dinoDown(o,ev){const svg=$('fieldSvg'),sx=ev.clientX,sy=ev.clientY;let 
   if(!drag){tapDino(o);return;}o.drag=false;o.g.style.opacity='';ghost&&ghost.remove();const t=tabAt(e.clientX,e.clientY);
   if(t){const k=t.dataset.a,A2=AREAS[k];if(t.disabled){SFX.boing();say('That place is still locked. Read more books to open it!','那裡還沒打開。多讀故事書就能打開!');}
    else if(k===(o.d.area||'home')){SFX.boing();say(`${o.d.name} already lives here!`,`${o.d.name}已經住在這裡了!`);}
-   else{o.d.area=k;save();SFX.ding();confetti(20);say(`${o.d.name} moved to the ${A2[1]}!`,`${o.d.name}搬到${A2[2]}了!`);Z.area=k;Z.newest=o.idx;setTimeout(zooStart,250);return;}}
+   else{o.d.area=k;save();SFX.ding();confetti(20);say(`${o.d.name} moved to the ${A2[1]}!`,`${o.d.name}搬到${A2[2]}了!`);setTimeout(()=>{zooStart();const nt=$('zTabs').querySelector(`.tab[data-a="${k}"]`);if(nt){nt.classList.add('hov');setTimeout(()=>nt.classList.remove('hov'),700);}},250);return;}}
   const [,y]=toField(e.clientX,e.clientY);if(!o.fly)o.y=Math.max(Z.H*.3,Math.min(Z.H*.8,y-40*o.s));o.vj=200;SFX.hop();};
  addEventListener('pointermove',mv,{passive:false});addEventListener('pointerup',up);addEventListener('pointercancel',up);}
 function tapDino(o){const d=o.d;if(Z.mode&&!Z.feed&&toyTap(o))return;if(o.jump===0){o.vj=260;SFX.hop();}
@@ -1719,6 +1719,6 @@ window.__test={state:()=>({step:S.step,screen:SCREEN,scene:!!document.querySelec
 </script>
 <script src="../../../tracker.js" data-game="dino-world"></script>
 <!-- version badge: bump data-v on every update -->
-<div id="kaVer" data-v="2.3" data-d="2026-11-26" style="position:fixed;left:8px;bottom:6px;z-index:2147483000;pointer-events:none;font:700 11px/1.2 system-ui,sans-serif;color:#000;opacity:.7;background:#fffc;padding:3px 8px;font-size:12px;border-radius:999px">v2.3 · 2026-11-26</div>
+<div id="kaVer" data-v="2.4" data-d="2026-11-30" style="position:fixed;left:8px;bottom:6px;z-index:2147483000;pointer-events:none;font:700 11px/1.2 system-ui,sans-serif;color:#000;opacity:.7;background:#fffc;padding:3px 8px;font-size:12px;border-radius:999px">v2.4 · 2026-11-30</div>
 <script>(function(){var e=document.getElementById('kaVer');function go(){setTimeout(function(){if(e)e.style.display='none';},400);removeEventListener('pointerdown',go,true);}addEventListener('pointerdown',go,true);})();</script>
 </body></html>
