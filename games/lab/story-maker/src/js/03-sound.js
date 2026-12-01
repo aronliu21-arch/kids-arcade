@@ -54,12 +54,12 @@ function playLine(b,done,opts={}){let fin=false;const end=()=>{if(fin)return;fin
 /* ---- microphone: tap to record (up to 10 s), tap to stop ---- */
 const REC={mr:null,chunks:[],stream:null,t0:0,timer:0};
 function recSupported(){return !!(navigator.mediaDevices&&navigator.mediaDevices.getUserMedia&&window.MediaRecorder)}
-async function recStart(onTick,onDone){if(!recSupported())throw new Error('no mic');stopLines();
+async function recStart(onTick,onDone,max=10){if(!recSupported())throw new Error('no mic');stopLines();
   const stream=await navigator.mediaDevices.getUserMedia({audio:{echoCancellation:true,noiseSuppression:true}});
   const mime=['audio/mp4','audio/webm;codecs=opus','audio/webm'].find(t=>{try{return MediaRecorder.isTypeSupported(t)}catch(e){return false}})||'';
   const mr=new MediaRecorder(stream,mime?{mimeType:mime,audioBitsPerSecond:64000}:undefined);REC.mr=mr;REC.stream=stream;REC.chunks=[];REC.t0=Date.now();
   mr.ondataavailable=e=>{if(e.data&&e.data.size)REC.chunks.push(e.data)};
   mr.onstop=()=>{clearInterval(REC.timer);stream.getTracks().forEach(t=>t.stop());const blob=new Blob(REC.chunks,{type:(mr.mimeType||mime||'audio/mp4').split(';')[0]});
     const fr=new FileReader();fr.onload=()=>onDone(fr.result,(Date.now()-REC.t0)/1000);fr.readAsDataURL(blob);REC.mr=null};
-  mr.start(250);REC.timer=setInterval(()=>{const s=(Date.now()-REC.t0)/1000;onTick&&onTick(s);if(s>=10)recStop()},200)}
+  mr.start(250);REC.timer=setInterval(()=>{const s=(Date.now()-REC.t0)/1000;onTick&&onTick(s);if(s>=max)recStop()},200)}
 function recStop(){try{REC.mr&&REC.mr.state!=='inactive'&&REC.mr.stop()}catch(e){}}

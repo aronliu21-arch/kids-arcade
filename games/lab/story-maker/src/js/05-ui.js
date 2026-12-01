@@ -19,10 +19,19 @@ const SNDMAP=Object.fromEntries(SOUNDS.map(s=>[s[0],s]));
 const IDLE=[['stay','🧍','Stay still','站著'],['bounce','🦘','Bounce','跳跳'],['wander','🚶','Walk around','走來走去'],['fly','🎈','Fly around','飛來飛去']];
 const FXN={none:'None 無',sparkle:'Sparkles 閃亮',stars:'Night stars 星空',rain:'Rain 下雨',storm:'Storm 暴風雨',snow:'Snow 下雪',bubbles:'Bubbles 泡泡',hearts:'Hearts 愛心',confetti:'Confetti 彩帶',candy:'Candy rain 糖果雨',shake:'Earthquake 地震'};
 const FXI={none:'🚫',sparkle:'✨',stars:'🌟',rain:'🌧️',storm:'⛈️',snow:'❄️',bubbles:'🫧',hearts:'💖',confetti:'🎉',candy:'🍬',shake:'💥'};
-const canAdd=pg=>pageItems(pg)<MAXI;
-const fullMsg=()=>toast('This page is full (30) — make a new page! 這頁滿了,加一頁吧!');
-const canStep=pg=>canAdd(pg)&&pg.steps.length<MAXS;
-const stepsMsg=()=>canAdd(curPg())?toast(`${MAXS} moves is the most for one page — make a new page! 一頁最多 ${MAXS} 個步驟,加一頁吧!`):fullMsg();
+const canAdd=pg=>pageItems(pg)<LIM().items;
+const canAudio=pg=>!LIM().audio||pageAudio(pg)<LIM().audio-1;
+// v3.11: a full page shows a big "New page" choice instead of a toast that's easy to miss
+function pageFull(why){const L=LIM(),n=ed.pi+1,b=sheet(`📄 Page ${n} is full! 第 ${n} 頁滿了`);
+  const msg={items:`${L.items} things is the most for one page. 一頁最多 ${L.items} 樣東西。`,moves:`${L.moves} moves is the most for one page. 一頁最多 ${L.moves} 個步驟。`,audio:`This page has lots of talking already. 這一頁已經講很多話了。`}[why]||'';
+  b.innerHTML=`<div class="hint" style="font-size:19px;text-align:center;padding:6px 4px">${msg}<br>Great page! Put the next part of your story on a new page. 很棒!下一段故事放到新的一頁吧!</div>
+   <div class="bigrow"><button class="btn go" id="pfNew" style="min-height:64px;font-size:19px">➕ New page ▶ 新的一頁<br><small>same characters 角色一起來</small></button><button class="btn" id="pfEmpty" style="min-height:64px">📄 Empty page 空白頁</button></div>
+   <div class="bigrow"><button class="btn" id="pfStay">Stay here 留在這頁</button></div>`;
+  $('pfNew').onclick=()=>{closeSheet();addPage(ed.pi+1,true)};$('pfEmpty').onclick=()=>{closeSheet();addPage(ed.pi+1,false)};$('pfStay').onclick=closeSheet;
+  try{SAY('Page full! Let\'s make a new page.')}catch(e){}}
+const fullMsg=()=>pageFull('items');
+const canStep=pg=>canAdd(pg)&&pg.steps.length<LIM().moves;
+const stepsMsg=()=>pageFull(canAdd(curPg())?'moves':'items');
 
 /* ---------- pop-up card ---------- */
 function sheet(title,tall){$('shT').textContent=title;const b=$('shB');b.innerHTML='';$('sheet').querySelector('.card').style.height=tall?'min(100%,640px)':'';$('sheet').classList.add('on');$('shX').onclick=closeSheet;return b}
@@ -131,7 +140,7 @@ const chipWho=a=>!a?'🔊':a.txt!=null?'🔤':a.img?`<img src="${book.media[a.im
 function stepLabel(s){if(s.k==='say'||s.k==='shout'||s.k==='think'){const ic={say:'💬',shout:'📢',think:'💭'}[s.k];return ic+(s.rec?'🎤':'')+' '+esc(s.t||'')}
   if(s.k==='sound')return s.rec?'🎤 sound 聲音':(SNDMAP[s.snd]?SNDMAP[s.snd][1]+' '+SNDMAP[s.snd][2]:'🔊');const A=ACTMAP[s.k];return A?A[1]+' '+A[2]:s.k}
 function renderPanel(){const pg=curPg(),P=$('ePanel'),n=pageItems(pg);if(!pg)return;
-  const ns=pg.steps.length,cnt=`<span class="cnt2${ns>=MAXS?' full':''}">moves ${ns}/${MAXS} 步驟</span><span class="cnt${n>=MAXI?' full':''}">· items ${n}/${MAXI} 項目</span>`;
+  const L=LIM(),ns=pg.steps.length,au=L.audio?Math.round(pageAudio(pg)):0,cnt=`<span class="cnt2${ns>=L.moves?' full':''}">moves ${ns}/${L.moves} 步驟</span><span class="cnt${n>=L.items?' full':''}">· items ${n}/${L.items} 項目</span>${L.audio?`<span class="cnt${au>=L.audio-1?' full':''}">· 🎤 ${au}/${L.audio}s</span>`:''}`;
   if(ed.playing){P.innerHTML=`<div class="stepsH">▶️ Playing page ${ed.pi+1}… 播放中 <span style="flex:1"></span>${cnt}</div><div class="bigrow"><button class="btn red" id="pStop" style="min-height:60px">⏹ Stop 停</button></div><div class="hint">Watch your page come alive! 看你的故事動起來!</div>`;$('pStop').onclick=()=>$('ePlay').onclick();return}
   const a=ed.sel&&actorOf(ed.sel);if(ed.sel&&!a)ED_sel(null);
   let h='';
@@ -148,15 +157,15 @@ function renderPanel(){const pg=curPg(),P=$('ePanel'),n=pageItems(pg);if(!pg)ret
   const tg=ed.together&&ed.togPi===ed.pi;
   h+=`<div class="stepsH">📜 ${pg.steps.length?`<button class="tog${tg?' on':''}" id="pTog" aria-pressed="${tg}">🔗 ${tg?'Same time ON 同時':'Same time 同時'}</button>`:''}${pg.steps.length>1?'<span class="draghint" style="color:#e8590c;font-size:12px;font-weight:800">✋ Drag to reorder 拖曳換順序</span>':''}<span style="flex:1"></span>${cnt}</div><div class="steps" id="pSteps"></div><div class="pager" id="pStepsPg" style="padding:0"></div>`;
   P.innerHTML=h;drawSteps();
-  const on=(id,f)=>{const e=$(id);if(e)e.onclick=f};const need=f=>()=>{if(!canAdd(pg))return fullMsg();f()};const needS=f=>()=>{if(!canStep(pg))return stepsMsg();f()};
+  const on=(id,f)=>{const e=$(id);if(e)e.onclick=f};const need=f=>()=>{if(!canAdd(pg))return fullMsg();f()};const needS=f=>()=>{if(!canStep(pg))return stepsMsg();f()};const needT=f=>()=>{if(!canStep(pg))return stepsMsg();if(!canAudio(pg))return pageFull('audio');f()};
   on('pDraw',need(()=>openDraw('Draw a character 畫角色',null,img=>{if(!img)return;const mid=uid();book.media[mid]=img;addActor({img:mid,s:.42})},true)));
   on('pText',need(()=>askText('🔤 Words on the page 頁面上的文字','','Once upon a time… 從前從前…',v=>{v=v.trim();if(!v)return;addActor({txt:v,col:'#2b2118',x:.5,y:.12+.1*Math.ceil(v.length/16),s:.1*Math.min(3,Math.ceil(v.length/16)),m:'stay'})})));
   if(a&&a.txt!=null){const ch=()=>askText('✏️ Change words 改文字',a.txt,'',v=>{v=v.trim();if(!v)return;a.txt=v;touch();renderPanel()});on('pTxt',ch);on('pTxt2',ch);
     on('pCol',()=>{const L=['#2b2118','#ffffff','#e03131','#f76707','#fcc419','#2f9e44','#1c7ed6','#7048e8','#e64980'];a.col=L[(L.indexOf(a.col||'#2b2118')+1)%L.length];touch();renderPanel()})}
   on('pTog',()=>{const on=!(ed.together&&ed.togPi===ed.pi);ed.together=on;ed.togPi=ed.pi;renderPanel();toast(on?'🔗 Next steps play at the SAME TIME as the step before 接下來的步驟會和上一步同時播放':'⏭ Next steps play one after another 接下來的步驟一個接一個播放',3500)});
-  on('pStk',need(pickChar));on('pBgd',pickBg);on('pFx',pickFx);on('pSnd2',needS(()=>soundSheet(null)));on('pWait',needS(()=>addStep({who:null,k:'wait'})));
+  on('pStk',need(pickChar));on('pBgd',pickBg);on('pFx',pickFx);on('pSnd2',needT(()=>soundSheet(null)));on('pWait',needS(()=>addStep({who:null,k:'wait'})));
   if(a){on('pDone',()=>{ED_sel(null);renderPanel()});on('pName',()=>askText('Name 名字',a.name,'Sparky 小火花',v=>{a.name=v.slice(0,20);touch();renderPanel()}));
-    on('pSay',needS(()=>saySheet(a)));on('pAct',needS(()=>actSheet(a)));on('pSnd',needS(()=>soundSheet(a)));
+    on('pSay',needT(()=>saySheet(a)));on('pAct',needS(()=>actSheet(a)));on('pSnd',needT(()=>soundSheet(a)));
     on('pIdle',()=>{const i=IDLE.findIndex(x=>x[0]===(a.m||'stay'));a.m=IDLE[(i+1)%IDLE.length][0];delete a.air;touch();delete ES.st[a.id];renderPanel()});
     on('pSm',()=>{a.s=clamp(a.s/1.2,.08,.95);touch()});on('pBg',()=>{a.s=clamp(a.s*1.2,.08,.95);touch()});on('pFl',()=>{a.face=-(a.face||1);touch();const s=ES.st[a.id];if(s)s.face=a.face});
     on('pRe',()=>openDraw('Fix your drawing 修改角色',book.media[a.img],img=>{if(!img)return;const mid=uid();book.media[mid]=img;a.img=mid;pruneMedia(book);touch();renderPanel()},true));
@@ -204,6 +213,7 @@ function addStep(o){const pg=curPg();if(!canStep(pg))return stepsMsg();const s={
   // v2.8: "Same time" switch links the new step to the one before (one move per character at a time)
   if(ed.together&&ed.togPi===ed.pi&&pg.steps.length){const grp=groupSteps(pg.steps).pop(),aud=k=>k==='say'||k==='shout'||k==='think'||k==='sound'||k==='wait';
     if(s.who&&!aud(s.k)&&grp.some(x=>x.who===s.who&&!aud(x.k))){const a=actorOf(s.who);setTimeout(()=>toast(`${actorName(a)} is already moving — this move plays next 已經在動了,這個動作排在下一步`,3500),900)}else s.with=true}pg.steps.push(s);touch();stepsPg=99;lastAdded=s.id;renderPanel();previewStep(s);
+  if(LIMS[book.author]){const L=LIM(),why=pageItems(pg)>=L.items?'items':pg.steps.length>=L.moves?'moves':!canAudio(pg)?'audio':'';if(why)setTimeout(()=>{if(!$('sheet').classList.contains('on')&&curPg()===pg)pageFull(why)},2200)}
   const a=s.who&&actorOf(s.who);toast(`✅ Added step ${pg.steps.length} 已加入第 ${pg.steps.length} 步: ${stepLabel(s).replace(/<[^>]+>/g,'')}${a?' — '+actorName(a):''}`)}
 
 /* ---------- pickers ---------- */
@@ -231,20 +241,21 @@ function soundSheet(a){const b=sheet(a?`🔊 What sound does ${a.name||'it'} mak
   const top=document.createElement('div');top.className='bigrow';top.innerHTML=`<button class="rec" id="sRec">🎤 Record a sound 自己錄</button>`;b.appendChild(top);
   const g=document.createElement('div');b.appendChild(g);
   pagedGrid(g,SOUNDS,s=>cellBtn(`<i aria-hidden="true">${s[1]}</i>${s[2]}<br>${s[3]}`,()=>{SFX(s[0]);closeSheet();addStep({who:a?a.id:null,k:'sound',snd:s[0]})},'',`${s[2]} ${s[3]} sound 音效`),{min:62});
-  $('sRec').onclick=()=>recSheet(a?`🎤 ${a.name||'Character'}'s sound`:'🎤 Record a sound 錄聲音',(rec)=>addStep({who:a?a.id:null,k:'sound',rec}))}
+  $('sRec').onclick=()=>recSheet(a?`🎤 ${a.name||'Character'}'s sound`:'🎤 Record a sound 錄聲音',(rec,sec)=>addStep({who:a?a.id:null,k:'sound',rec,sec}))}
+const recMax=()=>{const L=LIM(),pg=curPg();let m=L.rec;if(L.audio&&pg)m=Math.min(m,Math.max(2,Math.floor(L.audio-pageAudio(pg))));return m};
 function recSheet(title,cb){const b=sheet(title);if(!recSupported()){b.innerHTML='<p>This device can’t record here. 這台裝置不能錄音。</p>';return}
-  b.innerHTML=`<div class="bigrow"><button class="rec" id="rcGo">🎤 Tap to record 點一下開始錄</button></div><div class="hint" id="rcMsg" style="text-align:center">Up to 10 seconds 最多 10 秒</div><div class="bigrow" id="rcAfter" style="display:none"><button class="btn" id="rcPlay">▶️ Listen 聽聽看</button><button class="btn" id="rcAgain">🔁 Again 重錄</button><button class="btn go" id="rcUse">✓ Use it 用這個</button></div>`;
-  let clip=null;const go=$('rcGo');
+  b.innerHTML=`<div class="bigrow"><button class="rec" id="rcGo">🎤 Tap to record 點一下開始錄</button></div><div class="hint" id="rcMsg" style="text-align:center">Up to ${recMax()} seconds 最多 ${recMax()} 秒</div><div class="bigrow" id="rcAfter" style="display:none"><button class="btn" id="rcPlay">▶️ Listen 聽聽看</button><button class="btn" id="rcAgain">🔁 Again 重錄</button><button class="btn go" id="rcUse">✓ Use it 用這個</button></div>`;
+  let clip=null,csec=0;const go=$('rcGo'),mx=recMax();
   go.onclick=()=>{if(REC.mr){recStop();return}clip=null;$('rcAfter').style.display='none';
-    recStart(s=>{$('rcMsg').textContent=`● ${s.toFixed(1)} s — tap to stop 點一下停`},(data,secs)=>{go.classList.remove('on');go.textContent='🎤 Tap to record 點一下開始錄';if(secs<.4){$('rcMsg').textContent='Too short — try again 太短了';return}
-      clip=data;$('rcMsg').textContent=`✅ ${secs.toFixed(1)} s`;$('rcAfter').style.display='flex'}).then(()=>{go.classList.add('on');go.textContent='⏹ Stop 停'}).catch(()=>{toast('🎤 Please allow the microphone 請允許使用麥克風')})};
+    recStart(s=>{$('rcMsg').textContent=`● ${s.toFixed(1)} / ${mx} s — tap to stop 點一下停`},(data,secs)=>{go.classList.remove('on');go.textContent='🎤 Tap to record 點一下開始錄';if(secs<.4){$('rcMsg').textContent='Too short — try again 太短了';return}
+      clip=data;csec=+secs.toFixed(1);$('rcMsg').textContent=`✅ ${secs.toFixed(1)} s`;$('rcAfter').style.display='flex'},mx).then(()=>{go.classList.add('on');go.textContent='⏹ Stop 停'}).catch(()=>{toast('🎤 Please allow the microphone 請允許使用麥克風')})};
   $('rcAgain').onclick=()=>go.onclick();
   $('rcPlay').onclick=()=>{if(!clip)return;const mid='tmp';const keep=book.media[mid];book.media[mid]=clip;delete ABUF[mid];playClip(mid,()=>{if(keep)book.media[mid]=keep;else delete book.media[mid]})};
-  $('rcUse').onclick=()=>{if(!clip)return;const mid=uid();book.media[mid]=clip;closeSheet();cb(mid)}}
+  $('rcUse').onclick=()=>{if(!clip)return;const mid=uid();book.media[mid]=clip;closeSheet();cb(mid,csec)}}
 function saySheet(a,edit,mode){if(!a&&!edit)return;
   if(!edit&&!mode){const b=sheet(`💬 How will ${actorName(a)} talk? 要怎麼說話?`);b.innerHTML=`<div class="choose2"><button type="button" id="syType"><i aria-hidden="true">⌨️</i>Type 打字<small style="font-size:13px;font-weight:600">The voice reads it 會念出來</small></button><button type="button" id="syRecord"><i aria-hidden="true">🎤</i>Record 錄音<small style="font-size:13px;font-weight:600">Use your own voice 用自己的聲音</small></button></div>`;
-    $('syType').onclick=()=>saySheet(a,null,'type');$('syRecord').onclick=()=>recSheet(`🎤 What does ${actorName(a)} say? 要說什麼?`,mid=>addStep({who:a.id,k:'say',t:'',rec:mid}));return}const b=sheet(`💬 What does ${a&&a.name||'it'} say? 要說什麼?`);let kind=edit?edit.k:'say',pitch=edit?edit.pitch||1.15:1.15,rec=edit?edit.rec:null;
-  b.innerHTML=`<input class="field" id="syT" maxlength="120" placeholder="Type the words 打字 (or record) …" value="${esc(edit?edit.t:'')}">
+    $('syType').onclick=()=>saySheet(a,null,'type');$('syRecord').onclick=()=>recSheet(`🎤 What does ${actorName(a)} say? 要說什麼?`,(mid,sec)=>addStep({who:a.id,k:'say',t:'',rec:mid,sec}));return}const b=sheet(`💬 What does ${a&&a.name||'it'} say? 要說什麼?`);let kind=edit?edit.k:'say',pitch=edit?edit.pitch||1.15:1.15,rec=edit?edit.rec:null;
+  b.innerHTML=`<input class="field" id="syT" maxlength="${LIM().txt}" placeholder="Type the words 打字 (or record) …" value="${esc(edit?edit.t:'')}">
    <div class="seg" id="syK"><button class="btn" data-k="say">💬 Say 說</button><button class="btn" data-k="shout">📢 Shout 大喊</button><button class="btn" data-k="think">💭 Think 想</button></div>
    <div class="seg" id="syP"><span class="hint" style="align-self:center">🗣 Voice 聲音:</span><button class="btn" data-p="0.8">🐻 Low 低</button><button class="btn" data-p="1.15">🙂 Normal 普通</button><button class="btn" data-p="1.6">🐭 High 高</button><button class="btn" id="syHear">▶️</button></div>
    <div class="bigrow"><button class="rec" id="syRec" style="font-size:17px;min-height:52px">${rec?'🎤 ✅ Recorded — record again 重錄':'🎤 Record my voice 錄我的聲音'}</button>${rec?'<button class="btn" id="syRx">🗑️🎤</button>':''}<button class="btn go" id="syOk" style="min-height:52px">✓ Add 加進去</button></div>
@@ -253,7 +264,7 @@ function saySheet(a,edit,mode){if(!a&&!edit)return;
   b.querySelectorAll('[data-k]').forEach(x=>x.onclick=()=>{kind=x.dataset.k;segs()});b.querySelectorAll('[data-p]').forEach(x=>x.onclick=()=>{pitch=+x.dataset.p;segs();const t=$('syT').value.trim();if(t)SAY(t,{pitch})});
   $('syHear').onclick=()=>{const t=$('syT').value.trim();if(t)SAY(t,{pitch});else toast('Type some words first 先打字')};
   const keep=()=>({t:$('syT').value.trim(),kind,pitch});
-  $('syRec').onclick=()=>{const k=keep();recSheet('🎤 Say it! 說說看',mid=>{rec=mid;const st={who:a?a.id:edit.who,k:k.kind,t:k.t,pitch:k.pitch,rec};if(edit){Object.assign(edit,st);touch();renderPanel();previewStep(edit)}else addStep(st)})};
+  $('syRec').onclick=()=>{const k=keep();recSheet('🎤 Say it! 說說看',(mid,sec)=>{rec=mid;const st={who:a?a.id:edit.who,k:k.kind,t:k.t,pitch:k.pitch,rec,sec};if(edit){Object.assign(edit,st);touch();renderPanel();previewStep(edit)}else addStep(st)})};
   if($('syRx'))$('syRx').onclick=()=>{rec=null;if(edit){delete edit.rec;pruneMedia(book);touch()}saySheet(a,edit)};
   $('syOk').onclick=()=>{const k=keep();if(!k.t&&!rec){toast('Type words or record your voice 打字或錄音');return}const st={k:k.kind,t:k.t,pitch:k.pitch};if(rec)st.rec=rec;
     closeSheet();if(edit){delete edit.rec;Object.assign(edit,st);touch();renderPanel();previewStep(edit)}else addStep({who:a.id,...st})};
