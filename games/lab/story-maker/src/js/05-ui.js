@@ -85,6 +85,7 @@ function drawShelf(){const el=$('shelf'),W0=el.clientWidth-24,H0=el.clientHeight
     if(!bk){b.className='book new';b.innerHTML='<span>➕</span>New book<br>做一本新書';b.onclick=newBook}
     else{b.className='book';const A=AUTHORS[bk.author];b.innerHTML=`<div class="cv"></div><b>${esc(bk.title)}</b><small>${A?'✍️ '+A[0]+' · ':''}${bk.pages.length} page${bk.pages.length>1?'s':''} 頁 · ${new Date(bk.updated).toLocaleDateString()}</small>`;
       b.onclick=()=>bookMenu(bk);
+      if(bk.gp){const fresh=(bk.rev||0)<=bk.gp.rev;b.insertAdjacentHTML('beforeend',`<span class="gpb ${fresh?'ok':'old'}" title="${new Date(bk.gp.at).toLocaleString()}">${fresh?'☁️✓<i> Uploaded 已上傳</i>':'☁️✏️<i> Changed 改過了</i>'}</span>`)}
       if(pickMode){const ok=!!A;b.classList.toggle('picked',picked.has(bk.id));b.classList.toggle('noau',!ok);b.insertAdjacentHTML('beforeend',`<span class="pk">${ok?(picked.has(bk.id)?'✓':''):'✍️?'}</span>`);
         b.onclick=()=>{if(!ok)return toast('Pick who wrote this book first (Edit → ✍️ Author) 先選作者',4000);picked.has(bk.id)?picked.delete(bk.id):picked.add(bk.id);drawPickBar();drawShelf()}}
       pageStill(bk.pages[0],bk,320).then(c=>{const im=new Image();im.src=c.toDataURL('image/jpeg',.7);b.querySelector('.cv').appendChild(im)})}

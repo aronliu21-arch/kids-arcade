@@ -167,6 +167,8 @@ button:focus-visible,.cell:focus-visible{outline:4px solid #1c7ed6;outline-offse
 #lib.picking .book.new{display:none}.gpList{max-height:40vh;overflow:hidden;text-align:left;font-size:15px;margin-top:8px;display:grid;gap:6px}
 @media(max-height:500px){.pickbar{flex-wrap:nowrap;padding:2px 6px;gap:6px}.pickbar .pbT{display:none}.pickbar .btn{min-height:44px;padding:0 10px;font-size:15px}}
 @media(max-width:500px){#libGP .gpL{display:none}}
+#lib .book .gpb{position:absolute;top:8px;left:8px;padding:3px 8px;border-radius:999px;font-size:12px;font-weight:800;color:#fff;box-shadow:0 1px 3px #0004;pointer-events:none;max-width:calc(100% - 60px);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}#lib .book .gpb.ok{background:#2f9e44}#lib .book .gpb.old{background:#e8590c}
+#lib .book .gpb i{font-style:normal}@media(max-width:500px){#lib .book .gpb i{display:none}#voiceBtn .gpL{display:none}}
 </style>
 </head>
 <body>
@@ -176,7 +178,7 @@ button:focus-visible,.cell:focus-visible{outline:4px solid #1c7ed6;outline-offse
   <div id="iskip">Tap to skip 點一下跳過</div></div>
 <!-- LIBRARY -->
 <section id="lib" class="screen on">
-  <div class="top"><div class="t">📚 My Books 我的書</div><button class="btn" id="libOpen" title="Add book files (pick one or many) 加入書檔(可選很多本)">📥</button><button class="btn blue" id="libGP" style="color:#fff">☁️ <span class="gpL">Google </span>Photos</button><button class="btn" id="voiceBtn">🗣 Voice 聲音</button></div>
+  <div class="top"><div class="t">📚 My Books 我的書</div><button class="btn" id="libOpen" title="Add book files (pick one or many) 加入書檔(可選很多本)">📥</button><button class="btn blue" id="libGP" style="color:#fff">☁️ <span class="gpL">Google </span>Photos</button><button class="btn" id="voiceBtn">🗣<span class="gpL"> Voice 聲音</span></button></div>
   <div class="shelf" id="shelf"></div>
   <div class="pager" id="shelfPg"></div>
   <div class="pickbar" id="pickBar"></div>
@@ -305,7 +307,7 @@ const spriteOf=(a,media)=>a.txt!=null?textSticker(a.txt,a.col):a.img?sticker(((m
 /* ---- one audio output for everything (so the book movie can record voices + sounds) ---- */
 let OUT=null;function ACX(){AC=AC||new (window.AudioContext||window.webkitAudioContext)();if(AC.state==='suspended')AC.resume();return AC}
 function OUTN(){ACX();if(!OUT){OUT=AC.createGain();OUT.connect(AC.destination)}return OUT}
-const VERSION='v3.15';
+const VERSION='v3.16';
 let book=null,dirty=false;
 
 // story steps → groups that start together (step.with joins the step before)
@@ -665,6 +667,7 @@ function drawShelf(){const el=$('shelf'),W0=el.clientWidth-24,H0=el.clientHeight
     if(!bk){b.className='book new';b.innerHTML='<span>➕</span>New book<br>做一本新書';b.onclick=newBook}
     else{b.className='book';const A=AUTHORS[bk.author];b.innerHTML=`<div class="cv"></div><b>${esc(bk.title)}</b><small>${A?'✍️ '+A[0]+' · ':''}${bk.pages.length} page${bk.pages.length>1?'s':''} 頁 · ${new Date(bk.updated).toLocaleDateString()}</small>`;
       b.onclick=()=>bookMenu(bk);
+      if(bk.gp){const fresh=(bk.rev||0)<=bk.gp.rev;b.insertAdjacentHTML('beforeend',`<span class="gpb ${fresh?'ok':'old'}" title="${new Date(bk.gp.at).toLocaleString()}">${fresh?'☁️✓<i> Uploaded 已上傳</i>':'☁️✏️<i> Changed 改過了</i>'}</span>`)}
       if(pickMode){const ok=!!A;b.classList.toggle('picked',picked.has(bk.id));b.classList.toggle('noau',!ok);b.insertAdjacentHTML('beforeend',`<span class="pk">${ok?(picked.has(bk.id)?'✓':''):'✍️?'}</span>`);
         b.onclick=()=>{if(!ok)return toast('Pick who wrote this book first (Edit → ✍️ Author) 先選作者',4000);picked.has(bk.id)?picked.delete(bk.id):picked.add(bk.id);drawPickBar();drawShelf()}}
       pageStill(bk.pages[0],bk,320).then(c=>{const im=new Image();im.src=c.toDataURL('image/jpeg',.7);b.querySelector('.cv').appendChild(im)})}
@@ -1114,6 +1117,8 @@ async function shareMenu(){if(!await ensureSaved())return;const b=sheet('📤 Sh
   if($('smMovie'))$('smMovie').onclick=()=>{closeSheet();makeMovie()};$('smPics').onclick=()=>{closeSheet();makePictures()};$('smFile').onclick=()=>{closeSheet();makeBookFile()}}
 
 // Google Photos album (shared arcade uploader), shown after a movie or pictures are made
+// v3.16: remember on the book when it reached Google Photos (rev at upload) so the shelf can show ☁️✓ / ☁️✏️
+async function markUploaded(bk){if(!bk)return;const gp={rev:bk.rev||0,at:Date.now()};bk.gp=gp;try{const cur=await dbGet(bk.id);if(cur){cur.gp=gp;await dbPut(cur)}}catch(e){console.warn('markUploaded',e)}}
 function gpButton(items,label){if(!window.KAPhotos||!AUTHORS[book.author])return null;return['☁️ Google album 上傳相簿','blue',function(){
   if(!KAPhotos.isConnected()){toast('A parent needs to connect Google once 需要家長連結 Google一次',4000);try{KAPhotos.connect()}catch(e){}return}
   const btn=this,keepMsg=$('gpMsg').innerHTML,keep=[...$('gpBtns').children],tot=items.reduce((t,f)=>t+f.blob.size,0),MB=x=>(x/1048576).toFixed(1);
@@ -1126,7 +1131,7 @@ function gpButton(items,label){if(!window.KAPhotos||!AUTHORS[book.author])return
     else if(p.stage==='album'){bar(p.i/(p.n||1));$('gpMsg').innerHTML='☁️ Adding to the album… 放進相簿中'+sub('“'+KAPhotos.albumName(book.author)+'”'+lab)}};
   const back=(line,ok)=>{$('gpBar').style.display='none';$('gpMsg').innerHTML=line+'<hr style="border:0;border-top:1px solid #fff3;margin:10px 0">'+keepMsg;$('gpBtns').innerHTML='';keep.forEach(n=>{if(!(ok&&n===btn))$('gpBtns').appendChild(n)})};
   const retry=()=>{busy('☁️ Trying again… 再試一次');bar(0);KAPhotos.flush({onProgress}).then(()=>done({uploaded:KAPhotos.lastError()?0:1,error:KAPhotos.lastError()}))};
-  const done=x=>{if(x.uploaded){back(`✅ Saved to Google Photos 已存到 Google 相簿`+sub('Album 相簿: “'+KAPhotos.albumName(book.author)+'” · '+MB(tot)+' MB'),true);SFX('tada')}
+  const bk0=book;const done=x=>{if(x.uploaded){markUploaded(bk0);back(`✅ Saved to Google Photos 已存到 Google 相簿`+sub('Album 相簿: “'+KAPhotos.albumName(book.author)+'” · '+MB(tot)+' MB'),true);SFX('tada')}
     else{back('⚠️ Upload didn’t finish 沒有上傳完成'+sub((x.error||'unknown error')+' · It stays on this iPad and will try again 會保留並自動再試'),true);
       const r=document.createElement('button');r.className='btn blue';r.style.cssText='font-size:20px;min-height:58px;color:#fff';r.innerHTML='🔁 Try again 再試一次';r.onclick=retry;$('gpBtns').prepend(r)}};
   KAPhotos.upload(book.author,items.map(f=>({blob:f.blob,name:f.name,label})),'Story Maker',{onProgress}).then(x=>x.dup?done({uploaded:1}):done(x)).catch(e=>done({uploaded:0,error:String(e&&e.message||e)}))}]}
@@ -1196,7 +1201,7 @@ async function batchPhotos(ids){if(!ids.length)return;const V=$('gpPrev');V.widt
       else if(p.stage==='send'){const f=p.total?p.loaded/p.total:0;$('gpBarIn').style.width=Math.round(f*100)+'%';msg(`☁️ Uploading 上傳中 ${Math.round(f*100)}% · ${MB(p.loaded)} / ${MB(p.total)} MB`)}
       else if(p.stage==='album')msg('☁️ Adding to the album 放進相簿 “'+KAPhotos.albumName(bk.author)+'”')};
     try{const x=await KAPhotos.upload(bk.author,[{blob:file.blob,name:file.name,label:bk.title}],'Story Maker',{onProgress});
-      res.push([bk,x.dup?'✅ Already there 已經上傳過':x.uploaded?`✅ Uploaded 已上傳 · ${MB(file.blob.size)} MB`:'⚠️ Not yet — will try again 還沒上傳,會再試'+(x.error?' ('+String(x.error).slice(0,50)+')':'')])}
+      if(x.dup||x.uploaded)await markUploaded(bk);res.push([bk,x.dup?'✅ Already there 已經上傳過':x.uploaded?`✅ Uploaded 已上傳 · ${MB(file.blob.size)} MB`:'⚠️ Not yet — will try again 還沒上傳,會再試'+(x.error?' ('+String(x.error).slice(0,50)+')':'')])}
     catch(e){res.push([bk,'⚠️ '+String(e&&e.message||e).slice(0,60)])}}
   try{lock&&lock.release()}catch(e){}book=null;$('gpBar').style.display='none';V.style.display='none';
   const good=res.filter(r=>r[1][0]==='✅').length;if(good)SFX('tada');
@@ -1288,6 +1293,6 @@ $('intro').addEventListener('click',()=>{if(running)endIntro()});
 }
 </script>
 <script src="../../../tracker.js" data-game="story-maker"></script>
-<div id="kaVer" data-v="3.15" data-d="2026-11-30" style="position:fixed;left:8px;bottom:6px;z-index:2147483000;pointer-events:none;font:700 11px/1.2 system-ui,sans-serif;color:#000;opacity:.7;background:#fffc;padding:3px 8px;font-size:12px;border-radius:999px">v3.15 · 2026-11-30</div>
+<div id="kaVer" data-v="3.16" data-d="2026-11-30" style="position:fixed;left:8px;bottom:6px;z-index:2147483000;pointer-events:none;font:700 11px/1.2 system-ui,sans-serif;color:#000;opacity:.7;background:#fffc;padding:3px 8px;font-size:12px;border-radius:999px">v3.16 · 2026-11-30</div>
 </body>
 </html>

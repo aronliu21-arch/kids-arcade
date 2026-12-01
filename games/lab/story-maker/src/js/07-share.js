@@ -19,6 +19,8 @@ async function shareMenu(){if(!await ensureSaved())return;const b=sheet('📤 Sh
   if($('smMovie'))$('smMovie').onclick=()=>{closeSheet();makeMovie()};$('smPics').onclick=()=>{closeSheet();makePictures()};$('smFile').onclick=()=>{closeSheet();makeBookFile()}}
 
 // Google Photos album (shared arcade uploader), shown after a movie or pictures are made
+// v3.16: remember on the book when it reached Google Photos (rev at upload) so the shelf can show ☁️✓ / ☁️✏️
+async function markUploaded(bk){if(!bk)return;const gp={rev:bk.rev||0,at:Date.now()};bk.gp=gp;try{const cur=await dbGet(bk.id);if(cur){cur.gp=gp;await dbPut(cur)}}catch(e){console.warn('markUploaded',e)}}
 function gpButton(items,label){if(!window.KAPhotos||!AUTHORS[book.author])return null;return['☁️ Google album 上傳相簿','blue',function(){
   if(!KAPhotos.isConnected()){toast('A parent needs to connect Google once 需要家長連結 Google一次',4000);try{KAPhotos.connect()}catch(e){}return}
   const btn=this,keepMsg=$('gpMsg').innerHTML,keep=[...$('gpBtns').children],tot=items.reduce((t,f)=>t+f.blob.size,0),MB=x=>(x/1048576).toFixed(1);
@@ -31,7 +33,7 @@ function gpButton(items,label){if(!window.KAPhotos||!AUTHORS[book.author])return
     else if(p.stage==='album'){bar(p.i/(p.n||1));$('gpMsg').innerHTML='☁️ Adding to the album… 放進相簿中'+sub('“'+KAPhotos.albumName(book.author)+'”'+lab)}};
   const back=(line,ok)=>{$('gpBar').style.display='none';$('gpMsg').innerHTML=line+'<hr style="border:0;border-top:1px solid #fff3;margin:10px 0">'+keepMsg;$('gpBtns').innerHTML='';keep.forEach(n=>{if(!(ok&&n===btn))$('gpBtns').appendChild(n)})};
   const retry=()=>{busy('☁️ Trying again… 再試一次');bar(0);KAPhotos.flush({onProgress}).then(()=>done({uploaded:KAPhotos.lastError()?0:1,error:KAPhotos.lastError()}))};
-  const done=x=>{if(x.uploaded){back(`✅ Saved to Google Photos 已存到 Google 相簿`+sub('Album 相簿: “'+KAPhotos.albumName(book.author)+'” · '+MB(tot)+' MB'),true);SFX('tada')}
+  const bk0=book;const done=x=>{if(x.uploaded){markUploaded(bk0);back(`✅ Saved to Google Photos 已存到 Google 相簿`+sub('Album 相簿: “'+KAPhotos.albumName(book.author)+'” · '+MB(tot)+' MB'),true);SFX('tada')}
     else{back('⚠️ Upload didn’t finish 沒有上傳完成'+sub((x.error||'unknown error')+' · It stays on this iPad and will try again 會保留並自動再試'),true);
       const r=document.createElement('button');r.className='btn blue';r.style.cssText='font-size:20px;min-height:58px;color:#fff';r.innerHTML='🔁 Try again 再試一次';r.onclick=retry;$('gpBtns').prepend(r)}};
   KAPhotos.upload(book.author,items.map(f=>({blob:f.blob,name:f.name,label})),'Story Maker',{onProgress}).then(x=>x.dup?done({uploaded:1}):done(x)).catch(e=>done({uploaded:0,error:String(e&&e.message||e)}))}]}
@@ -101,7 +103,7 @@ async function batchPhotos(ids){if(!ids.length)return;const V=$('gpPrev');V.widt
       else if(p.stage==='send'){const f=p.total?p.loaded/p.total:0;$('gpBarIn').style.width=Math.round(f*100)+'%';msg(`☁️ Uploading 上傳中 ${Math.round(f*100)}% · ${MB(p.loaded)} / ${MB(p.total)} MB`)}
       else if(p.stage==='album')msg('☁️ Adding to the album 放進相簿 “'+KAPhotos.albumName(bk.author)+'”')};
     try{const x=await KAPhotos.upload(bk.author,[{blob:file.blob,name:file.name,label:bk.title}],'Story Maker',{onProgress});
-      res.push([bk,x.dup?'✅ Already there 已經上傳過':x.uploaded?`✅ Uploaded 已上傳 · ${MB(file.blob.size)} MB`:'⚠️ Not yet — will try again 還沒上傳,會再試'+(x.error?' ('+String(x.error).slice(0,50)+')':'')])}
+      if(x.dup||x.uploaded)await markUploaded(bk);res.push([bk,x.dup?'✅ Already there 已經上傳過':x.uploaded?`✅ Uploaded 已上傳 · ${MB(file.blob.size)} MB`:'⚠️ Not yet — will try again 還沒上傳,會再試'+(x.error?' ('+String(x.error).slice(0,50)+')':'')])}
     catch(e){res.push([bk,'⚠️ '+String(e&&e.message||e).slice(0,60)])}}
   try{lock&&lock.release()}catch(e){}book=null;$('gpBar').style.display='none';V.style.display='none';
   const good=res.filter(r=>r[1][0]==='✅').length;if(good)SFX('tada');
