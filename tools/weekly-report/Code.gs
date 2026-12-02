@@ -461,7 +461,7 @@ if (typeof module !== "undefined") module.exports = { buildReport: buildReport, 
 
 /* Removes rows recorded from games that only appear on the Tester page (parent test play). */
 function removeTesterGames() {
-  var TESTER_ONLY = ["life-skills", "story-maker", "idea-studio", "wand-writing", "cursive-quest", "doodle-studio", "song-blocks", "setup-test"];
+  var TESTER_ONLY = ["life-skills", "story-maker", "idea-studio", "wand-writing", "cursive-quest", "doodle-studio", "song-blocks", "piano", "setup-test"];
   var ss = sheet_(), report = [];
   ["Answers", "Time"].forEach(function (name) {
     var sh = ss.getSheetByName(name), v = sh.getDataRange().getValues(), head = v[0], gi = head.indexOf("game");

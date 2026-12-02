@@ -1,0 +1,397 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<title>Piano Pals 小小鋼琴家</title>
+<style>
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent;-webkit-user-select:none;user-select:none}
+:root{--bg:#1b1f3b;--card:#2b3163;--gold:#ffd43b;--nora:#7048e8;--lucas:#f76707;--milo:#2f9e44;--k:#5f3dc4}
+html,body{margin:0;height:100%;overflow:hidden;background:var(--bg);color:#fff;font-family:-apple-system,system-ui,"PingFang TC",sans-serif;overscroll-behavior:none}
+button{font:inherit;color:inherit;border:0;border-radius:14px;cursor:pointer;min-width:48px;min-height:48px;touch-action:manipulation}
+.scr{position:fixed;inset:0;display:none;flex-direction:column;height:100dvh}
+.scr.on{display:flex}
+/* zhuyin, Taiwan textbook style: zhuyin to the right of each character, tone to the right of the zhuyin */
+.zc{display:inline-flex;align-items:center;vertical-align:middle;line-height:1}
+.zyb{display:inline-flex;align-items:center;margin-left:.04em;margin-right:.08em}
+.zys{display:inline-flex;flex-direction:column;align-items:center;font-size:.36em;line-height:1.02;font-weight:500}
+.zyt{font-size:.36em;font-weight:500;align-self:center;margin-left:.05em}
+.zyl{font-size:.32em;line-height:.6}
+.en{display:block;font-size:.62em;opacity:.8;font-weight:600;margin-top:2px}
+.zh{display:inline}
+/* intro */
+#sIntro{align-items:center;justify-content:center;gap:2.5vh;text-align:center;padding:16px}
+#sIntro h1{margin:0;font-size:clamp(30px,7vmin,60px);text-shadow:0 4px 0 #000a}
+.toy{display:flex;gap:4px;height:clamp(70px,22vmin,170px)}
+.toy i{width:clamp(26px,7vmin,60px);border-radius:0 0 10px 10px;background:#fff;box-shadow:0 5px 0 #0006;animation:bob 1.6s ease-in-out infinite;border-top:8px solid var(--c)}
+@keyframes bob{50%{transform:translateY(-10px)}}
+.go{background:var(--gold);color:#222;font-size:clamp(20px,4.5vmin,30px);font-weight:800;padding:10px 28px;box-shadow:0 6px 0 #b08900}
+@media (prefers-reduced-motion:reduce){.toy i{animation:none}}
+/* kid picker */
+#sKids{align-items:center;justify-content:center;gap:2.4vh;padding:12px;text-align:center}
+#sKids h2{margin:0;font-size:clamp(22px,5vmin,34px)}
+.kids{display:flex;gap:14px;flex-wrap:wrap;justify-content:center}
+.kid{width:clamp(110px,26vmin,170px);height:clamp(96px,24vmin,160px);font-size:clamp(18px,4vmin,26px);font-weight:800;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;box-shadow:0 6px 0 #0006}
+.kid b{font-size:1.9em;line-height:1}
+.kid.nora{background:var(--nora)}.kid.lucas{background:var(--lucas)}.kid.milo{background:var(--milo)}
+.row{display:flex;gap:10px;flex-wrap:wrap;justify-content:center}
+.small{background:#ffffff1f;padding:4px 14px;font-size:15px;font-weight:700}
+/* top bar */
+.bar{flex:0 0 auto;display:flex;align-items:center;gap:8px;padding:6px 8px;padding-top:max(6px,env(safe-area-inset-top));background:#0003}
+.bar .t{flex:1;min-width:0;font-weight:800;font-size:clamp(15px,3.6vmin,22px);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ib{background:#ffffff1f;font-size:22px;padding:0;width:48px}
+.badge{border-radius:999px;padding:4px 12px;font-weight:800;background:var(--k);box-shadow:0 0 0 2px var(--gold);white-space:nowrap}
+/* mission map */
+#grid{flex:1;min-height:0;display:grid;gap:clamp(6px,1.6vmin,14px);padding:clamp(8px,2vmin,18px);grid-template-columns:repeat(3,1fr);grid-auto-rows:1fr}
+@media (orientation:landscape){#grid{grid-template-columns:repeat(5,1fr)}}
+.ms{background:var(--card);border-radius:18px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;padding:4px;text-align:center;font-weight:800;font-size:clamp(12px,2.6vmin,19px);box-shadow:0 5px 0 #0006;border:3px solid transparent;min-height:0;overflow:hidden}
+.ms .ic{font-size:2em;line-height:1.1}
+.ms .st{color:var(--gold);letter-spacing:1px;font-size:1.05em}
+.ms.next{border-color:var(--gold)}
+.ms.lock{opacity:.45}
+.ms .en{font-size:.72em}
+/* play */
+#stage{flex:1;min-height:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1vh;padding:4px 10px;text-align:center}
+#prompt{font-weight:800;font-size:clamp(18px,4.4vmin,30px)}
+#show{width:100%;flex:1;min-height:0;display:flex;align-items:center;justify-content:center}
+#show svg{max-width:100%;max-height:100%;display:block}
+.bub{display:flex;gap:clamp(4px,1.2vmin,10px);justify-content:center;flex-wrap:nowrap}
+.bub span{width:clamp(34px,9vmin,70px);height:clamp(34px,9vmin,70px);border-radius:50%;display:flex;align-items:center;justify-content:center;font-weight:900;font-size:clamp(18px,5vmin,38px);color:#222;background:var(--c);box-shadow:0 4px 0 #0005;transition:transform .15s,opacity .2s}
+.bub span.done{opacity:.3;transform:scale(.8)}
+.bub span.now{transform:scale(1.25);box-shadow:0 0 0 4px #fff,0 0 22px 6px var(--gold)}
+.big{width:clamp(80px,22vmin,170px);height:clamp(80px,22vmin,170px);border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:clamp(46px,13vmin,110px);font-weight:900;color:#222;background:var(--c,#fff);box-shadow:0 6px 0 #0006}
+#msg{min-height:1.3em;font-weight:800;font-size:clamp(15px,3.4vmin,22px);color:var(--gold)}
+#prog{flex:0 0 90px;height:12px;border-radius:6px;background:#ffffff22;overflow:hidden}
+#prog i{display:block;height:100%;width:0;background:var(--gold);transition:width .3s}
+.cta{background:var(--gold);color:#222;font-weight:800;font-size:clamp(17px,3.8vmin,24px);padding:6px 22px;box-shadow:0 5px 0 #b08900}
+/* keyboard */
+#kb{flex:0 0 auto;position:relative;height:min(42dvh,300px);margin:0 auto 0;width:min(100%,900px);display:flex;padding:0 4px max(6px,env(safe-area-inset-bottom));touch-action:none}
+@media (orientation:landscape) and (max-height:500px){#kb{height:38dvh}#prompt{font-size:17px}#prompt .en{display:inline;margin-left:8px}#msg{min-height:0;font-size:15px}#stage{gap:2px}.teach{flex-direction:row!important}.zys,.zyt{font-size:.42em}.big{width:52px;height:52px;font-size:32px}}
+.wk{flex:1;position:relative;background:linear-gradient(#fff,#f1f3f5);border:2px solid #222;border-radius:0 0 12px 12px;margin:0 1px;display:flex;flex-direction:column;justify-content:flex-end;align-items:center;padding-bottom:8px;color:#222;font-weight:900;font-size:clamp(14px,3.6vmin,26px);touch-action:none}
+.wk .dot{width:62%;max-width:44px;aspect-ratio:1;border-radius:50%;background:var(--c);display:none;align-items:center;justify-content:center}
+.wk.col .dot{display:flex}
+.wk .lt{visibility:hidden}
+.wk.lab .lt{visibility:visible}
+.bk{position:absolute;top:0;height:58%;background:linear-gradient(#444,#111);border-radius:0 0 8px 8px;z-index:2;border:2px solid #000;touch-action:none}
+.wk.down,.bk.down{filter:brightness(.82);transform:translateY(3px)}
+.wk.glow{box-shadow:inset 0 -60px 40px -20px var(--c),0 0 18px 4px var(--gold);border-color:var(--gold)}
+.wk.ok{background:linear-gradient(#d3f9d8,#8ce99a)}
+.wk.bad{background:linear-gradient(#ffe3e3,#ffa8a8)}
+/* result */
+#sRes{align-items:center;justify-content:center;gap:1.6vh;padding:12px;text-align:center}
+#rStars{font-size:clamp(40px,11vmin,80px);color:var(--gold);letter-spacing:4px;line-height:1}
+#rTitle{font-size:clamp(20px,5vmin,34px);font-weight:900}
+#rTip{background:var(--card);border-radius:14px;padding:8px 14px;max-width:640px;font-size:clamp(14px,3.2vmin,19px);font-weight:600}
+#sRes .row button{padding:6px 18px;font-weight:800;font-size:clamp(15px,3.4vmin,20px)}
+.b2{background:#ffffff26}
+#hint{position:fixed;left:0;right:0;bottom:6px;text-align:center;font-size:13px;font-weight:700;opacity:.7;pointer-events:none;display:none}
+@media (orientation:portrait) and (max-width:500px){body:not(.playing) #hint{display:block}}
+</style>
+</head>
+<body>
+
+<section id="sIntro" class="scr on">
+  <h1 id="ttl"></h1>
+  <div class="toy" id="toy"></div>
+  <button class="go" id="goBtn"></button>
+</section>
+
+<section id="sKids" class="scr">
+  <h2 id="whoT"></h2>
+  <div class="kids" id="kids"></div>
+  <div class="row">
+    <button class="small" id="voiceBtn"></button>
+    <button class="small" id="muteBtn"></button>
+    <button class="small" id="resetBtn"></button>
+  </div>
+</section>
+
+<section id="sMap" class="scr">
+  <div class="bar"><button class="ib" id="mapBack">←</button><div class="t" id="mapT"></div><span class="badge" id="mapKid"></span></div>
+  <div id="grid"></div>
+</section>
+
+<section id="sPlay" class="scr">
+  <div class="bar"><button class="ib" id="playBack">←</button><div class="t" id="playT"></div><div id="prog"><i></i></div><button class="ib" id="sayBtn">🔊</button></div>
+  <div id="stage"><div id="prompt"></div><div id="show"></div><div id="msg"></div></div>
+  <div id="kb"></div>
+</section>
+
+<section id="sRes" class="scr">
+  <div id="rStars"></div>
+  <div id="rTitle"></div>
+  <div id="rTip"></div>
+  <div class="row" id="rBtns"></div>
+</section>
+
+<div id="hint"></div>
+
+<script src="../../../kit.js"></script>
+<script src="../../../voice.js"></script>
+<script src="../../../tracker.js" data-game="piano"></script>
+<script>
+"use strict";
+/* ---------- zhuyin (textbook style: right of each character) ---------- */
+var ZY={"小":"ㄒㄧㄠˇ","鋼":"ㄍㄤ","琴":"ㄑㄧㄣˊ","家":"ㄐㄧㄚ","點":"ㄉㄧㄢˇ","一":"ㄧ","下":"ㄒㄧㄚˋ","開":"ㄎㄞ","始":"ㄕˇ","誰":"ㄕㄟˊ","要":"ㄧㄠˋ","彈":"ㄊㄢˊ",
+"聲":"ㄕㄥ","音":"ㄧㄣ","清":"ㄑㄧㄥ","除":"ㄔㄨˊ","紀":"ㄐㄧˋ","錄":"ㄌㄨˋ","認":"ㄖㄣˋ","識":"ㄕˋ","歌":"ㄍㄜ","聽":"ㄊㄧㄥ","換":"ㄏㄨㄢˋ","你":"ㄋㄧˇ","找":"ㄓㄠˇ",
+"到":"ㄉㄠˋ","譜":"ㄆㄨˇ","再":"ㄗㄞˋ","試":"ㄕˋ","次":"ㄘˋ","答":"ㄉㄚˊ","案":"ㄢˋ","是":"ㄕˋ","很":"ㄏㄣˇ","棒":"ㄅㄤˋ","關":"ㄍㄨㄢ","完":"ㄨㄢˊ","成":"ㄔㄥˊ",
+"紅":"ㄏㄨㄥˊ","橘":"ㄐㄩˊ","黃":"ㄏㄨㄤˊ","綠":"ㄌㄩˋ","淺":"ㄑㄧㄢˇ","藍":"ㄌㄢˊ","紫":"ㄗˇ","色":"ㄙㄜˋ","熱":"ㄖㄜˋ","十":"ㄕˊ","字":"ㄗˋ","包":"ㄅㄠ","瑪":"ㄇㄚˇ",
+"麗":"ㄌㄧˋ","有":"ㄧㄡˇ","隻":"ㄓ","羊":"ㄧㄤˊ","快":"ㄎㄨㄞˋ","樂":"ㄌㄜˋ","頌":"ㄙㄨㄥˋ","星":"ㄒㄧㄥ","聖":"ㄕㄥˋ","誕":"ㄉㄢˋ","鈴":"ㄌㄧㄥˊ","倫":"ㄌㄨㄣˊ",
+"敦":"ㄉㄨㄣ","鐵":"ㄊㄧㄝˇ","橋":"ㄑㄧㄠˊ","這":"ㄓㄜˋ","個":"˙ㄍㄜ","跟":"ㄍㄣ","著":"˙ㄓㄜ","光":"ㄍㄨㄤ","走":"ㄗㄡˇ","的":"˙ㄉㄜ","看":"ㄎㄢˋ","出":"ㄔㄨ","來":"ㄌㄞˊ",
+"好":"ㄏㄠˇ","顏":"ㄧㄢˊ","還":"ㄏㄞˊ","高":"ㄍㄠ","在":"ㄗㄞˋ","兩":"ㄌㄧㄤˇ","黑":"ㄏㄟ","鍵":"ㄐㄧㄢˋ","左":"ㄗㄨㄛˇ","邊":"ㄅㄧㄢ","接":"ㄐㄧㄝ","和":"ㄏㄜˊ","三":"ㄙㄢ",
+"後":"ㄏㄡˋ","面":"ㄇㄧㄢˋ","然":"ㄖㄢˊ","又":"ㄧㄡˋ","中":"ㄓㄨㄥ","央":"ㄧㄤ","五":"ㄨˇ","線":"ㄒㄧㄢˋ","第":"ㄉㄧˋ","上":"ㄕㄤˋ","間":"ㄐㄧㄢ","二":"ㄦˋ","真":"ㄓㄣ",
+"用":"ㄩㄥˋ","根":"ㄍㄣ","手":"ㄕㄡˇ","指":"ㄓˇ","大":"ㄉㄚˋ","拇":"ㄇㄨˇ","放":"ㄈㄤˋ","叫":"ㄐㄧㄠˋ","位":"ㄨㄟˋ","置":"ㄓˋ","唱":"ㄔㄤˋ","彎":"ㄨㄢ","像":"ㄒㄧㄤˋ",
+"拿":"ㄋㄚˊ","球":"ㄑㄧㄡˊ","每":"ㄇㄟˇ","都":"ㄉㄡ","幾":"ㄐㄧˇ","給":"ㄍㄟˇ","人":"ㄖㄣˊ","月":"ㄩㄝˋ","最":"ㄗㄨㄟˋ","適":"ㄕˋ","合":"ㄏㄜˊ","先":"ㄒㄧㄢ","慢":"ㄇㄢˋ",
+"地":"ㄉㄧˋ","圖":"ㄊㄨˊ","我":"ㄨㄛˇ","母":"ㄇㄨˇ","把":"ㄅㄚˇ","機":"ㄐㄧ","橫":"ㄏㄥˊ","過":"ㄍㄨㄛˋ","星":"ㄒㄧㄥ","關":"ㄍㄨㄢ","對":"ㄉㄨㄟˋ","了":"˙ㄌㄜ","就":"ㄐㄧㄡˋ"};
+function zyHTML(s){var o="";for(var i=0;i<s.length;i++){var c=s[i],z=ZY[c];if(!z){o+=c==="<"?"&lt;":c;continue;}
+  var light=z[0]==="˙",body=light?z.slice(1):z,tone="",last=body[body.length-1];if("ˊˇˋ".indexOf(last)>=0){tone=last;body=body.slice(0,-1);}
+  o+='<span class="zc">'+c+'<span class="zyb"><span class="zys">'+(light?'<span class="zyl">˙</span>':'')+body.split("").map(function(x){return"<span>"+x+"</span>";}).join("")+'</span>'+(tone?'<span class="zyt">'+tone+'</span>':'')+'</span></span>';}
+  return o;}
+function T(en,zh){return '<span class="zh">'+zyHTML(zh)+'</span><span class="en">'+en+'</span>';}
+function $(id){return document.getElementById(id);}
+function say(en,zh,onEnd){try{if(!window.KAVoice)return onEnd&&onEnd();var p=[];if(en)p.push([en,"en-US"]);if(zh)p.push([zh,"zh-TW"]);KAVoice.sayParts(p,{onEnd:onEnd});}catch(e){onEnd&&onEnd();}}
+function hush(){try{KAVoice.stop();}catch(e){}}
+
+/* ---------- notes ---------- */
+var NOTES=["C","D","E","F","G","A","B","c"];            // c = high C
+var SEMI={C:0,D:2,E:4,F:5,G:7,A:9,B:11,c:12,"C#":1,"D#":3,"F#":6,"G#":8,"A#":10};
+var COL={C:"#ff6b6b",D:"#ff922b",E:"#ffd43b",F:"#51cf66",G:"#66d9e8",A:"#4c6ef5",B:"#cc5de8",c:"#ff6b6b"};
+var CNAME={C:["red","紅色"],D:["orange","橘色"],E:["yellow","黃色"],F:["green","綠色"],G:["light blue","淺藍色"],A:["blue","藍色"],B:["purple","紫色"],c:["red","紅色"]};
+function label(n){return n==="c"?"C":n;}
+function freq(n){return 261.63*Math.pow(2,SEMI[n]/12);}
+
+/* ---------- piano sound + menu music (Web Audio) ---------- */
+var musicOn=false,musicT=null;
+function tone(n,when,dur,vol){try{if(KAKit.muted())return;var ac=KAKit.ac();if(!ac)return;if(ac.state==="suspended")ac.resume();
+  var t=ac.currentTime+(when||0),f=freq(n),g=ac.createGain(),lp=ac.createBiquadFilter();lp.type="lowpass";lp.frequency.value=3200;
+  g.gain.setValueAtTime(0.0001,t);g.gain.exponentialRampToValueAtTime(vol||0.45,t+0.008);g.gain.exponentialRampToValueAtTime(0.0001,t+(dur||0.6)+0.9);
+  g.connect(lp);lp.connect(ac.destination);
+  [[1,"triangle",1],[2,"sine",.35],[3,"sine",.12]].forEach(function(h){var o=ac.createOscillator(),gg=ac.createGain();o.type=h[1];o.frequency.value=f*h[0];gg.gain.value=h[2];o.connect(gg);gg.connect(g);o.start(t);o.stop(t+(dur||0.6)+1);});
+}catch(e){}}
+var THEME="C:1 E:1 G:1 c:2 G:1 A:1 G:1 E:2 F:1 E:1 D:1 C:3".split(" ");
+function music(on){musicOn=on;clearTimeout(musicT);if(!on)return;var i=0;
+  (function step(){if(!musicOn)return;var p=THEME[i%THEME.length].split(":");tone(p[0],0,0.4,0.16);if(i%4===0)tone(i%8===0?"C":"F",0,1.2,0.08);i++;musicT=setTimeout(step,p[1]*300);})();}
+
+/* ---------- songs (public-domain tunes; number = beats) ---------- */
+var SONGS={
+ hcb:"E D C2 E D C2 C.5 C.5 C.5 C.5 D.5 D.5 D.5 D.5 E D C2",
+ mary:"E D C D E E E2 D D D2 E G G2 E D C D E E E E D D E D C4",
+ ode:"E E F G G F E D C C D E E1.5 D.5 D2 E E F G G F E D C C D E D1.5 C.5 C2",
+ twinkle:"C C G G A A G2 F F E E D D C2 G G F F E E D2 G G F F E E D2 C C G G A A G2 F F E E D D C2",
+ jingle:"E E E2 E E E2 E G C1.5 D.5 E4 F F F1.5 F.5 F E E E.5 E.5 E D D E D2 G2",
+ london:"G1.5 A.5 G F E F G2 D E F2 E F G2 G1.5 A.5 G F E F G2 D2 G E C2"
+};
+function parse(s){return s.split(" ").map(function(t){var m=t.match(/^([A-Gc])([\d.]*)$/);return{n:m[1],d:m[2]?+m[2]:1};});}
+
+/* ---------- missions ---------- */
+var M=[
+ {id:"m1",kind:"drill",set:"CDE",fresh:"CDE",ic:"🎹",en:"Meet C D E",zh:"認識 C D E",
+  tip:["On a real piano, find Middle C: the white key just left of the two black keys in the middle.","在真的鋼琴上，找到中間兩個黑鍵左邊的 C。"]},
+ {id:"m2",kind:"song",song:"hcb",ic:"🥯",en:"Hot Cross Buns",zh:"熱十字包",
+  tip:["Play it with three fingers: thumb on C, finger 2 on D, finger 3 on E.","用三根手指彈：大拇指放在 C。"]},
+ {id:"m3",kind:"drill",set:"CDEFG",fresh:"FG",ic:"🎹",en:"Meet F G",zh:"認識 F G",
+  tip:["Put one finger on each key C D E F G. That is called C position.","五根手指放在 C D E F G，這叫 C 位置。"]},
+ {id:"m4",kind:"song",song:"mary",ic:"🐑",en:"Mary Had a Little Lamb",zh:"瑪麗有隻小羊",
+  tip:["Sing the song while you play. It helps your ears learn the notes.","一邊彈一邊唱。"]},
+ {id:"m5",kind:"song",song:"ode",ic:"🎶",en:"Ode to Joy",zh:"快樂頌",
+  tip:["Keep your fingers curved, like holding a small ball.","手指彎彎的，像拿著小球。"]},
+ {id:"m6",kind:"drill",set:"CDEFGABc",fresh:"ABc",ic:"🎹",en:"Meet A B C",zh:"認識 A B C",
+  tip:["Every C sits just left of two black keys. How many Cs can you find on a real piano?","每個 C 都在兩個黑鍵左邊。你找到幾個？"]},
+ {id:"m7",kind:"song",song:"twinkle",ic:"⭐",en:"Twinkle Twinkle",zh:"小星星",
+  tip:["Play Twinkle Twinkle for someone at home!","彈小星星給家人聽！"]},
+ {id:"m8",kind:"song",song:"jingle",ic:"🔔",en:"Jingle Bells",zh:"聖誕鈴聲",
+  tip:["It's December: play Jingle Bells for the family!","十二月最適合彈聖誕鈴聲！"]},
+ {id:"m9",kind:"song",song:"london",ic:"🌉",en:"London Bridge",zh:"倫敦鐵橋",
+  tip:["Play it slowly first, then a little faster.","先慢慢彈，再彈快一點。"]}
+];
+var TEACH={
+ milo:{m1:["Meet the colors! Red C, orange D, yellow E.","認識顏色！紅色 C，橘色 D，黃色 E。"],m3:["Green F and light blue G!","綠色 F，淺藍色 G！"],m6:["Blue A, purple B, and red high C!","藍色 A，紫色 B，還有紅色的高 C！"]},
+ lucas:{m1:["C is the white key just left of the two black keys. Then come D and E.","C 在兩個黑鍵的左邊。接著是 D 和 E。"],m3:["F is just left of the three black keys. G comes next.","F 在三個黑鍵的左邊，接著是 G。"],m6:["After G come A and B. Then C again, one step higher!","G 後面是 A 和 B，然後又是 C！"]},
+ nora:{m1:["Middle C sits on a little line below the staff. D hangs under the bottom line. E sits on the bottom line.","中央 C 在五線譜下面的小線上。D 在第一線下面，E 在第一線上。"],m3:["F is in the first space. G sits on the second line.","F 在第一間，G 在第二線。"],m6:["A is in the second space, B on the middle line, and high C in the third space.","A 在第二間，B 在第三線，高音 C 在第三間。"]}
+};
+
+/* ---------- save data ---------- */
+var db=KAKit.store("ka-piano-v1",{kids:{}});
+var KIDN={nora:"Nora",lucas:"Lucas",milo:"Milo"},KIDC={nora:"#7048e8",lucas:"#f76707",milo:"#2f9e44"};
+var kid=null,kd=null;
+function kidd(){kd=KAKit.kidData(db,kid);kd.best=kd.best||{};return kd;}
+function unlocked(i){return i===0||kd.best[M[i-1].id]>0;}
+
+/* ---------- screens ---------- */
+function show(id){document.querySelectorAll(".scr").forEach(function(s){s.classList.toggle("on",s.id===id);});document.body.classList.toggle("playing",id==="sPlay");}
+$("ttl").innerHTML=T("Piano Pals","小小鋼琴家");
+$("goBtn").innerHTML="▶ "+T("Tap to start","點一下開始");
+$("toy").innerHTML=NOTES.map(function(n,i){return '<i style="--c:'+COL[n]+';animation-delay:'+(i*.12)+'s"></i>';}).join("");
+$("whoT").innerHTML=T("Who's playing?","誰要彈琴？");
+$("voiceBtn").innerHTML="🗣 "+T("Voice","聲音");
+$("resetBtn").innerHTML=T("Reset records","清除紀錄");
+$("hint").innerHTML="Turn your phone sideways ↻ "+zyHTML("把手機橫過來");
+function muteLabel(){$("muteBtn").textContent=KAKit.muted()?"🔇":"🔊";}
+muteLabel();
+$("kids").innerHTML=["nora","lucas","milo"].map(function(k){return '<button class="kid '+k+'" data-k="'+k+'"><b>'+{nora:"9",lucas:"6",milo:"🦕"}[k]+'</b>'+KIDN[k]+'</button>';}).join("");
+
+var urlKid=(new URLSearchParams(location.search).get("kid")||"").toLowerCase();
+$("goBtn").onclick=$("sIntro").onclick=function(){
+  if($("sIntro").classList.contains("on")===false)return;
+  NOTES.forEach(function(n,i){tone(n,i*0.07,0.3,0.25);});music(true);
+  if(KIDN[urlKid])pickKid(urlKid);else show("sKids");
+};
+$("kids").onclick=function(e){var b=e.target.closest(".kid");if(b)pickKid(b.dataset.k);};
+$("voiceBtn").onclick=function(){try{KAVoice.picker();}catch(e){}};
+$("muteBtn").onclick=function(){KAKit.muted(!KAKit.muted());muteLabel();music(!KAKit.muted());};
+$("resetBtn").onclick=function(){KAKit.resetGate({kids:["nora","lucas","milo"],onReset:function(ks){ks.forEach(function(k){delete db.kids[k];});db.save();}});};
+$("mapBack").onclick=function(){if(KIDN[urlKid]){show("sIntro");}else show("sKids");};
+
+function pickKid(k){kid=k;kidd();try{KA.setKid(k);}catch(e){}
+  document.documentElement.style.setProperty("--k",KIDC[k]);map();}
+function map(){
+  music(!KAKit.muted());show("sMap");
+  $("mapT").innerHTML=T("Piano Pals","小小鋼琴家");$("mapKid").textContent="★ "+KIDN[kid];
+  var next=M.findIndex(function(m){return !kd.best[m.id];});
+  $("grid").innerHTML=M.map(function(m,i){var b=kd.best[m.id]||0,lk=!unlocked(i);
+    return '<button class="ms'+(lk?" lock":"")+(i===next?" next":"")+'" data-i="'+i+'"><span class="ic">'+(lk?"🔒":m.ic)+'</span><span>'+zyHTML(m.zh)+'</span><span class="en">'+m.en+'</span><span class="st">'+(b?"★★★".slice(0,b)+"☆☆☆".slice(b):"")+'</span></button>';}).join("");
+}
+$("grid").onclick=function(e){var b=e.target.closest(".ms");if(!b)return;var i=+b.dataset.i;if(!unlocked(i)){KAKit.sfx("buzz");return;}start(i);};
+
+/* ---------- keyboard ---------- */
+var KEYS={};
+(function buildKb(){var kb=$("kb"),h="";
+  NOTES.forEach(function(n){h+='<div class="wk" data-n="'+n+'" style="--c:'+COL[n]+'"><span class="dot"><span class="lt">'+label(n)+'</span></span><span class="lt lt2">'+label(n)+'</span></div>';});
+  kb.innerHTML=h;
+  [["C#",0],["D#",1],["F#",3],["G#",4],["A#",5]].forEach(function(b){var d=document.createElement("div");d.className="bk";d.dataset.n=b[0];d.style.left="calc(4px + (100% - 8px)*"+((b[1]+1)/8-0.0375)+")";d.style.width="calc((100% - 8px)*0.075)";kb.appendChild(d);});
+  kb.querySelectorAll("[data-n]").forEach(function(el){KEYS[el.dataset.n]=el;});
+  kb.addEventListener("pointerdown",function(e){var el=e.target.closest("[data-n]");if(!el)return;e.preventDefault();el.classList.add("down");setTimeout(function(){el.classList.remove("down");},160);press(el.dataset.n);});
+})();
+function kbMode(o){NOTES.forEach(function(n){var k=KEYS[n];k.classList.toggle("col",!!o.col);k.classList.toggle("lab",!!o.lab);
+  k.querySelector(".dot .lt").style.display=o.col?"":"none";k.querySelector(".lt2").style.display=o.col?"none":"";});}
+function glow(ns){NOTES.forEach(function(n){KEYS[n].classList.toggle("glow",ns.indexOf(n)>=0);});}
+function flash(n,cls){var k=KEYS[n];if(!k)return;k.classList.add(cls);setTimeout(function(){k.classList.remove(cls);},350);}
+
+/* ---------- staff (SVG) ---------- */
+var STEP={C:0,D:1,E:2,F:3,G:4,A:5,B:6,c:7};
+var CLEF='<path d="M21 90 Q14 95 11 89 Q10 84 16 84 Q20 85 19 90 L15 22 Q14 9 21 8 Q28 11 23 25 Q18 36 9 45 Q2 55 7 65 Q13 74 22 71 Q30 67 28 59 Q26 51 18 52 Q11 54 14 63" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"/>';
+function staff(ns,o){o=o||{};var gap=o.gap||34,W=46+ns.length*gap+12,s='<svg viewBox="0 0 '+W+' 100" style="color:#fff;height:100%;width:'+W*2.2+'px">';
+  for(var l=0;l<5;l++)s+='<line x1="2" x2="'+(W-4)+'" y1="'+(30+l*10)+'" y2="'+(30+l*10)+'" stroke="#fff" stroke-width="1.2"/>';
+  s+=CLEF;
+  ns.forEach(function(n,i){var x=52+i*gap,y=70-(STEP[n]-2)*5,c=i<(o.done||0)?"#69db7c":(i===o.now?"#ffd43b":(o.col?COL[n]:"#fff"));
+    if(n==="C")s+='<line x1="'+(x-10)+'" x2="'+(x+10)+'" y1="80" y2="80" stroke="#fff" stroke-width="1.4"/>';
+    var up=STEP[n]<6;s+='<line x1="'+(up?x+6:x-6)+'" x2="'+(up?x+6:x-6)+'" y1="'+y+'" y2="'+(up?y-30:y+30)+'" stroke="'+c+'" stroke-width="1.6"/>';
+    s+='<ellipse cx="'+x+'" cy="'+y+'" rx="6.6" ry="4.8" transform="rotate(-20 '+x+' '+y+')" fill="'+c+'"/>';
+    if(o.names)s+='<text x="'+x+'" y="97" fill="'+COL[n]+'" font-size="9" font-weight="800" text-anchor="middle">'+label(n)+'</text>';});
+  return s+"</svg>";}
+
+/* ---------- play ---------- */
+var P=null;
+function later(fn,ms){var me=P;setTimeout(function(){if(P&&P===me)fn();},ms);}
+function setProg(f){$("prog").firstChild.style.width=Math.round(f*100)+"%";}
+function prompt(en,zh,speak){$("prompt").innerHTML=T(en,zh);P.say=[en,zh];if(speak)say(en,zh);}
+function msg(en,zh){$("msg").innerHTML=en?T(en,zh):"";}
+$("sayBtn").onclick=function(){if(P&&P.say)say(P.say[0],P.say[1]);};
+$("playBack").onclick=function(){P=null;hush();glow([]);map();};
+
+function start(i){var m=M[i];music(false);hush();
+  P={i:i,m:m,pts:0,max:0,phase:"",busy:false};
+  show("sPlay");$("playT").innerHTML=zyHTML(m.zh)+" · "+m.en;msg();setProg(0);glow([]);
+  kbMode({col:kid!=="nora",lab:kid==="milo"});
+  if(m.kind==="drill")teach();else song();}
+
+function teach(){var m=P.m,t=TEACH[kid][m.id],fresh=m.fresh.split("");P.phase="teach";
+  $("prompt").innerHTML=T(t[0],t[1]);P.say=t;
+  $("show").innerHTML=kid==="milo"?'<div class="bub">'+fresh.map(function(n){return '<span style="--c:'+COL[n]+'">'+label(n)+'</span>';}).join("")+'</div>'
+    :'<div class="teach" style="display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;height:100%;width:100%"><div style="flex:1;min-height:0;height:100%;display:flex;justify-content:center">'+staff(fresh,{names:true,col:kid==="lucas",gap:40})+'</div><button class="cta" id="teachGo">'+T("Start","開始")+' ▶</button></div>';
+  if(kid==="milo"){$("show").innerHTML+='<button class="cta" id="teachGo" style="margin-left:14px">▶</button>';}
+  var j=0;(function nextKey(){if(P.phase!=="teach")return;if(j<fresh.length){glow([fresh[j]]);tone(fresh[j],0,0.5);j++;later(nextKey,700);}else glow(fresh);})();
+  say(t[0],t[1]);
+  $("teachGo").onclick=function(){hush();glow([]);drill();};}
+
+function phraseBank(set){var a=set.split(""),out=[];a.forEach(function(x){a.forEach(function(y){a.forEach(function(z){if(!(x===y&&y===z))out.push({id:P.m.id+":"+x+y+z,ns:[x,y,z]});});});});return out;}
+function drill(){var m=P.m,set=m.set.split("");P.phase="q";P.ri=0;
+  if(kid==="nora"){P.rounds=KAKit.pickUnseen(phraseBank(m.set),kd.seen,6);}
+  else{var n=kid==="milo"?6:8,last="",r=[],pool=set.concat(m.fresh.split(""));  // new notes come up more often
+    for(var k=0;k<n;k++){var x;do{x=pool[Math.random()*pool.length|0];}while(x===last);last=x;r.push({id:m.id+":"+x+k,ns:[x]});}P.rounds=r;}
+  P.max=P.rounds.length*2;ask();}
+function ask(){var q=P.rounds[P.ri];P.tryNo=1;P.pos=0;P.busy=false;msg();setProg(P.ri/P.rounds.length);glow([]);
+  kbMode({col:kid==="milo",lab:kid==="milo"});
+  if(kid==="milo"){var n=q.ns[0];$("show").innerHTML='<div class="big" style="--c:'+COL[n]+'">'+label(n)+'</div>';
+    prompt("Listen!","聽！");P.busy=true;
+    later(function(){if(P.rounds[P.ri]!==q)return;glow([n]);tone(n,0,0.6);
+      later(function(){if(P.rounds[P.ri]!==q)return;glow([]);P.busy=false;prompt("Your turn! Play "+CNAME[n][0]+" "+label(n)+".","換你！彈"+CNAME[n][1]+" "+label(n)+"。",true);},900);},500);}
+  else if(kid==="lucas"){var n2=q.ns[0];$("show").innerHTML='<div style="display:flex;gap:18px;align-items:center;height:100%"><div class="big">'+label(n2)+'</div><div style="height:100%;max-height:150px">'+staff([n2])+'</div></div>';
+    prompt("Find "+label(n2),"找到 "+label(n2),true);}
+  else{$("show").innerHTML=staff(q.ns,{now:0,gap:40});prompt("Read and play","看譜彈出來");}
+}
+function press(n){tone(n,0,0.6);if(!P||P.busy)return;
+  if(P.phase==="q")drillPress(n);else if(P.phase==="song")songPress(n);}
+function drillPress(n){var q=P.rounds[P.ri],want=q.ns[P.pos];
+  if(n===want){flash(n,"ok");P.pos++;
+    if(kid==="nora")$("show").innerHTML=staff(q.ns,{now:P.pos,done:P.pos,gap:40});
+    if(P.pos<q.ns.length)return;
+    var got=KAKit.score(P.tryNo);P.pts+=got;record(q,true,q.ns.join(""));KAKit.sfx("ding");
+    msg(kid==="milo"?"Yay!":"Great!",kid==="milo"?"好棒！":"很棒！");if(kid==="milo")say("Yay!","好棒！");
+    P.busy=true;later(nextQ,kid==="nora"?700:900);return;}
+  flash(n,"bad");KAKit.sfx("buzz");
+  if(P.tryNo===1){P.tryNo=2;P.pos=0;
+    if(kid==="nora"){$("show").innerHTML=staff(q.ns,{now:0,gap:40});msg("Try again from the first note","再試一次");}
+    else if(kid==="lucas"){kbMode({col:false,lab:true});msg("Try again: look at the letters","再試一次");}
+    else{glow([want]);msg("Try again","再試一次");say("Try again. Find "+CNAME[want][0]+".","再試一次，找"+CNAME[want][1]+"。");}
+    return;}
+  record(q,false,n);var ans=q.ns.map(label).join(" ");glow(q.ns);
+  q.ns.forEach(function(x,i){tone(x,i*0.45,0.4);});
+  msg("It was "+ans,"答案是 "+ans);if(kid!=="nora")say("It was "+ans+".","答案是 "+ans+"。");
+  P.busy=true;later(nextQ,1700+q.ns.length*300);}
+function record(q,ok,given){if(kid==="nora"&&kd.seen.indexOf(q.id)<0)kd.seen.push(q.id);db.save();
+  try{KA.answer({q:q.ns.join(" "),qid:q.id,given:given,expected:q.ns.join(""),correct:ok,tryNo:P.tryNo,topic:P.m.en});}catch(e){}}
+function nextQ(){if(!P)return;P.ri++;if(P.ri>=P.rounds.length)return finish();ask();}
+
+/* songs: wait mode — the song waits for the right key */
+function song(){var m=P.m;P.phase="song";P.notes=parse(SONGS[m.song]);P.k=0;P.miss=0;P.noteMiss=0;P.max=P.notes.length;
+  if(kid==="milo")prompt("Follow the light!","跟著光走！",true);
+  else if(kid==="lucas")prompt("Play the letters","彈出字母",true);
+  else prompt("Read the music and play","看譜彈出來",false);
+  drawSong();}
+function drawSong(){var ns=P.notes,k=P.k,per=8,st=Math.floor(k/per)*per,win=ns.slice(st,st+per).map(function(x){return x.n;});
+  if(kid==="nora")$("show").innerHTML=staff(win,{now:k-st,done:k-st,gap:30});
+  else $("show").innerHTML='<div class="bub">'+win.map(function(n,i){return '<span class="'+(i<k-st?"done":i===k-st?"now":"")+'" style="--c:'+COL[n]+'">'+(kid==="milo"?"":label(n))+'</span>';}).join("")+'</div>';
+  setProg(k/ns.length);
+  var cur=ns[k]&&ns[k].n;glow(cur&&(kid==="milo"||P.noteMiss>=(kid==="lucas"?1:2))?[cur]:[]);}
+function songPress(n){var want=P.notes[P.k].n;
+  if(n===want){P.k++;P.noteMiss=0;if(P.k>=P.notes.length){P.busy=true;glow([]);setProg(1);msg("You played the whole song!","你彈完整首歌了！");KAKit.sfx("win");later(finish,900);return;}drawSong();return;}
+  P.miss++;P.noteMiss++;flash(n,"bad");drawSong();}
+
+function playSong(key,onEnd){var ns=parse(SONGS[key]),t=0,beat=0.42;ns.forEach(function(x){var tt=t;tone(x.n,tt,x.d*beat);setTimeout(function(){glow([x.n]);},tt*1000);t+=x.d*beat;});
+  setTimeout(function(){glow([]);onEnd&&onEnd();},t*1000+200);}
+
+function finish(){var m=P.m,stars;
+  if(m.kind==="song"){var mx=kid==="nora"?[1,4]:[2,6];stars=P.miss<=mx[0]?3:P.miss<=mx[1]?2:1;
+    try{KA.answer({q:m.en,qid:m.id,given:P.miss+" misses",expected:"0 misses",correct:stars>=2,tryNo:1,topic:"song"});}catch(e){}}
+  else{var f=P.pts/P.max;stars=f>=.9?3:f>=.6?2:1;}
+  kd.best[m.id]=Math.max(kd.best[m.id]||0,stars);db.save();glow([]);
+  var name=KIDN[kid];show("sRes");
+  $("rStars").textContent="★★★".slice(0,stars)+"☆☆☆".slice(stars);
+  $("rTitle").innerHTML=T(stars===3?"Amazing, "+name+"!":"Well done, "+name+"!",(stars===3?"太棒了":"很棒")+"，"+name+"！");
+  $("rTip").innerHTML="🎹 "+T("Try it on a real piano: "+m.tip[0],m.tip[1]);
+  var nx=M[P.i+1],h='<button class="b2" id="rAgain">🔁 '+T("Again","再一次")+'</button>';
+  if(m.kind==="song")h+='<button class="b2" id="rListen">🎧 '+T("Hear your song","聽你的歌")+'</button>';
+  h+='<button class="b2" id="rMap">🗺 '+T("Map","地圖")+'</button>';
+  if(nx)h+='<button class="cta" id="rNext">'+T("Next: "+nx.en,"下一關："+nx.zh)+' ▶</button>';
+  $("rBtns").innerHTML=h;var i=P.i;
+  $("rAgain").onclick=function(){start(i);};$("rMap").onclick=function(){P=null;map();};
+  if(nx)$("rNext").onclick=function(){start(i+1);};
+  if($("rListen"))$("rListen").onclick=function(){playSong(m.song);};
+  say(stars===3?"Amazing, "+name+"!":"Well done, "+name+"!",(stars===3?"太棒了":"很棒")+"，"+name+"！");
+}
+ZY["太"]="ㄊㄞˋ";ZY["整"]="ㄓㄥˇ";ZY["首"]="ㄕㄡˇ";
+
+/* ---------- test hook (harmless for players) ---------- */
+window.__test={
+  state:function(){return{screen:(document.querySelector(".scr.on")||{}).id,phase:P&&P.phase,round:P&&P.ri,k:P&&P.k,busy:P&&P.busy};},
+  solve:function(){if(!P)return;if(P.phase==="teach"){$("teachGo").click();return;}
+    if(P.phase==="q"){P.busy=false;var q=P.rounds[P.ri];press(q.ns[P.pos]);return;}
+    if(P.phase==="song"&&P.k<P.notes.length)press(P.notes[P.k].n);},
+  pickKid:pickKid,start:start,finish:function(){finish();}
+};
+</script>
+<div id="kaVer" data-v="1.0" data-d="2026-12-02">v1.0 · 2026-12-02</div>
+</body>
+</html>
