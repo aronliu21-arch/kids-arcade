@@ -340,6 +340,15 @@ body:has(#sIntro.on) #hint{display:none!important}
 }
 .ms{min-width:0;overflow-wrap:anywhere}.ms .en{line-height:1.1}
 @media(orientation:landscape) and (max-height:400px){.ms .ic i,#sLibrary .ms .ic i{width:28px;height:28px}.ms{gap:1px;padding:2px}.ms .en{font-size:10px}}
+
+/* Keep the note centered in one invariant grid throughout listen/copy/feedback. */
+#sPlay #stage.guidedLayout{display:grid!important;grid-template-columns:minmax(0,1fr);grid-template-rows:minmax(0,30%) minmax(0,1fr) minmax(0,27%);align-items:center;justify-items:center;gap:0!important}
+#sPlay #stage.guidedLayout #prompt{grid-row:1;width:100%;align-self:center;margin:0;line-height:1.1}
+#sPlay #stage.guidedLayout #show{grid-row:2;align-self:stretch;justify-self:stretch;width:100%;height:100%;min-height:0;margin:0}
+#sPlay #stage.guidedLayout #msg{grid-row:3;align-self:center;width:100%;margin:0;min-height:0;line-height:1.1}
+#sPlay #stage.guidedLayout #show svg{display:block;width:100%;height:100%;max-width:100%;max-height:100%}
+#sPlay #stage.guidedLayout #prompt .en,#sPlay #stage.guidedLayout #msg .en{display:block;line-height:1.1;margin:1px 0 0}
+@media(orientation:landscape) and (max-height:400px){#sPlay #stage.guidedLayout #prompt{font-size:13px}#sPlay #stage.guidedLayout #msg{font-size:12px}}
 </style>
 </head>
 <body>
@@ -418,11 +427,11 @@ function freq(n){return 261.63*Math.pow(2,SEMI[n]/12);}
 
 /* ---------- piano sound + menu music (Web Audio) ---------- */
 var musicOn=false,musicT=null, audioNodes=new Set(), timers=new Set(); function schedule(fn,ms){var id=setTimeout(function(){timers.delete(id);fn();},ms);timers.add(id);return id;} var rec=null,recRequest=0,recordings={};function stopMission(){recRequest++;stopRecording();var player=$("recordAudio");if(player)player.pause();timers.forEach(clearTimeout);timers.clear();audioNodes.forEach(function(o){try{o.stop();}catch(e){}});audioNodes.clear();hush();glow([]);Object.values(KEYS).forEach(function(k){k.classList.remove("down","ok","bad");});P=null;}
-function tone(n,when,dur,vol){try{if(KAKit.muted())return;var ac=KAKit.ac();if(!ac)return;if(ac.state==="suspended")ac.resume();
-  var t=ac.currentTime+(when||0),f=freq(n),g=ac.createGain(),lp=ac.createBiquadFilter();lp.type="lowpass";lp.frequency.value=3200;
-  g.gain.setValueAtTime(0.0001,t);g.gain.exponentialRampToValueAtTime(vol||0.45,t+0.008);g.gain.exponentialRampToValueAtTime(0.0001,t+(dur||0.6)+0.9);
+function tone(n,when,dur,vol,release){try{if(KAKit.muted())return;var ac=KAKit.ac();if(!ac)return;if(ac.state==="suspended")ac.resume();
+  var tail=release===undefined?.9:release,t=ac.currentTime+(when||0),f=freq(n),g=ac.createGain(),lp=ac.createBiquadFilter();lp.type="lowpass";lp.frequency.value=3200;
+  g.gain.setValueAtTime(0.0001,t);g.gain.exponentialRampToValueAtTime(vol||0.45,t+0.008);g.gain.exponentialRampToValueAtTime(0.0001,t+(dur||0.6)+tail);
   g.connect(lp);lp.connect(ac.destination);if(rec&&rec.dest&&rec.recorder.state==="recording")lp.connect(rec.dest);
-  [[1,"triangle",1],[2,"sine",.35],[3,"sine",.12]].forEach(function(h){var o=ac.createOscillator(),gg=ac.createGain();o.type=h[1];o.frequency.value=f*h[0];gg.gain.value=h[2];o.connect(gg);gg.connect(g);audioNodes.add(o);o.onended=function(){audioNodes.delete(o);};o.start(t);o.stop(t+(dur||0.6)+1);});
+  [[1,"triangle",1],[2,"sine",.35],[3,"sine",.12]].forEach(function(h){var o=ac.createOscillator(),gg=ac.createGain();o.type=h[1];o.frequency.value=f*h[0];gg.gain.value=h[2];o.connect(gg);gg.connect(g);audioNodes.add(o);o.onended=function(){audioNodes.delete(o);};o.start(t);o.stop(t+(dur||0.6)+tail+.05);});
 }catch(e){}}
 var THEME="C:1 E:1 G:1 c:2 G:1 A:1 G:1 E:2 F:1 E:1 D:1 C:3".split(" ");
 function music(on){musicOn=on;clearTimeout(musicT);if(!on)return;var i=0;
@@ -474,7 +483,7 @@ function kidd(){kd=KAKit.kidData(db,kid);kd.best=kd.best||{};kd.seen=kd.seen||[]
 function unlocked(i){return i>=CORE||i===0||!!kd.master[M[i-1].id]||kd.best[M[i-1].id]>=2;}
 
 /* ---------- screens ---------- */
-function show(id){document.querySelectorAll(".scr").forEach(function(s){s.classList.toggle("on",s.id===id);});document.body.classList.toggle("playing",id==="sPlay");}
+function show(id){$("stage").classList.remove("guidedLayout");document.querySelectorAll(".scr").forEach(function(s){s.classList.toggle("on",s.id===id);});document.body.classList.toggle("playing",id==="sPlay");}
 $("ttl").innerHTML=T("Piano Pals","小小鋼琴家");$("schoolRibbon").innerHTML=T("Music school","音樂學校");$("welcomeSub").innerHTML=T("Play and sing!","彈琴、唱歌！");$("profileRibbon").innerHTML=T("Music school","音樂學校");$("profileSub").innerHTML=T("Choose your music pal","選擇你的音樂夥伴");
 $("goBtn").innerHTML="<i class=art-play></i> "+T("Tap to start","點一下開始");
 $("toy").innerHTML=NOTES.map(function(n,i){return '<i style="--c:'+COL[n]+';animation-delay:'+(i*.12)+'s"></i>';}).join("");
@@ -548,7 +557,7 @@ function later(fn,ms){var me=P;schedule(function(){if(P&&P===me)fn();},ms);}
 function setProg(f){$("prog").firstChild.style.width=Math.round(f*100)+"%";}
 function prompt(en,zh,speak){$("prompt").innerHTML=T(en,zh);P.say=[en,zh];if(speak)say(en,zh);}
 function msg(en,zh){$("msg").innerHTML=en?T(en,zh):"";}
-$("sayBtn").onclick=function(){if(P&&P.phase==="guided"){if(!P.busy)guidedDemo();return;}if(P&&P.say)say(P.say[0],P.say[1]);};
+$("sayBtn").onclick=function(){if(P&&P.phase==="guided"){if(!P.busy)guidedDemo(true);return;}if(P&&P.say)say(P.say[0],P.say[1]);};
 $("playBack").onclick=function(){if(P&&P.fromLibrary)library();else map();};
 
 function start(i,fromLibrary){if(!M[i]||(!fromLibrary&&!TEST&&!unlocked(i)))return;var m=M[i];if(fromLibrary&&i<CORE)m=Object.assign({},m,{id:"practice-"+m.id});music(false);stopMission();
@@ -569,11 +578,15 @@ function teachPage(){var m=P.m,cards=TEACH_CARDS[kid][m.id],t=cards[P.teachPage]
  var visual=kid==="milo"?'<div class="bub">'+fresh.map(function(n){return '<span style="--c:'+COL[n]+'">'+label(n)+'</span>';}).join("")+'</div>':staff(fresh,{names:true,col:kid==="lucas",gap:40});
  $("show").innerHTML='<div class="teach teacherCard"><div class="teacherVisual">'+visual+'</div><div class="teacherNav"><span class="teachCount">'+(P.teachPage+1)+' / '+cards.length+'</span><button class="cta" id="teachGo">'+T(last?"Start":"Next",last?"開始":"下一步")+'</button></div></div>';
  glow(fresh);say(t[0],t[1]);$("teachGo").onclick=function(){hush();if(!last){P.teachPage++;teachPage();return;}glow([]);P.phase="guided";P.learn=0;guide();};}
-function guide(){msg();var a=P.m.fresh.split(""),n=a[P.learn];if(!n){glow([]);drill();return;}kbMode({col:true,lab:true});glow([n]);setProg(P.learn/a.length);$("show").innerHTML=kid==="milo"?'<div class="big" style="--c:'+COL[n]+'">'+label(n)+'</div>':staff([n],{names:true,col:true});prompt("Listen, then copy "+label(n),"先聽，再彈 "+label(n),false);guidedDemo();}
-function guidedDemo(){var p=P,n=p.m.fresh[p.learn],token=(p.guideToken||0)+1;p.guideToken=token;p.busy=true;msg("Listen first","先聽");var started=false;
- function demo(){if(started||P!==p||p.phase!=="guided"||p.guideToken!==token)return;started=true;glow([n]);tone(n,0,.5);later(function(){if(p.guideToken!==token)return;p.busy=false;msg("Your turn!","換你！");},1550);}
- say(p.say[0],p.say[1],demo);later(function(){if(!started&&p.guideToken===token){hush();demo();}},10000);}
-function guidedPress(n){var p=P,want=p.m.fresh[p.learn];if(n!==want){msg("Try the glowing key","試試發光的琴鍵");return;}p.busy=true;msg("Great job!","很棒！");flash(n,"ok");later(function(){p.learn++;guide();},kid==="milo"?2300:1900);}
+function guide(){var a=P.m.fresh.split(""),n=a[P.learn];if(!n){$("stage").classList.remove("guidedLayout");glow([]);drill();return;}
+ $("stage").classList.add("guidedLayout");kbMode({col:true,lab:true});glow([n]);setProg(P.learn/a.length);
+ $("show").innerHTML=kid==="milo"?'<div class="big" style="--c:'+COL[n]+'">'+label(n)+'</div>':staff([n],{names:true,col:true});
+ prompt("Listen, then play "+label(n),"先聽，再彈 "+label(n),false);guidedDemo(P.learn===0);}
+function guidedDemo(withSpeech){var p=P,n=p.m.fresh[p.learn],token=(p.guideToken||0)+1;p.guideToken=token;p.busy=true;msg("Listen","先聽");var started=false;
+ function demo(){if(started||P!==p||p.phase!=="guided"||p.guideToken!==token)return;started=true;glow([n]);tone(n,0,.28,.45,.18);
+ later(function(){if(p.guideToken!==token)return;p.busy=false;msg("Your turn!","換你！");},620);}
+ if(withSpeech){say("Listen, then play.","先聽，再彈。",demo);later(function(){if(!started&&p.guideToken===token){hush();demo();}},1800);}else demo();}
+function guidedPress(n){var p=P,want=p.m.fresh[p.learn];if(n!==want){msg("Try the lit key","彈發光的鍵");return;}p.busy=true;msg("Great job!","很棒！");flash(n,"ok");later(function(){p.learn++;guide();},kid==="milo"?800:650);}
 
 function phraseBank(set){var a=set.split(""),out=[];a.forEach(function(x){a.forEach(function(y){a.forEach(function(z){if(!(x===y&&y===z))out.push({id:P.m.id+":"+x+y+z,ns:[x,y,z]});});});});return out;}
 function drill(){var m=P.m,set=m.set.split("");P.phase="q";P.ri=0;
@@ -591,7 +604,7 @@ function ask(){var q=P.rounds[P.ri];P.tryNo=1;P.pos=0;P.busy=false;msg();setProg
     prompt("Find "+label(n2),"找到 "+label(n2),true);}
   else{$("show").innerHTML=staff(q.ns,{now:0,gap:40,names:q.ns.length===1});prompt("Read and play","看譜彈出來",true);}
 }
-function press(n){if(P&&P.phase==="guided"&&P.busy)return;tone(n,0,0.6);if(!P||P.busy)return;
+function press(n){if(P&&P.phase==="guided"&&P.busy)return;if(P&&P.phase==="guided")tone(n,0,.28,.45,.18);else tone(n,0,0.6);if(!P||P.busy)return;
   if(P.phase==="studio"){explorePress(n);return;}if(P.phase==="explore"){explorePress(n);return;}if(P.phase==="rhythm"){rhythmPress(n);return;}if(P.phase==="guided")guidedPress(n);else if(P.phase==="q")drillPress(n);else if(P.phase==="song")songPress(n);}
 function drillPress(n){var q=P.rounds[P.ri],want=q.ns[P.pos];
   if(n===want){flash(n,"ok");P.pos++;
@@ -680,6 +693,6 @@ if(TEST)window.__test={
   pickKid:pickKid,start:start,finish:function(){finish();}
 };
 </script>
-<div id="kaVer" data-v="2.3" data-d="2026-12-02">v2.3 · 2026-12-02</div>
+<div id="kaVer" data-v="2.4" data-d="2026-12-02">v2.4 · 2026-12-02</div>
 </body>
 </html>
