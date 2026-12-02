@@ -1,6 +1,6 @@
 // ================= YEAR 3 ART =================
 // Painted Year 3 pictures (Gemini watercolor). Built from tools in the art chat; dims are [width,height] of each webp.
-const Y3ART={pen:{"pen": [202, 484], "pen-awake": [195, 488], "pen2": [472, 536]},mirror:{"smirk": [230, 523], "wave": [279, 523], "brave": [298, 523], "sad": [231, 524]}};
+const Y3ART={pen:{"pen": [202, 484], "pen-awake": [195, 488], "pen2": [472, 536]},mirror:{"smirk": [174, 527], "wave": [197, 526], "brave": [247, 506], "sad": [132, 522]}};
 Object.assign(Y2ART.f,{celeste:[277,514,330]});
 Object.assign(Y2ART.femo,{"celeste-sad": [223, 495], "celeste-wow": [356, 497]});
 Object.assign(Y2ART.drag,{pip:[587,496,400],'pip-fly':[610,537,420]});

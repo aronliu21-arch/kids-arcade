@@ -994,6 +994,9 @@ const DEFS=`<defs>
 <radialGradient id="warm"><stop offset="0" stop-color="#ffe9a8" stop-opacity=".9"/><stop offset="1" stop-color="#ffe9a8" stop-opacity="0"/></radialGradient>
 </defs>`;
 const NORA_DIM={happy:[315,495],wow:[189,500],brave:[267,501],cast:[320,491],sad:[241,510],sleepy:[245,504],wave:[337,506]};
+const KID_SETS=['nora','nora2','nora3','nora4'], KID_H=[310,330,346,368]; // kid grows each school year
+const KID_DIM=/*KIDDIM*/{nora:{happy:[239,448],wow:[133,447],brave:[205,436],cast:[239,407],sad:[162,430],sleepy:[170,425],wave:[242,451]},nora2:{happy:[238,549],wow:[147,549],brave:[200,550],cast:[258,523],sad:[164,540],sleepy:[193,543],wave:[206,548]},nora3:{happy:[235,541],wow:[144,542],brave:[178,543],cast:[255,521],sad:[165,538],sleepy:[171,543],wave:[204,541]},nora4:{happy:[229,526],wow:[140,526],brave:[174,527],cast:[247,506],sad:[132,522],sleepy:[166,527],wave:[197,526]}};
+function kidYr(){ return Math.min(4,Math.max(1,((typeof S!=='undefined'&&S&&S.year)||1))); }
 const FOE_ART={blob:[261,244,300],imps:[271,231,280],crystal:[217,247,320],golem:[337,326,360]};
 const DRAGON_ART={ember:[244,304,250],thistle:[295,357,300]};
 const FRIEND_ART={mei:[105,190,300],iris:[113,190,300],sunny:[148,191,300],juni:[113,189,300],lola:[133,193,305],wren:[121,192,305],bree:[108,242,360],gran:[109,225,345],prof:[144,247,370]};
@@ -1009,7 +1012,7 @@ function girl(who,x,y,s,o={}){
   return `<g transform="translate(${x},${y}) scale(${o.flip?-s:s},${s})">${glow}<ellipse cx="0" cy="252" rx="${w*.34}" ry="9" fill="#000" opacity=".16"/><image href="art/${pre}${emo?ek:who}.webp" x="${-w/2}" y="${252-h}" width="${w}" height="${h}"/></g>`; }
  if(who==='nora'&&window.NORA_ART!==false){ const ex=o.expr||'happy', arm=o.arm||'none';
   const pose=ex==='wow'?'wow':ex==='sad'?'sad':ex==='closed'?'sleepy':arm==='wand'?(o.glow?'happy':'cast'):arm==='wave'?'wave':ex==='smirk'?'brave':'happy';
-  const N2=y2()&&Y2ART.nora[pose]; const R=N2||NORA_DIM[pose]; const h=N2?352:340,w=h*R[0]/R[1]; const nsrc0=`art/${N2?(((S&&S.year)||1)>=3?'nora3':'nora2'):'nora'}-${pose}.webp`, nsrc=(typeof robeSrc==='function')?robeSrc(nsrc0):nsrc0;
+  const yi=kidYr()-1, kset=KID_SETS[yi], R=(KID_DIM[kset]&&KID_DIM[kset][pose])||NORA_DIM[pose]; const h=KID_H[yi],w=h*R[0]/R[1]; const nsrc0=`art/${kset}-${pose}.webp`, nsrc=(typeof robeSrc==='function')?robeSrc(nsrc0):nsrc0;
   const glow=o.glow?`<ellipse cx="0" cy="120" rx="120" ry="180" fill="url(#warm)" opacity=".8"/>`:'';
   const badge=o.badge!==false?`<g transform="translate(-42,262)"><rect width="84" height="28" rx="14" fill="#7048e8"/><text x="42" y="20" font-family="Poppins,system-ui" font-weight="700" font-size="16" fill="#fff" text-anchor="middle">Nora</text></g>`:'';
   const sc=s*1.12;
@@ -2693,12 +2696,12 @@ function robeSrc(src){ const r=SHOP.robe.find(x=>x.id===eq().robe); if(!r||r.h==
 function recolor(src,hue){ return new Promise((res,rej)=>{ const im=new Image(); im.onload=()=>{ try{ const c=document.createElement('canvas'); c.width=im.naturalWidth; c.height=im.naturalHeight; const g=c.getContext('2d'); g.drawImage(im,0,0); const d=g.getImageData(0,0,c.width,c.height), a=d.data;
   for(let i=0;i<a.length;i+=4){ if(a[i+3]<10) continue; const r=a[i]/255,gg=a[i+1]/255,b=a[i+2]/255, mx=Math.max(r,gg,b), mn=Math.min(r,gg,b), l=(mx+mn)/2, dl=mx-mn; if(dl<.08) continue; const s=dl/(1-Math.abs(2*l-1));
    let h; if(mx===r) h=60*(((gg-b)/dl)%6); else if(mx===gg) h=60*((b-r)/dl+2); else h=60*((r-gg)/dl+4); if(h<0) h+=360;
-   if((src.includes('nora3-')?(h<135||h>178):src.includes('nora2-')?(h<195||h>240):(h<235||h>305))||s<.12) continue; // only the robe
+   if(((src.includes('nora3-')||src.includes('nora4-'))?(h<85||h>150):src.includes('nora2-')?(h<195||h>240):(h<235||h>305))||s<.12) continue; // only the robe
    const nh=hue, L=hue===45?Math.min(.85,l*1.25):l, S2=Math.min(1,s*(hue===45?1.1:1)); const C=(1-Math.abs(2*L-1))*S2, X=C*(1-Math.abs((nh/60)%2-1)), m=L-C/2; let rr,g2,bb; const hh=nh/60;
    if(hh<1){rr=C;g2=X;bb=0;} else if(hh<2){rr=X;g2=C;bb=0;} else if(hh<3){rr=0;g2=C;bb=X;} else if(hh<4){rr=0;g2=X;bb=C;} else if(hh<5){rr=X;g2=0;bb=C;} else {rr=C;g2=0;bb=X;}
    a[i]=(rr+m)*255; a[i+1]=(g2+m)*255; a[i+2]=(bb+m)*255; }
   g.putImageData(d,0,0); res(c.toDataURL('image/png')); }catch(e){ rej(e); } }; im.onerror=rej; im.src=src; }); }
-function warmRobes(){ ['happy','wow','brave','cast','sad','sleepy','wave'].forEach(p=>{ robeSrc(`art/nora-${p}.webp`); robeSrc(`art/nora2-${p}.webp`); robeSrc(`art/nora3-${p}.webp`); }); }
+function warmRobes(){ ['happy','wow','brave','cast','sad','sleepy','wave'].forEach(p=>{ robeSrc(`art/nora-${p}.webp`); robeSrc(`art/nora2-${p}.webp`); robeSrc(`art/nora3-${p}.webp`); robeSrc(`art/nora4-${p}.webp`); }); }
 let shopFrom='title', shopTab='wand';
 function openShop(from){ shopFrom=from||'title'; eq(); show('shop'); Snd.sfx('tap'); renderShop(); }
 function renderShop(){ eq(); $('#shStars').textContent=S.stars; document.querySelectorAll('#shTabs button').forEach(b=>b.classList.toggle('on',b.dataset.t===shopTab));
@@ -2760,9 +2763,9 @@ const PEN_SVG=(x=700,y=300,s=1,o={})=>`<g transform="translate(${x},${y}) scale(
 const PEN=(x=700,y=300,s=1,o={})=>{ const A=typeof Y3ART!=='undefined'&&Y3ART.pen[o.eye?'pen-awake':'pen']; if(!A) return PEN_SVG(x,y,s,o); const h=380*s*(o.eye?1.1:1), w=h*A[0]/A[1];
  return `<g transform="translate(${x},${y}) rotate(${(o.rot??-30)+30})"><g class="float"><ellipse cx="0" cy="0" rx="${w*.7}" ry="${h*.3}" fill="url(#warm)" opacity="${o.dark?.15:.55}"/><image href="art/m-${o.eye?'pen-awake':'pen'}.webp" x="${-w/2}" y="${-h/2}" width="${w}" height="${h}"${o.dark?' style="filter:brightness(.6) saturate(.6)"':''}/></g></g>`; };
 const MIRRORDEF=`<defs><filter id="mirrorF"><feColorMatrix type="hueRotate" values="160"/><feColorMatrix type="saturate" values=".55"/></filter></defs>`;
-const MIRROR=(x,y,s,o={})=>{ const pose=o.arm==='wave'?'wave':o.arm==='wand'?'brave':o.expr==='sad'?'sad':'smirk'; const A=typeof Y3ART!=='undefined'&&Y3ART.mirror[pose];
+const MIRROR=(x,y,s,o={})=>{ const pose=o.arm==='wave'?'wave':o.arm==='wand'?'brave':o.expr==='sad'?'sad':'smirk'; const A=kidYr()>=4&&typeof Y3ART!=='undefined'&&Y3ART.mirror[pose];
  if(!A) return MIRRORDEF+`<g filter="url(#mirrorF)" opacity=".82">${girl('nora',x,y,s,Object.assign({badge:false},o))}</g>`;
- const sc=s*1.12, h=360, w=h*A[0]/A[1];
+ const sc=s*1.12, h=KID_H[3], w=h*A[0]/A[1];
  return `<g transform="translate(${x},${y}) scale(${o.flip?-sc:sc},${sc})"><ellipse cx="0" cy="130" rx="${w*.6}" ry="190" fill="#e5dbff" opacity=".35" filter="url(#glow)"/><ellipse cx="0" cy="262" rx="${w*.32}" ry="10" fill="#000" opacity=".14"/><image class="mirrorShim" href="art/mirror-${pose}.webp" x="${-w/2}" y="${262-h}" width="${w}" height="${h}" opacity=".95"/></g>`; };
 const Y3CARD=(top,big)=>svg(`<rect width="1024" height="640" fill="#2b2440"/><circle cx="512" cy="320" r="300" fill="url(#warm)" opacity=".5"/><text x="512" y="250" text-anchor="middle" font-family="Poppins,system-ui" font-weight="800" font-size="44" fill="#ffd43b" letter-spacing="8">${top}</text><text x="512" y="360" text-anchor="middle" font-family="'TeX Gyre Chorus','Snell Roundhand',cursive" font-size="96" fill="#fff3bf" filter="url(#glow)">${big}</text>`);
 const PIP=(x,y,s,o={})=>D2(x,y,s,Object.assign({who:'pip'},o));
@@ -3279,7 +3282,7 @@ const _solve3=window.__test.solve; window.__test.solve=()=>{ if(current==='read'
 renderYears();
 // ================= YEAR 3 ART =================
 // Painted Year 3 pictures (Gemini watercolor). Built from tools in the art chat; dims are [width,height] of each webp.
-const Y3ART={pen:{"pen": [202, 484], "pen-awake": [195, 488], "pen2": [472, 536]},mirror:{"smirk": [230, 523], "wave": [279, 523], "brave": [298, 523], "sad": [231, 524]}};
+const Y3ART={pen:{"pen": [202, 484], "pen-awake": [195, 488], "pen2": [472, 536]},mirror:{"smirk": [174, 527], "wave": [197, 526], "brave": [247, 506], "sad": [132, 522]}};
 Object.assign(Y2ART.f,{celeste:[277,514,330]});
 Object.assign(Y2ART.femo,{"celeste-sad": [223, 495], "celeste-wow": [356, 497]});
 Object.assign(Y2ART.drag,{pip:[587,496,400],'pip-fly':[610,537,420]});
@@ -3868,7 +3871,7 @@ renderYears();
  setTimeout(report,2500);
 })();
 </script>
-<div id="kaVer" data-v="2.12" data-d="2026-12-01" style="position:fixed;left:8px;bottom:6px;z-index:2147483000;pointer-events:none;font:700 11px/1.2 system-ui,sans-serif;color:#000;opacity:.7;background:#fffc;padding:3px 8px;font-size:12px;border-radius:999px">v2.12 · 2026-12-01</div>
+<div id="kaVer" data-v="2.13" data-d="2026-12-02" style="position:fixed;left:8px;bottom:6px;z-index:2147483000;pointer-events:none;font:700 11px/1.2 system-ui,sans-serif;color:#000;opacity:.7;background:#fffc;padding:3px 8px;font-size:12px;border-radius:999px">v2.13 · 2026-12-02</div>
 <script>(function(){var e=document.getElementById('kaVer');function go(){setTimeout(function(){if(e)e.style.display='none';},400);removeEventListener('pointerdown',go,true);}addEventListener('pointerdown',go,true);})();</script>
 </body>
 </html>

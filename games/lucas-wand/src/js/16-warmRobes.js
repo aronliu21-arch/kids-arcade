@@ -1,4 +1,4 @@
-function warmRobes(){ if(!LUCAS_ART) return; ['happy','wow','brave','cast','sad','sleepy','wave'].forEach(p=>{ robeSrc(`art/nora-${p}.webp`); robeSrc(`art/nora2-${p}.webp`); }); }
+function warmRobes(){ if(!LUCAS_ART) return; ['happy','wow','brave','cast','sad','sleepy','wave'].forEach(p=>{ robeSrc(`art/nora-${p}.webp`); robeSrc(`art/nora2-${p}.webp`); robeSrc(`art/nora3-${p}.webp`); robeSrc(`art/nora4-${p}.webp`); }); }
 let shopFrom='title', shopTab='wand';
 function openShop(from){ shopFrom=from||'title'; eq(); show('shop'); Snd.sfx('tap'); renderShop(); }
 function renderShop(){ eq(); $('#shStars').textContent=S.stars; document.querySelectorAll('#shTabs button').forEach(b=>b.classList.toggle('on',b.dataset.t===shopTab));
