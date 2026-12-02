@@ -432,7 +432,7 @@ body:has(#sIntro.on) #hint{display:none!important}
  #kids .kid:has(.emptyPortrait) .profileName{grid-row:1/3;align-self:center}
  #kids .profileType:empty{display:none}
 }
-#rMascot.partyStage{display:block;position:relative;overflow:hidden;width:min(85%,360px);height:clamp(64px,18dvh,155px);flex:0 1 auto;border-radius:16px;background:linear-gradient(var(--sky),var(--glow) 80%,#e7bd94 81%)}#rMascot svg{position:relative;width:100%;height:100%;z-index:1}#rMascot .spark{position:absolute;color:#96617d;font: bold 15px Georgia}#rMascot .limb{transform-box:fill-box;transform-origin:50% 10%}</style>
+#rMascot.partyStage{display:block;position:relative;overflow:hidden;width:min(85%,360px);height:clamp(64px,18dvh,155px);flex:0 1 auto;border-radius:16px;background:linear-gradient(var(--sky),var(--glow) 80%,#e7bd94 81%)}#rMascot svg{position:relative;width:100%;height:100%;z-index:1}#rMascot .spark{position:absolute;color:#96617d;font: bold 15px Georgia}#rMascot .limb{transform-box:fill-box;transform-origin:50% 10%}.theoryControls{display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:5px}.theoryControls strong{flex-basis:100%;font-size:clamp(14px,3vmin,24px)}.theoryControls button,#libUnit{min-height:48px}#libUnit{max-width:44vw;border-radius:12px;color:#573f38;background:#fff7e7;font-weight:bold}</style>
 </head>
 <body>
 
@@ -455,7 +455,7 @@ body:has(#sIntro.on) #hint{display:none!important}
   <div id="grid"></div><div class="practiceBar"><button class="small" id="exploreBtn"></button><button class="small" id="rhythmBtn"></button><button class="small" id="libraryBtn"></button><button class="small" id="studioBtn"></button></div>
 </section>
 
-<section id="sLibrary" class="scr"><div class="bar"><button class="ib" id="libBack">←</button><div class="t" id="libTitle"></div></div><div id="libGrid"></div><div class="row libNav"><button id="libPrev" aria-label="上一頁 Previous page" class="small"><i class=art-back></i></button><span id="libPage"></span><button id="libNext" aria-label="下一頁 Next page" class="small"><i class=art-play></i></button></div></section>
+<section id="sLibrary" class="scr"><div class="bar"><button class="ib" id="libBack">←</button><div class="t" id="libTitle"></div></div><div id="libGrid"></div><div class="row libNav"><button id="libPrev" aria-label="上一頁 Previous page" class="small"><i class=art-back></i></button><select id="libUnit" aria-label="選擇樂理主題 Choose a topic"></select><span id="libPage"></span><button id="libNext" aria-label="下一頁 Next page" class="small"><i class=art-play></i></button></div></section>
 <section id="sPlay" class="scr">
   <div class="bar"><button class="ib" id="playBack">←</button><span id="playPet" aria-hidden="true"></span><div class="t" id="playT"></div><div id="prog"><i></i></div><button class="small langBtn"></button><button class="ib" id="sayBtn" aria-label="朗讀 Read aloud"><i class=art-speaker></i></button></div>
   <div id="stage"><div id="mascot" aria-hidden="true"></div><div id="prompt"></div><div id="show"></div><div id="msg"></div></div>
@@ -553,7 +553,383 @@ var M=[
  {id:"m9",kind:"song",song:"london",ic:"<i class=art-bridge></i>",en:"London Bridge",zh:"倫敦鐵橋",
   tip:["Play it slowly first, then a little faster.","先慢慢彈，再彈快一點。"]}
 ];
-var CORE=M.length;var NEW_SONGS=[["tiger","<i class=art-tiger></i>","Two Tigers","兩隻老虎","★"],["bee","<i class=art-bee></i>","Little Bee","小蜜蜂","★"],["birthday","<i class=art-cake></i>","Happy Birthday","生日快樂","★★★"],["row","<i class=art-boat></i>","Row Your Boat","划船歌","★★"],["farm","<i class=art-cow></i>","Old MacDonald","老麥當勞","★★"],["grace","<i class=art-star></i>","Amazing Grace","奇異恩典","★★★"],["clair","<i class=art-moon></i>","Au Clair de la Lune","月光下","★★"],["yankee","<i class=art-trumpet></i>","Yankee Doodle","洋基歌","★★"],["saints","<i class=art-sax></i>","When the Saints Go Marching In","聖者進行曲","★★"],["lullaby","<i class=art-moon></i>","Brahms Lullaby","布拉姆斯搖籃曲","★★★"]];NEW_SONGS.forEach(function(x){M.push({id:"lib-"+x[0],kind:"song",song:x[0],ic:x[1],en:x[2],zh:x[3],level:x[4],tip:["Play slowly, then try singing along.","先慢慢彈，再一邊唱。"]});});M[CORE+2].tip=["Find B flat: the black key immediately left of B.","找到 B 左邊的黑鍵，降 B。"];var COACH={m1:["Relax shoulders; find C left of two black keys.","坐直，肩膀放鬆。找到兩個黑鍵和左邊的 C。"],m3:["Right thumb on C; fingers 2–5 on D E F G.","在真的鋼琴上，右手大拇指放在 C，其他四指放在 D E F G。"],m6:["Move your hand to reach A B and high C.","輕輕移動整隻手，彈 A B 和高音 C。不要用力拉開手指。"]};var TEACH={
+var CORE=M.length;var NEW_SONGS=[["tiger","<i class=art-tiger></i>","Two Tigers","兩隻老虎","★"],["bee","<i class=art-bee></i>","Little Bee","小蜜蜂","★"],["birthday","<i class=art-cake></i>","Happy Birthday","生日快樂","★★★"],["row","<i class=art-boat></i>","Row Your Boat","划船歌","★★"],["farm","<i class=art-cow></i>","Old MacDonald","老麥當勞","★★"],["grace","<i class=art-star></i>","Amazing Grace","奇異恩典","★★★"],["clair","<i class=art-moon></i>","Au Clair de la Lune","月光下","★★"],["yankee","<i class=art-trumpet></i>","Yankee Doodle","洋基歌","★★"],["saints","<i class=art-sax></i>","When the Saints Go Marching In","聖者進行曲","★★"],["lullaby","<i class=art-moon></i>","Brahms Lullaby","布拉姆斯搖籃曲","★★★"]];NEW_SONGS.forEach(function(x){M.push({id:"lib-"+x[0],kind:"song",song:x[0],ic:x[1],en:x[2],zh:x[3],level:x[4],tip:["Play slowly, then try singing along.","先慢慢彈，再一邊唱。"]});});M[CORE+2].tip=["Find B flat: the black key immediately left of B.","找到 B 左邊的黑鍵，降 B。"];
+var theoryUnits=[
+ {
+  "zh": "穩定拍",
+  "en": "Steady beat",
+  "meter": 4,
+  "tip": [
+   "Play one note on each beat.",
+   "每拍彈一個音。"
+  ],
+  "simple": [
+   "Step with the dots.",
+   "跟著點點踏步。"
+  ],
+  "pieces": [
+   [
+    "小腳出門",
+    "Little Footsteps",
+    "C C D E/E D C D/E G E D/C D C C"
+   ],
+   [
+    "雨點敲窗",
+    "Window Raindrops",
+    "E E D C/D D E G/G E D E/D C D C"
+   ],
+   [
+    "水豚散步",
+    "Capybara Walk",
+    "C E D C/D F E D/E G F E/D E D C"
+   ],
+   [
+    "早安小鼓",
+    "Morning Drum",
+    "G G E G/F F D F/E G E D/C D E C"
+   ]
+  ]
+ },
+ {
+  "zh": "二拍子",
+  "en": "March in two",
+  "meter": 2,
+  "tip": [
+   "Count ONE, two in each bar.",
+   "每小節數一、二，第一拍較強。"
+  ],
+  "simple": [
+   "Left foot, right foot.",
+   "左腳、右腳。"
+  ],
+  "pieces": [
+   [
+    "狐狸巡遊",
+    "Fox Parade",
+    "C E/G E/D F/E C"
+   ],
+   [
+    "小船靠岸",
+    "Dockside March",
+    "G D/E G/F D/C2"
+   ],
+   [
+    "恐龍隊長",
+    "Dino Captain",
+    "C C/E G/G F/E C"
+   ],
+   [
+    "紙兵出發",
+    "Paper Soldiers",
+    "D F/A F/E D/D2"
+   ]
+  ]
+ },
+ {
+  "zh": "三拍子",
+  "en": "Waltz in three",
+  "meter": 3,
+  "tip": [
+   "Count ONE, two, three. Nod on one.",
+   "每小節數一、二、三，第一拍輕輕點頭。"
+  ],
+  "simple": [
+   "Sway and count to three.",
+   "搖一搖，數到三。"
+  ],
+  "pieces": [
+   [
+    "月光圓舞曲",
+    "Moon Waltz",
+    "C E G/A G E/F D G/E D C"
+   ],
+   [
+    "兔子轉圈",
+    "Bunny Turns",
+    "E G E/F A F/G E D/C3"
+   ],
+   [
+    "蒲公英",
+    "Dandelion Waltz",
+    "G2 E/F2 D/E G D/C3"
+   ],
+   [
+    "星星鞦韆",
+    "Star Swing",
+    "C G E/D A F/E G B/c3"
+   ]
+  ]
+ },
+ {
+  "zh": "二分音符",
+  "en": "Half notes",
+  "meter": 4,
+  "tip": [
+   "A quarter note lasts one beat here. Count two for a half note.",
+   "四分音符一拍，二分音符兩拍。長音時繼續數。"
+  ],
+  "simple": [
+   "Sing the long sound.",
+   "唱長音，再彈下一個。"
+  ],
+  "pieces": [
+   [
+    "小鐘大鐘",
+    "Little Bell Big Bell",
+    "C C G2/D D A2/E F G2/E D C2"
+   ],
+   [
+    "雲朵飄過",
+    "Passing Clouds",
+    "E2 G2/A G F2/D2 F2/E D C2"
+   ],
+   [
+    "熊貓伸懶腰",
+    "Panda Stretch",
+    "C2 D E/G2 F E/D2 G2/E2 C2"
+   ],
+   [
+    "池塘倒影",
+    "Pond Reflection",
+    "G2 E D/C2 E G/F2 D2/G2 C2"
+   ]
+  ]
+ },
+ {
+  "zh": "全音符",
+  "en": "Whole notes",
+  "meter": 4,
+  "tip": [
+   "A whole note has an open head and no stem. Sing it for four beats here.",
+   "空心又沒有符桿的全音符，在這裡唱四拍。"
+  ],
+  "simple": [
+   "Sing all the way to four.",
+   "長長唱到四。"
+  ],
+  "pieces": [
+   [
+    "山谷長歌",
+    "Valley Song",
+    "C E G E/G4/F E D G/C4"
+   ],
+   [
+    "燈塔亮了",
+    "Lighthouse Glow",
+    "E G A c/A4/G E D F/E4"
+   ],
+   [
+    "晚安森林",
+    "Forest Goodnight",
+    "G2 E2/F4/E D E G/C4"
+   ],
+   [
+    "風箏飛遠",
+    "Distant Kite",
+    "C D E F/G4/A G F D/C4"
+   ]
+  ]
+ },
+ {
+  "zh": "八分音符",
+  "en": "Eighth notes",
+  "meter": 4,
+  "tip": [
+   "Two eighth notes share one beat. Count one-and.",
+   "兩個八分音符合起來是一拍，唱「一、和」。"
+  ],
+  "simple": [
+   "Fit two taps in one beat.",
+   "一拍裡彈兩下。"
+  ],
+  "pieces": [
+   [
+    "小松鼠",
+    "Quick Squirrel",
+    "C.5 D.5 E G E/D.5 E.5 F A F/E.5 F.5 G E D/C2 D C"
+   ],
+   [
+    "貓咪追球",
+    "Kitten Chase",
+    "G E.5 F.5 G A/G E D.5 E.5 F/E G.5 A.5 G D/C4"
+   ],
+   [
+    "彈珠樓梯",
+    "Marble Steps",
+    "C.5 D.5 E.5 F.5 G2/F.5 E.5 D.5 C.5 D2/E.5 F.5 G A G/F E D C"
+   ],
+   [
+    "屋簷小雨",
+    "Eaves in the Rain",
+    "E E.5 D.5 C C/D D.5 E.5 F F/G.5 A.5 G E D/C4"
+   ]
+  ]
+ },
+ {
+  "zh": "級進與跳進",
+  "en": "Steps and skips",
+  "meter": 4,
+  "tip": [
+   "Step to a neighboring scale note. Skip over a note to leap.",
+   "走到隔壁音是級進，跨過中間的音就是跳進。"
+  ],
+  "simple": [
+   "Take a step, then jump.",
+   "走一步，再跳一下。"
+  ],
+  "pieces": [
+   [
+    "石頭小路",
+    "Stepping Stones",
+    "C D E G/F E D F/E G A G/E D C2"
+   ],
+   [
+    "青蛙過河",
+    "Frog Crossing",
+    "C E G E/D F A F/E G F D/C4"
+   ],
+   [
+    "山坡滑梯",
+    "Hillside Slide",
+    "c B A G/A F D F/G E D E/C4"
+   ],
+   [
+    "小鳥飛枝",
+    "Branch to Branch",
+    "C G F E/D A G F/E B A G/F D C2"
+   ]
+  ]
+ },
+ {
+  "zh": "問句與答句",
+  "en": "Question and answer",
+  "meter": 4,
+  "tip": [
+   "Hear the first two bars ask a question. Answer with the last two.",
+   "前兩小節像問句，後兩小節用旋律回答。"
+  ],
+  "simple": [
+   "Sing back to me.",
+   "你唱一句，我唱一句。"
+  ],
+  "pieces": [
+   [
+    "誰在敲門",
+    "Who's Knocking",
+    "C C E G/D D G2/E E G E/D D C2"
+   ],
+   [
+    "山谷回信",
+    "Valley Reply",
+    "G E D E/F D G2/G E D F/E D C2"
+   ],
+   [
+    "兩把小傘",
+    "Two Umbrellas",
+    "C D E A/G E D2/C D F G/E D C2"
+   ],
+   [
+    "晚風對話",
+    "Evening Chat",
+    "E G A G/F E D2/F A G F/E D C2"
+   ]
+  ]
+ },
+ {
+  "zh": "分解和弦",
+  "en": "Broken chords",
+  "meter": 3,
+  "tip": [
+   "Play the notes of a chord one at a time. Listen for C, E, G.",
+   "把和弦的音一個一個彈。聽聽 C、E、G。"
+  ],
+  "simple": [
+   "Hear three notes climb.",
+   "聽三個音爬樓梯。"
+  ],
+  "pieces": [
+   [
+    "玻璃階梯",
+    "Glass Staircase",
+    "C E G/F A c/G E C/D G C"
+   ],
+   [
+    "風鈴花園",
+    "Wind Chime Garden",
+    "G E C/A F C/B G D/c G E"
+   ],
+   [
+    "彩虹拱門",
+    "Rainbow Arch",
+    "C E G/c G E/F A c/G E C"
+   ],
+   [
+    "旋轉木馬",
+    "Carousel Chords",
+    "E G c/F A c/D G B/c3"
+   ]
+  ]
+ },
+ {
+  "zh": "附點節奏",
+  "en": "Dotted rhythm",
+  "meter": 4,
+  "tip": [
+   "A dot adds half the original value. A dotted quarter lasts one and a half beats here.",
+   "附點讓音多出原來的一半。附點四分音符是一拍半。"
+  ],
+  "simple": [
+   "Listen for long, short.",
+   "聽長、短，再跟著彈。"
+  ],
+  "pieces": [
+   [
+    "跳跳郵差",
+    "Skipping Postman",
+    "C1.5 D.5 E G/E1.5 F.5 G E/D1.5 E.5 F D/E D C2"
+   ],
+   [
+    "小馬回家",
+    "Pony Home",
+    "G1.5 E.5 D E/F1.5 D.5 C D/E1.5 G.5 A G/E D C2"
+   ],
+   [
+    "紙飛機",
+    "Paper Glider",
+    "C1.5 E.5 G A/G1.5 F.5 E D/F1.5 A.5 G D/C4"
+   ],
+   [
+    "節奏嘉年華",
+    "Rhythm Carnival",
+    "E1.5 G.5 c B/A1.5 F.5 D F/G1.5 E.5 D G/E D C2"
+   ]
+  ]
+ }
+];
+theoryUnits.forEach(function(unit,u){
+ unit.pieces.forEach(function(piece,j){
+  var id="theory-"+(u+1)+"-"+(j+1);
+  SONGS[id]=piece[2].replace(/\//g," ");
+  M.push({id:id,kind:"song",song:id,unit:u,zh:piece[0],en:piece[1],ic:"<i class=art-notes></i>",level:u<3?"★":u<7?"★★":"★★★",tip:unit.tip});
+ });
+});
+function theoryIntro(){
+ var p=P,unit=theoryUnits[p.m.unit],words=kid==="milo"?unit.simple:unit.tip;
+ p.phase="theory";prompt(words[0],words[1],true);
+ $("show").innerHTML='<div class="theoryControls"><strong id="beatCount"></strong><button id="hearBeats">'+T("Hear the beats","聽拍子")+'</button><button id="playPiece">'+T("Play the song","換我彈")+'</button></div>';
+ $("beatCount").textContent=unit.zh+" · "+unit.meter+"/4";
+ var beat=kid==="milo"?720:600;
+ $("hearBeats").onclick=function(){
+  if(p.busy)return;p.busy=true;hush();this.disabled=true;
+  var notes=parse(SONGS[p.m.song]),total=0;
+  notes.forEach(function(x){var offset=total;later(function(){tone(x.n,0,x.d*beat/1000*.86,.48,.07);glow([x.n]);},offset*beat);total+=x.d;});
+  for(let b=0;b<total;b++)later(function(){var count=b%unit.meter+1;$("beatCount").textContent=count+" / "+unit.meter;tone(count===1?"c":"G",0,.035,count===1?.17:.09,.025);},b*beat);
+  later(function(){glow([]);p.busy=false;$("hearBeats").disabled=false;$("beatCount").textContent=unit.zh+" · "+unit.meter+"/4";},total*beat);
+ };
+ $("playPiece").onclick=function(){stopMission();P=p;p.busy=false;song();};
+}
+
+var COACH={m1:["Relax shoulders; find C left of two black keys.","坐直，肩膀放鬆。找到兩個黑鍵和左邊的 C。"],m3:["Right thumb on C; fingers 2–5 on D E F G.","在真的鋼琴上，右手大拇指放在 C，其他四指放在 D E F G。"],m6:["Move your hand to reach A B and high C.","輕輕移動整隻手，彈 A B 和高音 C。不要用力拉開手指。"]};var TEACH={
  milo:{m1:["Meet the colors! Red C, orange D, yellow E.","認識顏色！紅色 C，橘色 D，黃色 E。"],m3:["Green F and light blue G!","綠色 F，淺藍色 G！"],m6:["Blue A, purple B, and red high C!","藍色 A，紫色 B，還有紅色的高 C！"]},
  lucas:{m1:["C is the white key just left of the two black keys. Then come D and E.","C 在兩個黑鍵的左邊。接著是 D 和 E。"],m3:["F is just left of the three black keys. G comes next.","F 在三個黑鍵的左邊，接著是 G。"],m6:["After G come A and B. Then C again, one step higher!","G 後面是 A 和 B，然後又是 C！"]},
  nora:{m1:["Middle C sits on a little line below the staff. D hangs under the bottom line. E sits on the bottom line.","中央 C 在五線譜下面的小線上。D 在第一線下面，E 在第一線上。"],m3:["F is in the first space. G sits on the second line.","F 在第一間，G 在第二線。"],m6:["A is in the second space, B on the middle line, and high C in the third space.","A 在第二間，B 在第三線，高音 C 在第三間。"]}
@@ -606,7 +982,7 @@ $("mapBack").onclick=function(){if(KIDN[urlKid]){show("sIntro");}else show("sKid
 
 function pickKid(k,skipChooser){if(!KIDN[k])return;kid=k;kidd();try{if(!TEST)KA.setKid(k);}catch(e){}document.documentElement.style.setProperty("--k",KIDC[k]);if(skipChooser||PETS[kd.companion])map();else chooseCompanion(false);}
 $("exploreBtn").innerHTML="<i class=art-piano></i> "+T("Free play","自由彈琴");$("rhythmBtn").innerHTML="<i class=art-drum></i> "+T("Rhythm lab","節奏練習");$("exploreBtn").onclick=function(){extra("explore");};$("rhythmBtn").onclick=function(){extra("rhythm");};
-var libPage=0;function library(){stopMission();music(!KAKit.muted());show("sLibrary");$("libTitle").innerHTML=T("Song library","歌曲圖書館");var list=M.map(function(m,i){return {m:m,i:i};}).filter(function(x){return x.m.kind==="song";}),pages=Math.ceil(list.length/6);libPage=Math.max(0,Math.min(libPage,pages-1));$("libPage").textContent=(libPage+1)+" / "+pages;$("libPrev").disabled=libPage===0;$("libNext").disabled=libPage===pages-1;$("libGrid").innerHTML=list.slice(libPage*6,libPage*6+6).map(function(x){return '<button class="ms" data-i="'+x.i+'"><span class="ic">'+x.m.ic+'</span>'+T(x.m.en,x.m.zh)+'<span class="st">'+(x.m.level||"★")+(kd.best[x.i<CORE?"practice-"+x.m.id:x.m.id]?" · "+kd.best[x.i<CORE?"practice-"+x.m.id:x.m.id]+"★":"")+'</span></button>';}).join("");} $("libraryBtn").innerHTML="<i class=art-notes></i> "+T("Songs","歌曲");$("libraryBtn").onclick=function(){library();};$("libBack").onclick=map;$("libPrev").onclick=function(){libPage--;library();};$("libNext").onclick=function(){libPage++;library();};$("libGrid").onclick=function(e){var b=e.target.closest("[data-i]");if(b)start(+b.dataset.i,true);};
+var libPage=0;function library(){stopMission();music(!KAKit.muted());show("sLibrary");$("libTitle").innerHTML=T("Song library","歌曲圖書館");var filter=$("libUnit");if(!filter.options.length){filter.add(new Option("所有歌曲 · All songs",""));theoryUnits.forEach(function(u,i){filter.add(new Option(u.zh+" · "+u.en,String(i)));});filter.onchange=function(){libPage=0;library();};}var list=M.map(function(m,i){return {m:m,i:i};}).filter(function(x){return x.m.kind==="song"&&(filter.value===""||x.m.unit===Number(filter.value));}),pages=Math.ceil(list.length/6);libPage=Math.max(0,Math.min(libPage,pages-1));$("libPage").textContent=(libPage+1)+" / "+pages;$("libPrev").disabled=libPage===0;$("libNext").disabled=libPage===pages-1;$("libGrid").innerHTML=list.slice(libPage*6,libPage*6+6).map(function(x){return '<button class="ms" data-i="'+x.i+'"><span class="ic">'+x.m.ic+'</span>'+T(x.m.en,x.m.zh)+'<span class="st">'+(x.m.level||"★")+(kd.best[x.i<CORE?"practice-"+x.m.id:x.m.id]?" · "+kd.best[x.i<CORE?"practice-"+x.m.id:x.m.id]+"★":"")+'</span></button>';}).join("");} $("libraryBtn").innerHTML="<i class=art-notes></i> "+T("Songs","歌曲");$("libraryBtn").onclick=function(){library();};$("libBack").onclick=map;$("libPrev").onclick=function(){libPage--;library();};$("libNext").onclick=function(){libPage++;library();};$("libGrid").onclick=function(e){var b=e.target.closest("[data-i]");if(b)start(+b.dataset.i,true);};
 $("studioBtn").innerHTML="<i class=art-mic></i> "+T("Record","錄音");$("studioBtn").onclick=function(){studio();};
 function map(){
   stopMission();music(!KAKit.muted());show("sMap");
@@ -657,7 +1033,7 @@ function start(i,fromLibrary,lightsOff){if(!M[i]||(!fromLibrary&&!TEST&&!unlocke
   P={firstSteps:kid==="milo"&&i===0,lightsOff:lightsOff===true,i:i,m:m,pts:0,max:0,phase:"",busy:false,fromLibrary:!!fromLibrary};
   show("sPlay");$("playT").innerHTML=zyHTML(m.zh)+" · "+m.en;msg();setProg(0);glow([]);
   kbMode({col:kid!=="nora",lab:kid==="milo"});
-  if(P.firstSteps)drill();else if(m.kind==="drill")teach();else song();}
+  if(P.firstSteps)drill();else if(m.kind==="drill")teach();else if(m.unit!==undefined)theoryIntro();else song();}
 
 /* Short bilingual teaching cards retain every concept, one step at a time. */
 var TEACH_CARDS={
@@ -703,7 +1079,7 @@ function ask(){var q=P.rounds[P.ri];P.tryNo=1;P.pos=0;P.busy=false;msg();setProg
     prompt("Find "+label(n2),"找到 "+label(n2),true);}
   else{$("show").innerHTML=staff(q.ns,{now:0,gap:40,names:q.ns.length===1});prompt("Read and play","看譜彈出來",true);}
 }
-function press(n){if(!P||P.phase==="result"||(P.busy&&kid!=="milo"))return;if(P.phase==="guided"||P.phase==="q"||P.phase==="rhythm")tone(n,0,.28,.45,.18);else tone(n,0,0.6);if(!P||P.busy)return;
+function press(n){if(!P||P.phase==="theory"||P.phase==="result"||(P.busy&&kid!=="milo"))return;if(P.phase==="guided"||P.phase==="q"||P.phase==="rhythm")tone(n,0,.28,.45,.18);else if(P.phase==="song"&&P.m.unit!==undefined&&P.notes[P.k])tone(n,0,P.notes[P.k].d*(kid==="milo"?.72:.6)*.86,.45,.07);else tone(n,0,0.6);if(!P||P.busy)return;
   if(P.phase==="studio"){explorePress(n);return;}if(P.phase==="explore"){explorePress(n);return;}if(P.phase==="rhythm"){rhythmPress(n);return;}if(P.phase==="guided")guidedPress(n);else if(P.phase==="q")drillPress(n);else if(P.phase==="song")songPress(n);}
 function drillPress(n){var q=P.rounds[P.ri],want=q.ns[P.pos];
   if(n===want){flash(n,"ok");P.pos++;
@@ -743,7 +1119,7 @@ function explorePress(n){var en=n==="C"?"Middle C":n==="c"?"High C":label(n);msg
 function rhythmDraw(){var p=P;prompt("Listen, then tap the rhythm","先聽，再彈節奏",true);$("show").innerHTML='<div class="extra"><div class="rhythmDots">'+p.pattern.map(function(d){return '<span>'+d+' ♫</span>';}).join("")+'</div><button class="cta" id="rhDemo">'+T("Hear rhythm","聽節奏")+'</button></div>';
  $("rhDemo").onclick=function(){if(p.busy)return;p.busy=true;p.ready=false;p.index=0;p.hits=0;p.last=null;msg();hush();var t=0;p.pattern.forEach(function(d,i){later(function(){tone("C",0,.13,.35,.12);setProg((i+1)/p.pattern.length);},t);t+=d*p.beat;});later(function(){p.busy=false;p.ready=true;setProg(0);prompt("Copy the rhythm!","換你！彈節奏",true);},t+250);};}
 function rhythmPress(n){var p=P;if(!p.ready)return;var now=Date.now();if(p.last!==null){var expected=p.pattern[p.index-1]*p.beat,err=Math.abs(now-p.last-expected);if(err<=Math.max(180,expected*(kid==="milo"?.55:.35)))p.hits++;}p.last=now;p.index++;setProg(p.index/p.pattern.length);if(p.index>=p.pattern.length){p.ready=false;var total=p.pattern.length-1,ok=p.hits>=Math.ceil(total*.6);if(ok)petDance();msg(ok?"Great rhythm!":"Try listening once more",ok?"節奏很棒！":"再聽一次");if(!TEST)try{KA.answer({q:"Rhythm",qid:"rhythm",given:p.hits+"/"+total,expected:total,correct:ok,tryNo:1,topic:"rhythm"});}catch(e){}say(ok?"Great rhythm!":"Try listening once more",ok?"節奏很棒！":"再聽一次");}}
-function song(){var m=P.m;P.phase="song";P.notes=parse(SONGS[m.song]);if(kid==="milo"){var section=kd.sections&&kd.sections[m.id]||0;P.fullLength=P.notes.length;P.section=section;P.notes=P.notes.slice(section,section+5);if(!P.notes.length){P.section=0;P.notes=parse(SONGS[m.song]).slice(0,5);}}P.k=0;P.miss=0;P.noteMiss=0;P.max=P.notes.length;
+function song(){var m=P.m;P.phase="song";P.notes=parse(SONGS[m.song]);if(kid==="milo"){var section=kd.sections&&kd.sections[m.id]||0;P.fullLength=P.notes.length;P.section=section;if(m.unit!==undefined){var measure=theoryUnits[m.unit].meter,end=section,sum=0;while(end<P.notes.length&&sum<measure)sum+=P.notes[end++].d;P.notes=P.notes.slice(section,end);}else P.notes=P.notes.slice(section,section+5);if(!P.notes.length){P.section=0;P.notes=parse(SONGS[m.song]).slice(0,5);}}P.k=0;P.miss=0;P.noteMiss=0;P.max=P.notes.length;
   if(kid==="milo")prompt("Follow the light!","跟著光彈琴！",true);
   else if(kid==="lucas")prompt("Play the letters.","照字母彈琴。",true);
   else prompt("Read the music. Count the beats.","看譜彈琴，數拍子。",true);
@@ -752,6 +1128,9 @@ function drawSong(){var ns=P.notes,k=P.k,per=8,st=Math.floor(k/per)*per,win=ns.s
   if(kid==="nora")$("show").innerHTML=staff(win,{now:k-st,done:k-st,gap:30,durations:ns.slice(st,st+per).map(function(x){return x.d;})});
   else $("show").innerHTML='<div class="bub">'+win.map(function(n,i){return '<span class="'+(i<k-st?"done":i===k-st?"now":"")+'" style="--c:'+COL[n]+'">'+(kid==="milo"?"":label(n))+'</span>';}).join("")+'</div>';
   setProg(k/ns.length);if(kid!=="milo"&&ns[k])msg("Count "+ns[k].d+" beat"+(ns[k].d===1?"":"s"),"數 "+ns[k].d+" 拍");
+  if(P.m.unit!==undefined&&ns[k]){var meter=theoryUnits[P.m.unit].meter,elapsed=ns.slice(0,k).reduce(function(t,x){return t+x.d;},0),beat=1+Math.floor(elapsed%meter),d=ns[k].d;
+ var values={"0.5":["Eighth","八分"],1:["Quarter","四分"],1.5:["Dotted quarter","附點四分"],2:["Half","二分"],3:["Dotted half","附點二分"],4:["Whole","全"]};
+ var v=values[d];if(kid==="milo")msg("Beat "+beat,"第 "+beat+" 拍");else msg("Beat "+beat+" · "+v[0]+" note","第 "+beat+" 拍 · "+v[1]+"音符");}
   var cur=ns[k]&&ns[k].n;glow(cur&&(kid==="milo"||P.noteMiss>=(kid==="lucas"?1:2))?[cur]:[]);}
 function songPress(n){if(!P.notes[P.k])return;var want=P.notes[P.k].n;
   if(n===want){try{if(!TEST)KA.answer({q:P.m.en,qid:P.m.id+":"+((P.section||0)+P.k),given:n,expected:want,correct:true,tryNo:P.noteMiss+1,topic:"song note"});}catch(e){}P.k++;P.noteMiss=0;if(P.k>=P.notes.length){petDance();P.busy=true;glow([]);setProg(1);msg(kid==="milo"?"Great musical phrase!":"You played the whole song!",kid==="milo"?"很棒的小樂句！":"你彈完整首歌了！");KAKit.sfx("win");later(finish,900);return;}drawSong();return;}
@@ -819,7 +1198,7 @@ function finish(){if(!P||P.phase==="result")return;var m=P.m,stars;P.phase="resu
   var name=KIDN[kid];show("sRes");
   $("rMascot").classList.remove("partyStage");$("rMascot").replaceChildren();if(petFor(kid)&&(m.kind==="song"?P.k>=P.notes.length:P.ri>=P.rounds.length))celebrateLesson(petFor(kid));$("rStars").innerHTML=[0,1,2].map(function(i){return '<i class=art-star style="opacity:'+(i<stars?1:.25)+'"></i>';}).join("");
   $("rTitle").innerHTML=T(stars===3?"Amazing, "+name+"!":"Well done, "+name+"!",(stars===3?"太棒了":"很棒")+"，"+name+"！");
-  $("rTip").innerHTML="<i class=art-piano></i> "+T("Try it on a real piano: "+m.tip[0],m.tip[1]);if(kid==="milo"&&m.kind==="song")$("rTip").innerHTML+=" · "+T("Phrase "+(Math.floor(P.section/5)+1)+" / "+Math.ceil(P.fullLength/5),"小樂句 "+(Math.floor(P.section/5)+1)+" / "+Math.ceil(P.fullLength/5));if(stars===1&&!P.fromLibrary&&!P.firstSteps)$("rTip").innerHTML+=" · "+T("Practice again to unlock the next mission.","再練習一次，開啟下一關。");
+  $("rTip").innerHTML="<i class=art-piano></i> "+T("Try it on a real piano: "+m.tip[0],m.tip[1]);if(kid==="milo"&&m.kind==="song"&&m.unit===undefined)$("rTip").innerHTML+=" · "+T("Phrase "+(Math.floor(P.section/5)+1)+" / "+Math.ceil(P.fullLength/5),"小樂句 "+(Math.floor(P.section/5)+1)+" / "+Math.ceil(P.fullLength/5));if(stars===1&&!P.fromLibrary&&!P.firstSteps)$("rTip").innerHTML+=" · "+T("Practice again to unlock the next mission.","再練習一次，開啟下一關。");
   var fromLibrary=P.fromLibrary,nx=fromLibrary||P.i>=CORE-1?null:M[P.i+1],h='<button class="b2" id="rAgain"><i class=art-repeat></i> '+T(kid==="milo"&&m.kind==="song"&&stars>=2&&P.section+P.notes.length<P.fullLength?"Next phrase":"Again",kid==="milo"&&m.kind==="song"&&stars>=2&&P.section+P.notes.length<P.fullLength?"下一個樂句":"再一次")+'</button>';
   if(P.firstSteps)h+='<button class="b2" id="rMemory">'+T("Try without lights","試試看不亮燈")+'</button>';
   if(m.kind==="song")h+='<button class="b2" id="rListen"><i class=art-headphones></i> '+T("Hear your song","聽你的歌")+'</button><button class="b2" id="rRhythm"><i class=art-drum></i> '+T("Rhythm lab","節奏練習")+'</button>';
@@ -846,6 +1225,6 @@ if(TEST)window.__test={
   pickKid:function(k){pickKid(k,true);},start:start,finish:function(){finish();}
 };
 </script>
-<div id="kaVer" data-v="2.11" data-d="2026-12-02">v2.11 · 2026-12-02</div>
+<div id="kaVer" data-v="3.0" data-d="2026-12-02">v3.0 · 2026-12-02</div>
 </body>
 </html>
