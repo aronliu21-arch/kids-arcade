@@ -300,7 +300,7 @@ function later(fn,ms){var me=P;schedule(function(){if(P&&P===me)fn();},ms);}
 function setProg(f){$("prog").firstChild.style.width=Math.round(f*100)+"%";}
 function prompt(en,zh,speak){$("prompt").innerHTML=T(en,zh);P.say=[en,zh];if(speak)say(en,zh);}
 function msg(en,zh){$("msg").innerHTML=en?T(en,zh):"";}
-$("sayBtn").onclick=function(){if(P&&P.say)say(P.say[0],P.say[1]);};
+$("sayBtn").onclick=function(){if(P&&P.phase==="guided"){if(!P.busy)guidedDemo();return;}if(P&&P.say)say(P.say[0],P.say[1]);};
 $("playBack").onclick=function(){map();};
 
 function start(i){if(!M[i]||(!TEST&&!unlocked(i)))return;var m=M[i];music(false);stopMission();
@@ -314,11 +314,14 @@ function teach(){var m=P.m,t=TEACH[kid][m.id],fresh=m.fresh.split("");P.phase="t
   $("show").innerHTML=kid==="milo"?'<div class="bub">'+fresh.map(function(n){return '<span style="--c:'+COL[n]+'">'+label(n)+'</span>';}).join("")+'</div>'
     :'<div class="teach" style="display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;height:100%;width:100%"><div style="flex:1;min-height:0;height:100%;display:flex;justify-content:center">'+staff(fresh,{names:true,col:kid==="lucas",gap:40})+'</div><button class="cta" id="teachGo">'+T("Start","開始")+' ▶</button></div>';
   if(kid==="milo"){$("show").innerHTML+='<button class="cta" id="teachGo" style="margin-left:14px">▶</button>';}
-  var j=0;(function nextKey(){if(!P||P.phase!=="teach")return;if(j<fresh.length){glow([fresh[j]]);tone(fresh[j],0,0.5);j++;later(nextKey,700);}else glow(fresh);})();
+  glow(fresh);
   if(kid!=="milo"){var coach=COACH[m.id];msg(coach[0],coach[1]);}say(t[0],t[1]);
   $("teachGo").onclick=function(){hush();glow([]);P.phase="guided";P.learn=0;guide();};}
-function guide(){msg();var a=P.m.fresh.split(""),n=a[P.learn];if(!n){glow([]);drill();return;}kbMode({col:true,lab:true});glow([n]);$("show").innerHTML=kid==="milo"?'<div class="big" style="--c:'+COL[n]+'">'+label(n)+'</div>':staff([n],{names:true,col:true});prompt("Listen, then copy "+label(n),"先聽，再彈 "+label(n),true);tone(n,0,.5);}
-function guidedPress(n){var want=P.m.fresh[P.learn];if(n!==want){msg("Try the glowing key","試試發光的琴鍵");return;}P.learn++;guide();}
+function guide(){msg();var a=P.m.fresh.split(""),n=a[P.learn];if(!n){glow([]);drill();return;}kbMode({col:true,lab:true});glow([n]);setProg(P.learn/a.length);$("show").innerHTML=kid==="milo"?'<div class="big" style="--c:'+COL[n]+'">'+label(n)+'</div>':staff([n],{names:true,col:true});prompt("Listen, then copy "+label(n),"先聽，再彈 "+label(n),false);guidedDemo();}
+function guidedDemo(){var p=P,n=p.m.fresh[p.learn],token=(p.guideToken||0)+1;p.guideToken=token;p.busy=true;msg("Listen first","先聽");var started=false;
+ function demo(){if(started||P!==p||p.phase!=="guided"||p.guideToken!==token)return;started=true;glow([n]);tone(n,0,.5);later(function(){if(p.guideToken!==token)return;p.busy=false;msg("Your turn!","換你！");},1550);}
+ say(p.say[0],p.say[1],demo);later(function(){if(!started&&p.guideToken===token){hush();demo();}},10000);}
+function guidedPress(n){var p=P,want=p.m.fresh[p.learn];if(n!==want){msg("Try the glowing key","試試發光的琴鍵");return;}p.busy=true;msg("Great job!","很棒！");flash(n,"ok");later(function(){p.learn++;guide();},kid==="milo"?2300:1900);}
 
 function phraseBank(set){var a=set.split(""),out=[];a.forEach(function(x){a.forEach(function(y){a.forEach(function(z){if(!(x===y&&y===z))out.push({id:P.m.id+":"+x+y+z,ns:[x,y,z]});});});});return out;}
 function drill(){var m=P.m,set=m.set.split("");P.phase="q";P.ri=0;
@@ -336,7 +339,7 @@ function ask(){var q=P.rounds[P.ri];P.tryNo=1;P.pos=0;P.busy=false;msg();setProg
     prompt("Find "+label(n2),"找到 "+label(n2),true);}
   else{$("show").innerHTML=staff(q.ns,{now:0,gap:40,names:q.ns.length===1});prompt("Read and play","看譜彈出來",true);}
 }
-function press(n){tone(n,0,0.6);if(!P||P.busy)return;
+function press(n){if(P&&P.phase==="guided"&&P.busy)return;tone(n,0,0.6);if(!P||P.busy)return;
   if(P.phase==="explore"){explorePress(n);return;}if(P.phase==="rhythm"){rhythmPress(n);return;}if(P.phase==="guided")guidedPress(n);else if(P.phase==="q")drillPress(n);else if(P.phase==="song")songPress(n);}
 function drillPress(n){var q=P.rounds[P.ri],want=q.ns[P.pos];
   if(n===want){flash(n,"ok");P.pos++;
@@ -418,6 +421,6 @@ if(TEST)window.__test={
   pickKid:pickKid,start:start,finish:function(){finish();}
 };
 </script>
-<div id="kaVer" data-v="1.5" data-d="2026-12-02">v1.5 · 2026-12-02</div>
+<div id="kaVer" data-v="1.6" data-d="2026-12-02">v1.6 · 2026-12-02</div>
 </body>
 </html>
