@@ -69,6 +69,7 @@ async function pageStill(pg,bk,w,withWords){const c=document.createElement('canv
 let shelfPage=0,books=[];
 async function openLib(){if(!await ensureSaved())return;book=null;dirty=false;show('lib');books=(await dbAll()).sort((a,b)=>b.updated-a.updated);drawShelf()}
 /* v3.15: pick several books → make each movie and send it to Google Photos */
+const SHTH={};// v3.17: shelf thumbnails cached as images (not re-drawn on every tap)
 let pickMode=false;const picked=new Set();
 function setPick(on){pickMode=on;picked.clear();$('lib').classList.toggle('picking',on);drawPickBar();drawShelf()}
 function drawPickBar(){const pb=$('pickBar');if(!pickMode){pb.innerHTML='';return}const n=picked.size;
@@ -88,7 +89,7 @@ function drawShelf(){const el=$('shelf'),W0=el.clientWidth-24,H0=el.clientHeight
       if(bk.gp){const fresh=(bk.rev||0)<=bk.gp.rev;b.insertAdjacentHTML('beforeend',`<span class="gpb ${fresh?'ok':'old'}" title="${new Date(bk.gp.at).toLocaleString()}">${fresh?'☁️✓<i> Uploaded 已上傳</i>':'☁️✏️<i> Changed 改過了</i>'}</span>`)}
       if(pickMode){const ok=!!A;b.classList.toggle('picked',picked.has(bk.id));b.classList.toggle('noau',!ok);b.insertAdjacentHTML('beforeend',`<span class="pk">${ok?(picked.has(bk.id)?'✓':''):'✍️?'}</span>`);
         b.onclick=()=>{if(!ok)return toast('Pick who wrote this book first (Edit → ✍️ Author) 先選作者',4000);picked.has(bk.id)?picked.delete(bk.id):picked.add(bk.id);drawPickBar();drawShelf()}}
-      pageStill(bk.pages[0],bk,320).then(c=>{const im=new Image();im.src=c.toDataURL('image/jpeg',.7);b.querySelector('.cv').appendChild(im)})}
+      {const key=bk.id+'|'+(bk.updated||0),put=u=>{const im=new Image();im.src=u;b.querySelector('.cv').appendChild(im)};if(SHTH[key])put(SHTH[key]);else pageStill(bk.pages[0],bk,320).then(c=>{const u=c.toDataURL('image/jpeg',.7);freeCanvas(c);SHTH[key]=u;put(u)})}}
     el.appendChild(b)});
   $('shelfPg').innerHTML=pages>1?`<button class="btn" id="shP">◀</button><span>${shelfPage+1} / ${pages}</span><button class="btn" id="shN">▶</button>`:'';
   if(pages>1){$('shP').onclick=()=>{shelfPage=(shelfPage-1+pages)%pages;drawShelf()};$('shN').onclick=()=>{shelfPage=(shelfPage+1)%pages;drawShelf()}}}

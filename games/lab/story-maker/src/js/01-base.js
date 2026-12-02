@@ -10,7 +10,7 @@ const stickers={};
 function sticker(src){if(stickers[src])return stickers[src];const o={ready:false,c:null};stickers[src]=o;const im=new Image();
   im.onload=()=>{const pad=10,c=document.createElement('canvas');c.width=im.width+pad*2;c.height=im.height+pad*2;const x=c.getContext('2d');
     const sil=document.createElement('canvas');sil.width=im.width;sil.height=im.height;const sx=sil.getContext('2d');sx.drawImage(im,0,0);sx.globalCompositeOperation='source-in';sx.fillStyle='#fff';sx.fillRect(0,0,im.width,im.height);
-    for(let k=0;k<16;k++)x.drawImage(sil,pad+Math.cos(k/16*6.283)*7,pad+Math.sin(k/16*6.283)*7);x.drawImage(im,pad,pad);o.c=c;o.ready=true};im.src=src;return o}
+    for(let k=0;k<16;k++)x.drawImage(sil,pad+Math.cos(k/16*6.283)*7,pad+Math.sin(k/16*6.283)*7);x.drawImage(im,pad,pad);freeCanvas(sil);o.c=c;o.ready=true};im.src=src;return o}
 let AC=null;function boing(){try{AC=AC||new (window.AudioContext||window.webkitAudioContext)();const o=AC.createOscillator(),g=AC.createGain(),t=AC.currentTime;
   o.type='sine';o.frequency.setValueAtTime(220,t);o.frequency.exponentialRampToValueAtTime(660,t+.12);o.frequency.exponentialRampToValueAtTime(330,t+.3);
   g.gain.setValueAtTime(.25,t);g.gain.exponentialRampToValueAtTime(.001,t+.35);o.connect(g).connect(OUTN());o.start(t);o.stop(t+.4)}catch(e){}}
@@ -19,6 +19,10 @@ const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&
 const toast=(m,ms)=>{const t=$('toast');t.textContent=m;t.classList.add('on');clearTimeout(t._h);t._h=setTimeout(()=>t.classList.remove('on'),ms||3000)};
 /* ================= illustrated backgrounds (drawn once, cached) ================= */
 const W=800,H=600,BGC={};
+// v3.17: iPad Safari has a fixed budget for canvas memory; when it runs out new canvases come back broken and the game froze.
+// So: free temporary canvases after use, and keep at most 10 background canvases.
+const freeCanvas=c=>{try{if(c){c.width=0;c.height=0}}catch(e){}};const BGQ=[];
+function bgKeep(k,c){BGC[k]=c;BGQ.push(k);while(BGQ.length>10){const o=BGQ.shift();if(o!==k&&BGC[o]){freeCanvas(BGC[o]);delete BGC[o]}}return c}
 function grad(x,a,b,y0=0,y1=H){const g=x.createLinearGradient(0,y0,0,y1);g.addColorStop(0,a);g.addColorStop(1,b);return g}
 function circ(x,cx,cy,r,c){x.fillStyle=c;x.beginPath();x.arc(cx,cy,r,0,7);x.fill()}
 function poly(x,pts,c){x.fillStyle=c;x.beginPath();pts.forEach(([a,b],i)=>i?x.lineTo(a,b):x.moveTo(a,b));x.closePath();x.fill()}
@@ -67,13 +71,13 @@ const BG={
    x.fillStyle='#8d5524';x.fillRect(375,360,50,100);x.fillStyle='#74c0fc';x.fillRect(290,300,60,50);x.fillRect(450,300,60,50);tree(x,140,470,110);tree(x,680,470,100,'#37b24d');for(let i=0;i<14;i++)circ(x,40+i*55,500+(i%2)*15,7,i%2?'#ff8787':'#ffd43b')}};
 
 function bgCanvas(k,media){if(BGC[k])return BGC[k];media=media||(book&&book.media)||{};const c=document.createElement('canvas');c.width=W;c.height=H;
-  if(k&&k.startsWith('img:')){const src=media[k.slice(4)];const x=c.getContext('2d');x.fillStyle='#fff';x.fillRect(0,0,W,H);if(!src)return c;const im=new Image();im.onload=()=>x.drawImage(im,0,0,W,H);im.src=src;BGC[k]=c;return c}try{(BG[k]||BG.meadow)(c.getContext('2d'))}catch(e){console.warn(e)}BGC[k]=c;return c}
+  if(k&&k.startsWith('img:')){const src=media[k.slice(4)];const x=c.getContext('2d');x.fillStyle='#fff';x.fillRect(0,0,W,H);if(!src)return c;const im=new Image();im.onload=()=>x.drawImage(im,0,0,W,H);im.src=src;return bgKeep(k,c)}try{(BG[k]||BG.meadow)(c.getContext('2d'))}catch(e){console.warn(e)}return bgKeep(k,c)}
 
 /* ================= emoji → sticker ================= */
 const EMO={};
 function emojiSticker(e){if(EMO[e])return EMO[e];const c=document.createElement('canvas');c.width=c.height=260;const x=c.getContext('2d');x.font='200px "Apple Color Emoji","Segoe UI Emoji","Noto Color Emoji",serif';x.textAlign='center';x.textBaseline='middle';x.fillText(e,130,140);
   const d=x.getImageData(0,0,260,260).data;let x0=260,y0=260,x1=-1,y1=-1;for(let y=0;y<260;y++)for(let xx=0;xx<260;xx++)if(d[(y*260+xx)*4+3]>20){if(xx<x0)x0=xx;if(xx>x1)x1=xx;if(y<y0)y0=y;if(y>y1)y1=y}
-  if(x1<0){x0=y0=0;x1=y1=259}const o=document.createElement('canvas');o.width=x1-x0+1;o.height=y1-y0+1;o.getContext('2d').drawImage(c,-x0,-y0);EMO[e]=sticker(o.toDataURL());return EMO[e]}
+  if(x1<0){x0=y0=0;x1=y1=259}const o=document.createElement('canvas');o.width=x1-x0+1;o.height=y1-y0+1;o.getContext('2d').drawImage(c,-x0,-y0);EMO[e]=sticker(o.toDataURL());freeCanvas(c);freeCanvas(o);return EMO[e]}
 // v2.5: words on the picture (no speech bubble) — a text item is an actor {txt,col}
 const TXT={};
 function textSticker(t,col){const key=t+'|'+col;if(TXT[key])return TXT[key];const c=document.createElement('canvas'),x=c.getContext('2d'),F='800 80px -apple-system,system-ui,"PingFang TC",sans-serif',MAXW=760;x.font=F;
@@ -87,7 +91,7 @@ const spriteOf=(a,media)=>a.txt!=null?textSticker(a.txt,a.col):a.img?sticker(((m
 /* ---- one audio output for everything (so the book movie can record voices + sounds) ---- */
 let OUT=null;function ACX(){AC=AC||new (window.AudioContext||window.webkitAudioContext)();if(AC.state==='suspended')AC.resume();return AC}
 function OUTN(){ACX();if(!OUT){OUT=AC.createGain();OUT.connect(AC.destination)}return OUT}
-const VERSION='v3.16';
+const VERSION='v3.17';
 let book=null,dirty=false;
 
 // story steps → groups that start together (step.with joins the step before)

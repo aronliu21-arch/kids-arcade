@@ -39,7 +39,7 @@ function gpButton(items,label){if(!window.KAPhotos||!AUTHORS[book.author])return
   KAPhotos.upload(book.author,items.map(f=>({blob:f.blob,name:f.name,label})),'Story Maker',{onProgress}).then(x=>x.dup?done({uploaded:1}):done(x)).catch(e=>done({uploaded:0,error:String(e&&e.message||e)}))}]}
 
 function makePictures(){busy('🖼️ Making your pages… 製作頁面中…'+sub('Keep this screen open 請不要離開'));
-  (async()=>{const bk=book,out=[];for(let i=0;i<bk.pages.length;i++){const c=await pageStill(bk.pages[i],bk,1200,true);const blob=await new Promise(r=>c.toBlob(r,'image/jpeg',.9));out.push({blob,name:`${fileBase()} - p${i+1}.jpg`})}return out})()
+  (async()=>{const bk=book,out=[];for(let i=0;i<bk.pages.length;i++){const c=await pageStill(bk.pages[i],bk,1200,true);const blob=await new Promise(r=>c.toBlob(r,'image/jpeg',.9));freeCanvas(c);out.push({blob,name:`${fileBase()} - p${i+1}.jpg`})}return out})()
   .then(files=>busy(`✅ ${files.length} page${files.length>1?'s':''} ready! 頁面做好了`+sub('Tap Save, then “Save Images” (or Google Photos) 點「存起來」'),[
       ['📲 Save 存起來','go',()=>shareFiles(files,book.title).then(r=>{toast(r==='shared'||r==='downloaded'?'🖼️ Saved! 存好了':'Not saved yet 還沒存');unbusy()})],
       gpButton(files,book.title),['Later 等一下','',unbusy]].filter(Boolean)))

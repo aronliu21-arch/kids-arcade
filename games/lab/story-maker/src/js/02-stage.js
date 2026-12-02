@@ -1,8 +1,8 @@
 const RATE={sparkle:7,rain:70,storm:95,snow:16,bubbles:6,leaves:3,hearts:2.5,confetti:28,candy:3,fire:16};
 let stage=null;
-function stopStage(){if(stage){cancelAnimationFrame(stage.raf);stage.ro&&stage.ro.disconnect();stage=null}stopLines()}
+function stopStage(){if(stage){cancelAnimationFrame(stage.raf);stage.ro&&stage.ro.disconnect();freeCanvas(stage.cv);stage=null}stopLines()}
 function mountStage(el,getScene,opts={}){stopStage();const box=document.createElement('div');box.className='stagebox';const cv=document.createElement('canvas');cv.className='living';box.appendChild(cv);el.innerHTML='';el.appendChild(box);
-  const g=cv.getContext('2d'),S={raf:0,st:{}},parts=[],fxp=[],starsA=Array.from({length:45},()=>({x:rand(0,W),y:rand(0,H*.55),r:rand(1,2.6),p:rand(0,6)}));let flash=0,nextFlash=2,shake=0,nextShake=1.2,shoot=null;stage=S;
+  const g=cv.getContext('2d'),S={raf:0,st:{},cv},parts=[],fxp=[],starsA=Array.from({length:45},()=>({x:rand(0,W),y:rand(0,H*.55),r:rand(1,2.6),p:rand(0,6)}));let flash=0,nextFlash=2,shake=0,nextShake=1.2,shoot=null;stage=S;
   function size(){const r=el.getBoundingClientRect();let w=r.width,h=r.height;if(!h||h<60)h=w*.75;let cw=Math.min(w,h*4/3),ch=cw*.75;const d=Math.min(devicePixelRatio||1,2);cv.style.width=cw+'px';cv.style.height=ch+'px';cv.width=Math.round(cw*d);cv.height=Math.round(ch*d)}
   S.ro=new ResizeObserver(size);S.ro.observe(el);size();
   function stOf(a){let s=S.st[a.id];if(!s){s=S.st[a.id]={alpha:(()=>{const sc=getScene();return sc&&hidAtStart(a,sc)?(S.running||!S.director?0:.35):1})(),x:a.x*W,y:a.y*H,lift:(a.air!=null?a.air:(a.m==='fly'?90:0)),face:a.face||1,h:0,hopT:Math.random(),sq:0,sqv:-8,wait:rand(.2,1.2),target:null,jump:0,phase:rand(0,6),pop:0};if(!opts.quiet)boing()}return s}

@@ -80,7 +80,7 @@ async function openMine(){const kind=dTrans?'char':'bg',saved=await mineAll(kind
   const b=sheet(kind==='char'?'🖼️ My drawings 我的畫':'🏞️ My backgrounds 我的背景',true);
   if(!list.length){b.innerHTML='<div class="hint" style="font-size:18px;padding:20px">Nothing saved yet — draw one and tap ✓ Done. 還沒有畫,畫好按 ✓ 完成就會存在這裡。</div>';return}
   pagedGrid(b,list,img=>cellBtn(`<img src="${img}" style="width:92%;height:92%;object-fit:contain">`,()=>{closeSheet();snap();dx.clearRect(0,0,CW,CH);stk=[];sel=-1;loadBase(img);dDirty=true;showStkBtns();toast('Change it or tap ✓ Done 可以修改,或按 ✓ 完成')},'','Drawing 畫'),kind==='char'?{min:76}:{min:96,ratio:4/3})}
-function loadBase(img){const im=new Image();im.onload=()=>{const c=document.createElement('canvas');c.width=CW;c.height=CH;const x=c.getContext('2d');
+function loadBase(img){const im=new Image();im.onload=()=>{const c=document.createElement('canvas');c.width=CW;c.height=CH;freeCanvas(baseImg&&baseImg.c);const x=c.getContext('2d');
   if(dTrans){const r=Math.min(560/im.width,560/im.height);x.drawImage(im,(CW-im.width*r)/2,(CH-im.height*r)/2,im.width*r,im.height*r)}else x.drawImage(im,0,0,CW,CH);baseImg={c};render()};im.src=img}
 let dScene=false;
 function openDraw(what,img,cb,trans,scene){dScene=!!scene;dCb=cb;dUndo=[];dDirty=false;dTrans=!!trans;fillEmo();CW=dTrans?640:800;CH=dTrans?640:600;dc.width=ink.width=CW;dc.height=ink.height=CH;
@@ -92,10 +92,17 @@ function closeDraw(){$('draw').classList.remove('on')}
 function flat(){const c=document.createElement('canvas');c.width=CW;c.height=CH;compose(c.getContext('2d'),false);return c}
 function trimmed(){const c=flat(),d=c.getContext('2d').getImageData(0,0,CW,CH).data;let x0=CW,y0=CH,x1=-1,y1=-1;
   for(let y=0;y<CH;y++)for(let x=0;x<CW;x++)if(d[(y*CW+x)*4+3]>20){if(x<x0)x0=x;if(x>x1)x1=x;if(y<y0)y0=y;if(y>y1)y1=y}
-  if(x1<0)return'';const o=document.createElement('canvas');o.width=x1-x0+1;o.height=y1-y0+1;o.getContext('2d').drawImage(c,-x0,-y0);return o.toDataURL('image/png')}
+  if(x1<0)return'';const o=document.createElement('canvas');o.width=x1-x0+1;o.height=y1-y0+1;o.getContext('2d').drawImage(c,-x0,-y0);const u=o.toDataURL('image/png');freeCanvas(c);freeCanvas(o);return u}
 // v2.3: a drawn character is saved to My drawings automatically (on Done, and on Cancel so nothing is lost)
-$('dCancel').onclick=()=>{if(dDirty&&(dTrans||dScene)){sel=-1;dTrans?saveMine(trimmed()):saveMine(flat().toDataURL('image/jpeg',.85),'bg')}closeDraw()};
-$('dDone').onclick=()=>{sel=-1;if(dDirty&&dCb){const out=dTrans?trimmed():flat().toDataURL('image/jpeg',.85);if(dTrans)saveMine(out);else if(dScene)saveMine(out,'bg');dCb(out)}closeDraw()};
+$('dCancel').onclick=()=>{if(dDirty&&(dTrans||dScene)){sel=-1;try{const u=exportDrawing();dTrans?saveMine(u):saveMine(u,'bg')}catch(e){console.warn('cancel save',e)}}closeDraw()};
+// v3.17: Done can never leave the drawing screen stuck: export with a retry after freeing memory, and always hand control back
+function exportDrawing(){if(dTrans)return trimmed();const c=flat(),u=c.toDataURL('image/jpeg',.85);freeCanvas(c);return u}
+$('dDone').onclick=()=>{sel=-1;if(!(dDirty&&dCb)){closeDraw();return}
+  let out='';try{out=exportDrawing()}catch(e){console.warn('export',e)}
+  if(!out||out.length<100){Object.keys(BGC).forEach(k=>{freeCanvas(BGC[k]);delete BGC[k]});BGQ.length=0;try{out=exportDrawing()}catch(e){console.warn('export2',e)}}
+  if(!out||out.length<100){toast('⚠️ Could not save the drawing — tap ✓ Done again 沒存好,再按一次完成',5000);return}
+  try{if(dTrans)saveMine(out);else if(dScene)saveMine(out,'bg')}catch(e){}
+  const cb=dCb;closeDraw();try{cb(out)}catch(e){console.warn('draw cb',e);toast('⚠️ Something went wrong — your drawing is in My drawings 出了點問題,畫好的在「我的」裡',5000);try{mountEdit()}catch(_){}}};
 $('dUndo').onclick=()=>{const u=dUndo.pop();if(!u)return;dx.putImageData(u.ink,0,0);stk=JSON.parse(u.stk);baseImg=u.base;sel=-1;showStkBtns();render()};
 $('dClear').onclick=()=>{snap();dx.clearRect(0,0,CW,CH);stk=[];baseImg=null;sel=-1;dDirty=true;showStkBtns();render()};
 function snap(){try{dUndo.push({ink:dx.getImageData(0,0,CW,CH),stk:JSON.stringify(stk),base:baseImg});if(dUndo.length>12)dUndo.shift()}catch(e){}}

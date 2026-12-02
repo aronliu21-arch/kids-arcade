@@ -230,7 +230,7 @@ const stickers={};
 function sticker(src){if(stickers[src])return stickers[src];const o={ready:false,c:null};stickers[src]=o;const im=new Image();
   im.onload=()=>{const pad=10,c=document.createElement('canvas');c.width=im.width+pad*2;c.height=im.height+pad*2;const x=c.getContext('2d');
     const sil=document.createElement('canvas');sil.width=im.width;sil.height=im.height;const sx=sil.getContext('2d');sx.drawImage(im,0,0);sx.globalCompositeOperation='source-in';sx.fillStyle='#fff';sx.fillRect(0,0,im.width,im.height);
-    for(let k=0;k<16;k++)x.drawImage(sil,pad+Math.cos(k/16*6.283)*7,pad+Math.sin(k/16*6.283)*7);x.drawImage(im,pad,pad);o.c=c;o.ready=true};im.src=src;return o}
+    for(let k=0;k<16;k++)x.drawImage(sil,pad+Math.cos(k/16*6.283)*7,pad+Math.sin(k/16*6.283)*7);x.drawImage(im,pad,pad);freeCanvas(sil);o.c=c;o.ready=true};im.src=src;return o}
 let AC=null;function boing(){try{AC=AC||new (window.AudioContext||window.webkitAudioContext)();const o=AC.createOscillator(),g=AC.createGain(),t=AC.currentTime;
   o.type='sine';o.frequency.setValueAtTime(220,t);o.frequency.exponentialRampToValueAtTime(660,t+.12);o.frequency.exponentialRampToValueAtTime(330,t+.3);
   g.gain.setValueAtTime(.25,t);g.gain.exponentialRampToValueAtTime(.001,t+.35);o.connect(g).connect(OUTN());o.start(t);o.stop(t+.4)}catch(e){}}
@@ -239,6 +239,10 @@ const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&
 const toast=(m,ms)=>{const t=$('toast');t.textContent=m;t.classList.add('on');clearTimeout(t._h);t._h=setTimeout(()=>t.classList.remove('on'),ms||3000)};
 /* ================= illustrated backgrounds (drawn once, cached) ================= */
 const W=800,H=600,BGC={};
+// v3.17: iPad Safari has a fixed budget for canvas memory; when it runs out new canvases come back broken and the game froze.
+// So: free temporary canvases after use, and keep at most 10 background canvases.
+const freeCanvas=c=>{try{if(c){c.width=0;c.height=0}}catch(e){}};const BGQ=[];
+function bgKeep(k,c){BGC[k]=c;BGQ.push(k);while(BGQ.length>10){const o=BGQ.shift();if(o!==k&&BGC[o]){freeCanvas(BGC[o]);delete BGC[o]}}return c}
 function grad(x,a,b,y0=0,y1=H){const g=x.createLinearGradient(0,y0,0,y1);g.addColorStop(0,a);g.addColorStop(1,b);return g}
 function circ(x,cx,cy,r,c){x.fillStyle=c;x.beginPath();x.arc(cx,cy,r,0,7);x.fill()}
 function poly(x,pts,c){x.fillStyle=c;x.beginPath();pts.forEach(([a,b],i)=>i?x.lineTo(a,b):x.moveTo(a,b));x.closePath();x.fill()}
@@ -287,13 +291,13 @@ const BG={
    x.fillStyle='#8d5524';x.fillRect(375,360,50,100);x.fillStyle='#74c0fc';x.fillRect(290,300,60,50);x.fillRect(450,300,60,50);tree(x,140,470,110);tree(x,680,470,100,'#37b24d');for(let i=0;i<14;i++)circ(x,40+i*55,500+(i%2)*15,7,i%2?'#ff8787':'#ffd43b')}};
 
 function bgCanvas(k,media){if(BGC[k])return BGC[k];media=media||(book&&book.media)||{};const c=document.createElement('canvas');c.width=W;c.height=H;
-  if(k&&k.startsWith('img:')){const src=media[k.slice(4)];const x=c.getContext('2d');x.fillStyle='#fff';x.fillRect(0,0,W,H);if(!src)return c;const im=new Image();im.onload=()=>x.drawImage(im,0,0,W,H);im.src=src;BGC[k]=c;return c}try{(BG[k]||BG.meadow)(c.getContext('2d'))}catch(e){console.warn(e)}BGC[k]=c;return c}
+  if(k&&k.startsWith('img:')){const src=media[k.slice(4)];const x=c.getContext('2d');x.fillStyle='#fff';x.fillRect(0,0,W,H);if(!src)return c;const im=new Image();im.onload=()=>x.drawImage(im,0,0,W,H);im.src=src;return bgKeep(k,c)}try{(BG[k]||BG.meadow)(c.getContext('2d'))}catch(e){console.warn(e)}return bgKeep(k,c)}
 
 /* ================= emoji → sticker ================= */
 const EMO={};
 function emojiSticker(e){if(EMO[e])return EMO[e];const c=document.createElement('canvas');c.width=c.height=260;const x=c.getContext('2d');x.font='200px "Apple Color Emoji","Segoe UI Emoji","Noto Color Emoji",serif';x.textAlign='center';x.textBaseline='middle';x.fillText(e,130,140);
   const d=x.getImageData(0,0,260,260).data;let x0=260,y0=260,x1=-1,y1=-1;for(let y=0;y<260;y++)for(let xx=0;xx<260;xx++)if(d[(y*260+xx)*4+3]>20){if(xx<x0)x0=xx;if(xx>x1)x1=xx;if(y<y0)y0=y;if(y>y1)y1=y}
-  if(x1<0){x0=y0=0;x1=y1=259}const o=document.createElement('canvas');o.width=x1-x0+1;o.height=y1-y0+1;o.getContext('2d').drawImage(c,-x0,-y0);EMO[e]=sticker(o.toDataURL());return EMO[e]}
+  if(x1<0){x0=y0=0;x1=y1=259}const o=document.createElement('canvas');o.width=x1-x0+1;o.height=y1-y0+1;o.getContext('2d').drawImage(c,-x0,-y0);EMO[e]=sticker(o.toDataURL());freeCanvas(c);freeCanvas(o);return EMO[e]}
 // v2.5: words on the picture (no speech bubble) — a text item is an actor {txt,col}
 const TXT={};
 function textSticker(t,col){const key=t+'|'+col;if(TXT[key])return TXT[key];const c=document.createElement('canvas'),x=c.getContext('2d'),F='800 80px -apple-system,system-ui,"PingFang TC",sans-serif',MAXW=760;x.font=F;
@@ -307,16 +311,16 @@ const spriteOf=(a,media)=>a.txt!=null?textSticker(a.txt,a.col):a.img?sticker(((m
 /* ---- one audio output for everything (so the book movie can record voices + sounds) ---- */
 let OUT=null;function ACX(){AC=AC||new (window.AudioContext||window.webkitAudioContext)();if(AC.state==='suspended')AC.resume();return AC}
 function OUTN(){ACX();if(!OUT){OUT=AC.createGain();OUT.connect(AC.destination)}return OUT}
-const VERSION='v3.16';
+const VERSION='v3.17';
 let book=null,dirty=false;
 
 // story steps → groups that start together (step.with joins the step before)
 function groupSteps(st){const g=[];st.forEach((s,i)=>{if(s.with&&g.length)g[g.length-1].push(s);else g.push([s])});return g}
 const RATE={sparkle:7,rain:70,storm:95,snow:16,bubbles:6,leaves:3,hearts:2.5,confetti:28,candy:3,fire:16};
 let stage=null;
-function stopStage(){if(stage){cancelAnimationFrame(stage.raf);stage.ro&&stage.ro.disconnect();stage=null}stopLines()}
+function stopStage(){if(stage){cancelAnimationFrame(stage.raf);stage.ro&&stage.ro.disconnect();freeCanvas(stage.cv);stage=null}stopLines()}
 function mountStage(el,getScene,opts={}){stopStage();const box=document.createElement('div');box.className='stagebox';const cv=document.createElement('canvas');cv.className='living';box.appendChild(cv);el.innerHTML='';el.appendChild(box);
-  const g=cv.getContext('2d'),S={raf:0,st:{}},parts=[],fxp=[],starsA=Array.from({length:45},()=>({x:rand(0,W),y:rand(0,H*.55),r:rand(1,2.6),p:rand(0,6)}));let flash=0,nextFlash=2,shake=0,nextShake=1.2,shoot=null;stage=S;
+  const g=cv.getContext('2d'),S={raf:0,st:{},cv},parts=[],fxp=[],starsA=Array.from({length:45},()=>({x:rand(0,W),y:rand(0,H*.55),r:rand(1,2.6),p:rand(0,6)}));let flash=0,nextFlash=2,shake=0,nextShake=1.2,shoot=null;stage=S;
   function size(){const r=el.getBoundingClientRect();let w=r.width,h=r.height;if(!h||h<60)h=w*.75;let cw=Math.min(w,h*4/3),ch=cw*.75;const d=Math.min(devicePixelRatio||1,2);cv.style.width=cw+'px';cv.style.height=ch+'px';cv.width=Math.round(cw*d);cv.height=Math.round(ch*d)}
   S.ro=new ResizeObserver(size);S.ro.observe(el);size();
   function stOf(a){let s=S.st[a.id];if(!s){s=S.st[a.id]={alpha:(()=>{const sc=getScene();return sc&&hidAtStart(a,sc)?(S.running||!S.director?0:.35):1})(),x:a.x*W,y:a.y*H,lift:(a.air!=null?a.air:(a.m==='fly'?90:0)),face:a.face||1,h:0,hopT:Math.random(),sq:0,sqv:-8,wait:rand(.2,1.2),target:null,jump:0,phase:rand(0,6),pop:0};if(!opts.quiet)boing()}return s}
@@ -651,6 +655,7 @@ async function pageStill(pg,bk,w,withWords){const c=document.createElement('canv
 let shelfPage=0,books=[];
 async function openLib(){if(!await ensureSaved())return;book=null;dirty=false;show('lib');books=(await dbAll()).sort((a,b)=>b.updated-a.updated);drawShelf()}
 /* v3.15: pick several books → make each movie and send it to Google Photos */
+const SHTH={};// v3.17: shelf thumbnails cached as images (not re-drawn on every tap)
 let pickMode=false;const picked=new Set();
 function setPick(on){pickMode=on;picked.clear();$('lib').classList.toggle('picking',on);drawPickBar();drawShelf()}
 function drawPickBar(){const pb=$('pickBar');if(!pickMode){pb.innerHTML='';return}const n=picked.size;
@@ -670,7 +675,7 @@ function drawShelf(){const el=$('shelf'),W0=el.clientWidth-24,H0=el.clientHeight
       if(bk.gp){const fresh=(bk.rev||0)<=bk.gp.rev;b.insertAdjacentHTML('beforeend',`<span class="gpb ${fresh?'ok':'old'}" title="${new Date(bk.gp.at).toLocaleString()}">${fresh?'☁️✓<i> Uploaded 已上傳</i>':'☁️✏️<i> Changed 改過了</i>'}</span>`)}
       if(pickMode){const ok=!!A;b.classList.toggle('picked',picked.has(bk.id));b.classList.toggle('noau',!ok);b.insertAdjacentHTML('beforeend',`<span class="pk">${ok?(picked.has(bk.id)?'✓':''):'✍️?'}</span>`);
         b.onclick=()=>{if(!ok)return toast('Pick who wrote this book first (Edit → ✍️ Author) 先選作者',4000);picked.has(bk.id)?picked.delete(bk.id):picked.add(bk.id);drawPickBar();drawShelf()}}
-      pageStill(bk.pages[0],bk,320).then(c=>{const im=new Image();im.src=c.toDataURL('image/jpeg',.7);b.querySelector('.cv').appendChild(im)})}
+      {const key=bk.id+'|'+(bk.updated||0),put=u=>{const im=new Image();im.src=u;b.querySelector('.cv').appendChild(im)};if(SHTH[key])put(SHTH[key]);else pageStill(bk.pages[0],bk,320).then(c=>{const u=c.toDataURL('image/jpeg',.7);freeCanvas(c);SHTH[key]=u;put(u)})}}
     el.appendChild(b)});
   $('shelfPg').innerHTML=pages>1?`<button class="btn" id="shP">◀</button><span>${shelfPage+1} / ${pages}</span><button class="btn" id="shN">▶</button>`:'';
   if(pages>1){$('shP').onclick=()=>{shelfPage=(shelfPage-1+pages)%pages;drawShelf()};$('shN').onclick=()=>{shelfPage=(shelfPage+1)%pages;drawShelf()}}}
@@ -1033,7 +1038,7 @@ async function openMine(){const kind=dTrans?'char':'bg',saved=await mineAll(kind
   const b=sheet(kind==='char'?'🖼️ My drawings 我的畫':'🏞️ My backgrounds 我的背景',true);
   if(!list.length){b.innerHTML='<div class="hint" style="font-size:18px;padding:20px">Nothing saved yet — draw one and tap ✓ Done. 還沒有畫,畫好按 ✓ 完成就會存在這裡。</div>';return}
   pagedGrid(b,list,img=>cellBtn(`<img src="${img}" style="width:92%;height:92%;object-fit:contain">`,()=>{closeSheet();snap();dx.clearRect(0,0,CW,CH);stk=[];sel=-1;loadBase(img);dDirty=true;showStkBtns();toast('Change it or tap ✓ Done 可以修改,或按 ✓ 完成')},'','Drawing 畫'),kind==='char'?{min:76}:{min:96,ratio:4/3})}
-function loadBase(img){const im=new Image();im.onload=()=>{const c=document.createElement('canvas');c.width=CW;c.height=CH;const x=c.getContext('2d');
+function loadBase(img){const im=new Image();im.onload=()=>{const c=document.createElement('canvas');c.width=CW;c.height=CH;freeCanvas(baseImg&&baseImg.c);const x=c.getContext('2d');
   if(dTrans){const r=Math.min(560/im.width,560/im.height);x.drawImage(im,(CW-im.width*r)/2,(CH-im.height*r)/2,im.width*r,im.height*r)}else x.drawImage(im,0,0,CW,CH);baseImg={c};render()};im.src=img}
 let dScene=false;
 function openDraw(what,img,cb,trans,scene){dScene=!!scene;dCb=cb;dUndo=[];dDirty=false;dTrans=!!trans;fillEmo();CW=dTrans?640:800;CH=dTrans?640:600;dc.width=ink.width=CW;dc.height=ink.height=CH;
@@ -1045,10 +1050,17 @@ function closeDraw(){$('draw').classList.remove('on')}
 function flat(){const c=document.createElement('canvas');c.width=CW;c.height=CH;compose(c.getContext('2d'),false);return c}
 function trimmed(){const c=flat(),d=c.getContext('2d').getImageData(0,0,CW,CH).data;let x0=CW,y0=CH,x1=-1,y1=-1;
   for(let y=0;y<CH;y++)for(let x=0;x<CW;x++)if(d[(y*CW+x)*4+3]>20){if(x<x0)x0=x;if(x>x1)x1=x;if(y<y0)y0=y;if(y>y1)y1=y}
-  if(x1<0)return'';const o=document.createElement('canvas');o.width=x1-x0+1;o.height=y1-y0+1;o.getContext('2d').drawImage(c,-x0,-y0);return o.toDataURL('image/png')}
+  if(x1<0)return'';const o=document.createElement('canvas');o.width=x1-x0+1;o.height=y1-y0+1;o.getContext('2d').drawImage(c,-x0,-y0);const u=o.toDataURL('image/png');freeCanvas(c);freeCanvas(o);return u}
 // v2.3: a drawn character is saved to My drawings automatically (on Done, and on Cancel so nothing is lost)
-$('dCancel').onclick=()=>{if(dDirty&&(dTrans||dScene)){sel=-1;dTrans?saveMine(trimmed()):saveMine(flat().toDataURL('image/jpeg',.85),'bg')}closeDraw()};
-$('dDone').onclick=()=>{sel=-1;if(dDirty&&dCb){const out=dTrans?trimmed():flat().toDataURL('image/jpeg',.85);if(dTrans)saveMine(out);else if(dScene)saveMine(out,'bg');dCb(out)}closeDraw()};
+$('dCancel').onclick=()=>{if(dDirty&&(dTrans||dScene)){sel=-1;try{const u=exportDrawing();dTrans?saveMine(u):saveMine(u,'bg')}catch(e){console.warn('cancel save',e)}}closeDraw()};
+// v3.17: Done can never leave the drawing screen stuck: export with a retry after freeing memory, and always hand control back
+function exportDrawing(){if(dTrans)return trimmed();const c=flat(),u=c.toDataURL('image/jpeg',.85);freeCanvas(c);return u}
+$('dDone').onclick=()=>{sel=-1;if(!(dDirty&&dCb)){closeDraw();return}
+  let out='';try{out=exportDrawing()}catch(e){console.warn('export',e)}
+  if(!out||out.length<100){Object.keys(BGC).forEach(k=>{freeCanvas(BGC[k]);delete BGC[k]});BGQ.length=0;try{out=exportDrawing()}catch(e){console.warn('export2',e)}}
+  if(!out||out.length<100){toast('⚠️ Could not save the drawing — tap ✓ Done again 沒存好,再按一次完成',5000);return}
+  try{if(dTrans)saveMine(out);else if(dScene)saveMine(out,'bg')}catch(e){}
+  const cb=dCb;closeDraw();try{cb(out)}catch(e){console.warn('draw cb',e);toast('⚠️ Something went wrong — your drawing is in My drawings 出了點問題,畫好的在「我的」裡',5000);try{mountEdit()}catch(_){}}};
 $('dUndo').onclick=()=>{const u=dUndo.pop();if(!u)return;dx.putImageData(u.ink,0,0);stk=JSON.parse(u.stk);baseImg=u.base;sel=-1;showStkBtns();render()};
 $('dClear').onclick=()=>{snap();dx.clearRect(0,0,CW,CH);stk=[];baseImg=null;sel=-1;dDirty=true;showStkBtns();render()};
 function snap(){try{dUndo.push({ink:dx.getImageData(0,0,CW,CH),stk:JSON.stringify(stk),base:baseImg});if(dUndo.length>12)dUndo.shift()}catch(e){}}
@@ -1137,7 +1149,7 @@ function gpButton(items,label){if(!window.KAPhotos||!AUTHORS[book.author])return
   KAPhotos.upload(book.author,items.map(f=>({blob:f.blob,name:f.name,label})),'Story Maker',{onProgress}).then(x=>x.dup?done({uploaded:1}):done(x)).catch(e=>done({uploaded:0,error:String(e&&e.message||e)}))}]}
 
 function makePictures(){busy('🖼️ Making your pages… 製作頁面中…'+sub('Keep this screen open 請不要離開'));
-  (async()=>{const bk=book,out=[];for(let i=0;i<bk.pages.length;i++){const c=await pageStill(bk.pages[i],bk,1200,true);const blob=await new Promise(r=>c.toBlob(r,'image/jpeg',.9));out.push({blob,name:`${fileBase()} - p${i+1}.jpg`})}return out})()
+  (async()=>{const bk=book,out=[];for(let i=0;i<bk.pages.length;i++){const c=await pageStill(bk.pages[i],bk,1200,true);const blob=await new Promise(r=>c.toBlob(r,'image/jpeg',.9));freeCanvas(c);out.push({blob,name:`${fileBase()} - p${i+1}.jpg`})}return out})()
   .then(files=>busy(`✅ ${files.length} page${files.length>1?'s':''} ready! 頁面做好了`+sub('Tap Save, then “Save Images” (or Google Photos) 點「存起來」'),[
       ['📲 Save 存起來','go',()=>shareFiles(files,book.title).then(r=>{toast(r==='shared'||r==='downloaded'?'🖼️ Saved! 存好了':'Not saved yet 還沒存');unbusy()})],
       gpButton(files,book.title),['Later 等一下','',unbusy]].filter(Boolean)))
@@ -1293,6 +1305,6 @@ $('intro').addEventListener('click',()=>{if(running)endIntro()});
 }
 </script>
 <script src="../../../tracker.js" data-game="story-maker"></script>
-<div id="kaVer" data-v="3.16" data-d="2026-11-30" style="position:fixed;left:8px;bottom:6px;z-index:2147483000;pointer-events:none;font:700 11px/1.2 system-ui,sans-serif;color:#000;opacity:.7;background:#fffc;padding:3px 8px;font-size:12px;border-radius:999px">v3.16 · 2026-11-30</div>
+<div id="kaVer" data-v="3.17" data-d="2026-12-01" style="position:fixed;left:8px;bottom:6px;z-index:2147483000;pointer-events:none;font:700 11px/1.2 system-ui,sans-serif;color:#000;opacity:.7;background:#fffc;padding:3px 8px;font-size:12px;border-radius:999px">v3.17 · 2026-12-01</div>
 </body>
 </html>
