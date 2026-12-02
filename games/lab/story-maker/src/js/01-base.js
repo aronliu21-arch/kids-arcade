@@ -7,7 +7,10 @@ const MOVES=[['wander','🚶 Wander 走來走去'],['bounce','🦘 Bounce 原地
 const reduced=matchMedia('(prefers-reduced-motion: reduce)').matches;
 const rand=(a,b)=>a+Math.random()*(b-a),clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
 const stickers={};
-function sticker(src){if(stickers[src])return stickers[src];const o={ready:false,c:null};stickers[src]=o;const im=new Image();
+// v3.18: stickers cache capped (was unbounded: every redrawn character kept its old canvas + data-URL key all session)
+function stickerTrim(){const ks=Object.keys(stickers);if(ks.length<=12)return;const now=performance.now();
+  ks.sort((a,b)=>stickers[a].t-stickers[b].t).slice(0,ks.length-12).forEach(k=>{const o=stickers[k];if(now-o.t>5000){if(o.c)freeCanvas(o.c);o.c=null;o.ready=false;delete stickers[k]}})}
+function sticker(src){const h=stickers[src];if(h){h.t=performance.now();return h}const o={ready:false,c:null,t:performance.now()};stickers[src]=o;stickerTrim();const im=new Image();
   im.onload=()=>{const pad=10,c=document.createElement('canvas');c.width=im.width+pad*2;c.height=im.height+pad*2;const x=c.getContext('2d');
     const sil=document.createElement('canvas');sil.width=im.width;sil.height=im.height;const sx=sil.getContext('2d');sx.drawImage(im,0,0);sx.globalCompositeOperation='source-in';sx.fillStyle='#fff';sx.fillRect(0,0,im.width,im.height);
     for(let k=0;k<16;k++)x.drawImage(sil,pad+Math.cos(k/16*6.283)*7,pad+Math.sin(k/16*6.283)*7);x.drawImage(im,pad,pad);freeCanvas(sil);o.c=c;o.ready=true};im.src=src;return o}
@@ -91,7 +94,7 @@ const spriteOf=(a,media)=>a.txt!=null?textSticker(a.txt,a.col):a.img?sticker(((m
 /* ---- one audio output for everything (so the book movie can record voices + sounds) ---- */
 let OUT=null;function ACX(){AC=AC||new (window.AudioContext||window.webkitAudioContext)();if(AC.state==='suspended')AC.resume();return AC}
 function OUTN(){ACX();if(!OUT){OUT=AC.createGain();OUT.connect(AC.destination)}return OUT}
-const VERSION='v3.17';
+const VERSION='v3.18';
 let book=null,dirty=false;
 
 // story steps → groups that start together (step.with joins the step before)
