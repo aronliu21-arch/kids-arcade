@@ -402,7 +402,10 @@ function finish(){if(!P||P.phase==="result")return;var m=P.m,stars;P.phase="resu
   $("rAgain").onclick=function(){start(i);};$("rMap").onclick=function(){map();};
   if(nx&&$("rNext"))$("rNext").onclick=function(){start(i+1);};
   if($("rListen"))$("rListen").onclick=function(){playSong(m.song);};if($("rRhythm"))$("rRhythm").onclick=function(){extra("rhythm");};
-  say(stars===3?"Amazing, "+name+"!":"Well done, "+name+"!",(stars===3?"太棒了":"很棒")+"，"+name+"！");
+  var tipEN="Try it on a real piano: "+m.tip[0],tipZH=m.tip[1];
+  $("rTip").setAttribute("role","button");$("rTip").setAttribute("tabindex","0");$("rTip").setAttribute("aria-label","Read piano tip · 朗讀鋼琴提示");$("rTip").style.cursor="pointer";$("rTip").innerHTML+=" <span aria-hidden=\"true\">🔊</span>";
+  function readTip(){say(tipEN,tipZH);} $("rTip").onclick=readTip;$("rTip").onkeydown=function(e){if(e.key==="Enter"||e.key===" "){e.preventDefault();readTip();}};
+  say((stars===3?"Amazing, ":"Well done, ")+name+"! "+tipEN,(stars===3?"太棒了":"很棒")+"，"+name+"！ "+tipZH);
 }
 ZY["太"]="ㄊㄞˋ";ZY["整"]="ㄓㄥˇ";ZY["首"]="ㄕㄡˇ";
 
@@ -415,6 +418,6 @@ if(TEST)window.__test={
   pickKid:pickKid,start:start,finish:function(){finish();}
 };
 </script>
-<div id="kaVer" data-v="1.4" data-d="2026-12-02">v1.4 · 2026-12-02</div>
+<div id="kaVer" data-v="1.5" data-d="2026-12-02">v1.5 · 2026-12-02</div>
 </body>
 </html>
