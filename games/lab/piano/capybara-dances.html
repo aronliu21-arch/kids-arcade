@@ -30,4 +30,46 @@ routines.forEach(([zh,en,sky,glow,steps],i)=>{
  stage.querySelectorAll('.spark').forEach((bit,n)=>bit.animate([{transform:'translateY(0)'},{transform:'translate('+((n%3-1)*12)+'px,'+(n%2?-16:18)+'px) rotate('+(n%2?28:-35)+'deg)'},{transform:'translateY(0)'}],{duration:1750,delay:n*22}));
  }
  card.querySelector('button').onclick=play;if(!matchMedia('(prefers-reduced-motion: reduce)').matches)play();
-});</script></html>
+});
+const demo=document.createElement('article');
+demo.id='three-d';
+demo.innerHTML='<h2>水豚立體旋轉舞<small>3D capybara spin</small></h2><canvas width="640" height="400" style="width:min(100%,440px);height:auto;background:linear-gradient(#e2d6ff,#ffecd9 80%,#f0cdac);border-radius:16px" aria-label="水豚立體旋轉舞"></canvas><div><button>播放立體舞蹈<small>Play 3D dance</small></button></div>';
+row.before(demo);
+const ctx=demo.querySelector('canvas').getContext('2d');
+let frame=0;
+function drawDance(t){
+ const triangles=[], angle=.32+2*Math.PI*t, hop=38*Math.sin(Math.PI*t)**2, wave=Math.sin(4*Math.PI*t);
+ function ball(x,y,z,rx,ry,rz,color){
+  const rings=12,sectors=24,pts=[];
+  for(let j=0;j<=rings;j++){pts[j]=[];
+   for(let k=0;k<=sectors;k++){
+    const lat=Math.PI*(j/rings-.5),lon=2*Math.PI*k/sectors;
+    const u=x+rx*Math.cos(lat)*Math.cos(lon),v=y+ry*Math.sin(lat),w=z+rz*Math.cos(lat)*Math.sin(lon);
+    const X=u*Math.cos(angle)+w*Math.sin(angle),Z=w*Math.cos(angle)-u*Math.sin(angle);
+    pts[j].push([X,v*.99-Z*.14,v*.14+Z*.99]);
+   }
+  }
+  for(let j=0;j<rings;j++)for(let k=0;k<sectors;k++){
+   const p=pts[j][k],q=pts[j+1][k],r=pts[j][k+1],b=pts[j+1][k+1];
+   const u=q.map((n,i)=>n-p[i]),v=r.map((n,i)=>n-p[i]);
+   const n=[u[1]*v[2]-u[2]*v[1],u[2]*v[0]-u[0]*v[2],u[0]*v[1]-u[1]*v[0]];
+   if(n[2]<=0)continue;
+   const light=.75+.25*Math.max(0,(-.45*n[0]+.7*n[1]+.55*n[2])/Math.hypot(...n));
+   triangles.push({points:[p,q,b,r],depth:(p[2]+q[2]+r[2]+b[2])/4,color:'rgb('+color.map(c=>Math.round(c*light)).join(',')+')'});
+  }
+ }
+ const fur=[231,167,105],dark=[80,48,41],purple=[151,105,170];
+ ball(0,0,0,51,58,40,purple);ball(0,61,3,67,54,47,fur);
+ for(const side of [-1,1]){
+ ball(42*side,105,-3,15,17,10,fur);ball(42*side,106,4,9,11,5,[164,103,77]);
+ ball(26*side,69,44,4,5,4,dark);ball(37*side,55,39,10,5,4,[250,157,145]);
+ ball(48*side,7+side*wave*15,12,13,23,16,fur);ball(26*side,-50+side*wave*5,7,21,14,25,fur);
+ ball(side*11,20,38,12,8,6,[231,107,144]);}
+ ball(0,54,46,29,21,21,[200,139,94]);ball(0,63,64,10,5,4,dark);
+ ctx.clearRect(0,0,640,400);ctx.save();ctx.fillStyle='#b9958260';ctx.beginPath();ctx.ellipse(320,335,66-hop*.4,9,0,0,Math.PI*2);ctx.fill();
+ triangles.sort((a,b)=>a.depth-b.depth);
+ for(const face of triangles){ctx.beginPath();face.points.forEach(([x,y],i)=>ctx[i?'lineTo':'moveTo'](320+x*1.36,248-y*1.36-hop));ctx.closePath();ctx.fillStyle=ctx.strokeStyle=face.color;ctx.lineWidth=.6;ctx.fill();ctx.stroke();}ctx.restore();
+}
+drawDance(0);
+demo.querySelector('button').onclick=()=>{cancelAnimationFrame(frame);const start=performance.now();function tick(now){const t=Math.min(1,(now-start)/2400);drawDance(t);if(t<1)frame=requestAnimationFrame(tick);}frame=requestAnimationFrame(tick);};
+</script></html>
