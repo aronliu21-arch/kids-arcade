@@ -349,6 +349,63 @@ body:has(#sIntro.on) #hint{display:none!important}
 #sPlay #stage.guidedLayout #show svg{display:block;width:100%;height:100%;max-width:100%;max-height:100%}
 #sPlay #stage.guidedLayout #prompt .en,#sPlay #stage.guidedLayout #msg .en{display:block;line-height:1.1;margin:1px 0 0}
 @media(orientation:landscape) and (max-height:400px){#sPlay #stage.guidedLayout #prompt{font-size:13px}#sPlay #stage.guidedLayout #msg{font-size:12px}}
+
+/* v2.5: use the classroom board as the primary surface, not a narrow decoration. */
+#hint{display:none!important}
+#sPlay #stage{overflow:visible}
+#sPlay #stage.fixedNotes{display:grid!important;grid-template-columns:minmax(0,1fr);grid-template-rows:minmax(0,25%) minmax(0,1fr) minmax(0,24%);align-items:center;justify-items:center;gap:0!important}
+#sPlay #stage.fixedNotes #prompt{grid-row:1;width:100%;margin:0;line-height:1.1}
+#sPlay #stage.fixedNotes #show{grid-row:2;align-self:stretch;justify-self:stretch;width:100%;height:100%;min-height:0;margin:0}
+#sPlay #stage.fixedNotes #msg{grid-row:3;width:100%;min-height:0;line-height:1.1;margin:0}
+#sPlay #stage.fixedNotes #show svg{width:100%;height:100%;max-width:100%;max-height:100%}
+#sPlay #stage.fixedNotes #prompt .en,#sPlay #stage.fixedNotes #msg .en{display:block;margin:1px 0 0;line-height:1.08}
+#sPlay #show .extra{max-width:100%;max-height:100%;gap:6px}
+#sPlay .rhythmDots{gap:4px;flex-wrap:wrap}
+#sPlay .rhythmDots span{padding:4px 8px;font-size:clamp(12px,3vmin,20px)}
+#sPlay #stage:has(.studio) .studio{max-height:100%;gap:3px}
+#sPlay .studio audio{max-width:100%}
+#sPlay #stage:has(.studio) #prompt{font-size:clamp(13px,3vmin,21px)}
+#sPlay #stage #msg:empty{min-height:0}
+@media(orientation:landscape){
+ #sPlay #stage,#sPlay #stage:has(.studio),#sPlay #stage:has(.rhythmDots){left:20%;right:20%;top:max(64px,12dvh);bottom:35%;padding:8px 12px;gap:3px;background:#fff7e8;border:3px solid #835247;border-radius:20px;outline:3px solid white;box-shadow:0 4px 0 #d88aa4}
+ #sPlay #stage:before{content:"";position:absolute;inset:4px;border:2px dashed #ef91ad;border-radius:13px;pointer-events:none}
+ #sPlay #stage #prompt,#sPlay #stage #show,#sPlay #stage #msg{position:relative;z-index:1}
+ #sPlay #kb{left:3%;width:94%;height:31.5%;bottom:1.5%;max-width:none}
+ #sPlay #stage #show svg{max-width:100%;max-height:100%}
+ #sPlay .bub span{width:clamp(29px,5.6vw,75px);height:clamp(29px,5.6vw,75px);font-size:clamp(15px,3vmin,30px)}
+ #sPlay .teacherVisual{flex:1}
+}
+@media(orientation:landscape) and (max-height:400px){
+ #sPlay #stage,#sPlay #stage:has(.studio),#sPlay #stage:has(.rhythmDots){left:16%;right:16%;top:60px;bottom:34.8%;padding:5px 9px;border-radius:15px}
+ #sPlay #stage #prompt{font-size:13px;line-height:1.05}
+ #sPlay #stage #msg{font-size:12px;line-height:1.05}
+ #sPlay #stage #prompt .en,#sPlay #stage #msg .en{font-size:11px;margin-top:1px}
+ #sPlay #stage #show .extra{gap:4px}
+ #sPlay .rhythmDots span{padding:3px 6px}
+ #sPlay .studio .row{flex-wrap:nowrap}
+ #sPlay #stage.fixedNotes{grid-template-rows:minmax(0,29%) minmax(0,1fr) minmax(0,27%)}
+}
+@media(orientation:portrait){
+ #sPlay #stage{left:3%;right:3%;top:calc(54px + min(8vw,5dvh));bottom:calc(min(32dvh,280px) + 11px)}
+ #sPlay #stage #show{width:100%}
+ #sPlay .bub span{width:clamp(25px,8.5vw,52px);height:clamp(25px,8.5vw,52px)}
+}
+@media(orientation:portrait) and (max-width:500px){
+ #sKids{justify-content:space-between;padding:8px;gap:8px}
+ #sKids .profileHeader{gap:2px}
+ #sKids #kids{grid-template-columns:minmax(0,1fr);grid-template-rows:repeat(3,minmax(0,1fr));flex:1;min-height:0;gap:7px}
+ #kids .kid{display:grid;grid-template-columns:minmax(75px,32%) 1fr;grid-template-rows:1fr 1fr;align-items:center;column-gap:12px;padding:5px 10px;min-height:0;max-height:none;text-align:left}
+ #kids .profilePortrait{grid-row:1/3;grid-column:1;width:auto;height:100%;max-height:100%;aspect-ratio:1/1;justify-self:center}
+ #kids .profileName{grid-column:2;grid-row:1;align-self:end;font-size:clamp(19px,5vw,26px)}
+ #kids .profileType{grid-column:2;grid-row:2;align-self:start;text-align:left}
+ #sKids .row{gap:4px}
+ #sKids>.row .small{min-height:48px}
+ #sIntro .welcomeScene{width:100%;aspect-ratio:4/3}
+ #sIntro{background:linear-gradient(#d6f0ff88,#ffe1ebbb),var(--c-school-art) center/cover no-repeat}
+}
+#sRes{gap:clamp(4px,1vmin,12px)}
+#rTip{max-width:min(94%,760px);overflow-wrap:normal}
+@media(orientation:landscape) and (max-height:400px){#sRes{padding:5px;gap:3px}#rStars i{width:28px;height:28px}#rTitle{font-size:16px}#rTip{font-size:12px;padding:4px 8px}#rBtns{gap:4px}#rBtns button{font-size:12px;padding:3px 9px;min-height:48px}}
 </style>
 </head>
 <body>
@@ -361,7 +418,7 @@ body:has(#sIntro.on) #hint{display:none!important}
   <div class="row">
     <button class="small" id="voiceBtn"></button>
     <button class="small langBtn"></button>
-    <button class="small" id="muteBtn"></button>
+    <button class="small" id="muteBtn" aria-label="聲音 Sound"></button>
     <button class="small" id="resetBtn"></button>
   </div>
 </section>
@@ -371,9 +428,9 @@ body:has(#sIntro.on) #hint{display:none!important}
   <div id="grid"></div><div class="practiceBar"><button class="small" id="exploreBtn"></button><button class="small" id="rhythmBtn"></button><button class="small" id="libraryBtn"></button><button class="small" id="studioBtn"></button></div>
 </section>
 
-<section id="sLibrary" class="scr"><div class="bar"><button class="ib" id="libBack">←</button><div class="t" id="libTitle"></div></div><div id="libGrid"></div><div class="row libNav"><button id="libPrev" class="small"><i class=art-back></i></button><span id="libPage"></span><button id="libNext" class="small"><i class=art-play></i></button></div></section>
+<section id="sLibrary" class="scr"><div class="bar"><button class="ib" id="libBack">←</button><div class="t" id="libTitle"></div></div><div id="libGrid"></div><div class="row libNav"><button id="libPrev" aria-label="上一頁 Previous page" class="small"><i class=art-back></i></button><span id="libPage"></span><button id="libNext" aria-label="下一頁 Next page" class="small"><i class=art-play></i></button></div></section>
 <section id="sPlay" class="scr">
-  <div class="bar"><button class="ib" id="playBack">←</button><div class="t" id="playT"></div><div id="prog"><i></i></div><button class="small langBtn"></button><button class="ib" id="sayBtn"><i class=art-speaker></i></button></div>
+  <div class="bar"><button class="ib" id="playBack">←</button><div class="t" id="playT"></div><div id="prog"><i></i></div><button class="small langBtn"></button><button class="ib" id="sayBtn" aria-label="朗讀 Read aloud"><i class=art-speaker></i></button></div>
   <div id="stage"><div id="mascot" aria-hidden="true"></div><div id="prompt"></div><div id="show"></div><div id="msg"></div></div>
   <div id="kb"></div>
 </section>
@@ -393,7 +450,7 @@ body:has(#sIntro.on) #hint{display:none!important}
 <script>
 "use strict";
 /* ---------- zhuyin (textbook style: right of each character) ---------- */
-var ZY={"學":"ㄒㄩㄝˊ","步":"ㄅㄨˋ","方":"ㄈㄤ","勿":"ㄨˋ","選":"ㄒㄩㄢˇ","擇":"ㄗㄜˊ","朋":"ㄆㄥˊ","友":"ㄧㄡˇ","夥":"ㄏㄨㄛˇ","伴":"ㄅㄢˋ","兔":"ㄊㄨˋ","子":"˙ㄗ","狐":"ㄏㄨˊ","狸":"ㄌㄧˊ","恐":"ㄎㄨㄥˇ","龍":"ㄌㄨㄥˊ","校":"ㄒㄧㄠˋ","起":"ㄑㄧˇ","老":"ㄌㄠˇ","虎":"ㄏㄨˇ","蜜":"ㄇㄧˋ","蜂":"ㄈㄥ","生":"ㄕㄥ","日":"ㄖˋ","划":"ㄏㄨㄚˊ","船":"ㄔㄨㄢˊ","麥":"ㄇㄞˋ","當":"ㄉㄤ","勞":"ㄌㄠˊ","奇":"ㄑㄧˊ","異":"ㄧˋ","恩":"ㄣ","典":"ㄉㄧㄢˇ","洋":"ㄧㄤˊ","基":"ㄐㄧ","者":"ㄓㄜˇ","進":"ㄐㄧㄣˋ","行":"ㄒㄧㄥˊ","曲":"ㄑㄩˇ","布":"ㄅㄨˋ","姆":"ㄇㄨˇ","斯":"ㄙ","搖":"ㄧㄠˊ","籃":"ㄌㄢˊ","降":"ㄐㄧㄤˋ","書":"ㄕㄨ","館":"ㄍㄨㄢˇ","室":"ㄕˋ","準":"ㄓㄨㄣˇ","備":"ㄅㄟˋ","停":"ㄊㄧㄥˊ","止":"ㄓˇ","儲":"ㄔㄨˊ","存":"ㄘㄨㄣˊ","多":"ㄉㄨㄛ","分":"ㄈㄣ","鐘":"ㄓㄨㄥ","無":"ㄨˊ","法":"ㄈㄚˇ","使":"ㄕˇ","克":"ㄎㄜˋ","風":"ㄈㄥ","請":"ㄑㄧㄥˇ","檢":"ㄐㄧㄢˇ","查":"ㄔㄚˊ","權":"ㄑㄩㄢˊ","限":"ㄒㄧㄢˋ","朗":"ㄌㄤˇ","讀":"ㄉㄨˊ","提":"ㄊㄧˊ","示":"ㄕˋ","坐":"ㄗㄨㄛˋ","直":"ㄓˊ","肩":"ㄐㄧㄢ","膀":"ㄅㄤˇ","鬆":"ㄙㄨㄥ","右":"ㄧㄡˋ","其":"ㄑㄧˊ","他":"ㄊㄚ","四":"ㄙˋ","輕":"ㄑㄧㄥ","移":"ㄧˊ","動":"ㄉㄨㄥˋ","力":"ㄌㄧˋ","拉":"ㄌㄚ","啟":"ㄑㄧˇ","自":"ㄗˋ","由":"ㄧㄡˊ","低":"ㄉㄧ","不":"ㄅㄨˋ","同":"ㄊㄨㄥˊ","樣":"ㄧㄤˋ", "先":"ㄒㄧㄢ","發":"ㄈㄚ","拍":"ㄆㄞ","數":"ㄕㄨˇ","句":"ㄐㄩˋ","試":"ㄕˋ","習":"ㄒㄧˊ","練":"ㄌㄧㄢˋ","節":"ㄐㄧㄝˊ","奏":"ㄗㄡˋ","小":"ㄒㄧㄠˇ","鋼":"ㄍㄤ","琴":"ㄑㄧㄣˊ","家":"ㄐㄧㄚ","點":"ㄉㄧㄢˇ","一":"ㄧ","下":"ㄒㄧㄚˋ","開":"ㄎㄞ","始":"ㄕˇ","誰":"ㄕㄟˊ","要":"ㄧㄠˋ","彈":"ㄊㄢˊ",
+var ZY={"照":"ㄓㄠˋ","學":"ㄒㄩㄝˊ","步":"ㄅㄨˋ","方":"ㄈㄤ","勿":"ㄨˋ","選":"ㄒㄩㄢˇ","擇":"ㄗㄜˊ","朋":"ㄆㄥˊ","友":"ㄧㄡˇ","夥":"ㄏㄨㄛˇ","伴":"ㄅㄢˋ","兔":"ㄊㄨˋ","子":"˙ㄗ","狐":"ㄏㄨˊ","狸":"ㄌㄧˊ","恐":"ㄎㄨㄥˇ","龍":"ㄌㄨㄥˊ","校":"ㄒㄧㄠˋ","起":"ㄑㄧˇ","老":"ㄌㄠˇ","虎":"ㄏㄨˇ","蜜":"ㄇㄧˋ","蜂":"ㄈㄥ","生":"ㄕㄥ","日":"ㄖˋ","划":"ㄏㄨㄚˊ","船":"ㄔㄨㄢˊ","麥":"ㄇㄞˋ","當":"ㄉㄤ","勞":"ㄌㄠˊ","奇":"ㄑㄧˊ","異":"ㄧˋ","恩":"ㄣ","典":"ㄉㄧㄢˇ","洋":"ㄧㄤˊ","基":"ㄐㄧ","者":"ㄓㄜˇ","進":"ㄐㄧㄣˋ","行":"ㄒㄧㄥˊ","曲":"ㄑㄩˇ","布":"ㄅㄨˋ","姆":"ㄇㄨˇ","斯":"ㄙ","搖":"ㄧㄠˊ","籃":"ㄌㄢˊ","降":"ㄐㄧㄤˋ","書":"ㄕㄨ","館":"ㄍㄨㄢˇ","室":"ㄕˋ","準":"ㄓㄨㄣˇ","備":"ㄅㄟˋ","停":"ㄊㄧㄥˊ","止":"ㄓˇ","儲":"ㄔㄨˊ","存":"ㄘㄨㄣˊ","多":"ㄉㄨㄛ","分":"ㄈㄣ","鐘":"ㄓㄨㄥ","無":"ㄨˊ","法":"ㄈㄚˇ","使":"ㄕˇ","克":"ㄎㄜˋ","風":"ㄈㄥ","請":"ㄑㄧㄥˇ","檢":"ㄐㄧㄢˇ","查":"ㄔㄚˊ","權":"ㄑㄩㄢˊ","限":"ㄒㄧㄢˋ","朗":"ㄌㄤˇ","讀":"ㄉㄨˊ","提":"ㄊㄧˊ","示":"ㄕˋ","坐":"ㄗㄨㄛˋ","直":"ㄓˊ","肩":"ㄐㄧㄢ","膀":"ㄅㄤˇ","鬆":"ㄙㄨㄥ","右":"ㄧㄡˋ","其":"ㄑㄧˊ","他":"ㄊㄚ","四":"ㄙˋ","輕":"ㄑㄧㄥ","移":"ㄧˊ","動":"ㄉㄨㄥˋ","力":"ㄌㄧˋ","拉":"ㄌㄚ","啟":"ㄑㄧˇ","自":"ㄗˋ","由":"ㄧㄡˊ","低":"ㄉㄧ","不":"ㄅㄨˋ","同":"ㄊㄨㄥˊ","樣":"ㄧㄤˋ", "先":"ㄒㄧㄢ","發":"ㄈㄚ","拍":"ㄆㄞ","數":"ㄕㄨˇ","句":"ㄐㄩˋ","試":"ㄕˋ","習":"ㄒㄧˊ","練":"ㄌㄧㄢˋ","節":"ㄐㄧㄝˊ","奏":"ㄗㄡˋ","小":"ㄒㄧㄠˇ","鋼":"ㄍㄤ","琴":"ㄑㄧㄣˊ","家":"ㄐㄧㄚ","點":"ㄉㄧㄢˇ","一":"ㄧ","下":"ㄒㄧㄚˋ","開":"ㄎㄞ","始":"ㄕˇ","誰":"ㄕㄟˊ","要":"ㄧㄠˋ","彈":"ㄊㄢˊ",
 "聲":"ㄕㄥ","音":"ㄧㄣ","清":"ㄑㄧㄥ","除":"ㄔㄨˊ","紀":"ㄐㄧˋ","錄":"ㄌㄨˋ","認":"ㄖㄣˋ","識":"ㄕˋ","歌":"ㄍㄜ","聽":"ㄊㄧㄥ","換":"ㄏㄨㄢˋ","你":"ㄋㄧˇ","找":"ㄓㄠˇ",
 "到":"ㄉㄠˋ","譜":"ㄆㄨˇ","再":"ㄗㄞˋ","試":"ㄕˋ","次":"ㄘˋ","答":"ㄉㄚˊ","案":"ㄢˋ","是":"ㄕˋ","很":"ㄏㄣˇ","棒":"ㄅㄤˋ","關":"ㄍㄨㄢ","完":"ㄨㄢˊ","成":"ㄔㄥˊ",
 "紅":"ㄏㄨㄥˊ","橘":"ㄐㄩˊ","黃":"ㄏㄨㄤˊ","綠":"ㄌㄩˋ","淺":"ㄑㄧㄢˇ","藍":"ㄌㄢˊ","紫":"ㄗˇ","色":"ㄙㄜˋ","熱":"ㄖㄜˋ","十":"ㄕˊ","字":"ㄗˋ","包":"ㄅㄠ","瑪":"ㄇㄚˇ",
@@ -483,7 +540,7 @@ function kidd(){kd=KAKit.kidData(db,kid);kd.best=kd.best||{};kd.seen=kd.seen||[]
 function unlocked(i){return i>=CORE||i===0||!!kd.master[M[i-1].id]||kd.best[M[i-1].id]>=2;}
 
 /* ---------- screens ---------- */
-function show(id){$("stage").classList.remove("guidedLayout");document.querySelectorAll(".scr").forEach(function(s){s.classList.toggle("on",s.id===id);});document.body.classList.toggle("playing",id==="sPlay");}
+function show(id){$("stage").classList.remove("guidedLayout","fixedNotes");document.querySelectorAll(".scr").forEach(function(s){s.classList.toggle("on",s.id===id);});document.body.classList.toggle("playing",id==="sPlay");}
 $("ttl").innerHTML=T("Piano Pals","小小鋼琴家");$("schoolRibbon").innerHTML=T("Music school","音樂學校");$("welcomeSub").innerHTML=T("Play and sing!","彈琴、唱歌！");$("profileRibbon").innerHTML=T("Music school","音樂學校");$("profileSub").innerHTML=T("Choose your music pal","選擇你的音樂夥伴");
 $("goBtn").innerHTML="<i class=art-play></i> "+T("Tap to start","點一下開始");
 $("toy").innerHTML=NOTES.map(function(n,i){return '<i style="--c:'+COL[n]+';animation-delay:'+(i*.12)+'s"></i>';}).join("");
@@ -546,7 +603,7 @@ function staff(ns,o){o=o||{};var gap=o.gap||34,W=46+ns.length*gap+12,s='<svg vie
   s+=CLEF;
   ns.forEach(function(n,i){var x=52+i*gap,y=70-(STEP[n]-2)*5,c=i<(o.done||0)?"#337b4d":(i===o.now?"#a96a12":(o.col?({C:"#b54654",D:"#b46a21",E:"#a47b12",F:"#367e48",G:"#257a8d",A:"#4656a5",B:"#8c409c",c:"#b54654","A#":"#7846a6"}[n]||"#63465c"):"#63465c"));
     if(n==="A#")s+='<text x="'+(x-13)+'" y="'+(y+4)+'" font-size="14" fill="#63465c">♭</text>';if(n==="C")s+='<line x1="'+(x-10)+'" x2="'+(x+10)+'" y1="80" y2="80" stroke="#775a70" stroke-width="1.4"/>';
-    var dur=o.durations?o.durations[i]:1,up=STEP[n]<6;s+='<line x1="'+(up?x+6:x-6)+'" x2="'+(up?x+6:x-6)+'" y1="'+y+'" y2="'+(up?y-30:y+30)+'" stroke="'+c+'" stroke-width="1.6"/>';
+    var dur=o.durations?o.durations[i]:1,up=STEP[n]<6;if(dur<4)s+='<line x1="'+(up?x+6:x-6)+'" x2="'+(up?x+6:x-6)+'" y1="'+y+'" y2="'+(up?y-30:y+30)+'" stroke="'+c+'" stroke-width="1.6"/>';
     s+='<ellipse cx="'+x+'" cy="'+y+'" rx="6.6" ry="4.8" transform="rotate(-20 '+x+' '+y+')" fill="'+(dur>=2?"none":c)+'" stroke="'+c+'" stroke-width="1.4"/>';
     if(dur%1===.5&&dur>=1)s+='<circle cx="'+(x+10)+'" cy="'+y+'" r="1.6" fill="'+c+'"/>';if(dur<1)s+='<path d="M'+(up?x+6:x-6)+' '+(up?y-30:y+30)+' q 12 9 5 15" fill="none" stroke="'+c+'" stroke-width="2"/>';if(o.names)s+='<text x="'+x+'" y="97" fill="'+COL[n]+'" font-size="9" font-weight="800" text-anchor="middle">'+label(n)+'</text>';});
   return s+"</svg>";}
@@ -555,7 +612,7 @@ function staff(ns,o){o=o||{};var gap=o.gap||34,W=46+ns.length*gap+12,s='<svg vie
 var P=null;
 function later(fn,ms){var me=P;schedule(function(){if(P&&P===me)fn();},ms);}
 function setProg(f){$("prog").firstChild.style.width=Math.round(f*100)+"%";}
-function prompt(en,zh,speak){$("prompt").innerHTML=T(en,zh);P.say=[en,zh];if(speak)say(en,zh);}
+function prompt(en,zh,speak){$("stage").classList.toggle("fixedNotes",!!P&&(P.phase==="q"||P.phase==="song"));$("prompt").innerHTML=T(en,zh);P.say=[en,zh];if(speak)say(en,zh);}
 function msg(en,zh){$("msg").innerHTML=en?T(en,zh):"";}
 $("sayBtn").onclick=function(){if(P&&P.phase==="guided"){if(!P.busy)guidedDemo(true);return;}if(P&&P.say)say(P.say[0],P.say[1]);};
 $("playBack").onclick=function(){if(P&&P.fromLibrary)library();else map();};
@@ -598,29 +655,29 @@ function ask(){var q=P.rounds[P.ri];P.tryNo=1;P.pos=0;P.busy=false;msg();setProg
   kbMode({col:kid==="milo",lab:kid==="milo"||(kid==="lucas"&&(!kd.master[P.m.id]||P.ri<2))||(kid==="nora"&&q.ns.length===1)});
   if(kid==="milo"){var n=q.ns[0];$("show").innerHTML='<div class="big" style="--c:'+COL[n]+'">'+label(n)+'</div>';
     prompt("Listen!","聽！");P.busy=true;
-    later(function(){if(P.rounds[P.ri]!==q)return;glow([n]);tone(n,0,0.6);
-      later(function(){if(P.rounds[P.ri]!==q)return;glow([]);P.busy=false;prompt("Your turn! Play "+CNAME[n][0]+" "+(n==="c"?"C":label(n))+".","換你！彈"+CNAME[n][1]+" "+(n==="c"?"C":label(n))+"。",true);},900);},500);}
+    later(function(){if(P.rounds[P.ri]!==q)return;glow([n]);tone(n,0,.28,.45,.18);
+      later(function(){if(P.rounds[P.ri]!==q)return;glow([]);P.busy=false;prompt("Your turn! Play "+CNAME[n][0]+" "+(n==="c"?"C":label(n))+".","換你！彈"+CNAME[n][1]+" "+(n==="c"?"C":label(n))+"。",true);},620);},220);}
   else if(kid==="lucas"){var n2=q.ns[0];$("show").innerHTML='<div style="display:flex;gap:18px;align-items:center;height:100%"><div class="big">'+label(n2)+'</div><div style="height:100%;max-height:150px">'+staff([n2])+'</div></div>';
     prompt("Find "+label(n2),"找到 "+label(n2),true);}
   else{$("show").innerHTML=staff(q.ns,{now:0,gap:40,names:q.ns.length===1});prompt("Read and play","看譜彈出來",true);}
 }
-function press(n){if(P&&P.phase==="guided"&&P.busy)return;if(P&&P.phase==="guided")tone(n,0,.28,.45,.18);else tone(n,0,0.6);if(!P||P.busy)return;
+function press(n){if(!P||P.busy)return;if(P.phase==="guided"||P.phase==="q"||P.phase==="rhythm")tone(n,0,.28,.45,.18);else tone(n,0,0.6);if(!P||P.busy)return;
   if(P.phase==="studio"){explorePress(n);return;}if(P.phase==="explore"){explorePress(n);return;}if(P.phase==="rhythm"){rhythmPress(n);return;}if(P.phase==="guided")guidedPress(n);else if(P.phase==="q")drillPress(n);else if(P.phase==="song")songPress(n);}
 function drillPress(n){var q=P.rounds[P.ri],want=q.ns[P.pos];
   if(n===want){flash(n,"ok");P.pos++;
-    if(kid==="nora")$("show").innerHTML=staff(q.ns,{now:P.pos,done:P.pos,gap:40});
+    if(kid==="nora")$("show").innerHTML=staff(q.ns,{now:P.pos,done:P.pos,gap:40,names:q.ns.length===1});
     if(P.pos<q.ns.length)return;
     var got=KAKit.score(P.tryNo);P.pts+=got;record(q,true,q.ns.join(""));KAKit.sfx("ding");
     msg(kid==="milo"?"Yay!":"Great!",kid==="milo"?"好棒！":"很棒！");if(kid==="milo")say("Yay!","好棒！");
     P.busy=true;later(nextQ,kid==="nora"?700:900);return;}
   flash(n,"bad");try{if(!TEST)KA.answer({q:q.ns.join(" "),qid:q.id,given:n,expected:want,correct:false,tryNo:P.tryNo,topic:P.m.en});}catch(e){}if(kid!=="milo")KAKit.sfx("buzz");
   if(P.tryNo===1){P.tryNo=2;P.pos=0;
-    if(kid==="nora"){$("show").innerHTML=staff(q.ns,{now:0,gap:40});msg("Try again from the first note","再試一次");}
+    if(kid==="nora"){$("show").innerHTML=staff(q.ns,{now:0,gap:40,names:q.ns.length===1});msg("Try again from the first note","再試一次");}
     else if(kid==="lucas"){kbMode({col:false,lab:true});msg("Try again: look at the letters","再試一次");}
     else{glow([want]);msg("Try again","再試一次");say("Try again. Find "+CNAME[want][0]+".","再試一次，找"+CNAME[want][1]+"。");}
     return;}
   if(kid==="nora"&&!kd.seen.includes(q.id)){kd.seen.push(q.id);db.save();}var ans=q.ns.map(label).join(" ");glow(q.ns);
-  q.ns.forEach(function(x,i){tone(x,i*0.45,0.4);});
+  q.ns.forEach(function(x,i){tone(x,i*0.45,.3,.45,.12);});
   msg("It was "+ans,"答案是 "+ans);if(kid!=="nora")say("It was "+ans+".","答案是 "+ans+"。");
   P.busy=true;later(nextQ,1700+q.ns.length*300);}
 function record(q,ok,given){if(kid==="nora"&&kd.seen.indexOf(q.id)<0)kd.seen.push(q.id);db.save();
@@ -628,7 +685,7 @@ function record(q,ok,given){if(kid==="nora"&&kd.seen.indexOf(q.id)<0)kd.seen.pus
 function nextQ(){if(!P)return;P.ri++;if(P.ri>=P.rounds.length)return finish();ask();}
 
 /* songs: wait mode — the song waits for the right key */
-function studio(){music(false);stopMission();P={phase:"studio",busy:false,say:null};show("sPlay");$("playT").innerHTML=T("Recording studio","錄音室");setProg(0);msg();kbMode({col:true,lab:true});prompt("Play and sing! Tap record when ready.","彈琴和唱歌！準備好就開始錄音。",false);$("show").innerHTML='<div class="studio"><div class="row"><button id="recordGo" class="cta"><i class=art-record></i> '+T("Record","錄音")+'</button><button id="recordStop" class="small" disabled><i class=art-stop></i> '+T("Stop","停止")+'</button></div><div id="recordStatus" role="status"></div><audio id="recordAudio" controls hidden></audio><button id="recordSave" class="small" hidden><i class=art-save></i> '+T("Save recording","儲存錄音")+'</button></div>';$("recordGo").onclick=startRecording;$("recordStop").onclick=stopRecording;$("recordSave").onclick=saveRecording;refreshRecording();}
+function studio(){music(false);stopMission();P={phase:"studio",busy:false,say:null};show("sPlay");$("playT").innerHTML=T("Recording studio","錄音室");setProg(0);msg();kbMode({col:true,lab:true});prompt("Play and sing! Tap record.","彈琴、唱歌！點錄音。",false);$("show").innerHTML='<div class="studio"><div class="row"><button id="recordGo" class="cta"><i class=art-record></i> '+T("Record","錄音")+'</button><button id="recordStop" class="small" disabled><i class=art-stop></i> '+T("Stop","停止")+'</button></div><div id="recordStatus" role="status"></div><audio id="recordAudio" controls hidden></audio><button id="recordSave" class="small" hidden><i class=art-save></i> '+T("Save recording","儲存錄音")+'</button></div>';$("recordGo").onclick=startRecording;$("recordStop").onclick=stopRecording;$("recordSave").onclick=saveRecording;refreshRecording();}
 function refreshRecording(){if(!P||P.phase!=="studio")return;var saved=recordings[kid],a=$("recordAudio");$("recordGo").disabled=!!rec;$("recordStop").disabled=!rec;if(saved){a.src=saved.url;a.hidden=false;$("recordSave").hidden=false;}else{a.hidden=true;$("recordSave").hidden=true;}}
 async function startRecording(){if(rec||!P||P.phase!=="studio")return;var owner=kid,session=P,request=++recRequest,stream=null,source=null,dest=null;var status=$("recordStatus");$("recordGo").disabled=true;status.innerHTML="<i class=art-mic></i> …";
  try{if(!navigator.mediaDevices||!navigator.mediaDevices.getUserMedia||!window.MediaRecorder)throw Error("unsupported");var ac=KAKit.ac();if(!ac)throw Error("audio unavailable");if(ac.state==="suspended")await ac.resume();stream=await navigator.mediaDevices.getUserMedia({audio:{echoCancellation:true,noiseSuppression:false,autoGainControl:false}});if(request!==recRequest||P!==session){stream.getTracks().forEach(function(t){t.stop();});return;}dest=ac.createMediaStreamDestination();source=ac.createMediaStreamSource(stream);source.connect(dest);var recorder=new MediaRecorder(dest.stream),chunks=[],obj={recorder:recorder,dest:dest,source:source,stream:stream,owner:owner,timer:null};rec=obj;recorder.ondataavailable=function(e){if(e.data&&e.data.size)chunks.push(e.data);};recorder.onstop=function(){clearTimeout(obj.timer);try{source.disconnect();}catch(e){}stream.getTracks().forEach(function(t){t.stop();});dest.stream.getTracks().forEach(function(t){t.stop();});if(rec===obj)rec=null;if(chunks.length){var blob=new Blob(chunks,{type:recorder.mimeType||chunks[0].type||"audio/webm"});if(recordings[owner])URL.revokeObjectURL(recordings[owner].url);recordings[owner]={blob:blob,url:URL.createObjectURL(blob)};}if(P&&P.phase==="studio"&&kid===owner){$("recordStatus").innerHTML=T("Recording ready","錄音完成");refreshRecording();}};recorder.onerror=function(){stopRecording();};hush();recorder.start();obj.timer=setTimeout(stopRecording,180000);status.innerHTML=T("Recording · 3 minute limit","錄音中（最多三分鐘）");refreshRecording();}
@@ -637,25 +694,25 @@ function stopRecording(){recRequest++;var obj=rec;if(!obj)return;clearTimeout(ob
 function saveRecording(){var saved=recordings[kid];if(!saved)return;var a=document.createElement("a"),ext=/mp4|aac/.test(saved.blob.type)?"m4a":/ogg/.test(saved.blob.type)?"ogg":"webm";a.href=saved.url;a.download="Piano-Pals-"+kid+"-"+Date.now()+"."+ext;document.body.appendChild(a);a.click();a.remove();}
 function extra(mode){
  music(false);stopMission();P={phase:mode,busy:false,say:null};show("sPlay");$("playT").textContent=mode==="explore"?"Free play":"Rhythm lab";setProg(0);msg();kbMode({col:true,lab:true});
- if(mode==="explore"){prompt("Try middle C and high C. Listen to the difference!","試試中央 C 和高音 C，聽聽不同的聲音！",true);$("show").innerHTML='<div class="extra"><div class="big" style="--c:#ffd43b">♫</div><button class="cta" id="exploreDemo">'+T("Hear low and high","聽高低音")+'</button></div>';$("exploreDemo").onclick=function(){tone("C",0,.4);tone("c",.65,.4);glow(["C","c"]);later(function(){glow([]);},1300);};}
+ if(mode==="explore"){prompt("Compare middle C and high C.","聽聽中央 C 和高音 C。",true);$("show").innerHTML='<div class="extra"><div class="big" style="--c:#ffd43b">♫</div><button class="cta" id="exploreDemo">'+T("Hear low and high","聽高低音")+'</button></div>';$("exploreDemo").onclick=function(){tone("C",0,.4);tone("c",.65,.4);glow(["C","c"]);later(function(){glow([]);},1300);};}
  else{P.pattern=kid==="milo"?[1,1,2,1]:kid==="lucas"?[1,1,2,.5,.5,1]:[1,.5,.5,1,2,1];P.beat=kid==="milo"?850:kid==="lucas"?700:600;P.hits=0;P.index=0;P.last=null;P.ready=false;rhythmDraw();}}
 function explorePress(n){var en=n==="C"?"Middle C":n==="c"?"High C":label(n);msg(en,n==="C"?"中央 C":n==="c"?"高音 C":label(n));glow([n]);}
-function rhythmDraw(){var p=P;prompt("Listen first, then tap the rhythm on any key","先聽，再跟著節奏彈琴",true);$("show").innerHTML='<div class="extra"><div class="rhythmDots">'+p.pattern.map(function(d){return '<span>'+d+' ♫</span>';}).join("")+'</div><button class="cta" id="rhDemo">'+T("Hear rhythm","聽節奏")+'</button></div>';
- $("rhDemo").onclick=function(){if(p.busy)return;p.busy=true;p.ready=false;p.index=0;p.hits=0;p.last=null;msg();hush();var t=0;p.pattern.forEach(function(d,i){later(function(){tone("C",0,.13,.35);setProg((i+1)/p.pattern.length);},t);t+=d*p.beat;});later(function(){p.busy=false;p.ready=true;setProg(0);prompt("Your turn! Tap the same rhythm","換你！彈出一樣的節奏",true);},t+250);};}
+function rhythmDraw(){var p=P;prompt("Listen, then tap the rhythm","先聽，再彈節奏",true);$("show").innerHTML='<div class="extra"><div class="rhythmDots">'+p.pattern.map(function(d){return '<span>'+d+' ♫</span>';}).join("")+'</div><button class="cta" id="rhDemo">'+T("Hear rhythm","聽節奏")+'</button></div>';
+ $("rhDemo").onclick=function(){if(p.busy)return;p.busy=true;p.ready=false;p.index=0;p.hits=0;p.last=null;msg();hush();var t=0;p.pattern.forEach(function(d,i){later(function(){tone("C",0,.13,.35,.12);setProg((i+1)/p.pattern.length);},t);t+=d*p.beat;});later(function(){p.busy=false;p.ready=true;setProg(0);prompt("Copy the rhythm!","換你！彈節奏",true);},t+250);};}
 function rhythmPress(n){var p=P;if(!p.ready)return;var now=Date.now();if(p.last!==null){var expected=p.pattern[p.index-1]*p.beat,err=Math.abs(now-p.last-expected);if(err<=Math.max(180,expected*(kid==="milo"?.55:.35)))p.hits++;}p.last=now;p.index++;setProg(p.index/p.pattern.length);if(p.index>=p.pattern.length){p.ready=false;var total=p.pattern.length-1,ok=p.hits>=Math.ceil(total*.6);msg(ok?"Great rhythm!":"Try listening once more",ok?"節奏很棒！":"再聽一次");if(!TEST)try{KA.answer({q:"Rhythm",qid:"rhythm",given:p.hits+"/"+total,expected:total,correct:ok,tryNo:1,topic:"rhythm"});}catch(e){}say(ok?"Great rhythm!":"Try listening once more",ok?"節奏很棒！":"再聽一次");}}
 function song(){var m=P.m;P.phase="song";P.notes=parse(SONGS[m.song]);if(kid==="milo"){var section=kd.sections&&kd.sections[m.id]||0;P.fullLength=P.notes.length;P.section=section;P.notes=P.notes.slice(section,section+5);if(!P.notes.length){P.section=0;P.notes=parse(SONGS[m.song]).slice(0,5);}}P.k=0;P.miss=0;P.noteMiss=0;P.max=P.notes.length;
-  if(kid==="milo")prompt("Follow the light! One little phrase at a time.","跟著光走！一次彈一個小樂句。",true);
-  else if(kid==="lucas")prompt("Play the letters. Use fingers 1 to 5 for C to G.","彈出字母。C 到 G 用一到五指。",true);
-  else prompt("Read the music. Count the beats as you play.","看譜彈琴，一邊數拍。",true);
+  if(kid==="milo")prompt("Follow the light!","跟著光彈琴！",true);
+  else if(kid==="lucas")prompt("Play the letters.","照字母彈琴。",true);
+  else prompt("Read the music. Count the beats.","看譜彈琴，數拍子。",true);
   drawSong();}
 function drawSong(){var ns=P.notes,k=P.k,per=8,st=Math.floor(k/per)*per,win=ns.slice(st,st+per).map(function(x){return x.n;});
   if(kid==="nora")$("show").innerHTML=staff(win,{now:k-st,done:k-st,gap:30,durations:ns.slice(st,st+per).map(function(x){return x.d;})});
   else $("show").innerHTML='<div class="bub">'+win.map(function(n,i){return '<span class="'+(i<k-st?"done":i===k-st?"now":"")+'" style="--c:'+COL[n]+'">'+(kid==="milo"?"":label(n))+'</span>';}).join("")+'</div>';
   setProg(k/ns.length);if(kid!=="milo"&&ns[k])msg("Count "+ns[k].d+" beat"+(ns[k].d===1?"":"s"),"數 "+ns[k].d+" 拍");
   var cur=ns[k]&&ns[k].n;glow(cur&&(kid==="milo"||P.noteMiss>=(kid==="lucas"?1:2))?[cur]:[]);}
-function songPress(n){var want=P.notes[P.k].n;
-  if(n===want){try{if(!TEST)KA.answer({q:P.m.en,qid:P.m.id+":"+P.k,given:n,expected:want,correct:true,tryNo:P.noteMiss+1,topic:"song note"});}catch(e){}P.k++;P.noteMiss=0;if(P.k>=P.notes.length){P.busy=true;glow([]);setProg(1);msg(kid==="milo"?"Great musical phrase!":"You played the whole song!",kid==="milo"?"很棒的小樂句！":"你彈完整首歌了！");KAKit.sfx("win");later(finish,900);return;}drawSong();return;}
-  P.miss++;P.noteMiss++;try{if(!TEST)KA.answer({q:P.m.en,qid:P.m.id+":"+P.k,given:n,expected:want,correct:false,tryNo:P.noteMiss,topic:"song note"});}catch(e){}flash(n,"bad");drawSong();}
+function songPress(n){if(!P.notes[P.k])return;var want=P.notes[P.k].n;
+  if(n===want){try{if(!TEST)KA.answer({q:P.m.en,qid:P.m.id+":"+((P.section||0)+P.k),given:n,expected:want,correct:true,tryNo:P.noteMiss+1,topic:"song note"});}catch(e){}P.k++;P.noteMiss=0;if(P.k>=P.notes.length){P.busy=true;glow([]);setProg(1);msg(kid==="milo"?"Great musical phrase!":"You played the whole song!",kid==="milo"?"很棒的小樂句！":"你彈完整首歌了！");KAKit.sfx("win");later(finish,900);return;}drawSong();return;}
+  P.miss++;P.noteMiss++;try{if(!TEST)KA.answer({q:P.m.en,qid:P.m.id+":"+((P.section||0)+P.k),given:n,expected:want,correct:false,tryNo:P.noteMiss,topic:"song note"});}catch(e){}flash(n,"bad");drawSong();}
 
 function playSong(key,onEnd){stopMission();var ns=parse(SONGS[key]),t=0,beat=0.42;ns.forEach(function(x){var tt=t;tone(x.n,tt,x.d*beat);schedule(function(){glow([x.n]);},tt*1000);t+=x.d*beat;});
   schedule(function(){glow([]);onEnd&&onEnd();},t*1000+200);}
@@ -664,7 +721,7 @@ function finish(){if(!P||P.phase==="result")return;var m=P.m,stars;P.phase="resu
   if(m.kind==="song"){var mx=kid==="nora"?[1,4]:[2,6];stars=P.k<P.notes.length?1:P.miss<=mx[0]?3:P.miss<=mx[1]?2:1;
     try{if(!TEST)KA.answer({q:m.en,qid:m.id,given:P.miss+" misses",expected:"0 misses",correct:stars>=2,tryNo:1,topic:"song"});}catch(e){}}
   else{var f=P.max>0?P.pts/P.max:0;stars=f>=.9?3:f>=.6?2:1;}
-  if(kid==="milo"&&m.kind==="song"&&P.k>=P.notes.length&&stars>=2){kd.sections=kd.sections||{};kd.sections[m.id]=(P.section+P.notes.length>=P.fullLength)?0:P.section+P.notes.length;}if(stars>=2&&(m.kind!=="song"||P.k>=P.notes.length))kd.master[m.id]=true;kd.best[m.id]=Math.max(kd.best[m.id]||0,stars);db.save();glow([]);
+  if(kid==="milo"&&m.kind==="song"&&P.k>=P.notes.length&&stars>=2){kd.sections=kd.sections||{};kd.sections[m.id]=(P.section+P.notes.length>=P.fullLength)?0:P.section+P.notes.length;}var completeSong=m.kind!=="song"||(P.k>=P.notes.length&&(kid!=="milo"||P.section+P.notes.length>=P.fullLength));if(stars>=2&&completeSong)kd.master[m.id]=true;if(completeSong||m.kind!=="song")kd.best[m.id]=Math.max(kd.best[m.id]||0,stars);db.save();glow([]);
   var name=KIDN[kid];show("sRes");
   $("rMascot").innerHTML="<i class=art-"+({nora:"rabbit",lucas:"fox",milo:"dino"}[kid])+"></i>";$("rStars").innerHTML=[0,1,2].map(function(i){return '<i class=art-star style="opacity:'+(i<stars?1:.25)+'"></i>';}).join("");
   $("rTitle").innerHTML=T(stars===3?"Amazing, "+name+"!":"Well done, "+name+"!",(stars===3?"太棒了":"很棒")+"，"+name+"！");
@@ -688,11 +745,11 @@ ZY["太"]="ㄊㄞˋ";ZY["整"]="ㄓㄥˇ";ZY["首"]="ㄕㄡˇ";
 if(TEST)window.__test={
   state:function(){return{screen:(document.querySelector(".scr.on")||{}).id,phase:P&&P.phase,round:P&&P.ri,k:P&&P.k,busy:P&&P.busy};},
   solve:function(){if(!P)return;if(P.phase==="teach"){$("teachGo").click();return;}
-    if(P.phase==="guided"){press(P.m.fresh[P.learn]);return;}if(P.phase==="q"){if(P.busy&&P.pos>0)return;P.busy=false;var q=P.rounds[P.ri];if(q&&q.ns[P.pos])press(q.ns[P.pos]);return;}
+    if(P.phase==="guided"){press(P.m.fresh[P.learn]);return;}if(P.phase==="q"){if(P.busy)return;var q=P.rounds[P.ri];if(q&&q.ns[P.pos])press(q.ns[P.pos]);return;}
     if(P.phase==="song"&&P.k<P.notes.length)press(P.notes[P.k].n);},
   pickKid:pickKid,start:start,finish:function(){finish();}
 };
 </script>
-<div id="kaVer" data-v="2.4" data-d="2026-12-02">v2.4 · 2026-12-02</div>
+<div id="kaVer" data-v="2.5" data-d="2026-12-02">v2.5 · 2026-12-02</div>
 </body>
 </html>
