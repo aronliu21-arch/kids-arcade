@@ -425,6 +425,7 @@ body:has(#sIntro.on) #hint{display:none!important}
 #rMascot .petReward{width:clamp(64px,16vmin,122px);height:clamp(64px,16vmin,122px)}
 @media(orientation:portrait) and (max-width:500px){#petGrid{grid-template-columns:repeat(2,minmax(0,1fr));grid-template-rows:repeat(3,minmax(0,1fr));gap:8px}#petHelp{font-size:13px}#playPet .petMini{width:28px;height:28px}#mapKid.petChange{gap:3px;padding:3px 4px}#mapKid .petMini{width:27px;height:27px}}
 @media(orientation:landscape) and (max-height:400px){#petGrid{gap:5px;padding:4px}#petHelp{font-size:11px;padding:1px 4px}.petCard{gap:1px;padding:2px;border-radius:12px}.petName{font-size:12px}.petCard .petLarge{max-height:calc(100% - 28px);width:auto;height:100%}}
+#kids .emptyPortrait{background:none!important;border:2px dashed #c6a899;box-shadow:none}
 </style>
 </head>
 <body>
@@ -561,7 +562,7 @@ function unlocked(i){return i>=CORE||i===0||!!kd.master[M[i-1].id]||kd.best[M[i-
 
 /* ---------- screens ---------- */
 function show(id){$("stage").classList.remove("guidedLayout","fixedNotes");document.querySelectorAll(".scr").forEach(function(s){s.classList.toggle("on",s.id===id);});document.body.classList.toggle("playing",id==="sPlay");}
-$("ttl").innerHTML=T("Piano Pals","小小鋼琴家");$("schoolRibbon").innerHTML=T("Music school","音樂學校");$("welcomeSub").innerHTML=T("Play and sing!","彈琴、唱歌！");$("profileRibbon").innerHTML=T("Music school","音樂學校");$("profileSub").innerHTML=T("Choose your music pal","選擇你的音樂夥伴");
+$("ttl").innerHTML=T("Piano Pals","小小鋼琴家");$("schoolRibbon").innerHTML=T("Music school","音樂學校");$("welcomeSub").innerHTML=T("Play and sing!","彈琴、唱歌！");$("profileRibbon").innerHTML=T("Music school","音樂學校");$("profileSub").innerHTML=T("Tap your name","點選你的名字");
 $("goBtn").innerHTML="<i class=art-play></i> "+T("Tap to start","點一下開始");
 $("toy").innerHTML=NOTES.map(function(n,i){return '<i style="--c:'+COL[n]+';animation-delay:'+(i*.12)+'s"></i>';}).join("");
 $("whoT").innerHTML=T("Who's playing?","誰要彈琴？");
@@ -570,10 +571,10 @@ $("resetBtn").innerHTML=T("Reset records","清除紀錄");
 $("hint").innerHTML="Turn your phone sideways ↻ "+zyHTML("把手機橫過來");
 function muteLabel(){$("muteBtn").innerHTML=KAKit.muted()?"<i class=art-mute></i>":"<i class=art-speaker></i>";}
 muteLabel();
-var PETS={rabbit:["Rabbit","兔子"],fox:["Fox","狐狸"],dino:["Dinosaur","恐龍"],capybara:["Capybara","水豚"],cat:["Kitten","小貓"],panda:["Panda","熊貓"]},DEFAULT_PET={nora:"rabbit",lucas:"fox",milo:"dino"};
-function petFor(k){var data=db.kids&&db.kids[k];return data&&PETS[data.companion]?data.companion:DEFAULT_PET[k]||"capybara";}
-function petArt(p,extra){return '<i class="petPortrait pet-'+p+(extra?' '+extra:'')+'" aria-hidden="true"></i>';}
-function renderKids(){$("kids").innerHTML=["nora","lucas","milo"].map(function(k){var p=petFor(k),details=PETS[p];return '<button class="kid '+k+'" data-k="'+k+'"><div class="profilePortrait petPortrait pet-'+p+'" aria-hidden="true"></div><div class="profileName">'+KIDN[k]+'</div><div class="profileType">'+T(details[0],details[1])+'</div></button>';}).join("");}
+var PETS={rabbit:["Rabbit","兔子"],fox:["Fox","狐狸"],dino:["Dinosaur","恐龍"],capybara:["Capybara","水豚"],cat:["Kitten","小貓"],panda:["Panda","熊貓"]};
+function petFor(k){var data=db.kids&&db.kids[k];return data&&Object.prototype.hasOwnProperty.call(PETS,data.companion)?data.companion:null;}
+function petArt(p,extra){if(!p)return '';return '<i class="petPortrait pet-'+p+(extra?' '+extra:'')+'" aria-hidden="true"></i>';}
+function renderKids(){$("kids").innerHTML=["nora","lucas","milo"].map(function(k){var p=petFor(k),details=PETS[p];return '<button class="kid '+k+'" data-k="'+k+'"><div class="profilePortrait '+(p?'petPortrait pet-'+p:'emptyPortrait')+'" aria-hidden="true"></div><div class="profileName">'+KIDN[k]+'</div><div class="profileType">'+(details?T(details[0],details[1]):'')+'</div></button>';}).join("");}
 renderKids();
 var petReturn="sKids";
 function chooseCompanion(fromMap){petReturn=fromMap?"sMap":KIDN[urlKid]?"sIntro":"sKids";show("sPets");$("petTitle").innerHTML=T("Choose a music pal","選擇音樂夥伴");$("petKid").textContent=KIDN[kid];$("petHelp").innerHTML=T("Pick your favorite! You can change it anytime.","選你最喜歡的動物！隨時都能更換。");var current=petFor(kid);$("petGrid").innerHTML=Object.keys(PETS).map(function(p){var d=PETS[p];return '<button class="petCard'+(p===current?" chosen":"")+'" data-pet="'+p+'" aria-pressed="'+(p===current)+'">'+petArt(p,"petLarge")+'<span class="petName">'+T(d[0],d[1])+'</span></button>';}).join("");}
@@ -779,6 +780,6 @@ if(TEST)window.__test={
   pickKid:function(k){pickKid(k,true);},start:start,finish:function(){finish();}
 };
 </script>
-<div id="kaVer" data-v="2.6" data-d="2026-12-02">v2.6 · 2026-12-02</div>
+<div id="kaVer" data-v="2.7" data-d="2026-12-02">v2.7 · 2026-12-02</div>
 </body>
 </html>
