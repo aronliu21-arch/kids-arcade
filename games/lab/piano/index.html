@@ -300,6 +300,46 @@ body:has(#sIntro.on) #hint{display:none!important}
 }
 @media(orientation:portrait) and (max-width:500px){#sPlay #kb{padding-top:56px;border-left:0;border-right:0;box-shadow:none;border-radius:12px 12px 0 0}}
 @media(orientation:landscape) and (max-height:400px){#sIntro .welcomeCopy{gap:1px}#sIntro h1{font-size:clamp(20px,5.8vmin,30px)}#sIntro #welcomeSub{font-size:11px}#sIntro #goBtn{min-height:48px;bottom:4%}#sPlay #stage #prompt{font-size:13px}#sPlay #stage #msg{font-size:12px}#sPlay #stage .zys,#sPlay #stage .zyt{font-size:10px}}
+
+/* Text-safe board layout: keep full bilingual content in discrete cards. */
+.teacherCard{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;width:100%;height:100%;min-height:0}
+.teacherVisual{flex:1;min-height:0;width:100%;display:flex;align-items:center;justify-content:center;overflow:hidden}
+.teacherVisual svg{width:100%;height:100%;max-width:100%;max-height:100%}
+.teacherNav{display:flex;justify-content:center;align-items:center;gap:6px;flex:none}
+.teachCount{font-size:12px;font-weight:800;color:#835247;white-space:nowrap}
+.teacherNav .cta{min-height:48px;min-width:54px;padding:3px 10px}
+#sPlay #stage:has(.teacherCard){justify-content:space-between}
+#sPlay #stage #prompt,#sPlay #stage #msg{overflow-wrap:normal}
+#sPlay #stage #show{flex:1;min-height:0}
+#sPlay #stage .teacherVisual{min-width:0}
+#sIntro .welcomeCopy{gap:2px;justify-content:center}
+#sIntro #welcomeSub{line-height:1}
+#sIntro .welcomeCopy .schoolRibbon{display:none}
+#sIntro #ttl{line-height:1.05}
+#sIntro #ttl .en{font-size:.62em;margin-top:3px}
+#sIntro #welcomeSub .en{font-size:.72em}
+@media(orientation:portrait) and (max-width:500px){
+ #sIntro .welcomeCopy{left:29%;width:39%;top:27%;height:39%;padding:0 2px}
+ #sIntro #ttl{font-size:clamp(14px,4.1vw,19px)}
+ #sIntro #welcomeSub{font-size:clamp(10px,2.45vw,13px)}
+ #sIntro .welcomeCopy .zys,#sIntro .welcomeCopy .zyt{font-size:7px}
+}
+@media(orientation:landscape){
+ #sPlay .teacherCard{flex-direction:row!important;gap:6px!important}
+ #sPlay .teacherVisual{height:100%;width:0;flex:1}
+ #sPlay .teacherNav{flex-direction:column;gap:3px;max-width:38%}
+ #sPlay .teacherNav .cta{font-size:clamp(12px,2.4vmin,20px);padding:3px 8px}
+}
+@media(orientation:landscape) and (max-height:400px){
+ #sPlay #stage #prompt{font-size:14px;line-height:1}
+ #sPlay #stage #prompt .en{font-size:11px;line-height:1.08;margin-top:2px}
+ #sPlay #stage #msg{font-size:12px}
+ #sPlay .teacherNav .cta .en{font-size:10px}
+ #sPlay .teacherNav .cta{min-height:48px}
+ #sPlay .teachCount{font-size:10px}
+}
+.ms{min-width:0;overflow-wrap:anywhere}.ms .en{line-height:1.1}
+@media(orientation:landscape) and (max-height:400px){.ms .ic i,#sLibrary .ms .ic i{width:28px;height:28px}.ms{gap:1px;padding:2px}.ms .en{font-size:10px}}
 </style>
 </head>
 <body>
@@ -344,7 +384,7 @@ body:has(#sIntro.on) #hint{display:none!important}
 <script>
 "use strict";
 /* ---------- zhuyin (textbook style: right of each character) ---------- */
-var ZY={"選":"ㄒㄩㄢˇ","擇":"ㄗㄜˊ","朋":"ㄆㄥˊ","友":"ㄧㄡˇ","夥":"ㄏㄨㄛˇ","伴":"ㄅㄢˋ","兔":"ㄊㄨˋ","子":"˙ㄗ","狐":"ㄏㄨˊ","狸":"ㄌㄧˊ","恐":"ㄎㄨㄥˇ","龍":"ㄌㄨㄥˊ","校":"ㄒㄧㄠˋ","起":"ㄑㄧˇ","老":"ㄌㄠˇ","虎":"ㄏㄨˇ","蜜":"ㄇㄧˋ","蜂":"ㄈㄥ","生":"ㄕㄥ","日":"ㄖˋ","划":"ㄏㄨㄚˊ","船":"ㄔㄨㄢˊ","麥":"ㄇㄞˋ","當":"ㄉㄤ","勞":"ㄌㄠˊ","奇":"ㄑㄧˊ","異":"ㄧˋ","恩":"ㄣ","典":"ㄉㄧㄢˇ","洋":"ㄧㄤˊ","基":"ㄐㄧ","者":"ㄓㄜˇ","進":"ㄐㄧㄣˋ","行":"ㄒㄧㄥˊ","曲":"ㄑㄩˇ","布":"ㄅㄨˋ","姆":"ㄇㄨˇ","斯":"ㄙ","搖":"ㄧㄠˊ","籃":"ㄌㄢˊ","降":"ㄐㄧㄤˋ","書":"ㄕㄨ","館":"ㄍㄨㄢˇ","室":"ㄕˋ","準":"ㄓㄨㄣˇ","備":"ㄅㄟˋ","停":"ㄊㄧㄥˊ","止":"ㄓˇ","儲":"ㄔㄨˊ","存":"ㄘㄨㄣˊ","多":"ㄉㄨㄛ","分":"ㄈㄣ","鐘":"ㄓㄨㄥ","無":"ㄨˊ","法":"ㄈㄚˇ","使":"ㄕˇ","克":"ㄎㄜˋ","風":"ㄈㄥ","請":"ㄑㄧㄥˇ","檢":"ㄐㄧㄢˇ","查":"ㄔㄚˊ","權":"ㄑㄩㄢˊ","限":"ㄒㄧㄢˋ","朗":"ㄌㄤˇ","讀":"ㄉㄨˊ","提":"ㄊㄧˊ","示":"ㄕˋ","坐":"ㄗㄨㄛˋ","直":"ㄓˊ","肩":"ㄐㄧㄢ","膀":"ㄅㄤˇ","鬆":"ㄙㄨㄥ","右":"ㄧㄡˋ","其":"ㄑㄧˊ","他":"ㄊㄚ","四":"ㄙˋ","輕":"ㄑㄧㄥ","移":"ㄧˊ","動":"ㄉㄨㄥˋ","力":"ㄌㄧˋ","拉":"ㄌㄚ","啟":"ㄑㄧˇ","自":"ㄗˋ","由":"ㄧㄡˊ","低":"ㄉㄧ","不":"ㄅㄨˋ","同":"ㄊㄨㄥˊ","樣":"ㄧㄤˋ", "先":"ㄒㄧㄢ","發":"ㄈㄚ","拍":"ㄆㄞ","數":"ㄕㄨˇ","句":"ㄐㄩˋ","試":"ㄕˋ","習":"ㄒㄧˊ","練":"ㄌㄧㄢˋ","節":"ㄐㄧㄝˊ","奏":"ㄗㄡˋ","小":"ㄒㄧㄠˇ","鋼":"ㄍㄤ","琴":"ㄑㄧㄣˊ","家":"ㄐㄧㄚ","點":"ㄉㄧㄢˇ","一":"ㄧ","下":"ㄒㄧㄚˋ","開":"ㄎㄞ","始":"ㄕˇ","誰":"ㄕㄟˊ","要":"ㄧㄠˋ","彈":"ㄊㄢˊ",
+var ZY={"學":"ㄒㄩㄝˊ","步":"ㄅㄨˋ","方":"ㄈㄤ","勿":"ㄨˋ","選":"ㄒㄩㄢˇ","擇":"ㄗㄜˊ","朋":"ㄆㄥˊ","友":"ㄧㄡˇ","夥":"ㄏㄨㄛˇ","伴":"ㄅㄢˋ","兔":"ㄊㄨˋ","子":"˙ㄗ","狐":"ㄏㄨˊ","狸":"ㄌㄧˊ","恐":"ㄎㄨㄥˇ","龍":"ㄌㄨㄥˊ","校":"ㄒㄧㄠˋ","起":"ㄑㄧˇ","老":"ㄌㄠˇ","虎":"ㄏㄨˇ","蜜":"ㄇㄧˋ","蜂":"ㄈㄥ","生":"ㄕㄥ","日":"ㄖˋ","划":"ㄏㄨㄚˊ","船":"ㄔㄨㄢˊ","麥":"ㄇㄞˋ","當":"ㄉㄤ","勞":"ㄌㄠˊ","奇":"ㄑㄧˊ","異":"ㄧˋ","恩":"ㄣ","典":"ㄉㄧㄢˇ","洋":"ㄧㄤˊ","基":"ㄐㄧ","者":"ㄓㄜˇ","進":"ㄐㄧㄣˋ","行":"ㄒㄧㄥˊ","曲":"ㄑㄩˇ","布":"ㄅㄨˋ","姆":"ㄇㄨˇ","斯":"ㄙ","搖":"ㄧㄠˊ","籃":"ㄌㄢˊ","降":"ㄐㄧㄤˋ","書":"ㄕㄨ","館":"ㄍㄨㄢˇ","室":"ㄕˋ","準":"ㄓㄨㄣˇ","備":"ㄅㄟˋ","停":"ㄊㄧㄥˊ","止":"ㄓˇ","儲":"ㄔㄨˊ","存":"ㄘㄨㄣˊ","多":"ㄉㄨㄛ","分":"ㄈㄣ","鐘":"ㄓㄨㄥ","無":"ㄨˊ","法":"ㄈㄚˇ","使":"ㄕˇ","克":"ㄎㄜˋ","風":"ㄈㄥ","請":"ㄑㄧㄥˇ","檢":"ㄐㄧㄢˇ","查":"ㄔㄚˊ","權":"ㄑㄩㄢˊ","限":"ㄒㄧㄢˋ","朗":"ㄌㄤˇ","讀":"ㄉㄨˊ","提":"ㄊㄧˊ","示":"ㄕˋ","坐":"ㄗㄨㄛˋ","直":"ㄓˊ","肩":"ㄐㄧㄢ","膀":"ㄅㄤˇ","鬆":"ㄙㄨㄥ","右":"ㄧㄡˋ","其":"ㄑㄧˊ","他":"ㄊㄚ","四":"ㄙˋ","輕":"ㄑㄧㄥ","移":"ㄧˊ","動":"ㄉㄨㄥˋ","力":"ㄌㄧˋ","拉":"ㄌㄚ","啟":"ㄑㄧˇ","自":"ㄗˋ","由":"ㄧㄡˊ","低":"ㄉㄧ","不":"ㄅㄨˋ","同":"ㄊㄨㄥˊ","樣":"ㄧㄤˋ", "先":"ㄒㄧㄢ","發":"ㄈㄚ","拍":"ㄆㄞ","數":"ㄕㄨˇ","句":"ㄐㄩˋ","試":"ㄕˋ","習":"ㄒㄧˊ","練":"ㄌㄧㄢˋ","節":"ㄐㄧㄝˊ","奏":"ㄗㄡˋ","小":"ㄒㄧㄠˇ","鋼":"ㄍㄤ","琴":"ㄑㄧㄣˊ","家":"ㄐㄧㄚ","點":"ㄉㄧㄢˇ","一":"ㄧ","下":"ㄒㄧㄚˋ","開":"ㄎㄞ","始":"ㄕˇ","誰":"ㄕㄟˊ","要":"ㄧㄠˋ","彈":"ㄊㄢˊ",
 "聲":"ㄕㄥ","音":"ㄧㄣ","清":"ㄑㄧㄥ","除":"ㄔㄨˊ","紀":"ㄐㄧˋ","錄":"ㄌㄨˋ","認":"ㄖㄣˋ","識":"ㄕˋ","歌":"ㄍㄜ","聽":"ㄊㄧㄥ","換":"ㄏㄨㄢˋ","你":"ㄋㄧˇ","找":"ㄓㄠˇ",
 "到":"ㄉㄠˋ","譜":"ㄆㄨˇ","再":"ㄗㄞˋ","試":"ㄕˋ","次":"ㄘˋ","答":"ㄉㄚˊ","案":"ㄢˋ","是":"ㄕˋ","很":"ㄏㄣˇ","棒":"ㄅㄤˋ","關":"ㄍㄨㄢ","完":"ㄨㄢˊ","成":"ㄔㄥˊ",
 "紅":"ㄏㄨㄥˊ","橘":"ㄐㄩˊ","黃":"ㄏㄨㄤˊ","綠":"ㄌㄩˋ","淺":"ㄑㄧㄢˇ","藍":"ㄌㄢˊ","紫":"ㄗˇ","色":"ㄙㄜˋ","熱":"ㄖㄜˋ","十":"ㄕˊ","字":"ㄗˋ","包":"ㄅㄠ","瑪":"ㄇㄚˇ",
@@ -435,7 +475,7 @@ function unlocked(i){return i>=CORE||i===0||!!kd.master[M[i-1].id]||kd.best[M[i-
 
 /* ---------- screens ---------- */
 function show(id){document.querySelectorAll(".scr").forEach(function(s){s.classList.toggle("on",s.id===id);});document.body.classList.toggle("playing",id==="sPlay");}
-$("ttl").innerHTML=T("Piano Pals","小小鋼琴家");$("schoolRibbon").innerHTML=T("Music school","音樂學校");$("welcomeSub").innerHTML=T("Listen, play and sing together!","一起聽音樂、彈琴、唱歌！");$("profileRibbon").innerHTML=T("Music school","音樂學校");$("profileSub").innerHTML=T("Choose your music pal","選擇你的音樂夥伴");
+$("ttl").innerHTML=T("Piano Pals","小小鋼琴家");$("schoolRibbon").innerHTML=T("Music school","音樂學校");$("welcomeSub").innerHTML=T("Play and sing!","彈琴、唱歌！");$("profileRibbon").innerHTML=T("Music school","音樂學校");$("profileSub").innerHTML=T("Choose your music pal","選擇你的音樂夥伴");
 $("goBtn").innerHTML="<i class=art-play></i> "+T("Tap to start","點一下開始");
 $("toy").innerHTML=NOTES.map(function(n,i){return '<i style="--c:'+COL[n]+';animation-delay:'+(i*.12)+'s"></i>';}).join("");
 $("whoT").innerHTML=T("Who's playing?","誰要彈琴？");
@@ -517,14 +557,18 @@ function start(i,fromLibrary){if(!M[i]||(!fromLibrary&&!TEST&&!unlocked(i)))retu
   kbMode({col:kid!=="nora",lab:kid==="milo"});
   if(m.kind==="drill")teach();else song();}
 
-function teach(){var m=P.m,t=TEACH[kid][m.id],fresh=m.fresh.split("");P.phase="teach";P.learn=0;
-  $("prompt").innerHTML=T(t[0],t[1]);P.say=t;
-  $("show").innerHTML=kid==="milo"?'<div class="bub">'+fresh.map(function(n){return '<span style="--c:'+COL[n]+'">'+label(n)+'</span>';}).join("")+'</div>'
-    :'<div class="teach" style="display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;height:100%;width:100%"><div style="flex:1;min-height:0;height:100%;display:flex;justify-content:center">'+staff(fresh,{names:true,col:kid==="lucas",gap:40})+'</div><button class="cta" id="teachGo">'+T("Start","開始")+' <i class=art-play></i></button></div>';
-  if(kid==="milo"){$("show").innerHTML+='<button class="cta" id="teachGo" style="margin-left:14px"><i class=art-play></i></button>';}
-  glow(fresh);
-  if(kid!=="milo"){var coach=COACH[m.id];msg(coach[0],coach[1]);}say(t[0],t[1]);
-  $("teachGo").onclick=function(){hush();glow([]);P.phase="guided";P.learn=0;guide();};}
+/* Short bilingual teaching cards retain every concept, one step at a time. */
+var TEACH_CARDS={
+ milo:{m1:[["Red C, orange D.","紅色 C、橘色 D。"],["Yellow E.","黃色 E。"]],m3:[["Green F, light blue G.","綠色 F、淺藍色 G。"]],m6:[["Blue A, purple B.","藍色 A、紫色 B。"],["Red high C.","紅色高音 C。"]]},
+ lucas:{m1:[["C is left of two black keys.","C 在兩個黑鍵左邊。"],["Then D and E.","接著是 D 和 E。"],["Sit tall; relax your shoulders.","坐直，肩膀放鬆。"]],m3:[["F is left of three black keys.","F 在三個黑鍵左邊。"],["G comes next.","接著是 G。"],["Right thumb on C.","右手大拇指放 C。"],["Fingers 2–5 on D E F G.","第 2 到 5 指放 D E F G。"]],m6:[["After G: A and B.","G 後面是 A 和 B。"],["Then high C.","接著是高音 C。"],["Move your hand, don't stretch.","移動手，不要用力拉開手指。"]]},
+ nora:{m1:[["C: line below the staff.","C：五線譜下方的小線。"],["D: below the first line.","D：第一線下方。"],["E: on the first line.","E：第一線上。"],["Sit tall; relax your shoulders.","坐直，肩膀放鬆。"],["Find C left of two black keys.","C 在兩個黑鍵左邊。"]],m3:[["F: first space.","F：第一間。"],["G: second line.","G：第二線。"],["Right thumb on C.","右手大拇指放 C。"],["Fingers 2–5 on D E F G.","第 2 到 5 指放 D E F G。"]],m6:[["A: second space.","A：第二間。"],["B: third line.","B：第三線。"],["High C: third space.","高音 C：第三間。"],["Move your hand, don't stretch.","移動手，不要用力拉開手指。"]]}
+};
+function teach(){P.phase="teach";P.learn=0;P.teachPage=0;teachPage();}
+function teachPage(){var m=P.m,cards=TEACH_CARDS[kid][m.id],t=cards[P.teachPage],fresh=m.fresh.split(""),last=P.teachPage===cards.length-1;
+ msg();$("prompt").innerHTML=T(t[0],t[1]);P.say=t;
+ var visual=kid==="milo"?'<div class="bub">'+fresh.map(function(n){return '<span style="--c:'+COL[n]+'">'+label(n)+'</span>';}).join("")+'</div>':staff(fresh,{names:true,col:kid==="lucas",gap:40});
+ $("show").innerHTML='<div class="teach teacherCard"><div class="teacherVisual">'+visual+'</div><div class="teacherNav"><span class="teachCount">'+(P.teachPage+1)+' / '+cards.length+'</span><button class="cta" id="teachGo">'+T(last?"Start":"Next",last?"開始":"下一步")+'</button></div></div>';
+ glow(fresh);say(t[0],t[1]);$("teachGo").onclick=function(){hush();if(!last){P.teachPage++;teachPage();return;}glow([]);P.phase="guided";P.learn=0;guide();};}
 function guide(){msg();var a=P.m.fresh.split(""),n=a[P.learn];if(!n){glow([]);drill();return;}kbMode({col:true,lab:true});glow([n]);setProg(P.learn/a.length);$("show").innerHTML=kid==="milo"?'<div class="big" style="--c:'+COL[n]+'">'+label(n)+'</div>':staff([n],{names:true,col:true});prompt("Listen, then copy "+label(n),"先聽，再彈 "+label(n),false);guidedDemo();}
 function guidedDemo(){var p=P,n=p.m.fresh[p.learn],token=(p.guideToken||0)+1;p.guideToken=token;p.busy=true;msg("Listen first","先聽");var started=false;
  function demo(){if(started||P!==p||p.phase!=="guided"||p.guideToken!==token)return;started=true;glow([n]);tone(n,0,.5);later(function(){if(p.guideToken!==token)return;p.busy=false;msg("Your turn!","換你！");},1550);}
@@ -636,6 +680,6 @@ if(TEST)window.__test={
   pickKid:pickKid,start:start,finish:function(){finish();}
 };
 </script>
-<div id="kaVer" data-v="2.2" data-d="2026-12-02">v2.2 · 2026-12-02</div>
+<div id="kaVer" data-v="2.3" data-d="2026-12-02">v2.3 · 2026-12-02</div>
 </body>
 </html>
