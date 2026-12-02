@@ -156,7 +156,7 @@ function zyHTML(s){var o="";for(var i=0;i<s.length;i++){var c=s[i],z=ZY[c];if(!z
 function T(en,zh){return '<span class="zh">'+zyHTML(zh)+'</span><span class="en">'+en+'</span>';}
 function $(id){return document.getElementById(id);}
 /* spoken language: "both" | "en" | "zh" (on-screen text stays bilingual) */
-var LANG="both";try{LANG=localStorage.getItem("ka-piano-lang")||"both";}catch(e){} if(!["both","en","zh"].includes(LANG))LANG="both";
+var LANG="zh";try{LANG=localStorage.getItem("ka-piano-lang")||"zh";}catch(e){} if(!["both","en","zh"].includes(LANG))LANG="zh";
 var LANGS={both:"🗣 EN + 中文",en:"🗣 English",zh:"🗣 中文"};ZY["文"]="ㄨㄣˊ";
 function langLabel(){document.querySelectorAll(".langBtn").forEach(function(b){b.innerHTML=zyHTML(LANGS[LANG]);});}
 function say(en,zh,onEnd){try{if(KAKit.muted()||!window.KAVoice)return onEnd&&onEnd();var p=[];if(en&&LANG!=="zh")p.push([en,"en-US"]);if(zh&&LANG!=="en")p.push([zh,"zh-TW"]);if(!p.length)return onEnd&&onEnd();KAVoice.sayParts(p,{onEnd:onEnd});}catch(e){onEnd&&onEnd();}}
@@ -421,6 +421,6 @@ if(TEST)window.__test={
   pickKid:pickKid,start:start,finish:function(){finish();}
 };
 </script>
-<div id="kaVer" data-v="1.6" data-d="2026-12-02">v1.6 · 2026-12-02</div>
+<div id="kaVer" data-v="1.7" data-d="2026-12-02">v1.7 · 2026-12-02</div>
 </body>
 </html>
