@@ -138,7 +138,7 @@ button{font:inherit;color:inherit;border:0;border-radius:14px;cursor:pointer;min
 <script>
 "use strict";
 /* ---------- zhuyin (textbook style: right of each character) ---------- */
-var ZY={"啟":"ㄑㄧˇ","自":"ㄗˋ","由":"ㄧㄡˊ","低":"ㄉㄧ","不":"ㄅㄨˋ","同":"ㄊㄨㄥˊ","樣":"ㄧㄤˋ", "先":"ㄒㄧㄢ","發":"ㄈㄚ","拍":"ㄆㄞ","數":"ㄕㄨˇ","句":"ㄐㄩˋ","試":"ㄕˋ","習":"ㄒㄧˊ","練":"ㄌㄧㄢˋ","節":"ㄐㄧㄝˊ","奏":"ㄗㄡˋ","小":"ㄒㄧㄠˇ","鋼":"ㄍㄤ","琴":"ㄑㄧㄣˊ","家":"ㄐㄧㄚ","點":"ㄉㄧㄢˇ","一":"ㄧ","下":"ㄒㄧㄚˋ","開":"ㄎㄞ","始":"ㄕˇ","誰":"ㄕㄟˊ","要":"ㄧㄠˋ","彈":"ㄊㄢˊ",
+var ZY={"坐":"ㄗㄨㄛˋ","直":"ㄓˊ","肩":"ㄐㄧㄢ","膀":"ㄅㄤˇ","鬆":"ㄙㄨㄥ","右":"ㄧㄡˋ","其":"ㄑㄧˊ","他":"ㄊㄚ","四":"ㄙˋ","輕":"ㄑㄧㄥ","移":"ㄧˊ","動":"ㄉㄨㄥˋ","力":"ㄌㄧˋ","拉":"ㄌㄚ","啟":"ㄑㄧˇ","自":"ㄗˋ","由":"ㄧㄡˊ","低":"ㄉㄧ","不":"ㄅㄨˋ","同":"ㄊㄨㄥˊ","樣":"ㄧㄤˋ", "先":"ㄒㄧㄢ","發":"ㄈㄚ","拍":"ㄆㄞ","數":"ㄕㄨˇ","句":"ㄐㄩˋ","試":"ㄕˋ","習":"ㄒㄧˊ","練":"ㄌㄧㄢˋ","節":"ㄐㄧㄝˊ","奏":"ㄗㄡˋ","小":"ㄒㄧㄠˇ","鋼":"ㄍㄤ","琴":"ㄑㄧㄣˊ","家":"ㄐㄧㄚ","點":"ㄉㄧㄢˇ","一":"ㄧ","下":"ㄒㄧㄚˋ","開":"ㄎㄞ","始":"ㄕˇ","誰":"ㄕㄟˊ","要":"ㄧㄠˋ","彈":"ㄊㄢˊ",
 "聲":"ㄕㄥ","音":"ㄧㄣ","清":"ㄑㄧㄥ","除":"ㄔㄨˊ","紀":"ㄐㄧˋ","錄":"ㄌㄨˋ","認":"ㄖㄣˋ","識":"ㄕˋ","歌":"ㄍㄜ","聽":"ㄊㄧㄥ","換":"ㄏㄨㄢˋ","你":"ㄋㄧˇ","找":"ㄓㄠˇ",
 "到":"ㄉㄠˋ","譜":"ㄆㄨˇ","再":"ㄗㄞˋ","試":"ㄕˋ","次":"ㄘˋ","答":"ㄉㄚˊ","案":"ㄢˋ","是":"ㄕˋ","很":"ㄏㄣˇ","棒":"ㄅㄤˋ","關":"ㄍㄨㄢ","完":"ㄨㄢˊ","成":"ㄔㄥˊ",
 "紅":"ㄏㄨㄥˊ","橘":"ㄐㄩˊ","黃":"ㄏㄨㄤˊ","綠":"ㄌㄩˋ","淺":"ㄑㄧㄢˇ","藍":"ㄌㄢˊ","紫":"ㄗˇ","色":"ㄙㄜˋ","熱":"ㄖㄜˋ","十":"ㄕˊ","字":"ㄗˋ","包":"ㄅㄠ","瑪":"ㄇㄚˇ",
@@ -214,7 +214,7 @@ var M=[
  {id:"m9",kind:"song",song:"london",ic:"🌉",en:"London Bridge",zh:"倫敦鐵橋",
   tip:["Play it slowly first, then a little faster.","先慢慢彈，再彈快一點。"]}
 ];
-var TEACH={
+var COACH={m1:["Relax shoulders; find C left of two black keys.","坐直，肩膀放鬆。找到兩個黑鍵和左邊的 C。"],m3:["Right thumb on C; fingers 2–5 on D E F G.","在真的鋼琴上，右手大拇指放在 C，其他四指放在 D E F G。"],m6:["Move your hand to reach A B and high C.","輕輕移動整隻手，彈 A B 和高音 C。不要用力拉開手指。"]};var TEACH={
  milo:{m1:["Meet the colors! Red C, orange D, yellow E.","認識顏色！紅色 C，橘色 D，黃色 E。"],m3:["Green F and light blue G!","綠色 F，淺藍色 G！"],m6:["Blue A, purple B, and red high C!","藍色 A，紫色 B，還有紅色的高 C！"]},
  lucas:{m1:["C is the white key just left of the two black keys. Then come D and E.","C 在兩個黑鍵的左邊。接著是 D 和 E。"],m3:["F is just left of the three black keys. G comes next.","F 在三個黑鍵的左邊，接著是 G。"],m6:["After G come A and B. Then C again, one step higher!","G 後面是 A 和 B，然後又是 C！"]},
  nora:{m1:["Middle C sits on a little line below the staff. D hangs under the bottom line. E sits on the bottom line.","中央 C 在五線譜下面的小線上。D 在第一線下面，E 在第一線上。"],m3:["F is in the first space. G sits on the second line.","F 在第一間，G 在第二線。"],m6:["A is in the second space, B on the middle line, and high C in the third space.","A 在第二間，B 在第三線，高音 C 在第三間。"]}
@@ -315,10 +315,10 @@ function teach(){var m=P.m,t=TEACH[kid][m.id],fresh=m.fresh.split("");P.phase="t
     :'<div class="teach" style="display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;height:100%;width:100%"><div style="flex:1;min-height:0;height:100%;display:flex;justify-content:center">'+staff(fresh,{names:true,col:kid==="lucas",gap:40})+'</div><button class="cta" id="teachGo">'+T("Start","開始")+' ▶</button></div>';
   if(kid==="milo"){$("show").innerHTML+='<button class="cta" id="teachGo" style="margin-left:14px">▶</button>';}
   var j=0;(function nextKey(){if(!P||P.phase!=="teach")return;if(j<fresh.length){glow([fresh[j]]);tone(fresh[j],0,0.5);j++;later(nextKey,700);}else glow(fresh);})();
-  say(t[0],t[1]);
+  if(kid!=="milo"){var coach=COACH[m.id];msg(coach[0],coach[1]);}say(t[0],t[1]);
   $("teachGo").onclick=function(){hush();glow([]);P.phase="guided";P.learn=0;guide();};}
-function guide(){var a=P.m.fresh.split(""),n=a[P.learn];if(!n){glow([]);drill();return;}kbMode({col:true,lab:true});glow([n]);$("show").innerHTML=kid==="milo"?'<div class="big" style="--c:'+COL[n]+'">'+label(n)+'</div>':staff([n],{names:true,col:true});prompt("Listen, then copy "+label(n),"先聽，再彈 "+label(n),true);tone(n,0,.5);}
-function guidedPress(n){var want=P.m.fresh[P.learn];if(n!==want){msg("Try the glowing key","試試發光的琴鍵");return;}P.learn++;msg("Great!","很棒！");guide();}
+function guide(){msg();var a=P.m.fresh.split(""),n=a[P.learn];if(!n){glow([]);drill();return;}kbMode({col:true,lab:true});glow([n]);$("show").innerHTML=kid==="milo"?'<div class="big" style="--c:'+COL[n]+'">'+label(n)+'</div>':staff([n],{names:true,col:true});prompt("Listen, then copy "+label(n),"先聽，再彈 "+label(n),true);tone(n,0,.5);}
+function guidedPress(n){var want=P.m.fresh[P.learn];if(n!==want){msg("Try the glowing key","試試發光的琴鍵");return;}P.learn++;guide();}
 
 function phraseBank(set){var a=set.split(""),out=[];a.forEach(function(x){a.forEach(function(y){a.forEach(function(z){if(!(x===y&&y===z))out.push({id:P.m.id+":"+x+y+z,ns:[x,y,z]});});});});return out;}
 function drill(){var m=P.m,set=m.set.split("");P.phase="q";P.ri=0;
@@ -327,7 +327,7 @@ function drill(){var m=P.m,set=m.set.split("");P.phase="q";P.ri=0;
     for(var k=0;k<n;k++){var x;do{x=pool[Math.random()*pool.length|0];}while(x===last);last=x;r.push({id:m.id+":"+x+k,ns:[x]});}P.rounds=r;}
   P.max=P.rounds.length*2;ask();}
 function ask(){var q=P.rounds[P.ri];P.tryNo=1;P.pos=0;P.busy=false;msg();setProg(P.ri/P.rounds.length);glow([]);
-  kbMode({col:kid==="milo",lab:kid==="milo"||kid==="lucas"||(kid==="nora"&&q.ns.length===1)});
+  kbMode({col:kid==="milo",lab:kid==="milo"||(kid==="lucas"&&(!kd.master[P.m.id]||P.ri<2))||(kid==="nora"&&q.ns.length===1)});
   if(kid==="milo"){var n=q.ns[0];$("show").innerHTML='<div class="big" style="--c:'+COL[n]+'">'+label(n)+'</div>';
     prompt("Listen!","聽！");P.busy=true;
     later(function(){if(P.rounds[P.ri]!==q)return;glow([n]);tone(n,0,0.6);
@@ -394,7 +394,7 @@ function finish(){if(!P||P.phase==="result")return;var m=P.m,stars;P.phase="resu
   $("rStars").textContent="★★★".slice(0,stars)+"☆☆☆".slice(stars);
   $("rTitle").innerHTML=T(stars===3?"Amazing, "+name+"!":"Well done, "+name+"!",(stars===3?"太棒了":"很棒")+"，"+name+"！");
   $("rTip").innerHTML="🎹 "+T("Try it on a real piano: "+m.tip[0],m.tip[1]);if(kid==="milo"&&m.kind==="song")$("rTip").innerHTML+=" · "+T("Phrase "+(Math.floor(P.section/5)+1)+" / "+Math.ceil(P.fullLength/5),"小樂句 "+(Math.floor(P.section/5)+1)+" / "+Math.ceil(P.fullLength/5));if(stars===1)$("rTip").innerHTML+=" · "+T("Practice again to unlock the next mission.","再練習一次，開啟下一關。");
-  var nx=M[P.i+1],h='<button class="b2" id="rAgain">🔁 '+T("Again","再一次")+'</button>';
+  var nx=M[P.i+1],h='<button class="b2" id="rAgain">🔁 '+T(kid==="milo"&&m.kind==="song"&&stars>=2&&P.section+P.notes.length<P.fullLength?"Next phrase":"Again",kid==="milo"&&m.kind==="song"&&stars>=2&&P.section+P.notes.length<P.fullLength?"下一個樂句":"再一次")+'</button>';
   if(m.kind==="song")h+='<button class="b2" id="rListen">🎧 '+T("Hear your song","聽你的歌")+'</button><button class="b2" id="rRhythm">🥁 '+T("Rhythm lab","節奏練習")+'</button>';
   h+='<button class="b2" id="rMap">🗺 '+T("Map","地圖")+'</button>';
   if(nx&&unlocked(P.i+1))h+='<button class="cta" id="rNext">'+T("Next: "+nx.en,"下一關："+nx.zh)+' ▶</button>';
@@ -415,6 +415,6 @@ if(TEST)window.__test={
   pickKid:pickKid,start:start,finish:function(){finish();}
 };
 </script>
-<div id="kaVer" data-v="1.3" data-d="2026-12-02">v1.3 · 2026-12-02</div>
+<div id="kaVer" data-v="1.4" data-d="2026-12-02">v1.4 · 2026-12-02</div>
 </body>
 </html>
