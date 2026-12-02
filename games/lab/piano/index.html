@@ -41,6 +41,7 @@ button{font:inherit;color:inherit;border:0;border-radius:14px;cursor:pointer;min
 .bar{flex:0 0 auto;display:flex;align-items:center;gap:8px;padding:6px 8px;padding-top:max(6px,env(safe-area-inset-top));background:#0003}
 .bar .t{flex:1;min-width:0;font-weight:800;font-size:clamp(15px,3.6vmin,22px);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .ib{background:#ffffff1f;font-size:22px;padding:0;width:48px}
+.bar .langBtn{min-height:48px;padding:0 10px;font-size:14px;white-space:nowrap}
 .badge{border-radius:999px;padding:4px 12px;font-weight:800;background:var(--k);box-shadow:0 0 0 2px var(--gold);white-space:nowrap}
 /* mission map */
 #grid{flex:1;min-height:0;display:grid;gap:clamp(6px,1.6vmin,14px);padding:clamp(8px,2vmin,18px);grid-template-columns:repeat(3,1fr);grid-auto-rows:1fr}
@@ -102,13 +103,14 @@ button{font:inherit;color:inherit;border:0;border-radius:14px;cursor:pointer;min
   <div class="kids" id="kids"></div>
   <div class="row">
     <button class="small" id="voiceBtn"></button>
+    <button class="small langBtn"></button>
     <button class="small" id="muteBtn"></button>
     <button class="small" id="resetBtn"></button>
   </div>
 </section>
 
 <section id="sMap" class="scr">
-  <div class="bar"><button class="ib" id="mapBack">←</button><div class="t" id="mapT"></div><span class="badge" id="mapKid"></span></div>
+  <div class="bar"><button class="ib" id="mapBack">←</button><div class="t" id="mapT"></div><button class="small langBtn"></button><span class="badge" id="mapKid"></span></div>
   <div id="grid"></div>
 </section>
 
@@ -150,7 +152,11 @@ function zyHTML(s){var o="";for(var i=0;i<s.length;i++){var c=s[i],z=ZY[c];if(!z
   return o;}
 function T(en,zh){return '<span class="zh">'+zyHTML(zh)+'</span><span class="en">'+en+'</span>';}
 function $(id){return document.getElementById(id);}
-function say(en,zh,onEnd){try{if(!window.KAVoice)return onEnd&&onEnd();var p=[];if(en)p.push([en,"en-US"]);if(zh)p.push([zh,"zh-TW"]);KAVoice.sayParts(p,{onEnd:onEnd});}catch(e){onEnd&&onEnd();}}
+/* spoken language: "both" | "en" | "zh" (on-screen text stays bilingual) */
+var LANG="both";try{LANG=localStorage.getItem("ka-piano-lang")||"both";}catch(e){}
+var LANGS={both:"🗣 EN + 中文",en:"🗣 English",zh:"🗣 中文"};ZY["文"]="ㄨㄣˊ";
+function langLabel(){document.querySelectorAll(".langBtn").forEach(function(b){b.innerHTML=zyHTML(LANGS[LANG]);});}
+function say(en,zh,onEnd){try{if(!window.KAVoice)return onEnd&&onEnd();var p=[];if(en&&LANG!=="zh")p.push([en,"en-US"]);if(zh&&LANG!=="en")p.push([zh,"zh-TW"]);if(!p.length)return onEnd&&onEnd();KAVoice.sayParts(p,{onEnd:onEnd});}catch(e){onEnd&&onEnd();}}
 function hush(){try{KAVoice.stop();}catch(e){}}
 
 /* ---------- notes ---------- */
@@ -238,6 +244,9 @@ $("goBtn").onclick=$("sIntro").onclick=function(){
   if(KIDN[urlKid])pickKid(urlKid);else show("sKids");
 };
 $("kids").onclick=function(e){var b=e.target.closest(".kid");if(b)pickKid(b.dataset.k);};
+langLabel();
+document.querySelectorAll(".langBtn").forEach(function(b){b.onclick=function(){LANG={both:"en",en:"zh",zh:"both"}[LANG];try{localStorage.setItem("ka-piano-lang",LANG);}catch(e){}langLabel();
+  hush();if(LANG==="en")say("English voice","");else if(LANG==="zh")say("","中文");else say("English","中文");};});
 $("voiceBtn").onclick=function(){try{KAVoice.picker();}catch(e){}};
 $("muteBtn").onclick=function(){KAKit.muted(!KAKit.muted());muteLabel();music(!KAKit.muted());};
 $("resetBtn").onclick=function(){KAKit.resetGate({kids:["nora","lucas","milo"],onReset:function(ks){ks.forEach(function(k){delete db.kids[k];});db.save();}});};
@@ -392,6 +401,6 @@ window.__test={
   pickKid:pickKid,start:start,finish:function(){finish();}
 };
 </script>
-<div id="kaVer" data-v="1.0" data-d="2026-12-02">v1.0 · 2026-12-02</div>
+<div id="kaVer" data-v="1.1" data-d="2026-12-02">v1.1 · 2026-12-02</div>
 </body>
 </html>
