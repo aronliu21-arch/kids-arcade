@@ -395,7 +395,7 @@ body:has(#sIntro.on) #hint{display:none!important}
  #sKids .profileHeader{gap:2px}
  #sKids #kids{grid-template-columns:minmax(0,1fr);grid-template-rows:repeat(3,minmax(0,1fr));flex:1;min-height:0;gap:7px}
  #kids .kid{display:grid;grid-template-columns:minmax(75px,32%) 1fr;grid-template-rows:1fr 1fr;align-items:center;column-gap:12px;padding:5px 10px;min-height:0;max-height:none;text-align:left}
- #kids .profilePortrait{grid-row:1/3;grid-column:1;width:auto;height:100%;max-height:100%;aspect-ratio:1/1;justify-self:center}
+ #kids .profilePortrait{grid-row:1/3;grid-column:1;width:min(100%,92px);height:auto;max-height:100%;aspect-ratio:1/1;justify-self:center}
  #kids .profileName{grid-column:2;grid-row:1;align-self:end;font-size:clamp(19px,5vw,26px)}
  #kids .profileType{grid-column:2;grid-row:2;align-self:start;text-align:left}
  #sKids .row{gap:4px}
@@ -426,6 +426,12 @@ body:has(#sIntro.on) #hint{display:none!important}
 @media(orientation:portrait) and (max-width:500px){#petGrid{grid-template-columns:repeat(2,minmax(0,1fr));grid-template-rows:repeat(3,minmax(0,1fr));gap:8px}#petHelp{font-size:13px}#playPet .petMini{width:28px;height:28px}#mapKid.petChange{gap:3px;padding:3px 4px}#mapKid .petMini{width:27px;height:27px}}
 @media(orientation:landscape) and (max-height:400px){#petGrid{gap:5px;padding:4px}#petHelp{font-size:11px;padding:1px 4px}.petCard{gap:1px;padding:2px;border-radius:12px}.petName{font-size:12px}.petCard .petLarge{max-height:calc(100% - 28px);width:auto;height:100%}}
 #kids .emptyPortrait{background:none!important;border:2px dashed #c6a899;box-shadow:none}
+@media(orientation:portrait) and (max-width:500px){
+ #sKids{justify-content:center}
+ #sKids #kids{flex:0 1 354px;max-height:354px}
+ #kids .kid:has(.emptyPortrait) .profileName{grid-row:1/3;align-self:center}
+ #kids .profileType:empty{display:none}
+}
 </style>
 </head>
 <body>
@@ -673,7 +679,13 @@ function guidedDemo(withSpeech){var p=P,n=p.m.fresh[p.learn],token=(p.guideToken
  function demo(){if(started||P!==p||p.phase!=="guided"||p.guideToken!==token)return;started=true;glow([n]);tone(n,0,.28,.45,.18);
  later(function(){if(p.guideToken!==token)return;p.busy=false;msg("Your turn!","換你！");},620);}
  if(withSpeech){say("Listen, then play.","先聽，再彈。",demo);later(function(){if(!started&&p.guideToken===token){hush();demo();}},1800);}else demo();}
-function guidedPress(n){var p=P,want=p.m.fresh[p.learn];if(n!==want){msg("Try the lit key","彈發光的鍵");return;}p.busy=true;msg("Great job!","很棒！");flash(n,"ok");later(function(){p.learn++;guide();},kid==="milo"?800:650);}
+function petDance(id){
+  var pet=$(id||"playPet").firstElementChild;
+  if(!pet||!pet.animate||window.matchMedia("(prefers-reduced-motion: reduce)").matches)return;
+  pet.getAnimations().forEach(function(a){a.cancel();});
+  pet.animate([{transform:"none"},{transform:"translateY(-4px) rotate(-10deg)"},{transform:"rotate(5deg)"},{transform:"translateY(-3px) rotate(10deg)"},{transform:"none"}],{duration:600,easing:"ease-in-out"});
+}
+function guidedPress(n){var p=P,want=p.m.fresh[p.learn];if(n!==want){msg("Try the lit key","彈發光的鍵");return;}p.busy=true;petDance();msg("Great job!","很棒！");flash(n,"ok");later(function(){p.learn++;guide();},kid==="milo"?800:650);}
 
 function phraseBank(set){var a=set.split(""),out=[];a.forEach(function(x){a.forEach(function(y){a.forEach(function(z){if(!(x===y&&y===z))out.push({id:P.m.id+":"+x+y+z,ns:[x,y,z]});});});});return out;}
 function drill(){var m=P.m,set=m.set.split("");P.phase="q";P.ri=0;
@@ -697,7 +709,7 @@ function drillPress(n){var q=P.rounds[P.ri],want=q.ns[P.pos];
   if(n===want){flash(n,"ok");P.pos++;
     if(kid==="nora")$("show").innerHTML=staff(q.ns,{now:P.pos,done:P.pos,gap:40,names:q.ns.length===1});
     if(P.pos<q.ns.length)return;
-    var got=KAKit.score(P.tryNo);P.pts+=got;record(q,true,q.ns.join(""));KAKit.sfx("ding");
+    petDance();var got=KAKit.score(P.tryNo);P.pts+=got;record(q,true,q.ns.join(""));KAKit.sfx("ding");
     msg(kid==="milo"?"Yay!":"Great!",kid==="milo"?"好棒！":"很棒！");if(kid==="milo")say("Yay!","好棒！");
     P.busy=true;later(nextQ,kid==="nora"?700:900);return;}
   flash(n,"bad");try{if(!TEST)KA.answer({q:q.ns.join(" "),qid:q.id,given:n,expected:want,correct:false,tryNo:P.tryNo,topic:P.m.en});}catch(e){}if(kid!=="milo")KAKit.sfx("buzz");
@@ -729,7 +741,7 @@ function extra(mode){
 function explorePress(n){var en=n==="C"?"Middle C":n==="c"?"High C":label(n);msg(en,n==="C"?"中央 C":n==="c"?"高音 C":label(n));glow([n]);}
 function rhythmDraw(){var p=P;prompt("Listen, then tap the rhythm","先聽，再彈節奏",true);$("show").innerHTML='<div class="extra"><div class="rhythmDots">'+p.pattern.map(function(d){return '<span>'+d+' ♫</span>';}).join("")+'</div><button class="cta" id="rhDemo">'+T("Hear rhythm","聽節奏")+'</button></div>';
  $("rhDemo").onclick=function(){if(p.busy)return;p.busy=true;p.ready=false;p.index=0;p.hits=0;p.last=null;msg();hush();var t=0;p.pattern.forEach(function(d,i){later(function(){tone("C",0,.13,.35,.12);setProg((i+1)/p.pattern.length);},t);t+=d*p.beat;});later(function(){p.busy=false;p.ready=true;setProg(0);prompt("Copy the rhythm!","換你！彈節奏",true);},t+250);};}
-function rhythmPress(n){var p=P;if(!p.ready)return;var now=Date.now();if(p.last!==null){var expected=p.pattern[p.index-1]*p.beat,err=Math.abs(now-p.last-expected);if(err<=Math.max(180,expected*(kid==="milo"?.55:.35)))p.hits++;}p.last=now;p.index++;setProg(p.index/p.pattern.length);if(p.index>=p.pattern.length){p.ready=false;var total=p.pattern.length-1,ok=p.hits>=Math.ceil(total*.6);msg(ok?"Great rhythm!":"Try listening once more",ok?"節奏很棒！":"再聽一次");if(!TEST)try{KA.answer({q:"Rhythm",qid:"rhythm",given:p.hits+"/"+total,expected:total,correct:ok,tryNo:1,topic:"rhythm"});}catch(e){}say(ok?"Great rhythm!":"Try listening once more",ok?"節奏很棒！":"再聽一次");}}
+function rhythmPress(n){var p=P;if(!p.ready)return;var now=Date.now();if(p.last!==null){var expected=p.pattern[p.index-1]*p.beat,err=Math.abs(now-p.last-expected);if(err<=Math.max(180,expected*(kid==="milo"?.55:.35)))p.hits++;}p.last=now;p.index++;setProg(p.index/p.pattern.length);if(p.index>=p.pattern.length){p.ready=false;var total=p.pattern.length-1,ok=p.hits>=Math.ceil(total*.6);if(ok)petDance();msg(ok?"Great rhythm!":"Try listening once more",ok?"節奏很棒！":"再聽一次");if(!TEST)try{KA.answer({q:"Rhythm",qid:"rhythm",given:p.hits+"/"+total,expected:total,correct:ok,tryNo:1,topic:"rhythm"});}catch(e){}say(ok?"Great rhythm!":"Try listening once more",ok?"節奏很棒！":"再聽一次");}}
 function song(){var m=P.m;P.phase="song";P.notes=parse(SONGS[m.song]);if(kid==="milo"){var section=kd.sections&&kd.sections[m.id]||0;P.fullLength=P.notes.length;P.section=section;P.notes=P.notes.slice(section,section+5);if(!P.notes.length){P.section=0;P.notes=parse(SONGS[m.song]).slice(0,5);}}P.k=0;P.miss=0;P.noteMiss=0;P.max=P.notes.length;
   if(kid==="milo")prompt("Follow the light!","跟著光彈琴！",true);
   else if(kid==="lucas")prompt("Play the letters.","照字母彈琴。",true);
@@ -741,7 +753,7 @@ function drawSong(){var ns=P.notes,k=P.k,per=8,st=Math.floor(k/per)*per,win=ns.s
   setProg(k/ns.length);if(kid!=="milo"&&ns[k])msg("Count "+ns[k].d+" beat"+(ns[k].d===1?"":"s"),"數 "+ns[k].d+" 拍");
   var cur=ns[k]&&ns[k].n;glow(cur&&(kid==="milo"||P.noteMiss>=(kid==="lucas"?1:2))?[cur]:[]);}
 function songPress(n){if(!P.notes[P.k])return;var want=P.notes[P.k].n;
-  if(n===want){try{if(!TEST)KA.answer({q:P.m.en,qid:P.m.id+":"+((P.section||0)+P.k),given:n,expected:want,correct:true,tryNo:P.noteMiss+1,topic:"song note"});}catch(e){}P.k++;P.noteMiss=0;if(P.k>=P.notes.length){P.busy=true;glow([]);setProg(1);msg(kid==="milo"?"Great musical phrase!":"You played the whole song!",kid==="milo"?"很棒的小樂句！":"你彈完整首歌了！");KAKit.sfx("win");later(finish,900);return;}drawSong();return;}
+  if(n===want){try{if(!TEST)KA.answer({q:P.m.en,qid:P.m.id+":"+((P.section||0)+P.k),given:n,expected:want,correct:true,tryNo:P.noteMiss+1,topic:"song note"});}catch(e){}P.k++;P.noteMiss=0;if(P.k>=P.notes.length){petDance();P.busy=true;glow([]);setProg(1);msg(kid==="milo"?"Great musical phrase!":"You played the whole song!",kid==="milo"?"很棒的小樂句！":"你彈完整首歌了！");KAKit.sfx("win");later(finish,900);return;}drawSong();return;}
   P.miss++;P.noteMiss++;try{if(!TEST)KA.answer({q:P.m.en,qid:P.m.id+":"+((P.section||0)+P.k),given:n,expected:want,correct:false,tryNo:P.noteMiss,topic:"song note"});}catch(e){}flash(n,"bad");drawSong();}
 
 function playSong(key,onEnd){stopMission();var ns=parse(SONGS[key]),t=0,beat=0.42;ns.forEach(function(x){var tt=t;tone(x.n,tt,x.d*beat);schedule(function(){glow([x.n]);},tt*1000);t+=x.d*beat;});
@@ -753,7 +765,7 @@ function finish(){if(!P||P.phase==="result")return;var m=P.m,stars;P.phase="resu
   else{var f=P.max>0?P.pts/P.max:0;stars=f>=.9?3:f>=.6?2:1;}
   if(kid==="milo"&&m.kind==="song"&&P.k>=P.notes.length&&stars>=2){kd.sections=kd.sections||{};kd.sections[m.id]=(P.section+P.notes.length>=P.fullLength)?0:P.section+P.notes.length;}var completeSong=m.kind!=="song"||(P.k>=P.notes.length&&(kid!=="milo"||P.section+P.notes.length>=P.fullLength));if(stars>=2&&completeSong)kd.master[m.id]=true;if(completeSong||m.kind!=="song")kd.best[m.id]=Math.max(kd.best[m.id]||0,stars);db.save();glow([]);
   var name=KIDN[kid];show("sRes");
-  $("rMascot").innerHTML=petArt(petFor(kid),"petReward");$("rStars").innerHTML=[0,1,2].map(function(i){return '<i class=art-star style="opacity:'+(i<stars?1:.25)+'"></i>';}).join("");
+  $("rMascot").innerHTML=petArt(petFor(kid),"petReward");if(stars>=2)petDance("rMascot");$("rStars").innerHTML=[0,1,2].map(function(i){return '<i class=art-star style="opacity:'+(i<stars?1:.25)+'"></i>';}).join("");
   $("rTitle").innerHTML=T(stars===3?"Amazing, "+name+"!":"Well done, "+name+"!",(stars===3?"太棒了":"很棒")+"，"+name+"！");
   $("rTip").innerHTML="<i class=art-piano></i> "+T("Try it on a real piano: "+m.tip[0],m.tip[1]);if(kid==="milo"&&m.kind==="song")$("rTip").innerHTML+=" · "+T("Phrase "+(Math.floor(P.section/5)+1)+" / "+Math.ceil(P.fullLength/5),"小樂句 "+(Math.floor(P.section/5)+1)+" / "+Math.ceil(P.fullLength/5));if(stars===1&&!P.fromLibrary)$("rTip").innerHTML+=" · "+T("Practice again to unlock the next mission.","再練習一次，開啟下一關。");
   var fromLibrary=P.fromLibrary,nx=fromLibrary||P.i>=CORE-1?null:M[P.i+1],h='<button class="b2" id="rAgain"><i class=art-repeat></i> '+T(kid==="milo"&&m.kind==="song"&&stars>=2&&P.section+P.notes.length<P.fullLength?"Next phrase":"Again",kid==="milo"&&m.kind==="song"&&stars>=2&&P.section+P.notes.length<P.fullLength?"下一個樂句":"再一次")+'</button>';
@@ -780,6 +792,6 @@ if(TEST)window.__test={
   pickKid:function(k){pickKid(k,true);},start:start,finish:function(){finish();}
 };
 </script>
-<div id="kaVer" data-v="2.7" data-d="2026-12-02">v2.7 · 2026-12-02</div>
+<div id="kaVer" data-v="2.8" data-d="2026-12-02">v2.8 · 2026-12-02</div>
 </body>
 </html>
