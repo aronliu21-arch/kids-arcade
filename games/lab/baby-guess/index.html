@@ -1,0 +1,309 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>猜猜寶寶是誰 Who's the Baby?</title>
+<!-- PRIVACY: this page holds NO photos. Photos are picked on each device, re-drawn (which drops GPS/camera data)
+     and kept only in that browser's IndexedDB. Nothing is uploaded anywhere. Never commit photos to this repo. -->
+<style>
+:root{--nora:#7048e8;--lucas:#f76707;--milo:#2f9e44;--bg:#fff8ef;--ink:#1b1f3b}
+*{box-sizing:border-box}
+html,body{margin:0;height:100%;overflow:hidden;background:var(--bg);color:var(--ink);font-family:-apple-system,system-ui,"PingFang TC","Noto Sans TC",sans-serif;overscroll-behavior:none}
+button{font:inherit;cursor:pointer;touch-action:manipulation;border:3px solid var(--ink);border-radius:16px;min-height:48px;min-width:48px;font-weight:800;background:#fff;color:var(--ink)}
+.scr{display:none;position:fixed;inset:0;flex-direction:column;align-items:center;padding:max(10px,env(safe-area-inset-top)) 12px max(10px,env(safe-area-inset-bottom))}
+.scr.on{display:flex}
+.top{width:100%;display:flex;justify-content:space-between;align-items:center;gap:8px;flex:0 0 auto}
+.top a,.top button{font-size:.95rem;padding:4px 12px;text-decoration:none;color:var(--ink);border:3px solid var(--ink);border-radius:999px;background:#fff;font-weight:800;min-height:44px;display:inline-flex;align-items:center}
+/* zhuyin: right of each character, tone right of the zhuyin */
+.zc{display:inline-flex;align-items:center}
+.zy{display:inline-flex;align-items:center;font-size:.42em;line-height:1;font-weight:700;margin-left:1px}
+.zs{display:inline-flex;flex-direction:column;align-items:center}.zs i{font-style:normal;display:block;line-height:1}
+.zt{font-size:.8em;margin-left:.02em}.zn{font-size:.8em;line-height:.6}
+/* home */
+#home .top{position:absolute;top:max(10px,env(safe-area-inset-top));left:12px;right:12px;width:auto}
+#home{justify-content:center;gap:clamp(8px,2.2vh,20px);text-align:center}
+h1{margin:0;font-size:clamp(1.9rem,6.5vmin,3.6rem);display:flex;flex-wrap:wrap;justify-content:center;gap:2px}
+.en{margin:0;font-weight:800;font-size:clamp(1rem,3.2vmin,1.6rem)}
+.babies{font-size:clamp(2.4rem,11vmin,5.5rem);line-height:1}
+#count{font-weight:700;opacity:.8}
+.row{display:flex;gap:12px;flex-wrap:wrap;justify-content:center}
+.big{font-size:clamp(1.1rem,3.4vmin,1.6rem);padding:10px 22px}
+.go{background:#ffd43b}
+.note{font-size:.85rem;opacity:.75;max-width:520px;margin:0}
+/* play */
+#play{gap:8px}
+#stage{position:relative;flex:1 1 auto;min-height:0;width:100%;display:flex;align-items:center;justify-content:center}
+#photo{max-width:100%;max-height:100%;object-fit:contain;border:5px solid var(--ink);border-radius:18px;background:#fff;box-shadow:0 8px 0 #0002}
+#ring{position:absolute;right:10px;top:10px;width:clamp(64px,13vmin,120px);height:clamp(64px,13vmin,120px)}
+#ring svg{width:100%;height:100%;transform:rotate(-90deg)}
+#ring b{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-size:clamp(1.6rem,6vmin,3rem)}
+#reveal{display:none;flex:0 0 auto;transform:scale(.3);opacity:0;padding:8px 26px;border:5px solid var(--ink);border-radius:22px;color:#fff;font-weight:900;text-align:center;transition:transform .35s cubic-bezier(.3,1.6,.5,1),opacity .2s;pointer-events:none;white-space:nowrap}
+#reveal.show{display:block}#reveal.on{transform:scale(1);opacity:1}#play.rev #q{display:none}
+#reveal .zh{font-size:clamp(1.8rem,7vmin,4rem);display:flex;justify-content:center}
+#reveal .en2{font-size:clamp(1.1rem,4vmin,2rem)}
+#q{font-weight:900;font-size:clamp(1.1rem,4vmin,2rem);display:flex;align-items:center;gap:6px;flex-wrap:wrap;justify-content:center}
+.ctl{flex:0 0 auto;display:flex;gap:10px;justify-content:center}
+#prog{font-weight:700;opacity:.7}
+/* photos manager */
+#photos{gap:8px}
+#grid{flex:1 1 auto;min-height:0;width:100%;display:grid;gap:8px;grid-template-columns:repeat(var(--cols),1fr);grid-template-rows:repeat(var(--rows),1fr)}
+.th{position:relative;border:3px solid var(--ink);border-radius:12px;overflow:hidden;background:#fff;padding:0;min-height:0}
+.th img{width:100%;height:100%;object-fit:cover;display:block}
+.th span{position:absolute;left:4px;bottom:4px;color:#fff;font-weight:800;font-size:.8rem;padding:1px 8px;border-radius:999px;border:2px solid var(--ink)}
+.pager{flex:0 0 auto;display:flex;gap:10px;align-items:center}
+.empty{grid-column:1/-1;grid-row:1/-1;display:flex;align-items:center;justify-content:center;text-align:center;font-weight:700;opacity:.7}
+/* tag / edit overlay */
+#ovl{display:none;position:fixed;inset:0;background:#000a;z-index:5;align-items:center;justify-content:center;padding:10px}
+#ovl.on{display:flex}
+#card{background:var(--bg);border:4px solid var(--ink);border-radius:20px;padding:12px;width:min(560px,100%);max-height:100%;display:flex;flex-direction:column;gap:10px;align-items:center}
+#tagImg{max-width:100%;min-height:0;flex:1 1 auto;max-height:52vh;object-fit:contain;border-radius:12px;border:3px solid var(--ink)}
+#tagMsg{font-weight:800;text-align:center}
+.kb{color:#fff;font-size:1.15rem;padding:6px 18px}
+.kb.nora{background:var(--nora)}.kb.lucas{background:var(--lucas)}.kb.milo{background:var(--milo)}
+.small{font-size:.9rem;padding:4px 12px}
+.danger{background:#ffe3e3}
+@media (max-height:420px){#tagImg{max-height:40vh}.babies{display:none}}
+</style>
+</head>
+<body>
+
+<!-- HOME -->
+<section class="scr on" id="home">
+  <div class="top"><a href="../../../">◀ 回去 Arcade</a><button id="voiceBtn" type="button">🗣 聲音 Voice</button></div>
+  <div class="babies">👶🍼👶</div>
+  <h1 id="title"></h1>
+  <p class="en">Who’s the Baby?</p>
+  <div id="count"></div>
+  <div class="row">
+    <button class="big go" id="playBtn" type="button">▶ 開始 Play</button>
+    <button class="big" id="photosBtn" type="button">📷 照片 Photos</button>
+  </div>
+  <p class="note">🔒 照片只存在這台電腦，不會上傳。 Photos stay only on this device. They are never uploaded.</p>
+</section>
+
+<!-- PLAY -->
+<section class="scr" id="play">
+  <div class="top"><button id="quitBtn" type="button">◀ 結束 Stop</button><div id="prog"></div><span style="width:90px"></span></div>
+  <div id="q"></div>
+  <div id="reveal"><div class="zh" id="revZh"></div><div class="en2" id="revEn"></div></div>
+  <div id="stage">
+    <img id="photo" alt="baby photo">
+    <div id="ring"><svg viewBox="0 0 100 100"><circle cx="50" cy="50" r="44" fill="#fff" stroke="#dee2e6" stroke-width="10"/><circle id="arc" cx="50" cy="50" r="44" fill="none" stroke="#f59f00" stroke-width="10" stroke-linecap="round" stroke-dasharray="276.5" stroke-dashoffset="0"/></svg><b id="sec">10</b></div>
+  </div>
+  <div class="ctl">
+    <button class="big" id="nowBtn" type="button">👀 現在看 Show now</button>
+    <button class="big go" id="nextBtn" type="button">下一張 Next ▶</button>
+  </div>
+</section>
+
+<!-- PHOTOS -->
+<section class="scr" id="photos">
+  <div class="top"><button id="photosBack" type="button">◀ 回去 Back</button>
+    <div class="row"><button class="go small" id="addBtn" type="button">＋ 加照片 Add photos</button><button class="danger small" id="clearBtn" type="button">🗑 全部刪除 Delete all</button></div></div>
+  <div id="grid"></div>
+  <div class="pager"><button id="pgPrev" type="button">◀</button><b id="pgTxt">1/1</b><button id="pgNext" type="button">▶</button></div>
+  <input type="file" id="file" accept="image/*" multiple hidden>
+</section>
+
+<!-- TAG / EDIT OVERLAY -->
+<div id="ovl"><div id="card">
+  <div id="tagMsg"></div>
+  <img id="tagImg" alt="">
+  <div class="row" id="kidBtns"></div>
+  <div class="row" id="tagExtra"></div>
+</div></div>
+
+<div id="kaVer" data-v="1.0" data-d="2026-12-01">v1.0 · 2026-12-01</div>
+<script src="../../../kit.js"></script>
+<script src="../../../voice.js"></script>
+<script src="../../../tracker.js" data-game="baby-guess"></script>
+<script>
+"use strict";
+var SECS = 10;
+var KIDS = {
+  nora:  {en:"Nora",  zh:[["幼","ㄧㄡˋ"],["晴","ㄑㄧㄥˊ"]], c:"#7048e8"},
+  lucas: {en:"Lucas", zh:[["陸","ㄌㄨˋ"],["晨","ㄔㄣˊ"]], c:"#f76707"},
+  milo:  {en:"Milo",  zh:[["洛","ㄌㄨㄛˋ"],["明","ㄇㄧㄥˊ"]], c:"#2f9e44"}
+};
+function $(id){ return document.getElementById(id); }
+function zy(t){
+  return t.map(function(p){
+    var c=p[0], z=p[1], neutral=z.charAt(0)==="˙", body=z.replace(/[˙ˊˇˋ]/g,""), tone=(z.match(/[ˊˇˋ]/)||[""])[0];
+    var col=(neutral?'<i class="zn">˙</i>':"")+body.split("").map(function(s){return "<i>"+s+"</i>";}).join("");
+    return '<span class="zc"><span>'+c+'</span><span class="zy"><span class="zs">'+col+'</span>'+(tone?'<span class="zt">'+tone+'</span>':"")+'</span></span>';
+  }).join("");
+}
+function show(id){ document.querySelectorAll(".scr").forEach(function(s){ s.classList.toggle("on", s.id===id); }); }
+function sfx(n){ try{ KAKit.sfx(n); }catch(e){} }
+function say(parts){ try{ KAVoice.sayParts(parts); }catch(e){} }
+
+$("title").innerHTML = zy([["猜","ㄘㄞ"],["猜","ㄘㄞ"],["寶","ㄅㄠˇ"],["寶","˙ㄅㄠ"],["是","ㄕˋ"],["誰","ㄕㄟˊ"]]);
+$("q").innerHTML = '<span>'+zy([["這","ㄓㄜˋ"],["是","ㄕˋ"],["誰","ㄕㄟˊ"]])+'？</span><span>Who is this baby?</span>';
+
+/* ---------- storage: IndexedDB on this device only ---------- */
+var DB = null, MEM = [];          // MEM: [{id,kid,blob,url}]
+function openDB(){
+  return new Promise(function(res){
+    try{
+      var r = indexedDB.open("baby-guess", 1);
+      r.onupgradeneeded = function(){ r.result.createObjectStore("photos", {keyPath:"id"}); };
+      r.onsuccess = function(){ DB = r.result; res(); };
+      r.onerror = function(){ res(); };
+    }catch(e){ res(); }
+  });
+}
+function tx(mode){ return DB.transaction("photos", mode).objectStore("photos"); }
+function loadAll(){
+  return new Promise(function(res){
+    if(!DB) return res();
+    var q = tx("readonly").getAll();
+    q.onsuccess = function(){ MEM = (q.result||[]).sort(function(a,b){return a.id-b.id;}).map(function(p){ p.url = URL.createObjectURL(p.blob); return p; }); res(); };
+    q.onerror = function(){ res(); };
+  });
+}
+function put(p){ if(DB) try{ tx("readwrite").put({id:p.id, kid:p.kid, blob:p.blob}); }catch(e){} }
+function del(id){ if(DB) try{ tx("readwrite").delete(id); }catch(e){} }
+
+/* Re-draw the photo on a canvas: shrinks it and drops EXIF (GPS, camera, date). */
+function cleanPhoto(file){
+  return new Promise(function(res, rej){
+    var img = new Image(), u = URL.createObjectURL(file);
+    img.onload = function(){
+      var s = Math.min(1, 1600/Math.max(img.naturalWidth, img.naturalHeight));
+      var cv = document.createElement("canvas");
+      cv.width = Math.round(img.naturalWidth*s); cv.height = Math.round(img.naturalHeight*s);
+      cv.getContext("2d").drawImage(img, 0, 0, cv.width, cv.height);
+      URL.revokeObjectURL(u);
+      cv.toBlob(function(b){ b ? res(b) : rej(); }, "image/jpeg", 0.86);
+    };
+    img.onerror = function(){ URL.revokeObjectURL(u); rej(); };
+    img.src = u;
+  });
+}
+
+function updateCount(){
+  var n = {nora:0,lucas:0,milo:0}; MEM.forEach(function(p){ n[p.kid]++; });
+  $("count").innerHTML = MEM.length ? (MEM.length+" 張照片 photos · Nora "+n.nora+" · Lucas "+n.lucas+" · Milo "+n.milo) : "還沒有照片 — 先按 📷 加照片 · No photos yet. Tap 📷 Photos to add some.";
+  $("playBtn").disabled = !MEM.length; $("playBtn").style.opacity = MEM.length ? 1 : .45;
+}
+
+/* ---------- overlay: tag new photos / edit one ---------- */
+var queue = [], editing = null;
+function kidButtons(onPick){
+  $("kidBtns").innerHTML = Object.keys(KIDS).map(function(k){ return '<button type="button" class="kb '+k+'" data-k="'+k+'">'+KIDS[k].en+'</button>'; }).join("");
+  $("kidBtns").onclick = function(e){ var b = e.target.closest("[data-k]"); if(b) onPick(b.dataset.k); };
+}
+function nextTag(){
+  if(!queue.length){ $("ovl").classList.remove("on"); renderGrid(); updateCount(); return; }
+  var p = queue[0];
+  $("tagMsg").textContent = "這是誰？ Who is this? ("+queue.length+" 張 left)";
+  $("tagImg").src = p.url; $("ovl").classList.add("on");
+  kidButtons(function(k){ p.kid = k; put(p); MEM.push(p); queue.shift(); sfx("pop"); nextTag(); });
+  $("tagExtra").innerHTML = '<button type="button" class="small" id="skipTag">跳過 Skip</button>';
+  $("skipTag").onclick = function(){ URL.revokeObjectURL(p.url); queue.shift(); nextTag(); };
+}
+function editPhoto(p){
+  editing = p; $("tagMsg").textContent = "現在是 "+KIDS[p.kid].en+" — 要改嗎？ Change who it is?";
+  $("tagImg").src = p.url; $("ovl").classList.add("on");
+  kidButtons(function(k){ p.kid = k; put(p); closeOvl(); });
+  $("tagExtra").innerHTML = '<button type="button" class="small danger" id="delOne">🗑 刪除 Delete</button><button type="button" class="small" id="cancelOne">取消 Cancel</button>';
+  $("delOne").onclick = function(){ del(p.id); URL.revokeObjectURL(p.url); MEM = MEM.filter(function(x){return x!==p;}); closeOvl(); };
+  $("cancelOne").onclick = closeOvl;
+}
+function closeOvl(){ $("ovl").classList.remove("on"); editing = null; renderGrid(); updateCount(); }
+
+$("file").addEventListener("change", function(){
+  var files = Array.prototype.slice.call(this.files||[]); this.value = "";
+  var id = Date.now();
+  Promise.all(files.map(function(f, i){
+    return cleanPhoto(f).then(function(b){ return {id:id+i, kid:null, blob:b, url:URL.createObjectURL(b)}; }, function(){ return null; });
+  })).then(function(list){ queue = queue.concat(list.filter(Boolean)); nextTag(); });
+});
+
+/* ---------- photo grid (paged, never scrolls) ---------- */
+var page = 0;
+function gridShape(){
+  var w = innerWidth, h = innerHeight - 150;
+  var cols = w < 500 ? 3 : w < 900 ? 4 : 6;
+  var rows = Math.max(1, Math.min(4, Math.floor(h / Math.max(80, (w/cols)*0.8))));
+  return {cols:cols, rows:rows};
+}
+function renderGrid(){
+  var s = gridShape(), per = s.cols*s.rows, pages = Math.max(1, Math.ceil(MEM.length/per));
+  page = Math.min(page, pages-1);
+  $("grid").style.setProperty("--cols", s.cols); $("grid").style.setProperty("--rows", s.rows);
+  var items = MEM.slice(page*per, page*per+per);
+  $("grid").innerHTML = items.length ? items.map(function(p, i){
+    return '<button type="button" class="th" data-i="'+(page*per+i)+'"><img src="'+p.url+'" alt=""><span style="background:'+KIDS[p.kid].c+'">'+KIDS[p.kid].en+'</span></button>';
+  }).join("") : '<div class="empty">按「＋ 加照片」從這台電腦選寶寶照片<br>Tap “＋ Add photos” to pick baby photos from this Mac.</div>';
+  $("pgTxt").textContent = (page+1)+"/"+pages;
+  $("pgPrev").disabled = page===0; $("pgNext").disabled = page>=pages-1;
+}
+$("grid").onclick = function(e){ var b = e.target.closest(".th"); if(b) editPhoto(MEM[+b.dataset.i]); };
+$("pgPrev").onclick = function(){ page--; renderGrid(); };
+$("pgNext").onclick = function(){ page++; renderGrid(); };
+$("addBtn").onclick = function(){ $("file").click(); };
+$("clearBtn").onclick = function(){
+  if(!MEM.length || !confirm("刪除這台電腦上所有寶寶照片？ Delete all baby photos on this device?")) return;
+  MEM.forEach(function(p){ del(p.id); URL.revokeObjectURL(p.url); }); MEM = []; renderGrid(); updateCount();
+};
+$("photosBtn").onclick = function(){ page = 0; renderGrid(); show("photos"); };
+$("photosBack").onclick = function(){ updateCount(); show("home"); };
+addEventListener("resize", function(){ if($("photos").classList.contains("on")) renderGrid(); });
+
+/* ---------- play ---------- */
+var deck = [], cur = null, timer = null, left = 0, revealed = false, shown = 0;
+function shuffle(a){ for(var i=a.length-1;i>0;i--){ var j=Math.floor(Math.random()*(i+1)); var t=a[i]; a[i]=a[j]; a[j]=t; } return a; }
+function startGame(){ deck = shuffle(MEM.slice()); shown = 0; show("play"); nextPhoto(); }
+function nextPhoto(){
+  try{ KAVoice.stop(); }catch(e){}
+  if(!deck.length){ deck = shuffle(MEM.slice()); shown = 0; }   // all shown: reshuffle and go again
+  cur = deck.pop(); shown++; revealed = false;
+  $("photo").src = cur.url; $("reveal").classList.remove("on","show"); $("play").classList.remove("rev");
+  $("prog").textContent = shown+" / "+MEM.length;
+  $("nowBtn").style.display = ""; $("nextBtn").style.display = "none";
+  $("ring").style.visibility = "visible";
+  left = SECS; tick(); clearInterval(timer); timer = setInterval(tick, 1000);
+}
+function tick(){
+  $("sec").textContent = left;
+  $("arc").style.strokeDashoffset = (276.5*(1-left/SECS)).toFixed(1);
+  if(left<=3 && left>0) sfx("tap");
+  if(left<=0){ reveal(); return; }
+  left--;
+}
+function reveal(){
+  if(revealed) return; revealed = true; clearInterval(timer);
+  var k = KIDS[cur.kid];
+  $("reveal").style.background = k.c;
+  $("revZh").innerHTML = "是 "+zy(k.zh)+"！"; $("revEn").textContent = "It’s "+k.en+"!";
+  $("play").classList.add("rev"); $("reveal").classList.add("show"); void $("reveal").offsetWidth; $("reveal").classList.add("on"); $("ring").style.visibility = "hidden";
+  $("nowBtn").style.display = "none"; $("nextBtn").style.display = "";
+  sfx("win");
+  setTimeout(function(){ say([["是"+k.zh.map(function(p){return p[0];}).join("")+"！", "zh-TW"], ["It's "+k.en+"!", "en-US"]]); }, 500);
+  try{ KA.progress({where:"Baby photos", pct:Math.round(100*shown/MEM.length), detail:shown+"/"+MEM.length+" photos"}); }catch(e){}
+}
+$("playBtn").onclick = function(){ if(MEM.length) startGame(); };
+$("nowBtn").onclick = reveal;
+$("nextBtn").onclick = nextPhoto;
+$("quitBtn").onclick = function(){ clearInterval(timer); try{ KAVoice.stop(); }catch(e){} show("home"); };
+$("voiceBtn").onclick = function(){ try{ KAVoice.picker(); }catch(e){} };
+addEventListener("keydown", function(e){
+  if(!$("play").classList.contains("on")) return;
+  if(e.key===" "||e.key==="Enter"||e.key==="ArrowRight"){ e.preventDefault(); revealed ? nextPhoto() : reveal(); }
+  if(e.key==="Escape") $("quitBtn").click();
+});
+
+/* Automated playtests. Harmless for players. */
+window.__test = {
+  state: function(){ return {screen: (document.querySelector(".scr.on")||{}).id, photos: MEM.length, revealed: revealed, kid: cur && cur.kid, shown: shown}; },
+  solve: function(){ revealed ? nextPhoto() : reveal(); },
+  addFake: function(n){ var ks=["nora","lucas","milo"]; for(var i=0;i<n;i++){ var cv=document.createElement("canvas"); cv.width=600; cv.height=800; var g=cv.getContext("2d"); g.fillStyle=["#ffc9c9","#a5d8ff","#b2f2bb"][i%3]; g.fillRect(0,0,600,800); g.font="200px sans-serif"; g.fillText("👶",180,480);
+    MEM.push({id:i+1, kid:ks[i%3], blob:null, url:cv.toDataURL()}); } updateCount(); }
+};
+
+openDB().then(loadAll).then(updateCount);
+</script>
+</body>
+</html>
