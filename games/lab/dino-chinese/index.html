@@ -168,7 +168,7 @@ const TPATH = ["M14 18 L88 18", "M14 50 L88 12", "M14 22 C 34 64, 62 64, 88 12",
 const TWHY = ["flat and high 一直平平的", "goes up 往上飛", "dips down then up 先下去再上來", "drops down 往下衝"];
 // [char, zhuyin, picture, english]
 const PICTO = [["山","ㄕㄢ","⛰️","mountain"],["日","ㄖˋ","☀️","sun"],["月","ㄩㄝˋ","🌙","moon"],["火","ㄏㄨㄛˇ","🔥","fire"],["水","ㄕㄨㄟˇ","💧","water"],["木","ㄇㄨˋ","🌳","tree"],["人","ㄖㄣˊ","🧍","person"],["口","ㄎㄡˇ","👄","mouth"],["魚","ㄩˊ","🐟","fish"],["雨","ㄩˇ","🌧️","rain"]];
-const PZ = Object.fromEntries(PICTO.map(p => [p[0], p]).concat([["小",["小","ㄒㄧㄠˇ","🐜","small"]],["大",["大","ㄉㄚˋ","🐘","big"]]]));
+const PZ = Object.fromEntries(PICTO.map(p => [p[0], p]).concat([["小",["小","ㄒㄧㄠˇ","🔸","small"]],["大",["大","ㄉㄚˋ","🟠","big"]]]));
 const COMBO = [["日","月","明","ㄇㄧㄥˊ","💡","bright"],["木","木","林","ㄌㄧㄣˊ","🌲🌲","woods"],["人","木","休","ㄒㄧㄡ","😴","rest"],["火","火","炎","ㄧㄢˊ","🥵","very hot"],["小","大","尖","ㄐㄧㄢ","🔺","pointy"]];
 
 const MODES = {
@@ -204,12 +204,14 @@ $("sndBtn").onclick = () => { KAKit.muted(!KAKit.muted()); musicOff(); musicOn()
 $("goBtn").onclick = () => { KAKit.ac(); show("menu"); drawMenu(); say("恐龍學中文!"); };
 $("voiceBtn").onclick = () => { try { KAVoice.picker(); } catch (e) {} };
 $("resetBtn").onclick = () => KAKit.resetGate({kids: ["nora", "lucas", "milo"], onReset: ks => { ks.forEach(k => { if (db.kids) delete db.kids[k]; }); db.save(); }});
-$("homeBtn").onclick = () => { try { KAVoice.stop(); } catch (e) {} show("menu"); drawMenu(); };
+$("homeBtn").onclick = () => { cancelRound(); show("menu"); drawMenu(); };
 $("againBtn").onclick = () => R && R.hear && R.hear();
 $("title").innerHTML = zys([["恐","ㄎㄨㄥˇ"],["龍","ㄌㄨㄥˊ"],["學","ㄒㄩㄝˊ"],["中","ㄓㄨㄥ"],["文","ㄨㄣˊ"]]) + `<br><span class="en">Dino Chinese</span>`;
 
 /* ---------- runs ---------- */
-let RUN = null, R = null;
+let RUN = null, R = null, GEN = 0, CHK = null;
+const later = (fn, ms) => { const g = GEN; return setTimeout(() => { if (g === GEN) fn(); }, ms); };
+function cancelRound() { GEN++; clearTimeout(CHK); CHK = null; try { KAVoice.stop(); } catch (e) {} }
 function startMode(mode) {
   const n = 5;
   let list;
@@ -220,9 +222,9 @@ function startMode(mode) {
   show("play"); round();
 }
 function dots() { $("dots").innerHTML = RUN.list.map((_, i) => `<b class="${i < RUN.i ? "done" : i === RUN.i ? "now" : ""}"></b>`).join(""); $("stars").textContent = "⭐ " + RUN.stars; }
-function round() { dots(); ({hatch: hatchRound, tone: toneRound, puzzle: puzzleRound})[RUN.mode](RUN.list[RUN.i]); }
-function nextBtn() { $("tray").innerHTML = `<button class="tile big" id="nx">▶</button>`; $("nx").onclick = next; }
-function next() { try { KAVoice.stop(); } catch (e) {} RUN.i++; if (RUN.i < RUN.list.length) round(); else finish(); }
+function round() { cancelRound(); dots(); ({hatch: hatchRound, tone: toneRound, puzzle: puzzleRound})[RUN.mode](RUN.list[RUN.i]); }
+function nextBtn() { $("tray").innerHTML = `<button class="tile big" id="nx">▶</button>`; $("nx").onclick = ev => { ev.stopPropagation(); next(); }; }
+function next() { RUN.i++; if (RUN.i < RUN.list.length) round(); else finish(); }
 function scored(tryNo, ok, q, given, expected, qid) {
   const pts = ok ? KAKit.score(tryNo) : 0;
   track({q, qid, given, expected, correct: ok, tryNo, topic: MODES[RUN.mode].topic});
@@ -249,9 +251,9 @@ function hatchRound(w) {
   $("stage").innerHTML = `<div class="hrow"><button class="pic" id="pic">${e}<small>🔊</small></button><div class="eggcol"><div class="egg" id="egg"></div><div class="slots"><div class="slot i" id="s_ini"></div>+<div class="slot f" id="s_fin"></div></div></div></div>`;
   $("pic").onclick = R.hear;
   $("tray").innerHTML = tiles.map(([s, k]) => `<button class="tile ${k}" data-s="${s}" data-k="${k}">${s}</button>`).join("");
-  $("tray").onclick = ev => { const b = ev.target.closest(".tile"); if (b && !R.done) hatchTap(b.dataset.s, b.dataset.k); };
-  ["ini", "fin"].forEach(k => $("s_" + k).onclick = () => { if (!R.done && R.slot[k]) { R.slot[k] = null; hatchDraw(); } });
-  setTimeout(() => say(c + "!"), 250);
+  $("tray").onclick = ev => { const b = ev.target.closest(".tile:not(.big)"); if (b && !R.done) hatchTap(b.dataset.s, b.dataset.k); };
+  ["ini", "fin"].forEach(k => $("s_" + k).onclick = () => { if (!R.done && R.slot[k]) { clearTimeout(CHK); R.slot[k] = null; hatchDraw(); } });
+  later(() => say(c + "!"), 250);
 }
 function hatchDraw() {
   ["ini", "fin"].forEach(k => $("s_" + k).textContent = R.slot[k] || "");
@@ -260,9 +262,10 @@ function hatchDraw() {
 function hatchTap(s, k) {
   sfx("tap"); say(k === "ini" ? INI[s] : FIN[s]);
   R.slot[k] = s; hatchDraw();
-  if (R.slot.ini && R.slot.fin) setTimeout(hatchCheck, 650);
+  clearTimeout(CHK); if (R.slot.ini && R.slot.fin) CHK = later(hatchCheck, 650);
 }
 function hatchCheck() {
+  if (R.done || !(R.slot.ini && R.slot.fin)) return;
   const [c, i0, f0, t, e, en] = R.w, ok = R.slot.ini === i0 && R.slot.fin === f0;
   scored(R.tryNo, ok, "Hatch " + c, R.slot.ini + R.slot.fin, i0 + f0, "hatch-" + c);
   if (ok) return hatchWin(false);
@@ -270,7 +273,7 @@ function hatchCheck() {
   if (R.tryNo >= 2) return hatchWin(true);
   R.tryNo++; R.slot = {ini: null, fin: null}; hatchDraw();
   document.querySelectorAll("#tray .tile").forEach(b => b.classList.toggle("hint", b.dataset.s === i0 || b.dataset.s === f0));
-  setTimeout(() => say("再聽一次," + c), 500);
+  later(() => say("再聽一次," + c), 500);
 }
 function hatchWin(revealed) {
   const [c, i0, f0, t, e, en] = R.w; R.done = true;
@@ -292,13 +295,13 @@ function toneRound(item) {
   $("stage").innerHTML = `<svg class="sky" viewBox="0 0 100 60" preserveAspectRatio="xMidYMid meet"><circle cx="85" cy="9" r="5" fill="#ffe066"/><path id="trail" d="" fill="none" stroke="#fff" stroke-width="1.4" stroke-dasharray="2 2"/>${PTERO}</svg><button class="bub" id="bub">${zy("?", syl)}<span>🔊</span></button>`;
   $("bub").onclick = R.hear; placePt(14, 34);
   $("tray").innerHTML = [0, 1, 2, 3].map(k => `<button class="tile tn" data-k="${k}" aria-label="tone ${k + 1}"><svg viewBox="0 0 100 60"><path d="${TPATH[k]}" fill="none" stroke="#1c7ed6" stroke-width="7" stroke-linecap="round"/><circle cx="${TPATH[k].match(/(\d+) (\d+)$/)[1]}" cy="${TPATH[k].match(/(\d+) (\d+)$/)[2]}" r="7" fill="#ff922b"/></svg><span>${k + 1}${TSHOW[k]}</span></button>`).join("");
-  $("tray").onclick = ev => { const b = ev.target.closest(".tile"); if (b && !R.done && !R.busy) toneTap(+b.dataset.k, b); };
-  setTimeout(R.hear, 300);
+  $("tray").onclick = ev => { const b = ev.target.closest(".tile:not(.big)"); if (b && !R.done && !R.busy) toneTap(+b.dataset.k, b); };
+  later(() => R.hear(), 300);
 }
 function placePt(x, y, a) { const g = $("pt"); if (g) g.setAttribute("transform", `translate(${x} ${y}) rotate(${a || 0}) scale(1.3)`); }
 function fly(k, done) {
-  const p = $("trail"); p.setAttribute("d", TPATH[k]); const L = p.getTotalLength(), t0 = performance.now(), dur = 1100;
-  const step = now => { const u = Math.min(1, (now - t0) / dur), q = p.getPointAtLength(u * L), q2 = p.getPointAtLength(Math.min(L, u * L + 1));
+  const g = GEN, p = $("trail"); p.setAttribute("d", TPATH[k]); const L = p.getTotalLength(), t0 = performance.now(), dur = 1100;
+  const step = now => { if (g !== GEN) return; const u = Math.min(1, (now - t0) / dur), q = p.getPointAtLength(u * L), q2 = p.getPointAtLength(Math.min(L, u * L + 1));
     placePt(q.x, q.y, Math.atan2(q2.y - q.y, q2.x - q.x) * 57.3); if (u < 1) requestAnimationFrame(step); else done(); };
   requestAnimationFrame(step);
 }
@@ -313,7 +316,7 @@ function toneTap(k, b) {
     if (R.tryNo >= 2) return toneWin(true);
     R.tryNo++;
     const wrong = [...document.querySelectorAll("#tray .tile:not(.off)")].filter(x => +x.dataset.k !== R.t); if (wrong.length) pick(wrong).classList.add("off");
-    placePt(14, 34); setTimeout(R.hear, 500);
+    placePt(14, 34); later(() => R.hear(), 500);
   });
 }
 function toneWin(revealed) {
@@ -333,8 +336,8 @@ function picRound(p) {
   R = {kind: "pic", p, tryNo: 1, done: false, hear: () => say("這是" + c + "! 哪一個字是" + c + "?")};
   $("stage").innerHTML = `<div class="bigpic" id="bp"><span id="bpe">${e}</span></div>`;
   $("tray").innerHTML = opts.map(o => `<button class="tile" data-c="${o[0]}">${zy(o[0], o[1])}</button>`).join("");
-  $("tray").onclick = ev => { const b = ev.target.closest(".tile"); if (b && !R.done) picTap(b.dataset.c, b); };
-  setTimeout(R.hear, 300);
+  $("tray").onclick = ev => { const b = ev.target.closest(".tile:not(.big)"); if (b && !R.done) picTap(b.dataset.c, b); };
+  later(() => R.hear(), 300);
 }
 function picTap(g, b) {
   const [c, z, e, en] = R.p, ok = g === c; sfx("tap");
@@ -342,7 +345,7 @@ function picTap(g, b) {
   if (ok) return picWin(false);
   sfx("buzz"); b.classList.add("shake", "off");
   if (R.tryNo >= 2) return picWin(true);
-  R.tryNo++; document.querySelectorAll("#tray .tile").forEach(x => x.classList.toggle("hint", x.dataset.c === c)); setTimeout(R.hear, 400);
+  R.tryNo++; document.querySelectorAll("#tray .tile").forEach(x => x.classList.toggle("hint", x.dataset.c === c)); later(() => R.hear(), 400);
 }
 function picWin(revealed) {
   const [c, z, e, en] = R.p; R.done = true;
@@ -357,18 +360,19 @@ function comboRound(cb) {
   R = {kind: "combo", cb, tryNo: 1, done: false, slot: [null, null], hear: () => say("把兩個字放在一起!")};
   const col = (x, i) => `<div class="pzcol"><span class="e">${PZ[x][2]}</span><button class="pzslot" id="pz${i}"></button></div>`;
   $("stage").innerHTML = `<div class="pz">${col(a, 0)}+${col(b, 1)}=<div class="res" id="res">?</div></div>`;
-  [0, 1].forEach(i => $("pz" + i).onclick = () => { if (!R.done && R.slot[i]) { R.slot[i] = null; comboDraw(); } });
+  [0, 1].forEach(i => $("pz" + i).onclick = () => { if (!R.done && R.slot[i]) { clearTimeout(CHK); R.slot[i] = null; comboDraw(); } });
   $("tray").innerHTML = pieces.map(x => `<button class="tile" data-c="${x}">${zy(x, PZ[x][1])}</button>`).join("");
-  $("tray").onclick = ev => { const t = ev.target.closest(".tile"); if (t && !R.done) comboTap(t.dataset.c); };
-  setTimeout(R.hear, 300);
+  $("tray").onclick = ev => { const t = ev.target.closest(".tile:not(.big)"); if (t && !R.done) comboTap(t.dataset.c); };
+  later(() => R.hear(), 300);
 }
 function comboDraw() { [0, 1].forEach(i => { const s = $("pz" + i); s.innerHTML = R.slot[i] ? zy(R.slot[i], PZ[R.slot[i]][1]) : ""; s.classList.toggle("full", !!R.slot[i]); }); }
 function comboTap(x) {
   const i = R.slot[0] ? (R.slot[1] ? -1 : 1) : 0; if (i < 0) return;
   sfx("tap"); say(x); R.slot[i] = x; comboDraw();
-  if (R.slot[0] && R.slot[1]) setTimeout(comboCheck, 600);
+  clearTimeout(CHK); if (R.slot[0] && R.slot[1]) CHK = later(comboCheck, 600);
 }
 function comboCheck() {
+  if (R.done || !(R.slot[0] && R.slot[1])) return;
   const [a, b, r, rz, re, en] = R.cb, ok = R.slot[0] === a && R.slot[1] === b;
   scored(R.tryNo, ok, "Combine " + a + "+" + b, R.slot.join("+"), a + "+" + b, "combo-" + r);
   if (ok) return comboWin(false);
@@ -376,7 +380,7 @@ function comboCheck() {
   if (R.tryNo >= 2) return comboWin(true);
   R.tryNo++; R.slot = [null, null]; comboDraw();
   document.querySelectorAll("#tray .tile").forEach(x => x.classList.toggle("hint", x.dataset.c === a || x.dataset.c === b));
-  setTimeout(() => say("看看圖片,再試一次!"), 400);
+  later(() => say("看看圖片,再試一次!"), 400);
 }
 function comboWin(revealed) {
   const [a, b, r, rz, re, en] = R.cb; R.done = true; R.slot = [a, b]; comboDraw();
@@ -398,6 +402,6 @@ window.__test = {
   }
 };
 </script>
-<div id="kaVer" data-v="1.0" data-d="2026-12-02">v1.0 · 2026-12-02</div>
+<div id="kaVer" data-v="1.1" data-d="2026-12-03">v1.1 · 2026-12-03</div>
 </body>
 </html>
