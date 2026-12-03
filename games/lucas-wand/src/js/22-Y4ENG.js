@@ -90,7 +90,7 @@ $('#rdGo').onclick=()=>readCheck();
 { const _rn4=readNext; readNext=function(){ const wasY4=R&&R.y4; const r=_rn4.apply(this,arguments); if(wasY4&&!R){ y4Mode(false); $('#read').classList.remove('y4back'); $('.rdPrompt').textContent=RD_PROMPT4; } return r; }; }
 
 // ---------- finale: a line marked finale:true plays Ember's flight video, if it has been made
-let Y4VID={src:'art/finale.mp4?v=2'}; // set by the video file: {src:'art/finale.mp4'}
+let Y4VID={src:'art/finale.mp4?v=3'}; // set by the video file: {src:'art/finale.mp4'}
 { const _ss4=stepStory; stepStory=function(){ const L=storyLines[storyIdx]; if(L&&L.finale&&!L._played&&Y4VID){ L._played=true; return playFinaleVideo(()=>_ss4()); } return _ss4(); }; }
 function playFinaleVideo(next){ Snd.stopMusic&&Snd.stopMusic(); Voice.stop(); const o=document.createElement('div'); o.id='y4Vid'; o.innerHTML=`<video src="${Y4VID.src}" playsinline autoplay></video><button class="btn ghost sm" id="y4VidSkip">Skip ⏭</button>`; document.body.appendChild(o);
  const v=o.querySelector('video'), end=()=>{ if(!o.parentNode) return; o.remove(); next(); }; v.onended=end; v.onerror=end; o.querySelector('#y4VidSkip').onclick=end; try{ const p=v.play(); if(p&&p.catch) p.catch(()=>{ v.controls=true; }); }catch(e){} }
