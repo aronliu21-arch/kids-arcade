@@ -1,0 +1,53 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<title>Piano Pals 小小鋼琴家</title>
+<style>/*@inc css/01.css*/</style>
+</head>
+<body>
+
+<section id="sIntro" class="scr on"><div class="welcomeScene"><div class="welcomeCopy"><div class="schoolRibbon" id="schoolRibbon"></div><h1 id="ttl"></h1><div id="welcomeSub"></div></div><button class="go" id="goBtn"></button></div><div class="toy" id="toy" hidden></div></section>
+
+<section id="sKids" class="scr">
+  <div class="profileHeader"><div class="schoolRibbon" id="profileRibbon"></div><h2 id="whoT"></h2><div id="profileSub"></div></div>
+  <div class="kids" id="kids"></div>
+  <div class="row">
+    <button class="small" id="voiceBtn"></button>
+    <button class="small langBtn"></button>
+    <button class="small" id="muteBtn" aria-label="聲音 Sound"></button>
+    <button class="small" id="resetBtn"></button>
+  </div>
+</section>
+
+<section id="sPets" class="scr"><div class="bar"><button class="ib" id="petBack" aria-label="返回 Back">←</button><div class="t" id="petTitle"></div><span class="badge" id="petKid"></span></div><div id="petHelp"></div><div id="petGrid"></div></section>
+<section id="sMap" class="scr">
+  <div class="bar"><button class="ib" id="mapBack">←</button><div class="t" id="mapT"></div><button class="small langBtn"></button><button class="badge petChange" id="mapKid" aria-label="更換音樂夥伴 Change companion"></button></div>
+  <div id="grid"></div><div class="practiceBar"><button class="small" id="exploreBtn"></button><button class="small" id="rhythmBtn"></button><button class="small" id="libraryBtn"></button><button class="small" id="studioBtn"></button><button class="small" id="concertBtn"></button><button class="small" id="roomBtn"></button><button class="small" id="composeBtn"></button><button class="small" id="beatBtn"></button></div>
+</section>
+
+<section id="sBeat" class="scr"><div class="bar"><button class="ib" id="beatBack">←</button><div class="t" id="beatTitle"></div></div><div class="beatArena"><div class="beatCoach"><div id="beatPet"></div><div id="beatPart"></div><small id="beatMeter"></small></div><div class="beatBoard"><div id="beatWords"></div><div id="lessonLights"></div><div id="beatTrack"></div></div></div><div class="row"><button id="beatDemo" class="small" hidden></button><button id="beatListen" class="small"></button><button id="beatTap" class="cta"></button><button id="beatNext" class="small"></button></div><div id="beatStatus"></div></section><section id="sRoom" class="scr"><div class="bar"><button class="ib" id="roomBack">←</button><div class="t" id="roomTitle"></div></div><div class="roomScene"><div id="roomPet"></div><div id="roomDisplay"></div></div><div id="roomCount"></div><div id="roomRewards"></div></section><section id="sLibrary" class="scr"><div class="bar"><button class="ib" id="libBack">←</button><div class="t" id="libTitle"></div></div><div id="libGrid"></div><div class="row libNav"><button id="libPrev" aria-label="上一頁 Previous page" class="small"><i class=art-back></i></button><select id="libUnit" aria-label="選擇樂理主題 Choose a topic"></select><span id="libPage"></span><button id="libNext" aria-label="下一頁 Next page" class="small"><i class=art-play></i></button></div></section>
+<section id="sPlay" class="scr">
+  <div class="bar"><button class="ib" id="playBack">←</button><span id="playPet" aria-hidden="true"></span><div class="t" id="playT"></div><div id="prog"><i></i></div><button class="small langBtn"></button><button class="ib" id="sayBtn" aria-label="朗讀 Read aloud"><i class=art-speaker></i></button></div>
+  <div id="stage"><div id="mascot" aria-hidden="true"></div><div id="prompt"></div><div id="show"></div><div id="msg"></div></div>
+  <div id="metroPanel" hidden><button id="metroToggle" aria-pressed="false"></button><select id="metroSpeed" aria-label="速度 Tempo"><option value="60">60 BPM</option><option value="80" selected>80 BPM</option><option value="100">100 BPM</option><option value="120">120 BPM</option></select><label><input type="checkbox" id="metroCountIn" checked><span id="metroCountLabel"></span></label><div id="metroLights"></div></div><div id="concertAudience" aria-hidden="true"></div><div id="kb"></div>
+</section>
+
+<section id="sRes" class="scr">
+  <div id="rMascot" aria-hidden="true"></div><div id="rStars"></div>
+  <div id="rTitle"></div>
+  <div id="rTip"></div>
+  <div class="row" id="rBtns"></div>
+</section>
+
+<div id="hint"></div>
+
+<script src="../../../kit.js"></script>
+<script src="../../../voice.js"></script>
+<script src="../../../tracker.js" data-game="piano"></script>
+<script>/*@inc js/01-ZY.js js/02-CORE.js js/03-urlKid.js js/04-setupFun.js js/05-press.js js/06-routines.js*/</script>
+<div id="kaVer" data-v="3.6" data-d="2026-12-03">v3.6 · 2026-12-03</div>
+</body>
+</html>

@@ -432,7 +432,14 @@ body:has(#sIntro.on) #hint{display:none!important}
  #kids .kid:has(.emptyPortrait) .profileName{grid-row:1/3;align-self:center}
  #kids .profileType:empty{display:none}
 }
-#rMascot.partyStage{display:block;position:relative;overflow:hidden;width:min(85%,360px);height:clamp(64px,18dvh,155px);flex:0 1 auto;border-radius:16px;background:linear-gradient(var(--sky),var(--glow) 80%,#e7bd94 81%)}#rMascot svg{position:relative;width:100%;height:100%;z-index:1}#rMascot .spark{position:absolute;color:#96617d;font: bold 15px Georgia}#rMascot .limb{transform-box:fill-box;transform-origin:50% 10%}.theoryControls{display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:5px}.theoryControls strong{flex-basis:100%;font-size:clamp(14px,3vmin,24px)}.theoryControls button,#libUnit{min-height:48px}#libUnit{max-width:44vw;border-radius:12px;color:#573f38;background:#fff7e7;font-weight:bold} .noteTrail{position:fixed;pointer-events:none;z-index:30;font:700 27px Georgia;filter:drop-shadow(0 1px 0 white)} .practiceBar{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));width:100%}.practiceBar button{min-height:48px;min-width:0;max-width:none}.roomScene{width:min(95%,660px);flex:1;min-height:0;display:flex;align-items:center;justify-content:center;gap:20px;border:3px solid white;border-radius:22px;background:linear-gradient(#d8efffa0,#f9d6e6bb),var(--c-school-art) center/cover}.roomPortrait{width:clamp(80px,24vmin,200px);height:auto}.roomScene #roomDisplay i{width:clamp(38px,12vmin,90px);height:clamp(38px,12vmin,90px);display:block}#sRoom{gap:8px}#roomCount{text-align:center}#roomRewards{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;width:min(95%,700px)}.roomItem{min-height:48px;background:#fff7e8;color:#63465c;padding:5px;border:2px solid #dca6ba;border-radius:14px}.roomItem i{display:block;width:30px;height:30px;margin:auto}.roomItem[aria-pressed=true]{border-color:#c49537;background:#ffedb8}.roomItem:disabled{opacity:.5}.composePanel{max-width:100%;display:grid;gap:5px}.composeNotes{display:flex;flex-wrap:wrap;justify-content:center;gap:3px;min-height:25px}.composeNotes span{border-radius:8px;padding:3px 8px;background:var(--note);color:#452c2c}.composePanel button{min-height:48px;font-size:12px}.concertMode #sPlay{background:radial-gradient(ellipse at 50% 20%,#fff7d3 0%,#ecc9f0 45%,#ad87bd 100%)}.concertMode #sRes{background:radial-gradient(ellipse at 50% 20%,#fff7d3,#efd2f0 55%,#bb95c5)}.concertMode #sPlay:after{content:"";position:absolute;inset:48px 0 auto;height:18px;pointer-events:none;background:repeating-linear-gradient(90deg,#a9699166 0 15px,#eebdd366 15px 30px);clip-path:polygon(0 0,100% 0,100% 55%,0 100%)}@media(orientation:portrait){.practiceBar{grid-template-columns:repeat(4,minmax(0,1fr))}#roomRewards{grid-template-columns:repeat(2,minmax(0,1fr))}}@media(prefers-reduced-motion:reduce){.noteTrail{display:none}}#concertAudience{display:none;pointer-events:none}.concertMode #concertAudience{display:flex;position:absolute;left:2%;right:2%;bottom:34%;justify-content:space-between;align-items:flex-end;padding:0 6px;z-index:0}.audiencePet{width:clamp(24px,6vmin,58px);height:auto;opacity:.92;border:2px solid white}.concertMode #stage{z-index:1}@media(orientation:portrait){.concertMode #concertAudience{bottom:33%;opacity:.7}.audiencePet{width:26px}}@media(orientation:landscape) and (max-height:400px){.concertMode #concertAudience{bottom:36%}}.rhythmBeat{transition:background-color .16s,color .16s}.rhythmBeat.beatLit{background:#ffe5a0!important;color:#734d29;outline:2px solid #c38c42}@media(max-width:500px){.practiceBar button{font-size:11px}.roomItem small{display:block}}@media(orientation:landscape) and (max-height:400px){.practiceBar button i{display:none}.practiceBar button{padding:2px;font-size:11px}.composePanel{gap:2px}.composePanel button{min-height:48px}.composeNotes span{padding:1px 5px}}#sBeat{gap:10px;justify-content:center;background:linear-gradient(#e6f5ff,#ffe4ed);padding:8px}#sBeat #beatPet{flex:0 1 auto;min-height:0}#beatPet .roomPortrait{width:clamp(60px,18vmin,140px)}#beatWords{font-size:clamp(16px,3vmin,25px);text-align:center;max-width:95%}#lessonLights,#metroLights{display:flex;justify-content:center;gap:4px;align-items:center}.beatLamp{display:grid;place-items:center;width:clamp(28px,6vmin,48px);aspect-ratio:1;background:#fff8e8;border:2px solid #d7adbc;border-radius:50%;color:#76515d;font-weight:800}.beatLamp.active{background:#f5c966;border-color:#a77a39;color:#4c352b}.beatLamp.strong.active{background:#ef9b9e}#metroPanel{position:absolute;z-index:4;left:4%;right:4%;bottom:33%;display:flex;align-items:center;justify-content:center;gap:5px;background:#fff7e9;border:2px solid #e2adc4;border-radius:12px;padding:2px;font-size:12px}#metroPanel[hidden]{display:none}#metroPanel button,#metroSpeed,#metroPanel label{min-height:48px;display:flex;align-items:center;justify-content:center;gap:3px}#metroToggle[aria-pressed=true]{background:#ffe099}#metroPanel .beatLamp{width:21px}#metroCountLabel .en{display:none}.practiceBar{grid-template-columns:repeat(8,minmax(0,1fr))}@media(orientation:portrait){.practiceBar{grid-template-columns:repeat(4,minmax(0,1fr))}#metroPanel{bottom:32dvh;flex-wrap:wrap}#sPlay:has(#metroPanel:not([hidden])) #stage{bottom:calc(min(32dvh,280px) + 66px)}}@media(orientation:landscape){#sPlay:has(#metroPanel:not([hidden])) #stage{bottom:calc(35% + 48px)}#metroPanel{bottom:34%}}@media(orientation:landscape) and (max-height:400px){#metroPanel{left:auto;right:1%;bottom:36%;width:14%;flex-wrap:wrap}#metroPanel label,#metroPanel button,#metroSpeed{min-height:48px}#sPlay:has(#metroPanel:not([hidden])) #stage{bottom:35%;right:17%}#metroPanel .beatLamp{width:17px}#metroPanel #metroCountLabel{font-size:10px}#sBeat{gap:3px}#beatPet .roomPortrait{width:60px}}#sBeat{justify-content:space-between;gap:12px;padding:10px;background:linear-gradient(#e3f4ffda,#ffe4efdc),var(--c-school-art) center/cover}#sBeat>.bar{flex:none;width:100%}.beatArena{flex:1;min-height:0;width:min(100%,940px);align-self:center;display:grid;grid-template-columns:minmax(110px,28%) minmax(0,1fr);align-items:stretch;gap:12px}.beatCoach,.beatBoard{display:flex;align-items:center;justify-content:center;flex-direction:column;gap:12px;background:#fff8e9;border:3px solid #d8a9bc;border-radius:20px;padding:12px;min-height:0}.beatCoach #beatPet{display:flex;justify-content:center;width:100%}.beatCoach #beatPet .roomPortrait{width:min(100%,190px);max-height:38dvh;aspect-ratio:1}.beatBoard #beatWords{text-align:center;font-size:clamp(15px,3.2vmin,27px)}#beatPart{text-align:center;font-weight:800}#beatMeter{color:#745562}#beatTrack{display:flex;width:100%;max-width:620px;gap:4px}.beatTile{min-width:0;display:grid;justify-items:center;align-items:center;min-height:70px;border:2px solid #d9a7bb;background:#f3dfed;border-radius:12px;color:#77506c;font-size:32px;transition:background .12s,color .12s}.beatTile small{font-size:13px}.beatTile.rest{background:#e7e6e3;color:#888}.beatTile.playing{outline:3px solid #e2a73f;background:#ffedb4}.beatTile.hit{background:#cbe9ca;border-color:#84bd87;color:#356b41}.beatTile.miss{border-style:dashed}.beatBoard #lessonLights .beatLamp{width:clamp(35px,8vmin,70px);font-size:clamp(20px,4vmin,35px)}#sBeat>.row{width:min(100%,780px);align-self:center;gap:8px}#sBeat>.row button{flex:1;min-height:60px}#beatStatus{min-height:38px;text-align:center;font-weight:700}#beatTap{background:#ffda76}#beatTap:disabled{opacity:.55}@media(orientation:portrait){.beatArena{grid-template-columns:minmax(0,1fr);grid-template-rows:minmax(80px,36%) minmax(0,1fr);gap:6px}.beatCoach{flex-direction:row;gap:8px;padding:6px}.beatCoach #beatPet{width:auto}.beatCoach #beatPet .roomPortrait{width:clamp(60px,18vmin,110px)}.beatBoard{gap:6px;padding:8px}.beatTile{min-height:54px;font-size:25px}#sBeat>.row button{font-size:13px}}@media(orientation:landscape) and (max-height:400px){#sBeat{gap:4px;padding:4px}.beatCoach,.beatBoard{gap:4px;padding:5px}.beatCoach #beatPet .roomPortrait{width:65px}.beatTile{min-height:40px;font-size:21px}#sBeat>.row button{min-height:48px}#beatStatus{min-height:25px;font-size:12px}.beatBoard #lessonLights .beatLamp{width:29px}}</style>
+#rMascot.partyStage{display:block;position:relative;overflow:hidden;width:min(85%,360px);height:clamp(64px,18dvh,155px);flex:0 1 auto;border-radius:16px;background:linear-gradient(var(--sky),var(--glow) 80%,#e7bd94 81%)}#rMascot svg{position:relative;width:100%;height:100%;z-index:1}#rMascot .spark{position:absolute;color:#96617d;font: bold 15px Georgia}#rMascot .limb{transform-box:fill-box;transform-origin:50% 10%}.theoryControls{display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:5px}.theoryControls strong{flex-basis:100%;font-size:clamp(14px,3vmin,24px)}.theoryControls button,#libUnit{min-height:48px}#libUnit{max-width:44vw;border-radius:12px;color:#573f38;background:#fff7e7;font-weight:bold} .noteTrail{position:fixed;pointer-events:none;z-index:30;font:700 27px Georgia;filter:drop-shadow(0 1px 0 white)} .practiceBar{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));width:100%}.practiceBar button{min-height:48px;min-width:0;max-width:none}.roomScene{width:min(95%,660px);flex:1;min-height:0;display:flex;align-items:center;justify-content:center;gap:20px;border:3px solid white;border-radius:22px;background:linear-gradient(#d8efffa0,#f9d6e6bb),var(--c-school-art) center/cover}.roomPortrait{width:clamp(80px,24vmin,200px);height:auto}.roomScene #roomDisplay i{width:clamp(38px,12vmin,90px);height:clamp(38px,12vmin,90px);display:block}#sRoom{gap:8px}#roomCount{text-align:center}#roomRewards{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;width:min(95%,700px)}.roomItem{min-height:48px;background:#fff7e8;color:#63465c;padding:5px;border:2px solid #dca6ba;border-radius:14px}.roomItem i{display:block;width:30px;height:30px;margin:auto}.roomItem[aria-pressed=true]{border-color:#c49537;background:#ffedb8}.roomItem:disabled{opacity:.5}.composePanel{max-width:100%;display:grid;gap:5px}.composeNotes{display:flex;flex-wrap:wrap;justify-content:center;gap:3px;min-height:25px}.composeNotes span{border-radius:8px;padding:3px 8px;background:var(--note);color:#452c2c}.composePanel button{min-height:48px;font-size:12px}.concertMode #sPlay{background:radial-gradient(ellipse at 50% 20%,#fff7d3 0%,#ecc9f0 45%,#ad87bd 100%)}.concertMode #sRes{background:radial-gradient(ellipse at 50% 20%,#fff7d3,#efd2f0 55%,#bb95c5)}.concertMode #sPlay:after{content:"";position:absolute;inset:48px 0 auto;height:18px;pointer-events:none;background:repeating-linear-gradient(90deg,#a9699166 0 15px,#eebdd366 15px 30px);clip-path:polygon(0 0,100% 0,100% 55%,0 100%)}@media(orientation:portrait){.practiceBar{grid-template-columns:repeat(4,minmax(0,1fr))}#roomRewards{grid-template-columns:repeat(2,minmax(0,1fr))}}@media(prefers-reduced-motion:reduce){.noteTrail{display:none}}#concertAudience{display:none;pointer-events:none}.concertMode #concertAudience{display:flex;position:absolute;left:2%;right:2%;bottom:34%;justify-content:space-between;align-items:flex-end;padding:0 6px;z-index:0}.audiencePet{width:clamp(24px,6vmin,58px);height:auto;opacity:.92;border:2px solid white}.concertMode #stage{z-index:1}@media(orientation:portrait){.concertMode #concertAudience{bottom:33%;opacity:.7}.audiencePet{width:26px}}@media(orientation:landscape) and (max-height:400px){.concertMode #concertAudience{bottom:36%}}.rhythmBeat{transition:background-color .16s,color .16s}.rhythmBeat.beatLit{background:#ffe5a0!important;color:#734d29;outline:2px solid #c38c42}@media(max-width:500px){.practiceBar button{font-size:11px}.roomItem small{display:block}}@media(orientation:landscape) and (max-height:400px){.practiceBar button i{display:none}.practiceBar button{padding:2px;font-size:11px}.composePanel{gap:2px}.composePanel button{min-height:48px}.composeNotes span{padding:1px 5px}}#sBeat{gap:10px;justify-content:center;background:linear-gradient(#e6f5ff,#ffe4ed);padding:8px}#sBeat #beatPet{flex:0 1 auto;min-height:0}#beatPet .roomPortrait{width:clamp(60px,18vmin,140px)}#beatWords{font-size:clamp(16px,3vmin,25px);text-align:center;max-width:95%}#lessonLights,#metroLights{display:flex;justify-content:center;gap:4px;align-items:center}.beatLamp{display:grid;place-items:center;width:clamp(28px,6vmin,48px);aspect-ratio:1;background:#fff8e8;border:2px solid #d7adbc;border-radius:50%;color:#76515d;font-weight:800}.beatLamp.active{background:#f5c966;border-color:#a77a39;color:#4c352b}.beatLamp.strong.active{background:#ef9b9e}#metroPanel{position:absolute;z-index:4;left:4%;right:4%;bottom:33%;display:flex;align-items:center;justify-content:center;gap:5px;background:#fff7e9;border:2px solid #e2adc4;border-radius:12px;padding:2px;font-size:12px}#metroPanel[hidden]{display:none}#metroPanel button,#metroSpeed,#metroPanel label{min-height:48px;display:flex;align-items:center;justify-content:center;gap:3px}#metroToggle[aria-pressed=true]{background:#ffe099}#metroPanel .beatLamp{width:21px}#metroCountLabel .en{display:none}.practiceBar{grid-template-columns:repeat(8,minmax(0,1fr))}@media(orientation:portrait){.practiceBar{grid-template-columns:repeat(4,minmax(0,1fr))}#metroPanel{bottom:32dvh;flex-wrap:wrap}#sPlay:has(#metroPanel:not([hidden])) #stage{bottom:calc(min(32dvh,280px) + 66px)}}@media(orientation:landscape){#sPlay:has(#metroPanel:not([hidden])) #stage{bottom:calc(35% + 48px)}#metroPanel{bottom:34%}}@media(orientation:landscape) and (max-height:400px){#metroPanel{left:auto;right:1%;bottom:36%;width:14%;flex-wrap:wrap}#metroPanel label,#metroPanel button,#metroSpeed{min-height:48px}#sPlay:has(#metroPanel:not([hidden])) #stage{bottom:35%;right:17%}#metroPanel .beatLamp{width:17px}#metroPanel #metroCountLabel{font-size:10px}#sBeat{gap:3px}#beatPet .roomPortrait{width:60px}}#sBeat{justify-content:space-between;gap:12px;padding:10px;background:linear-gradient(#e3f4ffda,#ffe4efdc),var(--c-school-art) center/cover}#sBeat>.bar{flex:none;width:100%}.beatArena{flex:1;min-height:0;width:min(100%,940px);align-self:center;display:grid;grid-template-columns:minmax(110px,28%) minmax(0,1fr);align-items:stretch;gap:12px}.beatCoach,.beatBoard{display:flex;align-items:center;justify-content:center;flex-direction:column;gap:12px;background:#fff8e9;border:3px solid #d8a9bc;border-radius:20px;padding:12px;min-height:0}.beatCoach #beatPet{display:flex;justify-content:center;width:100%}.beatCoach #beatPet .roomPortrait{width:min(100%,190px);max-height:38dvh;aspect-ratio:1}.beatBoard #beatWords{text-align:center;font-size:clamp(15px,3.2vmin,27px)}#beatPart{text-align:center;font-weight:800}#beatMeter{color:#745562}#beatTrack{display:flex;width:100%;max-width:620px;gap:4px}.beatTile{min-width:0;display:grid;justify-items:center;align-items:center;min-height:70px;border:2px solid #d9a7bb;background:#f3dfed;border-radius:12px;color:#77506c;font-size:32px;transition:background .12s,color .12s}.beatTile small{font-size:13px}.beatTile.rest{background:#e7e6e3;color:#888}.beatTile.playing{outline:3px solid #e2a73f;background:#ffedb4}.beatTile.hit{background:#cbe9ca;border-color:#84bd87;color:#356b41}.beatTile.miss{border-style:dashed}.beatBoard #lessonLights .beatLamp{width:clamp(35px,8vmin,70px);font-size:clamp(20px,4vmin,35px)}#sBeat>.row{width:min(100%,780px);align-self:center;gap:8px}#sBeat>.row button{flex:1;min-height:60px}#beatStatus{min-height:38px;text-align:center;font-weight:700}#beatTap{background:#ffda76}#beatTap:disabled{opacity:.55}@media(orientation:portrait){.beatArena{grid-template-columns:minmax(0,1fr);grid-template-rows:minmax(80px,36%) minmax(0,1fr);gap:6px}.beatCoach{flex-direction:row;gap:8px;padding:6px}.beatCoach #beatPet{width:auto}.beatCoach #beatPet .roomPortrait{width:clamp(60px,18vmin,110px)}.beatBoard{gap:6px;padding:8px}.beatTile{min-height:54px;font-size:25px}#sBeat>.row button{font-size:13px}}@media(orientation:landscape) and (max-height:400px){#sBeat{gap:4px;padding:4px}.beatCoach,.beatBoard{gap:4px;padding:5px}.beatCoach #beatPet .roomPortrait{width:65px}.beatTile{min-height:40px;font-size:21px}#sBeat>.row button{min-height:48px}#beatStatus{min-height:25px;font-size:12px}.beatBoard #lessonLights .beatLamp{width:29px}}
+/* v3.6 */
+.beatTile svg.glyph{height:1.25em;width:auto}
+#beatTap.oops{animation:oops .25s}@keyframes oops{30%{transform:translateX(-5px)}70%{transform:translateX(5px)}}
+#beatPart{font-size:clamp(15px,2.6vmin,24px)}#beatMeter{font-size:clamp(12px,2vmin,18px)}
+.onBeat{margin-top:4px;font-weight:800;color:#2f7a4a}
+@media(min-width:900px) and (min-height:700px){#metroPanel{font-size:16px;left:18%;right:18%;gap:10px}#metroPanel .beatLamp{width:30px}#sBeat>.row button{min-height:76px;font-size:18px}#beatTap{flex:2!important}}
+</style>
 </head>
 <body>
 
@@ -489,7 +496,7 @@ var ZY={"水":"ㄕㄨㄟˇ","豚":"ㄊㄨㄣˊ","貓":"ㄇㄠ","熊":"ㄒㄩㄥ�
 "拿":"ㄋㄚˊ","球":"ㄑㄧㄡˊ","每":"ㄇㄟˇ","都":"ㄉㄡ","幾":"ㄐㄧˇ","給":"ㄍㄟˇ","人":"ㄖㄣˊ","月":"ㄩㄝˋ","最":"ㄗㄨㄟˋ","適":"ㄕˋ","合":"ㄏㄜˊ","先":"ㄒㄧㄢ","慢":"ㄇㄢˋ",
 "地":"ㄉㄧˋ","圖":"ㄊㄨˊ","我":"ㄨㄛˇ","母":"ㄇㄨˇ","把":"ㄅㄚˇ","機":"ㄐㄧ","橫":"ㄏㄥˊ","過":"ㄍㄨㄛˋ","星":"ㄒㄧㄥ","關":"ㄍㄨㄢ","對":"ㄉㄨㄟˋ","了":"˙ㄌㄜ","就":"ㄐㄧㄡˋ"};
 Object.assign(ZY,{"返":"ㄈㄢˇ","回":"ㄏㄨㄟˊ","頁":"ㄧㄝˋ","理":"ㄌㄧˇ","主":"ㄓㄨˇ","題":"ㄊㄧˊ","文":"ㄨㄣˊ","穩":"ㄨㄣˇ","定":"ㄉㄧㄥˋ","踏":"ㄊㄚˋ","腳":"ㄐㄧㄠˇ","門":"ㄇㄣˊ","雨":"ㄩˇ","敲":"ㄑㄧㄠ","窗":"ㄔㄨㄤ","散":"ㄙㄢˋ","早":"ㄗㄠˇ","安":"ㄢ","鼓":"ㄍㄨˇ","較":"ㄐㄧㄠˋ","強":"ㄑㄧㄤˊ","巡":"ㄒㄩㄣˊ","遊":"ㄧㄡˊ","靠":"ㄎㄠˋ","岸":"ㄢˋ","隊":"ㄉㄨㄟˋ","長":"ㄔㄤˊ","紙":"ㄓˇ","兵":"ㄅㄧㄥ","頭":"ㄊㄡˊ","圓":"ㄩㄢˊ","舞":"ㄨˇ","轉":"ㄓㄨㄢˇ","圈":"ㄑㄩㄢ","蒲":"ㄆㄨˊ","公":"ㄍㄨㄥ","英":"ㄧㄥ","鞦":"ㄑㄧㄡ","韆":"ㄑㄧㄢ","符":"ㄈㄨˊ","繼":"ㄐㄧˋ","續":"ㄒㄩˋ","雲":"ㄩㄣˊ","朵":"ㄉㄨㄛˇ","飄":"ㄆㄧㄠ","伸":"ㄕㄣ","懶":"ㄌㄢˇ","腰":"ㄧㄠ","池":"ㄔˊ","塘":"ㄊㄤˊ","倒":"ㄉㄠˋ","影":"ㄧㄥˇ","全":"ㄑㄩㄢˊ","空":"ㄎㄨㄥ","心":"ㄒㄧㄣ","沒":"ㄇㄟˊ","桿":"ㄍㄢˇ","裡":"ㄌㄧˇ","山":"ㄕㄢ","谷":"ㄍㄨˇ","燈":"ㄉㄥ","塔":"ㄊㄚˇ","亮":"ㄌㄧㄤˋ","晚":"ㄨㄢˇ","森":"ㄙㄣ","林":"ㄌㄧㄣˊ","箏":"ㄓㄥ","飛":"ㄈㄟ","遠":"ㄩㄢˇ","八":"ㄅㄚ","松":"ㄙㄨㄥ","鼠":"ㄕㄨˇ","咪":"ㄇㄧ","追":"ㄓㄨㄟ","珠":"ㄓㄨ","樓":"ㄌㄡˊ","梯":"ㄊㄧ","屋":"ㄨ","簷":"ㄧㄢˊ","級":"ㄐㄧˊ","與":"ㄩˇ","跳":"ㄊㄧㄠˋ","隔":"ㄍㄜˊ","壁":"ㄅㄧˋ","跨":"ㄎㄨㄚˋ","石":"ㄕˊ","路":"ㄌㄨˋ","青":"ㄑㄧㄥ","蛙":"ㄨㄚ","河":"ㄏㄜˊ","坡":"ㄆㄛ","滑":"ㄏㄨㄚˊ","鳥":"ㄋㄧㄠˇ","枝":"ㄓ","問":"ㄨㄣˋ","前":"ㄑㄧㄢˊ","旋":"ㄒㄩㄢˊ","律":"ㄌㄩˋ","信":"ㄒㄧㄣˋ","傘":"ㄙㄢˇ","話":"ㄏㄨㄚˋ","解":"ㄐㄧㄝˇ","弦":"ㄒㄧㄢˊ","爬":"ㄆㄚˊ","玻":"ㄅㄛ","璃":"ㄌㄧˊ","階":"ㄐㄧㄝ","花":"ㄏㄨㄚ","園":"ㄩㄢˊ","彩":"ㄘㄞˇ","虹":"ㄏㄨㄥˊ","拱":"ㄍㄨㄥˇ","木":"ㄇㄨˋ","馬":"ㄇㄚˇ","附":"ㄈㄨˋ","讓":"ㄖㄤˋ","原":"ㄩㄢˊ","半":"ㄅㄢˋ","短":"ㄉㄨㄢˇ","郵":"ㄧㄡˊ","差":"ㄔㄞ","嘉":"ㄐㄧㄚ","年":"ㄋㄧㄢˊ","華":"ㄏㄨㄚˊ","整":"ㄓㄥˇ","名":"ㄇㄧㄥˊ","物":"ㄨˋ","所":"ㄙㄨㄛˇ","首":"ㄕㄡˇ","雙":"ㄕㄨㄤ","連":"ㄌㄧㄢˊ","派":"ㄆㄞˋ","踢":"ㄊㄧ","躍":"ㄩㄝˋ","煙":"ㄧㄢ","火":"ㄏㄨㄛˇ","謝":"ㄒㄧㄝˋ","幕":"ㄇㄨˋ","太":"ㄊㄞˋ"});
-var ZY_PHRASES={"隊長":["ㄉㄨㄟˋ","ㄓㄤˇ"],"長音":["ㄔㄤˊ","ㄧㄣ"],"長歌":["ㄔㄤˊ","ㄍㄜ"],"旋轉":["ㄒㄩㄢˊ","ㄓㄨㄢˇ"],"一拍":["ㄧˋ","ㄆㄞ"],"一次":["ㄧˊ","ㄘˋ"],"一個":["ㄧˊ","˙ㄍㄜ"],"音樂":["ㄧㄣ","ㄩㄝˋ"],"快樂":["ㄎㄨㄞˋ","ㄌㄜˋ"],"樂句":["ㄩㄝˋ","ㄐㄩˋ"],"和弦":["ㄏㄜˊ","ㄒㄧㄢˊ"],"彈琴":["ㄊㄢˊ","ㄑㄧㄣˊ"],"彈珠":["ㄉㄢˋ","ㄓㄨ"],"名字":["ㄇㄧㄥˊ","˙ㄗ"]};
+var ZY_PHRASES={"差一":["ㄔㄚ","ㄧˋ"],"隊長":["ㄉㄨㄟˋ","ㄓㄤˇ"],"長音":["ㄔㄤˊ","ㄧㄣ"],"長歌":["ㄔㄤˊ","ㄍㄜ"],"旋轉":["ㄒㄩㄢˊ","ㄓㄨㄢˇ"],"一拍":["ㄧˋ","ㄆㄞ"],"一次":["ㄧˊ","ㄘˋ"],"一個":["ㄧˊ","˙ㄍㄜ"],"音樂":["ㄧㄣ","ㄩㄝˋ"],"快樂":["ㄎㄨㄞˋ","ㄌㄜˋ"],"樂句":["ㄩㄝˋ","ㄐㄩˋ"],"和弦":["ㄏㄜˊ","ㄒㄧㄢˊ"],"彈琴":["ㄊㄢˊ","ㄑㄧㄣˊ"],"彈珠":["ㄉㄢˋ","ㄓㄨ"],"名字":["ㄇㄧㄥˊ","˙ㄗ"]};
 Object.assign(ZY,{"房":"ㄈㄤˊ","帶":"ㄉㄞˋ","獎":"ㄐㄧㄤˇ","盃":"ㄅㄟ","會":"ㄏㄨㄟˋ","創":"ㄔㄨㄤˋ","作":"ㄗㄨㄛˋ","復":"ㄈㄨˋ","清":"ㄑㄧㄥ","已":"ㄧˇ","或":"ㄏㄨㄛˋ","程":"ㄔㄥˊ","金":"ㄐㄧㄣ","課":"ㄎㄜˋ","己":"ㄐㄧˇ"});
 Object.assign(ZY,{"速":"ㄙㄨˋ","度":"ㄉㄨˋ","休":"ㄒㄧㄡ","器":"ㄑㄧˋ","預":"ㄩˋ"});
 ZY["播"]="ㄅㄛ";
@@ -517,6 +524,8 @@ function label(n){return n==="c"?"C↑":n==="A#"?"B♭":n;}
 function freq(n){return 261.63*Math.pow(2,SEMI[n]/12);}
 
 /* ---------- piano sound + menu music (Web Audio) ---------- */
+/* iPhone: play through the ring/silent switch (Safari 17+), so beats and notes are heard */
+try{if(navigator.audioSession)navigator.audioSession.type="playback";}catch(e){}
 var musicOn=false,musicT=null, audioNodes=new Set(), timers=new Set(); function schedule(fn,ms){var id=setTimeout(function(){timers.delete(id);fn();},ms);timers.add(id);return id;} var rec=null,recRequest=0,recordings={};function stopMission(){stopMetro();document.querySelectorAll(".noteTrail").forEach(e=>e.remove());recRequest++;stopRecording();var player=$("recordAudio");if(player)player.pause();timers.forEach(clearTimeout);timers.clear();audioNodes.forEach(function(o){try{o.stop();}catch(e){}});audioNodes.clear();hush();glow([]);Object.values(KEYS).forEach(function(k){k.classList.remove("down","ok","bad");});P=null;}
 function tone(n,when,dur,vol,release){try{if(KAKit.muted())return;var ac=KAKit.ac();if(!ac)return;if(ac.state==="interrupted")ac.resume().catch(function(){});
   var tail=release===undefined?.9:release,t=ac.currentTime+(when||0),f=freq(n),g=ac.createGain(),lp=ac.createBiquadFilter();lp.type="lowpass";lp.frequency.value=3200;
@@ -858,7 +867,7 @@ var theoryUnits=[
    [
     "玻璃階梯",
     "Glass Staircase",
-    "C E G/F A c/G E C/D G C"
+    "C E G/F A c/D G B/C3"
    ],
    [
     "風鈴花園",
@@ -1045,7 +1054,7 @@ function beatLights(where,count,active){
  var el=$(where);el.innerHTML=Array.from({length:count},(_,i)=>'<span class="beatLamp'+(i===active?' active':'')+(i===0?' strong':'')+'">'+(i+1)+'</span>').join("");
 }
 async function startMetro(){
- stopMetro();if(!P||P.phase!=="song"||P.busy)return;
+ stopMetro();if(!P||P.phase!=="song"||P.busy)return;P.tStart=null;P.onTime=0;P.timed=0;
  var session=P,request=metroRequest;var audible=await ensureBeatAudio();if(request!==metroRequest||P!==session||session.phase!=="song")return;if(!audible){msg("Sound unavailable. Tap metronome again.","聲音無法播放，再點節拍器。");return;}var meter=currentMeter(),interval=60000/beatTempo();metroOn=true;metroBeat=0;
  $("metroToggle").setAttribute("aria-pressed","true");
  if($("metroCountIn").checked){session.countingIn=true;session.busy=true;}
@@ -1053,7 +1062,7 @@ async function startMetro(){
  function tick(){
   if(!metroOn||P!==session||session.phase!=="song"){stopMetro();return;}
   var count=metroBeat%meter;
-  if(session.countingIn&&metroBeat>=meter){session.countingIn=false;session.busy=false;}
+  if(session.countingIn&&metroBeat>=meter){session.countingIn=false;session.busy=false;if(session.k===0){session.tStart=performance.now();session.onTime=0;session.timed=0;}}
   beatLights("metroLights",meter,count);clickBeat(count===0);if(session.countingIn)msg("Ready "+(count+1),"準備 "+(count+1));else if(metroBeat===meter&&$("metroCountIn").checked)drawSong();
   if(count===0)petDance();
   metroBeat++;metroNext+=interval;
@@ -1084,7 +1093,7 @@ function beatLesson(){
   $("beatDemo").hidden=true;$("beatDemo").innerHTML=T("Hear again","再聽一次");$("beatListen").innerHTML=T("Listen","聽一聽");$("beatTap").innerHTML=T("Tap here","拍這裡");$("beatNext").innerHTML=step===order.length-1?T("Finish","完成"):T("Next","下一步");
   $("beatTap").disabled=true;$("beatNext").disabled=true;$("beatListen").disabled=false;
   beatLights("lessonLights",x.meter,-1);
-  $("beatTrack").innerHTML=x.pattern.map((d,i)=>'<div class="beatTile'+(x.rest===i?' rest':'')+'" style="flex:'+d+'"><span>'+ (x.rest===i?'𝄽':d===.5?'♪':d===2?'𝅗𝅥':'♩')+'</span><small>'+d+'</small></div>').join("");
+  $("beatTrack").innerHTML=x.pattern.map((d,i)=>'<div class="beatTile'+(x.rest===i?' rest':'')+'" style="flex:'+d+'"><span>'+noteGlyph(d,x.rest===i)+'</span><small>'+d+'</small></div>').join("");
   status("Listen first, then play along.","先聽，再跟著拍。");say(x.text[0],x.text[1]);
  }
  function pulse(index){
@@ -1093,9 +1102,11 @@ function beatLesson(){
  }
  function tile(i,cls){var t=$("beatTrack").children[i];if(t)t.classList.add(cls);}
  function clearTiles(){Array.from($("beatTrack").children).forEach(t=>t.classList.remove("playing","hit","miss"));}
- function events(x){var offset=0;return x.pattern.map((d,i)=>{var event={offset,d,i,rest:x.rest===i};offset+=d;return event;});}
+ // practice plays the bar twice (more taps = random tapping can't pass by luck); e.i is unique, e.t is the tile
+ function events(x,reps){var out=[],offset=0;for(var r=0;r<reps;r++)x.pattern.forEach((d,t)=>{out.push({offset,d,i:out.length,t,bar:r,rest:x.rest===t});offset+=d;});return out;}
+ var reps=1,tol=.3,errSum=0;
  function scheduleRun(practice){
-  if(P!==session)return;var token=++run,x=item(),list=events(x),total=x.pattern.reduce((a,b)=>a+b,0);
+  if(P!==session)return;var token=++run,x=item();reps=practice?2:1;var list=events(x,reps),total=list.reduce((a,e)=>a+e.d,0);errSum=0;
   interval=60000/x.bpm;mode=practice?"practice":"demo";clearTiles();hits=new Set();extraTaps=0;
   var lead=practice?x.meter:0;startAt=performance.now()+120+lead*interval;
   targets=list.filter(t=>!t.rest);
@@ -1107,16 +1118,21 @@ function beatLesson(){
   list.forEach(e=>{
    let offset=120+(lead+e.offset)*interval;
    if(!practice&&!e.rest)tone("C",offset/1000,e.d*interval/1000*.75,.25,.04);
-   at(offset,()=>{Array.from($("beatTrack").children).forEach(t=>t.classList.remove("playing"));tile(e.i,"playing");});
+   at(offset,()=>{if(e.t===0&&e.bar>0)clearTiles();Array.from($("beatTrack").children).forEach(t=>t.classList.remove("playing"));tile(e.t,"playing");});
   });
   if(practice)at(120+lead*interval-interval*.25,()=>{$("beatTap").disabled=false;});
   at(120+(lead+total)*interval+interval*.3,()=>{
    beatLights("lessonLights",x.meter,-1);$("beatTap").disabled=true;session.busy=false;
    if(!practice){mode="ready";$("beatDemo").hidden=false;$("beatDemo").disabled=false;$("beatListen").innerHTML=T("Play together","一起拍");$("beatListen").disabled=false;status("Now follow the beat.","換你，跟著拍子！");return;}
    mode="result";$("beatDemo").hidden=false;$("beatDemo").disabled=false;$("beatListen").innerHTML=T("Try again","再玩一次");$("beatListen").disabled=false;
-   targets.forEach(e=>{if(!hits.has(e.i))tile(e.i,"miss");});
-   var passed=kid==="milo"?hits.size>=2:hits.size>=Math.ceil(targets.length*.7)&&extraTaps<=1;
-   $("beatNext").disabled=false;status((passed?"Great rhythm!":"Nice try! Play again or move on.")+" "+hits.size+"/"+targets.length,(passed?"節奏很棒！":"很棒，再玩一次或下一步。")+" "+hits.size+"/"+targets.length);
+   targets.forEach(e=>{if(e.bar===reps-1&&!hits.has(e.i))tile(e.t,"miss");});
+   var need=Math.ceil(targets.length*(kid==="milo"?.6:.75)),allow=kid==="milo"?2:1,meanErr=hits.size?errSum/hits.size:1,
+    tooMany=extraTaps>allow,few=hits.size<need,loose=kid!=="milo"&&meanErr>tol*.6,passed=!tooMany&&!few&&!loose,score=" "+hits.size+"/"+targets.length;
+   $("beatNext").disabled=false;
+   if(passed)status("Great rhythm!"+score,"節奏很棒！"+score);
+   else if(tooMany)status("Extra taps! Tap only when a light turns on."+score,"多拍了！燈亮時才拍。"+score);
+   else if(few)status("Some beats were missed. Listen, then try again."+score,"漏掉幾拍，再聽一次試試看。"+score);
+   else status("Close! Tap right on the light."+score,"差一點！燈一亮就拍。"+score);
    if(passed)petDance("beatPet");
    if(!TEST)try{KA.answer({q:x.en,qid:"beat-"+order[step],given:hits.size+"/"+targets.length,expected:targets.length,correct:passed,tryNo:1,topic:"beat timing"});}catch(e){}
   });
@@ -1127,16 +1143,27 @@ function beatLesson(){
   if(!audible){session.busy=false;$("beatDemo").disabled=false;$("beatListen").disabled=false;status("Sound unavailable. Tap again.","聲音無法播放，再點一次。");return;}scheduleRun(practice);
  };
  $("beatDemo").onclick=function(){if(session.busy)return;mode="idle";$("beatListen").click();};
- $("beatTap").onclick=function(){
+ function beatTap(ev){
   if(mode!=="practice"||$("beatTap").disabled)return;
-  var elapsed=(performance.now()-startAt)/interval,tolerance=kid==="milo"?.65:kid==="lucas"?.38:.28;
-  var nearest=targets.filter(e=>!hits.has(e.i)&&Math.abs(e.offset-elapsed)<=tolerance).sort((a,b)=>Math.abs(a.offset-elapsed)-Math.abs(b.offset-elapsed))[0];
-  if(nearest){hits.add(nearest.i);tile(nearest.i,"hit");tone("E",0,.12,.26,.06);}else{extraTaps++;}
- };
+  // judge the moment the finger lands (pointerdown), minus the speaker delay (Bluetooth can add 0.1-0.3 s)
+  var lat=0;try{var ac=KAKit.ac();lat=Math.min(300,((ac.outputLatency||0)+(ac.baseLatency||0))*1000);}catch(e){}
+  var when=ev&&ev.timeStamp>0&&Math.abs(ev.timeStamp-performance.now())<1000?ev.timeStamp:performance.now();
+  var elapsed=(when-lat-startAt)/interval;tol=kid==="milo"?.4:kid==="lucas"?.3:.22;
+  var nearest=targets.filter(e=>!hits.has(e.i)&&Math.abs(e.offset-elapsed)<=tol).sort((a,b)=>Math.abs(a.offset-elapsed)-Math.abs(b.offset-elapsed))[0];
+  if(nearest){hits.add(nearest.i);errSum+=Math.abs(nearest.offset-elapsed);tile(nearest.t,"hit");tone("E",0,.12,.26,.06);}else{extraTaps++;var b=$("beatTap");b.classList.remove("oops");void b.offsetWidth;b.classList.add("oops");}
+ }
+ $("beatTap").onpointerdown=function(e){e.preventDefault();beatTap(e);};
+ $("beatTap").onclick=function(e){if(e.detail===0)beatTap(e);}; // keyboard Enter/Space
  $("beatNext").onclick=function(){if(mode!=="result")return;if(++step<order.length)reset();else{kd.beatLessonDone=true;db.save();mode="done";$("beatPart").innerHTML=T("Beat adventure complete!","拍子探險完成！");status("You can count the beat in a song.","你可以跟著歌曲數拍子了！");$("beatTrack").replaceChildren();$("beatListen").disabled=true;$("beatDemo").hidden=true;$("beatNext").innerHTML=T("Map","地圖");$("beatNext").onclick=map;petDance("beatPet");}};
  reset();
 }
 
+
+/* small SVG note and rest shapes (music-symbol fonts are missing on some devices) */
+function noteGlyph(d,rest){var h='<svg viewBox="0 0 26 40" aria-hidden="true" class="glyph">';
+ if(rest)h+=d>=2?'<path d="M1 24h24" stroke="currentColor" stroke-width="1.6"/><rect x="7" y="17" width="12" height="7" fill="currentColor"/>':'<path d="M11 6l6 8-5 6 6 8c-5-2-8 0-5 6-6-4-4-9 1-8l-6-8 5-6z" fill="currentColor"/>';
+ else{h+='<ellipse cx="10" cy="31" rx="6.5" ry="4.6" transform="rotate(-20 10 31)" fill="'+(d>=2?'none':'currentColor')+'" stroke="currentColor" stroke-width="2"/><path d="M16 30V5" stroke="currentColor" stroke-width="2"/>';if(d<1)h+='<path d="M16 5q9 6 5 15" fill="none" stroke="currentColor" stroke-width="2.4"/>';}
+ return h+'</svg>';}
 function setupFun(){
  $("beatBtn").innerHTML='<i class=art-drum></i>'+T("Beat adventure","拍子探險");$("beatBtn").onclick=beatLesson;$("beatBack").onclick=map;
  $("metroToggle").innerHTML=T("Metronome","節拍器");$("metroToggle").onclick=function(){if(metroOn)stopMetro();else startMetro();};$("metroSpeed").onchange=function(){if(metroOn)startMetro();};$("metroCountLabel").innerHTML=T("Count in","預備拍");
@@ -1173,14 +1200,15 @@ function flash(n,cls){var k=KEYS[n];if(!k)return;k.classList.add(cls);schedule(f
 /* ---------- staff (SVG) ---------- */
 var STEP={C:0,D:1,E:2,F:3,G:4,A:5,B:6,c:7,"A#":6};
 var CLEF='<path d="M21 90 Q14 95 11 89 Q10 84 16 84 Q20 85 19 90 L15 22 Q14 9 21 8 Q28 11 23 25 Q18 36 9 45 Q2 55 7 65 Q13 74 22 71 Q30 67 28 59 Q26 51 18 52 Q11 54 14 63" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"/>';
-function staff(ns,o){o=o||{};var gap=o.gap||34,W=46+ns.length*gap+12,s='<svg viewBox="0 0 '+W+' 100" style="color:#63465c;height:100%;width:'+W*2.2+'px">';
+function staff(ns,o){o=o||{};var gap=o.gap||34,x0=o.timeSig&&o.meter?66:52,W=x0-6+ns.length*gap+12,s='<svg viewBox="0 0 '+W+' 100" style="color:#63465c;height:100%;width:'+W*2.2+'px">';
   for(var l=0;l<5;l++)s+='<line x1="2" x2="'+(W-4)+'" y1="'+(30+l*10)+'" y2="'+(30+l*10)+'" stroke="#775a70" stroke-width="1.2"/>';
   s+=CLEF;
-  ns.forEach(function(n,i){var x=52+i*gap,y=70-(STEP[n]-2)*5,c=i<(o.done||0)?"#337b4d":(i===o.now?"#a96a12":(o.col?({C:"#b54654",D:"#b46a21",E:"#a47b12",F:"#367e48",G:"#257a8d",A:"#4656a5",B:"#8c409c",c:"#b54654","A#":"#7846a6"}[n]||"#63465c"):"#63465c"));
+  var acc=o.beat0||0;if(o.meter&&o.timeSig)s+='<text x="40" y="49" font-size="17" font-weight="900" text-anchor="middle" fill="#63465c">'+o.meter+'</text><text x="40" y="69" font-size="17" font-weight="900" text-anchor="middle" fill="#63465c">4</text>';
+  ns.forEach(function(n,i){var x=x0+i*gap,y=70-(STEP[n]-2)*5,c=i<(o.done||0)?"#337b4d":(i===o.now?"#a96a12":(o.col?({C:"#b54654",D:"#b46a21",E:"#a47b12",F:"#367e48",G:"#257a8d",A:"#4656a5",B:"#8c409c",c:"#b54654","A#":"#7846a6"}[n]||"#63465c"):"#63465c"));
     if(n==="A#")s+='<text x="'+(x-13)+'" y="'+(y+4)+'" font-size="14" fill="#63465c">♭</text>';if(n==="C")s+='<line x1="'+(x-10)+'" x2="'+(x+10)+'" y1="80" y2="80" stroke="#775a70" stroke-width="1.4"/>';
     var dur=o.durations?o.durations[i]:1,up=STEP[n]<6;if(dur<4)s+='<line x1="'+(up?x+6:x-6)+'" x2="'+(up?x+6:x-6)+'" y1="'+y+'" y2="'+(up?y-30:y+30)+'" stroke="'+c+'" stroke-width="1.6"/>';
     s+='<ellipse cx="'+x+'" cy="'+y+'" rx="6.6" ry="4.8" transform="rotate(-20 '+x+' '+y+')" fill="'+(dur>=2?"none":c)+'" stroke="'+c+'" stroke-width="1.4"/>';
-    if(dur%1===.5&&dur>=1)s+='<circle cx="'+(x+10)+'" cy="'+y+'" r="1.6" fill="'+c+'"/>';if(dur<1)s+='<path d="M'+(up?x+6:x-6)+' '+(up?y-30:y+30)+' q 12 9 5 15" fill="none" stroke="'+c+'" stroke-width="2"/>';if(o.names)s+='<text x="'+x+'" y="97" fill="'+COL[n]+'" font-size="9" font-weight="800" text-anchor="middle">'+label(n)+'</text>';});
+    if((dur%1===.5&&dur>=1)||dur===3)s+='<circle cx="'+(x+10)+'" cy="'+y+'" r="1.6" fill="'+c+'"/>';if(dur<1)s+='<path d="M'+(up?x+6:x-6)+' '+(up?y-30:y+30)+' q 12 9 5 15" fill="none" stroke="'+c+'" stroke-width="2"/>';if(o.meter&&o.durations){acc+=dur;if(Math.abs(acc/o.meter-Math.round(acc/o.meter))<1e-6)s+='<line x1="'+(x+gap/2)+'" x2="'+(x+gap/2)+'" y1="30" y2="70" stroke="#4d3547" stroke-width="2"/>';}if(o.names)s+='<text x="'+x+'" y="97" fill="'+COL[n]+'" font-size="9" font-weight="800" text-anchor="middle">'+label(n)+'</text>';});
   return s+"</svg>";}
 
 /* ---------- play ---------- */
@@ -1276,7 +1304,7 @@ async function startRecording(){if(rec||!P||P.phase!=="studio")return;var owner=
 function stopRecording(){recRequest++;var obj=rec;if(!obj)return;clearTimeout(obj.timer);if(obj.recorder.state!=="inactive")try{obj.recorder.stop();}catch(e){}obj.stream.getTracks().forEach(function(t){t.stop();});if(P&&P.phase==="studio"&&$("recordStatus"))$("recordStatus").innerHTML=T("Saving recording…","儲存錄音中…");}
 function saveRecording(){var saved=recordings[kid];if(!saved)return;var a=document.createElement("a"),ext=/mp4|aac/.test(saved.blob.type)?"m4a":/ogg/.test(saved.blob.type)?"ogg":"webm";a.href=saved.url;a.download="Piano-Pals-"+kid+"-"+Date.now()+"."+ext;document.body.appendChild(a);a.click();a.remove();}
 function extra(mode){
- music(false);stopMission();P={phase:mode,busy:false,say:null};show("sPlay");$("playT").textContent=mode==="explore"?"Free play":"Rhythm lab";setProg(0);msg();kbMode({col:true,lab:true});
+ music(false);stopMission();P={phase:mode,busy:false,say:null};show("sPlay");$("playT").innerHTML=mode==="explore"?T("Free play","自由彈琴"):T("Rhythm lab","節奏練習");setProg(0);msg();kbMode({col:true,lab:true});
  if(mode==="explore"){prompt("Compare middle C and high C.","聽聽中央 C 和高音 C。",true);$("show").innerHTML='<div class="extra"><div class="big" style="--c:#ffd43b">♫</div><button class="cta" id="exploreDemo">'+T("Hear low and high","聽高低音")+'</button></div>';$("exploreDemo").onclick=function(){tone("C",0,.4);tone("c",.65,.4);glow(["C","c"]);later(function(){glow([]);},1300);};}
  else{P.pattern=kid==="milo"?[1,1,2,1]:kid==="lucas"?[1,1,2,.5,.5,1]:[1,.5,.5,1,2,1];P.beat=kid==="milo"?850:kid==="lucas"?700:600;P.hits=0;P.index=0;P.last=null;P.ready=false;rhythmDraw();}}
 function explorePress(n){var en=n==="C"?"Middle C":n==="c"?"High C":label(n);msg(en,n==="C"?"中央 C":n==="c"?"高音 C":label(n));glow([n]);}
@@ -1293,16 +1321,21 @@ function song(){var m=P.m;P.phase="song";$("metroPanel").hidden=false;P.notes=pa
   else if(kid==="lucas")prompt("Play the letters.","照字母彈琴。",true);
   else prompt("Read the music. Count the beats.","看譜彈琴，數拍子。",true);
   drawSong();}
+var BARRED=["hcb","mary","ode","twinkle","jingle","tiger","bee","clair"]; // songs whose bars line up exactly, so bar lines are drawn
 function drawSong(){var ns=P.notes,k=P.k,per=8,st=Math.floor(k/per)*per,win=ns.slice(st,st+per).map(function(x){return x.n;});
-  if(kid==="nora")$("show").innerHTML=staff(win,{now:k-st,done:k-st,gap:30,durations:ns.slice(st,st+per).map(function(x){return x.d;})});
+  if(kid==="nora"){var barred=P.m.unit!==undefined||BARRED.indexOf(P.m.song)>=0,b0=ns.slice(0,st).reduce(function(t,x){return t+x.d;},0);$("show").innerHTML=staff(win,{now:k-st,done:k-st,gap:30,durations:ns.slice(st,st+per).map(function(x){return x.d;}),meter:barred?currentMeter():0,beat0:b0,timeSig:barred&&st===0});}
   else $("show").innerHTML='<div class="bub">'+win.map(function(n,i){return '<span class="'+(i<k-st?"done":i===k-st?"now":"")+'" style="--c:'+COL[n]+'">'+(kid==="milo"?"":label(n))+'</span>';}).join("")+'</div>';
   setProg(k/ns.length);if(ns[k]){var dur=ns[k].d;msg(dur===1?"One beat":dur===.5?"Half a beat":"Count "+dur+" beats",dur===1?"一拍":dur===.5?"半拍":"數 "+dur+" 拍");}
   if(P.m.unit!==undefined&&ns[k]){var meter=theoryUnits[P.m.unit].meter,elapsed=ns.slice(0,k).reduce(function(t,x){return t+x.d;},0),beat=1+Math.floor(elapsed%meter),d=ns[k].d;
  var values={"0.5":["Eighth","八分"],1:["Quarter","四分"],1.5:["Dotted quarter","附點四分"],2:["Half","二分"],3:["Dotted half","附點二分"],4:["Whole","全"]};
  var v=values[d];if(kid==="milo")msg("Play for "+d+" beats","彈 "+d+" 拍");else msg("Beat "+beat+" · "+v[0]+" note","第 "+beat+" 拍 · "+v[1]+"音符");}
   var cur=ns[k]&&ns[k].n;glow(cur&&(kid==="milo"||P.noteMiss>=(kid==="lucas"?1:2))?[cur]:[]);}
+/* timing check: with the metronome on, each right note is also checked against the beat grid */
+function timeNote(){var p=P;if(!metroOn||p.countingIn||kid==="milo")return;var now=performance.now(),iv=60000/beatTempo(),before=p.notes.slice(0,p.k).reduce(function(t,x){return t+x.d;},0);
+ if(p.tStart==null){if(p.k!==0)return;p.tStart=now;p.onTime=0;p.timed=0;}
+ var err=Math.abs(now-(p.tStart+before*iv))/iv;p.timed++;if(err<=(kid==="nora"?.25:.35))p.onTime++;}
 function songPress(n){if(!P.notes[P.k])return;var want=P.notes[P.k].n;
-  if(n===want){try{if(!TEST)KA.answer({q:P.m.en,qid:P.m.id+":"+((P.section||0)+P.k),given:n,expected:want,correct:true,tryNo:P.noteMiss+1,topic:"song note"});}catch(e){}P.k++;P.noteMiss=0;if(P.k>=P.notes.length){petDance();P.busy=true;glow([]);setProg(1);msg(kid==="milo"?"Great musical phrase!":"You played the whole song!",kid==="milo"?"很棒的小樂句！":"你彈完整首歌了！");KAKit.sfx("win");later(finish,900);return;}drawSong();return;}
+  if(n===want){timeNote();try{if(!TEST)KA.answer({q:P.m.en,qid:P.m.id+":"+((P.section||0)+P.k),given:n,expected:want,correct:true,tryNo:P.noteMiss+1,topic:"song note"});}catch(e){}P.k++;P.noteMiss=0;if(P.k>=P.notes.length){petDance();P.busy=true;glow([]);setProg(1);msg(kid==="milo"?"Great musical phrase!":"You played the whole song!",kid==="milo"?"很棒的小樂句！":"你彈完整首歌了！");KAKit.sfx("win");later(finish,900);return;}drawSong();return;}
   P.miss++;P.noteMiss++;try{if(!TEST)KA.answer({q:P.m.en,qid:P.m.id+":"+((P.section||0)+P.k),given:n,expected:want,correct:false,tryNo:P.noteMiss,topic:"song note"});}catch(e){}flash(n,"bad");drawSong();}
 
 function playSong(key,onEnd){stopMission();var ns=parse(SONGS[key]),t=0,beat=0.42;ns.forEach(function(x){var tt=t;tone(x.n,tt,x.d*beat);schedule(function(){glow([x.n]);},tt*1000);t+=x.d*beat;});
@@ -1367,8 +1400,9 @@ function finish(){if(!P||P.phase==="result")return;stopMetro();var m=P.m,stars;P
   var name=KIDN[kid];show("sRes");
   $("rMascot").classList.remove("partyStage");$("rMascot").replaceChildren();if(petFor(kid)&&(m.kind==="song"?P.k>=P.notes.length:P.ri>=P.rounds.length))celebrateLesson(petFor(kid));$("rStars").innerHTML=[0,1,2].map(function(i){return '<i class=art-star style="opacity:'+(i<stars?1:.25)+'"></i>';}).join("");
   $("rTitle").innerHTML=T(stars===3?"Amazing, "+name+"!":"Well done, "+name+"!",(stars===3?"太棒了":"很棒")+"，"+name+"！");
-  $("rTip").innerHTML="<i class=art-piano></i> "+T("Try it on a real piano: "+m.tip[0],m.tip[1]);if(kid==="milo"&&m.kind==="song"&&m.unit===undefined)$("rTip").innerHTML+=" · "+T("Phrase "+(Math.floor(P.section/5)+1)+" / "+Math.ceil(P.fullLength/5),"小樂句 "+(Math.floor(P.section/5)+1)+" / "+Math.ceil(P.fullLength/5));if(stars===1&&!P.fromLibrary&&!P.firstSteps&&kid!=="milo")$("rTip").innerHTML+=" · "+T("Practice again to unlock the next mission.","再練習一次，開啟下一關。");
-  var fromLibrary=P.fromLibrary,nx=fromLibrary||P.i>=CORE-1?null:M[P.i+1],h='<button class="b2" id="rAgain"><i class=art-repeat></i> '+T(kid==="milo"&&m.kind==="song"&&P.k>=P.notes.length&&P.section+P.notes.length<P.fullLength?"Next phrase":"Again",kid==="milo"&&m.kind==="song"&&stars>=2&&P.section+P.notes.length<P.fullLength?"下一個樂句":"再一次")+'</button>';
+  $("rTip").innerHTML="<i class=art-piano></i> "+T("Try it on a real piano: "+m.tip[0],m.tip[1]);if(kid==="milo"&&m.kind==="song"&&m.unit===undefined)$("rTip").innerHTML+=" · "+T("Phrase "+(Math.floor(P.section/5)+1)+" / "+Math.ceil(P.fullLength/5),"小樂句 "+(Math.floor(P.section/5)+1)+" / "+Math.ceil(P.fullLength/5));if(m.kind==="song"&&P.timed>=4){var tpct=P.onTime/P.timed;$("rTip").innerHTML+='<div class="onBeat">'+T("On the beat: "+P.onTime+" / "+P.timed+(tpct>=.8?" · steady!":" · keep counting"),"準確跟拍："+P.onTime+" / "+P.timed+(tpct>=.8?"，很穩！":"，繼續數拍子"))+'</div>';try{if(!TEST)KA.answer({q:m.en+" timing",qid:m.id+":timing",given:P.onTime+"/"+P.timed,expected:P.timed,correct:tpct>=.8,tryNo:1,topic:"song timing"});}catch(e){}}
+  if(stars===1&&!P.fromLibrary&&!P.firstSteps&&kid!=="milo")$("rTip").innerHTML+=" · "+T("Practice again to unlock the next mission.","再練習一次，開啟下一關。");
+  var nextPhrase=kid==="milo"&&m.kind==="song"&&P.k>=P.notes.length&&P.section+P.notes.length<P.fullLength,fromLibrary=P.fromLibrary,nx=fromLibrary||P.i>=CORE-1?null:M[P.i+1],h='<button class="b2" id="rAgain"><i class=art-repeat></i> '+(nextPhrase?T("Next phrase","下一個樂句"):T("Again","再一次"))+'</button>';
   if(P.firstSteps)h+='<button class="b2" id="rMemory">'+T("Try without lights","試試看不亮燈")+'</button>';
   if(m.kind==="song")h+='<button class="b2" id="rListen"><i class=art-headphones></i> '+T("Hear your song","聽你的歌")+'</button><button class="b2" id="rRhythm"><i class=art-drum></i> '+T("Rhythm lab","節奏練習")+'</button>';
   h+='<button class="b2" id="rMap"><i class=art-map></i> '+T("Map","地圖")+'</button>';
@@ -1383,7 +1417,7 @@ function finish(){if(!P||P.phase==="result")return;stopMetro();var m=P.m,stars;P
   function readTip(){say(tipEN,tipZH);} $("rTip").onclick=readTip;$("rTip").onkeydown=function(e){if(e.key==="Enter"||e.key===" "){e.preventDefault();readTip();}};
   say((stars===3?"Amazing, ":"Well done, ")+name+"! "+tipEN,(stars===3?"太棒了":"很棒")+"，"+name+"！ "+tipZH);
 }
-ZY["太"]="ㄊㄞˋ";ZY["整"]="ㄓㄥˇ";ZY["首"]="ㄕㄡˇ";
+ZY["太"]="ㄊㄞˋ";ZY["確"]="ㄑㄩㄝˋ";ZY["才"]="ㄘㄞˊ";ZY["掉"]="ㄉㄧㄠˋ";ZY["漏"]="ㄌㄡˋ";ZY["穩"]="ㄨㄣˇ";ZY["續"]="ㄒㄩˋ";ZY["整"]="ㄓㄥˇ";ZY["首"]="ㄕㄡˇ";
 
 /* ---------- test hook (harmless for players) ---------- */
 if(TEST)window.__test={
@@ -1396,6 +1430,6 @@ if(TEST)window.__test={
 
 setupFun();
 </script>
-<div id="kaVer" data-v="3.5" data-d="2026-12-03">v3.5 · 2026-12-03</div>
+<div id="kaVer" data-v="3.6" data-d="2026-12-03">v3.6 · 2026-12-03</div>
 </body>
 </html>
