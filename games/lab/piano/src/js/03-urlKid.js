@@ -75,11 +75,11 @@ async function startMetro(){
  var session=P,request=metroRequest;var audible=await ensureBeatAudio();if(request!==metroRequest||P!==session||session.phase!=="song")return;if(!audible){msg("Sound unavailable. Tap metronome again.","聲音無法播放，再點節拍器。");return;}var meter=currentMeter(),interval=60000/beatTempo();metroOn=true;metroBeat=0;
  $("metroToggle").setAttribute("aria-pressed","true");
  if($("metroCountIn").checked){session.countingIn=true;session.busy=true;}
- metroNext=performance.now();
+ metroNext=performance.now();session.gridT0=metroNext+((KAKit.ac()&&((KAKit.ac().outputLatency||0)+(KAKit.ac().baseLatency||0)))||0)*1000;
  function tick(){
   if(!metroOn||P!==session||session.phase!=="song"){stopMetro();return;}
   var count=metroBeat%meter;
-  if(session.countingIn&&metroBeat>=meter){session.countingIn=false;session.busy=false;if(session.k===0){session.tStart=performance.now();session.onTime=0;session.timed=0;}}
+  if(session.countingIn&&metroBeat>=meter){session.countingIn=false;session.busy=false;if(session.k===0){session.tStart=session.gridT0+metroBeat*interval;session.onTime=0;session.timed=0;}}
   beatLights("metroLights",meter,count);clickBeat(count===0);if(session.countingIn)msg("Ready "+(count+1),"準備 "+(count+1));else if(metroBeat===meter&&$("metroCountIn").checked)drawSong();
   if(count===0)petDance();
   metroBeat++;metroNext+=interval;
@@ -121,9 +121,9 @@ function beatLesson(){
  function clearTiles(){Array.from($("beatTrack").children).forEach(t=>t.classList.remove("playing","hit","miss"));}
  // practice plays the bar twice (more taps = random tapping can't pass by luck); e.i is unique, e.t is the tile
  function events(x,reps){var out=[],offset=0;for(var r=0;r<reps;r++)x.pattern.forEach((d,t)=>{out.push({offset,d,i:out.length,t,bar:r,rest:x.rest===t});offset+=d;});return out;}
- var reps=1,tol=.3,errSum=0;
+ var reps=1,tol=.3,errSum=0,errSigned=0;
  function scheduleRun(practice){
-  if(P!==session)return;var token=++run,x=item();reps=practice?2:1;var list=events(x,reps),total=list.reduce((a,e)=>a+e.d,0);errSum=0;
+  if(P!==session)return;var token=++run,x=item();reps=practice?2:1;var list=events(x,reps),total=list.reduce((a,e)=>a+e.d,0);errSum=0;errSigned=0;
   interval=60000/x.bpm;mode=practice?"practice":"demo";clearTiles();hits=new Set();extraTaps=0;
   var lead=practice?x.meter:0;startAt=performance.now()+120+lead*interval;
   targets=list.filter(t=>!t.rest);
@@ -144,11 +144,13 @@ function beatLesson(){
    mode="result";$("beatDemo").hidden=false;$("beatDemo").disabled=false;$("beatListen").innerHTML=T("Try again","再玩一次");$("beatListen").disabled=false;
    targets.forEach(e=>{if(e.bar===reps-1&&!hits.has(e.i))tile(e.t,"miss");});
    var need=Math.ceil(targets.length*(kid==="milo"?.6:.75)),allow=kid==="milo"?2:1,meanErr=hits.size?errSum/hits.size:1,
-    tooMany=extraTaps>allow,few=hits.size<need,loose=kid!=="milo"&&meanErr>tol*.6,passed=!tooMany&&!few&&!loose,score=" "+hits.size+"/"+targets.length;
+    tooMany=extraTaps>allow,few=hits.size<need,loose=kid!=="milo"&&meanErr>tol*.65,passed=!tooMany&&!few&&!loose,score=" "+hits.size+"/"+targets.length;
    $("beatNext").disabled=false;
    if(passed)status("Great rhythm!"+score,"節奏很棒！"+score);
    else if(tooMany)status("Extra taps! Tap only when a light turns on."+score,"多拍了！燈亮時才拍。"+score);
    else if(few)status("Some beats were missed. Listen, then try again."+score,"漏掉幾拍，再聽一次試試看。"+score);
+   else if(errSigned/hits.size<-tol*.3)status("A little early! Wait for the light."+score,"有點太早！等燈亮再拍。"+score);
+   else if(errSigned/hits.size>tol*.3)status("A little late! Tap right on the light."+score,"有點太晚！燈一亮就拍。"+score);
    else status("Close! Tap right on the light."+score,"差一點！燈一亮就拍。"+score);
    if(passed)petDance("beatPet");
    if(!TEST)try{KA.answer({q:x.en,qid:"beat-"+order[step],given:hits.size+"/"+targets.length,expected:targets.length,correct:passed,tryNo:1,topic:"beat timing"});}catch(e){}
@@ -165,9 +167,9 @@ function beatLesson(){
   // judge the moment the finger lands (pointerdown), minus the speaker delay (Bluetooth can add 0.1-0.3 s)
   var lat=0;try{var ac=KAKit.ac();lat=Math.min(300,((ac.outputLatency||0)+(ac.baseLatency||0))*1000);}catch(e){}
   var when=ev&&ev.timeStamp>0&&Math.abs(ev.timeStamp-performance.now())<1000?ev.timeStamp:performance.now();
-  var elapsed=(when-lat-startAt)/interval;tol=kid==="milo"?.4:kid==="lucas"?.3:.22;
+  var elapsed=(when-lat-startAt)/interval;tol=kid==="milo"?.4:kid==="lucas"?.3:.25;
   var nearest=targets.filter(e=>!hits.has(e.i)&&Math.abs(e.offset-elapsed)<=tol).sort((a,b)=>Math.abs(a.offset-elapsed)-Math.abs(b.offset-elapsed))[0];
-  if(nearest){hits.add(nearest.i);errSum+=Math.abs(nearest.offset-elapsed);tile(nearest.t,"hit");tone("E",0,.12,.26,.06);}else{extraTaps++;var b=$("beatTap");b.classList.remove("oops");void b.offsetWidth;b.classList.add("oops");}
+  if(nearest){hits.add(nearest.i);errSum+=Math.abs(nearest.offset-elapsed);errSigned+=elapsed-nearest.offset;tile(nearest.t,"hit");tone("E",0,.12,.26,.06);}else{extraTaps++;var b=$("beatTap");b.classList.remove("oops");void b.offsetWidth;b.classList.add("oops");}
  }
  $("beatTap").onpointerdown=function(e){e.preventDefault();beatTap(e);};
  $("beatTap").onclick=function(e){if(e.detail===0)beatTap(e);}; // keyboard Enter/Space

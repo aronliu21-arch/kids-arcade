@@ -59,8 +59,9 @@ function drawSong(){var ns=P.notes,k=P.k,per=8,st=Math.floor(k/per)*per,win=ns.s
  var v=values[d];if(kid==="milo")msg("Play for "+d+" beats","彈 "+d+" 拍");else msg("Beat "+beat+" · "+v[0]+" note","第 "+beat+" 拍 · "+v[1]+"音符");}
   var cur=ns[k]&&ns[k].n;glow(cur&&(kid==="milo"||P.noteMiss>=(kid==="lucas"?1:2))?[cur]:[]);}
 /* timing check: with the metronome on, each right note is also checked against the beat grid */
-function timeNote(){var p=P;if(!metroOn||p.countingIn||kid==="milo")return;var now=performance.now(),iv=60000/beatTempo(),before=p.notes.slice(0,p.k).reduce(function(t,x){return t+x.d;},0);
- if(p.tStart==null){if(p.k!==0)return;p.tStart=now;p.onTime=0;p.timed=0;}
+function timeNote(){var p=P;if(!metroOn||p.countingIn||kid==="milo"||p.gridT0==null)return;var now=performance.now(),iv=60000/beatTempo(),before=p.notes.slice(0,p.k).reduce(function(t,x){return t+x.d;},0);
+ // the grid is the metronome's own clicks (as heard, after speaker delay); song starts on the click nearest the first note
+ if(p.tStart==null){if(p.k!==0)return;p.tStart=p.gridT0+Math.round((now-p.gridT0)/iv)*iv;p.onTime=0;p.timed=0;}
  var err=Math.abs(now-(p.tStart+before*iv))/iv;p.timed++;if(err<=(kid==="nora"?.25:.35))p.onTime++;}
 function songPress(n){if(!P.notes[P.k])return;var want=P.notes[P.k].n;
   if(n===want){timeNote();try{if(!TEST)KA.answer({q:P.m.en,qid:P.m.id+":"+((P.section||0)+P.k),given:n,expected:want,correct:true,tryNo:P.noteMiss+1,topic:"song note"});}catch(e){}P.k++;P.noteMiss=0;if(P.k>=P.notes.length){petDance();P.busy=true;glow([]);setProg(1);msg(kid==="milo"?"Great musical phrase!":"You played the whole song!",kid==="milo"?"很棒的小樂句！":"你彈完整首歌了！");KAKit.sfx("win");later(finish,900);return;}drawSong();return;}
