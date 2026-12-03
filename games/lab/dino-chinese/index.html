@@ -1,0 +1,403 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<title>恐龍學中文 Dino Chinese</title>
+<style>
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent;-webkit-user-select:none;user-select:none}
+:root{--ink:#2b2d42;--sky:#bde4ff;--grass:#d8f5c8;--ini:#1c7ed6;--fin:#2f9e44;--gold:#ffd43b;--milo:#2f9e44}
+html,body{margin:0;height:100%;overflow:hidden;overscroll-behavior:none}
+body{height:100dvh;color:var(--ink);font-family:-apple-system,system-ui,"PingFang TC","Heiti TC",sans-serif;background:linear-gradient(180deg,var(--sky),#eaf7ff 55%,var(--grass));font-size:clamp(14px,min(2.2vw,3.2dvh),26px)}
+button{font:inherit;color:inherit;border:0;cursor:pointer;min-width:48px;min-height:48px;touch-action:manipulation;border-radius:16px}
+.scr{position:fixed;inset:0;display:none;flex-direction:column;align-items:center;justify-content:center;gap:1em;padding:max(8px,env(safe-area-inset-top)) max(8px,env(safe-area-inset-right)) max(8px,env(safe-area-inset-bottom)) max(8px,env(safe-area-inset-left))}
+.scr.on{display:flex}
+/* zhuyin on the right of each character, tone mark to the right of the zhuyin */
+.zc{display:inline-flex;align-items:center;margin:0 .04em;vertical-align:middle}
+.zc .ch{line-height:1}
+.zy{display:inline-flex;align-items:center;font-size:.3em;line-height:1.02;margin-left:.06em;font-weight:600}
+.zv{display:flex;flex-direction:column;align-items:center}
+.zy i{font-style:normal;margin-left:.05em}
+.en{font-size:.62em;opacity:.75;font-weight:600}
+h1{margin:0;font-size:2.4em;text-align:center;line-height:1.1}
+.bounce{font-size:3.4em;display:flex;gap:.3em}
+.bounce span{display:inline-block;animation:bo 1.2s ease-in-out infinite}
+.bounce span:nth-child(2){animation-delay:.2s}.bounce span:nth-child(3){animation-delay:.4s}
+@keyframes bo{0%,100%{transform:translateY(0)}50%{transform:translateY(-.25em)}}
+.go{background:#ff922b;color:#fff;font-size:1.5em;font-weight:800;padding:.4em 1.2em;box-shadow:0 .2em 0 #d9480f}
+.small{display:flex;gap:.6em}
+.small button{background:#fff8;font-size:.8em;padding:.3em .8em;font-weight:700}
+/* menu */
+#menu{gap:.6em}
+.cards{display:flex;gap:1em;width:100%;max-width:60em;justify-content:center;flex:0 1 auto;min-height:0}
+.card{flex:1 1 0;background:#fff;border-radius:1em;padding:.6em .4em;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:.2em;box-shadow:0 .25em 0 #0002;max-width:14em}
+.card .ic{font-size:3.6em;line-height:1}
+.card .nm{font-size:1.25em;font-weight:800;text-align:center}
+.card .st{font-size:.8em;font-weight:700;color:#e67700}
+.nest{font-size:1em;font-weight:700;background:#fff8;border-radius:999px;padding:.2em .9em}
+@media (orientation:portrait){.cards{flex-direction:column;max-width:20em;flex:1 1 auto}.card{max-width:none;flex-direction:row;gap:.6em}.card .ic{font-size:3em}}
+/* play */
+#play{position:fixed;inset:0;display:none;padding:max(6px,env(safe-area-inset-top)) max(6px,env(safe-area-inset-right)) max(6px,env(safe-area-inset-bottom)) max(6px,env(safe-area-inset-left));grid-template-columns:1fr;grid-template-rows:auto 1fr .85fr;grid-template-areas:"top" "stage" "tray";gap:6px}
+#play.on{display:grid}
+@media (orientation:landscape){#play{grid-template-columns:1.25fr 1fr;grid-template-rows:auto 1fr;grid-template-areas:"top top" "stage tray"}}
+.top{grid-area:top;display:flex;align-items:center;gap:.5em}
+.top button{background:#fff;font-size:1.2em;padding:0 .4em;box-shadow:0 .12em 0 #0002}
+.dots{flex:1;display:flex;gap:.35em;justify-content:center}
+.dots b{width:.8em;height:.8em;border-radius:50%;background:#fff;border:2px solid #0003}
+.dots b.done{background:var(--gold)}.dots b.now{background:#ff922b}
+.stars{font-weight:800;font-size:1.1em;min-width:3em;text-align:right}
+.stage{grid-area:stage;container-type:size;position:relative;display:flex;align-items:center;justify-content:center;min-height:0;min-width:0;overflow:hidden;background:#ffffff55;border-radius:18px}
+.tray{grid-area:tray;container-type:size;display:grid;grid-template-columns:1fr 1fr;grid-auto-rows:1fr;gap:3cqmin;padding:3cqmin;min-height:0;min-width:0}
+.tile{background:#fff;border-radius:5cqmin;font-size:15cqmin;font-weight:800;box-shadow:0 1.4cqmin 0 #0002;display:flex;align-items:center;justify-content:center;gap:.2em;min-height:0;transition:transform .15s,opacity .2s}
+.tile.ini{color:var(--ini)}.tile.fin{color:var(--fin)}
+.tile.used,.tile.off{opacity:.25;pointer-events:none}
+.tile.hint{animation:pulse .7s ease-in-out infinite;outline:6px solid var(--gold)}
+.tile.shake,.shake{animation:shake .4s}
+.tile .sp{font-size:.45em;opacity:.6}
+.tray .big{grid-column:1/-1;grid-row:1/-1;background:#ff922b;color:#fff;font-size:18cqmin;box-shadow:0 1.5cqmin 0 #d9480f}
+@keyframes pulse{50%{transform:scale(1.06)}}
+@keyframes shake{20%,60%{transform:translateX(-6%)}40%,80%{transform:translateX(6%)}}
+/* hatch */
+.hrow{display:flex;align-items:center;gap:6cqmin}
+.pic{background:#fff;border-radius:6cqmin;font-size:20cqmin;padding:2cqmin 4cqmin;display:flex;flex-direction:column;align-items:center;line-height:1.1;box-shadow:0 1cqmin 0 #0002;min-width:30cqmin}
+.pic small{font-size:.35em}
+.pic .zc{font-size:.8em}
+.eggcol{display:flex;flex-direction:column;align-items:center;gap:3cqmin}
+.egg{width:32cqmin;height:42cqmin;border-radius:50% 50% 46% 46%/60% 60% 40% 40%;background:radial-gradient(circle at 30% 30%,#fff,#fff1c9 60%,#f6d98a);position:relative;display:flex;align-items:center;justify-content:center;font-size:24cqmin;box-shadow:inset -2cqmin -2cqmin 0 #e9c46a55}
+.egg::before,.egg::after{content:"";position:absolute;border-radius:50%;background:#8ccf7e;width:6cqmin;height:5cqmin;top:28%;left:24%}
+.egg::after{width:8cqmin;height:6cqmin;top:58%;left:58%;background:#74c0fc}
+.egg.wob{animation:wob .5s}
+@keyframes wob{25%{transform:rotate(-12deg)}75%{transform:rotate(12deg)}}
+.egg.open{background:none;box-shadow:none}
+.egg.open::before,.egg.open::after{display:none}
+.baby{animation:pop .6s cubic-bezier(.3,1.6,.5,1)}
+@keyframes pop{from{transform:scale(.1) translateY(30%)}to{transform:scale(1)}}
+.slots{display:flex;align-items:center;gap:2cqmin;font-size:10cqmin;font-weight:800}
+.slot{width:14cqmin;height:14cqmin;border-radius:3cqmin;border:.7cqmin dashed #0005;background:#fff8;display:flex;align-items:center;justify-content:center;font-size:10cqmin}
+.slot.i{color:var(--ini)}.slot.f{color:var(--fin)}
+/* tone */
+.sky{position:absolute;inset:0;width:100%;height:100%}
+.bub{position:absolute;top:3cqmin;left:50%;transform:translateX(-50%);background:#fff;border-radius:5cqmin;padding:1cqmin 4cqmin;font-size:11cqmin;font-weight:800;display:flex;align-items:center;gap:2cqmin;box-shadow:0 1cqmin 0 #0002;white-space:nowrap}
+.bub .zc{font-size:1.2em}
+.tile.tn{flex-direction:column;gap:0;font-size:11cqmin}.tile.tn svg{width:80%;height:62%}
+/* puzzle */
+.pz{display:flex;align-items:center;gap:3cqmin;font-size:9cqmin;font-weight:800}
+.pzcol{display:flex;flex-direction:column;align-items:center;gap:1.5cqmin}
+.pzcol .e{font-size:13cqmin;line-height:1}
+.pzslot{width:21cqmin;height:21cqmin;border-radius:4cqmin;border:.7cqmin dashed #0005;background:#fff8;display:flex;align-items:center;justify-content:center;font-size:12cqmin}
+.pzslot.full{border-style:solid;background:#fff}
+.res{width:24cqmin;height:24cqmin;border-radius:4cqmin;background:#fff;display:flex;align-items:center;justify-content:center;font-size:13cqmin;box-shadow:0 1cqmin 0 #0002}
+.bigpic{font-size:42cqmin;line-height:1;position:relative;display:flex;align-items:center;justify-content:center}
+.morph{animation:morph 1.2s forwards}
+@keyframes morph{0%{opacity:1;transform:scale(1)}100%{opacity:0;transform:scale(.3) rotate(20deg)}}
+.grow{animation:grow 1s .5s both cubic-bezier(.3,1.5,.5,1)}
+@keyframes grow{from{opacity:0;transform:scale(.2)}to{opacity:1;transform:scale(1)}}
+.reveal{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;gap:4cqmin;font-size:30cqmin;font-weight:800}
+.reveal small{font-size:.35em}
+.why{position:absolute;bottom:2cqmin;left:50%;transform:translateX(-50%);background:#fff;border-radius:3cqmin;padding:1cqmin 3cqmin;font-size:6cqmin;font-weight:700;white-space:nowrap;box-shadow:0 1cqmin 0 #0002}
+/* result */
+#result .big{font-size:3em}
+#result .tip{background:#fff;border-radius:1em;padding:.5em 1em;max-width:30em;text-align:center;font-weight:600}
+#result .row{display:flex;gap:.6em;flex-wrap:wrap;justify-content:center}
+#result .row button{background:#fff;font-weight:800;padding:.3em .9em;box-shadow:0 .15em 0 #0002}
+#result .row .go{background:#ff922b;color:#fff}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<section id="start" class="scr on">
+  <div class="bounce"><span>🥚</span><span>🦕</span><span>🧩</span></div>
+  <h1 id="title"></h1>
+  <button class="go" id="goBtn">▶ 點我開始 Tap to start</button>
+  <div class="small"><button id="voiceBtn">🗣 聲音 Voice</button><button id="resetBtn">Reset records</button></div>
+</section>
+
+<section id="menu" class="scr">
+  <div class="cards" id="cards"></div>
+  <div class="nest" id="nest"></div>
+  <div class="small"><button id="sndBtn"></button></div>
+</section>
+
+<section id="play">
+  <div class="top"><button id="homeBtn" aria-label="Home">🏠</button><div class="dots" id="dots"></div><button id="againBtn" aria-label="Hear again">🔊</button><div class="stars" id="stars"></div></div>
+  <div class="stage" id="stage"></div>
+  <div class="tray" id="tray"></div>
+</section>
+
+<section id="result" class="scr">
+  <div class="big" id="rStars"></div>
+  <div id="rText" style="font-weight:800;font-size:1.3em;text-align:center"></div>
+  <div class="tip" id="rTip"></div>
+  <div class="row"><button id="rMenu">🏠 選單 Menu</button><button id="rAgain">↻ 再玩 Again</button><button class="go" id="rNext"></button></div>
+</section>
+
+<script src="../../../kit.js"></script>
+<script src="../../../voice.js"></script>
+<script src="../../../tracker.js" data-game="dino-chinese"></script>
+<script>
+"use strict";
+const $ = id => document.getElementById(id);
+const pick = a => a[Math.random() * a.length | 0];
+const shuffle = a => { a = a.slice(); for (let i = a.length - 1; i > 0; i--) { const j = Math.random() * (i + 1) | 0; [a[i], a[j]] = [a[j], a[i]]; } return a; };
+const KID = ((new URLSearchParams(location.search)).get("kid") || "milo").toLowerCase();
+const db = KAKit.store("dinoChinese.v1", {});
+const me = () => { const d = KAKit.kidData(db, KID); d.eggs = d.eggs || 0; d.best = d.best || {}; return d; };
+const say = (t, o) => { try { KAVoice.say(t, o); } catch (e) {} };
+const sfx = n => { try { KAKit.sfx(n); } catch (e) {} };
+const track = o => { try { KA.answer(o); } catch (e) {} };
+
+/* zhuyin beside each character (Taiwan style); z like "ㄇㄧㄥˊ" */
+function zy(c, z) {
+  let t = ""; const m = z.match(/[ˊˇˋ]$/); if (m) { t = m[0]; z = z.slice(0, -1); }
+  return `<span class="zc"><span class="ch">${c}</span><span class="zy"><span class="zv">${[...z].join("<br>")}</span><i>${t}</i></span></span>`;
+}
+const zys = arr => arr.map(p => zy(p[0], p[1])).join("");
+
+/* ---------- data (sound names match Dino World) ---------- */
+const INI = {"ㄅ":"玻","ㄆ":"坡","ㄇ":"摸","ㄈ":"佛","ㄉ":"得","ㄊ":"特","ㄍ":"哥","ㄎ":"科","ㄏ":"喝","ㄔ":"吃","ㄕ":"詩"};
+const FIN = {"ㄚ":"阿","ㄜ":"餓","ㄞ":"愛","ㄠ":"奧","ㄡ":"歐","ㄢ":"安","ㄣ":"恩","ㄤ":"昂"};
+// [char, initial, final, tone, picture, english]
+const WORDS = [["媽","ㄇ","ㄚ","","👩","mom"],["爸","ㄅ","ㄚ","ˋ","👨","dad"],["茶","ㄔ","ㄚ","ˊ","🍵","tea"],["哥","ㄍ","ㄜ","","👦","big brother"],["車","ㄔ","ㄜ","","🚗","car"],["蛇","ㄕ","ㄜ","ˊ","🐍","snake"],["貓","ㄇ","ㄠ","","🐱","cat"],["包","ㄅ","ㄠ","","🎒","bag"],["狗","ㄍ","ㄡ","ˇ","🐶","dog"],["手","ㄕ","ㄡ","ˇ","✋","hand"],["山","ㄕ","ㄢ","","⛰️","mountain"],["門","ㄇ","ㄣ","ˊ","🚪","door"],["糖","ㄊ","ㄤ","ˊ","🍬","candy"]];
+const BABIES = ["🦕","🦖","🐢","🐊","🐉","🐲"];
+// [syllable, [tone1..4 chars], [pictures]]
+const TONES = [["ㄇㄚ",["媽","麻","馬","罵"],["👩","","🐴","😠"]],["ㄧ",["衣","姨","椅","意"],["👕","👩","🪑",""]],["ㄅㄚ",["巴","拔","把","爸"],["","","","👨"]],["ㄊㄤ",["湯","糖","躺","燙"],["🍲","🍬","🛌","🥵"]],["ㄈㄨ",["夫","福","斧","父"],["","🧧","🪓","👨"]]];
+const TMARK = ["", "ˊ", "ˇ", "ˋ"], TSHOW = ["ˉ", "ˊ", "ˇ", "ˋ"];
+const TPATH = ["M14 18 L88 18", "M14 50 L88 12", "M14 22 C 34 64, 62 64, 88 12", "M14 12 L88 50"];
+const TWHY = ["flat and high 一直平平的", "goes up 往上飛", "dips down then up 先下去再上來", "drops down 往下衝"];
+// [char, zhuyin, picture, english]
+const PICTO = [["山","ㄕㄢ","⛰️","mountain"],["日","ㄖˋ","☀️","sun"],["月","ㄩㄝˋ","🌙","moon"],["火","ㄏㄨㄛˇ","🔥","fire"],["水","ㄕㄨㄟˇ","💧","water"],["木","ㄇㄨˋ","🌳","tree"],["人","ㄖㄣˊ","🧍","person"],["口","ㄎㄡˇ","👄","mouth"],["魚","ㄩˊ","🐟","fish"],["雨","ㄩˇ","🌧️","rain"]];
+const PZ = Object.fromEntries(PICTO.map(p => [p[0], p]).concat([["小",["小","ㄒㄧㄠˇ","🐜","small"]],["大",["大","ㄉㄚˋ","🐘","big"]]]));
+const COMBO = [["日","月","明","ㄇㄧㄥˊ","💡","bright"],["木","木","林","ㄌㄧㄣˊ","🌲🌲","woods"],["人","木","休","ㄒㄧㄡ","😴","rest"],["火","火","炎","ㄧㄢˊ","🥵","very hot"],["小","大","尖","ㄐㄧㄢ","🔺","pointy"]];
+
+const MODES = {
+  hatch: {ic:"🥚", zh:[["孵","ㄈㄨ"],["蛋","ㄉㄢˋ"]], en:"Hatch Eggs", topic:"zhuyin-blend",
+          tip:"在家試試看:指著東西,說出它的聲音 ㄇ…ㄠ… 貓! Try at home: point at something and sound it out."},
+  tone:  {ic:"🦅", zh:[["聲","ㄕㄥ"],["調","ㄉㄧㄠˋ"],["飛","ㄈㄟ"],["行","ㄒㄧㄥˊ"]], en:"Tone Flyer", topic:"tones",
+          tip:"在家試試看:說 媽、麻、馬、罵,用手畫出四條飛行路線! Try at home: say the 4 tones and draw them in the air."},
+  puzzle:{ic:"🧩", zh:[["國","ㄍㄨㄛˊ"],["字","ㄗˋ"],["拼","ㄆㄧㄣ"],["圖","ㄊㄨˊ"]], en:"Character Puzzle", topic:"characters",
+          tip:"在家試試看:在書上找一找「人」「口」「木」! Try at home: find 人, 口 and 木 in a book."}
+};
+const ORDER = ["hatch", "tone", "puzzle"];
+
+/* ---------- screens + music ---------- */
+function show(id) { document.querySelectorAll(".scr,#play").forEach(s => s.classList.toggle("on", s.id === id)); if (id === "menu") musicOn(); else musicOff(); }
+let mus = null;
+function musicOn() {
+  if (mus || KAKit.muted()) return; const ac = KAKit.ac(); if (!ac) return;
+  const g = ac.createGain(); g.gain.value = .05; g.connect(ac.destination);
+  const N = [523, 659, 784, 880, 784, 659, 587, 659, 523, 587, 659, 784, 659, 587, 523, 392]; let i = 0;
+  mus = {g, t: setInterval(() => { try { const o = ac.createOscillator(), e = ac.createGain(), t = ac.currentTime; o.type = "triangle"; o.frequency.value = N[i++ % N.length]; e.gain.setValueAtTime(1, t); e.gain.exponentialRampToValueAtTime(.01, t + .32); o.connect(e); e.connect(g); o.start(t); o.stop(t + .35); } catch (e) {} }, 300)};
+}
+function musicOff() { if (!mus) return; clearInterval(mus.t); try { mus.g.disconnect(); } catch (e) {} mus = null; }
+
+function drawMenu() {
+  const d = me();
+  $("cards").innerHTML = ORDER.map(k => { const m = MODES[k], b = d.best[k];
+    return `<button class="card" data-m="${k}"><span class="ic">${m.ic}</span><span><span class="nm">${zys(m.zh)}</span><br><span class="en">${m.en}</span>${b ? `<br><span class="st">⭐ ${b}/10</span>` : ""}</span></button>`; }).join("");
+  $("nest").innerHTML = `${zys([["恐","ㄎㄨㄥˇ"],["龍","ㄌㄨㄥˊ"]])} My dinos: ${d.eggs ? "🦕".repeat(Math.min(d.eggs, 12)) + (d.eggs > 12 ? " ×" + d.eggs : "") : "—"}`;
+  $("sndBtn").textContent = KAKit.muted() ? "🔇 聲音關 Sound off" : "🔊 聲音開 Sound on";
+}
+$("cards").onclick = e => { const c = e.target.closest(".card"); if (c) startMode(c.dataset.m); };
+$("sndBtn").onclick = () => { KAKit.muted(!KAKit.muted()); musicOff(); musicOn(); drawMenu(); };
+$("goBtn").onclick = () => { KAKit.ac(); show("menu"); drawMenu(); say("恐龍學中文!"); };
+$("voiceBtn").onclick = () => { try { KAVoice.picker(); } catch (e) {} };
+$("resetBtn").onclick = () => KAKit.resetGate({kids: ["nora", "lucas", "milo"], onReset: ks => { ks.forEach(k => { if (db.kids) delete db.kids[k]; }); db.save(); }});
+$("homeBtn").onclick = () => { try { KAVoice.stop(); } catch (e) {} show("menu"); drawMenu(); };
+$("againBtn").onclick = () => R && R.hear && R.hear();
+$("title").innerHTML = zys([["恐","ㄎㄨㄥˇ"],["龍","ㄌㄨㄥˊ"],["學","ㄒㄩㄝˊ"],["中","ㄓㄨㄥ"],["文","ㄨㄣˊ"]]) + `<br><span class="en">Dino Chinese</span>`;
+
+/* ---------- runs ---------- */
+let RUN = null, R = null;
+function startMode(mode) {
+  const n = 5;
+  let list;
+  if (mode === "hatch") list = shuffle(WORDS).slice(0, n);
+  else if (mode === "tone") list = shuffle(TONES).map(t => [t, Math.random() * 4 | 0]);
+  else list = shuffle(PICTO).slice(0, 3).map(p => ({k: "pic", p})).concat(shuffle(COMBO).slice(0, 2).map(c => ({k: "combo", c})));
+  RUN = {mode, list, i: 0, stars: 0};
+  show("play"); round();
+}
+function dots() { $("dots").innerHTML = RUN.list.map((_, i) => `<b class="${i < RUN.i ? "done" : i === RUN.i ? "now" : ""}"></b>`).join(""); $("stars").textContent = "⭐ " + RUN.stars; }
+function round() { dots(); ({hatch: hatchRound, tone: toneRound, puzzle: puzzleRound})[RUN.mode](RUN.list[RUN.i]); }
+function nextBtn() { $("tray").innerHTML = `<button class="tile big" id="nx">▶</button>`; $("nx").onclick = next; }
+function next() { try { KAVoice.stop(); } catch (e) {} RUN.i++; if (RUN.i < RUN.list.length) round(); else finish(); }
+function scored(tryNo, ok, q, given, expected, qid) {
+  const pts = ok ? KAKit.score(tryNo) : 0;
+  track({q, qid, given, expected, correct: ok, tryNo, topic: MODES[RUN.mode].topic});
+  if (ok) { RUN.stars += pts; $("stars").textContent = "⭐ " + RUN.stars; }
+}
+function finish() {
+  const d = me(), m = MODES[RUN.mode]; d.best[RUN.mode] = Math.max(d.best[RUN.mode] || 0, RUN.stars); d.stars = (d.stars || 0) + RUN.stars; db.save();
+  const nx = ORDER[(ORDER.indexOf(RUN.mode) + 1) % ORDER.length];
+  $("rStars").textContent = "⭐".repeat(Math.max(1, Math.round(RUN.stars / 2)));
+  $("rText").innerHTML = `${RUN.stars} / 10 ⭐<br><span class="en">${m.en} done! 好棒!</span>`;
+  $("rTip").textContent = m.tip;
+  $("rNext").innerHTML = `下一個 Next: ${MODES[nx].ic} ${MODES[nx].en} ▶`; $("rNext").onclick = () => startMode(nx);
+  $("rAgain").onclick = () => startMode(RUN.mode);
+  show("result"); sfx("win"); say("好棒!");
+}
+$("rMenu").onclick = () => { show("menu"); drawMenu(); };
+
+/* ---------- 1. Hatch Eggs: build the word from its zhuyin sounds ---------- */
+function hatchRound(w) {
+  const [c, i0, f0, t, e, en] = w;
+  const iO = pick(Object.keys(INI).filter(x => x !== i0)), fO = pick(Object.keys(FIN).filter(x => x !== f0));
+  const tiles = shuffle([[i0, "ini"], [f0, "fin"], [iO, "ini"], [fO, "fin"]]);
+  R = {w, tryNo: 1, slot: {ini: null, fin: null}, done: false, hear: () => say(c)};
+  $("stage").innerHTML = `<div class="hrow"><button class="pic" id="pic">${e}<small>🔊</small></button><div class="eggcol"><div class="egg" id="egg"></div><div class="slots"><div class="slot i" id="s_ini"></div>+<div class="slot f" id="s_fin"></div></div></div></div>`;
+  $("pic").onclick = R.hear;
+  $("tray").innerHTML = tiles.map(([s, k]) => `<button class="tile ${k}" data-s="${s}" data-k="${k}">${s}</button>`).join("");
+  $("tray").onclick = ev => { const b = ev.target.closest(".tile"); if (b && !R.done) hatchTap(b.dataset.s, b.dataset.k); };
+  ["ini", "fin"].forEach(k => $("s_" + k).onclick = () => { if (!R.done && R.slot[k]) { R.slot[k] = null; hatchDraw(); } });
+  setTimeout(() => say(c + "!"), 250);
+}
+function hatchDraw() {
+  ["ini", "fin"].forEach(k => $("s_" + k).textContent = R.slot[k] || "");
+  document.querySelectorAll("#tray .tile").forEach(b => b.classList.toggle("used", R.slot[b.dataset.k] === b.dataset.s));
+}
+function hatchTap(s, k) {
+  sfx("tap"); say(k === "ini" ? INI[s] : FIN[s]);
+  R.slot[k] = s; hatchDraw();
+  if (R.slot.ini && R.slot.fin) setTimeout(hatchCheck, 650);
+}
+function hatchCheck() {
+  const [c, i0, f0, t, e, en] = R.w, ok = R.slot.ini === i0 && R.slot.fin === f0;
+  scored(R.tryNo, ok, "Hatch " + c, R.slot.ini + R.slot.fin, i0 + f0, "hatch-" + c);
+  if (ok) return hatchWin(false);
+  sfx("buzz"); const egg = $("egg"); egg.classList.remove("wob"); void egg.offsetWidth; egg.classList.add("wob");
+  if (R.tryNo >= 2) return hatchWin(true);
+  R.tryNo++; R.slot = {ini: null, fin: null}; hatchDraw();
+  document.querySelectorAll("#tray .tile").forEach(b => b.classList.toggle("hint", b.dataset.s === i0 || b.dataset.s === f0));
+  setTimeout(() => say("再聽一次," + c), 500);
+}
+function hatchWin(revealed) {
+  const [c, i0, f0, t, e, en] = R.w; R.done = true;
+  R.slot = {ini: i0, fin: f0}; hatchDraw();
+  const egg = $("egg"); egg.classList.add("open"); egg.innerHTML = `<span class="baby">${pick(BABIES)}</span>`;
+  $("pic").innerHTML = `${e}${zy(c, i0 + f0 + t)}`;
+  if (revealed) $("stage").insertAdjacentHTML("beforeend", `<div class="why">${c} = ${i0} + ${f0}</div>`);
+  else { sfx("ding"); const d = me(); d.eggs++; db.save(); }
+  say(`${INI[i0]},${FIN[f0]},${c}!`);
+  R.hear = () => say(`${INI[i0]},${FIN[f0]},${c}!`);
+  nextBtn();
+}
+
+/* ---------- 2. Tone Flyer: steer the pterodactyl along the tone's path ---------- */
+const PTERO = `<g id="pt"><path d="M-7 0 L-1 -7 L3 -1 Z M-7 0 L-1 5 L3 1Z" fill="#9775fa"/><ellipse cx="0" cy="0" rx="5" ry="2.4" fill="#ff922b"/><path d="M4 -1 L10 0 L4 1.2Z" fill="#f08c00"/><path d="M2 -2 L-2 -5 L0 -1.5Z" fill="#e8590c"/><circle cx="2.6" cy="-.6" r=".6" fill="#222"/></g>`;
+function toneRound(item) {
+  const [[syl, chars, pics], t] = item;
+  R = {t, syl, chars, pics, tryNo: 1, done: false, busy: false, hear: () => say(chars[t])};
+  $("stage").innerHTML = `<svg class="sky" viewBox="0 0 100 60" preserveAspectRatio="xMidYMid meet"><circle cx="85" cy="9" r="5" fill="#ffe066"/><path id="trail" d="" fill="none" stroke="#fff" stroke-width="1.4" stroke-dasharray="2 2"/>${PTERO}</svg><button class="bub" id="bub">${zy("?", syl)}<span>🔊</span></button>`;
+  $("bub").onclick = R.hear; placePt(14, 34);
+  $("tray").innerHTML = [0, 1, 2, 3].map(k => `<button class="tile tn" data-k="${k}" aria-label="tone ${k + 1}"><svg viewBox="0 0 100 60"><path d="${TPATH[k]}" fill="none" stroke="#1c7ed6" stroke-width="7" stroke-linecap="round"/><circle cx="${TPATH[k].match(/(\d+) (\d+)$/)[1]}" cy="${TPATH[k].match(/(\d+) (\d+)$/)[2]}" r="7" fill="#ff922b"/></svg><span>${k + 1}${TSHOW[k]}</span></button>`).join("");
+  $("tray").onclick = ev => { const b = ev.target.closest(".tile"); if (b && !R.done && !R.busy) toneTap(+b.dataset.k, b); };
+  setTimeout(R.hear, 300);
+}
+function placePt(x, y, a) { const g = $("pt"); if (g) g.setAttribute("transform", `translate(${x} ${y}) rotate(${a || 0}) scale(1.3)`); }
+function fly(k, done) {
+  const p = $("trail"); p.setAttribute("d", TPATH[k]); const L = p.getTotalLength(), t0 = performance.now(), dur = 1100;
+  const step = now => { const u = Math.min(1, (now - t0) / dur), q = p.getPointAtLength(u * L), q2 = p.getPointAtLength(Math.min(L, u * L + 1));
+    placePt(q.x, q.y, Math.atan2(q2.y - q.y, q2.x - q.x) * 57.3); if (u < 1) requestAnimationFrame(step); else done(); };
+  requestAnimationFrame(step);
+}
+function toneTap(k, b) {
+  R.busy = true; sfx("tap"); b.classList.add("hint");
+  fly(k, () => {
+    R.busy = false; b.classList.remove("hint");
+    const ok = k === R.t;
+    scored(R.tryNo, ok, "Tone " + R.chars[R.t], String(k + 1), String(R.t + 1), "tone-" + R.chars[R.t]);
+    if (ok) return toneWin(false);
+    sfx("buzz"); b.classList.add("off"); $("stage").classList.add("shake"); setTimeout(() => $("stage").classList.remove("shake"), 400);
+    if (R.tryNo >= 2) return toneWin(true);
+    R.tryNo++;
+    const wrong = [...document.querySelectorAll("#tray .tile:not(.off)")].filter(x => +x.dataset.k !== R.t); if (wrong.length) pick(wrong).classList.add("off");
+    placePt(14, 34); setTimeout(R.hear, 500);
+  });
+}
+function toneWin(revealed) {
+  R.done = true; const c = R.chars[R.t], pic = R.pics[R.t] || "";
+  const show_ = () => { $("bub").innerHTML = `${zy(c, R.syl + TMARK[R.t])} ${pic}<span>🔊</span>`;
+    if (revealed) $("stage").insertAdjacentHTML("beforeend", `<div class="why">${c}: ${R.t + 1}${TSHOW[R.t]} ${TWHY[R.t]}</div>`); else sfx("ding");
+    say(c + "!"); nextBtn(); };
+  document.querySelectorAll("#tray .tile").forEach(x => x.classList.toggle("hint", +x.dataset.k === R.t));
+  if (revealed) { R.busy = true; placePt(14, 34); fly(R.t, () => { R.busy = false; show_(); }); } else show_();
+}
+
+/* ---------- 3. Character Puzzle: picture → character, and two characters → a new one ---------- */
+function puzzleRound(item) { if (item.k === "pic") picRound(item.p); else comboRound(item.c); }
+function picRound(p) {
+  const [c, z, e, en] = p;
+  const opts = shuffle([p].concat(shuffle(PICTO.filter(x => x[0] !== c)).slice(0, 2)));
+  R = {kind: "pic", p, tryNo: 1, done: false, hear: () => say("這是" + c + "! 哪一個字是" + c + "?")};
+  $("stage").innerHTML = `<div class="bigpic" id="bp"><span id="bpe">${e}</span></div>`;
+  $("tray").innerHTML = opts.map(o => `<button class="tile" data-c="${o[0]}">${zy(o[0], o[1])}</button>`).join("");
+  $("tray").onclick = ev => { const b = ev.target.closest(".tile"); if (b && !R.done) picTap(b.dataset.c, b); };
+  setTimeout(R.hear, 300);
+}
+function picTap(g, b) {
+  const [c, z, e, en] = R.p, ok = g === c; sfx("tap");
+  scored(R.tryNo, ok, "Picture " + e, g, c, "pic-" + c);
+  if (ok) return picWin(false);
+  sfx("buzz"); b.classList.add("shake", "off");
+  if (R.tryNo >= 2) return picWin(true);
+  R.tryNo++; document.querySelectorAll("#tray .tile").forEach(x => x.classList.toggle("hint", x.dataset.c === c)); setTimeout(R.hear, 400);
+}
+function picWin(revealed) {
+  const [c, z, e, en] = R.p; R.done = true;
+  $("bpe").classList.add("morph");
+  $("stage").insertAdjacentHTML("beforeend", `<div class="reveal grow">${zy(c, z)}<small>${e}</small></div>` + (revealed ? `<div class="why">${e} → ${c} ${en}</div>` : ""));
+  if (!revealed) sfx("ding"); say(c + "!"); R.hear = () => say(c); nextBtn();
+}
+function comboRound(cb) {
+  const [a, b, r, rz, re, en] = cb;
+  const others = shuffle(Object.keys(PZ).filter(x => x !== a && x !== b)).slice(0, a === b ? 3 : 2);
+  const pieces = shuffle([...new Set([a, b])].concat(others));
+  R = {kind: "combo", cb, tryNo: 1, done: false, slot: [null, null], hear: () => say("把兩個字放在一起!")};
+  const col = (x, i) => `<div class="pzcol"><span class="e">${PZ[x][2]}</span><button class="pzslot" id="pz${i}"></button></div>`;
+  $("stage").innerHTML = `<div class="pz">${col(a, 0)}+${col(b, 1)}=<div class="res" id="res">?</div></div>`;
+  [0, 1].forEach(i => $("pz" + i).onclick = () => { if (!R.done && R.slot[i]) { R.slot[i] = null; comboDraw(); } });
+  $("tray").innerHTML = pieces.map(x => `<button class="tile" data-c="${x}">${zy(x, PZ[x][1])}</button>`).join("");
+  $("tray").onclick = ev => { const t = ev.target.closest(".tile"); if (t && !R.done) comboTap(t.dataset.c); };
+  setTimeout(R.hear, 300);
+}
+function comboDraw() { [0, 1].forEach(i => { const s = $("pz" + i); s.innerHTML = R.slot[i] ? zy(R.slot[i], PZ[R.slot[i]][1]) : ""; s.classList.toggle("full", !!R.slot[i]); }); }
+function comboTap(x) {
+  const i = R.slot[0] ? (R.slot[1] ? -1 : 1) : 0; if (i < 0) return;
+  sfx("tap"); say(x); R.slot[i] = x; comboDraw();
+  if (R.slot[0] && R.slot[1]) setTimeout(comboCheck, 600);
+}
+function comboCheck() {
+  const [a, b, r, rz, re, en] = R.cb, ok = R.slot[0] === a && R.slot[1] === b;
+  scored(R.tryNo, ok, "Combine " + a + "+" + b, R.slot.join("+"), a + "+" + b, "combo-" + r);
+  if (ok) return comboWin(false);
+  sfx("buzz"); $("stage").classList.add("shake"); setTimeout(() => $("stage").classList.remove("shake"), 400);
+  if (R.tryNo >= 2) return comboWin(true);
+  R.tryNo++; R.slot = [null, null]; comboDraw();
+  document.querySelectorAll("#tray .tile").forEach(x => x.classList.toggle("hint", x.dataset.c === a || x.dataset.c === b));
+  setTimeout(() => say("看看圖片,再試一次!"), 400);
+}
+function comboWin(revealed) {
+  const [a, b, r, rz, re, en] = R.cb; R.done = true; R.slot = [a, b]; comboDraw();
+  $("res").innerHTML = `<span class="grow" style="animation-delay:0s">${zy(r, rz)}</span>`;
+  $("stage").insertAdjacentHTML("beforeend", `<div class="why">${a} + ${b} = ${r} ${re} ${en}</div>`);
+  if (!revealed) sfx("ding"); say(`${a},${b},${r}!`); R.hear = () => say(`${a},${b},${r}!`); nextBtn();
+}
+
+/* ---------- test hook (automated playtests only) ---------- */
+window.__test = {
+  state: () => ({screen: [...document.querySelectorAll(".scr.on,#play.on")].map(s => s.id)[0], mode: RUN && RUN.mode, round: RUN ? RUN.i : 0, done: !!(R && R.done)}),
+  start: m => { KAKit.ac(); startMode(m); },
+  solve: () => {
+    if (!R || R.done) return next();
+    if (RUN.mode === "hatch") { R.slot = {ini: R.w[1], fin: R.w[2]}; hatchDraw(); hatchCheck(); }
+    else if (RUN.mode === "tone") { R.busy = false; scored(R.tryNo, true, "t", "", "", "test"); toneWin(false); }
+    else if (R.kind === "pic") picTap(R.p[0], null);
+    else { R.slot = [R.cb[0], R.cb[1]]; comboDraw(); comboCheck(); }
+  }
+};
+</script>
+<div id="kaVer" data-v="1.0" data-d="2026-12-02">v1.0 · 2026-12-02</div>
+</body>
+</html>
