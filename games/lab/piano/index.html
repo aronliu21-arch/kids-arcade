@@ -432,7 +432,7 @@ body:has(#sIntro.on) #hint{display:none!important}
  #kids .kid:has(.emptyPortrait) .profileName{grid-row:1/3;align-self:center}
  #kids .profileType:empty{display:none}
 }
-#rMascot.partyStage{display:block;position:relative;overflow:hidden;width:min(85%,360px);height:clamp(64px,18dvh,155px);flex:0 1 auto;border-radius:16px;background:linear-gradient(var(--sky),var(--glow) 80%,#e7bd94 81%)}#rMascot svg{position:relative;width:100%;height:100%;z-index:1}#rMascot .spark{position:absolute;color:#96617d;font: bold 15px Georgia}#rMascot .limb{transform-box:fill-box;transform-origin:50% 10%}.theoryControls{display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:5px}.theoryControls strong{flex-basis:100%;font-size:clamp(14px,3vmin,24px)}.theoryControls button,#libUnit{min-height:48px}#libUnit{max-width:44vw;border-radius:12px;color:#573f38;background:#fff7e7;font-weight:bold}</style>
+#rMascot.partyStage{display:block;position:relative;overflow:hidden;width:min(85%,360px);height:clamp(64px,18dvh,155px);flex:0 1 auto;border-radius:16px;background:linear-gradient(var(--sky),var(--glow) 80%,#e7bd94 81%)}#rMascot svg{position:relative;width:100%;height:100%;z-index:1}#rMascot .spark{position:absolute;color:#96617d;font: bold 15px Georgia}#rMascot .limb{transform-box:fill-box;transform-origin:50% 10%}.theoryControls{display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:5px}.theoryControls strong{flex-basis:100%;font-size:clamp(14px,3vmin,24px)}.theoryControls button,#libUnit{min-height:48px}#libUnit{max-width:44vw;border-radius:12px;color:#573f38;background:#fff7e7;font-weight:bold} .noteTrail{position:fixed;pointer-events:none;z-index:30;font:700 27px Georgia;filter:drop-shadow(0 1px 0 white)} .practiceBar{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));width:100%}.practiceBar button{min-height:48px;min-width:0;max-width:none}.roomScene{width:min(95%,660px);flex:1;min-height:0;display:flex;align-items:center;justify-content:center;gap:20px;border:3px solid white;border-radius:22px;background:linear-gradient(#d8efffa0,#f9d6e6bb),var(--c-school-art) center/cover}.roomPortrait{width:clamp(80px,24vmin,200px);height:auto}.roomScene #roomDisplay i{width:clamp(38px,12vmin,90px);height:clamp(38px,12vmin,90px);display:block}#sRoom{gap:8px}#roomCount{text-align:center}#roomRewards{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;width:min(95%,700px)}.roomItem{min-height:48px;background:#fff7e8;color:#63465c;padding:5px;border:2px solid #dca6ba;border-radius:14px}.roomItem i{display:block;width:30px;height:30px;margin:auto}.roomItem[aria-pressed=true]{border-color:#c49537;background:#ffedb8}.roomItem:disabled{opacity:.5}.composePanel{max-width:100%;display:grid;gap:5px}.composeNotes{display:flex;flex-wrap:wrap;justify-content:center;gap:3px;min-height:25px}.composeNotes span{border-radius:8px;padding:3px 8px;background:var(--note);color:#452c2c}.composePanel button{min-height:48px;font-size:12px}.concertMode #sPlay{background:radial-gradient(ellipse at 50% 20%,#fff7d3 0%,#ecc9f0 45%,#ad87bd 100%)}.concertMode #sRes{background:radial-gradient(ellipse at 50% 20%,#fff7d3,#efd2f0 55%,#bb95c5)}.concertMode #sPlay:after{content:"";position:absolute;inset:48px 0 auto;height:18px;pointer-events:none;background:repeating-linear-gradient(90deg,#a9699166 0 15px,#eebdd366 15px 30px);clip-path:polygon(0 0,100% 0,100% 55%,0 100%)}@media(orientation:portrait){.practiceBar{grid-template-columns:repeat(4,minmax(0,1fr))}#roomRewards{grid-template-columns:repeat(2,minmax(0,1fr))}}@media(prefers-reduced-motion:reduce){.noteTrail{display:none}}#concertAudience{display:none;pointer-events:none}.concertMode #concertAudience{display:flex;position:absolute;left:2%;right:2%;bottom:34%;justify-content:space-between;align-items:flex-end;padding:0 6px;z-index:0}.audiencePet{width:clamp(24px,6vmin,58px);height:auto;opacity:.92;border:2px solid white}.concertMode #stage{z-index:1}@media(orientation:portrait){.concertMode #concertAudience{bottom:33%;opacity:.7}.audiencePet{width:26px}}@media(orientation:landscape) and (max-height:400px){.concertMode #concertAudience{bottom:36%}}.rhythmBeat{transition:background-color .16s,color .16s}.rhythmBeat.beatLit{background:#ffe5a0!important;color:#734d29;outline:2px solid #c38c42}@media(max-width:500px){.practiceBar button{font-size:11px}.roomItem small{display:block}}@media(orientation:landscape) and (max-height:400px){.practiceBar button i{display:none}.practiceBar button{padding:2px;font-size:11px}.composePanel{gap:2px}.composePanel button{min-height:48px}.composeNotes span{padding:1px 5px}}</style>
 </head>
 <body>
 
@@ -452,14 +452,14 @@ body:has(#sIntro.on) #hint{display:none!important}
 <section id="sPets" class="scr"><div class="bar"><button class="ib" id="petBack" aria-label="返回 Back">←</button><div class="t" id="petTitle"></div><span class="badge" id="petKid"></span></div><div id="petHelp"></div><div id="petGrid"></div></section>
 <section id="sMap" class="scr">
   <div class="bar"><button class="ib" id="mapBack">←</button><div class="t" id="mapT"></div><button class="small langBtn"></button><button class="badge petChange" id="mapKid" aria-label="更換音樂夥伴 Change companion"></button></div>
-  <div id="grid"></div><div class="practiceBar"><button class="small" id="exploreBtn"></button><button class="small" id="rhythmBtn"></button><button class="small" id="libraryBtn"></button><button class="small" id="studioBtn"></button></div>
+  <div id="grid"></div><div class="practiceBar"><button class="small" id="exploreBtn"></button><button class="small" id="rhythmBtn"></button><button class="small" id="libraryBtn"></button><button class="small" id="studioBtn"></button><button class="small" id="concertBtn"></button><button class="small" id="roomBtn"></button><button class="small" id="composeBtn"></button></div>
 </section>
 
-<section id="sLibrary" class="scr"><div class="bar"><button class="ib" id="libBack">←</button><div class="t" id="libTitle"></div></div><div id="libGrid"></div><div class="row libNav"><button id="libPrev" aria-label="上一頁 Previous page" class="small"><i class=art-back></i></button><select id="libUnit" aria-label="選擇樂理主題 Choose a topic"></select><span id="libPage"></span><button id="libNext" aria-label="下一頁 Next page" class="small"><i class=art-play></i></button></div></section>
+<section id="sRoom" class="scr"><div class="bar"><button class="ib" id="roomBack">←</button><div class="t" id="roomTitle"></div></div><div class="roomScene"><div id="roomPet"></div><div id="roomDisplay"></div></div><div id="roomCount"></div><div id="roomRewards"></div></section><section id="sLibrary" class="scr"><div class="bar"><button class="ib" id="libBack">←</button><div class="t" id="libTitle"></div></div><div id="libGrid"></div><div class="row libNav"><button id="libPrev" aria-label="上一頁 Previous page" class="small"><i class=art-back></i></button><select id="libUnit" aria-label="選擇樂理主題 Choose a topic"></select><span id="libPage"></span><button id="libNext" aria-label="下一頁 Next page" class="small"><i class=art-play></i></button></div></section>
 <section id="sPlay" class="scr">
   <div class="bar"><button class="ib" id="playBack">←</button><span id="playPet" aria-hidden="true"></span><div class="t" id="playT"></div><div id="prog"><i></i></div><button class="small langBtn"></button><button class="ib" id="sayBtn" aria-label="朗讀 Read aloud"><i class=art-speaker></i></button></div>
   <div id="stage"><div id="mascot" aria-hidden="true"></div><div id="prompt"></div><div id="show"></div><div id="msg"></div></div>
-  <div id="kb"></div>
+  <div id="concertAudience" aria-hidden="true"></div><div id="kb"></div>
 </section>
 
 <section id="sRes" class="scr">
@@ -490,6 +490,7 @@ var ZY={"水":"ㄕㄨㄟˇ","豚":"ㄊㄨㄣˊ","貓":"ㄇㄠ","熊":"ㄒㄩㄥ�
 "地":"ㄉㄧˋ","圖":"ㄊㄨˊ","我":"ㄨㄛˇ","母":"ㄇㄨˇ","把":"ㄅㄚˇ","機":"ㄐㄧ","橫":"ㄏㄥˊ","過":"ㄍㄨㄛˋ","星":"ㄒㄧㄥ","關":"ㄍㄨㄢ","對":"ㄉㄨㄟˋ","了":"˙ㄌㄜ","就":"ㄐㄧㄡˋ"};
 Object.assign(ZY,{"返":"ㄈㄢˇ","回":"ㄏㄨㄟˊ","頁":"ㄧㄝˋ","理":"ㄌㄧˇ","主":"ㄓㄨˇ","題":"ㄊㄧˊ","文":"ㄨㄣˊ","穩":"ㄨㄣˇ","定":"ㄉㄧㄥˋ","踏":"ㄊㄚˋ","腳":"ㄐㄧㄠˇ","門":"ㄇㄣˊ","雨":"ㄩˇ","敲":"ㄑㄧㄠ","窗":"ㄔㄨㄤ","散":"ㄙㄢˋ","早":"ㄗㄠˇ","安":"ㄢ","鼓":"ㄍㄨˇ","較":"ㄐㄧㄠˋ","強":"ㄑㄧㄤˊ","巡":"ㄒㄩㄣˊ","遊":"ㄧㄡˊ","靠":"ㄎㄠˋ","岸":"ㄢˋ","隊":"ㄉㄨㄟˋ","長":"ㄔㄤˊ","紙":"ㄓˇ","兵":"ㄅㄧㄥ","頭":"ㄊㄡˊ","圓":"ㄩㄢˊ","舞":"ㄨˇ","轉":"ㄓㄨㄢˇ","圈":"ㄑㄩㄢ","蒲":"ㄆㄨˊ","公":"ㄍㄨㄥ","英":"ㄧㄥ","鞦":"ㄑㄧㄡ","韆":"ㄑㄧㄢ","符":"ㄈㄨˊ","繼":"ㄐㄧˋ","續":"ㄒㄩˋ","雲":"ㄩㄣˊ","朵":"ㄉㄨㄛˇ","飄":"ㄆㄧㄠ","伸":"ㄕㄣ","懶":"ㄌㄢˇ","腰":"ㄧㄠ","池":"ㄔˊ","塘":"ㄊㄤˊ","倒":"ㄉㄠˋ","影":"ㄧㄥˇ","全":"ㄑㄩㄢˊ","空":"ㄎㄨㄥ","心":"ㄒㄧㄣ","沒":"ㄇㄟˊ","桿":"ㄍㄢˇ","裡":"ㄌㄧˇ","山":"ㄕㄢ","谷":"ㄍㄨˇ","燈":"ㄉㄥ","塔":"ㄊㄚˇ","亮":"ㄌㄧㄤˋ","晚":"ㄨㄢˇ","森":"ㄙㄣ","林":"ㄌㄧㄣˊ","箏":"ㄓㄥ","飛":"ㄈㄟ","遠":"ㄩㄢˇ","八":"ㄅㄚ","松":"ㄙㄨㄥ","鼠":"ㄕㄨˇ","咪":"ㄇㄧ","追":"ㄓㄨㄟ","珠":"ㄓㄨ","樓":"ㄌㄡˊ","梯":"ㄊㄧ","屋":"ㄨ","簷":"ㄧㄢˊ","級":"ㄐㄧˊ","與":"ㄩˇ","跳":"ㄊㄧㄠˋ","隔":"ㄍㄜˊ","壁":"ㄅㄧˋ","跨":"ㄎㄨㄚˋ","石":"ㄕˊ","路":"ㄌㄨˋ","青":"ㄑㄧㄥ","蛙":"ㄨㄚ","河":"ㄏㄜˊ","坡":"ㄆㄛ","滑":"ㄏㄨㄚˊ","鳥":"ㄋㄧㄠˇ","枝":"ㄓ","問":"ㄨㄣˋ","前":"ㄑㄧㄢˊ","旋":"ㄒㄩㄢˊ","律":"ㄌㄩˋ","信":"ㄒㄧㄣˋ","傘":"ㄙㄢˇ","話":"ㄏㄨㄚˋ","解":"ㄐㄧㄝˇ","弦":"ㄒㄧㄢˊ","爬":"ㄆㄚˊ","玻":"ㄅㄛ","璃":"ㄌㄧˊ","階":"ㄐㄧㄝ","花":"ㄏㄨㄚ","園":"ㄩㄢˊ","彩":"ㄘㄞˇ","虹":"ㄏㄨㄥˊ","拱":"ㄍㄨㄥˇ","木":"ㄇㄨˋ","馬":"ㄇㄚˇ","附":"ㄈㄨˋ","讓":"ㄖㄤˋ","原":"ㄩㄢˊ","半":"ㄅㄢˋ","短":"ㄉㄨㄢˇ","郵":"ㄧㄡˊ","差":"ㄔㄞ","嘉":"ㄐㄧㄚ","年":"ㄋㄧㄢˊ","華":"ㄏㄨㄚˊ","整":"ㄓㄥˇ","名":"ㄇㄧㄥˊ","物":"ㄨˋ","所":"ㄙㄨㄛˇ","首":"ㄕㄡˇ","雙":"ㄕㄨㄤ","連":"ㄌㄧㄢˊ","派":"ㄆㄞˋ","踢":"ㄊㄧ","躍":"ㄩㄝˋ","煙":"ㄧㄢ","火":"ㄏㄨㄛˇ","謝":"ㄒㄧㄝˋ","幕":"ㄇㄨˋ","太":"ㄊㄞˋ"});
 var ZY_PHRASES={"隊長":["ㄉㄨㄟˋ","ㄓㄤˇ"],"長音":["ㄔㄤˊ","ㄧㄣ"],"長歌":["ㄔㄤˊ","ㄍㄜ"],"旋轉":["ㄒㄩㄢˊ","ㄓㄨㄢˇ"],"一拍":["ㄧˋ","ㄆㄞ"],"一次":["ㄧˊ","ㄘˋ"],"一個":["ㄧˊ","˙ㄍㄜ"],"音樂":["ㄧㄣ","ㄩㄝˋ"],"快樂":["ㄎㄨㄞˋ","ㄌㄜˋ"],"樂句":["ㄩㄝˋ","ㄐㄩˋ"],"和弦":["ㄏㄜˊ","ㄒㄧㄢˊ"],"彈琴":["ㄊㄢˊ","ㄑㄧㄣˊ"],"彈珠":["ㄉㄢˋ","ㄓㄨ"],"名字":["ㄇㄧㄥˊ","˙ㄗ"]};
+Object.assign(ZY,{"房":"ㄈㄤˊ","帶":"ㄉㄞˋ","獎":"ㄐㄧㄤˇ","盃":"ㄅㄟ","會":"ㄏㄨㄟˋ","創":"ㄔㄨㄤˋ","作":"ㄗㄨㄛˋ","復":"ㄈㄨˋ","清":"ㄑㄧㄥ","已":"ㄧˇ","或":"ㄏㄨㄛˋ","程":"ㄔㄥˊ","金":"ㄐㄧㄣ","課":"ㄎㄜˋ","己":"ㄐㄧˇ"});
 function zyHTML(s){var o="";for(var i=0;i<s.length;i++){var c=s[i],z=ZY[c],pair=ZY_PHRASES[s.slice(i,i+2)],prior=ZY_PHRASES[s.slice(Math.max(0,i-1),i+1)];if(pair)z=pair[0];else if(i&&prior)z=prior[1];if(!z){o+=c==="<"?"&lt;":c;continue;}
   var light=z[0]==="˙",body=light?z.slice(1):z,tone="",last=body[body.length-1];if("ˊˇˋ".indexOf(last)>=0){tone=last;body=body.slice(0,-1);}
   o+='<span class="zc">'+c+'<span class="zyb"><span class="zys">'+(light?'<span class="zyl">˙</span>':'')+body.split("").map(function(x){return"<span>"+x+"</span>";}).join("")+'</span>'+(tone?'<span class="zyt">'+tone+'</span>':'')+'</span></span>';}
@@ -512,7 +513,7 @@ function label(n){return n==="c"?"C↑":n==="A#"?"B♭":n;}
 function freq(n){return 261.63*Math.pow(2,SEMI[n]/12);}
 
 /* ---------- piano sound + menu music (Web Audio) ---------- */
-var musicOn=false,musicT=null, audioNodes=new Set(), timers=new Set(); function schedule(fn,ms){var id=setTimeout(function(){timers.delete(id);fn();},ms);timers.add(id);return id;} var rec=null,recRequest=0,recordings={};function stopMission(){recRequest++;stopRecording();var player=$("recordAudio");if(player)player.pause();timers.forEach(clearTimeout);timers.clear();audioNodes.forEach(function(o){try{o.stop();}catch(e){}});audioNodes.clear();hush();glow([]);Object.values(KEYS).forEach(function(k){k.classList.remove("down","ok","bad");});P=null;}
+var musicOn=false,musicT=null, audioNodes=new Set(), timers=new Set(); function schedule(fn,ms){var id=setTimeout(function(){timers.delete(id);fn();},ms);timers.add(id);return id;} var rec=null,recRequest=0,recordings={};function stopMission(){document.querySelectorAll(".noteTrail").forEach(e=>e.remove());recRequest++;stopRecording();var player=$("recordAudio");if(player)player.pause();timers.forEach(clearTimeout);timers.clear();audioNodes.forEach(function(o){try{o.stop();}catch(e){}});audioNodes.clear();hush();glow([]);Object.values(KEYS).forEach(function(k){k.classList.remove("down","ok","bad");});P=null;}
 function tone(n,when,dur,vol,release){try{if(KAKit.muted())return;var ac=KAKit.ac();if(!ac)return;if(ac.state==="interrupted")ac.resume().catch(function(){});
   var tail=release===undefined?.9:release,t=ac.currentTime+(when||0),f=freq(n),g=ac.createGain(),lp=ac.createBiquadFilter();lp.type="lowpass";lp.frequency.value=3200;
   g.gain.setValueAtTime(0.0001,t);g.gain.exponentialRampToValueAtTime(vol||0.45,t+0.008);g.gain.exponentialRampToValueAtTime(0.0001,t+(dur||0.6)+tail);
@@ -925,7 +926,7 @@ function theoryIntro(){
   if(p.busy)return;p.busy=true;hush();this.disabled=true;
   var notes=parse(SONGS[p.m.song]),total=0;
   notes.forEach(function(x){var offset=total;later(function(){tone(x.n,0,x.d*beat/1000*.86,.48,.07);glow([x.n]);},offset*beat);total+=x.d;});
-  for(let b=0;b<total;b++)later(function(){var count=b%unit.meter+1;$("beatCount").textContent=count+" / "+unit.meter;tone(count===1?"c":"G",0,.035,count===1?.17:.09,.025);},b*beat);
+  for(let b=0;b<total;b++)later(function(){var count=b%unit.meter+1;$("beatCount").textContent=count+" / "+unit.meter;tone(count===1?"c":"G",0,.035,count===1?.17:.09,.025);if(count===1)petDance();},b*beat);
   later(function(){glow([]);p.busy=false;$("hearBeats").disabled=false;$("beatCount").innerHTML=zyHTML(unit.zh)+" · "+unit.meter+"/4";},total*beat);
  };
  $("playPiece").onclick=function(){stopMission();P=p;p.busy=false;song();};
@@ -945,7 +946,7 @@ function kidd(){kd=KAKit.kidData(db,kid);kd.best=kd.best||{};kd.seen=kd.seen||[]
 function unlocked(i){return i>=CORE||i===0||(kid==="milo"&&i===1&&kd.firstStepsDone===true)||!!kd.master[M[i-1].id]||kd.best[M[i-1].id]>=2;}
 
 /* ---------- screens ---------- */
-function show(id){$("stage").classList.remove("guidedLayout","fixedNotes");document.querySelectorAll(".scr").forEach(function(s){s.classList.toggle("on",s.id===id);});document.body.classList.toggle("playing",id==="sPlay");}
+function show(id){if(id!=="sPlay"&&id!=="sRes")document.body.classList.remove("concertMode");$("stage").classList.remove("guidedLayout","fixedNotes");document.querySelectorAll(".scr").forEach(function(s){s.classList.toggle("on",s.id===id);});document.body.classList.toggle("playing",id==="sPlay");}
 $("ttl").innerHTML=T("Piano Pals","小小鋼琴家");$("schoolRibbon").innerHTML=T("Music school","音樂學校");$("welcomeSub").innerHTML=T("Play and sing!","彈琴、唱歌！");$("profileRibbon").innerHTML=T("Music school","音樂學校");$("profileSub").innerHTML=T("Tap your name","點選你的名字");
 $("goBtn").innerHTML="<i class=art-play></i> "+T("Tap to start","點一下開始");
 $("toy").innerHTML=NOTES.map(function(n,i){return '<i style="--c:'+COL[n]+';animation-delay:'+(i*.12)+'s"></i>';}).join("");
@@ -984,10 +985,53 @@ $("mapBack").onclick=function(){if(KIDN[urlKid]){show("sIntro");}else show("sKid
 
 function pickKid(k,skipChooser){if(!KIDN[k])return;kid=k;kidd();try{if(!TEST)KA.setKid(k);}catch(e){}document.documentElement.style.setProperty("--k",KIDC[k]);if(skipChooser||PETS[kd.companion])map();else chooseCompanion(false);}
 $("exploreBtn").innerHTML="<i class=art-piano></i> "+T("Free play","自由彈琴");$("rhythmBtn").innerHTML="<i class=art-drum></i> "+T("Rhythm lab","節奏練習");$("exploreBtn").onclick=function(){extra("explore");};$("rhythmBtn").onclick=function(){extra("rhythm");};
-var libPage=0;function library(){stopMission();music(!KAKit.muted());show("sLibrary");$("libTitle").innerHTML=T("Song library","歌曲圖書館");var filter=$("libUnit");if(!filter.options.length){filter.add(new Option("所有歌曲 · All songs",""));theoryUnits.forEach(function(u,i){filter.add(new Option(u.zh+" · "+u.en,String(i)));});filter.onchange=function(){libPage=0;library();};}var list=M.map(function(m,i){return {m:m,i:i};}).filter(function(x){return x.m.kind==="song"&&(filter.value===""||x.m.unit===Number(filter.value));}),pages=Math.ceil(list.length/6);libPage=Math.max(0,Math.min(libPage,pages-1));$("libPage").textContent=(libPage+1)+" / "+pages;$("libPrev").disabled=libPage===0;$("libNext").disabled=libPage===pages-1;$("libGrid").innerHTML=list.slice(libPage*6,libPage*6+6).map(function(x){return '<button class="ms" data-i="'+x.i+'"><span class="ic">'+x.m.ic+'</span>'+T(x.m.en,x.m.zh)+'<span class="st">'+(x.m.level||"★")+(kd.best[x.i<CORE?"practice-"+x.m.id:x.m.id]?" · "+kd.best[x.i<CORE?"practice-"+x.m.id:x.m.id]+"★":"")+'</span></button>';}).join("");} $("libraryBtn").innerHTML="<i class=art-notes></i> "+T("Songs","歌曲");$("libraryBtn").onclick=function(){library();};$("libBack").onclick=map;$("libPrev").onclick=function(){libPage--;library();};$("libNext").onclick=function(){libPage++;library();};$("libGrid").onclick=function(e){var b=e.target.closest("[data-i]");if(b)start(+b.dataset.i,true);};
+var libPage=0;function library(){document.body.classList.remove("concertMode");stopMission();music(!KAKit.muted());show("sLibrary");$("libTitle").innerHTML=(concertPick?T("Choose a concert song","選擇音樂會歌曲"):T("Song library","歌曲圖書館"));var filter=$("libUnit");if(!filter.options.length){filter.add(new Option("所有歌曲 · All songs",""));theoryUnits.forEach(function(u,i){filter.add(new Option(u.zh+" · "+u.en,String(i)));});filter.onchange=function(){libPage=0;library();};}var list=M.map(function(m,i){return {m:m,i:i};}).filter(function(x){return x.m.kind==="song"&&(filter.value===""||x.m.unit===Number(filter.value));}),pages=Math.ceil(list.length/6);libPage=Math.max(0,Math.min(libPage,pages-1));$("libPage").textContent=(libPage+1)+" / "+pages;$("libPrev").disabled=libPage===0;$("libNext").disabled=libPage===pages-1;$("libGrid").innerHTML=list.slice(libPage*6,libPage*6+6).map(function(x){return '<button class="ms" data-i="'+x.i+'"><span class="ic">'+x.m.ic+'</span>'+T(x.m.en,x.m.zh)+'<span class="st">'+(x.m.level||"★")+(kd.best[x.i<CORE?"practice-"+x.m.id:x.m.id]?" · "+kd.best[x.i<CORE?"practice-"+x.m.id:x.m.id]+"★":"")+'</span></button>';}).join("");} $("libraryBtn").innerHTML="<i class=art-notes></i> "+T("Songs","歌曲");$("libraryBtn").onclick=function(){concertPick=false;library();};$("libBack").onclick=map;$("libPrev").onclick=function(){libPage--;library();};$("libNext").onclick=function(){libPage++;library();};$("libGrid").onclick=function(e){var b=e.target.closest("[data-i]");if(b)start(+b.dataset.i,true);};
 $("studioBtn").innerHTML="<i class=art-mic></i> "+T("Record","錄音");$("studioBtn").onclick=function(){studio();};
+
+var concertPick=false;
+function noteTrail(n){
+ if(matchMedia("(prefers-reduced-motion: reduce)").matches||!KEYS[n])return;while(document.querySelectorAll(".noteTrail").length>=12)document.querySelector(".noteTrail").remove();
+ var r=KEYS[n].getBoundingClientRect(),fx=document.createElement("span");
+ fx.className="noteTrail";fx.textContent="♪";fx.style.left=(r.left+r.width/2)+"px";fx.style.top=(r.top+8)+"px";fx.style.color=COL[n]||"#966cba";document.body.append(fx);
+ if(fx.animate){var an=fx.animate([{opacity:0,transform:"translate(-50%,0) scale(.7)"},{opacity:1,transform:"translate(-50%,-18px) scale(1)",offset:.25},{opacity:0,transform:"translate(-65%,-65px) scale(.85)"}],{duration:650,easing:"cubic-bezier(.2,.65,.3,1)"});an.onfinish=()=>fx.remove();an.oncancel=()=>fx.remove();}else fx.remove();
+}
+function audienceBeat(){
+ if(matchMedia("(prefers-reduced-motion: reduce)").matches)return;
+ $("concertAudience").querySelectorAll(".audiencePet").forEach((pet,i)=>{if(!pet.animate||pet.getAnimations().length)return;pet.animate([{transform:"translateY(0) rotate(0)"},{transform:"translateY(-5px) rotate("+((i%2?1:-1)*4)+"deg)"},{transform:"translateY(0) rotate(0)"}],{duration:360,delay:i*28,easing:"ease-in-out"});});
+}
+function room(){
+ stopMission();music(!KAKit.muted());show("sRoom");
+ $("roomTitle").innerHTML=T("Music room","音樂房間");
+ var count=new Set(Object.keys(kd.master||{}).filter(k=>kd.master[k]).map(k=>k.replace(/^practice-/,""))).size;
+ var rewards=[["Ribbon","彩帶",1,"art-star"],["Little piano","小鋼琴",3,"art-piano"],["Golden bell","金鈴",6,"art-bell"],["Music trophy","音樂獎盃",10,"art-notes"]];
+ $("roomPet").innerHTML=petArt(petFor(kid),"roomPortrait");
+ $("roomCount").innerHTML=T(count+" songs or lessons mastered","已學會 "+count+" 首歌曲或課程");
+ $("roomRewards").innerHTML=rewards.map((r,i)=>'<button class="roomItem" data-reward="'+i+'" '+(count<r[2]?'disabled':'')+' aria-pressed="'+(kd.roomReward===i)+'"><i class="'+r[3]+'"></i>'+T(r[0],r[1])+'<small>'+r[2]+' ★</small></button>').join("");
+ $("roomDisplay").innerHTML=Number.isInteger(kd.roomReward)&&rewards[kd.roomReward]&&count>=rewards[kd.roomReward][2]?'<i class="'+rewards[kd.roomReward][3]+'"></i>':"";
+ $("roomRewards").onclick=function(e){var b=e.target.closest("[data-reward]");if(!b||b.disabled)return;kd.roomReward=+b.dataset.reward;db.save();room();};
+}
+function composer(){
+ stopMission();music(false);P={phase:"compose",busy:false,melody:Array.isArray(kd.melody)?kd.melody.filter(n=>NOTES.includes(n)).slice(0,16):[]};show("sPlay");$("playT").innerHTML=T("Little composer","小小作曲家");kbMode({col:true,lab:true});prompt("Make your own music!","創作自己的音樂！",true);composeDraw();
+}
+function composeDraw(){
+ var p=P;
+ $("show").innerHTML='<div class="composePanel"><div class="composeNotes">'+p.melody.map(n=>'<span style="--note:'+COL[n]+'">'+label(n)+'</span>').join("")+'</div><div class="row"><button id="composeHear">'+T("Listen","聽一聽")+'</button><button id="composeUndo">'+T("Undo","復原")+'</button><button id="composeClear">'+T("Clear","清空")+'</button></div></div>';
+ setProg(p.melody.length/16);$("composeHear").disabled=!p.melody.length;$("composeUndo").disabled=!p.melody.length;$("composeClear").disabled=!p.melody.length;
+ function saveMelody(){kd.melody=p.melody.slice();db.save();composeDraw();}
+ $("composeUndo").onclick=function(){if(!p.busy){p.melody.pop();saveMelody();}};
+ $("composeClear").onclick=function(){if(!p.busy){p.melody=[];saveMelody();}};
+ $("composeHear").onclick=function(){if(p.busy)return;p.busy=true;hush();p.melody.forEach((n,i)=>later(()=>{tone(n,0,.28,.45,.1);glow([n]);noteTrail(n);},i*420));later(()=>{p.busy=false;glow([]);petDance();},p.melody.length*420);};
+}
+function setupFun(){
+ $("roomBtn").innerHTML='<i class=art-star></i>'+T("Room","房間");
+ $("composeBtn").innerHTML='<i class=art-notes></i>'+T("Compose","作曲");
+ $("concertBtn").innerHTML='<i class=art-piano></i>'+T("Concert","音樂會");
+ $("roomBtn").onclick=room;$("composeBtn").onclick=composer;$("roomBack").onclick=map;
+ $("concertBtn").onclick=function(){concertPick=true;library();};
+}
+
 function map(){
-  stopMission();music(!KAKit.muted());show("sMap");
+  concertPick=false;document.body.classList.remove("concertMode");stopMission();music(!KAKit.muted());show("sMap");
   $("mapT").innerHTML=T("Piano Pals","小小鋼琴家");$("mapKid").innerHTML=petArt(petFor(kid),"petMini")+"<span>"+KIDN[kid]+"</span>";$("playPet").innerHTML=petArt(petFor(kid),"petMini");$("mascot").innerHTML=petArt(petFor(kid),"petMini");
   var next=M.slice(0,CORE).findIndex(function(m,i){return unlocked(i)&&!kd.master[m.id]&&!(kd.best[m.id]>=2);});
   $("grid").innerHTML=M.slice(0,CORE).map(function(m,i){var b=kd.best[m.id]||0,lk=!unlocked(i);
@@ -1033,7 +1077,7 @@ $("playBack").onclick=function(){if(P&&P.fromLibrary)library();else map();};
 
 function start(i,fromLibrary,lightsOff){if(!M[i]||(!fromLibrary&&!TEST&&!unlocked(i)))return;var m=M[i];if(fromLibrary&&i<CORE)m=Object.assign({},m,{id:"practice-"+m.id});music(false);stopMission();
   P={firstSteps:kid==="milo"&&i===0,lightsOff:lightsOff===true,i:i,m:m,pts:0,max:0,phase:"",busy:false,fromLibrary:!!fromLibrary};
-  show("sPlay");$("playT").innerHTML=zyHTML(m.zh)+" · "+m.en;msg();setProg(0);glow([]);
+  show("sPlay");document.body.classList.toggle("concertMode",!!fromLibrary&&concertPick);if(concertPick&&fromLibrary)$("concertAudience").innerHTML=Object.keys(PETS).filter(p=>p!==petFor(kid)).slice(0,4).map(p=>petArt(p,"audiencePet")).join("");$("playT").innerHTML=zyHTML(m.zh)+" · "+m.en;msg();setProg(0);glow([]);
   kbMode({col:kid!=="nora",lab:kid==="milo"});
   if(P.firstSteps)drill();else if(m.kind==="drill")teach();else if(m.unit!==undefined)theoryIntro();else song();}
 
@@ -1082,6 +1126,7 @@ function ask(){var q=P.rounds[P.ri];P.tryNo=1;P.pos=0;P.busy=false;msg();setProg
   else{$("show").innerHTML=staff(q.ns,{now:0,gap:40,names:q.ns.length===1});prompt("Read and play","看譜彈出來",true);}
 }
 function press(n){if(!P||P.phase==="theory"||P.phase==="result"||(P.busy&&kid!=="milo"))return;if(P.phase==="guided"||P.phase==="q"||P.phase==="rhythm")tone(n,0,.28,.45,.18);else if(P.phase==="song"&&P.m.unit!==undefined&&P.notes[P.k])tone(n,0,P.notes[P.k].d*(kid==="milo"?.72:.6)*.86,.45,.07);else tone(n,0,0.6);if(!P||P.busy)return;
+  noteTrail(n);if(document.body.classList.contains("concertMode"))audienceBeat();if(P.phase==="compose"){if(P.melody.length<16&&NOTES.includes(n)){P.melody.push(n);kd.melody=P.melody.slice();db.save();composeDraw();}return;}
   if(P.phase==="studio"){explorePress(n);return;}if(P.phase==="explore"){explorePress(n);return;}if(P.phase==="rhythm"){rhythmPress(n);return;}if(P.phase==="guided")guidedPress(n);else if(P.phase==="q")drillPress(n);else if(P.phase==="song")songPress(n);}
 function drillPress(n){var q=P.rounds[P.ri],want=q.ns[P.pos];
   if(n===want){flash(n,"ok");P.pos++;
@@ -1118,9 +1163,14 @@ function extra(mode){
  if(mode==="explore"){prompt("Compare middle C and high C.","聽聽中央 C 和高音 C。",true);$("show").innerHTML='<div class="extra"><div class="big" style="--c:#ffd43b">♫</div><button class="cta" id="exploreDemo">'+T("Hear low and high","聽高低音")+'</button></div>';$("exploreDemo").onclick=function(){tone("C",0,.4);tone("c",.65,.4);glow(["C","c"]);later(function(){glow([]);},1300);};}
  else{P.pattern=kid==="milo"?[1,1,2,1]:kid==="lucas"?[1,1,2,.5,.5,1]:[1,.5,.5,1,2,1];P.beat=kid==="milo"?850:kid==="lucas"?700:600;P.hits=0;P.index=0;P.last=null;P.ready=false;rhythmDraw();}}
 function explorePress(n){var en=n==="C"?"Middle C":n==="c"?"High C":label(n);msg(en,n==="C"?"中央 C":n==="c"?"高音 C":label(n));glow([n]);}
-function rhythmDraw(){var p=P;prompt("Listen, then tap the rhythm","先聽，再彈節奏",true);$("show").innerHTML='<div class="extra"><div class="rhythmDots">'+p.pattern.map(function(d){return '<span>'+d+' ♫</span>';}).join("")+'</div><button class="cta" id="rhDemo">'+T("Hear rhythm","聽節奏")+'</button></div>';
- $("rhDemo").onclick=function(){if(p.busy)return;p.busy=true;p.ready=false;p.index=0;p.hits=0;p.last=null;msg();hush();var t=0;p.pattern.forEach(function(d,i){later(function(){tone("C",0,.13,.35,.12);setProg((i+1)/p.pattern.length);},t);t+=d*p.beat;});later(function(){p.busy=false;p.ready=true;setProg(0);prompt("Copy the rhythm!","換你！彈節奏",true);},t+250);};}
-function rhythmPress(n){var p=P;if(!p.ready)return;var now=Date.now();if(p.last!==null){var expected=p.pattern[p.index-1]*p.beat,err=Math.abs(now-p.last-expected);if(err<=Math.max(180,expected*(kid==="milo"?.55:.35)))p.hits++;}p.last=now;p.index++;setProg(p.index/p.pattern.length);if(p.index>=p.pattern.length){p.ready=false;var total=p.pattern.length-1,ok=p.hits>=Math.ceil(total*.6);if(ok)petDance();msg(ok?"Great rhythm!":"Try listening once more",ok?"節奏很棒！":"再聽一次");if(!TEST)try{KA.answer({q:"Rhythm",qid:"rhythm",given:p.hits+"/"+total,expected:total,correct:ok,tryNo:1,topic:"rhythm"});}catch(e){}say(ok?"Great rhythm!":"Try listening once more",ok?"節奏很棒！":"再聽一次");}}
+function rhythmDraw(){var p=P;prompt("Listen, then tap the rhythm","先聽，再彈節奏",true);$("show").innerHTML='<div class="extra"><div class="rhythmDots">'+p.pattern.map(function(d){return '<span class="rhythmBeat">'+d+' ♪</span>';}).join("")+'</div><button class="cta" id="rhDemo">'+T("Hear rhythm","聽節奏")+'</button></div>';
+ $("rhDemo").onclick=function(){if(p.busy)return;p.busy=true;p.ready=false;p.index=0;p.hits=0;p.last=null;msg();hush();var t=0;p.pattern.forEach(function(d,i){later(function(){tone("C",0,.13,.35,.12);setProg((i+1)/p.pattern.length);rhythmPulse(i);noteTrail("C");},t);t+=d*p.beat;});later(function(){p.busy=false;p.ready=true;setProg(0);prompt("Copy the rhythm!","換你！彈節奏",true);},t+250);};}
+function rhythmPulse(i){
+ var dots=$("show").querySelectorAll(".rhythmBeat");
+ dots.forEach((d,j)=>d.classList.toggle("beatLit",j===i));
+ var dot=dots[i];if(dot&&dot.animate&&!matchMedia("(prefers-reduced-motion: reduce)").matches)dot.animate([{transform:"scale(1)"},{transform:"scale(1.12)"},{transform:"scale(1)"}],{duration:240,easing:"ease-out"});
+}
+function rhythmPress(n){var p=P;if(!p.ready)return;var now=Date.now();if(p.last!==null){var expected=p.pattern[p.index-1]*p.beat,err=Math.abs(now-p.last-expected);if(err<=Math.max(180,expected*(kid==="milo"?.55:.35)))p.hits++;}p.last=now;rhythmPulse(p.index);p.index++;setProg(p.index/p.pattern.length);if(p.index>=p.pattern.length){p.ready=false;var total=p.pattern.length-1,ok=p.hits>=Math.ceil(total*.6);if(ok)petDance();msg(ok?"Great rhythm!":"Try listening once more",ok?"節奏很棒！":"再聽一次");if(!TEST)try{KA.answer({q:"Rhythm",qid:"rhythm",given:p.hits+"/"+total,expected:total,correct:ok,tryNo:1,topic:"rhythm"});}catch(e){}say(ok?"Great rhythm!":"Try listening once more",ok?"節奏很棒！":"再聽一次");}}
 function song(){var m=P.m;P.phase="song";P.notes=parse(SONGS[m.song]);if(kid==="milo"){var section=kd.sections&&kd.sections[m.id]||0;P.fullLength=P.notes.length;P.section=section;if(m.unit!==undefined){var measure=theoryUnits[m.unit].meter,end=section,sum=0;while(end<P.notes.length&&sum<measure)sum+=P.notes[end++].d;P.notes=P.notes.slice(section,end);}else P.notes=P.notes.slice(section,section+5);if(!P.notes.length){P.section=0;P.notes=parse(SONGS[m.song]).slice(0,5);}}P.k=0;P.miss=0;P.noteMiss=0;P.max=P.notes.length;
   if(kid==="milo")prompt("Follow the light!","跟著光彈琴！",true);
   else if(kid==="lucas")prompt("Play the letters.","照字母彈琴。",true);
@@ -1226,7 +1276,9 @@ if(TEST)window.__test={
     if(P.phase==="song"&&P.k<P.notes.length)press(P.notes[P.k].n);},
   pickKid:function(k){pickKid(k,true);},start:start,finish:function(){finish();}
 };
+
+setupFun();
 </script>
-<div id="kaVer" data-v="3.1" data-d="2026-12-02">v3.1 · 2026-12-02</div>
+<div id="kaVer" data-v="3.2" data-d="2026-12-03">v3.2 · 2026-12-03</div>
 </body>
 </html>
