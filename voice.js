@@ -106,7 +106,7 @@
           const u2 = utter(p[0], p[1], opts.pitch, opts); const o = u; u = u2; active = u2;
           u2.onstart = o.__onstart; u2.onend = o.__onend; u2.onerror = o.__onerror;
           guard = setTimeout(fail, 3000);
-          try { speechSynthesis.speak(u2); } catch (e) { fail(); }
+          setTimeout(() => { if (token !== seq || active !== u2) return; try { speechSynthesis.speak(u2); } catch (e) { fail(); } }, 150);
         };
         u.__onstart = u.onstart; u.__onend = u.onend; u.__onerror = u.onerror;
         guard = setTimeout(retry, 1200);
