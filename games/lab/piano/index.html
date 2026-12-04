@@ -480,7 +480,7 @@ body:has(#sIntro.on) #hint{display:none!important}
 
 <script src="../../../kit.js?v=3.24"></script>
 <script src="../../../voice.js?v=3.30"></script>
-<script src="lesson-clips.js?v=4"></script>
+<script src="lesson-clips.js?v=5"></script>
 <script src="../../../tracker.js" data-game="piano"></script>
 <script>
 "use strict";
@@ -497,7 +497,7 @@ var ZY={"水":"ㄕㄨㄟˇ","豚":"ㄊㄨㄣˊ","貓":"ㄇㄠ","熊":"ㄒㄩㄥ�
 "拿":"ㄋㄚˊ","球":"ㄑㄧㄡˊ","每":"ㄇㄟˇ","都":"ㄉㄡ","幾":"ㄐㄧˇ","給":"ㄍㄟˇ","人":"ㄖㄣˊ","月":"ㄩㄝˋ","最":"ㄗㄨㄟˋ","適":"ㄕˋ","合":"ㄏㄜˊ","先":"ㄒㄧㄢ","慢":"ㄇㄢˋ",
 "地":"ㄉㄧˋ","圖":"ㄊㄨˊ","我":"ㄨㄛˇ","母":"ㄇㄨˇ","把":"ㄅㄚˇ","機":"ㄐㄧ","橫":"ㄏㄥˊ","過":"ㄍㄨㄛˋ","星":"ㄒㄧㄥ","關":"ㄍㄨㄢ","對":"ㄉㄨㄟˋ","了":"˙ㄌㄜ","就":"ㄐㄧㄡˋ"};
 Object.assign(ZY,{"返":"ㄈㄢˇ","回":"ㄏㄨㄟˊ","頁":"ㄧㄝˋ","理":"ㄌㄧˇ","主":"ㄓㄨˇ","題":"ㄊㄧˊ","文":"ㄨㄣˊ","穩":"ㄨㄣˇ","定":"ㄉㄧㄥˋ","踏":"ㄊㄚˋ","腳":"ㄐㄧㄠˇ","門":"ㄇㄣˊ","雨":"ㄩˇ","敲":"ㄑㄧㄠ","窗":"ㄔㄨㄤ","散":"ㄙㄢˋ","早":"ㄗㄠˇ","安":"ㄢ","鼓":"ㄍㄨˇ","較":"ㄐㄧㄠˋ","強":"ㄑㄧㄤˊ","巡":"ㄒㄩㄣˊ","遊":"ㄧㄡˊ","靠":"ㄎㄠˋ","岸":"ㄢˋ","隊":"ㄉㄨㄟˋ","長":"ㄔㄤˊ","紙":"ㄓˇ","兵":"ㄅㄧㄥ","頭":"ㄊㄡˊ","圓":"ㄩㄢˊ","舞":"ㄨˇ","轉":"ㄓㄨㄢˇ","圈":"ㄑㄩㄢ","蒲":"ㄆㄨˊ","公":"ㄍㄨㄥ","英":"ㄧㄥ","鞦":"ㄑㄧㄡ","韆":"ㄑㄧㄢ","符":"ㄈㄨˊ","繼":"ㄐㄧˋ","續":"ㄒㄩˋ","雲":"ㄩㄣˊ","朵":"ㄉㄨㄛˇ","飄":"ㄆㄧㄠ","伸":"ㄕㄣ","懶":"ㄌㄢˇ","腰":"ㄧㄠ","池":"ㄔˊ","塘":"ㄊㄤˊ","倒":"ㄉㄠˋ","影":"ㄧㄥˇ","全":"ㄑㄩㄢˊ","空":"ㄎㄨㄥ","心":"ㄒㄧㄣ","沒":"ㄇㄟˊ","桿":"ㄍㄢˇ","裡":"ㄌㄧˇ","山":"ㄕㄢ","谷":"ㄍㄨˇ","燈":"ㄉㄥ","塔":"ㄊㄚˇ","亮":"ㄌㄧㄤˋ","晚":"ㄨㄢˇ","森":"ㄙㄣ","林":"ㄌㄧㄣˊ","箏":"ㄓㄥ","飛":"ㄈㄟ","遠":"ㄩㄢˇ","八":"ㄅㄚ","松":"ㄙㄨㄥ","鼠":"ㄕㄨˇ","咪":"ㄇㄧ","追":"ㄓㄨㄟ","珠":"ㄓㄨ","樓":"ㄌㄡˊ","梯":"ㄊㄧ","屋":"ㄨ","簷":"ㄧㄢˊ","級":"ㄐㄧˊ","與":"ㄩˇ","跳":"ㄊㄧㄠˋ","隔":"ㄍㄜˊ","壁":"ㄅㄧˋ","跨":"ㄎㄨㄚˋ","石":"ㄕˊ","路":"ㄌㄨˋ","青":"ㄑㄧㄥ","蛙":"ㄨㄚ","河":"ㄏㄜˊ","坡":"ㄆㄛ","滑":"ㄏㄨㄚˊ","鳥":"ㄋㄧㄠˇ","枝":"ㄓ","問":"ㄨㄣˋ","前":"ㄑㄧㄢˊ","旋":"ㄒㄩㄢˊ","律":"ㄌㄩˋ","信":"ㄒㄧㄣˋ","傘":"ㄙㄢˇ","話":"ㄏㄨㄚˋ","解":"ㄐㄧㄝˇ","弦":"ㄒㄧㄢˊ","爬":"ㄆㄚˊ","玻":"ㄅㄛ","璃":"ㄌㄧˊ","階":"ㄐㄧㄝ","花":"ㄏㄨㄚ","園":"ㄩㄢˊ","彩":"ㄘㄞˇ","虹":"ㄏㄨㄥˊ","拱":"ㄍㄨㄥˇ","木":"ㄇㄨˋ","馬":"ㄇㄚˇ","附":"ㄈㄨˋ","讓":"ㄖㄤˋ","原":"ㄩㄢˊ","半":"ㄅㄢˋ","短":"ㄉㄨㄢˇ","郵":"ㄧㄡˊ","差":"ㄔㄞ","嘉":"ㄐㄧㄚ","年":"ㄋㄧㄢˊ","華":"ㄏㄨㄚˊ","整":"ㄓㄥˇ","名":"ㄇㄧㄥˊ","物":"ㄨˋ","所":"ㄙㄨㄛˇ","首":"ㄕㄡˇ","雙":"ㄕㄨㄤ","連":"ㄌㄧㄢˊ","派":"ㄆㄞˋ","踢":"ㄊㄧ","躍":"ㄩㄝˋ","煙":"ㄧㄢ","火":"ㄏㄨㄛˇ","謝":"ㄒㄧㄝˋ","幕":"ㄇㄨˋ","太":"ㄊㄞˋ"});
-var ZY_PHRASES={"差一":["ㄔㄚ","ㄧˋ"],"隊長":["ㄉㄨㄟˋ","ㄓㄤˇ"],"長音":["ㄔㄤˊ","ㄧㄣ"],"長歌":["ㄔㄤˊ","ㄍㄜ"],"旋轉":["ㄒㄩㄢˊ","ㄓㄨㄢˇ"],"一拍":["ㄧˋ","ㄆㄞ"],"一次":["ㄧˊ","ㄘˋ"],"一個":["ㄧˊ","˙ㄍㄜ"],"音樂":["ㄧㄣ","ㄩㄝˋ"],"快樂":["ㄎㄨㄞˋ","ㄌㄜˋ"],"樂句":["ㄩㄝˋ","ㄐㄩˋ"],"和弦":["ㄏㄜˊ","ㄒㄧㄢˊ"],"彈琴":["ㄊㄢˊ","ㄑㄧㄣˊ"],"彈珠":["ㄉㄢˋ","ㄓㄨ"],"名字":["ㄇㄧㄥˊ","˙ㄗ"]};
+var ZY_PHRASES={"差一":["ㄔㄚ","ㄧˋ"],"隊長":["ㄉㄨㄟˋ","ㄓㄤˇ"],"長音":["ㄔㄤˊ","ㄧㄣ"],"長歌":["ㄔㄤˊ","ㄍㄜ"],"旋轉":["ㄒㄩㄢˊ","ㄓㄨㄢˇ"],"一拍":["ㄧˋ","ㄆㄞ"],"一次":["ㄧˊ","ㄘˋ"],"一個":["ㄧˊ","˙ㄍㄜ"],"音樂":["ㄧㄣ","ㄩㄝˋ"],"快樂":["ㄎㄨㄞˋ","ㄌㄜˋ"],"樂句":["ㄩㄝˋ","ㄐㄩˋ"],"和弦":["ㄏㄜˊ","ㄒㄧㄢˊ"],"彈琴":["ㄊㄢˊ","ㄑㄧㄣˊ"],"彈奏":["ㄊㄢˊ","ㄗㄡˋ"],"彈珠":["ㄉㄢˋ","ㄓㄨ"],"名字":["ㄇㄧㄥˊ","˙ㄗ"]};
 Object.assign(ZY,{"房":"ㄈㄤˊ","帶":"ㄉㄞˋ","獎":"ㄐㄧㄤˇ","盃":"ㄅㄟ","會":"ㄏㄨㄟˋ","創":"ㄔㄨㄤˋ","作":"ㄗㄨㄛˋ","復":"ㄈㄨˋ","清":"ㄑㄧㄥ","已":"ㄧˇ","或":"ㄏㄨㄛˋ","程":"ㄔㄥˊ","金":"ㄐㄧㄣ","課":"ㄎㄜˋ","己":"ㄐㄧˇ"});
 Object.assign(ZY,{"速":"ㄙㄨˋ","度":"ㄉㄨˋ","休":"ㄒㄧㄡ","器":"ㄑㄧˋ","預":"ㄩˋ"});
 ZY["播"]="ㄅㄛ";
@@ -521,7 +521,7 @@ function stopRecorded(){recordedSequence++;if(recordedVoice){recordedVoice.onend
 function say(en,zh,onEnd){stopRecorded();if(!teacherVoice||KAKit.muted()){hush();return onEnd&&onEnd();}var src=recordedSrc(en,zh);
  if(src){try{if(window.KAVoice)KAVoice.stop();var audio=recordedPreload.get(src)||new Audio(src),token=recordedSequence,requested=performance.now();recordedPreload.delete(src);recordedLog("request "+zh);audio.onplaying=function(){if(token===recordedSequence)recordedLog("playing +"+Math.round(performance.now()-requested)+"ms "+zh);};recordedVoice=audio;audio.playsInline=true;audio.preload="auto";var finished=false;function end(ok){if(finished||token!==recordedSequence)return;finished=true;recordedVoice=null;if(ok){if(onEnd)onEnd(true);}else nativeSay(en,zh,onEnd);}audio.onended=function(){end(true);};audio.onerror=function(){end(false);};audio.play().catch(function(){end(false);});return;}catch(e){}}
  nativeSay(en,zh,onEnd);}
-function nativeSay(en,zh,onEnd){try{if(!window.KAVoice)return onEnd&&onEnd();var p=[];if(zh&&LANG!=="en")p.push([zh,"zh-TW"]);if(en&&LANG!=="zh")p.push([en,"en-US"]);if(!p.length)return onEnd&&onEnd();KAVoice.sayParts(p,{onEnd:onEnd,fastLocal:true});}catch(e){onEnd&&onEnd();}}
+function nativeSay(en,zh,onEnd){try{if(!window.KAVoice)return onEnd&&onEnd();var p=[];if(zh&&LANG!=="en")p.push([zh.replace(/彈(?!奏|琴|珠)/g,"談"),"zh-TW"]);if(en&&LANG!=="zh")p.push([en,"en-US"]);if(!p.length)return onEnd&&onEnd();KAVoice.sayParts(p,{onEnd:onEnd,fastLocal:true});}catch(e){onEnd&&onEnd();}}
 function hush(){stopRecorded();try{KAVoice.stop();}catch(e){}}
 // Keep lesson progression tied to speech completion, not a guessed duration.
 function lessonSpeak(en,zh,done){var p=P,token=(p.voiceToken||0)+1;p.voiceToken=token;p.voiceWait={en:en,zh:zh,done:done};function end(){if(P!==p||p.voiceToken!==token)return;p.voiceWait=null;done();}say(en,zh,end);}
@@ -1486,6 +1486,6 @@ if(TEST)window.__test={
 
 setupFun();
 </script>
-<div id="kaVer" data-v="3.34" data-d="2026-12-03">v3.34 · 2026-12-03</div>
+<div id="kaVer" data-v="3.35" data-d="2026-12-03">v3.35 · 2026-12-03</div>
 </body>
 </html>
