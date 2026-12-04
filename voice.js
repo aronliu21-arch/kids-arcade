@@ -77,18 +77,20 @@
     invalidate();
     const token = seq;
     const list = (parts || []).map(p => [clean(p[0]), p[1] || langOf(p[0])]).filter(p => /[\p{L}\p{N}]/u.test(p[0]));
-    let index = 0, finished = false;
-    const finish = ok => { if (token !== seq || finished) return; finished = true; clearTimeout(guard); active = null; if (opts.onEnd) setTimeout(() => opts.onEnd(ok), 30); };
+    let index = 0, finished = false, allOk = true;
+    const finish = ok => { if (token !== seq || finished) return; finished = true; clearTimeout(guard); active = null; if (opts.onEnd) setTimeout(() => { if (token === seq) opts.onEnd(ok); }, 30); };
     if (!hasTTS() || !list.length) { finish(false); return; }
     const next = () => {
       if (token !== seq || finished) return;
-      if (index >= list.length) { finish(true); return; }
+      if (index >= list.length) { finish(allOk); return; }
       const p = list[index++]; let u = null;
       const fail = () => {
         if (token !== seq || finished) return;
         if (u) u.onstart = u.onend = u.onerror = null;
         active = null; cancelled = true; dbg('GAVE UP ' + p[0].slice(0, 12)); try { speechSynthesis.cancel(); } catch (e) {}
-        finish(false);
+        allOk = false; clearTimeout(guard);
+        // A failed English utterance must not silently discard the Chinese part.
+        guard = setTimeout(next, 150);
       };
       try {
         u = utter(p[0], p[1], opts.pitch, opts); active = u;
@@ -106,7 +108,7 @@
           const u2 = utter(p[0], p[1], opts.pitch, opts); const o = u; u = u2; active = u2;
           u2.onstart = o.__onstart; u2.onend = o.__onend; u2.onerror = o.__onerror;
           guard = setTimeout(fail, 3000);
-          setTimeout(() => { if (token !== seq || active !== u2) return; try { speechSynthesis.speak(u2); } catch (e) { fail(); } }, 150);
+          setTimeout(() => { if (token !== seq || active !== u2) return; try { cancelled = false; if (speechSynthesis.paused) speechSynthesis.resume(); speechSynthesis.speak(u2); } catch (e) { fail(); } }, 150);
         };
         u.__onstart = u.onstart; u.__onend = u.onend; u.__onerror = u.onerror;
         guard = setTimeout(retry, 1200);
