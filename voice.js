@@ -92,7 +92,7 @@
     const next = () => {
       if (token !== seq || finished) return;
       if (index >= list.length) { finish(allOk); return; }
-      const p = list[index++]; let u = null;
+      const p = list[index++]; let u = null; let requestedAt = performance.now();
       const fail = () => {
         if (token !== seq || finished) return;
         if (u) u.onstart = u.onend = u.onerror = null;
@@ -103,7 +103,7 @@
       };
       try {
         u = utter(p[0], p[1], opts.pitch, opts); active = u;
-        u.onstart = () => { if (token !== seq || active !== u) return; dbg('START ' + p[0].slice(0, 12)); clearTimeout(guard); guard = setTimeout(fail, Math.max(12000, p[0].length * 800 + 5000)); };
+        u.onstart = () => { if (token !== seq || active !== u) return; dbg('START +' + Math.round(performance.now()-requestedAt) + 'ms ' + p[0].slice(0, 12)); clearTimeout(guard); guard = setTimeout(fail, Math.max(12000, p[0].length * 800 + 5000)); };
         u.onend = () => { if (token !== seq || active !== u) return; dbg('end ' + p[0].slice(0, 12)); clearTimeout(guard); active = null; next(); };
         u.onerror = e => { dbg('ERROR ' + (e && e.error) + ' ' + p[0].slice(0, 12)); if (token !== seq || active !== u) return; fail(); };
         // iPhone: an utterance can get stuck un-started after a cancel; one cancel() un-sticks it (seen on device).
@@ -117,10 +117,10 @@
           const u2 = utter(p[0], p[1], opts.pitch, opts); const o = u; u = u2; active = u2;
           u2.onstart = o.__onstart; u2.onend = o.__onend; u2.onerror = o.__onerror;
           guard = setTimeout(fail, 3000);
-          setTimeout(() => { if (token !== seq || active !== u2) return; try { cancelled = false; if (speechSynthesis.paused) speechSynthesis.resume(); speechSynthesis.speak(u2); } catch (e) { fail(); } }, 150);
+          setTimeout(() => { if (token !== seq || active !== u2) return; try { cancelled = false; if (speechSynthesis.paused) speechSynthesis.resume(); requestedAt = performance.now(); speechSynthesis.speak(u2); } catch (e) { fail(); } }, 150);
         };
         u.__onstart = u.onstart; u.__onend = u.onend; u.__onerror = u.onerror;
-        guard = setTimeout(retry, opts.fastLocal && u.voice && u.voice.localService ? 900 : 1200);
+        guard = setTimeout(retry, Number.isFinite(opts.startTimeout) ? Math.max(500, Math.min(1200, opts.startTimeout)) : opts.fastLocal && u.voice && u.voice.localService ? 900 : 1200);
         if (speechSynthesis.paused) speechSynthesis.resume();
         cancelled = false;
         dbg('speak ' + p[0].slice(0, 12) + st());
