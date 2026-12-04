@@ -26,8 +26,8 @@ a.back{position:fixed;left:max(10px,env(safe-area-inset-left));top:max(10px,env(
 <button id="go" type="button">🎁 進去卡片店 Enter the card store</button>
 <div id="closed"><div class="big" id="cz"></div><div>The card store is closed right now. Ask Baba to turn on the Mac and open it. 🏪</div></div>
 <div id="setup">Baba: store address isn't set on this device. Open this page once with <b>?host=YourMac.local</b> at the end.</div>
-<div id="kaVer" data-v="1.1" data-d="2026-12-04">v1.1 · 2026-12-04</div>
-<script src="config.js"></script>
+<div id="kaVer" data-v="1.2" data-d="2026-12-04">v1.2 · 2026-12-04</div>
+<script src="config.js?v=1.2"></script>
 <script>
 (function(){
  function zy(p){return p.map(function(x){return '<span class="zh"><b>'+x[0]+'</b><i>'+x[1]+'</i></span>'}).join('')}
@@ -36,7 +36,7 @@ a.back{position:fixed;left:max(10px,env(safe-area-inset-left));top:max(10px,env(
  $('cz').innerHTML=zy([["卡","ㄎㄚˇ"],["片","ㄆㄧㄢˋ"],["店","ㄉㄧㄢˋ"],["打","ㄉㄚˇ"],["烊","ㄧㄤˊ"],["了","˙ㄌㄜ"]])+' The card store is closed';
  var q=new URLSearchParams(location.search),host=(q.get('host')||'').replace(/[^A-Za-z0-9.\-]/g,'');
  try{if(host)localStorage.setItem('cp.host',host);else host=localStorage.getItem('cp.host')||''}catch(e){}
- host=host||(window.CARD_STORE&&window.CARD_STORE.host)||'';
+ host=host||(window.CARD_STORE&&window.CARD_STORE.host)||'MacBook-Air.local';
  var port=(window.CARD_STORE&&window.CARD_STORE.port)||8765,kid=(q.get('kid')||'').toLowerCase().replace(/[^a-z]/g,'');
  try{if(!kid)kid=sessionStorage.getItem('ka-kid')||''}catch(e){}
  $('back').href='../../'+(kid?'?kid='+encodeURIComponent(kid):'');
