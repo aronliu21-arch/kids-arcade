@@ -369,6 +369,13 @@ body:has(#career) .main,body:has(#maker) .main{visibility:hidden}
 .hstack div{text-align:center;font-size:1.3rem}.hstack small{font-size:.8rem}
 .hchars{display:flex;flex-wrap:wrap;gap:8px;justify-content:center}.hcc{display:flex;flex-direction:column;align-items:center;background:#fff;border:3px solid #c92a2a;border-radius:14px;padding:6px 10px;font-size:2rem;font-weight:800;cursor:pointer;min-width:60px;min-height:48px}.hcc small{font-size:.8rem;font-weight:700;color:#495057}
 .hmark{background:#ffe066;border-radius:4px;box-shadow:0 0 0 3px #ffe066}.lo.gone{opacity:.25!important;text-decoration:line-through}
+.lteach{max-height:calc(100dvh - 40px);overflow:hidden;display:flex;flex-direction:column;gap:6px}.lteach h2{font-size:1.3rem}.lteach .lwhy{margin:4px 0}.lteach .lhpan{text-align:left;margin:4px 0}.lteach .lhv svg{max-height:34dvh;width:auto;max-width:100%}.lteach .row{margin-top:6px}
+@media (max-height:420px){.lteach h2{font-size:1.05rem;margin:0}.lteach .lwhy,.lteach .lht{font-size:.95rem}.lteach .lhv svg{max-height:26dvh}}
+.btag{position:absolute;top:9%;transform:translateX(-50%);background:#fffffff0;border:2px solid #4a3426;border-radius:10px;padding:1px 4px;text-align:center;pointer-events:none;line-height:1.1;white-space:nowrap;z-index:2}
+.btag span{font-size:clamp(11px,2.3cqw,22px);filter:grayscale(1);opacity:.35}.btag span.on{filter:none;opacity:1}
+.btag b{display:block;font-size:clamp(9px,1.5cqw,14px);color:#a61e4d}
+@media (max-height:420px){.modal:has(.lteach){padding:6px}.modal .mm:has(.lteach){padding:8px 14px;max-width:720px}.lteach{gap:3px}.lteach .lhpan{padding:6px 10px}.lteach .hchars{flex-wrap:nowrap;gap:6px}.lteach .hcc{font-size:1.35rem;padding:2px 8px}.lteach .hcc small{font-size:.65rem}.lteach .lhv svg{max-height:22dvh}.lteach .btn{min-height:44px;padding:4px 18px}}
+.pairs,.pairs *{touch-action:manipulation;-webkit-user-select:none;user-select:none}
 </style></head><body data-pref="any">
 <div class="app">
   <div class="top"><a href="../../#nora" aria-label="Back to arcade">←</a><div class="ttl">👗 Runway Sketchbook</div><span class="pill" id="timer">⏱ 2:00</span><button class="ico" id="snd" aria-label="Sound">🔊</button></div>
@@ -1569,7 +1576,7 @@ function cHead(){const L=lvOf(C.stars),nx=LV[L+1],p=nx?Math.min(100,Math.round((
     '<div class="cbar"><i style="width:'+p+'%"></i></div><div class="cnx">'+(nx?'Next: '+nx[1]+' ⭐'+nx[0]+' + 🏅'+LV_BADGES[L+1]+(C.stars>=nx[0]&&totalBadges()<LV_BADGES[L+1]?' · Earn badges in the Fashion District!':''):'👑 '+ZT('You are the World Supermodel!'))+'</div></div>';}
 function careerHub(){MODE='career';cLoad();ME='Nora';
   const n=ORDER.reduce((a,c)=>a+C.own[c].length,0);
-  const tx=C.tx||50;const s=cScreen(cHead()+'<div class="cgoal">🎯 Goal: become the World Supermodel! <span class="tip">Tap a building</span></div><div class="streets"><button class="btn'+(C.street!==2?' on':' ghost')+'" id="st1">🏙️ Main Street</button><button class="btn'+(C.street===2?' on':' ghost')+'" id="st2">✨ Fashion District <small>learn &amp; earn badges</small></button></div><div class="townbox">'+townSVG(lvOf(C.stars))+'<div id="walkers"></div><div id="tnora" data-x="'+tx+'" style="left:'+tx+'%">'+figureSVG(look)+'</div></div><div class="row"><button class="btn ghost" id="cExit">🏠 '+ZT('Modes')+'</button><button class="btn ghost" id="cReset">'+ZT('Reset records')+'</button></div>');
+  const tx=C.tx||50;const s=cScreen(cHead()+'<div class="cgoal">🎯 Goal: become the World Supermodel! <span class="tip">Tap a building</span></div><div class="streets"><button class="btn'+(C.street!==2?' on':' ghost')+'" id="st1">🏙️ Main Street</button><button class="btn'+(C.street===2?' on':' ghost')+'" id="st2">✨ Fashion District <small>learn &amp; earn badges</small></button></div><div class="townbox">'+townSVG(lvOf(C.stars))+(C.street===2?badgeTags():'')+'<div id="walkers"></div><div id="tnora" data-x="'+tx+'" style="left:'+tx+'%">'+figureSVG(look)+'</div></div><div class="row"><button class="btn ghost" id="cExit">🏠 '+ZT('Modes')+'</button><button class="btn ghost" id="cReset">'+ZT('Reset records')+'</button></div>');
   s.querySelector('#st1').onclick=()=>{audio();C.street=1;cSave();careerHub();};s.querySelector('#st2').onclick=()=>{audio();C.street=2;cSave();careerHub();};townWire(s);{const q0=s.querySelector('.cquit');if(q0)q0.remove();}
   s.querySelector('#cExit').onclick=()=>{cClose();MODE='solo';showModes();};
   C.met=C.met||{};if(!C.intro){C.intro=1;cSave();setTimeout(()=>maker(()=>dlg(STORY.intro),true),300);}else if(C.pending){const p=C.pending;C.pending=null;cSave();setTimeout(()=>dlg(p),300);}
@@ -1618,6 +1625,10 @@ function shop(sh,cat){cat=cat||'top';const list=CAT[cat].items.filter(it=>sh[5](
     m.querySelectorAll('svg').forEach(x=>{x.style.width='140px';x.style.height='140px';});try{const sv=m.querySelector('.big svg'),bb=sv.querySelector('.tb').getBBox(),q=Math.max(bb.width,bb.height)*.08;sv.setAttribute('viewBox',(bb.x-q)+' '+(bb.y-q)+' '+(bb.width+2*q)+' '+(bb.height+2*q));}catch(e){}
     m.querySelector('#nob').onclick=()=>m.remove();
     m.querySelector('#buy').onclick=()=>{m.remove();C.money-=p;C.own[cat].push(it.id);cSave();sfx.win();tone(1200,.08,'triangle',.1);toast('🛍️ '+ZT('Bought it!'));shop(sh,cat);};});}
+
+/* badge board: each Fashion District building shows its 🥉🥈🥇 and how many first-try answers to the next one */
+function badgeTags(){return TOWN2.map(b=>{const n=badgesOf(b.k),nt=BADGE[n],f=LS(b.k).first;
+  return '<div class="btag" style="left:'+(b.x/10)+'%">'+[0,1,2].map(t=>'<span class="'+(t<n?'on':'')+'">'+['🥉','🥈','🥇'][t]+'</span>').join('')+'<b>'+(nt?(nt-f)+' more':'✓ all')+'</b></div>';}).join('');}
 function myCloset(){const s=cScreen(cHead()+'<h2>👗 '+ZT('My Closet')+'</h2>'+ORDER.map(c=>'<h3>'+CATEN[c]+' '+C.own[c].length+'</h3><div class="items shopitems">'+(C.own[c].length?C.own[c].map(id=>{const it=find(c,id);return it?'<div class="it">'+thumb(c,it)+'<span class="en">'+it.en+'</span></div>':'';}).join(''):'<p class="note">'+ZT('Nothing here yet. Go shopping!')+'</p>')+'</div>').join('')+
   '<div class="row"><button class="btn ghost" id="cBack">🏙️ '+ZT('Back to town')+'</button></div>');fitThumbs();s.querySelector('#cBack').onclick=careerHub;}
 /* part-time jobs: three mini games */
@@ -1800,12 +1811,17 @@ function shoePairs(){let T=70,earn=0,board=0;
   const s=cScreen('<h2>👟 Shoe Pairs</h2><div class="jhud"><span id="hT">⏱ 70</span><span id="hB">Board 1</span><span id="hM">💰 0</span></div><p class="note">The shoes got mixed up! Flip two boxes to find each pair.</p><div class="pairs" id="pr"></div>');
   const host=s.querySelector('.cin');
   const deal=()=>{board++;const np=Math.min(8,4+board*2),pk=CAT.shoes.items.slice().sort(()=>Math.random()-.5).slice(0,np),cards=pk.concat(pk).sort(()=>Math.random()-.5);let open=[],lock=false,left=np;
-    const pr=s.querySelector('#pr');pr.style.gridTemplateColumns='repeat('+(np>6?4:4)+',1fr)';pr.innerHTML=cards.map((it,i)=>'<button class="card" data-i="'+i+'"><div class="back">📦</div><div class="front it">'+thumb('shoes',it)+'</div></button>').join('');fitThumbs();
+    const pr=s.querySelector('#pr');fitPairs(pr,np*2);pr.innerHTML=cards.map((it,i)=>'<button class="card" data-i="'+i+'"><div class="back">📦</div><div class="front it">'+thumb('shoes',it)+'</div></button>').join('');fitThumbs();
     pr.querySelectorAll('.card').forEach(c=>c.onclick=()=>{if(lock||c.classList.contains('up'))return;c.classList.add('up');tone(700,.04,'triangle',.05);open.push(c);
       if(open.length===2){lock=true;const [a,b]=open;if(cards[+a.dataset.i]===cards[+b.dataset.i]){setTimeout(()=>{a.classList.add('got');b.classList.add('got');earn+=1;sfx.good();const r=b.getBoundingClientRect(),hr=host.getBoundingClientRect();popFx(host,r.left-hr.left,r.top-hr.top,'+$1');open=[];lock=false;left--;if(!left){earn+=2;sfx.win();popFx(host,host.clientWidth/2,160,'Board clear! +$2');setTimeout(deal,700);}},300);}
         else setTimeout(()=>{a.classList.remove('up');b.classList.remove('up');open=[];lock=false;},700);}});
     TX(s.querySelector('#hB'),'Board '+board);};
+  const rf=()=>{const pr=s.querySelector('#pr');if(!pr||!pr.isConnected){removeEventListener('resize',rf);return;}fitPairs(pr,pr.children.length);};addEventListener('resize',rf);
   deal();lp(s,'#pr',dt=>{T-=dt;TX(s.querySelector('#hT'),'⏱ '+Math.ceil(T));TX(s.querySelector('#hM'),'💰 '+earn);if(T<=0){endJob(earn,'👟 Time! You matched '+earn+' pairs','sort');return false;}});}
+/* size the shoe boxes so the whole board fits the screen (no zoom, no scroll): pick the column count that gives the biggest boxes */
+function fitPairs(pr,n){pr.style.maxWidth='none';pr.style.margin='4px auto 0';const g=8,P=pr.parentElement,cs=getComputedStyle(P),W=Math.min(P.clientWidth-parseFloat(cs.paddingLeft)-parseFloat(cs.paddingRight)-8,900),H=innerHeight-pr.getBoundingClientRect().top-12;let best=[4,0];
+  for(let c=3;c<=Math.min(8,n);c++){const r=Math.ceil(n/c),z=Math.min((W-g*(c-1))/c,(H-g*(r-1))/r);if(z>best[1])best=[c,z];}
+  const z=Math.max(44,Math.floor(best[1]));pr.style.gridTemplateColumns='repeat('+best[0]+','+z+'px)';pr.style.justifyContent='center';}
 /* 📦 3: Box Stacker — tap to drop the sliding box; overhang falls off */
 function boxStack(){let earn=0,w=46,x=0,dir=1,v=34,stack=[{x:27,w:46}],perfect=0;const COL=['#ffd8a8','#ffc9c9','#d0bfff','#a5d8ff','#b2f2bb','#ffec99'];
   const s=cScreen('<h2>📦 Box Stacker</h2><div class="jhud"><span id="hN">📦 0</span><span id="hP">✨ 0</span><span id="hM">💰 0</span></div><p class="note">Tap to drop the box. Line it up perfectly to keep it big!</p><div class="play stackp" id="pl"><div id="tower"></div><div class="mov" id="mv"></div></div>');
@@ -2248,11 +2264,17 @@ function runLearn(k){try{$('toast').classList.add('hide');}catch(e){}const J=LJO
     box.querySelector('.lsay').onclick=()=>sayEn((k==='magazine'?MAGS[pi][1]+' ':'')+text+' '+o.filter(x=>typeof x!=='object').join('. '));
     box.scrollIntoView({block:'start'});s.scrollTop=0;
     const fb=box.querySelector('#lfb');
+    const markPass=H=>{if(H&&H.mark!=null){const pp=box.querySelector('.lpass p');if(pp){if(H.mark<0)box.querySelector('.lpass b').classList.add('hmark');else{const ss=MAGS[pi][1].match(/[^.!?]+[.!?]+["”]?/g)||[MAGS[pi][1]];pp.innerHTML=ss.map((x,i)=>'<span'+(i===H.mark?' class="hmark"':'')+'>'+ZT(x)+'</span>').join('');}}}};
+    /* wrong answer: a "how to do it" window that stays open until Nora taps Got it */
+    const teach=(head,body,after)=>{const H=hintFor(k,q);markPass(H);const sv=LQ.solve;
+      const m=modal2('<div class="lteach"><h2>'+head+'</h2>'+(body||'')+'<div class="lhpan"><div class="lht">📝 <b>How to do it:</b> '+ZT(H?H.t:'Read it again slowly and draw a picture on paper.')+'</div>'+(H&&H.h?'<div class="lhv">'+H.h+'</div>':'')+'</div><div class="row"><button class="btn pink" id="lGot">✓ Got it</button></div></div>');
+      m.querySelectorAll('.hcc[data-say]').forEach(c=>c.onclick=()=>sayZh(c.dataset.say||c.textContent.replace(/[^\u4e00-\u9fff]/g,'')));
+      m.querySelector('#lGot').onclick=()=>{m.remove();LQ.solve=sv;if(after)after();};LQ.solve=()=>m.querySelector('#lGot').click();};
     const HB=box.querySelector('#lHint');HB.onclick=()=>{if(hinted||done)return;hinted=true;HB.disabled=true;HB.classList.remove('pulse');tone(990,.08,'triangle',.08);const H=hintFor(k,q),P=box.querySelector('#lhp');
       if(!H){P.innerHTML='<div class="lhpan">💡 Read it again slowly and draw a picture on paper.</div>';return;}
       P.innerHTML='<div class="lhpan"><div class="lht">💡 '+ZT(H.t)+'</div>'+(H.h?'<div class="lhv">'+H.h+'</div>':'')+'<div class="lhn2">Hint answers still earn ⭐, but badges need no-hint answers.</div></div>';
       P.querySelectorAll('.hcc[data-say]').forEach(c=>c.onclick=()=>sayZh(c.dataset.say||c.textContent.replace(/[^\u4e00-\u9fff]/g,'')));
-      if(H.mark!=null){const pp=box.querySelector('.lpass p');if(pp){if(H.mark<0)box.querySelector('.lpass b').classList.add('hmark');else{const ss=MAGS[pi][1].match(/[^.!?]+[.!?]+["”]?/g)||[MAGS[pi][1]];pp.innerHTML=ss.map((x,i)=>'<span'+(i===H.mark?' class="hmark"':'')+'>'+ZT(x)+'</span>').join('');}}}
+      markPass(H);
       if(H.elim){const w=[...box.querySelectorAll('.lo[data-j]')].filter(x=>x.dataset.j!=='0'&&!x.disabled);if(w.length>1){const g=w[Math.floor(Math.random()*w.length)];g.disabled=true;g.classList.add('gone');}}
       try{P.scrollIntoView({behavior:'smooth',block:'nearest'});}catch(e){}};
     const seeFb=()=>setTimeout(()=>{try{fb.scrollIntoView({behavior:'smooth',block:'nearest'});}catch(e){}},60);const next=(extra)=>{seeFb();fb.innerHTML+=(extra||'')+'<div class="row"><button class="btn pink" id="lNext">'+(i<qs.length-1?'Next ▶':'Finish ✓')+'</button></div>';fb.querySelector('#lNext').onclick=()=>{i++;if(i<qs.length)show();else finish();};LQ.solve=()=>fb.querySelector('#lNext').click();};
@@ -2260,8 +2282,8 @@ function runLearn(k){try{$('toast').classList.add('hide');}catch(e){}const J=LJO
       fb.innerHTML='<div class="lwhy ok">✅ '+ZT(why)+'</div><div class="lthink">🤔 <b>Show your thinking:</b> which reason explains it best?</div><div class="lopts rs">'+rr.map(j=>'<button class="lo" data-r="'+j+'">'+ZT(rs[j])+'</button>').join('')+'</div>';
       LQ.solve=()=>fb.querySelector('[data-r="0"]').click();seeFb();
       fb.querySelectorAll('[data-r]').forEach(b=>b.onclick=()=>{fb.querySelectorAll('[data-r]').forEach(x=>{x.disabled=true;if(x.dataset.r==='0')x.classList.add('right');});
-        if(b.dataset.r==='0'){bonus+=2;sfx.good();toast('🧠 Great thinking! +$2');}else{b.classList.add('wrong');sfx.boing();}
-        next();});};
+        if(b.dataset.r==='0'){bonus+=2;sfx.good();toast('🧠 Great thinking! +$2');next();}else{b.classList.add('wrong');sfx.boing();
+          teach('🤔 Not that reason','<div class="lwhy ok">✅ Best reason: '+ZT(rs[0])+'</div>',()=>next());}});};
     const pick=b=>{if(done)return;const j=+b.dataset.j;
       try{const t=v=>{const d=document.createElement('div');d.innerHTML=String(typeof optHTML==='function'?optHTML(v):v);return d.textContent.trim()};const d=document.createElement('div');d.innerHTML=String(text);window.KA&&KA.answer({q:d.textContent.trim(),qid:k+':'+id,given:t(o[j]),expected:t(o[0]),correct:j===0,tryNo:tries+1,topic:k+(hinted?' (hint used)':'')});}catch(e){}
       if(j===0){done=true;b.classList.add('right');box.querySelectorAll('.lo[data-j]').forEach(x=>x.disabled=true);sfx.good();
@@ -2270,9 +2292,10 @@ function runLearn(k){try{$('toast').classList.add('hide');}catch(e){}const J=LJO
         else if(!hinted&&!st.miss.includes(id))st.miss.push(id);cSave();
         if(k==='studio'&&rs)reasonStep();else{fb.innerHTML='<div class="lwhy ok">✅ '+(tries===0?'Perfect! ':'Got it! ')+ZT(why)+'</div>';next();}}
       else{tries++;b.classList.add('wrong');b.disabled=true;sfx.boing();
-        if(tries<2){fb.innerHTML='<div class="lwhy">❌ Not quite. Try again!'+(hinted?'':' Need a 💡 hint?')+'</div>';if(!hinted)HB.classList.add('pulse');}
+        if(tries<2){fb.innerHTML='<div class="lwhy">❌ Not quite. Try again!</div>';teach('❌ Not quite, try again!','');}
         else{done=true;box.querySelectorAll('.lo[data-j]').forEach(x=>{x.disabled=true;if(x.dataset.j==='0')x.classList.add('right');});if(!st.miss.includes(id))st.miss.push(id);cSave();
-          fb.innerHTML='<div class="lwhy">💡 The answer is <b>'+optHTML(o[0])+'</b>. '+ZT(why)+'</div>';next();}}};
+          fb.innerHTML='<div class="lwhy">💡 The answer is <b>'+optHTML(o[0])+'</b>. '+ZT(why)+'</div>';
+          teach('💡 The answer is '+optHTML(o[0]),'<div class="lwhy ok">'+ZT(why)+'</div>',()=>next());}}};
     box.querySelectorAll('.lo[data-j]').forEach(b=>b.onclick=()=>pick(b));
     LQ.solve=()=>box.querySelector('.lo[data-j="0"]').click();LQ.hint=()=>HB.click();};
   const finish=()=>{const earn=Math.round((pts*3+bonus)*(1+.15*L));C.money+=earn;LROW++;
@@ -2281,7 +2304,7 @@ function runLearn(k){try{$('toast').classList.add('hide');}catch(e){}const J=LJO
     const s2=cScreen(cHead()+'<h2>'+J.e+' '+ZT('Shift done!')+'</h2><div class="cres">⭐ '+pts+'/'+qs.length*2+' &nbsp; 💰 +'+earn+'</div>'+
       '<div class="lbadge">'+[0,1,2].map(t=>'<span class="'+(t<bn?'on':'')+'">'+['🥉','🥈','🥇'][t]+'</span>').join('')+'<div>'+ZT(J.skill)+': '+(nt?st.first+' / '+nt+' first-try answers to the next badge':'All badges earned! 🌟')+'</div></div>'+
       '<div class="ltip">💡 <b>Try it in real life:</b> '+ZT(J.tip)+'</div>'+
-      '<div class="row">'+(LROW>=3?'<button class="btn pink" id="lBreak">Next ▶</button>':'<button class="btn pink" id="lGo">Next: '+LJOBS[ni].e+' '+ZT(LJOBS[ni].t)+' ▶</button>')+'<button class="btn ghost" id="cBack">🏙️ '+ZT('Back to town')+'</button></div>');
+      '<div class="row">'+'<button class="btn pink" id="lGo">Next: '+LJOBS[ni].e+' '+ZT(LJOBS[ni].t)+' ▶</button>'+'<button class="btn ghost" id="cBack">🏙️ '+ZT('Back to town')+'</button></div>');
     s2.querySelector('#cBack').onclick=careerHub;
     const g=s2.querySelector('#lGo');if(g)g.onclick=()=>learnJob(ni);
     const br=s2.querySelector('#lBreak');if(br)br.onclick=breakScreen;
@@ -2294,6 +2317,6 @@ window.__test=Object.assign(window.__test||{},{career:()=>({money:C&&C.money,sta
   learn:k=>learnJob(k),hint:()=>LQ&&LQ.hint&&LQ.hint(),allHints:()=>LKEYS.map(k=>LBANK[k].map(q=>{const h=hintFor(k,q);return h?null:k+':'+q[0];})).flat().filter(Boolean),lq:()=>LQ&&{k:LQ.k,id:LQ.q&&LQ.q[0],done:!!LQ.done},solve:()=>LQ&&LQ.solve&&LQ.solve(),banks:()=>Object.fromEntries(LKEYS.map(k=>[k,LBANK[k].length]))});
 
 </script><!-- version badge: bump data-v on every update -->
-<div id="kaVer" data-v="1.3" data-d="2026-11-26" style="position:fixed;left:8px;bottom:6px;z-index:2147483000;pointer-events:none;font:700 11px/1.2 system-ui,sans-serif;color:#000;opacity:.7;background:#fffc;padding:3px 8px;font-size:12px;border-radius:999px">v1.3 · 2026-11-26</div>
+<div id="kaVer" data-v="1.4" data-d="2026-12-03" style="position:fixed;left:8px;bottom:6px;z-index:2147483000;pointer-events:none;font:700 11px/1.2 system-ui,sans-serif;color:#000;opacity:.7;background:#fffc;padding:3px 8px;font-size:12px;border-radius:999px">v1.4 · 2026-12-03</div>
 <script>(function(){var e=document.getElementById('kaVer');function go(){setTimeout(function(){if(e)e.style.display='none';},400);removeEventListener('pointerdown',go,true);}addEventListener('pointerdown',go,true);})();</script>
 </body></html>

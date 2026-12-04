@@ -16,12 +16,17 @@ function shoePairs(){let T=70,earn=0,board=0;
   const s=cScreen('<h2>👟 Shoe Pairs</h2><div class="jhud"><span id="hT">⏱ 70</span><span id="hB">Board 1</span><span id="hM">💰 0</span></div><p class="note">The shoes got mixed up! Flip two boxes to find each pair.</p><div class="pairs" id="pr"></div>');
   const host=s.querySelector('.cin');
   const deal=()=>{board++;const np=Math.min(8,4+board*2),pk=CAT.shoes.items.slice().sort(()=>Math.random()-.5).slice(0,np),cards=pk.concat(pk).sort(()=>Math.random()-.5);let open=[],lock=false,left=np;
-    const pr=s.querySelector('#pr');pr.style.gridTemplateColumns='repeat('+(np>6?4:4)+',1fr)';pr.innerHTML=cards.map((it,i)=>'<button class="card" data-i="'+i+'"><div class="back">📦</div><div class="front it">'+thumb('shoes',it)+'</div></button>').join('');fitThumbs();
+    const pr=s.querySelector('#pr');fitPairs(pr,np*2);pr.innerHTML=cards.map((it,i)=>'<button class="card" data-i="'+i+'"><div class="back">📦</div><div class="front it">'+thumb('shoes',it)+'</div></button>').join('');fitThumbs();
     pr.querySelectorAll('.card').forEach(c=>c.onclick=()=>{if(lock||c.classList.contains('up'))return;c.classList.add('up');tone(700,.04,'triangle',.05);open.push(c);
       if(open.length===2){lock=true;const [a,b]=open;if(cards[+a.dataset.i]===cards[+b.dataset.i]){setTimeout(()=>{a.classList.add('got');b.classList.add('got');earn+=1;sfx.good();const r=b.getBoundingClientRect(),hr=host.getBoundingClientRect();popFx(host,r.left-hr.left,r.top-hr.top,'+$1');open=[];lock=false;left--;if(!left){earn+=2;sfx.win();popFx(host,host.clientWidth/2,160,'Board clear! +$2');setTimeout(deal,700);}},300);}
         else setTimeout(()=>{a.classList.remove('up');b.classList.remove('up');open=[];lock=false;},700);}});
     TX(s.querySelector('#hB'),'Board '+board);};
+  const rf=()=>{const pr=s.querySelector('#pr');if(!pr||!pr.isConnected){removeEventListener('resize',rf);return;}fitPairs(pr,pr.children.length);};addEventListener('resize',rf);
   deal();lp(s,'#pr',dt=>{T-=dt;TX(s.querySelector('#hT'),'⏱ '+Math.ceil(T));TX(s.querySelector('#hM'),'💰 '+earn);if(T<=0){endJob(earn,'👟 Time! You matched '+earn+' pairs','sort');return false;}});}
+/* size the shoe boxes so the whole board fits the screen (no zoom, no scroll): pick the column count that gives the biggest boxes */
+function fitPairs(pr,n){pr.style.maxWidth='none';pr.style.margin='4px auto 0';const g=8,P=pr.parentElement,cs=getComputedStyle(P),W=Math.min(P.clientWidth-parseFloat(cs.paddingLeft)-parseFloat(cs.paddingRight)-8,900),H=innerHeight-pr.getBoundingClientRect().top-12;let best=[4,0];
+  for(let c=3;c<=Math.min(8,n);c++){const r=Math.ceil(n/c),z=Math.min((W-g*(c-1))/c,(H-g*(r-1))/r);if(z>best[1])best=[c,z];}
+  const z=Math.max(44,Math.floor(best[1]));pr.style.gridTemplateColumns='repeat('+best[0]+','+z+'px)';pr.style.justifyContent='center';}
 /* 📦 3: Box Stacker — tap to drop the sliding box; overhang falls off */
 function boxStack(){let earn=0,w=46,x=0,dir=1,v=34,stack=[{x:27,w:46}],perfect=0;const COL=['#ffd8a8','#ffc9c9','#d0bfff','#a5d8ff','#b2f2bb','#ffec99'];
   const s=cScreen('<h2>📦 Box Stacker</h2><div class="jhud"><span id="hN">📦 0</span><span id="hP">✨ 0</span><span id="hM">💰 0</span></div><p class="note">Tap to drop the box. Line it up perfectly to keep it big!</p><div class="play stackp" id="pl"><div id="tower"></div><div class="mov" id="mv"></div></div>');

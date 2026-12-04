@@ -33,11 +33,17 @@ function runLearn(k){try{$('toast').classList.add('hide');}catch(e){}const J=LJO
     box.querySelector('.lsay').onclick=()=>sayEn((k==='magazine'?MAGS[pi][1]+' ':'')+text+' '+o.filter(x=>typeof x!=='object').join('. '));
     box.scrollIntoView({block:'start'});s.scrollTop=0;
     const fb=box.querySelector('#lfb');
+    const markPass=H=>{if(H&&H.mark!=null){const pp=box.querySelector('.lpass p');if(pp){if(H.mark<0)box.querySelector('.lpass b').classList.add('hmark');else{const ss=MAGS[pi][1].match(/[^.!?]+[.!?]+["”]?/g)||[MAGS[pi][1]];pp.innerHTML=ss.map((x,i)=>'<span'+(i===H.mark?' class="hmark"':'')+'>'+ZT(x)+'</span>').join('');}}}};
+    /* wrong answer: a "how to do it" window that stays open until Nora taps Got it */
+    const teach=(head,body,after)=>{const H=hintFor(k,q);markPass(H);const sv=LQ.solve;
+      const m=modal2('<div class="lteach"><h2>'+head+'</h2>'+(body||'')+'<div class="lhpan"><div class="lht">📝 <b>How to do it:</b> '+ZT(H?H.t:'Read it again slowly and draw a picture on paper.')+'</div>'+(H&&H.h?'<div class="lhv">'+H.h+'</div>':'')+'</div><div class="row"><button class="btn pink" id="lGot">✓ Got it</button></div></div>');
+      m.querySelectorAll('.hcc[data-say]').forEach(c=>c.onclick=()=>sayZh(c.dataset.say||c.textContent.replace(/[^\u4e00-\u9fff]/g,'')));
+      m.querySelector('#lGot').onclick=()=>{m.remove();LQ.solve=sv;if(after)after();};LQ.solve=()=>m.querySelector('#lGot').click();};
     const HB=box.querySelector('#lHint');HB.onclick=()=>{if(hinted||done)return;hinted=true;HB.disabled=true;HB.classList.remove('pulse');tone(990,.08,'triangle',.08);const H=hintFor(k,q),P=box.querySelector('#lhp');
       if(!H){P.innerHTML='<div class="lhpan">💡 Read it again slowly and draw a picture on paper.</div>';return;}
       P.innerHTML='<div class="lhpan"><div class="lht">💡 '+ZT(H.t)+'</div>'+(H.h?'<div class="lhv">'+H.h+'</div>':'')+'<div class="lhn2">Hint answers still earn ⭐, but badges need no-hint answers.</div></div>';
       P.querySelectorAll('.hcc[data-say]').forEach(c=>c.onclick=()=>sayZh(c.dataset.say||c.textContent.replace(/[^\u4e00-\u9fff]/g,'')));
-      if(H.mark!=null){const pp=box.querySelector('.lpass p');if(pp){if(H.mark<0)box.querySelector('.lpass b').classList.add('hmark');else{const ss=MAGS[pi][1].match(/[^.!?]+[.!?]+["”]?/g)||[MAGS[pi][1]];pp.innerHTML=ss.map((x,i)=>'<span'+(i===H.mark?' class="hmark"':'')+'>'+ZT(x)+'</span>').join('');}}}
+      markPass(H);
       if(H.elim){const w=[...box.querySelectorAll('.lo[data-j]')].filter(x=>x.dataset.j!=='0'&&!x.disabled);if(w.length>1){const g=w[Math.floor(Math.random()*w.length)];g.disabled=true;g.classList.add('gone');}}
       try{P.scrollIntoView({behavior:'smooth',block:'nearest'});}catch(e){}};
     const seeFb=()=>setTimeout(()=>{try{fb.scrollIntoView({behavior:'smooth',block:'nearest'});}catch(e){}},60);const next=(extra)=>{seeFb();fb.innerHTML+=(extra||'')+'<div class="row"><button class="btn pink" id="lNext">'+(i<qs.length-1?'Next ▶':'Finish ✓')+'</button></div>';fb.querySelector('#lNext').onclick=()=>{i++;if(i<qs.length)show();else finish();};LQ.solve=()=>fb.querySelector('#lNext').click();};
@@ -45,8 +51,8 @@ function runLearn(k){try{$('toast').classList.add('hide');}catch(e){}const J=LJO
       fb.innerHTML='<div class="lwhy ok">✅ '+ZT(why)+'</div><div class="lthink">🤔 <b>Show your thinking:</b> which reason explains it best?</div><div class="lopts rs">'+rr.map(j=>'<button class="lo" data-r="'+j+'">'+ZT(rs[j])+'</button>').join('')+'</div>';
       LQ.solve=()=>fb.querySelector('[data-r="0"]').click();seeFb();
       fb.querySelectorAll('[data-r]').forEach(b=>b.onclick=()=>{fb.querySelectorAll('[data-r]').forEach(x=>{x.disabled=true;if(x.dataset.r==='0')x.classList.add('right');});
-        if(b.dataset.r==='0'){bonus+=2;sfx.good();toast('🧠 Great thinking! +$2');}else{b.classList.add('wrong');sfx.boing();}
-        next();});};
+        if(b.dataset.r==='0'){bonus+=2;sfx.good();toast('🧠 Great thinking! +$2');next();}else{b.classList.add('wrong');sfx.boing();
+          teach('🤔 Not that reason','<div class="lwhy ok">✅ Best reason: '+ZT(rs[0])+'</div>',()=>next());}});};
     const pick=b=>{if(done)return;const j=+b.dataset.j;
       try{const t=v=>{const d=document.createElement('div');d.innerHTML=String(typeof optHTML==='function'?optHTML(v):v);return d.textContent.trim()};const d=document.createElement('div');d.innerHTML=String(text);window.KA&&KA.answer({q:d.textContent.trim(),qid:k+':'+id,given:t(o[j]),expected:t(o[0]),correct:j===0,tryNo:tries+1,topic:k+(hinted?' (hint used)':'')});}catch(e){}
       if(j===0){done=true;b.classList.add('right');box.querySelectorAll('.lo[data-j]').forEach(x=>x.disabled=true);sfx.good();
@@ -55,9 +61,10 @@ function runLearn(k){try{$('toast').classList.add('hide');}catch(e){}const J=LJO
         else if(!hinted&&!st.miss.includes(id))st.miss.push(id);cSave();
         if(k==='studio'&&rs)reasonStep();else{fb.innerHTML='<div class="lwhy ok">✅ '+(tries===0?'Perfect! ':'Got it! ')+ZT(why)+'</div>';next();}}
       else{tries++;b.classList.add('wrong');b.disabled=true;sfx.boing();
-        if(tries<2){fb.innerHTML='<div class="lwhy">❌ Not quite. Try again!'+(hinted?'':' Need a 💡 hint?')+'</div>';if(!hinted)HB.classList.add('pulse');}
+        if(tries<2){fb.innerHTML='<div class="lwhy">❌ Not quite. Try again!</div>';teach('❌ Not quite, try again!','');}
         else{done=true;box.querySelectorAll('.lo[data-j]').forEach(x=>{x.disabled=true;if(x.dataset.j==='0')x.classList.add('right');});if(!st.miss.includes(id))st.miss.push(id);cSave();
-          fb.innerHTML='<div class="lwhy">💡 The answer is <b>'+optHTML(o[0])+'</b>. '+ZT(why)+'</div>';next();}}};
+          fb.innerHTML='<div class="lwhy">💡 The answer is <b>'+optHTML(o[0])+'</b>. '+ZT(why)+'</div>';
+          teach('💡 The answer is '+optHTML(o[0]),'<div class="lwhy ok">'+ZT(why)+'</div>',()=>next());}}};
     box.querySelectorAll('.lo[data-j]').forEach(b=>b.onclick=()=>pick(b));
     LQ.solve=()=>box.querySelector('.lo[data-j="0"]').click();LQ.hint=()=>HB.click();};
   const finish=()=>{const earn=Math.round((pts*3+bonus)*(1+.15*L));C.money+=earn;LROW++;
@@ -66,7 +73,7 @@ function runLearn(k){try{$('toast').classList.add('hide');}catch(e){}const J=LJO
     const s2=cScreen(cHead()+'<h2>'+J.e+' '+ZT('Shift done!')+'</h2><div class="cres">⭐ '+pts+'/'+qs.length*2+' &nbsp; 💰 +'+earn+'</div>'+
       '<div class="lbadge">'+[0,1,2].map(t=>'<span class="'+(t<bn?'on':'')+'">'+['🥉','🥈','🥇'][t]+'</span>').join('')+'<div>'+ZT(J.skill)+': '+(nt?st.first+' / '+nt+' first-try answers to the next badge':'All badges earned! 🌟')+'</div></div>'+
       '<div class="ltip">💡 <b>Try it in real life:</b> '+ZT(J.tip)+'</div>'+
-      '<div class="row">'+(LROW>=3?'<button class="btn pink" id="lBreak">Next ▶</button>':'<button class="btn pink" id="lGo">Next: '+LJOBS[ni].e+' '+ZT(LJOBS[ni].t)+' ▶</button>')+'<button class="btn ghost" id="cBack">🏙️ '+ZT('Back to town')+'</button></div>');
+      '<div class="row">'+'<button class="btn pink" id="lGo">Next: '+LJOBS[ni].e+' '+ZT(LJOBS[ni].t)+' ▶</button>'+'<button class="btn ghost" id="cBack">🏙️ '+ZT('Back to town')+'</button></div>');
     s2.querySelector('#cBack').onclick=careerHub;
     const g=s2.querySelector('#lGo');if(g)g.onclick=()=>learnJob(ni);
     const br=s2.querySelector('#lBreak');if(br)br.onclick=breakScreen;
