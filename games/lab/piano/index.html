@@ -983,11 +983,11 @@ var PETS={rabbit:["Rabbit","兔子"],fox:["Fox","狐狸"],dino:["Dinosaur","恐�
 function petFor(k){var data=db.kids&&db.kids[k];return data&&Object.prototype.hasOwnProperty.call(PETS,data.companion)?data.companion:null;}
 function petArt(p,extra){if(!p)return '';return '<i class="petPortrait pet-'+p+(extra?' '+extra:'')+'" aria-hidden="true"></i>';}
 var urlKid=(new URLSearchParams(location.search).get("kid")||"").toLowerCase();
-function availableKids(){return Object.prototype.hasOwnProperty.call(KIDN,urlKid)?[urlKid]:["nora","lucas","milo"];}
+function availableKids(){return urlKid==="nora"||urlKid==="lucas"?[urlKid,"milo"]:urlKid==="milo"?["milo"]:["nora","lucas","milo"];}
 function renderKids(){$("kids").innerHTML=availableKids().map(function(k){var p=petFor(k),details=PETS[p];return '<button class="kid '+k+'" data-k="'+k+'"><div class="profilePortrait '+(p?'petPortrait pet-'+p:'emptyPortrait')+'" aria-hidden="true"></div><div class="profileName">'+KIDN[k]+'</div><div class="profileType">'+(details?T(details[0],details[1]):'')+'</div></button>';}).join("");}
 renderKids();
 var petReturn="sKids";
-function chooseCompanion(fromMap){petReturn=fromMap?"sMap":KIDN[urlKid]?"sIntro":"sKids";show("sPets");$("petTitle").innerHTML=T("Choose a music pal","選擇音樂夥伴");$("petKid").textContent=KIDN[kid];$("petHelp").innerHTML=T("Pick your favorite! You can change it anytime.","選你最喜歡的動物！隨時都能更換。");var current=petFor(kid);$("petGrid").innerHTML=Object.keys(PETS).map(function(p){var d=PETS[p];return '<button class="petCard'+(p===current?" chosen":"")+'" data-pet="'+p+'" aria-pressed="'+(p===current)+'">'+petArt(p,"petLarge")+'<span class="petName">'+T(d[0],d[1])+'</span></button>';}).join("");}
+function chooseCompanion(fromMap){petReturn=fromMap?"sMap":availableKids().length===1?"sIntro":"sKids";show("sPets");$("petTitle").innerHTML=T("Choose a music pal","選擇音樂夥伴");$("petKid").textContent=KIDN[kid];$("petHelp").innerHTML=T("Pick your favorite! You can change it anytime.","選你最喜歡的動物！隨時都能更換。");var current=petFor(kid);$("petGrid").innerHTML=Object.keys(PETS).map(function(p){var d=PETS[p];return '<button class="petCard'+(p===current?" chosen":"")+'" data-pet="'+p+'" aria-pressed="'+(p===current)+'">'+petArt(p,"petLarge")+'<span class="petName">'+T(d[0],d[1])+'</span></button>';}).join("");}
 $("petGrid").onclick=function(e){var b=e.target.closest("[data-pet]");if(!b||!PETS[b.dataset.pet])return;kd.companion=b.dataset.pet;db.save();renderKids();map();};
 $("petBack").onclick=function(){if(petReturn==="sMap")map();else{renderKids();show(petReturn);}};
 $("mapKid").onclick=function(){chooseCompanion(true);};
@@ -997,7 +997,7 @@ $("mapKid").onclick=function(){chooseCompanion(true);};
 $("goBtn").onclick=function(){
   if($("sIntro").classList.contains("on")===false)return;
   NOTES.forEach(function(n,i){tone(n,i*0.07,0.3,0.25);});music(true);
-  if(KIDN[urlKid])pickKid(urlKid);else show("sKids");
+  if(availableKids().length===1)pickKid(availableKids()[0]);else show("sKids");
 };
 $("kids").onclick=function(e){var b=e.target.closest(".kid");if(b)pickKid(b.dataset.k);};
 langLabel();
@@ -1006,7 +1006,7 @@ document.querySelectorAll(".langBtn").forEach(function(b){b.onclick=function(){L
 $("voiceBtn").onclick=function(){if(LANG==="en"){say("Switch to Chinese or both to preview Chinese voices.","");return;}try{KAVoice.picker();}catch(e){}};
 $("muteBtn").onclick=function(){KAKit.muted(!KAKit.muted());muteLabel();if(KAKit.muted()){hush();if(P&&P.voiceWait){var w=P.voiceWait;P.voiceWait=null;P.voiceToken++;w.done();}}music(!KAKit.muted());};
 $("resetBtn").onclick=function(){KAKit.resetGate({kids:availableKids(),onReset:function(ks){ks.forEach(function(k){delete db.kids[k];});db.save();}});};
-$("mapBack").onclick=function(){if(KIDN[urlKid]){show("sIntro");}else show("sKids");};
+$("mapBack").onclick=function(){if(availableKids().length===1){show("sIntro");}else{renderKids();show("sKids");}};
 
 function pickKid(k,skipChooser){if(!availableKids().includes(k))return;kid=k;kidd();try{if(!TEST)KA.setKid(k);}catch(e){}document.documentElement.style.setProperty("--k",KIDC[k]);if(skipChooser||PETS[kd.companion])map();else chooseCompanion(false);}
 $("exploreBtn").innerHTML="<i class=art-piano></i> "+T("Free play","自由彈琴");$("rhythmBtn").innerHTML="<i class=art-drum></i> "+T("Rhythm lab","節奏練習");$("exploreBtn").onclick=function(){extra("explore");};$("rhythmBtn").onclick=function(){extra("rhythm");};
@@ -1452,6 +1452,6 @@ if(TEST)window.__test={
 
 setupFun();
 </script>
-<div id="kaVer" data-v="3.22" data-d="2026-12-03">v3.22 · 2026-12-03</div>
+<div id="kaVer" data-v="3.23" data-d="2026-12-03">v3.23 · 2026-12-03</div>
 </body>
 </html>
