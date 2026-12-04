@@ -3,6 +3,7 @@
 const Y3ART={pen:{"pen": [202, 484], "pen-awake": [195, 488], "pen2": [472, 536]},mirror:{"smirk": [243, 680], "wave": [227, 681], "brave": [237, 678], "sad": [157, 680]}};
 Object.assign(Y2ART.f,{celeste:[277,514,330]});
 // v1.20: Opal, Ms. Wick, Aunt Saffron, Granite, the Diary and the Whisper get the same painted pictures as Nora's game (were plain fallback drawings)
+Object.assign(Y2ART.f,{finn:[285,520,310]}); Object.assign(Y2ART.femo,{"finn-sad":[221,520],"finn-wow":[248,520]}); // Finn (Year 3 boy), Gemini watercolor
 Object.assign(Y2ART.f,{opal:[169,260,315],saffron:[170,276,365],wick:[132,285,370]});
 Object.assign(Y2ART.femo,{"opal-sad":[124,260],"opal-wow":[166,261],"saffron-sad":[122,271],"saffron-wow":[166,272],"wick-sad":[93,280],"wick-wow":[128,281]});
 Object.assign(Y2ART.drag,{granite:[394,382,330]}); Object.assign(Y2ART.foe,{spirit:[371,258,230]});

@@ -158,7 +158,7 @@ Y3.STORIES={
   say('opal',"Show-off. …Can I pet her later?",s3('gate',[['opal',250,270,.95,{expr:'happy'}],['nora',600,250,1,{expr:'happy'}]])),
   say('nora',"Of course! She likes it right behind the horns. Opal, you look happy. Like, really happy.",s3('gate',[['opal',250,270,.95,{expr:'happy'}],['nora',600,250,1,{expr:'happy'}]])),
   say('opal',"I am. For the first time, I came back to a school where I have friends.",s3('gate',[['opal',250,270,.95,{expr:'happy'}],['nora',600,250,1,{expr:'happy'}]])),
-  ...(!Y2ART.f.finn?[]:[ // Finn appears once his painted portrait is in (v1.20)
+  ...(!Y2ART.f.finn?[]:[
   say(null,"THUMP. Something crashes into Lucas's back. A boy with messy blond hair is sitting on the ground, surrounded by spilled books. Every single one is about dragons.",fb({expr:'wow'},{expr:'sad'}),{sfx:'whoosh'}),
   say('finn',"Sorry! Sorry! I'm Finn. I'm new. I was looking up at your dragon, and I forgot to look where my feet were going.",fb({expr:'wow'},{expr:'sad'})),
   say('finn',"Is that really Ember? Does she breathe real fire? Does she like apples? …Sorry. My mom says I ask too many questions.",fb({expr:'happy'},{expr:'wow'})),

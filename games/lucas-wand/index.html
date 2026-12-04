@@ -2973,7 +2973,7 @@ Y3.STORIES={
   say('opal',"Show-off. …Can I pet her later?",s3('gate',[['opal',250,270,.95,{expr:'happy'}],['nora',600,250,1,{expr:'happy'}]])),
   say('nora',"Of course! She likes it right behind the horns. Opal, you look happy. Like, really happy.",s3('gate',[['opal',250,270,.95,{expr:'happy'}],['nora',600,250,1,{expr:'happy'}]])),
   say('opal',"I am. For the first time, I came back to a school where I have friends.",s3('gate',[['opal',250,270,.95,{expr:'happy'}],['nora',600,250,1,{expr:'happy'}]])),
-  ...(!Y2ART.f.finn?[]:[ // Finn appears once his painted portrait is in (v1.20)
+  ...(!Y2ART.f.finn?[]:[
   say(null,"THUMP. Something crashes into Lucas's back. A boy with messy blond hair is sitting on the ground, surrounded by spilled books. Every single one is about dragons.",fb({expr:'wow'},{expr:'sad'}),{sfx:'whoosh'}),
   say('finn',"Sorry! Sorry! I'm Finn. I'm new. I was looking up at your dragon, and I forgot to look where my feet were going.",fb({expr:'wow'},{expr:'sad'})),
   say('finn',"Is that really Ember? Does she breathe real fire? Does she like apples? …Sorry. My mom says I ask too many questions.",fb({expr:'happy'},{expr:'wow'})),
@@ -3366,6 +3366,7 @@ renderYears();
 const Y3ART={pen:{"pen": [202, 484], "pen-awake": [195, 488], "pen2": [472, 536]},mirror:{"smirk": [243, 680], "wave": [227, 681], "brave": [237, 678], "sad": [157, 680]}};
 Object.assign(Y2ART.f,{celeste:[277,514,330]});
 // v1.20: Opal, Ms. Wick, Aunt Saffron, Granite, the Diary and the Whisper get the same painted pictures as Nora's game (were plain fallback drawings)
+Object.assign(Y2ART.f,{finn:[285,520,310]}); Object.assign(Y2ART.femo,{"finn-sad":[221,520],"finn-wow":[248,520]}); // Finn (Year 3 boy), Gemini watercolor
 Object.assign(Y2ART.f,{opal:[169,260,315],saffron:[170,276,365],wick:[132,285,370]});
 Object.assign(Y2ART.femo,{"opal-sad":[124,260],"opal-wow":[166,261],"saffron-sad":[122,271],"saffron-wow":[166,272],"wick-sad":[93,280],"wick-wow":[128,281]});
 Object.assign(Y2ART.drag,{granite:[394,382,330]}); Object.assign(Y2ART.foe,{spirit:[371,258,230]});
@@ -3971,7 +3972,7 @@ renderYears();
  setTimeout(report,2500);
 })();
 </script>
-<div id="kaVer" data-v="1.20" data-d="2026-12-03" style="position:fixed;left:8px;bottom:6px;z-index:2147483000;pointer-events:none;font:700 11px/1.2 system-ui,sans-serif;color:#000;opacity:.7;background:#fffc;padding:3px 8px;font-size:12px;border-radius:999px">v1.20 · 2026-12-03</div>
+<div id="kaVer" data-v="1.21" data-d="2026-12-03" style="position:fixed;left:8px;bottom:6px;z-index:2147483000;pointer-events:none;font:700 11px/1.2 system-ui,sans-serif;color:#000;opacity:.7;background:#fffc;padding:3px 8px;font-size:12px;border-radius:999px">v1.21 · 2026-12-03</div>
 <script>(function(){var e=document.getElementById('kaVer');function go(){setTimeout(function(){if(e)e.style.display='none';},400);removeEventListener('pointerdown',go,true);}addEventListener('pointerdown',go,true);})();</script>
 </body>
 </html>
