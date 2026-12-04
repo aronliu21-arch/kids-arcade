@@ -464,7 +464,7 @@ body:has(#sIntro.on) #hint{display:none!important}
 
 <section id="sBeat" class="scr"><div class="bar"><button class="ib" id="beatBack">←</button><div class="t" id="beatTitle"></div></div><div class="beatArena"><div class="beatCoach"><div id="beatPet"></div><div id="beatPart"></div><small id="beatMeter"></small></div><div class="beatBoard"><div id="beatWords"></div><div id="lessonLights"></div><div id="beatTrack"></div></div></div><div class="row"><button id="beatDemo" class="small" hidden></button><button id="beatListen" class="small"></button><button id="beatTap" class="cta"></button><button id="beatNext" class="small"></button></div><div id="beatStatus"></div></section><section id="sRoom" class="scr"><div class="bar"><button class="ib" id="roomBack">←</button><div class="t" id="roomTitle"></div></div><div class="roomScene"><div id="roomPet"></div><div id="roomDisplay"></div></div><div id="roomCount"></div><div id="roomRewards"></div></section><section id="sLibrary" class="scr"><div class="bar"><button class="ib" id="libBack">←</button><div class="t" id="libTitle"></div></div><div id="libGrid"></div><div class="row libNav"><button id="libPrev" aria-label="上一頁 Previous page" class="small"><i class=art-back></i></button><select id="libUnit" aria-label="選擇樂理主題 Choose a topic"></select><span id="libPage"></span><button id="libNext" aria-label="下一頁 Next page" class="small"><i class=art-play></i></button></div></section>
 <section id="sPlay" class="scr">
-  <div class="bar"><button class="ib" id="playBack">←</button><span id="playPet" aria-hidden="true"></span><div class="t" id="playT"></div><div id="prog"><i></i></div><button class="small langBtn"></button><button class="ib" id="sayBtn" aria-label="朗讀 Read aloud"><i class=art-speaker></i></button></div>
+  <div class="bar"><button class="ib" id="playBack">←</button><span id="playPet" aria-hidden="true"></span><div class="t" id="playT"></div><div id="prog"><i></i></div><button class="small langBtn"></button><button class="ib" id="playMute" aria-label="鋼琴聲音 Piano sound"></button><button class="ib" id="sayBtn" aria-label="朗讀 Read aloud"><i class=art-speaker></i></button></div>
   <div id="stage"><div id="mascot" aria-hidden="true"></div><div id="prompt"></div><div id="show"></div><div id="msg"></div></div>
   <div id="metroPanel" hidden><button id="metroToggle" aria-pressed="false"></button><select id="metroSpeed" aria-label="速度 Tempo"><option value="60">60 BPM</option><option value="80" selected>80 BPM</option><option value="100">100 BPM</option><option value="120">120 BPM</option></select><label><input type="checkbox" id="metroCountIn" checked><span id="metroCountLabel"></span></label><div id="metroLights"></div></div><div id="concertAudience" aria-hidden="true"></div><div id="kb"></div>
 </section>
@@ -478,7 +478,7 @@ body:has(#sIntro.on) #hint{display:none!important}
 
 <div id="hint"></div>
 
-<script src="../../../kit.js?v=3.20"></script>
+<script src="../../../kit.js?v=3.24"></script>
 <script src="../../../voice.js?v=3.21"></script>
 <script src="../../../tracker.js" data-game="piano"></script>
 <script>
@@ -532,12 +532,18 @@ function freq(n){return 261.63*Math.pow(2,SEMI[n]/12);}
    - the context is only resumed from real taps (kit.js wakes it on every touch release); no timers ever rebuild it;
    - the voice never touches the audio session, and key presses never stop the voice. */
 var playbackSet=false;function playbackSession(){if(playbackSet)return;playbackSet=true;try{if(navigator.audioSession)navigator.audioSession.type="playback";}catch(e){}}
-function keysAudio(fromTap){if(fromTap)playbackSession();try{return KAKit.ac();}catch(e){return null;}}
+var audioStalledAt=null,lastAudioReset=-Infinity;
+function keysAudio(fromTap){if(fromTap)playbackSession();try{var ac=KAKit.ac(),now=performance.now();if(ac&&ac.state==="running"){audioStalledAt=null;return ac;}if(fromTap){if(audioStalledAt===null)audioStalledAt=now;else if(now-audioStalledAt>1200&&now-lastAudioReset>3000&&!rec&&typeof KAKit.acReset==="function"){lastAudioReset=now;audioStalledAt=now;ac=KAKit.acReset()||ac;}}return ac;}catch(e){return null;}}
+// Local synthesized PCM note fallback: no network, no audio-context dependency.
+var keySamples={},fallbackPlayers=new Set();
+function keySample(n){if(keySamples[n])return keySamples[n];var rate=22050,count=Math.floor(rate*.65),b=new Uint8Array(44+count*2),d=new DataView(b.buffer);function str(off,val){for(var i=0;i<val.length;i++)b[off+i]=val.charCodeAt(i);}str(0,"RIFF");d.setUint32(4,b.length-8,true);str(8,"WAVE");str(12,"fmt ");d.setUint32(16,16,true);d.setUint16(20,1,true);d.setUint16(22,1,true);d.setUint32(24,rate,true);d.setUint32(28,rate*2,true);d.setUint16(32,2,true);d.setUint16(34,16,true);str(36,"data");d.setUint32(40,count*2,true);var f=freq(n);for(var i=0;i<count;i++){var t=i/rate,x=2*Math.PI*f*t,env=Math.min(1,t/.008)*Math.exp(-6*t)*Math.min(1,(count-i)/(rate*.025));d.setInt16(44+2*i,Math.round(14500*env*(Math.sin(x)+.23*Math.sin(2*x)+.08*Math.sin(3*x))/1.31),true);}var raw="";for(var j=0;j<b.length;j+=4096)raw+=String.fromCharCode.apply(null,b.subarray(j,j+4096));return keySamples[n]="data:audio/wav;base64,"+btoa(raw);}
+function fallbackKey(n){if(KAKit.muted()||!Number.isFinite(freq(n)))return false;try{var a=new Audio(keySample(n)),mission=P;if(fallbackPlayers.size>=8){var oldest=fallbackPlayers.values().next().value;oldest.pause();fallbackPlayers.delete(oldest);}fallbackPlayers.add(a);function clean(){fallbackPlayers.delete(a);}a.onended=clean;a.onerror=clean;var play=a.play();if(play&&play.catch)play.catch(function(){clean();if(P===mission&&!KAKit.muted())tone(n,0,.28,.45,.18);});return true;}catch(e){return false;}}
+function stopFallback(){fallbackPlayers.forEach(function(a){a.pause();});fallbackPlayers.clear();}
 ["pointerup","touchend","click","keydown"].forEach(function(ev){document.addEventListener(ev,function(e){if(e.isTrusted!==false)keysAudio(true);},true);});
-var musicOn=false,musicT=null, audioNodes=new Set(), timers=new Set(); function schedule(fn,ms){var id=setTimeout(function(){timers.delete(id);fn();},ms);timers.add(id);return id;} var rec=null,recRequest=0,recordings={};function stopMission(){stopMetro();document.querySelectorAll(".noteTrail").forEach(e=>e.remove());recRequest++;stopRecording();var player=$("recordAudio");if(player)player.pause();timers.forEach(clearTimeout);timers.clear();audioNodes.forEach(function(o){try{o.stop();}catch(e){}});audioNodes.clear();hush();glow([]);Object.values(KEYS).forEach(function(k){k.classList.remove("down","ok","bad");});P=null;}
+var musicOn=false,musicT=null, audioNodes=new Set(), timers=new Set(); function schedule(fn,ms){var id=setTimeout(function(){timers.delete(id);fn();},ms);timers.add(id);return id;} var rec=null,recRequest=0,recordings={};function stopMission(){stopFallback();stopMetro();document.querySelectorAll(".noteTrail").forEach(e=>e.remove());recRequest++;stopRecording();var player=$("recordAudio");if(player)player.pause();timers.forEach(clearTimeout);timers.clear();audioNodes.forEach(function(o){try{o.stop();}catch(e){}});audioNodes.clear();hush();glow([]);Object.values(KEYS).forEach(function(k){k.classList.remove("down","ok","bad");});P=null;}
 function tone(n,when,dur,vol,release){try{if(KAKit.muted())return;var ac=KAKit.ac();if(!ac)return;
   // not running yet (iPhone: the context wakes on touch release): play once it is awake, if that is within 0.5 s
-  if(ac.state!=="running"){var asked=performance.now(),m=P;KAKit.acReady().then(function(a){if(a&&P===m&&performance.now()-asked<500)tone(n,when,dur,vol,release);});return;}
+  if(ac.state!=="running"){var asked=performance.now(),m=P;Promise.resolve(ac.resume()).then(function(){if(ac.state==="running"&&P===m&&performance.now()-asked<1500&&!KAKit.muted())tone(n,when,dur,vol,release);}).catch(function(){});return;}
   var tail=release===undefined?.9:release,t=ac.currentTime+(when||0),f=freq(n),g=ac.createGain(),lp=ac.createBiquadFilter();lp.type="lowpass";lp.frequency.value=3200;
   g.gain.setValueAtTime(0.0001,t);g.gain.exponentialRampToValueAtTime(vol||0.45,t+0.008);g.gain.exponentialRampToValueAtTime(0.0001,t+(dur||0.6)+tail);
   g.connect(lp);lp.connect(ac.destination);if(rec&&rec.dest&&rec.recorder.state==="recording")lp.connect(rec.dest);
@@ -977,7 +983,7 @@ $("whoT").innerHTML=T("Who's playing?","誰要彈琴？");
 $("voiceBtn").innerHTML="<i class=art-speaker></i> "+T("Voice","聲音");
 $("resetBtn").innerHTML=T("Reset records","清除紀錄");
 $("hint").innerHTML="Turn your phone sideways ↻ "+zyHTML("把手機橫過來");
-function muteLabel(){$("muteBtn").innerHTML=KAKit.muted()?"<i class=art-mute></i>":"<i class=art-speaker></i>";}
+function muteLabel(){["muteBtn","playMute"].forEach(function(id){var b=$(id);b.innerHTML=KAKit.muted()?"<i class=art-mute></i>":"<i class=art-speaker></i>";b.setAttribute("aria-pressed",String(!KAKit.muted()));b.title=KAKit.muted()?"Sound off · 靜音":"Sound on · 有聲";});}
 muteLabel();
 var PETS={rabbit:["Rabbit","兔子"],fox:["Fox","狐狸"],dino:["Dinosaur","恐龍"],capybara:["Capybara","水豚"],cat:["Kitten","小貓"],panda:["Panda","熊貓"]};
 function petFor(k){var data=db.kids&&db.kids[k];return data&&Object.prototype.hasOwnProperty.call(PETS,data.companion)?data.companion:null;}
@@ -1004,7 +1010,7 @@ langLabel();
 document.querySelectorAll(".langBtn").forEach(function(b){b.onclick=function(){LANG={both:"en",en:"zh",zh:"both"}[LANG];try{localStorage.setItem("ka-piano-lang",LANG);}catch(e){}langLabel();
   if(replayWait())return;hush();if(P&&P.say){say(P.say[0],P.say[1]);return;}if(LANG==="en")say("English voice","");else if(LANG==="zh")say("","中文");else say("English","中文");};});
 $("voiceBtn").onclick=function(){if(LANG==="en"){say("Switch to Chinese or both to preview Chinese voices.","");return;}try{KAVoice.picker();}catch(e){}};
-$("muteBtn").onclick=function(){KAKit.muted(!KAKit.muted());muteLabel();if(KAKit.muted()){hush();if(P&&P.voiceWait){var w=P.voiceWait;P.voiceWait=null;P.voiceToken++;w.done();}}music(!KAKit.muted());};
+$("muteBtn").onclick=$("playMute").onclick=function(){KAKit.muted(!KAKit.muted());muteLabel();if(KAKit.muted()){stopFallback();hush();if(P&&P.voiceWait){var w=P.voiceWait;P.voiceWait=null;P.voiceToken++;w.done();}}if(P){if(!KAKit.muted()){keysAudio(true);var ac=KAKit.ac();if(!ac||ac.state!=="running")fallbackKey("C");else tone("C",0,.25,.4,.1);}}else music(!KAKit.muted());};
 $("resetBtn").onclick=function(){KAKit.resetGate({kids:availableKids(),onReset:function(ks){ks.forEach(function(k){delete db.kids[k];});db.save();}});};
 $("mapBack").onclick=function(){if(availableKids().length===1){show("sIntro");}else{renderKids();show("sKids");}};
 
@@ -1204,12 +1210,12 @@ var KEYS={};
   kb.innerHTML=h;
   [["C#",0],["D#",1],["F#",3],["G#",4],["A#",5]].forEach(function(b){var d=document.createElement("div");d.className="bk";d.dataset.n=b[0];d.tabIndex=0;d.setAttribute("role","button");d.setAttribute("aria-label",b[0]);d.style.left="calc(4px + (100% - 8px)*"+((b[1]+1)/8-0.0375)+")";d.style.width="calc((100% - 8px)*0.075)";kb.appendChild(d);});
   kb.querySelectorAll("[data-n]").forEach(function(el){KEYS[el.dataset.n]=el;});
-  kb.addEventListener("click",function(e){if(e.detail!==0)return;var el=e.target.closest("[data-n]");if(el)press(el.dataset.n);});kb.addEventListener("keydown",function(e){if(e.key==="Enter"||e.key===" "){var el=e.target.closest("[data-n]");if(el){e.preventDefault();press(el.dataset.n);}}});kb.addEventListener("pointerup",function(){keysAudio(true);}); // iOS unlocks audio on touch end too
-  var pendingKeys={};function playKey(el){el.classList.add("down");schedule(function(){el.classList.remove("down");},160);press(el.dataset.n);}
+  kb.addEventListener("click",function(e){if(e.detail!==0)return;var el=e.target.closest("[data-n]");if(el)playKey(el,true);});kb.addEventListener("keydown",function(e){if(e.key==="Enter"||e.key===" "){var el=e.target.closest("[data-n]");if(el){e.preventDefault();playKey(el,true);}}});kb.addEventListener("pointerup",function(){keysAudio(true);}); // iOS unlocks audio on touch end too
+  var pendingKeys={};function playKey(el,gesture){el.classList.add("down");schedule(function(){el.classList.remove("down");},160);var ac=keysAudio(gesture),fallback=gesture&&(!ac||ac.state!=="running")&&fallbackKey(el.dataset.n);press(el.dataset.n,fallback);}
   // iPhone: a touch only wakes audio on release. If the sound is asleep, the note is played on release (once) instead.
   kb.addEventListener("pointerdown",function(e){var el=e.target.closest("[data-n]");if(!el)return;e.preventDefault();var ac=keysAudio(false);
-    if(e.pointerType!=="mouse"&&(!ac||ac.state!=="running")){pendingKeys[e.pointerId]=el;el.classList.add("down");return;}playKey(el);});
-  kb.addEventListener("pointerup",function(e){var el=pendingKeys[e.pointerId];if(!el)return;delete pendingKeys[e.pointerId];keysAudio(true);playKey(el);});
+    if(e.pointerType!=="mouse"&&(!ac||ac.state!=="running")){pendingKeys[e.pointerId]=el;try{el.setPointerCapture(e.pointerId);}catch(err){}el.classList.add("down");return;}playKey(el,e.pointerType==="mouse");});
+  kb.addEventListener("pointerup",function(e){var el=pendingKeys[e.pointerId];if(!el)return;delete pendingKeys[e.pointerId];playKey(el,true);});
   kb.addEventListener("pointercancel",function(e){var el=pendingKeys[e.pointerId];if(el)el.classList.remove("down");delete pendingKeys[e.pointerId];});
 })();
 function kbMode(o){NOTES.forEach(function(n){var k=KEYS[n];k.classList.toggle("col",!!o.col);k.classList.toggle("lab",!!o.lab);
@@ -1290,10 +1296,10 @@ function ask(){var q=P.rounds[P.ri];P.tryNo=1;P.pos=0;P.busy=false;msg();setProg
     prompt("Find "+label(n2),"找到 "+label(n2),true);}
   else{$("show").innerHTML=staff(q.ns,{now:0,gap:40,names:q.ns.length===1});prompt("Read and play","看譜彈出來",true);}
 }
-function press(n){keysAudio(false);if(!P)return;
+function press(n,alreadySounded){keysAudio(false);if(!P)return;
   // the piano ALWAYS sounds when a key is touched; "scoring" only decides whether the press counts as an answer
   var scoring=!(P.countingIn||P.phase==="theory"||P.phase==="result"||P.busy); /* key presses never stop the voice (v3.17) */
-  if(P.phase==="guided"||P.phase==="q"||P.phase==="rhythm")tone(n,0,.28,.45,.18);else if(P.phase==="song"&&P.notes&&P.notes[P.k])tone(n,0,P.notes[P.k].d*(metroOn?60/beatTempo():kid==="milo"?.72:.6)*.86,.45,.07);else tone(n,0,0.6);if(!scoring)return;
+  if(!alreadySounded){if(P.phase==="guided"||P.phase==="q"||P.phase==="rhythm")tone(n,0,.28,.45,.18);else if(P.phase==="song"&&P.notes&&P.notes[P.k])tone(n,0,P.notes[P.k].d*(metroOn?60/beatTempo():kid==="milo"?.72:.6)*.86,.45,.07);else tone(n,0,0.6);}if(!scoring)return;
   noteTrail(n);if(document.body.classList.contains("concertMode"))audienceBeat();if(P.phase==="compose"){if(P.melody.length<16&&NOTES.includes(n)){P.melody.push(n);kd.melody=P.melody.slice();db.save();composeDraw();}return;}
   if(P.phase==="studio"){explorePress(n);return;}if(P.phase==="explore"){explorePress(n);return;}if(P.phase==="rhythm"){rhythmPress(n);return;}if(P.phase==="guided")guidedPress(n);else if(P.phase==="q")drillPress(n);else if(P.phase==="song")songPress(n);}
 function drillPress(n){var q=P.rounds[P.ri],want=q.ns[P.pos];
@@ -1452,6 +1458,6 @@ if(TEST)window.__test={
 
 setupFun();
 </script>
-<div id="kaVer" data-v="3.23" data-d="2026-12-03">v3.23 · 2026-12-03</div>
+<div id="kaVer" data-v="3.24" data-d="2026-12-03">v3.24 · 2026-12-03</div>
 </body>
 </html>
