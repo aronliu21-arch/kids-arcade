@@ -94,7 +94,7 @@ body{height:auto;padding:max(12px,env(safe-area-inset-top)) 12px 36px}
 </style></head><body><div class="wrap">
 
 <div id="gate">
-  <div style="font-size:44px">👨</div><h1>Baba only</h1><div class="small muted">Dashboard v1.0</div><div class="sub">爸爸專用 · enter the code</div>
+  <div style="font-size:44px">👨</div><h1>Baba only</h1><div class="small muted">Dashboard v1.1</div><div class="sub">爸爸專用 · enter the code</div>
   <form id="gf"><input id="pin" type="password" inputmode="numeric" autocomplete="off" maxlength="8" aria-label="Code"><br>
   <button class="btn" type="submit">Open</button></form>
   <div class="err" id="gerr"></div>
@@ -114,11 +114,11 @@ body{height:auto;padding:max(12px,env(safe-area-inset-top)) 12px 36px}
   </div>
   <div class="bar2">
     <div class="seg" id="views" role="group" aria-label="Dashboard view">
-      <button data-view="overview">Overview</button><button data-view="activity">Activity</button><button data-view="practice">Practice Review</button>
+      <button data-view="overview">Overview</button><button data-view="activity">Activity</button><button data-view="practice">Practice Review</button><button data-view="money">Money 金錢</button>
     </div>
     <select id="gameFilter" class="dash-btn" aria-label="Game"></select>
   </div>
-  <section id="familyPanel" aria-label="Family overview"><div id="family"></div></section>
+  <section class="card" id="moneyPanel" hidden><h2>💰 Baba Bank 爸爸銀行</h2><p class="small muted">Reported correct answers from reward games earn $1 each. These figures are reported earnings, not the live shop wallet. 回報的獎勵收入，不是商店即時餘額。</p><div id="moneyCards"></div><p class="small muted">Balance, spending and adjustments require the MacBook card shop wallet. They are not available from this dashboard yet. 商店餘額與調整尚未連線。</p></section><section id="familyPanel" aria-label="Family overview"><div id="family"></div></section>
   <section class="card" id="activityPanel" hidden><h2>Play sessions</h2><div id="activityList"></div></section>
   <section class="card" id="practicePanel" hidden><h2>Practice review</h2>
     <label><input type="checkbox" id="missedOnly"> Still missed only</label><div id="practiceList"></div>
@@ -301,6 +301,17 @@ $("views").onclick=function(e){var b=e.target.closest("[data-view]");if(b){view=
 $("family").onclick=function(e){var b=e.target.closest("[data-player]");if(b){kid=b.dataset.player;render();$("kids").querySelector(".on").focus();}};
 $("gameFilter").onchange=function(){gameFilter=this.value;render();};
 $("missedOnly").onchange=function(){renderPractice(filteredRows(period()));};
+function renderMoney(PD){
+  var eligible=new Set(["question-beasts","calendar-quest","zhuyin","spelling-bees","kanga-hop","sports-stars","times-tables","magic-academy"]);
+  var rows=D.a.filter(function(r){return eligible.has(r.game)&&isT(r.correct);});
+  $("moneyCards").innerHTML=Object.keys(KIDS).map(function(k){
+    var mine=rows.filter(function(r){return r.kid===k;});
+    var periodRows=mine.filter(function(r){return r.ldate>=PD.from&&r.ldate<=PD.to;});
+    var groups={};periodRows.forEach(function(r){groups[r.game]=(groups[r.game]||0)+1;});
+    var local=null;try{var raw=localStorage.getItem("cp.earned."+k);if(raw!==null&&/^\d+$/.test(raw)&&Number.isSafeInteger(Number(raw)))local=Number(raw);}catch(e){}
+    return '<article class="card" style="border-left:4px solid '+KIDS[k].c+'"><h2>'+KIDS[k].n+'</h2><strong class="family-time">$'+periodRows.length+'</strong> <span class="muted">'+esc(PD.label)+' · reported 回報</span><p>All loaded history 已載入紀錄: $'+mine.length+'<br>This browser 此裝置: '+(local===null?'Not recorded 未記錄':'$'+local)+'</p><ul class="dash-list">'+Object.keys(groups).sort().map(function(g){return '<li class="dash-line"><span>'+esc(gname2(g))+'</span><b>$'+groups[g]+'</b></li>';}).join("")+'</ul></article>';
+  }).join("");
+}
 function render(){
   $("kids").innerHTML='<button data-k="" class="'+(!kid?"on":"")+'">All kids</button>'+Object.keys(KIDS).map(function(k){return'<button data-k="'+k+'" class="'+(k===kid?"on":"")+'" style="border-left-color:'+KIDS[k].c+'">'+KIDS[k].n+'</button>';}).join("");
   [].forEach.call($("kids").children,function(b){b.setAttribute("aria-pressed",String(b.dataset.k===kid));b.onclick=function(){kid=b.dataset.k;render();$("kids").querySelector(".on").focus();};});
@@ -309,16 +320,18 @@ function render(){
   $("prev").disabled=!!dataFrom&&PD.from<=dataFrom;$("next").disabled=off>=0;
   $("prev").onclick=function(){off--;render();};$("next").onclick=function(){if(off<0){off++;render();}};
   $("asof").textContent="Updated "+D.now.toLocaleString([], {weekday:"short",month:"short",day:"numeric",hour:"numeric",minute:"2-digit"});
-  $("asof").textContent+=" · Dashboard v1.0";
+  $("asof").textContent+=" · Dashboard v1.1";
   var rows=filteredRows(PD),overview=view==="overview";
   Array.from($("views").children).forEach(function(b){
     b.classList.toggle("on",b.dataset.view===view);
     b.setAttribute("aria-pressed",String(b.dataset.view===view));
   });
   $("familyPanel").hidden=!overview;
+  $("moneyPanel").hidden=view!=="money";
   $("activityPanel").hidden=view!=="activity";
   $("practicePanel").hidden=view!=="practice";
   ["goalCard","tiles","gameAnalytics"].forEach(function(id){$(id).hidden=!overview||!kid;});
+  if(view==="money"){renderMoney(PD);return;}
   if(view==="activity"){renderActivity(rows);return;}
   if(view==="practice"){renderPractice(rows);return;}
   renderFamily(rows,PD);
