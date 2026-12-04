@@ -502,8 +502,8 @@ async def main():
                         if attempt == 2: raise
                         await asyncio.sleep(2*(attempt+1))
         async def pair(i, en, zh):
-            # Piano-playing 彈 is ㄊㄢˊ. Explicit 彈奏 prevents TTS from reading ㄉㄢˋ.
-            spoken_zh = re.sub(r"彈(?!奏|琴|珠)", "彈奏", zh)
+            # Piano-playing 彈 is ㄊㄢˊ. Use a homophone for standalone 彈 so the recorded syllable is exactly ㄊㄢˊ.
+            spoken_zh = re.sub(r"彈(?!奏|琴|珠)", "談", zh)
             if en+"\x1f"+zh in out and spoken_zh == zh: return
             a,b,c = (root / f"{i}-{k}.mp3" for k in ["en","zh","both"])
             await asyncio.gather(render(en,"en-US-JennyNeural",a), render(spoken_zh,"zh-TW-HsiaoChenNeural",b))
