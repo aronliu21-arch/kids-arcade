@@ -5,6 +5,9 @@ on:
     paths:
       - '.github/workflows/piano-lesson-voice.yml'
       - 'tools/render-piano-lesson-voice.py'
+concurrency:
+  group: piano-lesson-voice
+  cancel-in-progress: true
 permissions:
   contents: write
 jobs:
@@ -17,7 +20,7 @@ jobs:
         with:
           python-version: '3.12'
       - run: python -m pip install edge-tts
-      - run: sudo apt-get update -qq && sudo apt-get install -y ffmpeg
+      - run: ffmpeg -version
       - run: python tools/render-piano-lesson-voice.py
       - name: Commit generated audio
         run: |
@@ -26,5 +29,5 @@ jobs:
           git add games/lab/piano/lesson-clips.js
           git diff --cached --quiet && exit 0
           git commit -m 'Generate validated Piano Pals offline teaching narration'
-          git pull --rebase origin main
+          git pull --rebase -X theirs origin main
           git push origin HEAD:main
