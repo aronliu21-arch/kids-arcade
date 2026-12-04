@@ -4,11 +4,13 @@
 <style>body{font:16px -apple-system,system-ui,"PingFang TC",sans-serif;margin:0;padding:12px;background:#fff8f0;color:#333}
 h1{font-size:20px;margin:0 0 8px}button{display:block;width:100%;min-height:56px;margin:6px 0;border:0;border-radius:14px;font:inherit;font-size:18px;background:#ffd8a8}
 #log{font:13px ui-monospace,Menlo,monospace;white-space:pre-wrap;background:#fff;border-radius:10px;padding:8px;height:42vh;overflow:auto}</style></head>
-<body><h1>聲音測試 Voice test <small id="ver">v1</small></h1>
+<body><h1>聲音測試 Voice test <small id="ver">v2</small></h1>
 <button id="b1">1. 直接說 Speak (plain, Lilian)</button>
 <button id="b2">2. 用遊戲的聲音 Speak with game voice.js</button>
 <button id="b3">3. 連說三句 Three in a row</button>
 <button id="b4">4. 鋼琴聲 Piano beep (Web Audio)</button>
+<button id="b5">5. 開「靜音也有聲」再說 Playback mode + speak</button>
+<button id="b6">6. 鋼琴聲＋說話同時 Beep + speak together</button>
 <div id="log"></div>
 <script src="../voice.js?v=3.14"></script>
 <script>
@@ -21,5 +23,9 @@ document.getElementById('b1').onclick=function(){var u=new SpeechSynthesisUttera
 var os=speechSynthesis.speak.bind(speechSynthesis);speechSynthesis.speak=function(u){if(!u.__w){u.__w=1;watch(u,'game:'+u.text.slice(0,8));}return os(u);};
 document.getElementById('b2').onclick=function(){log('KAVoice.say'+state());KAVoice.say('C 在兩個黑鍵左邊。',{onEnd:function(){log('onEnd called');}});};
 document.getElementById('b3').onclick=function(){KAVoice.say('一');KAVoice.say('二');KAVoice.say('三，最後一句。');log('said 3'+state());};
-var ac;document.getElementById('b4').onclick=function(){ac=ac||new (window.AudioContext||window.webkitAudioContext)();ac.resume();var o=ac.createOscillator(),g=ac.createGain();o.frequency.value=523;g.gain.value=.2;o.connect(g).connect(ac.destination);o.start();o.stop(ac.currentTime+.3);log('beep, audio '+ac.state);};
+var ac;function beep(){ac=ac||new (window.AudioContext||window.webkitAudioContext)();var p=ac.resume();var o=ac.createOscillator(),g=ac.createGain();o.frequency.value=523;g.gain.value=.25;o.connect(g).connect(ac.destination);o.start();o.stop(ac.currentTime+.4);p.then(function(){log('beep, audio '+ac.state+' session='+(navigator.audioSession?navigator.audioSession.type:'n/a'));});}
+document.getElementById('b4').onclick=beep;
+document.getElementById('b5').onclick=function(){try{navigator.audioSession.type='playback';}catch(e){log('no audioSession');}log('session='+(navigator.audioSession&&navigator.audioSession.type));KAVoice.say('靜音模式測試。',{onEnd:function(){log('onEnd 5');}});};
+document.getElementById('b6').onclick=function(){beep();KAVoice.say('一邊有鋼琴聲，一邊說話。',{onEnd:function(){log('onEnd 6');}});};
+log('audioSession '+(navigator.audioSession?navigator.audioSession.type:'not supported'));
 </script></body></html>
