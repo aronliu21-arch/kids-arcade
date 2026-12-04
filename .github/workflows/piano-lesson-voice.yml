@@ -19,8 +19,11 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: '3.12'
-      - run: python -m pip install edge-tts
-      - run: ffmpeg -version
+      - run: python -m pip install edge-tts imageio-ffmpeg
+      - run: |
+          mkdir -p "$RUNNER_TEMP/piano-bin"
+          ln -s "$(python -c 'import imageio_ffmpeg; print(imageio_ffmpeg.get_ffmpeg_exe())')" "$RUNNER_TEMP/piano-bin/ffmpeg"
+          echo "$RUNNER_TEMP/piano-bin" >> "$GITHUB_PATH"
       - run: python tools/render-piano-lesson-voice.py
       - name: Commit generated audio
         run: |
