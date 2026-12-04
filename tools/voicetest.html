@@ -1,0 +1,25 @@
+<!DOCTYPE html>
+<html lang="zh-Hant"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Voice test 聲音測試</title>
+<style>body{font:16px -apple-system,system-ui,"PingFang TC",sans-serif;margin:0;padding:12px;background:#fff8f0;color:#333}
+h1{font-size:20px;margin:0 0 8px}button{display:block;width:100%;min-height:56px;margin:6px 0;border:0;border-radius:14px;font:inherit;font-size:18px;background:#ffd8a8}
+#log{font:13px ui-monospace,Menlo,monospace;white-space:pre-wrap;background:#fff;border-radius:10px;padding:8px;height:42vh;overflow:auto}</style></head>
+<body><h1>聲音測試 Voice test <small id="ver">v1</small></h1>
+<button id="b1">1. 直接說 Speak (plain, Lilian)</button>
+<button id="b2">2. 用遊戲的聲音 Speak with game voice.js</button>
+<button id="b3">3. 連說三句 Three in a row</button>
+<button id="b4">4. 鋼琴聲 Piano beep (Web Audio)</button>
+<div id="log"></div>
+<script src="../voice.js?v=3.14"></script>
+<script>
+var L=document.getElementById('log');function log(s){L.textContent=(performance.now()/1000).toFixed(2)+'s '+s+'\n'+L.textContent;}
+function state(){return ' [speaking='+speechSynthesis.speaking+' pending='+speechSynthesis.pending+' paused='+speechSynthesis.paused+']';}
+function voices(){var v=speechSynthesis.getVoices();return v.length+' voices, zh: '+v.filter(function(x){return /^zh/i.test(x.lang)}).map(function(x){return x.name}).join(', ');}
+log('UA '+navigator.userAgent);log(voices());try{speechSynthesis.onvoiceschanged=function(){log('voiceschanged: '+voices());};}catch(e){}
+function watch(u,t){u.addEventListener('start',function(){log('START '+t+state());});u.addEventListener('end',function(){log('end '+t+state());});u.addEventListener('error',function(e){log('ERROR '+t+' '+e.error+state());});}
+document.getElementById('b1').onclick=function(){var u=new SpeechSynthesisUtterance('你好，這是測試。');u.lang='zh-TW';var v=KAVoice.voiceFor('zh-TW');if(v)u.voice=v;u.rate=.8;u.__ka=1;watch(u,'plain');log('speak plain, voice='+(v&&v.name)+state());speechSynthesis.speak(u);};
+var os=speechSynthesis.speak.bind(speechSynthesis);speechSynthesis.speak=function(u){if(!u.__w){u.__w=1;watch(u,'game:'+u.text.slice(0,8));}return os(u);};
+document.getElementById('b2').onclick=function(){log('KAVoice.say'+state());KAVoice.say('C 在兩個黑鍵左邊。',{onEnd:function(){log('onEnd called');}});};
+document.getElementById('b3').onclick=function(){KAVoice.say('一');KAVoice.say('二');KAVoice.say('三，最後一句。');log('said 3'+state());};
+var ac;document.getElementById('b4').onclick=function(){ac=ac||new (window.AudioContext||window.webkitAudioContext)();ac.resume();var o=ac.createOscillator(),g=ac.createGain();o.frequency.value=523;g.gain.value=.2;o.connect(g).connect(ac.destination);o.start();o.stop(ac.currentTime+.3);log('beep, audio '+ac.state);};
+</script></body></html>
