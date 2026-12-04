@@ -70,7 +70,7 @@ function mesh(g,m,cast,recv){const x=new THREE.Mesh(g,m);x.castShadow=cast!==fal
 
 /* ground: painted park map */
 /* the zoo grows by whole strips of 6 rows on the far side; existing rows 0..19 never move */
-const EXPAND_COST=5000,EXPAND_MAX=5;
+const EXPAND_COST=1000,EXPAND_MAX=5;
 const rMin=()=>-6*Math.min(EXPAND_MAX,S.expand||0);
 function groundTex(rows,rm){const t=Math.floor(1024/GRID),c=document.createElement('canvas');c.width=t*GRID;c.height=t*rows;const x=c.getContext('2d');
   for(let r=0;r<rows;r++)for(let q=0;q<GRID;q++){x.fillStyle=(r+rm+q+400)%2?'#4aa95a':'#44a254';x.fillRect(q*t,r*t,t+1,t+1);}
