@@ -480,7 +480,7 @@ body:has(#sIntro.on) #hint{display:none!important}
 
 <script src="../../../kit.js?v=3.24"></script>
 <script src="../../../voice.js?v=3.30"></script>
-<script src="lesson-clips.js?v=1"></script>
+<script src="lesson-clips.js?v=2"></script>
 <script src="../../../tracker.js" data-game="piano"></script>
 <script>
 "use strict";
@@ -513,10 +513,13 @@ function $(id){return document.getElementById(id);}
 var LANG="zh";try{LANG=localStorage.getItem("ka-piano-lang")||"zh";}catch(e){} if(!["both","en","zh"].includes(LANG))LANG="zh";
 var LANGS={both:"<i class=art-speaker></i> EN + 中文",en:"<i class=art-speaker></i> English",zh:"<i class=art-speaker></i> 中文"};ZY["文"]="ㄨㄣˊ";
 function langLabel(){document.querySelectorAll(".langBtn").forEach(function(b){b.innerHTML=LANGS[LANG].replace(/中文/g,zyHTML("中文"));});}
-var teacherVoice=true;try{teacherVoice=localStorage.getItem("ka-piano-teacher")!=="off";}catch(e){}var recordedVoice=null,recordedSequence=0;
-function stopRecorded(){recordedSequence++;if(recordedVoice){recordedVoice.onended=recordedVoice.onerror=null;try{recordedVoice.pause();}catch(e){}recordedVoice=null;}}
-function say(en,zh,onEnd){stopRecorded();if(!teacherVoice||KAKit.muted()){hush();return onEnd&&onEnd();}var clip=window.KAPianoClips&&window.KAPianoClips[en+"\x1f"+zh],src=clip&&clip[LANG==="en"?"en":LANG==="zh"?"zh":"both"];
- if(src){try{if(window.KAVoice)KAVoice.stop();var audio=new Audio(src),token=recordedSequence;recordedVoice=audio;audio.playsInline=true;audio.preload="auto";var finished=false;function end(ok){if(finished||token!==recordedSequence)return;finished=true;recordedVoice=null;if(ok){if(onEnd)onEnd(true);}else nativeSay(en,zh,onEnd);}audio.onended=function(){end(true);};audio.onerror=function(){end(false);};audio.play().catch(function(){end(false);});return;}catch(e){}}
+var teacherVoice=true;try{teacherVoice=localStorage.getItem("ka-piano-teacher")!=="off";}catch(e){}var recordedVoice=null,recordedSequence=0,recordedPreload=new Map();
+function recordedSrc(en,zh){var clip=window.KAPianoClips&&window.KAPianoClips[en+"\x1f"+zh];return clip&&clip[LANG==="en"?"en":LANG==="zh"?"zh":"both"];}
+function preloadRecorded(en,zh){var src=recordedSrc(en,zh);if(!src||recordedPreload.has(src))return;try{if(recordedPreload.size>=5)recordedPreload.delete(recordedPreload.keys().next().value);var a=new Audio(src);a.playsInline=true;a.preload="auto";a.load();recordedPreload.set(src,a);}catch(e){}}
+function recordedLog(text){if(!/[?&]kavdebug=1/.test(location.search))return;console.info("[Piano recorded voice] "+text);}
+function stopRecorded(){recordedSequence++;if(recordedVoice){recordedVoice.onended=recordedVoice.onerror=recordedVoice.onplaying=null;try{recordedVoice.pause();}catch(e){}recordedVoice=null;}}
+function say(en,zh,onEnd){stopRecorded();if(!teacherVoice||KAKit.muted()){hush();return onEnd&&onEnd();}var src=recordedSrc(en,zh);
+ if(src){try{if(window.KAVoice)KAVoice.stop();var audio=recordedPreload.get(src)||new Audio(src),token=recordedSequence,requested=performance.now();recordedPreload.delete(src);recordedLog("request "+zh);audio.onplaying=function(){if(token===recordedSequence)recordedLog("playing +"+Math.round(performance.now()-requested)+"ms "+zh);};recordedVoice=audio;audio.playsInline=true;audio.preload="auto";var finished=false;function end(ok){if(finished||token!==recordedSequence)return;finished=true;recordedVoice=null;if(ok){if(onEnd)onEnd(true);}else nativeSay(en,zh,onEnd);}audio.onended=function(){end(true);};audio.onerror=function(){end(false);};audio.play().catch(function(){end(false);});return;}catch(e){}}
  nativeSay(en,zh,onEnd);}
 function nativeSay(en,zh,onEnd){try{if(!window.KAVoice)return onEnd&&onEnd();var p=[];if(zh&&LANG!=="en")p.push([zh,"zh-TW"]);if(en&&LANG!=="zh")p.push([en,"en-US"]);if(!p.length)return onEnd&&onEnd();KAVoice.sayParts(p,{onEnd:onEnd,fastLocal:true});}catch(e){onEnd&&onEnd();}}
 function hush(){stopRecorded();try{KAVoice.stop();}catch(e){}}
@@ -1281,7 +1284,7 @@ var TEACH_CARDS={
 };
 function teach(){P.phase="teach";P.learn=0;P.teachPage=0;teachPage();}
 function teachPage(){var m=P.m,cards=TEACH_CARDS[kid][m.id],t=cards[P.teachPage],fresh=m.fresh.split(""),last=P.teachPage===cards.length-1;
- P.say=t;say(t[0],t[1]);msg();$("prompt").innerHTML=T(t[0],t[1]);
+ P.say=t;say(t[0],t[1]);if(!last)preloadRecorded(cards[P.teachPage+1][0],cards[P.teachPage+1][1]);msg();$("prompt").innerHTML=T(t[0],t[1]);
  var visual=kid==="milo"?'<div class="bub">'+fresh.map(function(n){return '<span style="--c:'+COL[n]+'">'+label(n)+'</span>';}).join("")+'</div>':staff(fresh,{names:true,col:kid==="lucas",gap:40});
  $("show").innerHTML='<div class="teach teacherCard"><div class="teacherVisual">'+visual+'</div><div class="teacherNav"><span class="teachCount">'+(P.teachPage+1)+' / '+cards.length+'</span><button class="cta" id="teachGo">'+T(last?"Start":"Next",last?"開始":"下一步")+'</button></div></div>';
  glow(fresh);$("teachGo").onclick=function(){if(!last){P.teachPage++;teachPage();return;}glow([]);P.phase="guided";P.learn=0;guide();};}
@@ -1482,6 +1485,6 @@ if(TEST)window.__test={
 
 setupFun();
 </script>
-<div id="kaVer" data-v="3.31" data-d="2026-12-03">v3.31 · 2026-12-03</div>
+<div id="kaVer" data-v="3.32" data-d="2026-12-03">v3.32 · 2026-12-03</div>
 </body>
 </html>
