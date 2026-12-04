@@ -237,7 +237,7 @@ const GAMES = [
   {zh:[["幼","ㄧㄡˋ"],["晴","ㄑㄧㄥˊ"],["的","˙ㄉㄜ"],["魔","ㄇㄛˊ"],["法","ㄈㄚˇ"],["學","ㄒㄩㄝˊ"],["院","ㄩㄢˋ"]], en:"Nora’s Magic Academy", url:"games/magic-academy/", kids:["nora"], color:"#7048e8", icon:"hat"},
   {zh:[["龍","ㄌㄨㄥˊ"],["心","ㄒㄧㄣ"],["冒","ㄇㄠˋ"],["險","ㄒㄧㄢˇ"]], en:"Dragon Heart Quest", url:"games/dragon-heart/", kids:["nora","lucas","milo"], color:"#e03131", icon:"dragon"}, 
   {zh:[["時","ㄕˊ"],["間","ㄐㄧㄢ"],["專","ㄓㄨㄢ"],["家","ㄐㄧㄚ"]], en:"Time Expert", url:"games/calendar-quest/", kids:["nora","lucas","milo"], color:"#d6336c", icon:"cal"}, 
-  {zh:[["家","ㄐㄧㄚ"],["庭","ㄊㄧㄥˊ"],["動","ㄉㄨㄥˋ"],["物","ㄨˋ"],["園","ㄩㄢˊ"]], en:"Family Zoo", url:"games/family-zoo/", kids:["nora","lucas","milo"], color:"#9c6644", icon:"lion"},
+  {zh:[["家","ㄐㄧㄚ"],["庭","ㄊㄧㄥˊ"],["動","ㄉㄨㄥˋ"],["物","ㄨˋ"],["園","ㄩㄢˊ"]], en:"Family Zoo", url:"games/family-zoo/", kids:["nora","milo"], color:"#9c6644", icon:"lion"},
   {zh:[["注","ㄓㄨˋ"],["音","ㄧㄣ"],["拼","ㄆㄧㄣ"],["拼","ㄆㄧㄣ"],["看","ㄎㄢˋ"]], en:"Zhuyin Spell-It", url:"games/zhuyin/", kids:["nora","lucas","milo"], color:"#be4bdb", icon:"zhuyin"},
   {zh:[["光","ㄍㄨㄤ"],["靈","ㄌㄧㄥˊ"],["大","ㄉㄚˋ"],["挑","ㄊㄧㄠˇ"],["戰","ㄓㄢˋ"]], en:"Lumi Journey", url:"games/lab/lumi-chatgpt/", kids:["nora","lucas"], color:"#f59f00", icon:"lumi"},
   {zh:[["數","ㄕㄨˋ"],["學","ㄒㄩㄝˊ"],["大","ㄉㄚˋ"],["冒","ㄇㄠˋ"],["險","ㄒㄧㄢˇ"]], en:"Math Quest", url:"https://aronliu21-arch.github.io/math-quest/", kids:["nora","lucas","milo"], color:"#4c6ef5", icon:"pie"},
@@ -421,7 +421,7 @@ const MENU = {
   lucas: [
     ["練習變大師 Student to Master", ["games/question-beasts/", "games/calendar-quest/", "games/sports-stars/", "games/zhuyin/", "games/spelling-bees/", "games/kanga-hop/"]],
     ["爸爸的遊戲", ["games/lab/story-maker/", "games/lucas-wand/", "games/runway-lucas/", "https://aronliu21-arch.github.io/drawing-game-/", "games/lab/lumi-chatgpt/", "games/card-quest/"]],
-    ["Uncategorized", ["games/dragon-heart/", "https://aronliu21-arch.github.io/math-quest/", "games/pitch-smarts/", "games/family-zoo/"]],
+    ["Uncategorized", ["games/dragon-heart/", "https://aronliu21-arch.github.io/math-quest/", "games/pitch-smarts/"]],
   ],
   milo: [
     ["練習變大師 Student to Master", ["games/question-beasts/"]],
@@ -504,7 +504,7 @@ setTimeout(check,1500);})();
 </html>
 
 <!-- version badge: bump data-v on every update -->
-<div id="kaVer" data-v="1.26" data-d="2026-12-03" style="position:fixed;left:8px;bottom:6px;z-index:2147483000;pointer-events:none;font:700 11px/1.2 system-ui,sans-serif;color:#000;opacity:.7;background:#fffc;padding:3px 8px;font-size:12px;border-radius:999px">v1.26 · 2026-12-03</div>
+<div id="kaVer" data-v="1.27" data-d="2026-12-03" style="position:fixed;left:8px;bottom:6px;z-index:2147483000;pointer-events:none;font:700 11px/1.2 system-ui,sans-serif;color:#000;opacity:.7;background:#fffc;padding:3px 8px;font-size:12px;border-radius:999px">v1.27 · 2026-12-03</div>
 <!-- update check: the Home Screen app has no reload button, so look for a newer menu and offer it -->
 <button id="kaRefresh" type="button" aria-label="Check for updates" style="position:fixed;right:10px;bottom:8px;z-index:2147483000;width:44px;height:44px;border-radius:50%;border:2px solid #1b1f3b;background:#fff;font-size:22px;line-height:1;box-shadow:0 2px 0 #1b1f3b;cursor:pointer">↻</button>
 <div id="kaNew" hidden style="position:fixed;left:50%;transform:translateX(-50%);bottom:12px;z-index:2147483001;background:#2b8a3e;color:#fff;font:800 15px/1.3 system-ui,sans-serif;padding:12px 18px;border-radius:999px;box-shadow:0 4px 0 #1b1f3b;cursor:pointer">新版本!點這裡更新 · New version — tap to update</div>
