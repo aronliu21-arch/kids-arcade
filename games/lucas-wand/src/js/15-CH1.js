@@ -52,7 +52,7 @@ Object.keys(Y2.POOLS_W).forEach(k=>{ POOLS[k]=()=>pickWords([Y2.POOLS_W[k]],5); 
 // ---------- spelling test: hear a word, type how it is spelled
 let R=null;
 function startRead(m,n){ const pool=(Y2.READ_W[m.id]||[]).filter(w=>!(S.readSeen||[]).includes(w)); const hard=shuffle((Y2.READ_HARD[m.id]||[]).filter(w=>!(S.readSeen||[]).includes(w)&&!pool.includes(w))).slice(0,2); let items=shuffle(pool).slice(0,5-hard.length).concat(hard);
- if(items.length<5){ const extra=shuffle([...new Set((S.seen||[]).filter(w=>w.length>2&&!(S.readSeen||[]).includes(w)))]).slice(0,5-items.length); items=items.concat(extra); }
+ if(items.length<5){ const extra=shuffle([...new Set((S.seen||[]).filter(w=>w.length>2&&w.length<=5&&!w.includes(" ")&&!(S.readSeen||[]).includes(w)))]).slice(0,5-items.length); items=items.concat(extra); }
  if(!items.length) items=shuffle(Y2.READ_W[m.id]||['magic']).slice(0,5);
  R={m,n,items,i:0,tries:0,pts:0,good:0}; $('#rdTtl').textContent=`${m.icon} ${m.title} — ${m.goal}`; show('read'); $('#rdFb').textContent=m.intro; Voice.say(m.intro); readItem(); }
 function readItem(){ const w=R.items[R.i]; R.tries=0; $('#rdWord').innerHTML=`<div style="text-align:center"><button class="hearBig" type="button" aria-label="Hear the word">🔊</button>${(Y2.READ_HARD[R.m.id]||[]).includes(w)?'<div class="rdHard">⚡ Challenge word</div>':''}<div class="rdBlanks">${w.split('').map(c=>c===' '?'&nbsp;':'_').join(' ')}</div></div>`; $('#rdWord').querySelector('.hearBig').onclick=()=>Voice.say(w); setTimeout(()=>{ if(R&&R.items[R.i]===w) Voice.say(`${w}. Spell ${w}.`); },R.i===0?2200:350); const inp=$('#rdIn'); inp.value=''; inp.disabled=false; setTimeout(()=>{ try{inp.focus({preventScroll:true});}catch(e){} },300);
