@@ -475,7 +475,7 @@ async def main():
             subprocess.run(["ffmpeg","-loglevel","error","-y","-i",str(b),"-i",str(a),"-filter_complex","[0:a][1:a]concat=n=2:v=0:a=1","-b:a","48k",str(c)],check=True)
             def data(path): return "data:audio/mpeg;base64,"+base64.b64encode(path.read_bytes()).decode()
             out[en+"\x1f"+zh]={"en":data(a),"zh":data(b),"both":data(c)}
-        await asyncio.gather(*(pair(i,en,zh) for i,(en,zh) in enumerate(PAIRS)))
+        await asyncio.gather(*(pair(i,en,zh) for i,(en,zh) in enumerate(PAIRS) if en and zh))
     path=pathlib.Path("games/lab/piano/lesson-clips.js")
     path.write_text("window.KAPianoClips="+json.dumps(out,ensure_ascii=False,separators=(",",":"))+";\n",encoding="utf-8")
     print(f"{len(out)} validated bilingual teaching cards, {path.stat().st_size} bytes")
