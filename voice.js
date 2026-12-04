@@ -51,43 +51,36 @@
     if (v) { u.voice = v; if (v.lang) u.lang = v.lang; }
     u.rate = opts.rate || (l === 'en-US' ? .88 : .8); u.pitch = pitch || 1.15; try { u.__ka = 1; } catch (e) {} return u;
   }
-  // iPhone/iPad Safari fixes (2026-12): the voice list loads late (an utterance with no voice plays in the default voice
-  // at a different speed), speak() right after cancel() is sometimes dropped, and utterances that are not kept
-  // referenced can be cut off. So: wait for the voices, leave a short gap after cancel, keep each utterance alive.
-  let seq = 0, lastCancel = -1e9; const live = new Set();
-  const cancelNow = () => { lastCancel = performance.now(); try { speechSynthesis.cancel(); } catch (e) {} };
-  function whenVoices(cb) {
-    try { if (speechSynthesis.getVoices().length) return cb(); } catch (e) { return cb(); }
-    let done = false; const go = () => { if (!done) { done = true; cb(); } };
-    try { speechSynthesis.addEventListener('voiceschanged', go, { once: true }); } catch (e) {} setTimeout(go, 1200);
+  // iPhone/iPad Safari: speech must start inside the tap, so everything here stays synchronous (no timers before speak).
+  // Utterances are kept referenced until they end (Safari can cut off ones that are garbage-collected), cancel() is
+  // only called when something is actually speaking (cancel then speak can drop the new sentence), and a sentence
+  // that errors still calls onEnd so a game never waits forever.
+  let seq = 0, unlocking = false; const live = new Set();
+  // Unlock speech on the first touch: a silent word spoken inside that tap lets later sentences (even from timers) play
+  // on iOS. A sentence asked for during the unlock queues behind it instead of cancelling it.
+  if (hasTTS()) {
+    const unlock = () => { document.removeEventListener('pointerdown', unlock, true); document.removeEventListener('touchend', unlock, true);
+      try { if (speechSynthesis.speaking || speechSynthesis.pending) return; const u = new SpeechSynthesisUtterance('a'); u.volume = 0; u.rate = 2; u.__ka = 1;
+        unlocking = true; const done = () => { unlocking = false; live.delete(u); }; u.onend = done; u.onerror = done; live.add(u); setTimeout(done, 1500); speechSynthesis.speak(u); } catch (e) { unlocking = false; } };
+    document.addEventListener('pointerdown', unlock, true); document.addEventListener('touchend', unlock, true);
   }
+  try { speechSynthesis.getVoices(); } catch (e) {} // start loading the voice list early
   function sayParts(parts, opts) {
     opts = opts || {}; if (!hasTTS()) { opts.onEnd && setTimeout(opts.onEnd, 50); return; }
     try {
-      const token = ++seq, busy = speechSynthesis.speaking || speechSynthesis.pending;
-      if (busy) cancelNow();
+      const token = ++seq;
+      if (!unlocking && (speechSynthesis.speaking || speechSynthesis.pending)) speechSynthesis.cancel();
+      try { if (speechSynthesis.paused) speechSynthesis.resume(); } catch (e) {}
       const list = (parts || []).map(([t, l]) => [clean(t), l || langOf(t)]).filter(([t]) => /[\p{L}\p{N}]/u.test(t));
       if (!list.length) { opts.onEnd && setTimeout(opts.onEnd, 50); return; }
-      const wait = Math.max(0, 120 - (performance.now() - lastCancel));
-      const run = () => {
-        if (token !== seq) return; // a newer sentence or stop() came first
-        try { speechSynthesis.resume(); } catch (e) {}
-        const us = list.map(([t, l], k) => { const u = utter(t, l, opts.pitch, opts); live.add(u);
-          const fin = () => { live.delete(u); if (k === list.length - 1 && opts.onEnd) setTimeout(opts.onEnd, 50); };
-          u.onend = fin; u.onerror = () => { if (token === seq) fin(); else live.delete(u); }; // cancelled on purpose: stay quiet
-          u.onstart = () => { u.__started = true; }; return u; });
-        us.forEach(u => speechSynthesis.speak(u));
-        // Safari sometimes drops the first sentence silently: if nothing started after 1.5 s, say it once more
-        setTimeout(() => { if (token === seq && !us[0].__started && !speechSynthesis.speaking) { cancelNow(); setTimeout(() => { if (token === seq) us.forEach(u => speechSynthesis.speak(u)); }, 120); } }, 1500);
-      };
-      // iPhone/iPad only allow speech that starts inside a tap, until one sentence has played: so speak right away
-      // (still inside the tap) whenever nothing needs waiting for; otherwise wait for the voices / the gap.
-      let ready = false; try { ready = speechSynthesis.getVoices().length > 0; } catch (e) {}
-      if (ready && !wait) run(); else whenVoices(() => setTimeout(run, wait));
+      list.forEach(([t, l], k) => { const u = utter(t, l, opts.pitch, opts); live.add(u);
+        const fin = () => { live.delete(u); if (k === list.length - 1 && opts.onEnd) setTimeout(opts.onEnd, 50); };
+        u.onend = fin; u.onerror = () => { if (token === seq) fin(); else live.delete(u); };
+        speechSynthesis.speak(u); });
     } catch (e) {}
   }
   const say = (text, opts) => sayParts([[text, langOf(clean(text))]], opts);
-  const stop = () => { seq++; cancelNow(); live.clear(); };
+  const stop = () => { seq++; try { if (speechSynthesis.speaking || speechSynthesis.pending) speechSynthesis.cancel(); } catch (e) {} };
   function picker() {
     const m = document.createElement('div');
     m.style.cssText = 'position:fixed;inset:0;background:rgba(0,0,0,.5);z-index:99999;display:flex;align-items:center;justify-content:center;padding:14px;font-family:-apple-system,system-ui,"PingFang TC",sans-serif';
@@ -104,12 +97,6 @@
     };
     draw(); document.body.appendChild(m);
   }
-  // Unlock speech on the first touch: a silent word spoken inside the tap lets later sentences play on iOS.
-  if (hasTTS()) {
-    const unlock = () => { document.removeEventListener('pointerdown', unlock, true); document.removeEventListener('touchend', unlock, true);
-      try { if (speechSynthesis.speaking) return; const u = new SpeechSynthesisUtterance('a'); u.volume = 0; u.rate = 2; u.__ka = 1; speechSynthesis.speak(u); } catch (e) {} };
-    document.addEventListener('pointerdown', unlock, true); document.addEventListener('touchend', unlock, true);
-  }
   window.KAVoice = { say, sayParts, stop, picker, voiceFor, zhVoices, langOf, castVoice };
   // Older games call speechSynthesis.speak() themselves: give every utterance the shared voice too
   // (their own speed and character pitch stay as they are; quotes/symbols are not read aloud).
@@ -124,11 +111,8 @@
             if (l) { const v = voiceFor(l); if (v) { u.voice = v; if (v.lang) u.lang = v.lang; } }
           }
         } catch (e) {}
-        const gap = 120 - (performance.now() - lastCancel); // Safari drops speak() right after cancel()
-        return gap > 0 ? void setTimeout(() => orig(u), gap) : orig(u);
+        return orig(u);
       };
-      const origCancel = speechSynthesis.cancel.bind(speechSynthesis);
-      speechSynthesis.cancel = function () { lastCancel = performance.now(); return origCancel(); };
       speechSynthesis.__ka = true;
     } catch (e) {}
   }
