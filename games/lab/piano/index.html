@@ -973,7 +973,7 @@ var TEST=new URLSearchParams(location.search).get("kid")==="tester";var db=KAKit
 var KIDN={nora:"Nora",lucas:"Lucas",milo:"Milo"},KIDC={nora:"#7048e8",lucas:"#f76707",milo:"#2f9e44"};
 var kid=null,kd=null;
 function kidd(){kd=KAKit.kidData(db,kid);kd.best=kd.best||{};kd.seen=kd.seen||[];kd.master=kd.master||{};return kd;}
-function unlocked(i){return i>=CORE||i===0||(kid==="milo"&&i===1&&kd.firstStepsDone===true)||!!kd.master[M[i-1].id]||kd.best[M[i-1].id]>=2;}
+function unlocked(i){return TEST||i>=CORE||i===0||(kid==="milo"&&i===1&&kd.firstStepsDone===true)||!!kd.master[M[i-1].id]||kd.best[M[i-1].id]>=2;}
 
 /* ---------- screens ---------- */
 function show(id){if(id!=="sPlay")stopMetro();if(id!=="sPlay"&&id!=="sRes")document.body.classList.remove("concertMode");$("stage").classList.remove("guidedLayout","fixedNotes");document.querySelectorAll(".scr").forEach(function(s){s.classList.toggle("on",s.id===id);});document.body.classList.toggle("playing",id==="sPlay");}
