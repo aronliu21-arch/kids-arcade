@@ -3908,7 +3908,7 @@ $('#rdGo').onclick=()=>readCheck();
 { const _rn4=readNext; readNext=function(){ const wasY4=R&&R.y4; const r=_rn4.apply(this,arguments); if(wasY4&&!R){ y4Mode(false); $('#read').classList.remove('y4back'); $('.rdPrompt').textContent=RD_PROMPT4; } return r; }; }
 
 // ---------- finale: a line marked finale:true plays Ember's flight video, if it has been made
-let Y4VID={src:'art/finale.mp4?v=3'}; // set by the video file: {src:'art/finale.mp4'}
+let Y4VID={src:'art/finale.mp4?v=4'}; // set by the video file: {src:'art/finale.mp4'}
 { const _ss4=stepStory; stepStory=function(){ const L=storyLines[storyIdx]; if(L&&L.finale&&!L._played&&Y4VID){ L._played=true; return playFinaleVideo(()=>_ss4()); } return _ss4(); }; }
 function playFinaleVideo(next){ Snd.stopMusic&&Snd.stopMusic(); Voice.stop(); const o=document.createElement('div'); o.id='y4Vid'; o.innerHTML=`<video src="${Y4VID.src}" playsinline autoplay></video><button class="btn ghost sm" id="y4VidSkip">Skip ⏭</button>`; document.body.appendChild(o);
  const v=o.querySelector('video'), end=()=>{ if(!o.parentNode) return; o.remove(); next(); }; v.onended=end; v.onerror=end; o.querySelector('#y4VidSkip').onclick=end; try{ const p=v.play(); if(p&&p.catch) p.catch(()=>{ v.controls=true; }); }catch(e){} }
@@ -3945,7 +3945,7 @@ renderYears();
  setTimeout(report,2500);
 })();
 </script>
-<div id="kaVer" data-v="2.16" data-d="2026-12-03" style="position:fixed;left:8px;bottom:6px;z-index:2147483000;pointer-events:none;font:700 11px/1.2 system-ui,sans-serif;color:#000;opacity:.7;background:#fffc;padding:3px 8px;font-size:12px;border-radius:999px">v2.16 · 2026-12-03</div>
+<div id="kaVer" data-v="2.17" data-d="2026-12-03" style="position:fixed;left:8px;bottom:6px;z-index:2147483000;pointer-events:none;font:700 11px/1.2 system-ui,sans-serif;color:#000;opacity:.7;background:#fffc;padding:3px 8px;font-size:12px;border-radius:999px">v2.17 · 2026-12-03</div>
 <script>(function(){var e=document.getElementById('kaVer');function go(){setTimeout(function(){if(e)e.style.display='none';},400);removeEventListener('pointerdown',go,true);}addEventListener('pointerdown',go,true);})();</script>
 </body>
 </html>
