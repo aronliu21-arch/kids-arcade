@@ -58,14 +58,9 @@
   //   (only the newest waiting sentence is kept), and stop() just drops what is waiting;
   // - utterances are kept referenced until they end, and every sentence calls onEnd (on end, error or a time-out)
   //   so a game never waits forever.
-  let seq = 0, unlocking = false, current = null, waiting = null; const live = new Set();
+  let seq = 0, current = null, waiting = null; const live = new Set();
   try { speechSynthesis.getVoices(); } catch (e) {} // start loading the voice list early
-  if (hasTTS()) {
-    const unlock = () => { document.removeEventListener('pointerdown', unlock, true); document.removeEventListener('touchend', unlock, true);
-      try { if (speechSynthesis.speaking || speechSynthesis.pending) return; const u = new SpeechSynthesisUtterance('a'); u.volume = 0; u.rate = 2; u.__ka = 1;
-        speechSynthesis.speak(u); } catch (e) {} };
-    document.addEventListener('pointerdown', unlock, true); document.addEventListener('touchend', unlock, true);
-  }
+  // (No silent 'unlock' sentence: a volume-0 utterance never reports its end on some devices and blocks every later one.)
   function playList(list, opts, token) {
     let k = 0, finished = false;
     const done = () => { if (finished) return; finished = true; current = null; if (opts.onEnd) setTimeout(opts.onEnd, 50);
@@ -74,9 +69,11 @@
     const next = () => {
       if (k >= list.length) return done();
       const [t, l] = list[k++]; const u = utter(t, l, opts.pitch, opts); live.add(u); let over = false;
+      let started = false; u.onstart = () => { started = true; };
       const fin = () => { if (over) return; over = true; clearTimeout(guard); live.delete(u); next(); };
-      // time-out: about 0.35 s per character + 3 s; if the engine never says "end", carry on anyway
-      const guard = setTimeout(fin, t.length * 350 + 3000);
+      // time-out: about 0.35 s per character + 3 s. If the engine never even started this sentence it is stuck on
+      // something else, so (only then) clear it with cancel(); either way carry on.
+      const guard = setTimeout(() => { if (!started) { try { speechSynthesis.cancel(); } catch (e) {} } fin(); }, t.length * 350 + 3000);
       u.onend = fin; u.onerror = fin;
       try { speechSynthesis.speak(u); } catch (e) { fin(); }
     };
