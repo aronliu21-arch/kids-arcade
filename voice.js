@@ -45,9 +45,17 @@
       names.forEach((n, i) => vs.forEach(v => { const id = ((v.name || '') + ' ' + (v.voiceURI || '')).toLowerCase();
         if (id.indexOf(n.toLowerCase()) < 0) return; const s = (names.length - i) * 100 + score(v, (v.lang || 'en-US').replace('_', '-')); if (s > bs) { bs = s; best = v; } }));
       return best; } catch (e) { return null; } }
+  // Piano lessons can request installed voices: avoid network startup latency while honoring a saved Chinese voice.
+  function fastVoice(l) {
+    if (l === 'zh-TW' && picked()) return voiceFor(l);
+    try { const vs = speechSynthesis.getVoices(); let best = null, bs = -1;
+      for (const v of vs) { const lang = (v.lang || '').replace('_','-').toLowerCase(); if (!v.localService || lang !== l.toLowerCase()) continue; const s = score(v,l); if (s > bs) { bs = s; best = v; } }
+      return best || voiceFor(l);
+    } catch(e) { return voiceFor(l); }
+  }
   function utter(text, l, pitch, opts) {
     opts = opts || {};
-    const u = new SpeechSynthesisUtterance(text); u.lang = l; const v = (l === 'en-US' && opts.cast && castVoice(opts.cast)) || voiceFor(l);
+    const u = new SpeechSynthesisUtterance(text); u.lang = l; const v = (l === 'en-US' && opts.cast && castVoice(opts.cast)) || (opts.fastLocal ? fastVoice(l) : voiceFor(l));
     if (v) { u.voice = v; if (v.lang) u.lang = v.lang; }
     u.rate = opts.rate || (l === 'en-US' ? .88 : .8); u.pitch = pitch || 1.15; try { u.__ka = 1; } catch (e) {} return u;
   }
@@ -111,7 +119,7 @@
           setTimeout(() => { if (token !== seq || active !== u2) return; try { cancelled = false; if (speechSynthesis.paused) speechSynthesis.resume(); speechSynthesis.speak(u2); } catch (e) { fail(); } }, 150);
         };
         u.__onstart = u.onstart; u.__onend = u.onend; u.__onerror = u.onerror;
-        guard = setTimeout(retry, 1200);
+        guard = setTimeout(retry, opts.fastLocal && u.voice && u.voice.localService ? 900 : 1200);
         if (speechSynthesis.paused) speechSynthesis.resume();
         cancelled = false;
         dbg('speak ' + p[0].slice(0, 12) + st());
