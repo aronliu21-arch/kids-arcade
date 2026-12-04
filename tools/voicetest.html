@@ -4,7 +4,7 @@
 <style>body{font:16px -apple-system,system-ui,"PingFang TC",sans-serif;margin:0;padding:12px;background:#fff8f0;color:#333}
 h1{font-size:20px;margin:0 0 8px}button{display:block;width:100%;min-height:56px;margin:6px 0;border:0;border-radius:14px;font:inherit;font-size:18px;background:#ffd8a8}
 #log{font:13px ui-monospace,Menlo,monospace;white-space:pre-wrap;background:#fff;border-radius:10px;padding:8px;height:42vh;overflow:auto}</style></head>
-<body><h1>聲音測試 Voice test <small id="ver">v2</small></h1>
+<body><h1>聲音測試 Voice test <small id="ver">v3</small></h1>
 <button id="b1">1. 直接說 Speak (plain, Lilian)</button>
 <button id="b2">2. 用遊戲的聲音 Speak with game voice.js</button>
 <button id="b3">3. 連說三句 Three in a row</button>
@@ -12,7 +12,7 @@ h1{font-size:20px;margin:0 0 8px}button{display:block;width:100%;min-height:56px
 <button id="b5">5. 開「靜音也有聲」再說 Playback mode + speak</button>
 <button id="b6">6. 鋼琴聲＋說話同時 Beep + speak together</button>
 <div id="log"></div>
-<script src="../voice.js?v=3.14"></script>
+<script src="../voice.js?v=3.15"></script>
 <script>
 var L=document.getElementById('log');function log(s){L.textContent=(performance.now()/1000).toFixed(2)+'s '+s+'\n'+L.textContent;}
 function state(){return ' [speaking='+speechSynthesis.speaking+' pending='+speechSynthesis.pending+' paused='+speechSynthesis.paused+']';}
