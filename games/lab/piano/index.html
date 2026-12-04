@@ -464,7 +464,7 @@ body:has(#sIntro.on) #hint{display:none!important}
 
 <section id="sBeat" class="scr"><div class="bar"><button class="ib" id="beatBack">←</button><div class="t" id="beatTitle"></div></div><div class="beatArena"><div class="beatCoach"><div id="beatPet"></div><div id="beatPart"></div><small id="beatMeter"></small></div><div class="beatBoard"><div id="beatWords"></div><div id="lessonLights"></div><div id="beatTrack"></div></div></div><div class="row"><button id="beatDemo" class="small" hidden></button><button id="beatListen" class="small"></button><button id="beatTap" class="cta"></button><button id="beatNext" class="small"></button></div><div id="beatStatus"></div></section><section id="sRoom" class="scr"><div class="bar"><button class="ib" id="roomBack">←</button><div class="t" id="roomTitle"></div></div><div class="roomScene"><div id="roomPet"></div><div id="roomDisplay"></div></div><div id="roomCount"></div><div id="roomRewards"></div></section><section id="sLibrary" class="scr"><div class="bar"><button class="ib" id="libBack">←</button><div class="t" id="libTitle"></div></div><div id="libGrid"></div><div class="row libNav"><button id="libPrev" aria-label="上一頁 Previous page" class="small"><i class=art-back></i></button><select id="libUnit" aria-label="選擇樂理主題 Choose a topic"></select><span id="libPage"></span><button id="libNext" aria-label="下一頁 Next page" class="small"><i class=art-play></i></button></div></section>
 <section id="sPlay" class="scr">
-  <div class="bar"><button class="ib" id="playBack">←</button><span id="playPet" aria-hidden="true"></span><div class="t" id="playT"></div><div id="prog"><i></i></div><button class="small langBtn"></button><button class="ib" id="playMute" aria-label="鋼琴聲音 Piano sound"></button><button class="ib" id="sayBtn" aria-label="朗讀 Read aloud"><i class=art-speaker></i></button></div>
+  <div class="bar"><button class="ib" id="playBack">←</button><span id="playPet" aria-hidden="true"></span><div class="t" id="playT"></div><div id="prog"><i></i></div><button class="small langBtn"></button><button class="ib" id="playMute" aria-label="鋼琴聲音 Piano sound"></button><button class="small" id="audioFix" aria-label="修復鋼琴聲音 Fix piano audio">♫⚙</button><button class="ib" id="sayBtn" aria-label="朗讀 Read aloud"><i class=art-speaker></i></button></div>
   <div id="stage"><div id="mascot" aria-hidden="true"></div><div id="prompt"></div><div id="show"></div><div id="msg"></div></div>
   <div id="metroPanel" hidden><button id="metroToggle" aria-pressed="false"></button><select id="metroSpeed" aria-label="速度 Tempo"><option value="60">60 BPM</option><option value="80" selected>80 BPM</option><option value="100">100 BPM</option><option value="120">120 BPM</option></select><label><input type="checkbox" id="metroCountIn" checked><span id="metroCountLabel"></span></label><div id="metroLights"></div></div><div id="concertAudience" aria-hidden="true"></div><div id="kb"></div>
 </section>
@@ -512,7 +512,7 @@ function $(id){return document.getElementById(id);}
 var LANG="zh";try{LANG=localStorage.getItem("ka-piano-lang")||"zh";}catch(e){} if(!["both","en","zh"].includes(LANG))LANG="zh";
 var LANGS={both:"<i class=art-speaker></i> EN + 中文",en:"<i class=art-speaker></i> English",zh:"<i class=art-speaker></i> 中文"};ZY["文"]="ㄨㄣˊ";
 function langLabel(){document.querySelectorAll(".langBtn").forEach(function(b){b.innerHTML=LANGS[LANG].replace(/中文/g,zyHTML("中文"));});}
-function say(en,zh,onEnd){try{if(KAKit.muted()||!window.KAVoice)return onEnd&&onEnd();var p=[];if(en&&LANG!=="zh")p.push([en,"en-US"]);if(zh&&LANG!=="en")p.push([zh,"zh-TW"]);if(!p.length)return onEnd&&onEnd();KAVoice.sayParts(p,{onEnd:onEnd});}catch(e){onEnd&&onEnd();}}
+var teacherVoice=true;try{teacherVoice=localStorage.getItem("ka-piano-teacher")!=="off";}catch(e){}function say(en,zh,onEnd){try{if(!teacherVoice||KAKit.muted()||!window.KAVoice)return onEnd&&onEnd();var p=[];if(en&&LANG!=="zh")p.push([en,"en-US"]);if(zh&&LANG!=="en")p.push([zh,"zh-TW"]);if(!p.length)return onEnd&&onEnd();KAVoice.sayParts(p,{onEnd:onEnd});}catch(e){onEnd&&onEnd();}}
 function hush(){try{KAVoice.stop();}catch(e){}}
 // Keep lesson progression tied to speech completion, not a guessed duration.
 function lessonSpeak(en,zh,done){var p=P,token=(p.voiceToken||0)+1;p.voiceToken=token;p.voiceWait={en:en,zh:zh,done:done};function end(){if(P!==p||p.voiceToken!==token)return;p.voiceWait=null;done();}say(en,zh,end);}
@@ -531,15 +531,24 @@ function freq(n){return 261.63*Math.pow(2,SEMI[n]/12);}
    - navigator.audioSession "playback" (keys sound with the silent switch on) is set ONCE, at the first tap;
    - the context is only resumed from real taps (kit.js wakes it on every touch release); no timers ever rebuild it;
    - the voice never touches the audio session, and key presses never stop the voice. */
-var playbackSet=false;function playbackSession(){if(playbackSet)return;playbackSet=true;try{if(navigator.audioSession)navigator.audioSession.type="playback";}catch(e){}}
+function playbackSession(){try{if(navigator.audioSession&&navigator.audioSession.type!=="playback")navigator.audioSession.type="playback";}catch(e){}}
 var audioStalledAt=null,lastAudioReset=-Infinity;
 function keysAudio(fromTap){if(fromTap)playbackSession();try{var ac=KAKit.ac(),now=performance.now();if(ac&&ac.state==="running"){audioStalledAt=null;return ac;}if(fromTap){if(audioStalledAt===null)audioStalledAt=now;else if(now-audioStalledAt>1200&&now-lastAudioReset>3000&&!rec&&typeof KAKit.acReset==="function"){lastAudioReset=now;audioStalledAt=now;ac=KAKit.acReset()||ac;}}return ac;}catch(e){return null;}}
 // Local synthesized PCM note fallback: no network, no audio-context dependency.
-var keySamples={},fallbackPlayers=new Set();
+var keySamples={},fallbackPlayers=new Set(),pianoEngine="sample";try{if(localStorage.getItem("ka-piano-engine")==="synth")pianoEngine="synth";}catch(e){}
 function keySample(n){if(keySamples[n])return keySamples[n];var rate=22050,count=Math.floor(rate*.65),b=new Uint8Array(44+count*2),d=new DataView(b.buffer);function str(off,val){for(var i=0;i<val.length;i++)b[off+i]=val.charCodeAt(i);}str(0,"RIFF");d.setUint32(4,b.length-8,true);str(8,"WAVE");str(12,"fmt ");d.setUint32(16,16,true);d.setUint16(20,1,true);d.setUint16(22,1,true);d.setUint32(24,rate,true);d.setUint32(28,rate*2,true);d.setUint16(32,2,true);d.setUint16(34,16,true);str(36,"data");d.setUint32(40,count*2,true);var f=freq(n);for(var i=0;i<count;i++){var t=i/rate,x=2*Math.PI*f*t,env=Math.min(1,t/.008)*Math.exp(-6*t)*Math.min(1,(count-i)/(rate*.025));d.setInt16(44+2*i,Math.round(14500*env*(Math.sin(x)+.23*Math.sin(2*x)+.08*Math.sin(3*x))/1.31),true);}var raw="";for(var j=0;j<b.length;j+=4096)raw+=String.fromCharCode.apply(null,b.subarray(j,j+4096));return keySamples[n]="data:audio/wav;base64,"+btoa(raw);}
 function keyAudioLog(n,status){if(!/[?&]keydebug=1/.test(location.search))return;var el=$("keyAudioDebug");if(!el){el=document.createElement("div");el.id="keyAudioDebug";el.style.cssText="position:fixed;left:6px;bottom:3px;z-index:99999;background:#111;color:#fff;padding:3px 8px;border-radius:6px;font:12px monospace;pointer-events:none";document.body.appendChild(el);}el.textContent=n+" · "+status;}
-function fallbackKey(n){if(KAKit.muted()){keyAudioLog(n,"muted");return false;}if(!Number.isFinite(freq(n)))return false;try{var a=new Audio(keySample(n)),mission=P,failed=false;keyAudioLog(n,"sample requested");a.volume=.9;if(fallbackPlayers.size>=8){var oldest=fallbackPlayers.values().next().value;oldest.pause();fallbackPlayers.delete(oldest);}fallbackPlayers.add(a);function clean(){fallbackPlayers.delete(a);}function fail(){if(failed)return;failed=true;clean();keyAudioLog(n,"sample failed; synth retry");if(P===mission&&!KAKit.muted())tone(n,0,.28,.45,.18);}a.onplaying=function(){keyAudioLog(n,"sample playing");};a.onended=clean;a.onerror=fail;var play=a.play();if(play&&play.catch)play.catch(fail);return true;}catch(e){keyAudioLog(n,"sample unavailable");return false;}}
-function stopFallback(){fallbackPlayers.forEach(function(a){a.pause();});fallbackPlayers.clear();}
+function fallbackKey(n){if(KAKit.muted()){keyAudioLog(n,"muted");return false;}if(!Number.isFinite(freq(n)))return false;try{var a=document.createElement("audio"),mission=P,failed=false;a.preload="auto";a.playsInline=true;a.setAttribute("playsinline","");a.src=keySample(n);a.style.display="none";document.body.appendChild(a);keyAudioLog(n,"sample requested");a.volume=.9;if(fallbackPlayers.size>=8){var oldest=fallbackPlayers.values().next().value;oldest.pause();oldest.remove();fallbackPlayers.delete(oldest);}fallbackPlayers.add(a);function clean(){fallbackPlayers.delete(a);a.remove();}function fail(){if(failed)return;failed=true;clean();keyAudioLog(n,"sample failed; synth retry");if(P===mission&&!KAKit.muted())tone(n,0,.28,.45,.18);}a.onplaying=function(){keyAudioLog(n,"sample playing");};a.onended=clean;a.onerror=fail;var play=a.play();if(play&&play.catch)play.catch(fail);return true;}catch(e){keyAudioLog(n,"sample unavailable");return false;}}
+function stopFallback(){fallbackPlayers.forEach(function(a){a.pause();a.remove();});fallbackPlayers.clear();}
+function audioPanel(){if($("audioPanel"))return;var modal=document.createElement("div");modal.id="audioPanel";modal.style.cssText="position:fixed;inset:0;background:#0009;z-index:99999;display:grid;place-items:center;padding:12px";modal.innerHTML='<div role="dialog" aria-modal="true" aria-label="Piano audio" style="background:#fff8ee;color:#432d38;border-radius:20px;padding:16px;width:min(100%,420px);max-height:90%;overflow:auto;display:grid;gap:10px"><strong style="font-size:20px">修復鋼琴聲音 · Piano audio</strong><p style="margin:0;font-size:14px">試試兩種聲音，選擇聽得到的。 Try both sounds; choose the one you can hear.</p><button id="audioSampleTest" style="background:#dbedff">F ♪ · Sample 音檔</button><button id="audioSynthTest" style="background:#e4f5d3">G ♪ · Synth 合成音</button><span id="audioReport" role="status" style="font-size:13px"></span><label style="display:flex;gap:8px;align-items:center"><input type="checkbox" id="teacherToggle"> 老師朗讀 · Teacher voice</label><button id="audioClose" style="background:#f6d3e5">完成 · Done</button></div>';document.body.appendChild(modal);$("teacherToggle").checked=teacherVoice;
+function selectEngine(kind){pianoEngine=kind;try{localStorage.setItem("ka-piano-engine",kind);}catch(e){}}
+function prep(){KAKit.muted(false);muteLabel();hush();if(P&&P.voiceWait){var w=P.voiceWait;P.voiceWait=null;P.voiceToken++;w.done();}stopFallback();playbackSession();}
+$("audioSampleTest").onclick=function(){prep();selectEngine("sample");fallbackKey("F");$("audioReport").textContent="Sample selected · 已選音檔";};
+$("audioSynthTest").onclick=function(){prep();selectEngine("synth");try{if(!rec&&typeof KAKit.acReset==="function")KAKit.acReset();}catch(e){}keysAudio(true);tone("G",0,.45,.55,.2);$("audioReport").textContent="Synth selected · 已選合成音";};
+$("teacherToggle").onchange=function(){teacherVoice=this.checked;try{localStorage.setItem("ka-piano-teacher",teacherVoice?"on":"off");}catch(e){}if(!teacherVoice){hush();if(P&&P.voiceWait){var w=P.voiceWait;P.voiceWait=null;P.voiceToken++;w.done();}}};
+$("audioClose").onclick=function(){modal.remove();};
+$("audioReport").textContent="Selected 選擇："+pianoEngine;}
+
 ["pointerup","touchend","click","keydown"].forEach(function(ev){document.addEventListener(ev,function(e){if(e.isTrusted!==false)keysAudio(true);},true);});
 var musicOn=false,musicT=null, audioNodes=new Set(), timers=new Set(); function schedule(fn,ms){var id=setTimeout(function(){timers.delete(id);fn();},ms);timers.add(id);return id;} var rec=null,recRequest=0,recordings={};function stopMission(){stopFallback();stopMetro();document.querySelectorAll(".noteTrail").forEach(e=>e.remove());recRequest++;stopRecording();var player=$("recordAudio");if(player)player.pause();timers.forEach(clearTimeout);timers.clear();audioNodes.forEach(function(o){try{o.stop();}catch(e){}});audioNodes.clear();hush();glow([]);Object.values(KEYS).forEach(function(k){k.classList.remove("down","ok","bad");});P=null;}
 function tone(n,when,dur,vol,release){try{if(KAKit.muted())return;var ac=KAKit.ac();if(!ac)return;
@@ -1216,7 +1225,7 @@ var KEYS={};
   var pendingKeys={};function playKey(el,gesture){el.classList.add("down");schedule(function(){el.classList.remove("down");},160);keysAudio(gesture);var n=el.dataset.n;
     // Physical keys use a local audio sample even if Web Audio claims to be running.
     // Recording still uses the Web Audio graph so notes enter the recorded stream.
-    var sounded=gesture&&!(rec&&rec.recorder.state==="recording")&&fallbackKey(n);press(n,sounded);}
+    var sounded=gesture&&pianoEngine==="sample"&&!(rec&&rec.recorder.state==="recording")&&fallbackKey(n);press(n,sounded);}
   // iPhone: a touch only wakes audio on release. If the sound is asleep, the note is played on release (once) instead.
   kb.addEventListener("pointerdown",function(e){var el=e.target.closest("[data-n]");if(!el)return;e.preventDefault();var ac=keysAudio(false);
     if(e.pointerType!=="mouse"){pendingKeys[e.pointerId]=el;try{el.setPointerCapture(e.pointerId);}catch(err){}el.classList.add("down");return;}playKey(el,e.pointerType==="mouse");});
@@ -1248,6 +1257,7 @@ function later(fn,ms){var me=P;schedule(function(){if(P&&P===me)fn();},ms);}
 function setProg(f){$("prog").firstChild.style.width=Math.round(f*100)+"%";}
 function prompt(en,zh,speak){$("stage").classList.toggle("fixedNotes",!!P&&(P.phase==="q"||P.phase==="song"));$("prompt").innerHTML=T(en,zh);P.say=[en,zh];if(speak){if(P.phase==="q"){var p=P;p.busy=true;lessonSpeak(en,zh,function(){p.busy=false;});}else say(en,zh);}}
 function msg(en,zh){$("msg").innerHTML=en?T(en,zh):"";}
+$("audioFix").onclick=audioPanel;
 $("sayBtn").onclick=function(){if(replayWait())return;if(P&&P.phase==="guided"){if(!P.busy)guidedDemo(true);return;}if(P&&P.say)say(P.say[0],P.say[1]);};
 $("playBack").onclick=function(){if(P&&P.fromLibrary)library();else map();};
 
@@ -1463,6 +1473,6 @@ if(TEST)window.__test={
 
 setupFun();
 </script>
-<div id="kaVer" data-v="3.25" data-d="2026-12-03">v3.25 · 2026-12-03</div>
+<div id="kaVer" data-v="3.26" data-d="2026-12-03">v3.26 · 2026-12-03</div>
 </body>
 </html>
