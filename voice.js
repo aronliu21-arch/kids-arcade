@@ -51,17 +51,38 @@
     if (v) { u.voice = v; if (v.lang) u.lang = v.lang; }
     u.rate = opts.rate || (l === 'en-US' ? .88 : .8); u.pitch = pitch || 1.15; try { u.__ka = 1; } catch (e) {} return u;
   }
+  // iPhone/iPad Safari fixes (2026-12): the voice list loads late (an utterance with no voice plays in the default voice
+  // at a different speed), speak() right after cancel() is sometimes dropped, and utterances that are not kept
+  // referenced can be cut off. So: wait for the voices, leave a short gap after cancel, keep each utterance alive.
+  let seq = 0, lastCancel = -1e9; const live = new Set();
+  const cancelNow = () => { lastCancel = performance.now(); try { speechSynthesis.cancel(); } catch (e) {} };
+  function whenVoices(cb) {
+    try { if (speechSynthesis.getVoices().length) return cb(); } catch (e) { return cb(); }
+    let done = false; const go = () => { if (!done) { done = true; cb(); } };
+    try { speechSynthesis.addEventListener('voiceschanged', go, { once: true }); } catch (e) {} setTimeout(go, 1200);
+  }
   function sayParts(parts, opts) {
     opts = opts || {}; if (!hasTTS()) { opts.onEnd && setTimeout(opts.onEnd, 50); return; }
     try {
-      speechSynthesis.cancel();
+      const token = ++seq, busy = speechSynthesis.speaking || speechSynthesis.pending;
+      if (busy) cancelNow();
       const list = (parts || []).map(([t, l]) => [clean(t), l || langOf(t)]).filter(([t]) => /[\p{L}\p{N}]/u.test(t));
       if (!list.length) { opts.onEnd && setTimeout(opts.onEnd, 50); return; }
-      list.forEach(([t, l], k) => { const u = utter(t, l, opts.pitch, opts); if (k === list.length - 1 && opts.onEnd) u.onend = () => setTimeout(opts.onEnd, 50); speechSynthesis.speak(u); });
+      whenVoices(() => setTimeout(() => {
+        if (token !== seq) return; // a newer sentence or stop() came first
+        try { speechSynthesis.resume(); } catch (e) {}
+        const us = list.map(([t, l], k) => { const u = utter(t, l, opts.pitch, opts); live.add(u);
+          const fin = () => { live.delete(u); if (k === list.length - 1 && opts.onEnd) setTimeout(opts.onEnd, 50); };
+          u.onend = fin; u.onerror = () => { if (token === seq) fin(); else live.delete(u); }; // cancelled on purpose: stay quiet
+          u.onstart = () => { u.__started = true; }; return u; });
+        us.forEach(u => speechSynthesis.speak(u));
+        // Safari sometimes drops the first sentence silently: if nothing started after 1.5 s, say it once more
+        setTimeout(() => { if (token === seq && !us[0].__started && !speechSynthesis.speaking) { cancelNow(); setTimeout(() => { if (token === seq) us.forEach(u => speechSynthesis.speak(u)); }, 120); } }, 1500);
+      }, Math.max(0, 120 - (performance.now() - lastCancel))));
     } catch (e) {}
   }
   const say = (text, opts) => sayParts([[text, langOf(clean(text))]], opts);
-  const stop = () => { try { speechSynthesis.cancel(); } catch (e) {} };
+  const stop = () => { seq++; cancelNow(); live.clear(); };
   function picker() {
     const m = document.createElement('div');
     m.style.cssText = 'position:fixed;inset:0;background:rgba(0,0,0,.5);z-index:99999;display:flex;align-items:center;justify-content:center;padding:14px;font-family:-apple-system,system-ui,"PingFang TC",sans-serif';
@@ -92,8 +113,11 @@
             if (l) { const v = voiceFor(l); if (v) { u.voice = v; if (v.lang) u.lang = v.lang; } }
           }
         } catch (e) {}
-        return orig(u);
+        const gap = 120 - (performance.now() - lastCancel); // Safari drops speak() right after cancel()
+        return gap > 0 ? void setTimeout(() => orig(u), gap) : orig(u);
       };
+      const origCancel = speechSynthesis.cancel.bind(speechSynthesis);
+      speechSynthesis.cancel = function () { lastCancel = performance.now(); return origCancel(); };
       speechSynthesis.__ka = true;
     } catch (e) {}
   }
