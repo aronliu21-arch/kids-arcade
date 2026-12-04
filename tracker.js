@@ -133,6 +133,11 @@
       lastAnswerAt = now; poke();
       push(r);
       if (r.correct && r.tryNo === 1) tally(r);
+      // Virtual Card Pack rewards: one dollar per correct learning answer.
+      if (r.correct && kid && ({'question-beasts':1,'calendar-quest':1,'zhuyin':1,'spelling-bees':1,'kanga-hop':1,'sports-stars':1,'times-tables':1,'magic-academy':1}[game])) {
+        var key='cp.earned.'+kid, amount=Number(store(key)||0);
+        if(Number.isSafeInteger(amount)&&amount>=0&&amount<Number.MAX_SAFE_INTEGER)store(key,String(amount+1));
+      }
       if (readQ().length >= 20) flush();
     }),
     progress: safe(function (o) {
