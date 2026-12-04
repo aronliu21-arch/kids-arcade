@@ -51,36 +51,50 @@
     if (v) { u.voice = v; if (v.lang) u.lang = v.lang; }
     u.rate = opts.rate || (l === 'en-US' ? .88 : .8); u.pitch = pitch || 1.15; try { u.__ka = 1; } catch (e) {} return u;
   }
-  // iPhone/iPad Safari: speech must start inside the tap, so everything here stays synchronous (no timers before speak).
-  // Utterances are kept referenced until they end (Safari can cut off ones that are garbage-collected), cancel() is
-  // only called when something is actually speaking (cancel then speak can drop the new sentence), and a sentence
-  // that errors still calls onEnd so a game never waits forever.
-  let seq = 0, unlocking = false; const live = new Set();
-  // Unlock speech on the first touch: a silent word spoken inside that tap lets later sentences (even from timers) play
-  // on iOS. A sentence asked for during the unlock queues behind it instead of cancelling it.
+  // Speech rules learned on iPhone/iPad and Mac (Dec 2026):
+  // - speech must start inside the tap, so the first sentence is spoken synchronously (no timers before speak);
+  // - interrupting a sentence with cancel() can hang the device's speech engine (later sentences never start, even
+  //   after reload), so sentences are NEVER cancelled here: a new sentence waits for the current one to finish
+  //   (only the newest waiting sentence is kept), and stop() just drops what is waiting;
+  // - utterances are kept referenced until they end, and every sentence calls onEnd (on end, error or a time-out)
+  //   so a game never waits forever.
+  let seq = 0, unlocking = false, current = null, waiting = null; const live = new Set();
+  try { speechSynthesis.getVoices(); } catch (e) {} // start loading the voice list early
   if (hasTTS()) {
     const unlock = () => { document.removeEventListener('pointerdown', unlock, true); document.removeEventListener('touchend', unlock, true);
       try { if (speechSynthesis.speaking || speechSynthesis.pending) return; const u = new SpeechSynthesisUtterance('a'); u.volume = 0; u.rate = 2; u.__ka = 1;
-        unlocking = true; const done = () => { unlocking = false; live.delete(u); }; u.onend = done; u.onerror = done; live.add(u); setTimeout(done, 1500); speechSynthesis.speak(u); } catch (e) { unlocking = false; } };
+        speechSynthesis.speak(u); } catch (e) {} };
     document.addEventListener('pointerdown', unlock, true); document.addEventListener('touchend', unlock, true);
   }
-  try { speechSynthesis.getVoices(); } catch (e) {} // start loading the voice list early
+  function playList(list, opts, token) {
+    let k = 0, finished = false;
+    const done = () => { if (finished) return; finished = true; current = null; if (opts.onEnd) setTimeout(opts.onEnd, 50);
+      if (waiting) { const w = waiting; waiting = null; playList(w.list, w.opts, w.token); } };
+    current = { done };
+    const next = () => {
+      if (k >= list.length) return done();
+      const [t, l] = list[k++]; const u = utter(t, l, opts.pitch, opts); live.add(u); let over = false;
+      const fin = () => { if (over) return; over = true; clearTimeout(guard); live.delete(u); next(); };
+      // time-out: about 0.35 s per character + 3 s; if the engine never says "end", carry on anyway
+      const guard = setTimeout(fin, t.length * 350 + 3000);
+      u.onend = fin; u.onerror = fin;
+      try { speechSynthesis.speak(u); } catch (e) { fin(); }
+    };
+    next();
+  }
   function sayParts(parts, opts) {
     opts = opts || {}; if (!hasTTS()) { opts.onEnd && setTimeout(opts.onEnd, 50); return; }
     try {
       const token = ++seq;
-      if (!unlocking && (speechSynthesis.speaking || speechSynthesis.pending)) speechSynthesis.cancel();
       try { if (speechSynthesis.paused) speechSynthesis.resume(); } catch (e) {}
       const list = (parts || []).map(([t, l]) => [clean(t), l || langOf(t)]).filter(([t]) => /[\p{L}\p{N}]/u.test(t));
       if (!list.length) { opts.onEnd && setTimeout(opts.onEnd, 50); return; }
-      list.forEach(([t, l], k) => { const u = utter(t, l, opts.pitch, opts); live.add(u);
-        const fin = () => { live.delete(u); if (k === list.length - 1 && opts.onEnd) setTimeout(opts.onEnd, 50); };
-        u.onend = fin; u.onerror = () => { if (token === seq) fin(); else live.delete(u); };
-        speechSynthesis.speak(u); });
+      if (current) { if (waiting && waiting.opts.onEnd) setTimeout(waiting.opts.onEnd, 50); waiting = { list, opts, token }; return; }
+      playList(list, opts, token);
     } catch (e) {}
   }
   const say = (text, opts) => sayParts([[text, langOf(clean(text))]], opts);
-  const stop = () => { seq++; try { if (speechSynthesis.speaking || speechSynthesis.pending) speechSynthesis.cancel(); } catch (e) {} };
+  const stop = () => { seq++; if (waiting && waiting.opts.onEnd) setTimeout(waiting.opts.onEnd, 50); waiting = null; }; // never cancel (see above)
   function picker() {
     const m = document.createElement('div');
     m.style.cssText = 'position:fixed;inset:0;background:rgba(0,0,0,.5);z-index:99999;display:flex;align-items:center;justify-content:center;padding:14px;font-family:-apple-system,system-ui,"PingFang TC",sans-serif';
