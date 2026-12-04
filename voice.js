@@ -59,13 +59,18 @@
   // - watchdogs: no start within 3 s or no end long after -> give up and call onEnd(false) so a game never hangs;
   // - never a silent/volume-0 utterance (it never ends on some devices and blocks everything).
   let seq = 0, active = null, guard = null, cancelled = false;
+  // Add &kavdebug=1 to a game's address to see a live speech log at the bottom of the screen (for phone testing).
+  const DBG = /[?&]kavdebug=1/.test(location.search); let dbgEl = null; const t0 = performance.now();
+  const st = () => { try { const s = speechSynthesis; return ' [' + (s.speaking ? 'S' : '-') + (s.pending ? 'P' : '-') + (s.paused ? 'Z' : '-') + ']'; } catch (e) { return ''; } };
+  function dbg(m) { if (!DBG) return; try { if (!dbgEl) { dbgEl = document.createElement('div'); dbgEl.style.cssText = 'position:fixed;left:0;right:0;bottom:0;max-height:28vh;overflow:hidden;background:#000c;color:#0f0;font:11px/1.3 ui-monospace,Menlo,monospace;z-index:2147483000;pointer-events:none;padding:3px 6px;white-space:pre'; document.body.appendChild(dbgEl); }
+    dbgEl.textContent = ((performance.now() - t0) / 1000).toFixed(2) + ' ' + m + '\n' + dbgEl.textContent.split('\n').slice(0, 14).join('\n'); } catch (e) {} }
   try { speechSynthesis.getVoices(); } catch (e) {} // start loading the voice list early
   function invalidate() {
     ++seq; clearTimeout(guard);
     if (active) { active.onstart = active.onend = active.onerror = null; active = null; }
     if (!hasTTS()) return;
     const s = speechSynthesis;
-    if (!cancelled && (s.speaking || s.pending || s.paused)) { cancelled = true; try { s.cancel(); } catch (e) {} }
+    if (!cancelled && (s.speaking || s.pending || s.paused)) { cancelled = true; dbg('cancel' + st()); try { s.cancel(); } catch (e) {} }
   }
   function sayParts(parts, opts) {
     opts = opts || {};
@@ -82,17 +87,32 @@
       const fail = () => {
         if (token !== seq || finished) return;
         if (u) u.onstart = u.onend = u.onerror = null;
-        active = null; cancelled = true; try { speechSynthesis.cancel(); } catch (e) {}
+        active = null; cancelled = true; dbg('GAVE UP ' + p[0].slice(0, 12)); try { speechSynthesis.cancel(); } catch (e) {}
         finish(false);
       };
       try {
         u = utter(p[0], p[1], opts.pitch, opts); active = u;
-        u.onstart = () => { if (token !== seq || active !== u) return; clearTimeout(guard); guard = setTimeout(fail, Math.max(12000, p[0].length * 800 + 5000)); };
-        u.onend = () => { if (token !== seq || active !== u) return; clearTimeout(guard); active = null; next(); };
-        u.onerror = () => { if (token !== seq || active !== u) return; fail(); };
-        guard = setTimeout(fail, 3000);
+        u.onstart = () => { if (token !== seq || active !== u) return; dbg('START ' + p[0].slice(0, 12)); clearTimeout(guard); guard = setTimeout(fail, Math.max(12000, p[0].length * 800 + 5000)); };
+        u.onend = () => { if (token !== seq || active !== u) return; dbg('end ' + p[0].slice(0, 12)); clearTimeout(guard); active = null; next(); };
+        u.onerror = e => { dbg('ERROR ' + (e && e.error) + ' ' + p[0].slice(0, 12)); if (token !== seq || active !== u) return; fail(); };
+        // iPhone: an utterance can get stuck un-started after a cancel; one cancel() un-sticks it (seen on device).
+        // So: no start after 1.2 s -> cancel and say it again once; still nothing after 3 s more -> give up.
+        let retried = false;
+        const retry = () => {
+          if (token !== seq || active !== u || retried) return fail();
+          retried = true; dbg('retry ' + p[0].slice(0, 12));
+          u.onstart = u.onend = u.onerror = null;
+          try { speechSynthesis.cancel(); } catch (e) {}
+          const u2 = utter(p[0], p[1], opts.pitch, opts); const o = u; u = u2; active = u2;
+          u2.onstart = o.__onstart; u2.onend = o.__onend; u2.onerror = o.__onerror;
+          guard = setTimeout(fail, 3000);
+          try { speechSynthesis.speak(u2); } catch (e) { fail(); }
+        };
+        u.__onstart = u.onstart; u.__onend = u.onend; u.__onerror = u.onerror;
+        guard = setTimeout(retry, 1200);
         if (speechSynthesis.paused) speechSynthesis.resume();
         cancelled = false;
+        dbg('speak ' + p[0].slice(0, 12) + st());
         speechSynthesis.speak(u);
       } catch (e) { fail(); }
     };

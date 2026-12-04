@@ -12,7 +12,7 @@ h1{font-size:20px;margin:0 0 8px}button{display:block;width:100%;min-height:56px
 <button id="b5">5. 開「靜音也有聲」再說 Playback mode + speak</button>
 <button id="b6">6. 鋼琴聲＋說話同時 Beep + speak together</button>
 <div id="log"></div>
-<script src="../voice.js?v=3.17"></script>
+<script src="../voice.js?v=3.18"></script>
 <script>
 var L=document.getElementById('log');function log(s){L.textContent=(performance.now()/1000).toFixed(2)+'s '+s+'\n'+L.textContent;}
 function state(){return ' [speaking='+speechSynthesis.speaking+' pending='+speechSynthesis.pending+' paused='+speechSynthesis.paused+']';}
