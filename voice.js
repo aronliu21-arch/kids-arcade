@@ -75,10 +75,11 @@
   try { speechSynthesis.getVoices(); } catch (e) {} // start loading the voice list early
   function invalidate() {
     ++seq; clearTimeout(guard);
+    const hadActive = !!active;
     if (active) { active.onstart = active.onend = active.onerror = null; active = null; }
     if (!hasTTS()) return;
     const s = speechSynthesis;
-    if (!cancelled && (s.speaking || s.pending || s.paused)) { cancelled = true; dbg('cancel' + st()); try { s.cancel(); } catch (e) {} }
+    if (!cancelled && (hadActive || s.speaking || s.pending || s.paused)) { cancelled = true; dbg('cancel' + st()); try { s.cancel(); } catch (e) {} }
   }
   function sayParts(parts, opts) {
     opts = opts || {};
