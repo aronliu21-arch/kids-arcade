@@ -479,7 +479,7 @@ body:has(#sIntro.on) #hint{display:none!important}
 <div id="hint"></div>
 
 <script src="../../../kit.js?v=3.24"></script>
-<script src="../../../voice.js?v=3.21"></script>
+<script src="../../../voice.js?v=3.27"></script>
 <script src="../../../tracker.js" data-game="piano"></script>
 <script>
 "use strict";
@@ -512,7 +512,7 @@ function $(id){return document.getElementById(id);}
 var LANG="zh";try{LANG=localStorage.getItem("ka-piano-lang")||"zh";}catch(e){} if(!["both","en","zh"].includes(LANG))LANG="zh";
 var LANGS={both:"<i class=art-speaker></i> EN + 中文",en:"<i class=art-speaker></i> English",zh:"<i class=art-speaker></i> 中文"};ZY["文"]="ㄨㄣˊ";
 function langLabel(){document.querySelectorAll(".langBtn").forEach(function(b){b.innerHTML=LANGS[LANG].replace(/中文/g,zyHTML("中文"));});}
-var teacherVoice=true;try{teacherVoice=localStorage.getItem("ka-piano-teacher")!=="off";}catch(e){}function say(en,zh,onEnd){try{if(!teacherVoice||KAKit.muted()||!window.KAVoice)return onEnd&&onEnd();var p=[];if(en&&LANG!=="zh")p.push([en,"en-US"]);if(zh&&LANG!=="en")p.push([zh,"zh-TW"]);if(!p.length)return onEnd&&onEnd();KAVoice.sayParts(p,{onEnd:onEnd});}catch(e){onEnd&&onEnd();}}
+var teacherVoice=true;try{teacherVoice=localStorage.getItem("ka-piano-teacher")!=="off";}catch(e){}function say(en,zh,onEnd){try{if(!teacherVoice||KAKit.muted()||!window.KAVoice)return onEnd&&onEnd();var p=[];if(zh&&LANG!=="en")p.push([zh,"zh-TW"]);if(en&&LANG!=="zh")p.push([en,"en-US"]);if(!p.length)return onEnd&&onEnd();KAVoice.sayParts(p,{onEnd:onEnd,fastLocal:true});}catch(e){onEnd&&onEnd();}}
 function hush(){try{KAVoice.stop();}catch(e){}}
 // Keep lesson progression tied to speech completion, not a guessed duration.
 function lessonSpeak(en,zh,done){var p=P,token=(p.voiceToken||0)+1;p.voiceToken=token;p.voiceWait={en:en,zh:zh,done:done};function end(){if(P!==p||p.voiceToken!==token)return;p.voiceWait=null;done();}say(en,zh,end);}
@@ -1285,7 +1285,7 @@ function guide(){var a=P.m.fresh.split(""),n=a[P.learn];if(!n){$("stage").classL
  prompt("Listen, then play "+label(n),"先聽，再彈 "+label(n),false);guidedDemo(true);}
 function guidedDemo(withSpeech){var p=P,n=p.m.fresh[p.learn],token=(p.guideToken||0)+1;p.guideToken=token;p.busy=true;msg("Listen","先聽");var started=false;
  function demo(){if(started||P!==p||p.phase!=="guided"||p.guideToken!==token)return;started=true;glow([n]);tone(n,0,.28,.45,.18);
- later(function(){if(p.guideToken!==token)return;p.busy=false;msg("Your turn!","換你！");},620);}
+ later(function(){if(p.guideToken!==token)return;p.busy=false;msg("Your turn!","換你！");},420);}
  if(withSpeech){lessonSpeak("Listen, then play "+label(n)+".","先聽，再彈 "+label(n)+"。",demo);}else demo();}
 function petDance(id){
   var pet=$(id||"playPet").firstElementChild;
@@ -1293,7 +1293,7 @@ function petDance(id){
   pet.getAnimations().forEach(function(a){a.cancel();});
   pet.animate([{transform:"none"},{transform:"translateY(-4px) rotate(-10deg)"},{transform:"rotate(5deg)"},{transform:"translateY(-3px) rotate(10deg)"},{transform:"none"}],{duration:600,easing:"ease-in-out"});
 }
-function guidedPress(n){var p=P,want=p.m.fresh[p.learn];if(n!==want){msg("Try the lit key","彈發光的鍵");return;}p.busy=true;petDance();msg("Great job!","很棒！");flash(n,"ok");later(function(){p.learn++;guide();},kid==="milo"?800:650);}
+function guidedPress(n){var p=P,want=p.m.fresh[p.learn];if(n!==want){msg("Try the lit key","彈發光的鍵");return;}p.busy=true;petDance();msg("Great job!","很棒！");flash(n,"ok");later(function(){p.learn++;guide();},kid==="milo"?220:150);}
 
 function phraseBank(set){var a=set.split(""),out=[];a.forEach(function(x){a.forEach(function(y){a.forEach(function(z){if(!(x===y&&y===z))out.push({id:P.m.id+":"+x+y+z,ns:[x,y,z]});});});});return out;}
 function drill(){var m=P.m,set=m.set.split("");P.phase="q";P.ri=0;
@@ -1306,7 +1306,7 @@ function ask(){var q=P.rounds[P.ri];P.tryNo=1;P.pos=0;P.busy=false;msg();setProg
   if(kid==="milo"){var n=q.ns[0];$("show").innerHTML='<div class="big" style="--c:'+COL[n]+'">'+label(n)+'</div>';
     prompt("Listen!","聽！");P.busy=true;
     later(function(){if(P.rounds[P.ri]!==q)return;glow([n]);tone(n,0,.28,.45,.18);
-      later(function(){if(P.rounds[P.ri]!==q)return;if(!P.firstSteps||P.lightsOff)glow([]);P.busy=false;if(P.firstSteps&&!P.lightsOff){prompt("Tap the glowing key.","彈亮亮的琴鍵。",true);return;}prompt("Your turn! Play "+CNAME[n][0]+" "+(n==="c"?"C":label(n))+".","換你！彈"+CNAME[n][1]+" "+(n==="c"?"C":label(n))+"。",true);},620);},220);}
+      later(function(){if(P.rounds[P.ri]!==q)return;if(!P.firstSteps||P.lightsOff)glow([]);P.busy=false;if(P.firstSteps&&!P.lightsOff){prompt("Tap the glowing key.","彈亮亮的琴鍵。",true);return;}prompt("Your turn! Play "+CNAME[n][0]+" "+(n==="c"?"C":label(n))+".","換你！彈"+CNAME[n][1]+" "+(n==="c"?"C":label(n))+"。",true);},420);},60);}
   else if(kid==="lucas"){var n2=q.ns[0];$("show").innerHTML='<div style="display:flex;gap:18px;align-items:center;height:100%"><div class="big">'+label(n2)+'</div><div style="height:100%;max-height:150px">'+staff([n2])+'</div></div>';
     prompt("Find "+label(n2),"找到 "+label(n2),true);}
   else{$("show").innerHTML=staff(q.ns,{now:0,gap:40,names:q.ns.length===1});prompt("Read and play","看譜彈出來",true);}
@@ -1322,7 +1322,7 @@ function drillPress(n){var q=P.rounds[P.ri],want=q.ns[P.pos];
     if(kid==="nora")$("show").innerHTML=staff(q.ns,{now:P.pos,done:P.pos,gap:40,names:q.ns.length===1});
     if(P.pos<q.ns.length)return;
     petDance();var got=KAKit.score(P.tryNo);P.pts+=got;record(q,true,q.ns.join(""));if(kid!=="milo")KAKit.sfx("ding");
-    msg(kid==="milo"?"Yay!":"Great!",kid==="milo"?"好棒！":"很棒！");P.busy=true;if(kid==="milo"){later(function(){lessonSpeak("Yay!","好棒！",function(){later(nextQ,250);});},350);}else later(nextQ,kid==="nora"?700:900);return;}
+    msg(kid==="milo"?"Yay!":"Great!",kid==="milo"?"好棒！":"很棒！");P.busy=true;if(kid==="milo"){lessonSpeak("Yay!","好棒！",function(){later(nextQ,100);});}else later(nextQ,180);return;}
   flash(n,"bad");try{if(!TEST)KA.answer({q:q.ns.join(" "),qid:q.id,given:n,expected:want,correct:false,tryNo:P.tryNo,topic:P.m.en});}catch(e){}if(kid!=="milo")KAKit.sfx("buzz");
   if(P.firstSteps&&!P.lightsOff){P.tryNo=2;glow([want]);msg("Tap the glowing key","彈亮亮的琴鍵");return;}
   if(P.tryNo===1){P.tryNo=2;P.pos=0;
@@ -1332,7 +1332,7 @@ function drillPress(n){var q=P.rounds[P.ri],want=q.ns[P.pos];
     return;}
   if(kid==="nora"&&!kd.seen.includes(q.id)){kd.seen.push(q.id);db.save();}var ans=q.ns.map(label).join(" ");glow(q.ns);
   q.ns.forEach(function(x,i){tone(x,i*0.45,.3,.45,.12);});
-  msg("It was "+ans,"答案是 "+ans);P.busy=true;if(kid!=="nora"){lessonSpeak("It was "+ans+".","答案是 "+ans+"。",function(){later(nextQ,350);});}else later(nextQ,1700+q.ns.length*300);}
+  msg("It was "+ans,"答案是 "+ans);P.busy=true;if(kid!=="nora"){lessonSpeak("It was "+ans+".","答案是 "+ans+"。",function(){later(nextQ,120);});}else later(nextQ,1700+q.ns.length*300);}
 function record(q,ok,given){if(kid==="nora"&&kd.seen.indexOf(q.id)<0)kd.seen.push(q.id);db.save();
   try{if(!TEST)KA.answer({q:q.ns.join(" "),qid:q.id,given:given,expected:q.ns.join(""),correct:ok,tryNo:P.tryNo,topic:P.m.en});}catch(e){}}
 function nextQ(){if(!P)return;P.ri++;if(P.ri>=P.rounds.length)return finish();ask();}
@@ -1473,6 +1473,6 @@ if(TEST)window.__test={
 
 setupFun();
 </script>
-<div id="kaVer" data-v="3.26" data-d="2026-12-03">v3.26 · 2026-12-03</div>
+<div id="kaVer" data-v="3.27" data-d="2026-12-03">v3.27 · 2026-12-03</div>
 </body>
 </html>
