@@ -1,5 +1,5 @@
 """Generate pre-rendered bilingual Piano Pals teaching prompts."""
-import asyncio, base64, json, pathlib, subprocess, tempfile
+import asyncio, base64, json, pathlib, subprocess, tempfile, re
 import edge_tts
 PAIRS = [
   [
@@ -502,9 +502,11 @@ async def main():
                         if attempt == 2: raise
                         await asyncio.sleep(2*(attempt+1))
         async def pair(i, en, zh):
-            if en+"\x1f"+zh in out: return
+            # Piano-playing 彈 is ㄊㄢˊ. Explicit 彈奏 prevents TTS from reading ㄉㄢˋ.
+            spoken_zh = re.sub(r"彈(?!奏|琴|珠)", "彈奏", zh)
+            if en+"\x1f"+zh in out and spoken_zh == zh: return
             a,b,c = (root / f"{i}-{k}.mp3" for k in ["en","zh","both"])
-            await asyncio.gather(render(en,"en-US-JennyNeural",a), render(zh,"zh-TW-HsiaoChenNeural",b))
+            await asyncio.gather(render(en,"en-US-JennyNeural",a), render(spoken_zh,"zh-TW-HsiaoChenNeural",b))
             # Concatenate decoded streams into one clip, so bilingual playback does not require another gesture.
             subprocess.run(["ffmpeg","-loglevel","error","-y","-i",str(b),"-i",str(a),"-filter_complex","[0:a][1:a]concat=n=2:v=0:a=1","-b:a","48k",str(c)],check=True)
             def data(path): return "data:audio/mpeg;base64,"+base64.b64encode(path.read_bytes()).decode()
