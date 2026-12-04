@@ -24,9 +24,9 @@ a.back{position:fixed;left:max(10px,env(safe-area-inset-left));top:max(10px,env(
 <h1 id="ttl"></h1>
 <div class="sub">在爸爸的電腦開卡包 · Opens on Baba's Mac (home Wi-Fi only)</div>
 <button id="go" type="button">🎁 進去卡片店 Enter the card store</button>
-<div id="closed"><div class="big" id="cz"></div><div>The card store is closed right now. Ask Baba to turn on the Mac and open it. 🏪</div></div>
+<a class="btn" id="offline" href="offline.html">📒 離線最愛100 Offline binder</a><div id="closed"><div class="big" id="cz"></div><div>The card store is closed right now. Ask Baba to turn on the Mac and open it. 🏪</div></div>
 <div id="setup">Baba: store address isn't set on this device. Open this page once with <b>?host=YourMac.local</b> at the end.</div>
-<div id="kaVer" data-v="1.3" data-d="2026-12-04">v1.3 · 2026-12-04</div>
+<div id="kaVer" data-v="1.4" data-d="2026-12-04">v1.4 · 2026-12-04</div>
 <script src="config.js?v=1.2"></script>
 <script>
 (function(){
@@ -40,6 +40,7 @@ a.back{position:fixed;left:max(10px,env(safe-area-inset-left));top:max(10px,env(
  var port=(window.CARD_STORE&&window.CARD_STORE.port)||8765,kid=(q.get('kid')||'').toLowerCase().replace(/[^a-z]/g,'');
  try{if(!kid)kid=sessionStorage.getItem('ka-kid')||''}catch(e){}
  $('back').href='../../'+(kid?'?kid='+encodeURIComponent(kid):'');
+ $('offline').href='offline.html?kid='+encodeURIComponent(kid||'tester');
  var earned='0',target=new URLSearchParams();try{earned=localStorage.getItem('cp.earned.'+kid)||'0'}catch(e){}
  if(kid)target.set('kid',kid);
  if(/^(nora|lucas|milo|tester)$/.test(kid)&&earned!==null&&/^\d+$/.test(earned)&&Number.isSafeInteger(Number(earned)))target.set('earned',earned);
