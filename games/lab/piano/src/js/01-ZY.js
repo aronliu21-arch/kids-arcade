@@ -29,7 +29,7 @@ function $(id){return document.getElementById(id);}
 var LANG="zh";try{LANG=localStorage.getItem("ka-piano-lang")||"zh";}catch(e){} if(!["both","en","zh"].includes(LANG))LANG="zh";
 var LANGS={both:"<i class=art-speaker></i> EN + 中文",en:"<i class=art-speaker></i> English",zh:"<i class=art-speaker></i> 中文"};ZY["文"]="ㄨㄣˊ";
 function langLabel(){document.querySelectorAll(".langBtn").forEach(function(b){b.innerHTML=LANGS[LANG].replace(/中文/g,zyHTML("中文"));});}
-function say(en,zh,onEnd){try{if(KAKit.muted()||!window.KAVoice)return onEnd&&onEnd();var p=[];if(en&&LANG!=="zh")p.push([en,"en-US"]);if(zh&&LANG!=="en")p.push([zh,"zh-TW"]);if(!p.length)return onEnd&&onEnd();KAVoice.sayParts(p,{onEnd:function(){playbackSession();keysAudio(false);onEnd&&onEnd();}});}catch(e){onEnd&&onEnd();}}
+function say(en,zh,onEnd){try{if(KAKit.muted()||!window.KAVoice)return onEnd&&onEnd();var p=[];if(en&&LANG!=="zh")p.push([en,"en-US"]);if(zh&&LANG!=="en")p.push([zh,"zh-TW"]);if(!p.length)return onEnd&&onEnd();KAVoice.sayParts(p,{onEnd:onEnd});}catch(e){onEnd&&onEnd();}}
 function hush(){try{KAVoice.stop();}catch(e){}}
 
 /* ---------- notes ---------- */
@@ -41,15 +41,17 @@ function label(n){return n==="c"?"C↑":n==="A#"?"B♭":n;}
 function freq(n){return 261.63*Math.pow(2,SEMI[n]/12);}
 
 /* ---------- piano sound + menu music (Web Audio) ---------- */
-/* Keys must sound even with the iPhone on silent: "playback" session (Safari 17+). The read-aloud voice can interrupt
-   Web Audio on iPhone/iPad, so: a key press stops the voice, the context is resumed after every sentence, and a tap
-   rebuilds a stuck context (keysAudio). */
-function playbackSession(){try{if(navigator.audioSession&&navigator.audioSession.type!=="playback")navigator.audioSession.type="playback";}catch(e){}}
-playbackSession();
-var healT=null,healN=0;function keysAudio(fromTap){try{playbackSession();var ac=KAKit.ac();if(!ac||ac.state==="running")return;ac.resume().catch(function(){});if(!fromTap||healN>=3)return;clearTimeout(healT);
- healT=setTimeout(function(){var a=KAKit.ac();if(a&&a.state!=="running"&&KAKit.acReset){healN++;KAKit.acReset();}},350);}catch(e){}}
+/* Audio rules (v3.17, after the iPhone tests and the ChatGPT + Gemini review):
+   - navigator.audioSession "playback" (keys sound with the silent switch on) is set ONCE, at the first tap;
+   - the context is only resumed from real taps (kit.js wakes it on every touch release); no timers ever rebuild it;
+   - the voice never touches the audio session, and key presses never stop the voice. */
+var playbackSet=false;function playbackSession(){if(playbackSet)return;playbackSet=true;try{if(navigator.audioSession)navigator.audioSession.type="playback";}catch(e){}}
+function keysAudio(fromTap){if(fromTap)playbackSession();try{return KAKit.ac();}catch(e){return null;}}
+["pointerup","touchend","click","keydown"].forEach(function(ev){document.addEventListener(ev,function(e){if(e.isTrusted!==false)keysAudio(true);},true);});
 var musicOn=false,musicT=null, audioNodes=new Set(), timers=new Set(); function schedule(fn,ms){var id=setTimeout(function(){timers.delete(id);fn();},ms);timers.add(id);return id;} var rec=null,recRequest=0,recordings={};function stopMission(){stopMetro();document.querySelectorAll(".noteTrail").forEach(e=>e.remove());recRequest++;stopRecording();var player=$("recordAudio");if(player)player.pause();timers.forEach(clearTimeout);timers.clear();audioNodes.forEach(function(o){try{o.stop();}catch(e){}});audioNodes.clear();hush();glow([]);Object.values(KEYS).forEach(function(k){k.classList.remove("down","ok","bad");});P=null;}
-function tone(n,when,dur,vol,release){try{if(KAKit.muted())return;var ac=KAKit.ac();if(!ac)return;if(ac.state!=="running")keysAudio();
+function tone(n,when,dur,vol,release){try{if(KAKit.muted())return;var ac=KAKit.ac();if(!ac)return;
+  // not running yet (iPhone: the context wakes on touch release): play once it is awake, if that is within 0.5 s
+  if(ac.state!=="running"){var asked=performance.now(),m=P;KAKit.acReady().then(function(a){if(a&&P===m&&performance.now()-asked<500)tone(n,when,dur,vol,release);});return;}
   var tail=release===undefined?.9:release,t=ac.currentTime+(when||0),f=freq(n),g=ac.createGain(),lp=ac.createBiquadFilter();lp.type="lowpass";lp.frequency.value=3200;
   g.gain.setValueAtTime(0.0001,t);g.gain.exponentialRampToValueAtTime(vol||0.45,t+0.008);g.gain.exponentialRampToValueAtTime(0.0001,t+(dur||0.6)+tail);
   g.connect(lp);lp.connect(ac.destination);if(rec&&rec.dest&&rec.recorder.state==="recording")lp.connect(rec.dest);

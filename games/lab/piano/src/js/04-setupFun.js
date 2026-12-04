@@ -25,7 +25,12 @@ var KEYS={};
   [["C#",0],["D#",1],["F#",3],["G#",4],["A#",5]].forEach(function(b){var d=document.createElement("div");d.className="bk";d.dataset.n=b[0];d.tabIndex=0;d.setAttribute("role","button");d.setAttribute("aria-label",b[0]);d.style.left="calc(4px + (100% - 8px)*"+((b[1]+1)/8-0.0375)+")";d.style.width="calc((100% - 8px)*0.075)";kb.appendChild(d);});
   kb.querySelectorAll("[data-n]").forEach(function(el){KEYS[el.dataset.n]=el;});
   kb.addEventListener("click",function(e){if(e.detail!==0)return;var el=e.target.closest("[data-n]");if(el)press(el.dataset.n);});kb.addEventListener("keydown",function(e){if(e.key==="Enter"||e.key===" "){var el=e.target.closest("[data-n]");if(el){e.preventDefault();press(el.dataset.n);}}});kb.addEventListener("pointerup",function(){keysAudio(true);}); // iOS unlocks audio on touch end too
-  kb.addEventListener("pointerdown",function(e){var el=e.target.closest("[data-n]");if(!el)return;e.preventDefault();el.classList.add("down");schedule(function(){el.classList.remove("down");},160);press(el.dataset.n);});
+  var pendingKeys={};function playKey(el){el.classList.add("down");schedule(function(){el.classList.remove("down");},160);press(el.dataset.n);}
+  // iPhone: a touch only wakes audio on release. If the sound is asleep, the note is played on release (once) instead.
+  kb.addEventListener("pointerdown",function(e){var el=e.target.closest("[data-n]");if(!el)return;e.preventDefault();var ac=keysAudio(false);
+    if(e.pointerType!=="mouse"&&(!ac||ac.state!=="running")){pendingKeys[e.pointerId]=el;el.classList.add("down");return;}playKey(el);});
+  kb.addEventListener("pointerup",function(e){var el=pendingKeys[e.pointerId];if(!el)return;delete pendingKeys[e.pointerId];keysAudio(true);playKey(el);});
+  kb.addEventListener("pointercancel",function(e){var el=pendingKeys[e.pointerId];if(el)el.classList.remove("down");delete pendingKeys[e.pointerId];});
 })();
 function kbMode(o){NOTES.forEach(function(n){var k=KEYS[n];k.classList.toggle("col",!!o.col);k.classList.toggle("lab",!!o.lab);
   k.querySelector(".dot .lt").style.display=o.col?"":"none";k.querySelector(".lt2").style.display=o.col?"none":"";});}
@@ -80,7 +85,7 @@ function guide(){var a=P.m.fresh.split(""),n=a[P.learn];if(!n){$("stage").classL
 function guidedDemo(withSpeech){var p=P,n=p.m.fresh[p.learn],token=(p.guideToken||0)+1;p.guideToken=token;p.busy=true;msg("Listen","先聽");var started=false;
  function demo(){if(started||P!==p||p.phase!=="guided"||p.guideToken!==token)return;started=true;glow([n]);tone(n,0,.28,.45,.18);
  later(function(){if(p.guideToken!==token)return;p.busy=false;msg("Your turn!","換你！");},620);}
- if(withSpeech){say("Listen, then play.","先聽，再彈。",demo);later(function(){if(!started&&p.guideToken===token){hush();demo();}},1800);}else demo();}
+ if(withSpeech){say("Listen, then play.","先聽，再彈。",demo);later(function(){if(!started&&p.guideToken===token)demo();},6000);/* safety only: never cuts the voice */}else demo();}
 function petDance(id){
   var pet=$(id||"playPet").firstElementChild;
   if(!pet||!pet.animate||window.matchMedia("(prefers-reduced-motion: reduce)").matches)return;

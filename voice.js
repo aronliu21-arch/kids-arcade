@@ -51,40 +51,55 @@
     if (v) { u.voice = v; if (v.lang) u.lang = v.lang; }
     u.rate = opts.rate || (l === 'en-US' ? .88 : .8); u.pitch = pitch || 1.15; try { u.__ka = 1; } catch (e) {} return u;
   }
-  // Speech rules (checked on the user's iPhone with tools/voicetest.html, Dec 2026):
-  // - speech must start inside the tap, so speak() is always called synchronously (no timers, no queue);
-  // - the newest sentence wins at once: if something is still talking it is cancelled first (no waiting = no delay);
-  // - never speak a silent/volume-0 "unlock" sentence: it never reports its end and blocks everything after it;
-  // - utterances stay referenced until they end, and onEnd always fires (end, error or a time-out) so a game never hangs.
-  let seq = 0; const live = new Set();
+  // Speech rules (from the user's iPhone tests + ChatGPT/Gemini review, Dec 2026):
+  // - the first sentence is spoken synchronously, inside the tap that asked for it (no microtasks, no timers);
+  // - at most one cancel() per tap: hush() followed by say() cancels once (the `cancelled` flag);
+  // - parts of a bilingual line are spoken one after another (next starts on the previous one's end);
+  // - onEnd fires exactly once, and never for a sentence that a newer one replaced;
+  // - watchdogs: no start within 3 s or no end long after -> give up and call onEnd(false) so a game never hangs;
+  // - never a silent/volume-0 utterance (it never ends on some devices and blocks everything).
+  let seq = 0, active = null, guard = null, cancelled = false;
   try { speechSynthesis.getVoices(); } catch (e) {} // start loading the voice list early
-  // iPhone test (voicetest v3): ONE cancel()+speak() starts at once, but several in the same tap (say A; say B; say C)
-  // left the last sentence stuck. So sentences asked for in the same moment are merged: only the last one is spoken,
-  // a microtask later (still inside the tap).
-  let req = null, queued = false;
-  function sayParts(parts, opts) {
-    opts = opts || {}; if (!hasTTS()) { opts.onEnd && setTimeout(opts.onEnd, 50); return; }
-    req = { parts, opts, token: ++seq };
-    if (!queued) { queued = true; Promise.resolve().then(() => { queued = false; const r = req; req = null; if (r && r.token === seq) speakNow(r.parts, r.opts, r.token); }); }
+  function invalidate() {
+    ++seq; clearTimeout(guard);
+    if (active) { active.onstart = active.onend = active.onerror = null; active = null; }
+    if (!hasTTS()) return;
+    const s = speechSynthesis;
+    if (!cancelled && (s.speaking || s.pending || s.paused)) { cancelled = true; try { s.cancel(); } catch (e) {} }
   }
-  function speakNow(parts, opts, token) {
-    try {
-      if (speechSynthesis.speaking || speechSynthesis.pending) speechSynthesis.cancel();
-      try { if (speechSynthesis.paused) speechSynthesis.resume(); } catch (e) {}
-      const list = (parts || []).map(([t, l]) => [clean(t), l || langOf(t)]).filter(([t]) => /[\p{L}\p{N}]/u.test(t));
-      if (!list.length) { opts.onEnd && setTimeout(opts.onEnd, 50); return; }
-      let called = false; const total = list.reduce((n, [t]) => n + t.length, 0);
-      const finish = () => { if (called) return; called = true; clearTimeout(guard); if (opts.onEnd) setTimeout(opts.onEnd, 50); };
-      const guard = setTimeout(() => { if (token === seq) finish(); }, total * 350 + 3000);
-      list.forEach(([t, l], k) => { const u = utter(t, l, opts.pitch, opts); live.add(u);
-        const last = k === list.length - 1;
-        u.onend = () => { live.delete(u); if (last) finish(); };
-        u.onerror = () => { live.delete(u); if (token === seq) finish(); }; // cancelled by a newer sentence: stay quiet
-        speechSynthesis.speak(u); });
-    } catch (e) {}
+  function sayParts(parts, opts) {
+    opts = opts || {};
+    invalidate();
+    const token = seq;
+    const list = (parts || []).map(p => [clean(p[0]), p[1] || langOf(p[0])]).filter(p => /[\p{L}\p{N}]/u.test(p[0]));
+    let index = 0, finished = false;
+    const finish = ok => { if (token !== seq || finished) return; finished = true; clearTimeout(guard); active = null; if (opts.onEnd) setTimeout(() => opts.onEnd(ok), 30); };
+    if (!hasTTS() || !list.length) { finish(false); return; }
+    const next = () => {
+      if (token !== seq || finished) return;
+      if (index >= list.length) { finish(true); return; }
+      const p = list[index++]; let u = null;
+      const fail = () => {
+        if (token !== seq || finished) return;
+        if (u) u.onstart = u.onend = u.onerror = null;
+        active = null; cancelled = true; try { speechSynthesis.cancel(); } catch (e) {}
+        finish(false);
+      };
+      try {
+        u = utter(p[0], p[1], opts.pitch, opts); active = u;
+        u.onstart = () => { if (token !== seq || active !== u) return; clearTimeout(guard); guard = setTimeout(fail, Math.max(12000, p[0].length * 800 + 5000)); };
+        u.onend = () => { if (token !== seq || active !== u) return; clearTimeout(guard); active = null; next(); };
+        u.onerror = () => { if (token !== seq || active !== u) return; fail(); };
+        guard = setTimeout(fail, 3000);
+        if (speechSynthesis.paused) speechSynthesis.resume();
+        cancelled = false;
+        speechSynthesis.speak(u);
+      } catch (e) { fail(); }
+    };
+    next();
   }
   const say = (text, opts) => sayParts([[text, langOf(clean(text))]], opts);
-  const stop = () => { seq++; req = null; try { if (speechSynthesis.speaking || speechSynthesis.pending) speechSynthesis.cancel(); } catch (e) {} };
+  const stop = () => { invalidate(); };
   function picker() {
     const m = document.createElement('div');
     m.style.cssText = 'position:fixed;inset:0;background:rgba(0,0,0,.5);z-index:99999;display:flex;align-items:center;justify-content:center;padding:14px;font-family:-apple-system,system-ui,"PingFang TC",sans-serif';

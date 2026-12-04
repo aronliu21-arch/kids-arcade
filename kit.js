@@ -70,6 +70,16 @@
     SFX[name].forEach(function (n) { tone(n[0], t + n[1], n[2], n[3], n[4]); });
   });
   addEventListener("pointerdown", function () { K.ac(); }, { once: true, capture: true });
+  /* iPhone/iPad: a touch only counts as a user gesture on release (touchend/pointerup/click), so every trusted
+     release re-wakes a suspended or interrupted context. No timers ever rebuild it. */
+  function wake(e) { if (e && e.isTrusted === false) return; try { var a = K.ac(); if (a && a.state !== "running") a.resume().catch(function () {}); } catch (err) {} }
+  ["pointerup", "touchend", "click", "keydown"].forEach(function (ev) { addEventListener(ev, wake, true); });
+  /* resolves with the context once it is running (or null after ~0.6 s) */
+  K.acReady = function () {
+    var a = K.ac(); if (!a) return Promise.resolve(null); if (a.state === "running") return Promise.resolve(a);
+    return Promise.race([a.resume().then(function () { return a.state === "running" ? a : null; }, function () { return null; }),
+      new Promise(function (r) { setTimeout(function () { r(a.state === "running" ? a : null); }, 600); })]);
+  };
 
   /* ---------- grown-ups-only reset ---------- */
   var CSS = ".kk-m{position:fixed;inset:0;background:#0008;display:flex;align-items:center;justify-content:center;z-index:2147482000;font:16px system-ui,sans-serif}" +

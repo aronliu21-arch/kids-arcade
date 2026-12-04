@@ -478,8 +478,8 @@ body:has(#sIntro.on) #hint{display:none!important}
 
 <div id="hint"></div>
 
-<script src="../../../kit.js?v=3.16"></script>
-<script src="../../../voice.js?v=3.16"></script>
+<script src="../../../kit.js?v=3.17"></script>
+<script src="../../../voice.js?v=3.17"></script>
 <script src="../../../tracker.js" data-game="piano"></script>
 <script>
 "use strict";
@@ -512,7 +512,7 @@ function $(id){return document.getElementById(id);}
 var LANG="zh";try{LANG=localStorage.getItem("ka-piano-lang")||"zh";}catch(e){} if(!["both","en","zh"].includes(LANG))LANG="zh";
 var LANGS={both:"<i class=art-speaker></i> EN + 中文",en:"<i class=art-speaker></i> English",zh:"<i class=art-speaker></i> 中文"};ZY["文"]="ㄨㄣˊ";
 function langLabel(){document.querySelectorAll(".langBtn").forEach(function(b){b.innerHTML=LANGS[LANG].replace(/中文/g,zyHTML("中文"));});}
-function say(en,zh,onEnd){try{if(KAKit.muted()||!window.KAVoice)return onEnd&&onEnd();var p=[];if(en&&LANG!=="zh")p.push([en,"en-US"]);if(zh&&LANG!=="en")p.push([zh,"zh-TW"]);if(!p.length)return onEnd&&onEnd();KAVoice.sayParts(p,{onEnd:function(){playbackSession();keysAudio(false);onEnd&&onEnd();}});}catch(e){onEnd&&onEnd();}}
+function say(en,zh,onEnd){try{if(KAKit.muted()||!window.KAVoice)return onEnd&&onEnd();var p=[];if(en&&LANG!=="zh")p.push([en,"en-US"]);if(zh&&LANG!=="en")p.push([zh,"zh-TW"]);if(!p.length)return onEnd&&onEnd();KAVoice.sayParts(p,{onEnd:onEnd});}catch(e){onEnd&&onEnd();}}
 function hush(){try{KAVoice.stop();}catch(e){}}
 
 /* ---------- notes ---------- */
@@ -524,15 +524,17 @@ function label(n){return n==="c"?"C↑":n==="A#"?"B♭":n;}
 function freq(n){return 261.63*Math.pow(2,SEMI[n]/12);}
 
 /* ---------- piano sound + menu music (Web Audio) ---------- */
-/* Keys must sound even with the iPhone on silent: "playback" session (Safari 17+). The read-aloud voice can interrupt
-   Web Audio on iPhone/iPad, so: a key press stops the voice, the context is resumed after every sentence, and a tap
-   rebuilds a stuck context (keysAudio). */
-function playbackSession(){try{if(navigator.audioSession&&navigator.audioSession.type!=="playback")navigator.audioSession.type="playback";}catch(e){}}
-playbackSession();
-var healT=null,healN=0;function keysAudio(fromTap){try{playbackSession();var ac=KAKit.ac();if(!ac||ac.state==="running")return;ac.resume().catch(function(){});if(!fromTap||healN>=3)return;clearTimeout(healT);
- healT=setTimeout(function(){var a=KAKit.ac();if(a&&a.state!=="running"&&KAKit.acReset){healN++;KAKit.acReset();}},350);}catch(e){}}
+/* Audio rules (v3.17, after the iPhone tests and the ChatGPT + Gemini review):
+   - navigator.audioSession "playback" (keys sound with the silent switch on) is set ONCE, at the first tap;
+   - the context is only resumed from real taps (kit.js wakes it on every touch release); no timers ever rebuild it;
+   - the voice never touches the audio session, and key presses never stop the voice. */
+var playbackSet=false;function playbackSession(){if(playbackSet)return;playbackSet=true;try{if(navigator.audioSession)navigator.audioSession.type="playback";}catch(e){}}
+function keysAudio(fromTap){if(fromTap)playbackSession();try{return KAKit.ac();}catch(e){return null;}}
+["pointerup","touchend","click","keydown"].forEach(function(ev){document.addEventListener(ev,function(e){if(e.isTrusted!==false)keysAudio(true);},true);});
 var musicOn=false,musicT=null, audioNodes=new Set(), timers=new Set(); function schedule(fn,ms){var id=setTimeout(function(){timers.delete(id);fn();},ms);timers.add(id);return id;} var rec=null,recRequest=0,recordings={};function stopMission(){stopMetro();document.querySelectorAll(".noteTrail").forEach(e=>e.remove());recRequest++;stopRecording();var player=$("recordAudio");if(player)player.pause();timers.forEach(clearTimeout);timers.clear();audioNodes.forEach(function(o){try{o.stop();}catch(e){}});audioNodes.clear();hush();glow([]);Object.values(KEYS).forEach(function(k){k.classList.remove("down","ok","bad");});P=null;}
-function tone(n,when,dur,vol,release){try{if(KAKit.muted())return;var ac=KAKit.ac();if(!ac)return;if(ac.state!=="running")keysAudio();
+function tone(n,when,dur,vol,release){try{if(KAKit.muted())return;var ac=KAKit.ac();if(!ac)return;
+  // not running yet (iPhone: the context wakes on touch release): play once it is awake, if that is within 0.5 s
+  if(ac.state!=="running"){var asked=performance.now(),m=P;KAKit.acReady().then(function(a){if(a&&P===m&&performance.now()-asked<500)tone(n,when,dur,vol,release);});return;}
   var tail=release===undefined?.9:release,t=ac.currentTime+(when||0),f=freq(n),g=ac.createGain(),lp=ac.createBiquadFilter();lp.type="lowpass";lp.frequency.value=3200;
   g.gain.setValueAtTime(0.0001,t);g.gain.exponentialRampToValueAtTime(vol||0.45,t+0.008);g.gain.exponentialRampToValueAtTime(0.0001,t+(dur||0.6)+tail);
   g.connect(lp);lp.connect(ac.destination);if(rec&&rec.dest&&rec.recorder.state==="recording")lp.connect(rec.dest);
@@ -1198,7 +1200,12 @@ var KEYS={};
   [["C#",0],["D#",1],["F#",3],["G#",4],["A#",5]].forEach(function(b){var d=document.createElement("div");d.className="bk";d.dataset.n=b[0];d.tabIndex=0;d.setAttribute("role","button");d.setAttribute("aria-label",b[0]);d.style.left="calc(4px + (100% - 8px)*"+((b[1]+1)/8-0.0375)+")";d.style.width="calc((100% - 8px)*0.075)";kb.appendChild(d);});
   kb.querySelectorAll("[data-n]").forEach(function(el){KEYS[el.dataset.n]=el;});
   kb.addEventListener("click",function(e){if(e.detail!==0)return;var el=e.target.closest("[data-n]");if(el)press(el.dataset.n);});kb.addEventListener("keydown",function(e){if(e.key==="Enter"||e.key===" "){var el=e.target.closest("[data-n]");if(el){e.preventDefault();press(el.dataset.n);}}});kb.addEventListener("pointerup",function(){keysAudio(true);}); // iOS unlocks audio on touch end too
-  kb.addEventListener("pointerdown",function(e){var el=e.target.closest("[data-n]");if(!el)return;e.preventDefault();el.classList.add("down");schedule(function(){el.classList.remove("down");},160);press(el.dataset.n);});
+  var pendingKeys={};function playKey(el){el.classList.add("down");schedule(function(){el.classList.remove("down");},160);press(el.dataset.n);}
+  // iPhone: a touch only wakes audio on release. If the sound is asleep, the note is played on release (once) instead.
+  kb.addEventListener("pointerdown",function(e){var el=e.target.closest("[data-n]");if(!el)return;e.preventDefault();var ac=keysAudio(false);
+    if(e.pointerType!=="mouse"&&(!ac||ac.state!=="running")){pendingKeys[e.pointerId]=el;el.classList.add("down");return;}playKey(el);});
+  kb.addEventListener("pointerup",function(e){var el=pendingKeys[e.pointerId];if(!el)return;delete pendingKeys[e.pointerId];keysAudio(true);playKey(el);});
+  kb.addEventListener("pointercancel",function(e){var el=pendingKeys[e.pointerId];if(el)el.classList.remove("down");delete pendingKeys[e.pointerId];});
 })();
 function kbMode(o){NOTES.forEach(function(n){var k=KEYS[n];k.classList.toggle("col",!!o.col);k.classList.toggle("lab",!!o.lab);
   k.querySelector(".dot .lt").style.display=o.col?"":"none";k.querySelector(".lt2").style.display=o.col?"none":"";});}
@@ -1253,7 +1260,7 @@ function guide(){var a=P.m.fresh.split(""),n=a[P.learn];if(!n){$("stage").classL
 function guidedDemo(withSpeech){var p=P,n=p.m.fresh[p.learn],token=(p.guideToken||0)+1;p.guideToken=token;p.busy=true;msg("Listen","先聽");var started=false;
  function demo(){if(started||P!==p||p.phase!=="guided"||p.guideToken!==token)return;started=true;glow([n]);tone(n,0,.28,.45,.18);
  later(function(){if(p.guideToken!==token)return;p.busy=false;msg("Your turn!","換你！");},620);}
- if(withSpeech){say("Listen, then play.","先聽，再彈。",demo);later(function(){if(!started&&p.guideToken===token){hush();demo();}},1800);}else demo();}
+ if(withSpeech){say("Listen, then play.","先聽，再彈。",demo);later(function(){if(!started&&p.guideToken===token)demo();},6000);/* safety only: never cuts the voice */}else demo();}
 function petDance(id){
   var pet=$(id||"playPet").firstElementChild;
   if(!pet||!pet.animate||window.matchMedia("(prefers-reduced-motion: reduce)").matches)return;
@@ -1278,9 +1285,9 @@ function ask(){var q=P.rounds[P.ri];P.tryNo=1;P.pos=0;P.busy=false;msg();setProg
     prompt("Find "+label(n2),"找到 "+label(n2),true);}
   else{$("show").innerHTML=staff(q.ns,{now:0,gap:40,names:q.ns.length===1});prompt("Read and play","看譜彈出來",P.ri===0);}
 }
-function press(n){keysAudio(true);if(!P)return;
+function press(n){keysAudio(false);if(!P)return;
   // the piano ALWAYS sounds when a key is touched; "scoring" only decides whether the press counts as an answer
-  var scoring=!(P.countingIn||P.phase==="theory"||P.phase==="result"||P.busy);if(scoring&&kid!=="milo")hush(); // a counted press (Milo keeps hearing his instructions) stops the voice so it never talks over the piano
+  var scoring=!(P.countingIn||P.phase==="theory"||P.phase==="result"||P.busy); /* key presses never stop the voice (v3.17) */
   if(P.phase==="guided"||P.phase==="q"||P.phase==="rhythm")tone(n,0,.28,.45,.18);else if(P.phase==="song"&&P.notes&&P.notes[P.k])tone(n,0,P.notes[P.k].d*(metroOn?60/beatTempo():kid==="milo"?.72:.6)*.86,.45,.07);else tone(n,0,0.6);if(!scoring)return;
   noteTrail(n);if(document.body.classList.contains("concertMode"))audienceBeat();if(P.phase==="compose"){if(P.melody.length<16&&NOTES.includes(n)){P.melody.push(n);kd.melody=P.melody.slice();db.save();composeDraw();}return;}
   if(P.phase==="studio"){explorePress(n);return;}if(P.phase==="explore"){explorePress(n);return;}if(P.phase==="rhythm"){rhythmPress(n);return;}if(P.phase==="guided")guidedPress(n);else if(P.phase==="q")drillPress(n);else if(P.phase==="song")songPress(n);}
@@ -1442,6 +1449,6 @@ if(TEST)window.__test={
 
 setupFun();
 </script>
-<div id="kaVer" data-v="3.16" data-d="2026-12-03">v3.16 · 2026-12-03</div>
+<div id="kaVer" data-v="3.17" data-d="2026-12-03">v3.17 · 2026-12-03</div>
 </body>
 </html>
