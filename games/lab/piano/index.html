@@ -480,6 +480,7 @@ body:has(#sIntro.on) #hint{display:none!important}
 
 <script src="../../../kit.js?v=3.24"></script>
 <script src="../../../voice.js?v=3.30"></script>
+<script src="lesson-clips.js?v=1"></script>
 <script src="../../../tracker.js" data-game="piano"></script>
 <script>
 "use strict";
@@ -512,8 +513,13 @@ function $(id){return document.getElementById(id);}
 var LANG="zh";try{LANG=localStorage.getItem("ka-piano-lang")||"zh";}catch(e){} if(!["both","en","zh"].includes(LANG))LANG="zh";
 var LANGS={both:"<i class=art-speaker></i> EN + 中文",en:"<i class=art-speaker></i> English",zh:"<i class=art-speaker></i> 中文"};ZY["文"]="ㄨㄣˊ";
 function langLabel(){document.querySelectorAll(".langBtn").forEach(function(b){b.innerHTML=LANGS[LANG].replace(/中文/g,zyHTML("中文"));});}
-var teacherVoice=true;try{teacherVoice=localStorage.getItem("ka-piano-teacher")!=="off";}catch(e){}function say(en,zh,onEnd){try{if(!teacherVoice||KAKit.muted()||!window.KAVoice){hush();return onEnd&&onEnd();}var p=[];if(zh&&LANG!=="en")p.push([zh==="接著是 D 和 E。"?"接著是低和伊。":zh,"zh-TW"]);if(en&&LANG!=="zh")p.push([en,"en-US"]);if(!p.length)return onEnd&&onEnd();KAVoice.sayParts(p,{onEnd:onEnd,fastLocal:true,startTimeout:zh==="接著是 D 和 E。"?550:undefined});}catch(e){onEnd&&onEnd();}}
-function hush(){try{KAVoice.stop();}catch(e){}}
+var teacherVoice=true;try{teacherVoice=localStorage.getItem("ka-piano-teacher")!=="off";}catch(e){}var recordedVoice=null,recordedSequence=0;
+function stopRecorded(){recordedSequence++;if(recordedVoice){recordedVoice.onended=recordedVoice.onerror=null;try{recordedVoice.pause();}catch(e){}recordedVoice=null;}}
+function say(en,zh,onEnd){stopRecorded();if(!teacherVoice||KAKit.muted()){hush();return onEnd&&onEnd();}var clip=window.KAPianoClips&&window.KAPianoClips[en+"\x1f"+zh],src=clip&&clip[LANG==="en"?"en":LANG==="zh"?"zh":"both"];
+ if(src){try{if(window.KAVoice)KAVoice.stop();var audio=new Audio(src),token=recordedSequence;recordedVoice=audio;audio.playsInline=true;audio.preload="auto";var finished=false;function end(ok){if(finished||token!==recordedSequence)return;finished=true;recordedVoice=null;if(ok){if(onEnd)onEnd(true);}else nativeSay(en,zh,onEnd);}audio.onended=function(){end(true);};audio.onerror=function(){end(false);};audio.play().catch(function(){end(false);});return;}catch(e){}}
+ nativeSay(en,zh,onEnd);}
+function nativeSay(en,zh,onEnd){try{if(!window.KAVoice)return onEnd&&onEnd();var p=[];if(zh&&LANG!=="en")p.push([zh,"zh-TW"]);if(en&&LANG!=="zh")p.push([en,"en-US"]);if(!p.length)return onEnd&&onEnd();KAVoice.sayParts(p,{onEnd:onEnd,fastLocal:true});}catch(e){onEnd&&onEnd();}}
+function hush(){stopRecorded();try{KAVoice.stop();}catch(e){}}
 // Keep lesson progression tied to speech completion, not a guessed duration.
 function lessonSpeak(en,zh,done){var p=P,token=(p.voiceToken||0)+1;p.voiceToken=token;p.voiceWait={en:en,zh:zh,done:done};function end(){if(P!==p||p.voiceToken!==token)return;p.voiceWait=null;done();}say(en,zh,end);}
 function replayWait(){if(!P||!P.voiceWait)return false;var w=P.voiceWait;lessonSpeak(w.en,w.zh,w.done);return true;}
@@ -1476,6 +1482,6 @@ if(TEST)window.__test={
 
 setupFun();
 </script>
-<div id="kaVer" data-v="3.30" data-d="2026-12-03">v3.30 · 2026-12-03</div>
+<div id="kaVer" data-v="3.31" data-d="2026-12-03">v3.31 · 2026-12-03</div>
 </body>
 </html>
