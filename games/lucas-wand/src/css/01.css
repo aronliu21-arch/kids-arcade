@@ -219,6 +219,7 @@ body[data-year="2"] #title.mag #tBg{background-image:url(art/bg-title2.webp)}
  .padwrap{min-height:200px}
 }
 .hp{font-size:clamp(18px,2.6vw,26px);letter-spacing:2px;display:none}
+#hp{white-space:nowrap;letter-spacing:0}#hp .hpBar{display:inline-block;width:clamp(56px,13vw,230px);height:.62em;margin:0 .35em;background:#e9ecef;border:2px solid #fff;border-radius:99px;overflow:hidden;vertical-align:middle;box-shadow:0 1px 3px #0003}#hp .hpBar i{display:block;height:100%;background:linear-gradient(90deg,#fa5252,#ff922b);transition:width .45s}#hp b{font:700 .7em/1 Poppins,system-ui,sans-serif;vertical-align:middle}
 .cards{display:none;flex-direction:column;gap:8px;width:100%}
 .cards button{display:flex;align-items:center;gap:10px;background:#fffaf0;border:3px solid #e3d2ae;border-radius:16px;padding:6px 12px;min-height:52px;font-size:clamp(20px,3vw,30px);color:var(--ink)}
 .cards button .el{font-size:.8em;font-family:Poppins,system-ui;font-weight:700;color:var(--soft);margin-left:auto}

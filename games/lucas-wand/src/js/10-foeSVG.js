@@ -1,7 +1,7 @@
 function foeSVG(f,state=''){ return svg(BG(f.bg)+foeBody(f,state,512,330,1),'272 130 480 400'); }
-function drawHP(){ const f=M.mon, a=f.kind==='girl'?'🛡️':'🖤'; $('#hp').textContent=a.repeat(f.hp)+'▫️'.repeat(f.max-f.hp); }
+function drawHP(){ const f=M.mon, a=f.kind==='girl'?'🛡️':'🖤'; $('#hp').innerHTML=`${a}<span class="hpBar"><i style="width:${Math.round(100*f.hp/f.max)}%"></i></span><b>${f.hp}/${f.max}</b>`; }
 function sideMode(battle){ $('#hp').style.display=battle?'block':'none'; $('#cards').style.display=battle?'flex':'none'; $('#playTarget').style.display=battle?'none':''; }
-function startBattle(m,n){ const f=Object.assign({},FOES[m.foe]); f.max=f.hp;
+function startBattle(m,n){ const f=Object.assign({},FOES[m.foe]); f.hp=Math.max(f.hp,2*(f.minCasts||5)); f.max=f.hp;
  M={m,n,battle:true,mon:f,pts:0,quality:[],penBonus:false,word:null,tries:0,casts:0,phase:1}; M.hearts=3; M.defend=false; { let h=$('#hpMe'); if(!h){ h=document.createElement('div'); h.id='hpMe'; h.className='hp'; $('#hp').after(h); } h.textContent=heartsTxt(); h.title='Lucas'; h.style.display='block'; }
  $('#playTtl').textContent=`⚔️ ${m.title} — ${f.name}`; $('#playPrompt').textContent=`Weak to ${ELEM[f.weak].e} ${ELEM[f.weak].n}`; $('#penBadge').textContent='✨ Perfect writing = CRITICAL hit!'; $('#playDots').innerHTML='';
  show('play'); sideMode(true); $('#playArt').innerHTML=foeSVG(f); drawHP(); dealCards(true);
@@ -39,18 +39,15 @@ async function shieldFail(){ const c=FX.center($('#padHost')), t=FX.center($('#p
 async function battleHit(stars){ const f=M.mon; const kind=M.phase===2; const elk=kind?'light':ELEM_OF[M.word], el=kind?{e:'💌',n:'Kindness'}:ELEM[elk];
  const weak=kind||elk===f.weak, crit=stars===3; M.casts++;
  const t=await spellSequence(elk,el.e,crit);
- let dmg=(weak?2:1)+(crit?1:0); if(f.armor&&!kind){ dmg=1; setTimeout(()=>FX.text(t[0],t[1]+50,'TOO STRONG!','#adb5bd',34),240); } if(kind) dmg=f.hp; f.hp=Math.max(0,f.hp-dmg);
- // keep at least minCasts spells per battle by draining HP slower, never by refilling it
- if(!kind&&M.phase===1){ const fl=Math.max(0,(f.minCasts||5)-M.casts); if(f.hp<fl){ dmg=Math.max(1,dmg-(fl-f.hp)); f.hp=fl; } }
+ let dmg=(weak?2:1)+(crit?1:0); if(f.armor&&!kind){ dmg=crit?2:1; setTimeout(()=>FX.text(t[0],t[1]+50,crit?'PIERCES THE ARMOR!':'TOO STRONG!',crit?'#ff922b':'#adb5bd',34),240); } if(kind) dmg=f.hp; f.hp=Math.max(0,f.hp-dmg);
  FX.signature(elk,t[0],t[1],weak||crit); Snd.sfx('boom'); if(weak) setTimeout(()=>Snd.sfx('light'),120);
  const art=$('#playArt'); art.innerHTML=foeSVG(f,'hurt'); art.classList.remove('hit'); void art.offsetWidth; art.classList.add('hit'); if(elk==='ice'){ art.classList.add('frozen'); setTimeout(()=>art.classList.remove('frozen'),1100); }
  FX.shake(art,weak?22:12,500); if(weak||crit) FX.shake($('#play'),10,420); drawHP();
  if(!kind){ FX.text(t[0],t[1]-30,'-'+dmg,weak?'#ffd43b':'#fff',weak?72:56); if(crit) setTimeout(()=>FX.text(t[0],t[1]-100,'CRITICAL!','#ff922b',44),120); if(weak) setTimeout(()=>FX.text(t[0],t[1]+50,'SUPER EFFECTIVE!','#ff6fa8',34),240); }
  const msg=kind?'Your kind words reach her…':weak?`Super effective! ${el.e} ${el.n} hits for ${dmg}!`:`${el.e} Hit for ${dmg}! Try ${ELEM[f.weak].n.toLowerCase()} for more!`; showFb(msg); Voice.say(kind?'Your kind words reach her.':crit?'Critical hit!':weak?'Super effective!':'Hit!');
  await sleep(1400); art.classList.remove('hit'); art.innerHTML=foeSVG(f);
- if(f.hp-1>=Math.max(1,(f.minCasts||5)-M.casts)&&M.phase===1&&S.done['c2:flight']&&M.casts%2===0){ await emberBreath(f); }
+ if(f.hp>1&&M.phase===1&&S.done['c2:flight']&&M.casts%2===0){ await emberBreath(f); }
  if(f.hp>0&&typeof battleHook==='function'){ await battleHook(f); }
- if(f.hp<=0&&M.phase===1&&M.casts<(f.minCasts||5)){ f.hp=1; drawHP(); const m=`${f.name} is still standing! Keep casting!`; FX.text(t[0],t[1]-60,'STILL STANDING!','#ffd43b',40); showFb(m); Voice.say(m); await sleep(1100); }
  if(f.hp>0&&M.phase===1&&M.casts%2===0) M.defend=true;
  if(f.hp<=0){ if(f.final&&M.phase===1){ return wrenPhase2(); } if(f.final&&M.phase===2&&FINAL.some(x=>!S.seen.includes(x))){ f.hp=1; drawHP(); return dealCards(false); } return battleWin(); }
  dealCards(false);

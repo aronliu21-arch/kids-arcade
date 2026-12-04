@@ -20,7 +20,7 @@
   const ys=Object.keys(L).map(Number), y=yearOf(); let sum=0, here={t:0,d:0};
   ys.forEach(k=>{ const st=k===y?S:(S.years&&S.years[k]); if(!st) return; const f=frac(L[k],st.done); if(k===y) here=f; sum+=st.allDone?1:(f.t?f.d/f.t:0); });
   const n=Math.max(1,Math.min(S.ch||1,CHAPTERS.length)), c=CH(n);
-  KA.progress({where:'Year '+y+' · Chapter '+n+(c&&c.title?': '+c.title:'')+(S.allDone?' (year finished)':''), pct:100*sum/ys.length, detail:here.d+'/'+here.t+' missions in Year '+y+' · '+(S.stars||0)+' stars'});
+  KA.progress({where:'Year '+y+' · Part '+n+(c&&c.title?': '+c.title:'')+(S.allDone?' (year finished)':''), pct:100*sum/ys.length, detail:here.d+'/'+here.t+' missions in Year '+y+' · '+(S.stars||0)+' stars'});
  }catch(e){} }
  const _md=markDone; markDone=function(){ const r=_md.apply(this,arguments); report(); return r; };
  const _sy=setYear; setYear=function(){ const r=_sy.apply(this,arguments); report(); return r; };

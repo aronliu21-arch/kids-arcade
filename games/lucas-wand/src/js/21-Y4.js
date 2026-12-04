@@ -437,7 +437,7 @@ Y4.CH_TEXT={
     end:()=>[ say(null,`Everything is backwards. And somewhere above them, Ember is waiting.`,s4('m-hall',[['nora',300,250,1,{arm:'wand',expr:'wow'}],['wren',720,270,1,{expr:'wow',flip:true}]])) ]},
  5:{start:()=>[ say(null,`Everyone is here. Celeste, Wren, Opal, Mei, Lola and Pip. And they all look a little backwards.`,s4('m-hall',[['nora',512,250,1.05,{arm:'wand'}]])) ],
     end:()=>[ say('nora',`I'm going up. And this time, I know exactly what to say.`,s4('m-tower',[['nora',512,250,1.05,{arm:'wand',expr:'smirk'}]])) ]},
- 6:{start:()=>[ say(null,`The last chapter. The last climb.`,s4('m-tower',[['nora',512,250,1.05,{arm:'wand'}]])) ],
+ 6:{start:()=>[ say(null,`The last part. The last climb.`,s4('m-tower',[['nora',512,250,1.05,{arm:'wand'}]])) ],
     end:()=>[
    say(null,`After the party, Ember carries ${N} high above the castle. Up through the clouds, past the stars of four whole years.`,PIC4('flight'),{sfx:'whoosh',finale:true}),
    say(null,`Far below, a paper bird flies toward the mountains. On it, in brand new handwriting, is a name: Echo.`,PIC4('night',SILVER('Echo',300,520,56))),

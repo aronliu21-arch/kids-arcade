@@ -96,7 +96,7 @@ function resultScreen(big,stars,txt,tip,n=S.view){
  const nm=nextMain(n), nb=$('#resNext');
  $('#resMap').style.display='';
  if(nm){ nb.textContent=`Next: ${nm.name} ▶`; nb.onclick=()=>{ Snd.sfx('tap'); afterMission(()=>startMission(nm,n)); }; }
- else if(!S.chDone[n]){ nb.textContent=n<CHAPTERS.length?'Chapter end ▶':'The finale ▶'; nb.onclick=()=>afterMission(()=>chapterEnd(n)); }
+ else if(!S.chDone[n]){ nb.textContent=n<CHAPTERS.length?'Part end ▶':'The finale ▶'; nb.onclick=()=>afterMission(()=>chapterEnd(n)); }
  else { nb.textContent='Map ▶'; nb.onclick=()=>afterMission(goMap); }
 }
 $('#resMap').onclick=()=>afterMission(goMap);

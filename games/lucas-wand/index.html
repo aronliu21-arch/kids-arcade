@@ -226,6 +226,7 @@ body[data-year="2"] #title.mag #tBg{background-image:url(art/bg-title2.webp)}
  .padwrap{min-height:200px}
 }
 .hp{font-size:clamp(18px,2.6vw,26px);letter-spacing:2px;display:none}
+#hp{white-space:nowrap;letter-spacing:0}#hp .hpBar{display:inline-block;width:clamp(56px,13vw,230px);height:.62em;margin:0 .35em;background:#e9ecef;border:2px solid #fff;border-radius:99px;overflow:hidden;vertical-align:middle;box-shadow:0 1px 3px #0003}#hp .hpBar i{display:block;height:100%;background:linear-gradient(90deg,#fa5252,#ff922b);transition:width .45s}#hp b{font:700 .7em/1 Poppins,system-ui,sans-serif;vertical-align:middle}
 .cards{display:none;flex-direction:column;gap:8px;width:100%}
 .cards button{display:flex;align-items:center;gap:10px;background:#fffaf0;border:3px solid #e3d2ae;border-radius:16px;padding:6px 12px;min-height:52px;font-size:clamp(20px,3vw,30px);color:var(--ink)}
 .cards button .el{font-size:.8em;font-family:Poppins,system-ui;font-weight:700;color:var(--soft);margin-left:auto}
@@ -334,7 +335,7 @@ body[data-year="4"] #title.mag #tBg{background-image:url(art/bg-title2.webp)}
   <div class="art" id="titleArt"></div>
   <h1>Lucas’s <span class="cur" style="color:var(--gold)">Wand-Writing</span> Academy</h1>
   <div class="sub">陸晨的魔法寫字學院 · Write and spell to cast magic</div>
-  <div class="stats"><div class="stat"><span id="stStars">0</span> ✨<small>magic stars</small></div><div class="stat"><span id="stCh">0/4</span><small id="stChL">Chapter 1</small></div></div>
+  <div class="stats"><div class="stat"><span id="stStars">0</span> ✨<small>magic stars</small></div><div class="stat"><span id="stCh">0/4</span><small id="stChL">Part 1</small></div></div>
   <div class="row years"><button class="yr" id="y1Btn">📘 Year 1 <small>The Fading Letters</small></button><button class="yr" id="y2Btn">📗 Year 2</button><button class="yr" id="y3Btn">📙 Year 3</button><button class="yr" id="y4Btn">📕 Year 4</button></div>
   <div class="row"><button class="btn gold" id="startBtn">▶ Tap to start</button></div>
   <div class="row"><button class="btn ghost sm" id="friendsBtn">📖 Friends</button><button class="btn ghost sm" id="shopBtn">🛍 Shop</button><button class="btn ghost sm" id="voiceBtn">🗣 聲音 Voice</button><button class="btn ghost sm" id="muteBtn1">🔊</button></div>
@@ -364,7 +365,7 @@ body[data-year="4"] #title.mag #tBg{background-image:url(art/bg-title2.webp)}
   <div class="m2wrap"><div id="m2Rooms"></div></div><div id="m2Msg"></div>
 </section>
 <section class="screen" id="map">
-  <div class="bar paper"><button class="btn ghost sm" id="mapHome">🏠</button><button class="btn ghost sm" id="chPrev">◀</button><div class="ttl" id="mapTtl">Chapter 1</div><button class="btn ghost sm" id="chNext">▶</button><div class="pill"><span id="mapStars">0</span> ✨</div><button class="btn ghost sm" id="mapFriends">📖</button><button class="btn ghost sm" id="muteBtn2">🔊</button></div>
+  <div class="bar paper"><button class="btn ghost sm" id="mapHome">🏠</button><button class="btn ghost sm" id="chPrev">◀</button><div class="ttl" id="mapTtl">Part 1</div><button class="btn ghost sm" id="chNext">▶</button><div class="pill"><span id="mapStars">0</span> ✨</div><button class="btn ghost sm" id="mapFriends">📖</button><button class="btn ghost sm" id="muteBtn2">🔊</button></div>
   <div class="wrap"><div id="mapBox"><canvas id="mapCv" width="480" height="270"></canvas><div id="spots"></div><div class="mapmsg" id="mapMsg"></div></div></div><div id="swipeHint">👆 Swipe to see the whole castle ↔</div>
 </section>
 
@@ -410,7 +411,7 @@ body[data-year="4"] #title.mag #tBg{background-image:url(art/bg-title2.webp)}
 <div class="modal" id="gate"><div class="card">
   <h3>Grown-ups only</h3><div id="gateQ" style="font-size:24px;font-weight:700"></div>
   <input id="gateIn" inputmode="numeric" autocomplete="off">
-  <div id="gateKids" style="display:none;text-align:left"><label style="font-size:20px;display:flex;gap:10px;align-items:center"><input type="checkbox" id="gateNora" style="width:28px;height:28px"> Lucas — clear stars, chapter and seen letters</label></div>
+  <div id="gateKids" style="display:none;text-align:left"><label style="font-size:20px;display:flex;gap:10px;align-items:center"><input type="checkbox" id="gateNora" style="width:28px;height:28px"> Lucas — clear stars, parts and seen letters</label></div>
   <div class="row"><button class="btn ghost sm" id="gateCancel">Cancel</button><button class="btn sm" id="gateOk">OK</button></div>
 </div></div>
 <div class="hint port" id="rotHint">Turn your phone sideways ↻</div>
@@ -1441,7 +1442,7 @@ function show(id){ document.querySelectorAll('.screen').forEach(s=>s.classList.t
 let current='title';
 let hintShown=false; function updateHint(){ const port=innerHeight>innerWidth&&innerWidth<600; const on=port&&current!=='title'&&!hintShown; $('#rotHint').style.display=on?'block':'none'; if(on){ hintShown=true; setTimeout(()=>{ $('#rotHint').style.display='none'; },4000); } }
 addEventListener('resize',()=>{ updateHint(); if(current==='map') drawMap(); if(current==='mini') miniResize(); });
-function refreshStars(){ ['#stStars','#mapStars','#playStars'].forEach(s=>$(s).textContent=S.stars); const n=Math.min(S.ch,CHAPTERS.length), d=mainOf(n).filter(m=>isDone(n,m.id)).length; $('#stCh').textContent=d+'/'+mainOf(n).length; $('#stChL').textContent=S.allDone?'All chapters ✓':'Chapter '+n; }
+function refreshStars(){ ['#stStars','#mapStars','#playStars'].forEach(s=>$(s).textContent=S.stars); const n=Math.min(S.ch,CHAPTERS.length), d=mainOf(n).filter(m=>isDone(n,m.id)).length; $('#stCh').textContent=d+'/'+mainOf(n).length; $('#stChL').textContent=S.allDone?'All parts ✓':'Part '+n; }
 
 $('#titleArt').innerHTML=svg(`
  <defs><radialGradient id="tg" cx=".5" cy=".5" r=".5"><stop offset="0" stop-color="#fff3bf" stop-opacity=".9"/><stop offset=".5" stop-color="#ffd43b" stop-opacity=".35"/><stop offset="1" stop-color="#ffd43b" stop-opacity="0"/></radialGradient></defs>
@@ -1497,9 +1498,9 @@ let spotsKey='';
 function renderSpots(){ const n=S.view, k=JSON.stringify(S.done)+n+S.ch; if(k===spotsKey&&$('#spots').children.length) return; spotsKey=k; const box=$('#spots'); box.innerHTML='';
  const nm=nextMain(n);
  CH(n).missions.forEach(m=>{ const b=document.createElement('button'); const open=isOpen(n,m); b.className='spot'+(open?'':' lock')+(isDone(n,m.id)?' done':'')+(m===nm?' next':''); b.style.left=m.x+'%'; b.style.top=m.y+'%'; b.innerHTML=`<span class="ic">${open?m.icon:'🔒'}</span><span>${m.name}</span>`; b.dataset.id=m.id; b.onclick=()=>openSpot(m); box.appendChild(b); });
- $('#mapTtl').textContent=`Chapter ${n} · ${CH(n).title}`;
+ $('#mapTtl').textContent=`Year ${typeof yearOf==='function'?yearOf():1} · Part ${n} · ${CH(n).title}`;
  $('#chPrev').style.visibility=n>1?'visible':'hidden'; $('#chNext').style.visibility=n<Math.min(S.ch,CHAPTERS.length)?'visible':'hidden';
- $('#mapMsg').textContent= nm&&nm.needs&&!S.done[nm.needs] ? 'First hatch the dragon egg in Chapter 1 ◀' : nm ? `Go to the ${nm.name}! ${nm.icon}` : (n<CHAPTERS.length?`Chapter ${n} complete! ▶ Chapter ${n+1}`:'You saved Inkwell Academy! ✨');
+ $('#mapMsg').textContent= nm&&nm.needs&&!S.done[nm.needs] ? 'First hatch the dragon egg in Part 1 ◀' : nm ? `Go to the ${nm.name}! ${nm.icon}` : (n<CHAPTERS.length?`Part ${n} complete! ▶ Part ${n+1}`:'You saved Inkwell Academy! ✨');
 }
 $('#chPrev').onclick=()=>{ if(S.view>1){ S.view--; save(); spotsKey=''; Snd.sfx('tap'); setTimeout(centerMap,60); } };
 $('#chNext').onclick=()=>{ if(S.view<Math.min(S.ch,CHAPTERS.length)){ S.view++; save(); spotsKey=''; Snd.sfx('tap'); setTimeout(centerMap,60); } };
@@ -1604,7 +1605,7 @@ function resultScreen(big,stars,txt,tip,n=S.view){
  const nm=nextMain(n), nb=$('#resNext');
  $('#resMap').style.display='';
  if(nm){ nb.textContent=`Next: ${nm.name} ▶`; nb.onclick=()=>{ Snd.sfx('tap'); afterMission(()=>startMission(nm,n)); }; }
- else if(!S.chDone[n]){ nb.textContent=n<CHAPTERS.length?'Chapter end ▶':'The finale ▶'; nb.onclick=()=>afterMission(()=>chapterEnd(n)); }
+ else if(!S.chDone[n]){ nb.textContent=n<CHAPTERS.length?'Part end ▶':'The finale ▶'; nb.onclick=()=>afterMission(()=>chapterEnd(n)); }
  else { nb.textContent='Map ▶'; nb.onclick=()=>afterMission(goMap); }
 }
 $('#resMap').onclick=()=>afterMission(goMap);
@@ -1625,9 +1626,9 @@ function foeBody(f,state,x,y,k){ const hurt=state==='hurt'; const eyes=(ex,ey,r)
  else if(f.kind==='girl'){ const aura=f.who==='wren'?`<ellipse cx="0" cy="40" rx="230" ry="260" fill="#2b2540" opacity=".55" filter="url(#wash)"/>`:''; b=`${aura}<g transform="translate(0,-110)">${girl(f.who,0,0,1.25,{arm:'wand',expr:hurt?'sad':(f.who==='wren'?'sad':'smirk'),flip:true})}</g><ellipse cx="0" cy="10" rx="215" ry="250" fill="${f.shield}" opacity="${hurt?.45:.22}" stroke="${f.shield}" stroke-width="6"/>`; }
  return `<g transform="translate(${x},${y}) scale(${k})" filter="url(#soft)">${b}</g>`; }
 function foeSVG(f,state=''){ return svg(BG(f.bg)+foeBody(f,state,512,330,1),'272 130 480 400'); }
-function drawHP(){ const f=M.mon, a=f.kind==='girl'?'🛡️':'🖤'; $('#hp').textContent=a.repeat(f.hp)+'▫️'.repeat(f.max-f.hp); }
+function drawHP(){ const f=M.mon, a=f.kind==='girl'?'🛡️':'🖤'; $('#hp').innerHTML=`${a}<span class="hpBar"><i style="width:${Math.round(100*f.hp/f.max)}%"></i></span><b>${f.hp}/${f.max}</b>`; }
 function sideMode(battle){ $('#hp').style.display=battle?'block':'none'; $('#cards').style.display=battle?'flex':'none'; $('#playTarget').style.display=battle?'none':''; }
-function startBattle(m,n){ const f=Object.assign({},FOES[m.foe]); f.max=f.hp;
+function startBattle(m,n){ const f=Object.assign({},FOES[m.foe]); f.hp=Math.max(f.hp,2*(f.minCasts||5)); f.max=f.hp;
  M={m,n,battle:true,mon:f,pts:0,quality:[],penBonus:false,word:null,tries:0,casts:0,phase:1}; M.hearts=3; M.defend=false; { let h=$('#hpMe'); if(!h){ h=document.createElement('div'); h.id='hpMe'; h.className='hp'; $('#hp').after(h); } h.textContent=heartsTxt(); h.title='Lucas'; h.style.display='block'; }
  $('#playTtl').textContent=`⚔️ ${m.title} — ${f.name}`; $('#playPrompt').textContent=`Weak to ${ELEM[f.weak].e} ${ELEM[f.weak].n}`; $('#penBadge').textContent='✨ Perfect writing = CRITICAL hit!'; $('#playDots').innerHTML='';
  show('play'); sideMode(true); $('#playArt').innerHTML=foeSVG(f); drawHP(); dealCards(true);
@@ -1665,18 +1666,15 @@ async function shieldFail(){ const c=FX.center($('#padHost')), t=FX.center($('#p
 async function battleHit(stars){ const f=M.mon; const kind=M.phase===2; const elk=kind?'light':ELEM_OF[M.word], el=kind?{e:'💌',n:'Kindness'}:ELEM[elk];
  const weak=kind||elk===f.weak, crit=stars===3; M.casts++;
  const t=await spellSequence(elk,el.e,crit);
- let dmg=(weak?2:1)+(crit?1:0); if(f.armor&&!kind){ dmg=1; setTimeout(()=>FX.text(t[0],t[1]+50,'TOO STRONG!','#adb5bd',34),240); } if(kind) dmg=f.hp; f.hp=Math.max(0,f.hp-dmg);
- // keep at least minCasts spells per battle by draining HP slower, never by refilling it
- if(!kind&&M.phase===1){ const fl=Math.max(0,(f.minCasts||5)-M.casts); if(f.hp<fl){ dmg=Math.max(1,dmg-(fl-f.hp)); f.hp=fl; } }
+ let dmg=(weak?2:1)+(crit?1:0); if(f.armor&&!kind){ dmg=crit?2:1; setTimeout(()=>FX.text(t[0],t[1]+50,crit?'PIERCES THE ARMOR!':'TOO STRONG!',crit?'#ff922b':'#adb5bd',34),240); } if(kind) dmg=f.hp; f.hp=Math.max(0,f.hp-dmg);
  FX.signature(elk,t[0],t[1],weak||crit); Snd.sfx('boom'); if(weak) setTimeout(()=>Snd.sfx('light'),120);
  const art=$('#playArt'); art.innerHTML=foeSVG(f,'hurt'); art.classList.remove('hit'); void art.offsetWidth; art.classList.add('hit'); if(elk==='ice'){ art.classList.add('frozen'); setTimeout(()=>art.classList.remove('frozen'),1100); }
  FX.shake(art,weak?22:12,500); if(weak||crit) FX.shake($('#play'),10,420); drawHP();
  if(!kind){ FX.text(t[0],t[1]-30,'-'+dmg,weak?'#ffd43b':'#fff',weak?72:56); if(crit) setTimeout(()=>FX.text(t[0],t[1]-100,'CRITICAL!','#ff922b',44),120); if(weak) setTimeout(()=>FX.text(t[0],t[1]+50,'SUPER EFFECTIVE!','#ff6fa8',34),240); }
  const msg=kind?'Your kind words reach her…':weak?`Super effective! ${el.e} ${el.n} hits for ${dmg}!`:`${el.e} Hit for ${dmg}! Try ${ELEM[f.weak].n.toLowerCase()} for more!`; showFb(msg); Voice.say(kind?'Your kind words reach her.':crit?'Critical hit!':weak?'Super effective!':'Hit!');
  await sleep(1400); art.classList.remove('hit'); art.innerHTML=foeSVG(f);
- if(f.hp-1>=Math.max(1,(f.minCasts||5)-M.casts)&&M.phase===1&&S.done['c2:flight']&&M.casts%2===0){ await emberBreath(f); }
+ if(f.hp>1&&M.phase===1&&S.done['c2:flight']&&M.casts%2===0){ await emberBreath(f); }
  if(f.hp>0&&typeof battleHook==='function'){ await battleHook(f); }
- if(f.hp<=0&&M.phase===1&&M.casts<(f.minCasts||5)){ f.hp=1; drawHP(); const m=`${f.name} is still standing! Keep casting!`; FX.text(t[0],t[1]-60,'STILL STANDING!','#ffd43b',40); showFb(m); Voice.say(m); await sleep(1100); }
  if(f.hp>0&&M.phase===1&&M.casts%2===0) M.defend=true;
  if(f.hp<=0){ if(f.final&&M.phase===1){ return wrenPhase2(); } if(f.final&&M.phase===2&&FINAL.some(x=>!S.seen.includes(x))){ f.hp=1; drawHP(); return dealCards(false); } return battleWin(); }
  dealCards(false);
@@ -2126,11 +2124,11 @@ let CH_TEXT={
    say(null,"The End… for now.",sc('room',[['nora',512,250,1.1,{arm:'hold',glow:true}]],`<text x="640" y="200" font-family="'Chalkboard SE','Comic Sans MS',system-ui,sans-serif" font-size="54" fill="#e9a91c" filter="url(#glow)">Dear Lucas,</text>`)) ]},
 };
 function fadeLetters(){ return `<g opacity=".7">${['o','u','d','f','y','e','r'].map((c,i)=>`<text x="${700+i*36}" y="${380-i*38}" font-family="'Chalkboard SE','Comic Sans MS',system-ui,sans-serif" font-size="40" fill="#e9a91c" filter="url(#glow)">${c}</text>`).join('')}</g>`; }
-function titleCard(n){ return svg(`<rect width="1024" height="640" fill="#2b2440"/><circle cx="512" cy="320" r="300" fill="url(#warm)" opacity=".5"/><text x="512" y="250" text-anchor="middle" font-family="Poppins,system-ui" font-weight="800" font-size="44" fill="#ffd43b" letter-spacing="8">CHAPTER ${n}</text><text x="512" y="360" text-anchor="middle" font-family="'Chalkboard SE','Comic Sans MS',system-ui,sans-serif" font-size="96" fill="#fff3bf" filter="url(#glow)">${CH(n).title}</text>`); }
+function titleCard(n){ return svg(`<rect width="1024" height="640" fill="#2b2440"/><circle cx="512" cy="320" r="300" fill="url(#warm)" opacity=".5"/><text x="512" y="250" text-anchor="middle" font-family="Poppins,system-ui" font-weight="800" font-size="44" fill="#ffd43b" letter-spacing="8">PART ${n}</text><text x="512" y="360" text-anchor="middle" font-family="'Chalkboard SE','Comic Sans MS',system-ui,sans-serif" font-size="96" fill="#fff3bf" filter="url(#glow)">${CH(n).title}</text>`); }
 function chapterEnd(n){ const last=n===CHAPTERS.length;
  playStory(CH_TEXT[n].end(),()=>{ S.chDone[n]=true; if(last){ S.allDone=true; save(); FX.confetti(); setTimeout(()=>FX.confetti(),800); show('title'); refreshStars(); return; }
   S.ch=Math.max(S.ch,n+1); S.view=n+1; save(); FX.flash('#fff3bf',.5,600);
-  playStory([say(null,`Chapter ${n+1}: ${CH(n+1).title}`,titleCard(n+1),{sfx:'gold'}),...CH_TEXT[n+1].start()],()=>goMap()); }); }
+  playStory([say(null,`Part ${n+1}: ${CH(n+1).title}`,titleCard(n+1),{sfx:'gold'}),...CH_TEXT[n+1].start()],()=>goMap()); }); }
 
 // ============ mini games (just for fun) ============
 const miniCv=$('#miniCv'), xg=miniCv.getContext('2d'); let MG=null;
@@ -2731,7 +2729,7 @@ const _goMap=goMap;
 goMap=function(){ if(yearOf()<2) return _goMap(); if(S.trial&&!nextMain(S.view)&&!S.chDone[S.view]) return chapterEnd(S.view); show('map2'); refreshStars(); Snd.startMusic(); renderMap2(); };
 const TREASURE={1:['labels','opal'],2:['care','night'],3:['notes','friendW'],4:['pack','oldMap'],5:['saffron','law'],6:['mossW','opalSorry']};
 const TREASURE_TXT=['a lost silver button','a tiny dragon tooth','a glowing marble','a four-leaf clover','a feather quill','a shiny old coin','a ribbon from Mei','a sticker from Sunny','a pressed flower','a star-shaped stone','a secret note from Lola','a crystal bead'];
-function renderMap2(){ const n=S.view, ch=CH(n), nm=nextMain(n); $('#m2Ttl').textContent=`Year ${yearOf()} · Chapter ${n} · ${ch.title}`;
+function renderMap2(){ const n=S.view, ch=CH(n), nm=nextMain(n); $('#m2Ttl').textContent=`Year ${yearOf()} · Part ${n} · ${ch.title}`;
  $('#m2Prev').style.visibility=n>1?'visible':'hidden'; $('#m2Next').style.visibility=n<Math.min(S.ch,CHAPTERS.length)?'visible':'hidden';
  const box=$('#m2Rooms'); box.innerHTML=''; S.found=S.found||{};
  ch.missions.forEach((m,i)=>{ const open=isOpen(n,m), done=isDone(n,m.id); const b=document.createElement('button'); b.className='room'+(open?'':' lock')+(done?' done':'')+(m===nm?' next':'')+(m.kind==='mini'?' mini':''); b.dataset.id=m.id;
@@ -2741,7 +2739,7 @@ function renderMap2(){ const n=S.view, ch=CH(n), nm=nextMain(n); $('#m2Ttl').tex
    t.onclick=e=>{ e.stopPropagation(); S.found[tk]=true; S.stars+=2; save(); refreshStars(); Snd.sfx('gold'); FX.burst(e.clientX,e.clientY,{n:60,speed:9}); const TT=yearOf()===4?Y4.TREASURE_TXT:yearOf()===3?Y3.TREASURE_TXT:TREASURE_TXT, what=TT[(n*7+i)%TT.length]; $('#m2Msg').textContent=`You found ${what}! +2 ✨`; Voice.say(`You found ${what}!`); t.remove(); };
    b.appendChild(t); }
   box.appendChild(b); });
- $('#m2Msg').textContent= nm ? `Go to the ${nm.name}! ${nm.icon}   ·   Psst… look for hidden ✨ treasures` : (n<CHAPTERS.length?`Chapter ${n} complete! ▶`:`You finished Year ${yearOf()}! ✨`);
+ $('#m2Msg').textContent= nm ? `Go to the ${nm.name}! ${nm.icon}   ·   Psst… look for hidden ✨ treasures` : (n<CHAPTERS.length?`Part ${n} complete! ▶`:`You finished Year ${yearOf()}! ✨`);
  const cur=box.querySelector('.room.next'); if(cur) setTimeout(()=>cur.scrollIntoView({block:'center',inline:'center',behavior:'smooth'}),200);
 }
 $('#m2Home').onclick=()=>{ Snd.sfx('tap'); show('title'); refreshStars(); };
@@ -2817,15 +2815,16 @@ const _rs2=refreshStars; refreshStars=function(){ _rs2(); try{ $('#rdStars').tex
 
 // ================= YEAR 3 · THE SILVER PEN =================
 // Story data. The engine that runs it is in 18-Y3ENG.js.
-NAMES.celeste='Celeste'; NAMES.pip='Pip'; NAMES.pen='The Silver Pen'; NAMES.mirror='???';
+NAMES.finn='Finn'; NAMES.celeste='Celeste'; NAMES.pip='Pip'; NAMES.pen='The Silver Pen'; NAMES.mirror='???';
 Object.assign(CAST,{
  celeste:{cast:['Serena','Kate','Samantha'],pitch:1.2,rate:1.0},
+ finn:{cast:['Tom','Alex','Evan','Aaron','Samantha'],pitch:1.4,rate:1.04},
  pip:{cast:['Samantha','Ava'],pitch:2.0,rate:1.15},
  pen:{cast:['Daniel','Moira','Samantha'],pitch:.75,rate:.84},
  mirror:{cast:['Ava','Samantha','Zoe'],pitch:.95,rate:.9},
 });
 // Celeste and Pip: painted pictures are hooked up in 19-Y3ART.js (these colors are the fallback)
-Object.assign(HAIR,{celeste:'#e9ecef'}); Object.assign(ROBE,{celeste:'#1971c2'}); Object.assign(TRIM,{celeste:'#d0ebff'});
+Object.assign(HAIR,{celeste:'#e9ecef'}); Object.assign(ROBE,{celeste:'#1971c2'}); Object.assign(TRIM,{celeste:'#d0ebff',finn:'#ffd43b'}); Object.assign(HAIR,{finn:'#e9c46a'}); Object.assign(ROBE,{finn:'#a61e4d'});
 if(!DRAGONS.pip) DRAGONS.pip=Object.assign({},DRAGONS.thistle,{c:'#c08a4a',wing:'#f1dcb8',horn:'#ffd43b',belly:'#fff4e0'});
 const PEN_SVG=(x=700,y=300,s=1,o={})=>`<g transform="translate(${x},${y}) scale(${s}) rotate(${o.rot??-30})"><g class="float"><ellipse cx="0" cy="0" rx="120" ry="60" fill="url(#warm)" opacity="${o.dark?.15:.55}"/><path d="M-10 -120Q40 -150 70 -190Q60 -110 14 -70Z" fill="#e9ecef" stroke="#adb5bd" stroke-width="3"/><path d="M-10 -120L14 -70" stroke="#adb5bd" stroke-width="2"/><rect x="-12" y="-80" width="24" height="150" rx="10" fill="${o.dark?'#495057':'#ced4da'}" stroke="#868e96" stroke-width="3"/><rect x="-12" y="-20" width="24" height="10" fill="#7048e8"/><path d="M-12 70L0 110L12 70Z" fill="#343a40"/>${o.eye?`<ellipse cx="0" cy="-40" rx="7" ry="9" fill="#b197fc" filter="url(#glow)"/>`:''}</g></g>`;
 const PEN=(x=700,y=300,s=1,o={})=>{ const A=typeof Y3ART!=='undefined'&&Y3ART.pen[o.eye?'pen-awake':'pen']; if(!A) return PEN_SVG(x,y,s,o); const h=380*s*(o.eye?1.1:1), w=h*A[0]/A[1];
@@ -2968,12 +2967,26 @@ Y3.TREASURE_TXT=['a silver button','a griffin feather','a blue star pin from Cel
 const s3=(bg,list,x)=>sc(bg,list,x);
 Y3.STORIES={
  // ---------- Chapter 1
- y3back:done=>{ playStory([
+ y3back:done=>{ const fb=(n,f)=>s3('gate',[['nora',300,250,1,n],['finn',720,270,.95,{...f,flip:true}]]); playStory([
   say(null,"This year, Lucas doesn't arrive by paper-bird carriage. He arrives on Ember's back, holding on tight, his hair streaming in the wind.",s3('gate',[],D2(512,300,.9,{fly:true,expr:'happy'})),{sfx:'whoosh'}),
   say('mei',"LUCAS! You're RIDING her? That is the coolest thing I have ever seen in my whole life!",s3('gate',[['mei',250,280,.9,{expr:'wow',arm:'wave'}],['nora',600,250,1,{arm:'wave',expr:'happy'}]],D2(860,330,.6,{expr:'happy'}))),
   say('opal',"Show-off. …Can I pet her later?",s3('gate',[['opal',250,270,.95,{expr:'happy'}],['nora',600,250,1,{expr:'happy'}]])),
   say('nora',"Of course! She likes it right behind the horns. Opal, you look happy. Like, really happy.",s3('gate',[['opal',250,270,.95,{expr:'happy'}],['nora',600,250,1,{expr:'happy'}]])),
   say('opal',"I am. For the first time, I came back to a school where I have friends.",s3('gate',[['opal',250,270,.95,{expr:'happy'}],['nora',600,250,1,{expr:'happy'}]])),
+  ...(!Y2ART.f.finn?[]:[ // Finn appears once his painted portrait is in (v1.20)
+  say(null,"THUMP. Something crashes into Lucas's back. A boy with messy blond hair is sitting on the ground, surrounded by spilled books. Every single one is about dragons.",fb({expr:'wow'},{expr:'sad'}),{sfx:'whoosh'}),
+  say('finn',"Sorry! Sorry! I'm Finn. I'm new. I was looking up at your dragon, and I forgot to look where my feet were going.",fb({expr:'wow'},{expr:'sad'})),
+  say('finn',"Is that really Ember? Does she breathe real fire? Does she like apples? …Sorry. My mom says I ask too many questions.",fb({expr:'happy'},{expr:'wow'})),
+  say(null,"Some kids are pointing at Finn's books and laughing. Finn's ears go pink. What should Lucas do?",fb({expr:'sad'},{expr:'sad'}),{choices:[
+   {t:"😆 Laugh along with everybody",ok:false,why:"Finn looks down at his shoes. Being new is already hard. Laughing makes it harder. Try again."},
+   {t:"🤝 Help him pick up his books",ok:true,reply:[
+    say('nora',"Here, let me help. I love dragon books too. And there's no such thing as too many questions.",fb({arm:'wave',expr:'happy'},{expr:'wow'})),
+    say('nora',"Ember doesn't like apples, by the way. She likes roasted chestnuts. Warm ones.",fb({expr:'happy'},{expr:'happy'})),
+    say('finn',"Chestnuts! I'm writing that down! Lucas… could I sit with you at the feast? I don't know anybody yet.",fb({expr:'happy'},{expr:'wow'})),
+    say('nora',"Of course you can. Now you know me. And Mei, and Opal, and Ember too.",fb({arm:'wave',expr:'happy'},{expr:'happy'})),
+   ]},
+   {t:"😶 Pretend he didn't see",ok:false,why:"Nobody gets hurt that way, but Finn is still alone on the ground. Lucas can do something kind. Try again."},
+  ]})]),
   say('prof',"Welcome, third-years! A little news before the feast. Ms. Wick has become our new Deputy Head.",s3('gate',[['prof',330,250,1,{arm:'wave'}],['wick',700,260,1,{expr:'happy'}]])),
   say('wick',"Thank you, Professor. This year, you will write whole phrases. And remember: your handwriting is yours. Nobody else can write it for you.",s3('gate',[['prof',330,250,1,{}],['wick',700,260,1,{expr:'happy'}]])),
   say(null,"Lucas thinks about Wren's perfect letter. For some reason, Ms. Wick's words make him shiver a little.",s3('gate',[['nora',512,250,1.05,{expr:'sad'}]])),
@@ -3285,7 +3298,7 @@ const _ry3=renderYears; renderYears=function(){ _ry3(); const b=$('#y3Btn'); if(
 $('#y3Btn').onclick=()=>{ if(!y2Done()) return; if(yearOf()!==3){ setYear(3); Snd.sfx('gold'); FX.burst(...FX.center($('#y3Btn')),{n:60,speed:9}); } renderYears(); };
 const _st3=$('#startBtn').onclick;
 $('#startBtn').onclick=function(){ if(yearOf()!==3) return _st3.apply(this,arguments); FX.burst(...FX.center($('#startBtn')),{n:60,speed:9}); Snd.init(); try{Snd.ctx.resume();}catch(e){} Snd.sfx('chime');
- if(!S.introSeen){ playStory([...Y3.INTRO(),say(null,'Year 3: The Silver Pen',Y3CARD('YEAR 3','The Silver Pen'),{sfx:'gold'}),say(null,`Chapter 1: ${CH(1).title}`,titleCard(1),{sfx:'gold'})],()=>{ S.introSeen=true; save(); goMap(); },{skippable:true}); } else { S.view=Math.min(S.view||1,S.ch,CHAPTERS.length); goMap(); } };
+ if(!S.introSeen){ playStory([...Y3.INTRO(),say(null,'Year 3: The Silver Pen',Y3CARD('YEAR 3','The Silver Pen'),{sfx:'gold'}),say(null,`Part 1: ${CH(1).title}`,titleCard(1),{sfx:'gold'})],()=>{ S.introSeen=true; save(); goMap(); },{skippable:true}); } else { S.view=Math.min(S.view||1,S.ch,CHAPTERS.length); goMap(); } };
 
 // ---------- phrases: any length is fine in Year 3 (she has finished the joining levels)
 const _fits3=fitsJoin; fitsJoin=function(w,t){ return yearOf()>=3?true:_fits3(w,t); };
@@ -3324,7 +3337,7 @@ const _show3=show; show=function(id){ if(id!=='play') timerStop(); return _show3
 async function battleHook(f){ if(!f.helpers) return; M.hd=M.hd||{}; const i=f.helpers.findIndex((h,k)=>!M.hd[k]&&f.hp<=f.max*h.at); if(i<0) return; const h=f.helpers[i]; M.hd[i]=1; timerStop();
  await new Promise(res=>playStory(h.lines(),res)); show('play'); sideMode(true); const art=$('#playArt'); art.innerHTML=foeSVG(f); drawHP(); await sleep(300);
  const t=FX.center(art); await FX.projectile(h.el||'light',h.emoji||'✨',40,innerHeight-120,t[0],t[1],650); FX.signature(h.el||'light',t[0],t[1],true); Snd.sfx('boom'); FX.flash('#fff3bf',.5,400); FX.shake(art,26,600);
- const fl=Math.max(1,(f.minCasts||5)-M.casts), d=Math.min(h.dmg||2,Math.max(0,f.hp-fl)); f.hp-=d; drawHP(); if(d) FX.text(t[0],t[1]-30,'-'+d,'#ffd43b',72);
+ const d=Math.min(h.dmg||2,Math.max(0,f.hp-1)); f.hp-=d; drawHP(); if(d) FX.text(t[0],t[1]-30,'-'+d,'#ffd43b',72);
  if(h.breakArmor) f.armor=false; M.hearts=3; $('#hpMe').textContent=heartsTxt(); FX.hearts(...FX.center($('#padHost'))); showFb(h.msg); Voice.say(h.msg); await sleep(1600); }
 const _sb3=startBattle; startBattle=function(m,n){ _sb3(m,n); const f=M.mon; if(f.boss){ $('#playTtl').textContent=`👑 BOSS · ${f.name}`; if(f.armor) $('#playPrompt').textContent=`🛡️ Silver armor! Hold on until help comes… · Weak to ${ELEM[f.weak].e} ${ELEM[f.weak].n}`; } };
 
@@ -3352,6 +3365,10 @@ renderYears();
 // Painted Year 3 pictures (Gemini watercolor). Built from tools in the art chat; dims are [width,height] of each webp.
 const Y3ART={pen:{"pen": [202, 484], "pen-awake": [195, 488], "pen2": [472, 536]},mirror:{"smirk": [243, 680], "wave": [227, 681], "brave": [237, 678], "sad": [157, 680]}};
 Object.assign(Y2ART.f,{celeste:[277,514,330]});
+// v1.20: Opal, Ms. Wick, Aunt Saffron, Granite, the Diary and the Whisper get the same painted pictures as Nora's game (were plain fallback drawings)
+Object.assign(Y2ART.f,{opal:[169,260,315],saffron:[170,276,365],wick:[132,285,370]});
+Object.assign(Y2ART.femo,{"opal-sad":[124,260],"opal-wow":[166,261],"saffron-sad":[122,271],"saffron-wow":[166,272],"wick-sad":[93,280],"wick-wow":[128,281]});
+Object.assign(Y2ART.drag,{granite:[394,382,330]}); Object.assign(Y2ART.foe,{spirit:[371,258,230]});
 Object.assign(Y2ART.femo,{"celeste-sad": [223, 495], "celeste-wow": [356, 497]});
 Object.assign(Y2ART.drag,{pip:[587,496,400],'pip-fly':[610,537,420]});
 DRAGONS['pip-fly']=DRAGONS.pip;
@@ -3804,7 +3821,7 @@ Y4.CH_TEXT={
     end:()=>[ say(null,`Everything is backwards. And somewhere above them, Ember is waiting.`,s4('m-hall',[['nora',300,250,1,{arm:'wand',expr:'wow'}],['wren',720,270,1,{expr:'wow',flip:true}]])) ]},
  5:{start:()=>[ say(null,`Everyone is here. Celeste, Wren, Opal, Mei, Lola and Pip. And they all look a little backwards.`,s4('m-hall',[['nora',512,250,1.05,{arm:'wand'}]])) ],
     end:()=>[ say('nora',`I'm going up. And this time, I know exactly what to say.`,s4('m-tower',[['nora',512,250,1.05,{arm:'wand',expr:'smirk'}]])) ]},
- 6:{start:()=>[ say(null,`The last chapter. The last climb.`,s4('m-tower',[['nora',512,250,1.05,{arm:'wand'}]])) ],
+ 6:{start:()=>[ say(null,`The last part. The last climb.`,s4('m-tower',[['nora',512,250,1.05,{arm:'wand'}]])) ],
     end:()=>[
    say(null,`After the party, Ember carries ${N} high above the castle. Up through the clouds, past the stars of four whole years.`,PIC4('flight'),{sfx:'whoosh',finale:true}),
    say(null,`Far below, a paper bird flies toward the mountains. On it, in brand new handwriting, is a name: Echo.`,PIC4('night',SILVER('Echo',300,520,56))),
@@ -3828,7 +3845,7 @@ applyYear();
 $('#y4Btn').onclick=()=>{ if(!y3Done()) return; if(yearOf()!==4){ setYear(4); Snd.sfx('gold'); FX.burst(...FX.center($('#y4Btn')),{n:80,speed:10}); } renderYears(); };
 { const _st4=$('#startBtn').onclick;
   $('#startBtn').onclick=function(){ if(yearOf()!==4) return _st4.apply(this,arguments); FX.burst(...FX.center($('#startBtn')),{n:60,speed:9}); Snd.init(); try{Snd.ctx.resume();}catch(e){} Snd.sfx('chime');
-   if(!S.introSeen){ playStory([...Y4.INTRO(),say(null,`Year 4: Ember's True Friend`,Y4CARD('YEAR 4',"Ember's True Friend"),{sfx:'gold'}),say(null,`Chapter 1: ${CH(1).title}`,titleCard(1),{sfx:'gold'})],()=>{ S.introSeen=true; save(); goMap(); },{skippable:true}); } else { S.view=Math.min(S.view||1,S.ch,CHAPTERS.length); goMap(); } }; }
+   if(!S.introSeen){ playStory([...Y4.INTRO(),say(null,`Year 4: Ember's True Friend`,Y4CARD('YEAR 4',"Ember's True Friend"),{sfx:'gold'}),say(null,`Part 1: ${CH(1).title}`,titleCard(1),{sfx:'gold'})],()=>{ S.introSeen=true; save(); goMap(); },{skippable:true}); } else { S.view=Math.min(S.view||1,S.ch,CHAPTERS.length); goMap(); } }; }
 
 // ---------- writing pools (never a phrase she has written before; borrow from other Year 4 pools if one runs dry)
 const Y4_WRITE=Object.keys(Y4.POOLS_W);
@@ -3853,7 +3870,8 @@ Y4_WRITE.forEach(k=>{ POOLS[k]=()=>y4Pick(k); });
 // ---------- reading: friends' handwriting, which-note-is-real, and backwards writing
 const HAND={nora:{c:'#3b2f5c',sk:0,sw:1},mirror:{c:'#3b2f5c',sk:0,sw:1},bree:{c:'#1864ab',sk:-14,sw:1.35},mei:{c:'#c2255c',sk:4,sw:1.4},opal:{c:'#5f3dc4',sk:8,sw:1.15},
  celeste:{c:'#1971c2',sk:-8,sw:1},gran:{c:'#862e9c',sk:-12,sw:.9},wren:{c:'#495057',sk:-20,sw:.85},lola:{c:'#e8590c',sk:2,sw:1.5},saffron:{c:'#2b8a3e',sk:-6,sw:1.1},
- granite:{c:'#5c5f66',sk:0,sw:1.8},wick:{c:'#6b3a1e',sk:16,sw:.75,small:true}};
+ granite:{c:'#5c5f66',sk:0,sw:1.8},wick:{c:'#6b3a1e',sk:16,sw:.75,small:true},
+ finn:{c:'#a61e4d',sk:10,sw:1.6}};
 function handHTML(lines,who){ const h=HAND[who]||HAND.nora;
  return `<div class="y4Ink${h.small?' small':''}" style="transform:skewX(${-h.sk}deg)">`+lines.map(l=>`<div class="y4Line">${cursiveSVG(l,{unit:46,color:h.c,sw:5.5*h.sw,pad:.25})}</div>`).join('')+'</div>'; }
 function y4Box(){ let b=$('#y4Box'); if(!b){ b=document.createElement('div'); b.id='y4Box'; $('#rdWord').after(b); } return b; }
@@ -3946,14 +3964,14 @@ renderYears();
   const ys=Object.keys(L).map(Number), y=yearOf(); let sum=0, here={t:0,d:0};
   ys.forEach(k=>{ const st=k===y?S:(S.years&&S.years[k]); if(!st) return; const f=frac(L[k],st.done); if(k===y) here=f; sum+=st.allDone?1:(f.t?f.d/f.t:0); });
   const n=Math.max(1,Math.min(S.ch||1,CHAPTERS.length)), c=CH(n);
-  KA.progress({where:'Year '+y+' · Chapter '+n+(c&&c.title?': '+c.title:'')+(S.allDone?' (year finished)':''), pct:100*sum/ys.length, detail:here.d+'/'+here.t+' missions in Year '+y+' · '+(S.stars||0)+' stars'});
+  KA.progress({where:'Year '+y+' · Part '+n+(c&&c.title?': '+c.title:'')+(S.allDone?' (year finished)':''), pct:100*sum/ys.length, detail:here.d+'/'+here.t+' missions in Year '+y+' · '+(S.stars||0)+' stars'});
  }catch(e){} }
  const _md=markDone; markDone=function(){ const r=_md.apply(this,arguments); report(); return r; };
  const _sy=setYear; setYear=function(){ const r=_sy.apply(this,arguments); report(); return r; };
  setTimeout(report,2500);
 })();
 </script>
-<div id="kaVer" data-v="1.19" data-d="2026-12-03" style="position:fixed;left:8px;bottom:6px;z-index:2147483000;pointer-events:none;font:700 11px/1.2 system-ui,sans-serif;color:#000;opacity:.7;background:#fffc;padding:3px 8px;font-size:12px;border-radius:999px">v1.19 · 2026-12-03</div>
+<div id="kaVer" data-v="1.20" data-d="2026-12-03" style="position:fixed;left:8px;bottom:6px;z-index:2147483000;pointer-events:none;font:700 11px/1.2 system-ui,sans-serif;color:#000;opacity:.7;background:#fffc;padding:3px 8px;font-size:12px;border-radius:999px">v1.20 · 2026-12-03</div>
 <script>(function(){var e=document.getElementById('kaVer');function go(){setTimeout(function(){if(e)e.style.display='none';},400);removeEventListener('pointerdown',go,true);}addEventListener('pointerdown',go,true);})();</script>
 </body>
 </html>

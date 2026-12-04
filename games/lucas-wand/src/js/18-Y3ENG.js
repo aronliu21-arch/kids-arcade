@@ -14,7 +14,7 @@ const _ry3=renderYears; renderYears=function(){ _ry3(); const b=$('#y3Btn'); if(
 $('#y3Btn').onclick=()=>{ if(!y2Done()) return; if(yearOf()!==3){ setYear(3); Snd.sfx('gold'); FX.burst(...FX.center($('#y3Btn')),{n:60,speed:9}); } renderYears(); };
 const _st3=$('#startBtn').onclick;
 $('#startBtn').onclick=function(){ if(yearOf()!==3) return _st3.apply(this,arguments); FX.burst(...FX.center($('#startBtn')),{n:60,speed:9}); Snd.init(); try{Snd.ctx.resume();}catch(e){} Snd.sfx('chime');
- if(!S.introSeen){ playStory([...Y3.INTRO(),say(null,'Year 3: The Silver Pen',Y3CARD('YEAR 3','The Silver Pen'),{sfx:'gold'}),say(null,`Chapter 1: ${CH(1).title}`,titleCard(1),{sfx:'gold'})],()=>{ S.introSeen=true; save(); goMap(); },{skippable:true}); } else { S.view=Math.min(S.view||1,S.ch,CHAPTERS.length); goMap(); } };
+ if(!S.introSeen){ playStory([...Y3.INTRO(),say(null,'Year 3: The Silver Pen',Y3CARD('YEAR 3','The Silver Pen'),{sfx:'gold'}),say(null,`Part 1: ${CH(1).title}`,titleCard(1),{sfx:'gold'})],()=>{ S.introSeen=true; save(); goMap(); },{skippable:true}); } else { S.view=Math.min(S.view||1,S.ch,CHAPTERS.length); goMap(); } };
 
 // ---------- phrases: any length is fine in Year 3 (she has finished the joining levels)
 const _fits3=fitsJoin; fitsJoin=function(w,t){ return yearOf()>=3?true:_fits3(w,t); };
@@ -53,7 +53,7 @@ const _show3=show; show=function(id){ if(id!=='play') timerStop(); return _show3
 async function battleHook(f){ if(!f.helpers) return; M.hd=M.hd||{}; const i=f.helpers.findIndex((h,k)=>!M.hd[k]&&f.hp<=f.max*h.at); if(i<0) return; const h=f.helpers[i]; M.hd[i]=1; timerStop();
  await new Promise(res=>playStory(h.lines(),res)); show('play'); sideMode(true); const art=$('#playArt'); art.innerHTML=foeSVG(f); drawHP(); await sleep(300);
  const t=FX.center(art); await FX.projectile(h.el||'light',h.emoji||'✨',40,innerHeight-120,t[0],t[1],650); FX.signature(h.el||'light',t[0],t[1],true); Snd.sfx('boom'); FX.flash('#fff3bf',.5,400); FX.shake(art,26,600);
- const fl=Math.max(1,(f.minCasts||5)-M.casts), d=Math.min(h.dmg||2,Math.max(0,f.hp-fl)); f.hp-=d; drawHP(); if(d) FX.text(t[0],t[1]-30,'-'+d,'#ffd43b',72);
+ const d=Math.min(h.dmg||2,Math.max(0,f.hp-1)); f.hp-=d; drawHP(); if(d) FX.text(t[0],t[1]-30,'-'+d,'#ffd43b',72);
  if(h.breakArmor) f.armor=false; M.hearts=3; $('#hpMe').textContent=heartsTxt(); FX.hearts(...FX.center($('#padHost'))); showFb(h.msg); Voice.say(h.msg); await sleep(1600); }
 const _sb3=startBattle; startBattle=function(m,n){ _sb3(m,n); const f=M.mon; if(f.boss){ $('#playTtl').textContent=`👑 BOSS · ${f.name}`; if(f.armor) $('#playPrompt').textContent=`🛡️ Silver armor! Hold on until help comes… · Weak to ${ELEM[f.weak].e} ${ELEM[f.weak].n}`; } };
 

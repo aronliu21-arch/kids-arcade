@@ -15,7 +15,7 @@
   <div class="art" id="titleArt"></div>
   <h1>Lucas’s <span class="cur" style="color:var(--gold)">Wand-Writing</span> Academy</h1>
   <div class="sub">陸晨的魔法寫字學院 · Write and spell to cast magic</div>
-  <div class="stats"><div class="stat"><span id="stStars">0</span> ✨<small>magic stars</small></div><div class="stat"><span id="stCh">0/4</span><small id="stChL">Chapter 1</small></div></div>
+  <div class="stats"><div class="stat"><span id="stStars">0</span> ✨<small>magic stars</small></div><div class="stat"><span id="stCh">0/4</span><small id="stChL">Part 1</small></div></div>
   <div class="row years"><button class="yr" id="y1Btn">📘 Year 1 <small>The Fading Letters</small></button><button class="yr" id="y2Btn">📗 Year 2</button><button class="yr" id="y3Btn">📙 Year 3</button><button class="yr" id="y4Btn">📕 Year 4</button></div>
   <div class="row"><button class="btn gold" id="startBtn">▶ Tap to start</button></div>
   <div class="row"><button class="btn ghost sm" id="friendsBtn">📖 Friends</button><button class="btn ghost sm" id="shopBtn">🛍 Shop</button><button class="btn ghost sm" id="voiceBtn">🗣 聲音 Voice</button><button class="btn ghost sm" id="muteBtn1">🔊</button></div>
@@ -45,7 +45,7 @@
   <div class="m2wrap"><div id="m2Rooms"></div></div><div id="m2Msg"></div>
 </section>
 <section class="screen" id="map">
-  <div class="bar paper"><button class="btn ghost sm" id="mapHome">🏠</button><button class="btn ghost sm" id="chPrev">◀</button><div class="ttl" id="mapTtl">Chapter 1</div><button class="btn ghost sm" id="chNext">▶</button><div class="pill"><span id="mapStars">0</span> ✨</div><button class="btn ghost sm" id="mapFriends">📖</button><button class="btn ghost sm" id="muteBtn2">🔊</button></div>
+  <div class="bar paper"><button class="btn ghost sm" id="mapHome">🏠</button><button class="btn ghost sm" id="chPrev">◀</button><div class="ttl" id="mapTtl">Part 1</div><button class="btn ghost sm" id="chNext">▶</button><div class="pill"><span id="mapStars">0</span> ✨</div><button class="btn ghost sm" id="mapFriends">📖</button><button class="btn ghost sm" id="muteBtn2">🔊</button></div>
   <div class="wrap"><div id="mapBox"><canvas id="mapCv" width="480" height="270"></canvas><div id="spots"></div><div class="mapmsg" id="mapMsg"></div></div></div><div id="swipeHint">👆 Swipe to see the whole castle ↔</div>
 </section>
 
@@ -91,7 +91,7 @@
 <div class="modal" id="gate"><div class="card">
   <h3>Grown-ups only</h3><div id="gateQ" style="font-size:24px;font-weight:700"></div>
   <input id="gateIn" inputmode="numeric" autocomplete="off">
-  <div id="gateKids" style="display:none;text-align:left"><label style="font-size:20px;display:flex;gap:10px;align-items:center"><input type="checkbox" id="gateNora" style="width:28px;height:28px"> Lucas — clear stars, chapter and seen letters</label></div>
+  <div id="gateKids" style="display:none;text-align:left"><label style="font-size:20px;display:flex;gap:10px;align-items:center"><input type="checkbox" id="gateNora" style="width:28px;height:28px"> Lucas — clear stars, parts and seen letters</label></div>
   <div class="row"><button class="btn ghost sm" id="gateCancel">Cancel</button><button class="btn sm" id="gateOk">OK</button></div>
 </div></div>
 <div class="hint port" id="rotHint">Turn your phone sideways ↻</div>
@@ -100,7 +100,7 @@
 <script src="../../tracker.js" data-game="lucas-wand"></script>
 <script>/*@inc js/01-C.js js/02-cursiveSVG.js js/03-CAST.js js/04-HAIR.js js/05-ART-BG.js js/06-ENVELOPE.js js/07-LOWER-P.js js/08-CH.js js/09-openSpotGo.js js/10-foeSVG.js js/11-say.js js/12-TRANS.js js/13-fadeLetters.js*/</script>
 <script>/*@inc js/14-DIARY.js js/15-CH1.js js/16-warmRobes.js js/17-Y3.js js/18-Y3ENG.js js/19-Y3ART.js js/21-Y4.js js/22-Y4ENG.js js/23-short.js js/20-ka.js*/</script>
-<div id="kaVer" data-v="1.19" data-d="2026-12-03" style="position:fixed;left:8px;bottom:6px;z-index:2147483000;pointer-events:none;font:700 11px/1.2 system-ui,sans-serif;color:#000;opacity:.7;background:#fffc;padding:3px 8px;font-size:12px;border-radius:999px">v1.19 · 2026-12-03</div>
+<div id="kaVer" data-v="1.20" data-d="2026-12-03" style="position:fixed;left:8px;bottom:6px;z-index:2147483000;pointer-events:none;font:700 11px/1.2 system-ui,sans-serif;color:#000;opacity:.7;background:#fffc;padding:3px 8px;font-size:12px;border-radius:999px">v1.20 · 2026-12-03</div>
 <script>(function(){var e=document.getElementById('kaVer');function go(){setTimeout(function(){if(e)e.style.display='none';},400);removeEventListener('pointerdown',go,true);}addEventListener('pointerdown',go,true);})();</script>
 </body>
 </html>

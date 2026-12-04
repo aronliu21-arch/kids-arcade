@@ -1,9 +1,9 @@
 function fadeLetters(){ return `<g opacity=".7">${['o','u','d','f','y','e','r'].map((c,i)=>`<text x="${700+i*36}" y="${380-i*38}" font-family="'Chalkboard SE','Comic Sans MS',system-ui,sans-serif" font-size="40" fill="#e9a91c" filter="url(#glow)">${c}</text>`).join('')}</g>`; }
-function titleCard(n){ return svg(`<rect width="1024" height="640" fill="#2b2440"/><circle cx="512" cy="320" r="300" fill="url(#warm)" opacity=".5"/><text x="512" y="250" text-anchor="middle" font-family="Poppins,system-ui" font-weight="800" font-size="44" fill="#ffd43b" letter-spacing="8">CHAPTER ${n}</text><text x="512" y="360" text-anchor="middle" font-family="'Chalkboard SE','Comic Sans MS',system-ui,sans-serif" font-size="96" fill="#fff3bf" filter="url(#glow)">${CH(n).title}</text>`); }
+function titleCard(n){ return svg(`<rect width="1024" height="640" fill="#2b2440"/><circle cx="512" cy="320" r="300" fill="url(#warm)" opacity=".5"/><text x="512" y="250" text-anchor="middle" font-family="Poppins,system-ui" font-weight="800" font-size="44" fill="#ffd43b" letter-spacing="8">PART ${n}</text><text x="512" y="360" text-anchor="middle" font-family="'Chalkboard SE','Comic Sans MS',system-ui,sans-serif" font-size="96" fill="#fff3bf" filter="url(#glow)">${CH(n).title}</text>`); }
 function chapterEnd(n){ const last=n===CHAPTERS.length;
  playStory(CH_TEXT[n].end(),()=>{ S.chDone[n]=true; if(last){ S.allDone=true; save(); FX.confetti(); setTimeout(()=>FX.confetti(),800); show('title'); refreshStars(); return; }
   S.ch=Math.max(S.ch,n+1); S.view=n+1; save(); FX.flash('#fff3bf',.5,600);
-  playStory([say(null,`Chapter ${n+1}: ${CH(n+1).title}`,titleCard(n+1),{sfx:'gold'}),...CH_TEXT[n+1].start()],()=>goMap()); }); }
+  playStory([say(null,`Part ${n+1}: ${CH(n+1).title}`,titleCard(n+1),{sfx:'gold'}),...CH_TEXT[n+1].start()],()=>goMap()); }); }
 
 // ============ mini games (just for fun) ============
 const miniCv=$('#miniCv'), xg=miniCv.getContext('2d'); let MG=null;
