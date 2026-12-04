@@ -480,7 +480,7 @@ body:has(#sIntro.on) #hint{display:none!important}
 
 <script src="../../../kit.js?v=3.24"></script>
 <script src="../../../voice.js?v=3.30"></script>
-<script src="lesson-clips.js?v=3"></script>
+<script src="lesson-clips.js?v=4"></script>
 <script src="../../../tracker.js" data-game="piano"></script>
 <script>
 "use strict";
@@ -1267,7 +1267,7 @@ function setProg(f){$("prog").firstChild.style.width=Math.round(f*100)+"%";}
 function prompt(en,zh,speak){$("stage").classList.toggle("fixedNotes",!!P&&(P.phase==="q"||P.phase==="song"));$("prompt").innerHTML=T(en,zh);P.say=[en,zh];if(speak)say(en,zh);}
 function msg(en,zh){$("msg").innerHTML=en?T(en,zh):"";}
 $("audioFix").onclick=audioPanel;
-$("sayBtn").onclick=function(){if(replayWait())return;if(P&&P.phase==="guided"){if(!P.busy)guidedDemo(true);return;}if(P&&P.say)say(P.say[0],P.say[1]);};
+$("sayBtn").onclick=function(){if(replayWait())return;if(P&&P.say)say(P.say[0],P.say[1]);};
 $("playBack").onclick=function(){if(P&&P.fromLibrary)library();else map();};
 
 function start(i,fromLibrary,lightsOff){if(!M[i]||(!fromLibrary&&!TEST&&!unlocked(i)))return;var m=M[i];if(fromLibrary&&i<CORE)m=Object.assign({},m,{id:"practice-"+m.id});music(false);stopMission();
@@ -1291,13 +1291,14 @@ function teachPage(){var m=P.m,cards=TEACH_CARDS[kid][m.id],t=cards[P.teachPage]
 function guide(){var a=P.m.fresh.split(""),n=a[P.learn];if(!n){$("stage").classList.remove("guidedLayout");glow([]);drill();return;}
  $("stage").classList.add("guidedLayout");kbMode({col:true,lab:true});glow([n]);setProg(P.learn/a.length);
  $("show").innerHTML=kid==="milo"?'<div class="big" style="--c:'+COL[n]+'">'+label(n)+'</div>':staff([n],{names:true,col:true});
- prompt("Listen, then play "+label(n),"先聽，再彈 "+label(n),false);guidedDemo(true);}
+ var line=guidedLine(n);prompt(line[0],line[1],false);guidedDemo(true);}
+function guidedLine(n){return n==="c"?["Listen, then play high C.","先聽，再彈奏高音 C。"]:["Listen, then play "+label(n)+".","先聽，再彈奏 "+label(n)+"。"];}
 function guidedDemo(withSpeech){var p=P,n=p.m.fresh[p.learn],token=(p.guideToken||0)+1;p.guideToken=token;
  // Never hold the keyboard hostage to the operating system voice queue.
  p.busy=false;glow([n]);msg("Your turn!","換你！");
  // Demonstrate the target note immediately; the child can respond while the teacher speaks.
- if(withSpeech)say("Play "+label(n)+".","彈 "+label(n)+"。");
- if(pianoEngine==="sample"){if(!fallbackKey(n))tone(n,0,.28,.45,.18);}else tone(n,0,.28,.45,.18);
+ function demo(){if(P!==p||p.phase!=="guided"||p.guideToken!==token||p.m.fresh[p.learn]!==n||p.busy)return;if(pianoEngine==="sample"){if(!fallbackKey(n))tone(n,0,.28,.45,.18);}else tone(n,0,.28,.45,.18);}
+ if(withSpeech){var line=guidedLine(n);say(line[0],line[1],demo);}else demo();
 }
 function petDance(id){
   var pet=$(id||"playPet").firstElementChild;
@@ -1485,6 +1486,6 @@ if(TEST)window.__test={
 
 setupFun();
 </script>
-<div id="kaVer" data-v="3.33" data-d="2026-12-03">v3.33 · 2026-12-03</div>
+<div id="kaVer" data-v="3.34" data-d="2026-12-03">v3.34 · 2026-12-03</div>
 </body>
 </html>
