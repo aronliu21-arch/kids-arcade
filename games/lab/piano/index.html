@@ -479,7 +479,7 @@ body:has(#sIntro.on) #hint{display:none!important}
 <div id="hint"></div>
 
 <script src="../../../kit.js?v=3.24"></script>
-<script src="../../../voice.js?v=3.27"></script>
+<script src="../../../voice.js?v=3.29"></script>
 <script src="../../../tracker.js" data-game="piano"></script>
 <script>
 "use strict";
@@ -512,7 +512,7 @@ function $(id){return document.getElementById(id);}
 var LANG="zh";try{LANG=localStorage.getItem("ka-piano-lang")||"zh";}catch(e){} if(!["both","en","zh"].includes(LANG))LANG="zh";
 var LANGS={both:"<i class=art-speaker></i> EN + 中文",en:"<i class=art-speaker></i> English",zh:"<i class=art-speaker></i> 中文"};ZY["文"]="ㄨㄣˊ";
 function langLabel(){document.querySelectorAll(".langBtn").forEach(function(b){b.innerHTML=LANGS[LANG].replace(/中文/g,zyHTML("中文"));});}
-var teacherVoice=true;try{teacherVoice=localStorage.getItem("ka-piano-teacher")!=="off";}catch(e){}function say(en,zh,onEnd){try{if(!teacherVoice||KAKit.muted()||!window.KAVoice)return onEnd&&onEnd();var p=[];if(zh&&LANG!=="en")p.push([zh,"zh-TW"]);if(en&&LANG!=="zh")p.push([en,"en-US"]);if(!p.length)return onEnd&&onEnd();KAVoice.sayParts(p,{onEnd:onEnd,fastLocal:true});}catch(e){onEnd&&onEnd();}}
+var teacherVoice=true;try{teacherVoice=localStorage.getItem("ka-piano-teacher")!=="off";}catch(e){}function say(en,zh,onEnd){try{if(!teacherVoice||KAKit.muted()||!window.KAVoice){hush();return onEnd&&onEnd();}var p=[];if(zh&&LANG!=="en")p.push([zh,"zh-TW"]);if(en&&LANG!=="zh")p.push([en,"en-US"]);if(!p.length)return onEnd&&onEnd();KAVoice.sayParts(p,{onEnd:onEnd,fastLocal:true});}catch(e){onEnd&&onEnd();}}
 function hush(){try{KAVoice.stop();}catch(e){}}
 // Keep lesson progression tied to speech completion, not a guessed duration.
 function lessonSpeak(en,zh,done){var p=P,token=(p.voiceToken||0)+1;p.voiceToken=token;p.voiceWait={en:en,zh:zh,done:done};function end(){if(P!==p||p.voiceToken!==token)return;p.voiceWait=null;done();}say(en,zh,end);}
@@ -1275,10 +1275,10 @@ var TEACH_CARDS={
 };
 function teach(){P.phase="teach";P.learn=0;P.teachPage=0;teachPage();}
 function teachPage(){var m=P.m,cards=TEACH_CARDS[kid][m.id],t=cards[P.teachPage],fresh=m.fresh.split(""),last=P.teachPage===cards.length-1;
- msg();$("prompt").innerHTML=T(t[0],t[1]);P.say=t;
+ P.say=t;say(t[0],t[1]);msg();$("prompt").innerHTML=T(t[0],t[1]);
  var visual=kid==="milo"?'<div class="bub">'+fresh.map(function(n){return '<span style="--c:'+COL[n]+'">'+label(n)+'</span>';}).join("")+'</div>':staff(fresh,{names:true,col:kid==="lucas",gap:40});
  $("show").innerHTML='<div class="teach teacherCard"><div class="teacherVisual">'+visual+'</div><div class="teacherNav"><span class="teachCount">'+(P.teachPage+1)+' / '+cards.length+'</span><button class="cta" id="teachGo">'+T(last?"Start":"Next",last?"開始":"下一步")+'</button></div></div>';
- glow(fresh);say(t[0],t[1]);$("teachGo").onclick=function(){hush();if(!last){P.teachPage++;teachPage();return;}glow([]);P.phase="guided";P.learn=0;guide();};}
+ glow(fresh);$("teachGo").onclick=function(){if(!last){P.teachPage++;teachPage();return;}glow([]);P.phase="guided";P.learn=0;guide();};}
 function guide(){var a=P.m.fresh.split(""),n=a[P.learn];if(!n){$("stage").classList.remove("guidedLayout");glow([]);drill();return;}
  $("stage").classList.add("guidedLayout");kbMode({col:true,lab:true});glow([n]);setProg(P.learn/a.length);
  $("show").innerHTML=kid==="milo"?'<div class="big" style="--c:'+COL[n]+'">'+label(n)+'</div>':staff([n],{names:true,col:true});
@@ -1287,8 +1287,8 @@ function guidedDemo(withSpeech){var p=P,n=p.m.fresh[p.learn],token=(p.guideToken
  // Never hold the keyboard hostage to the operating system voice queue.
  p.busy=false;glow([n]);msg("Your turn!","換你！");
  // Demonstrate the target note immediately; the child can respond while the teacher speaks.
- if(pianoEngine==="sample"){if(!fallbackKey(n))tone(n,0,.28,.45,.18);}else tone(n,0,.28,.45,.18);
  if(withSpeech)say("Play "+label(n)+".","彈 "+label(n)+"。");
+ if(pianoEngine==="sample"){if(!fallbackKey(n))tone(n,0,.28,.45,.18);}else tone(n,0,.28,.45,.18);
 }
 function petDance(id){
   var pet=$(id||"playPet").firstElementChild;
@@ -1476,6 +1476,6 @@ if(TEST)window.__test={
 
 setupFun();
 </script>
-<div id="kaVer" data-v="3.28" data-d="2026-12-03">v3.28 · 2026-12-03</div>
+<div id="kaVer" data-v="3.29" data-d="2026-12-03">v3.29 · 2026-12-03</div>
 </body>
 </html>
