@@ -42,7 +42,8 @@ Y4_WRITE.forEach(k=>{ POOLS[k]=()=>y4Pick(k); });
 const HAND={nora:{c:'#3b2f5c',sk:0,sw:1},mirror:{c:'#3b2f5c',sk:0,sw:1},bree:{c:'#1864ab',sk:-14,sw:1.35},mei:{c:'#c2255c',sk:4,sw:1.4},opal:{c:'#5f3dc4',sk:8,sw:1.15},
  celeste:{c:'#1971c2',sk:-8,sw:1},gran:{c:'#862e9c',sk:-12,sw:.9},wren:{c:'#495057',sk:-20,sw:.85},lola:{c:'#e8590c',sk:2,sw:1.5},saffron:{c:'#2b8a3e',sk:-6,sw:1.1},
  granite:{c:'#5c5f66',sk:0,sw:1.8},wick:{c:'#6b3a1e',sk:16,sw:.75,small:true},
- finn:{c:'#a61e4d',sk:10,sw:1.6}};
+ finn:{c:'#a61e4d',sk:10,sw:1.6},
+ theo:{c:'#364fc7',sk:4,sw:.9,small:true}};
 function handHTML(lines,who){ const h=HAND[who]||HAND.nora;
  return `<div class="y4Ink${h.small?' small':''}" style="transform:skewX(${-h.sk}deg)">`+lines.map(l=>`<div class="y4Line">${cursiveSVG(l,{unit:46,color:h.c,sw:5.5*h.sw,pad:.25})}</div>`).join('')+'</div>'; }
 function y4Box(){ let b=$('#y4Box'); if(!b){ b=document.createElement('div'); b.id='y4Box'; $('#rdWord').after(b); } return b; }

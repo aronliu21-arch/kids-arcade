@@ -231,6 +231,13 @@ Y3.STORIES={
   say('opal',"Shh, shh. It's okay, little one. I'm here. Nobody's going to hurt you.",s({expr:'happy'},{expr:'happy',arm:'hold'},PIP(620,400,.45,{expr:'closed'}))),
   say('nora',"Opal, she likes you! I think she thinks you're her mom.",s({expr:'happy'},{expr:'wow'},PIP(620,400,.45,{expr:'closed'}))),
   say('opal',"Me? Nobody ever picks me first. …Pip. Her name is Pip. Help me calm her down?",s({expr:'happy'},{expr:'happy'},PIP(620,400,.45,{expr:'happy'}))),
+  ...(!Y2ART.f.finn?[]:(()=>{ const f3=(n,o,f,x)=>s3('roost',[['nora',230,250,1,n],['opal',530,270,1,o],['finn',830,270,.95,{...f,flip:true}]],x); return [
+  say(null,"Footsteps race up the stairs. It's Finn, out of breath, hugging a big dragon book to his chest.",f3({expr:'wow'},{expr:'wow'},{expr:'wow'},PIP(530,420,.4,{expr:'closed'})),{sfx:'whoosh'}),
+  say('finn',"Is that a GRIFFIN? A real baby griffin? My book says griffins hum when they feel safe! …Sorry. Is that too many questions?",f3({expr:'happy'},{expr:'wow'},{expr:'wow'},PIP(530,420,.4,{expr:'closed'}))),
+  say('opal',"No. That's actually really helpful. Everybody, hum with me. Softly.",f3({expr:'happy'},{expr:'happy',arm:'hold'},{expr:'happy'},PIP(530,420,.4,{expr:'closed'}))),
+  say(null,"Lucas, Opal and Finn hum together. Pip's feathers stop shaking. She yawns, and falls asleep with her beak resting on Finn's shoe.",f3({expr:'happy'},{expr:'happy'},{expr:'wow'},PIP(700,430,.4,{expr:'closed'}))),
+  say('finn',"She picked my shoe! Lucas, this is the best day of my whole life.",f3({expr:'happy'},{expr:'happy'},{expr:'happy'},PIP(700,430,.4,{expr:'closed'}))),
+  ]; })()),
  ],done); },
  y3flight:done=>{ const s=(n,b,x)=>s3('field',[['nora',300,250,1,n],['bree',740,260,1,{...b,flip:true}]],x); playStory([
   say('bree',"All right, Lucas. Ember's big enough to carry you properly now. Today's lesson: a real flight. Hold on with your knees, not your hands.",s({expr:'wow'},{arm:'wave'})),
@@ -346,7 +353,11 @@ Y3.STORIES={
    {t:"🤝 “Thanks for telling me. Hold my hand. We'll count the steps together.”",ok:true,reply:[
     say('nora',"Thank you for telling me. Everyone's scared of something. Hold my hand, and don't look down. We'll count the steps together. One… two…",s({arm:'wave',expr:'happy'},{expr:'wow'})),
     say('celeste',"…three… four… five. Okay. Okay, I can do this.",s({expr:'happy'},{expr:'happy'})),
-    say(null,"Outside the window, Ember flies in slow circles, keeping watch. Pip rides on her back, with Opal, Wren and Mei holding on tight.",s({expr:'happy'},{expr:'happy'},D2(860,200,.4,{fly:true,expr:'happy'}))),
+    say(null,"Outside the window, Ember flies in slow circles, keeping watch. Pip rides on her back, with Opal, Wren"+(Y2ART.f.finn?", Mei and Finn":" and Mei")+" holding on tight.",s({expr:'happy'},{expr:'happy'},D2(860,200,.4,{fly:true,expr:'happy'}))),
+    ...(!Y2ART.f.finn?[]:[
+    say('finn',"You can do it, Celeste! My book says the top of a clock tower is the best view in the whole school! …Sorry, I'm shouting. I'm on a DRAGON!",s({expr:'happy'},{expr:'happy'},D2(860,200,.4,{fly:true,expr:'happy'}))),
+    say('celeste',"…Fifty-one, fifty-two. Okay. He's loud. But he's kind of right. Keep counting, Lucas.",s({expr:'happy'},{expr:'happy'})),
+    ]),
    ]},
    {t:"🏃 “Then wait here. I'll go up alone.”",ok:false,why:"Lucas promised himself he wouldn't face this alone. And Celeste needs a friend, not to be left behind. Try again."},
   ]}),

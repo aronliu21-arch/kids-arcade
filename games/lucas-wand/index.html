@@ -3046,6 +3046,13 @@ Y3.STORIES={
   say('opal',"Shh, shh. It's okay, little one. I'm here. Nobody's going to hurt you.",s({expr:'happy'},{expr:'happy',arm:'hold'},PIP(620,400,.45,{expr:'closed'}))),
   say('nora',"Opal, she likes you! I think she thinks you're her mom.",s({expr:'happy'},{expr:'wow'},PIP(620,400,.45,{expr:'closed'}))),
   say('opal',"Me? Nobody ever picks me first. …Pip. Her name is Pip. Help me calm her down?",s({expr:'happy'},{expr:'happy'},PIP(620,400,.45,{expr:'happy'}))),
+  ...(!Y2ART.f.finn?[]:(()=>{ const f3=(n,o,f,x)=>s3('roost',[['nora',230,250,1,n],['opal',530,270,1,o],['finn',830,270,.95,{...f,flip:true}]],x); return [
+  say(null,"Footsteps race up the stairs. It's Finn, out of breath, hugging a big dragon book to his chest.",f3({expr:'wow'},{expr:'wow'},{expr:'wow'},PIP(530,420,.4,{expr:'closed'})),{sfx:'whoosh'}),
+  say('finn',"Is that a GRIFFIN? A real baby griffin? My book says griffins hum when they feel safe! …Sorry. Is that too many questions?",f3({expr:'happy'},{expr:'wow'},{expr:'wow'},PIP(530,420,.4,{expr:'closed'}))),
+  say('opal',"No. That's actually really helpful. Everybody, hum with me. Softly.",f3({expr:'happy'},{expr:'happy',arm:'hold'},{expr:'happy'},PIP(530,420,.4,{expr:'closed'}))),
+  say(null,"Lucas, Opal and Finn hum together. Pip's feathers stop shaking. She yawns, and falls asleep with her beak resting on Finn's shoe.",f3({expr:'happy'},{expr:'happy'},{expr:'wow'},PIP(700,430,.4,{expr:'closed'}))),
+  say('finn',"She picked my shoe! Lucas, this is the best day of my whole life.",f3({expr:'happy'},{expr:'happy'},{expr:'happy'},PIP(700,430,.4,{expr:'closed'}))),
+  ]; })()),
  ],done); },
  y3flight:done=>{ const s=(n,b,x)=>s3('field',[['nora',300,250,1,n],['bree',740,260,1,{...b,flip:true}]],x); playStory([
   say('bree',"All right, Lucas. Ember's big enough to carry you properly now. Today's lesson: a real flight. Hold on with your knees, not your hands.",s({expr:'wow'},{arm:'wave'})),
@@ -3161,7 +3168,11 @@ Y3.STORIES={
    {t:"🤝 “Thanks for telling me. Hold my hand. We'll count the steps together.”",ok:true,reply:[
     say('nora',"Thank you for telling me. Everyone's scared of something. Hold my hand, and don't look down. We'll count the steps together. One… two…",s({arm:'wave',expr:'happy'},{expr:'wow'})),
     say('celeste',"…three… four… five. Okay. Okay, I can do this.",s({expr:'happy'},{expr:'happy'})),
-    say(null,"Outside the window, Ember flies in slow circles, keeping watch. Pip rides on her back, with Opal, Wren and Mei holding on tight.",s({expr:'happy'},{expr:'happy'},D2(860,200,.4,{fly:true,expr:'happy'}))),
+    say(null,"Outside the window, Ember flies in slow circles, keeping watch. Pip rides on her back, with Opal, Wren"+(Y2ART.f.finn?", Mei and Finn":" and Mei")+" holding on tight.",s({expr:'happy'},{expr:'happy'},D2(860,200,.4,{fly:true,expr:'happy'}))),
+    ...(!Y2ART.f.finn?[]:[
+    say('finn',"You can do it, Celeste! My book says the top of a clock tower is the best view in the whole school! …Sorry, I'm shouting. I'm on a DRAGON!",s({expr:'happy'},{expr:'happy'},D2(860,200,.4,{fly:true,expr:'happy'}))),
+    say('celeste',"…Fifty-one, fifty-two. Okay. He's loud. But he's kind of right. Keep counting, Lucas.",s({expr:'happy'},{expr:'happy'})),
+    ]),
    ]},
    {t:"🏃 “Then wait here. I'll go up alone.”",ok:false,why:"Lucas promised himself he wouldn't face this alone. And Celeste needs a friend, not to be left behind. Try again."},
   ]}),
@@ -3367,6 +3378,7 @@ const Y3ART={pen:{"pen": [202, 484], "pen-awake": [195, 488], "pen2": [472, 536]
 Object.assign(Y2ART.f,{celeste:[277,514,330]});
 // v1.20: Opal, Ms. Wick, Aunt Saffron, Granite, the Diary and the Whisper get the same painted pictures as Nora's game (were plain fallback drawings)
 Object.assign(Y2ART.f,{finn:[285,520,310]}); Object.assign(Y2ART.femo,{"finn-sad":[221,520],"finn-wow":[248,520]}); // Finn (Year 3 boy), Gemini watercolor
+Object.assign(Y2ART.f,{theo:[210,520,305]}); Object.assign(Y2ART.femo,{"theo-sad":[199,520],"theo-wow":[244,520]}); // Theo (Year 4 boy), Gemini watercolor
 Object.assign(Y2ART.f,{opal:[169,260,315],saffron:[170,276,365],wick:[132,285,370]});
 Object.assign(Y2ART.femo,{"opal-sad":[124,260],"opal-wow":[166,261],"saffron-sad":[122,271],"saffron-wow":[166,272],"wick-sad":[93,280],"wick-wow":[128,281]});
 Object.assign(Y2ART.drag,{granite:[394,382,330]}); Object.assign(Y2ART.foe,{spirit:[371,258,230]});
@@ -3389,7 +3401,9 @@ Object.values(FOES).forEach(f=>(f.helpers||[]).forEach(h=>{ if(h.emoji==='🪶'&
 const N=NAMES.nora, BOY=N!=='Nora';
 const H=BOY?{she:'he',She:'He',her:'his',Her:'His',him:'him',herself:'himself',girl:'boy',GIRL:'BOY'}:{she:'she',She:'She',her:'her',Her:'Her',him:'her',herself:'herself',girl:'girl',GIRL:'GIRL'};
 const CUR=BOY?'handwriting':'cursive';
-NAMES.mirror=`Mirror ${N}`; NAMES.echo='Echo'; NAMES.spirit=NAMES.spirit||'The Whisper';
+NAMES.mirror=`Mirror ${N}`; NAMES.theo='Theo';
+CAST.theo={cast:['Aaron','Tom','Alex','Evan','Daniel'],pitch:1.2,rate:.98};
+Object.assign(HAIR,{theo:'#212529'}); Object.assign(ROBE,{theo:'#5f6f94'}); Object.assign(TRIM,{theo:'#ced4da'}); NAMES.echo='Echo'; NAMES.spirit=NAMES.spirit||'The Whisper';
 CAST.echo=CAST.mirror;
 const s4=(bg,list,x)=>sc(bg,list,x||'');
 // big, grown-up Ember (painted art comes later; until then the Year 3 picture, bigger and glowing)
@@ -3583,6 +3597,13 @@ Y4.STORIES={
    {t:`🤫 “Hide them. Nobody needs to know.”`,ok:false,why:`Remember Year 2? Heavy secrets aren't meant to be carried alone. Try again.`},
    {t:`📣 “Show my friends in the morning.”`,ok:true,reply:[
     say('nora',`I'm not carrying this alone. Tomorrow, I'm showing everyone.`,s({arm:'wand',expr:'smirk'})),
+    ...(!Y2ART.f.theo?[]:(()=>{ const t=(n,o)=>s4('room',[['nora',300,250,1,n],['theo',720,270,.95,{...o,flip:true}]]); return [
+    say(null,`Knock, knock. A quiet boy with neat black hair and round glasses peeks around the door. It's Theo, from the room across the hall. He's holding a little magnifying glass.`,t({expr:'wow'},{expr:'happy'})),
+    say('theo',`Sorry. I saw the notes sliding under your door. Can I look at them? I'm good with handwriting. It's sort of my hobby.`,t({expr:'happy',arm:'hold'},{expr:'happy'})),
+    say('theo',`Look closely. Your real letters lean forward, like they're walking. These ones lean backward. It's like somebody copied your writing… in a mirror.`,t({expr:'wow'},{expr:'wow'})),
+    say('nora',`In a mirror? Theo, you're like a real handwriting detective!`,t({expr:'happy',arm:'wave'},{expr:'wow'})),
+    say('theo',`…Nobody has ever called me that before. I like it. I'll help you find out who wrote them.`,t({expr:'happy'},{expr:'happy'})),
+    ]; })()),
     say(null,`On the shelf, the lavender lamp flickers, as if the Whisper inside is nodding.`,s({expr:'happy'},LAMP(820,330,.6))),
    ]},
    {t:`🔥 “Burn them.”`,ok:false,why:`Burning them would also burn the clues. Try again.`},
@@ -3872,7 +3893,8 @@ Y4_WRITE.forEach(k=>{ POOLS[k]=()=>y4Pick(k); });
 const HAND={nora:{c:'#3b2f5c',sk:0,sw:1},mirror:{c:'#3b2f5c',sk:0,sw:1},bree:{c:'#1864ab',sk:-14,sw:1.35},mei:{c:'#c2255c',sk:4,sw:1.4},opal:{c:'#5f3dc4',sk:8,sw:1.15},
  celeste:{c:'#1971c2',sk:-8,sw:1},gran:{c:'#862e9c',sk:-12,sw:.9},wren:{c:'#495057',sk:-20,sw:.85},lola:{c:'#e8590c',sk:2,sw:1.5},saffron:{c:'#2b8a3e',sk:-6,sw:1.1},
  granite:{c:'#5c5f66',sk:0,sw:1.8},wick:{c:'#6b3a1e',sk:16,sw:.75,small:true},
- finn:{c:'#a61e4d',sk:10,sw:1.6}};
+ finn:{c:'#a61e4d',sk:10,sw:1.6},
+ theo:{c:'#364fc7',sk:4,sw:.9,small:true}};
 function handHTML(lines,who){ const h=HAND[who]||HAND.nora;
  return `<div class="y4Ink${h.small?' small':''}" style="transform:skewX(${-h.sk}deg)">`+lines.map(l=>`<div class="y4Line">${cursiveSVG(l,{unit:46,color:h.c,sw:5.5*h.sw,pad:.25})}</div>`).join('')+'</div>'; }
 function y4Box(){ let b=$('#y4Box'); if(!b){ b=document.createElement('div'); b.id='y4Box'; $('#rdWord').after(b); } return b; }
@@ -3972,7 +3994,7 @@ renderYears();
  setTimeout(report,2500);
 })();
 </script>
-<div id="kaVer" data-v="1.21" data-d="2026-12-03" style="position:fixed;left:8px;bottom:6px;z-index:2147483000;pointer-events:none;font:700 11px/1.2 system-ui,sans-serif;color:#000;opacity:.7;background:#fffc;padding:3px 8px;font-size:12px;border-radius:999px">v1.21 · 2026-12-03</div>
+<div id="kaVer" data-v="1.22" data-d="2026-12-03" style="position:fixed;left:8px;bottom:6px;z-index:2147483000;pointer-events:none;font:700 11px/1.2 system-ui,sans-serif;color:#000;opacity:.7;background:#fffc;padding:3px 8px;font-size:12px;border-radius:999px">v1.22 · 2026-12-03</div>
 <script>(function(){var e=document.getElementById('kaVer');function go(){setTimeout(function(){if(e)e.style.display='none';},400);removeEventListener('pointerdown',go,true);}addEventListener('pointerdown',go,true);})();</script>
 </body>
 </html>

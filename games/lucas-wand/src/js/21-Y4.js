@@ -4,7 +4,9 @@
 const N=NAMES.nora, BOY=N!=='Nora';
 const H=BOY?{she:'he',She:'He',her:'his',Her:'His',him:'him',herself:'himself',girl:'boy',GIRL:'BOY'}:{she:'she',She:'She',her:'her',Her:'Her',him:'her',herself:'herself',girl:'girl',GIRL:'GIRL'};
 const CUR=BOY?'handwriting':'cursive';
-NAMES.mirror=`Mirror ${N}`; NAMES.echo='Echo'; NAMES.spirit=NAMES.spirit||'The Whisper';
+NAMES.mirror=`Mirror ${N}`; NAMES.theo='Theo';
+CAST.theo={cast:['Aaron','Tom','Alex','Evan','Daniel'],pitch:1.2,rate:.98};
+Object.assign(HAIR,{theo:'#212529'}); Object.assign(ROBE,{theo:'#5f6f94'}); Object.assign(TRIM,{theo:'#ced4da'}); NAMES.echo='Echo'; NAMES.spirit=NAMES.spirit||'The Whisper';
 CAST.echo=CAST.mirror;
 const s4=(bg,list,x)=>sc(bg,list,x||'');
 // big, grown-up Ember (painted art comes later; until then the Year 3 picture, bigger and glowing)
@@ -198,6 +200,13 @@ Y4.STORIES={
    {t:`🤫 “Hide them. Nobody needs to know.”`,ok:false,why:`Remember Year 2? Heavy secrets aren't meant to be carried alone. Try again.`},
    {t:`📣 “Show my friends in the morning.”`,ok:true,reply:[
     say('nora',`I'm not carrying this alone. Tomorrow, I'm showing everyone.`,s({arm:'wand',expr:'smirk'})),
+    ...(!Y2ART.f.theo?[]:(()=>{ const t=(n,o)=>s4('room',[['nora',300,250,1,n],['theo',720,270,.95,{...o,flip:true}]]); return [
+    say(null,`Knock, knock. A quiet boy with neat black hair and round glasses peeks around the door. It's Theo, from the room across the hall. He's holding a little magnifying glass.`,t({expr:'wow'},{expr:'happy'})),
+    say('theo',`Sorry. I saw the notes sliding under your door. Can I look at them? I'm good with handwriting. It's sort of my hobby.`,t({expr:'happy',arm:'hold'},{expr:'happy'})),
+    say('theo',`Look closely. Your real letters lean forward, like they're walking. These ones lean backward. It's like somebody copied your writing… in a mirror.`,t({expr:'wow'},{expr:'wow'})),
+    say('nora',`In a mirror? Theo, you're like a real handwriting detective!`,t({expr:'happy',arm:'wave'},{expr:'wow'})),
+    say('theo',`…Nobody has ever called me that before. I like it. I'll help you find out who wrote them.`,t({expr:'happy'},{expr:'happy'})),
+    ]; })()),
     say(null,`On the shelf, the lavender lamp flickers, as if the Whisper inside is nodding.`,s({expr:'happy'},LAMP(820,330,.6))),
    ]},
    {t:`🔥 “Burn them.”`,ok:false,why:`Burning them would also burn the clues. Try again.`},
