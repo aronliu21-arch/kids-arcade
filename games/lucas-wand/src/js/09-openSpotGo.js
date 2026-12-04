@@ -47,7 +47,8 @@ function startWriteGo(m,n,items){
 // Fading guide: full trace while learning, then a faint path, then some freehand words. Two fizzles bring the full trace back.
 function guideFor(t,i=0){ const k=S.joinOK||0; if(k>=30) return (i%2===1)?'free':'faint'; if(k>=15) return 'faint'; return 'full'; }
 // Spelling: when there is no path to follow, the word is hidden. Lucas hears it and spells it himself (tap 🔊 to hear it again).
-function spellHidden(t){ return pad.guide==='free'&&t.replace(/ /g,'').length>1; }
+// Lucas spells from memory only up to 5 letters; longer words are shown so he copies them.
+function spellHidden(t){ const n=t.replace(/ /g,'').length; return pad.guide==='free'&&n>1&&n<=5&&!t.includes(' '); }
 function showTarget(t){ const el=$('#playTarget'); if(spellHidden(t)){ el.innerHTML=`<button class="hearBtn" type="button" aria-label="Hear the word">🔊</button> <span class="blanks">${t.split('').map(c=>c===' '?'&nbsp;&nbsp;':'_').join(' ')}</span>`; el.querySelector('.hearBtn').onclick=e=>{ e.stopPropagation(); Voice.say(t); }; } else el.textContent=t; }
 function guidePrompt(t){ const g=pad.guide; if(g==='free') return t.replace(/ /g,'').length>1?'🔊 Spell it yourself!':'✍️ Write it yourself!'; if(g==='faint') return '✨ Follow the faint path'; return null; }
 function loadItem(){ { const h=document.getElementById('hpMe'); if(h) h.style.display='none'; } const t=M.items[M.i]; M.tries=0; pad.pen=false; pad.guide=guideFor(t,M.i); pad.set(t);

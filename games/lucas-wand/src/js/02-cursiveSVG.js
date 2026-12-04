@@ -154,13 +154,24 @@ function scoreInk(text, user, mode) {
   }
   // print words: check each letter on its own, so a wrong letter (cot for cat) does not pass
   if (mode === 'write' && text.length > 1 && (!recog || recog.ok)) {
+    // his letters are rarely exactly where the model puts them, so try a few windows around each letter and keep the best match
+    const slice = (a, b) => { const part = []; for (const s of U) { let cur = []; for (const p of s) { if (p[0] >= a && p[0] <= b) cur.push(p); else if (cur.length) { part.push(cur); cur = []; } } if (cur.length) part.push(cur); } return part; };
     for (const lt of L.letters) {
       if (!GLYPHS[lt.ch] || GLYPHS[lt.ch].punct) continue;
-      const part = [];
-      for (const s of U) { let cur = []; for (const p of s) { if (p[0] >= lt.x0 - 0.12 && p[0] <= lt.x1 + 0.12) cur.push(p); else if (cur.length) { part.push(cur); cur = []; } } if (cur.length) part.push(cur); }
-      if (!part.length || strokesLen(part) < 0.3) { recog = { ok: false, lookslike: null, word: true, missing: lt.ch }; break; }
-      const pool = isUpper(lt.ch) ? UPPER : LOWER, ranks = recognize(part, pool), pos = ranks.findIndex(r => r.ch === lt.ch);
-      if (!(pos === 0 || (pos < 3 && ranks[pos].d <= ranks[0].d * 1.15))) { recog = { ok: false, lookslike: null, word: true, wrong: lt.ch, saw: ranks[0].ch }; break; }
+      const pool = isUpper(lt.ch) ? UPPER : LOWER, c = (lt.x0 + lt.x1) / 2, hw = (lt.x1 - lt.x0) / 2 + 0.12;
+      let best = null, any = false;
+      let hit = false;
+      win: for (const dx of [0, -0.15, 0.15, -0.3, 0.3]) for (const k of [1, 0.8, 1.25]) {
+        const part = slice(c + dx - hw * k, c + dx + hw * k);
+        if (!part.length || strokesLen(part) < 0.3) continue; any = true;
+        const ranks = recognize(part, pool), pos = ranks.findIndex(r => r.ch === lt.ch);
+        const ok = pos === 0 || (pos < 2 && ranks[pos].d <= ranks[0].d * 1.1);
+        if (ok) { hit = true; break win; }
+        if (!best || pos < best.pos) best = { pos, saw: ranks[0].ch };
+      }
+      if (hit) continue;
+      if (!any) { recog = { ok: false, lookslike: null, word: true, missing: lt.ch }; break; }
+      if (best) { recog = { ok: false, lookslike: null, word: true, wrong: lt.ch, saw: best.saw }; break; }
     }
   }
   const dirOK = dir >= 0.6 && startOK;

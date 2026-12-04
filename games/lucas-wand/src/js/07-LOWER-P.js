@@ -22,12 +22,12 @@ const JOIN_T=[
  ['spell','magic','brave','quill','broom','light','shine','sweet','smile','cloud','dream','happy'], // 3: five letters
  ['castle','friend','wizard','potion','dragon','secret','garden','candle','school','window'],     // 4: six letters
  [] ];                                                                                    // 5: anything, phrases too
-const JOIN_MAX=[2,3,4,5,6,99], JOIN_AT=[0,4,9,15,22,30];
+const JOIN_MAX=[2,3,4,5,5,5], JOIN_AT=[0,4,9,15,22,30];
 function joinTier(){ const k=S.joinOK||0; let t=0; JOIN_AT.forEach((v,i)=>{ if(k>=v) t=i; }); return t; }
-function fitsJoin(w,t=joinTier()){ if(w.includes(' ')&&t<5) return false; return w.replace(/ /g,'').length<=JOIN_MAX[t]; }
+function fitsJoin(w,t=joinTier()){ if(w.includes(' ')) return false; return w.replace(/ /g,'').length<=JOIN_MAX[t]; }
 function pickWords(themes,n){ const t=joinTier(); const lists=[...themes]; for(let i=t;i>=0;i--) lists.push(JOIN_T[i]); const out=[];
  for(const L of lists){ const un=shuffle([...new Set(L)].filter(w=>fitsJoin(w,t)&&!S.seen.includes(w)&&!out.includes(w))); while(out.length<n&&un.length) out.push(un.pop()); if(out.length>=n) break; }
- if(out.length<n) out.push(...pickUnseen([JOIN_T.flat(),WORDS2,WORDS3],n-out.length,out)); return out; }
+ if(out.length<n) out.push(...pickUnseen([JOIN_T.flat(),WORDS2,WORDS3].map(L=>L.filter(w=>fitsJoin(w,t))),n-out.length,out)); return out; }
 const POOLS={ // every practice has at least 5 questions
  rune:()=>{ const L=pickUnseen([LOWER_P,UPPER_P],3); return [...L,...pickWords([],2)]; },
  chain:()=>pickWords([],5),
