@@ -26,7 +26,7 @@ a.back{position:fixed;left:max(10px,env(safe-area-inset-left));top:max(10px,env(
 <button id="go" type="button">🎁 進去卡片店 Enter the card store</button>
 <div id="closed"><div class="big" id="cz"></div><div>The card store is closed right now. Ask Baba to turn on the Mac and open it. 🏪</div></div>
 <div id="setup">Baba: store address isn't set on this device. Open this page once with <b>?host=YourMac.local</b> at the end.</div>
-<div id="kaVer" data-v="1.0" data-d="2026-12-04">v1.0 · 2026-12-04</div>
+<div id="kaVer" data-v="1.1" data-d="2026-12-04">v1.1 · 2026-12-04</div>
 <script src="config.js"></script>
 <script>
 (function(){
@@ -40,11 +40,14 @@ a.back{position:fixed;left:max(10px,env(safe-area-inset-left));top:max(10px,env(
  var port=(window.CARD_STORE&&window.CARD_STORE.port)||8765,kid=(q.get('kid')||'').toLowerCase().replace(/[^a-z]/g,'');
  try{if(!kid)kid=sessionStorage.getItem('ka-kid')||''}catch(e){}
  $('back').href='../../'+(kid?'?kid='+encodeURIComponent(kid):'');
+ var earned=q.get('earned'),target=new URLSearchParams();
+ if(kid)target.set('kid',kid);
+ if(/^(nora|lucas|milo)$/.test(kid)&&earned!==null&&/^\d+$/.test(earned)&&Number.isSafeInteger(Number(earned)))target.set('earned',earned);
  if(!host){$('setup').classList.add('on');$('go').style.display='none'}
  function check(){var t=0;try{t=+sessionStorage.getItem('cp.go')||0;sessionStorage.removeItem('cp.go')}catch(e){}
   if(t&&Date.now()-t<12000)$('closed').classList.add('on')}
  check();addEventListener('pageshow',check);
  $('go').onclick=function(){$('closed').classList.remove('on');try{sessionStorage.setItem('cp.go',String(Date.now()))}catch(e){}
-  location.href='http://'+host+':'+port+'/'+(kid?'?kid='+encodeURIComponent(kid):'')};
+  location.href='http://'+host+':'+port+'/'+(target.toString()?'?'+target.toString():'')};
 })();
 </script></body></html>
