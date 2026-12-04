@@ -43,9 +43,12 @@
   try { isMuted = localStorage.getItem(MUTEKEY) === "1"; } catch (e) {}
   K.ac = safe(function () {
     if (!ctx) { var C = window.AudioContext || window.webkitAudioContext; if (C) ctx = new C(); }
-    if (ctx && ctx.state === "suspended") ctx.resume();
+    if (ctx && ctx.state === "closed") { ctx = null; return K.ac(); }
+    if (ctx && (ctx.state === "suspended" || ctx.state === "interrupted")) ctx.resume().catch(function () {});
     return ctx;
   });
+  /* iPhone/iPad: speech or a phone call can leave the context stuck; call on a tap to rebuild it */
+  K.acReset = safe(function () { try { if (ctx) ctx.close(); } catch (e) {} ctx = null; return K.ac(); });
   K.muted = function (v) { if (v !== undefined) { isMuted = !!v; try { localStorage.setItem(MUTEKEY, isMuted ? "1" : "0"); } catch (e) {} } return isMuted; };
   function tone(f, t0, dur, type, vol) {
     var a = ctx, o = a.createOscillator(), g = a.createGain();

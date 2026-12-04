@@ -1,4 +1,7 @@
-function press(n){if(!P||P.countingIn||P.phase==="theory"||P.phase==="result"||(P.busy&&kid!=="milo"))return;if(P.phase==="guided"||P.phase==="q"||P.phase==="rhythm")tone(n,0,.28,.45,.18);else if(P.phase==="song"&&P.notes[P.k])tone(n,0,P.notes[P.k].d*(metroOn?60/beatTempo():kid==="milo"?.72:.6)*.86,.45,.07);else tone(n,0,0.6);if(!P||P.busy)return;
+function press(n){keysAudio(true);if(!P)return;
+  // the piano ALWAYS sounds when a key is touched; "scoring" only decides whether the press counts as an answer
+  var scoring=!(P.countingIn||P.phase==="theory"||P.phase==="result"||P.busy);if(scoring)hush(); // a counted press stops the voice so it never talks over the piano
+  if(P.phase==="guided"||P.phase==="q"||P.phase==="rhythm")tone(n,0,.28,.45,.18);else if(P.phase==="song"&&P.notes&&P.notes[P.k])tone(n,0,P.notes[P.k].d*(metroOn?60/beatTempo():kid==="milo"?.72:.6)*.86,.45,.07);else tone(n,0,0.6);if(!scoring)return;
   noteTrail(n);if(document.body.classList.contains("concertMode"))audienceBeat();if(P.phase==="compose"){if(P.melody.length<16&&NOTES.includes(n)){P.melody.push(n);kd.melody=P.melody.slice();db.save();composeDraw();}return;}
   if(P.phase==="studio"){explorePress(n);return;}if(P.phase==="explore"){explorePress(n);return;}if(P.phase==="rhythm"){rhythmPress(n);return;}if(P.phase==="guided")guidedPress(n);else if(P.phase==="q")drillPress(n);else if(P.phase==="song")songPress(n);}
 function drillPress(n){var q=P.rounds[P.ri],want=q.ns[P.pos];

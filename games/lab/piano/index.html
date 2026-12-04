@@ -512,7 +512,7 @@ function $(id){return document.getElementById(id);}
 var LANG="zh";try{LANG=localStorage.getItem("ka-piano-lang")||"zh";}catch(e){} if(!["both","en","zh"].includes(LANG))LANG="zh";
 var LANGS={both:"<i class=art-speaker></i> EN + 中文",en:"<i class=art-speaker></i> English",zh:"<i class=art-speaker></i> 中文"};ZY["文"]="ㄨㄣˊ";
 function langLabel(){document.querySelectorAll(".langBtn").forEach(function(b){b.innerHTML=LANGS[LANG].replace(/中文/g,zyHTML("中文"));});}
-function say(en,zh,onEnd){try{if(KAKit.muted()||!window.KAVoice)return onEnd&&onEnd();var p=[];if(en&&LANG!=="zh")p.push([en,"en-US"]);if(zh&&LANG!=="en")p.push([zh,"zh-TW"]);if(!p.length)return onEnd&&onEnd();KAVoice.sayParts(p,{onEnd:onEnd});}catch(e){onEnd&&onEnd();}}
+function say(en,zh,onEnd){try{if(KAKit.muted()||!window.KAVoice)return onEnd&&onEnd();var p=[];if(en&&LANG!=="zh")p.push([en,"en-US"]);if(zh&&LANG!=="en")p.push([zh,"zh-TW"]);if(!p.length)return onEnd&&onEnd();KAVoice.sayParts(p,{onEnd:function(){playbackSession();keysAudio(false);onEnd&&onEnd();}});}catch(e){onEnd&&onEnd();}}
 function hush(){try{KAVoice.stop();}catch(e){}}
 
 /* ---------- notes ---------- */
@@ -524,10 +524,15 @@ function label(n){return n==="c"?"C↑":n==="A#"?"B♭":n;}
 function freq(n){return 261.63*Math.pow(2,SEMI[n]/12);}
 
 /* ---------- piano sound + menu music (Web Audio) ---------- */
-/* iPhone: play through the ring/silent switch (Safari 17+), so beats and notes are heard */
-try{if(navigator.audioSession)navigator.audioSession.type="playback";}catch(e){}
+/* Keys must sound even with the iPhone on silent: "playback" session (Safari 17+). The read-aloud voice can interrupt
+   Web Audio on iPhone/iPad, so: a key press stops the voice, the context is resumed after every sentence, and a tap
+   rebuilds a stuck context (keysAudio). */
+function playbackSession(){try{if(navigator.audioSession&&navigator.audioSession.type!=="playback")navigator.audioSession.type="playback";}catch(e){}}
+playbackSession();
+var healT=null,healN=0;function keysAudio(fromTap){try{playbackSession();var ac=KAKit.ac();if(!ac||ac.state==="running")return;ac.resume().catch(function(){});if(!fromTap||healN>=3)return;clearTimeout(healT);
+ healT=setTimeout(function(){var a=KAKit.ac();if(a&&a.state!=="running"&&KAKit.acReset){healN++;KAKit.acReset();}},350);}catch(e){}}
 var musicOn=false,musicT=null, audioNodes=new Set(), timers=new Set(); function schedule(fn,ms){var id=setTimeout(function(){timers.delete(id);fn();},ms);timers.add(id);return id;} var rec=null,recRequest=0,recordings={};function stopMission(){stopMetro();document.querySelectorAll(".noteTrail").forEach(e=>e.remove());recRequest++;stopRecording();var player=$("recordAudio");if(player)player.pause();timers.forEach(clearTimeout);timers.clear();audioNodes.forEach(function(o){try{o.stop();}catch(e){}});audioNodes.clear();hush();glow([]);Object.values(KEYS).forEach(function(k){k.classList.remove("down","ok","bad");});P=null;}
-function tone(n,when,dur,vol,release){try{if(KAKit.muted())return;var ac=KAKit.ac();if(!ac)return;if(ac.state==="interrupted")ac.resume().catch(function(){});
+function tone(n,when,dur,vol,release){try{if(KAKit.muted())return;var ac=KAKit.ac();if(!ac)return;if(ac.state!=="running")keysAudio();
   var tail=release===undefined?.9:release,t=ac.currentTime+(when||0),f=freq(n),g=ac.createGain(),lp=ac.createBiquadFilter();lp.type="lowpass";lp.frequency.value=3200;
   g.gain.setValueAtTime(0.0001,t);g.gain.exponentialRampToValueAtTime(vol||0.45,t+0.008);g.gain.exponentialRampToValueAtTime(0.0001,t+(dur||0.6)+tail);
   g.connect(lp);lp.connect(ac.destination);if(rec&&rec.dest&&rec.recorder.state==="recording")lp.connect(rec.dest);
@@ -1129,12 +1134,12 @@ function beatLesson(){
    var need=Math.ceil(targets.length*(kid==="milo"?.6:.75)),allow=kid==="milo"?2:1,meanErr=hits.size?errSum/hits.size:1,
     tooMany=extraTaps>allow,few=hits.size<need,loose=kid!=="milo"&&meanErr>tol*.65,passed=!tooMany&&!few&&!loose,score=" "+hits.size+"/"+targets.length;
    $("beatNext").disabled=false;
-   if(passed)status("Great rhythm!"+score,"節奏很棒！"+score);
-   else if(tooMany)status("Extra taps! Tap only when a light turns on."+score,"多拍了！燈亮時才拍。"+score);
-   else if(few)status("Some beats were missed. Listen, then try again."+score,"漏掉幾拍，再聽一次試試看。"+score);
-   else if(errSigned/hits.size<-tol*.3)status("A little early! Wait for the light."+score,"有點太早！等燈亮再拍。"+score);
-   else if(errSigned/hits.size>tol*.3)status("A little late! Tap right on the light."+score,"有點太晚！燈一亮就拍。"+score);
-   else status("Close! Tap right on the light."+score,"差一點！燈一亮就拍。"+score);
+   if(passed){status("Great rhythm!"+score,"節奏很棒！"+score);say("Great rhythm!","節奏很棒！");}
+   else if(tooMany){status("Extra taps! Tap only when a light turns on."+score,"多拍了！燈亮時才拍。"+score);say("Tap only when a light turns on.","燈亮時才拍。");}
+   else if(few){status("Some beats were missed. Listen, then try again."+score,"漏掉幾拍，再聽一次試試看。"+score);say("Some beats were missed. Try again.","漏掉幾拍，再試試看。");}
+   else if(errSigned/hits.size<-tol*.3){status("A little early! Wait for the light."+score,"有點太早！等燈亮再拍。"+score);say("A little early!","有點太早！");}
+   else if(errSigned/hits.size>tol*.3){status("A little late! Tap right on the light."+score,"有點太晚！燈一亮就拍。"+score);say("A little late!","有點太晚！");}
+   else{status("Close! Tap right on the light."+score,"差一點！燈一亮就拍。"+score);say("Close! Tap right on the light.","差一點！燈一亮就拍。");}
    if(passed)petDance("beatPet");
    if(!TEST)try{KA.answer({q:x.en,qid:"beat-"+order[step],given:hits.size+"/"+targets.length,expected:targets.length,correct:passed,tryNo:1,topic:"beat timing"});}catch(e){}
   });
@@ -1192,7 +1197,8 @@ var KEYS={};
   kb.innerHTML=h;
   [["C#",0],["D#",1],["F#",3],["G#",4],["A#",5]].forEach(function(b){var d=document.createElement("div");d.className="bk";d.dataset.n=b[0];d.tabIndex=0;d.setAttribute("role","button");d.setAttribute("aria-label",b[0]);d.style.left="calc(4px + (100% - 8px)*"+((b[1]+1)/8-0.0375)+")";d.style.width="calc((100% - 8px)*0.075)";kb.appendChild(d);});
   kb.querySelectorAll("[data-n]").forEach(function(el){KEYS[el.dataset.n]=el;});
-  kb.addEventListener("click",function(e){if(e.detail!==0)return;var el=e.target.closest("[data-n]");if(el)press(el.dataset.n);});kb.addEventListener("keydown",function(e){if(e.key==="Enter"||e.key===" "){var el=e.target.closest("[data-n]");if(el){e.preventDefault();press(el.dataset.n);}}});kb.addEventListener("pointerdown",function(e){var el=e.target.closest("[data-n]");if(!el)return;e.preventDefault();el.classList.add("down");schedule(function(){el.classList.remove("down");},160);press(el.dataset.n);});
+  kb.addEventListener("click",function(e){if(e.detail!==0)return;var el=e.target.closest("[data-n]");if(el)press(el.dataset.n);});kb.addEventListener("keydown",function(e){if(e.key==="Enter"||e.key===" "){var el=e.target.closest("[data-n]");if(el){e.preventDefault();press(el.dataset.n);}}});kb.addEventListener("pointerup",function(){keysAudio(true);}); // iOS unlocks audio on touch end too
+  kb.addEventListener("pointerdown",function(e){var el=e.target.closest("[data-n]");if(!el)return;e.preventDefault();el.classList.add("down");schedule(function(){el.classList.remove("down");},160);press(el.dataset.n);});
 })();
 function kbMode(o){NOTES.forEach(function(n){var k=KEYS[n];k.classList.toggle("col",!!o.col);k.classList.toggle("lab",!!o.lab);
   k.querySelector(".dot .lt").style.display=o.col?"":"none";k.querySelector(".lt2").style.display=o.col?"none":"";});}
@@ -1270,9 +1276,12 @@ function ask(){var q=P.rounds[P.ri];P.tryNo=1;P.pos=0;P.busy=false;msg();setProg
       later(function(){if(P.rounds[P.ri]!==q)return;if(!P.firstSteps||P.lightsOff)glow([]);P.busy=false;if(P.firstSteps&&!P.lightsOff){prompt("Tap the glowing key.","彈亮亮的琴鍵。",true);return;}prompt("Your turn! Play "+CNAME[n][0]+" "+(n==="c"?"C":label(n))+".","換你！彈"+CNAME[n][1]+" "+(n==="c"?"C":label(n))+"。",true);},620);},220);}
   else if(kid==="lucas"){var n2=q.ns[0];$("show").innerHTML='<div style="display:flex;gap:18px;align-items:center;height:100%"><div class="big">'+label(n2)+'</div><div style="height:100%;max-height:150px">'+staff([n2])+'</div></div>';
     prompt("Find "+label(n2),"找到 "+label(n2),true);}
-  else{$("show").innerHTML=staff(q.ns,{now:0,gap:40,names:q.ns.length===1});prompt("Read and play","看譜彈出來",true);}
+  else{$("show").innerHTML=staff(q.ns,{now:0,gap:40,names:q.ns.length===1});prompt("Read and play","看譜彈出來",P.ri===0);}
 }
-function press(n){if(!P||P.countingIn||P.phase==="theory"||P.phase==="result"||(P.busy&&kid!=="milo"))return;if(P.phase==="guided"||P.phase==="q"||P.phase==="rhythm")tone(n,0,.28,.45,.18);else if(P.phase==="song"&&P.notes[P.k])tone(n,0,P.notes[P.k].d*(metroOn?60/beatTempo():kid==="milo"?.72:.6)*.86,.45,.07);else tone(n,0,0.6);if(!P||P.busy)return;
+function press(n){keysAudio(true);if(!P)return;
+  // the piano ALWAYS sounds when a key is touched; "scoring" only decides whether the press counts as an answer
+  var scoring=!(P.countingIn||P.phase==="theory"||P.phase==="result"||P.busy);if(scoring)hush(); // a counted press stops the voice so it never talks over the piano
+  if(P.phase==="guided"||P.phase==="q"||P.phase==="rhythm")tone(n,0,.28,.45,.18);else if(P.phase==="song"&&P.notes&&P.notes[P.k])tone(n,0,P.notes[P.k].d*(metroOn?60/beatTempo():kid==="milo"?.72:.6)*.86,.45,.07);else tone(n,0,0.6);if(!scoring)return;
   noteTrail(n);if(document.body.classList.contains("concertMode"))audienceBeat();if(P.phase==="compose"){if(P.melody.length<16&&NOTES.includes(n)){P.melody.push(n);kd.melody=P.melody.slice();db.save();composeDraw();}return;}
   if(P.phase==="studio"){explorePress(n);return;}if(P.phase==="explore"){explorePress(n);return;}if(P.phase==="rhythm"){rhythmPress(n);return;}if(P.phase==="guided")guidedPress(n);else if(P.phase==="q")drillPress(n);else if(P.phase==="song")songPress(n);}
 function drillPress(n){var q=P.rounds[P.ri],want=q.ns[P.pos];
@@ -1433,6 +1442,6 @@ if(TEST)window.__test={
 
 setupFun();
 </script>
-<div id="kaVer" data-v="3.7" data-d="2026-12-03">v3.7 · 2026-12-03</div>
+<div id="kaVer" data-v="3.8" data-d="2026-12-03">v3.8 · 2026-12-03</div>
 </body>
 </html>

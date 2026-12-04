@@ -24,7 +24,8 @@ var KEYS={};
   kb.innerHTML=h;
   [["C#",0],["D#",1],["F#",3],["G#",4],["A#",5]].forEach(function(b){var d=document.createElement("div");d.className="bk";d.dataset.n=b[0];d.tabIndex=0;d.setAttribute("role","button");d.setAttribute("aria-label",b[0]);d.style.left="calc(4px + (100% - 8px)*"+((b[1]+1)/8-0.0375)+")";d.style.width="calc((100% - 8px)*0.075)";kb.appendChild(d);});
   kb.querySelectorAll("[data-n]").forEach(function(el){KEYS[el.dataset.n]=el;});
-  kb.addEventListener("click",function(e){if(e.detail!==0)return;var el=e.target.closest("[data-n]");if(el)press(el.dataset.n);});kb.addEventListener("keydown",function(e){if(e.key==="Enter"||e.key===" "){var el=e.target.closest("[data-n]");if(el){e.preventDefault();press(el.dataset.n);}}});kb.addEventListener("pointerdown",function(e){var el=e.target.closest("[data-n]");if(!el)return;e.preventDefault();el.classList.add("down");schedule(function(){el.classList.remove("down");},160);press(el.dataset.n);});
+  kb.addEventListener("click",function(e){if(e.detail!==0)return;var el=e.target.closest("[data-n]");if(el)press(el.dataset.n);});kb.addEventListener("keydown",function(e){if(e.key==="Enter"||e.key===" "){var el=e.target.closest("[data-n]");if(el){e.preventDefault();press(el.dataset.n);}}});kb.addEventListener("pointerup",function(){keysAudio(true);}); // iOS unlocks audio on touch end too
+  kb.addEventListener("pointerdown",function(e){var el=e.target.closest("[data-n]");if(!el)return;e.preventDefault();el.classList.add("down");schedule(function(){el.classList.remove("down");},160);press(el.dataset.n);});
 })();
 function kbMode(o){NOTES.forEach(function(n){var k=KEYS[n];k.classList.toggle("col",!!o.col);k.classList.toggle("lab",!!o.lab);
   k.querySelector(".dot .lt").style.display=o.col?"":"none";k.querySelector(".lt2").style.display=o.col?"none":"";});}
@@ -102,5 +103,5 @@ function ask(){var q=P.rounds[P.ri];P.tryNo=1;P.pos=0;P.busy=false;msg();setProg
       later(function(){if(P.rounds[P.ri]!==q)return;if(!P.firstSteps||P.lightsOff)glow([]);P.busy=false;if(P.firstSteps&&!P.lightsOff){prompt("Tap the glowing key.","彈亮亮的琴鍵。",true);return;}prompt("Your turn! Play "+CNAME[n][0]+" "+(n==="c"?"C":label(n))+".","換你！彈"+CNAME[n][1]+" "+(n==="c"?"C":label(n))+"。",true);},620);},220);}
   else if(kid==="lucas"){var n2=q.ns[0];$("show").innerHTML='<div style="display:flex;gap:18px;align-items:center;height:100%"><div class="big">'+label(n2)+'</div><div style="height:100%;max-height:150px">'+staff([n2])+'</div></div>';
     prompt("Find "+label(n2),"找到 "+label(n2),true);}
-  else{$("show").innerHTML=staff(q.ns,{now:0,gap:40,names:q.ns.length===1});prompt("Read and play","看譜彈出來",true);}
+  else{$("show").innerHTML=staff(q.ns,{now:0,gap:40,names:q.ns.length===1});prompt("Read and play","看譜彈出來",P.ri===0);}
 }

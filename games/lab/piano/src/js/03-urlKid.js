@@ -146,12 +146,12 @@ function beatLesson(){
    var need=Math.ceil(targets.length*(kid==="milo"?.6:.75)),allow=kid==="milo"?2:1,meanErr=hits.size?errSum/hits.size:1,
     tooMany=extraTaps>allow,few=hits.size<need,loose=kid!=="milo"&&meanErr>tol*.65,passed=!tooMany&&!few&&!loose,score=" "+hits.size+"/"+targets.length;
    $("beatNext").disabled=false;
-   if(passed)status("Great rhythm!"+score,"節奏很棒！"+score);
-   else if(tooMany)status("Extra taps! Tap only when a light turns on."+score,"多拍了！燈亮時才拍。"+score);
-   else if(few)status("Some beats were missed. Listen, then try again."+score,"漏掉幾拍，再聽一次試試看。"+score);
-   else if(errSigned/hits.size<-tol*.3)status("A little early! Wait for the light."+score,"有點太早！等燈亮再拍。"+score);
-   else if(errSigned/hits.size>tol*.3)status("A little late! Tap right on the light."+score,"有點太晚！燈一亮就拍。"+score);
-   else status("Close! Tap right on the light."+score,"差一點！燈一亮就拍。"+score);
+   if(passed){status("Great rhythm!"+score,"節奏很棒！"+score);say("Great rhythm!","節奏很棒！");}
+   else if(tooMany){status("Extra taps! Tap only when a light turns on."+score,"多拍了！燈亮時才拍。"+score);say("Tap only when a light turns on.","燈亮時才拍。");}
+   else if(few){status("Some beats were missed. Listen, then try again."+score,"漏掉幾拍，再聽一次試試看。"+score);say("Some beats were missed. Try again.","漏掉幾拍，再試試看。");}
+   else if(errSigned/hits.size<-tol*.3){status("A little early! Wait for the light."+score,"有點太早！等燈亮再拍。"+score);say("A little early!","有點太早！");}
+   else if(errSigned/hits.size>tol*.3){status("A little late! Tap right on the light."+score,"有點太晚！燈一亮就拍。"+score);say("A little late!","有點太晚！");}
+   else{status("Close! Tap right on the light."+score,"差一點！燈一亮就拍。"+score);say("Close! Tap right on the light.","差一點！燈一亮就拍。");}
    if(passed)petDance("beatPet");
    if(!TEST)try{KA.answer({q:x.en,qid:"beat-"+order[step],given:hits.size+"/"+targets.length,expected:targets.length,correct:passed,tryNo:1,topic:"beat timing"});}catch(e){}
   });
