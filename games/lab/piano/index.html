@@ -479,7 +479,7 @@ body:has(#sIntro.on) #hint{display:none!important}
 <div id="hint"></div>
 
 <script src="../../../kit.js?v=3.20"></script>
-<script src="../../../voice.js?v=3.20"></script>
+<script src="../../../voice.js?v=3.21"></script>
 <script src="../../../tracker.js" data-game="piano"></script>
 <script>
 "use strict";
@@ -514,6 +514,9 @@ var LANGS={both:"<i class=art-speaker></i> EN + 中文",en:"<i class=art-speaker
 function langLabel(){document.querySelectorAll(".langBtn").forEach(function(b){b.innerHTML=LANGS[LANG].replace(/中文/g,zyHTML("中文"));});}
 function say(en,zh,onEnd){try{if(KAKit.muted()||!window.KAVoice)return onEnd&&onEnd();var p=[];if(en&&LANG!=="zh")p.push([en,"en-US"]);if(zh&&LANG!=="en")p.push([zh,"zh-TW"]);if(!p.length)return onEnd&&onEnd();KAVoice.sayParts(p,{onEnd:onEnd});}catch(e){onEnd&&onEnd();}}
 function hush(){try{KAVoice.stop();}catch(e){}}
+// Keep lesson progression tied to speech completion, not a guessed duration.
+function lessonSpeak(en,zh,done){var p=P,token=(p.voiceToken||0)+1;p.voiceToken=token;p.voiceWait={en:en,zh:zh,done:done};function end(){if(P!==p||p.voiceToken!==token)return;p.voiceWait=null;done();}say(en,zh,end);}
+function replayWait(){if(!P||!P.voiceWait)return false;var w=P.voiceWait;lessonSpeak(w.en,w.zh,w.done);return true;}
 
 /* ---------- notes ---------- */
 var NOTES=["C","D","E","F","G","A","B","c"];            // c = high C
@@ -997,9 +1000,9 @@ $("goBtn").onclick=function(){
 $("kids").onclick=function(e){var b=e.target.closest(".kid");if(b)pickKid(b.dataset.k);};
 langLabel();
 document.querySelectorAll(".langBtn").forEach(function(b){b.onclick=function(){LANG={both:"en",en:"zh",zh:"both"}[LANG];try{localStorage.setItem("ka-piano-lang",LANG);}catch(e){}langLabel();
-  hush();if(LANG==="en")say("English voice","");else if(LANG==="zh")say("","中文");else say("English","中文");};});
+  if(replayWait())return;hush();if(P&&P.say){say(P.say[0],P.say[1]);return;}if(LANG==="en")say("English voice","");else if(LANG==="zh")say("","中文");else say("English","中文");};});
 $("voiceBtn").onclick=function(){if(LANG==="en"){say("Switch to Chinese or both to preview Chinese voices.","");return;}try{KAVoice.picker();}catch(e){}};
-$("muteBtn").onclick=function(){KAKit.muted(!KAKit.muted());muteLabel();if(KAKit.muted())hush();music(!KAKit.muted());};
+$("muteBtn").onclick=function(){KAKit.muted(!KAKit.muted());muteLabel();if(KAKit.muted()){hush();if(P&&P.voiceWait){var w=P.voiceWait;P.voiceWait=null;P.voiceToken++;w.done();}}music(!KAKit.muted());};
 $("resetBtn").onclick=function(){KAKit.resetGate({kids:["nora","lucas","milo"],onReset:function(ks){ks.forEach(function(k){delete db.kids[k];});db.save();}});};
 $("mapBack").onclick=function(){if(KIDN[urlKid]){show("sIntro");}else show("sKids");};
 
@@ -1230,9 +1233,9 @@ function staff(ns,o){o=o||{};var gap=o.gap||34,x0=o.timeSig&&o.meter?66:52,W=x0-
 var P=null;
 function later(fn,ms){var me=P;schedule(function(){if(P&&P===me)fn();},ms);}
 function setProg(f){$("prog").firstChild.style.width=Math.round(f*100)+"%";}
-function prompt(en,zh,speak){$("stage").classList.toggle("fixedNotes",!!P&&(P.phase==="q"||P.phase==="song"));$("prompt").innerHTML=T(en,zh);P.say=[en,zh];if(speak)say(en,zh);}
+function prompt(en,zh,speak){$("stage").classList.toggle("fixedNotes",!!P&&(P.phase==="q"||P.phase==="song"));$("prompt").innerHTML=T(en,zh);P.say=[en,zh];if(speak){if(P.phase==="q"){var p=P;p.busy=true;lessonSpeak(en,zh,function(){p.busy=false;});}else say(en,zh);}}
 function msg(en,zh){$("msg").innerHTML=en?T(en,zh):"";}
-$("sayBtn").onclick=function(){if(P&&P.phase==="guided"){if(!P.busy)guidedDemo(true);return;}if(P&&P.say)say(P.say[0],P.say[1]);};
+$("sayBtn").onclick=function(){if(replayWait())return;if(P&&P.phase==="guided"){if(!P.busy)guidedDemo(true);return;}if(P&&P.say)say(P.say[0],P.say[1]);};
 $("playBack").onclick=function(){if(P&&P.fromLibrary)library();else map();};
 
 function start(i,fromLibrary,lightsOff){if(!M[i]||(!fromLibrary&&!TEST&&!unlocked(i)))return;var m=M[i];if(fromLibrary&&i<CORE)m=Object.assign({},m,{id:"practice-"+m.id});music(false);stopMission();
@@ -1260,7 +1263,7 @@ function guide(){var a=P.m.fresh.split(""),n=a[P.learn];if(!n){$("stage").classL
 function guidedDemo(withSpeech){var p=P,n=p.m.fresh[p.learn],token=(p.guideToken||0)+1;p.guideToken=token;p.busy=true;msg("Listen","先聽");var started=false;
  function demo(){if(started||P!==p||p.phase!=="guided"||p.guideToken!==token)return;started=true;glow([n]);tone(n,0,.28,.45,.18);
  later(function(){if(p.guideToken!==token)return;p.busy=false;msg("Your turn!","換你！");},620);}
- if(withSpeech){say("Listen, then play "+label(n)+".","先聽，再彈 "+label(n)+"。",demo);later(function(){if(!started&&p.guideToken===token)demo();},6000);/* safety only: never cuts the voice */}else demo();}
+ if(withSpeech){lessonSpeak("Listen, then play "+label(n)+".","先聽，再彈 "+label(n)+"。",demo);}else demo();}
 function petDance(id){
   var pet=$(id||"playPet").firstElementChild;
   if(!pet||!pet.animate||window.matchMedia("(prefers-reduced-motion: reduce)").matches)return;
@@ -1296,8 +1299,7 @@ function drillPress(n){var q=P.rounds[P.ri],want=q.ns[P.pos];
     if(kid==="nora")$("show").innerHTML=staff(q.ns,{now:P.pos,done:P.pos,gap:40,names:q.ns.length===1});
     if(P.pos<q.ns.length)return;
     petDance();var got=KAKit.score(P.tryNo);P.pts+=got;record(q,true,q.ns.join(""));if(kid!=="milo")KAKit.sfx("ding");
-    msg(kid==="milo"?"Yay!":"Great!",kid==="milo"?"好棒！":"很棒！");if(kid==="milo")later(function(){say("Yay!","好棒！");},350);
-    P.busy=true;later(nextQ,kid==="nora"?700:900);return;}
+    msg(kid==="milo"?"Yay!":"Great!",kid==="milo"?"好棒！":"很棒！");P.busy=true;if(kid==="milo"){later(function(){lessonSpeak("Yay!","好棒！",function(){later(nextQ,250);});},350);}else later(nextQ,kid==="nora"?700:900);return;}
   flash(n,"bad");try{if(!TEST)KA.answer({q:q.ns.join(" "),qid:q.id,given:n,expected:want,correct:false,tryNo:P.tryNo,topic:P.m.en});}catch(e){}if(kid!=="milo")KAKit.sfx("buzz");
   if(P.firstSteps&&!P.lightsOff){P.tryNo=2;glow([want]);msg("Tap the glowing key","彈亮亮的琴鍵");return;}
   if(P.tryNo===1){P.tryNo=2;P.pos=0;
@@ -1307,8 +1309,7 @@ function drillPress(n){var q=P.rounds[P.ri],want=q.ns[P.pos];
     return;}
   if(kid==="nora"&&!kd.seen.includes(q.id)){kd.seen.push(q.id);db.save();}var ans=q.ns.map(label).join(" ");glow(q.ns);
   q.ns.forEach(function(x,i){tone(x,i*0.45,.3,.45,.12);});
-  msg("It was "+ans,"答案是 "+ans);if(kid!=="nora")say("It was "+ans+".","答案是 "+ans+"。");
-  P.busy=true;later(nextQ,1700+q.ns.length*300);}
+  msg("It was "+ans,"答案是 "+ans);P.busy=true;if(kid!=="nora"){lessonSpeak("It was "+ans+".","答案是 "+ans+"。",function(){later(nextQ,350);});}else later(nextQ,1700+q.ns.length*300);}
 function record(q,ok,given){if(kid==="nora"&&kd.seen.indexOf(q.id)<0)kd.seen.push(q.id);db.save();
   try{if(!TEST)KA.answer({q:q.ns.join(" "),qid:q.id,given:given,expected:q.ns.join(""),correct:ok,tryNo:P.tryNo,topic:P.m.en});}catch(e){}}
 function nextQ(){if(!P)return;P.ri++;if(P.ri>=P.rounds.length)return finish();ask();}
@@ -1449,6 +1450,6 @@ if(TEST)window.__test={
 
 setupFun();
 </script>
-<div id="kaVer" data-v="3.20" data-d="2026-12-03">v3.20 · 2026-12-03</div>
+<div id="kaVer" data-v="3.21" data-d="2026-12-03">v3.21 · 2026-12-03</div>
 </body>
 </html>
