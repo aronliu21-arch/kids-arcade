@@ -434,7 +434,7 @@ try{$("ipad").value=localStorage.getItem("ka-owner")||"";}catch(e){}
 $("ipad").onchange=function(){var v=$("ipad").value,pin="";try{pin=sessionStorage.getItem("babaPin")||"";}catch(e){}
   if(!v){try{localStorage.removeItem("ka-owner");localStorage.removeItem("ka-owner-pin");}catch(e){}alert("This iPad can open every profile again.");return;}
   sha(pin).then(function(hx){try{localStorage.setItem("ka-owner",v);localStorage.setItem("ka-owner-pin",hx);}catch(e){}
-    alert("Done. This iPad now opens to "+KIDS[v].n+". Milo stays open; the other profile and Tester need the Baba code.");});};
+    alert("Done. This iPad now opens to "+KIDS[v].n+". Milo, the other profile and Tester need the Baba code.");});};
 window.addEventListener("resize",function(){if(D&&!$("app").hidden)render();});
 })();
 
