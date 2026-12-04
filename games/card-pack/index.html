@@ -1,0 +1,50 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>卡包開開 Card Pack Opener</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{height:100%;overflow:hidden;font-family:-apple-system,"PingFang TC",system-ui,sans-serif;background:#141629;color:#fff;-webkit-user-select:none;user-select:none;touch-action:manipulation}
+body{height:100dvh;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2.2dvh;text-align:center;padding:12px;background:radial-gradient(circle at 50% 40%,#3b2a8a,#141629 70%)}
+.zh{display:inline-flex;align-items:center;gap:1px;margin:0 2px;vertical-align:middle}.zh b{font-weight:800}.zh i{font-style:normal;font-size:.42em;writing-mode:vertical-rl;opacity:.9}
+h1{font-size:clamp(30px,8dvh,60px);text-shadow:0 4px 0 #000;line-height:1.15}
+.sub{font-size:clamp(16px,3.2dvh,24px);opacity:.85}
+.icon{font-size:clamp(60px,16dvh,130px);line-height:1}
+button,a.btn{font:inherit;font-weight:800;color:#222;background:#ffd43b;border:0;border-radius:18px;min-height:56px;padding:12px 28px;font-size:clamp(20px,4dvh,28px);cursor:pointer;text-decoration:none;display:inline-flex;align-items:center;touch-action:manipulation}
+a.back{position:fixed;left:max(10px,env(safe-area-inset-left));top:max(10px,env(safe-area-inset-top));background:#2b2f55;color:#fff;min-height:48px;min-width:48px;padding:8px 16px;font-size:18px;justify-content:center}
+#closed{display:none;background:#fff1;border:2px solid #ffd43b;border-radius:18px;padding:12px 18px;max-width:min(92vw,520px)}
+#closed.on{display:block}
+#closed .big{font-size:clamp(20px,4dvh,28px);font-weight:900;color:#ffd43b}
+#setup{display:none;font-size:15px;opacity:.85;max-width:min(92vw,520px)}
+#setup.on{display:block}
+#kaVer{position:fixed;right:8px;bottom:6px;font-size:12px;opacity:.6;pointer-events:none}
+@media (max-height:420px){body{flex-direction:row;flex-wrap:wrap;gap:8px 18px}.icon{font-size:56px}h1{font-size:26px}.sub{display:none}}
+</style></head><body>
+<a class="btn back" id="back" href="../../">◀</a>
+<div class="icon">🏪</div>
+<h1 id="ttl"></h1>
+<div class="sub">在爸爸的電腦開卡包 · Opens on Baba's Mac (home Wi-Fi only)</div>
+<button id="go" type="button">🎁 進去卡片店 Enter the card store</button>
+<div id="closed"><div class="big" id="cz"></div><div>The card store is closed right now. Ask Baba to turn on the Mac and open it. 🏪</div></div>
+<div id="setup">Baba: store address isn't set on this device. Open this page once with <b>?host=YourMac.local</b> at the end.</div>
+<div id="kaVer" data-v="1.0" data-d="2026-12-04">v1.0 · 2026-12-04</div>
+<script src="config.js"></script>
+<script>
+(function(){
+ function zy(p){return p.map(function(x){return '<span class="zh"><b>'+x[0]+'</b><i>'+x[1]+'</i></span>'}).join('')}
+ var $=function(i){return document.getElementById(i)};
+ $('ttl').innerHTML=zy([["卡","ㄎㄚˇ"],["包","ㄅㄠ"],["開","ㄎㄞ"],["開","ㄎㄞ"]])+'<br><small style="font-size:.5em">Card Pack Opener</small>';
+ $('cz').innerHTML=zy([["卡","ㄎㄚˇ"],["片","ㄆㄧㄢˋ"],["店","ㄉㄧㄢˋ"],["打","ㄉㄚˇ"],["烊","ㄧㄤˊ"],["了","˙ㄌㄜ"]])+' The card store is closed';
+ var q=new URLSearchParams(location.search),host=(q.get('host')||'').replace(/[^A-Za-z0-9.\-]/g,'');
+ try{if(host)localStorage.setItem('cp.host',host);else host=localStorage.getItem('cp.host')||''}catch(e){}
+ host=host||(window.CARD_STORE&&window.CARD_STORE.host)||'';
+ var port=(window.CARD_STORE&&window.CARD_STORE.port)||8765,kid=(q.get('kid')||'').toLowerCase().replace(/[^a-z]/g,'');
+ try{if(!kid)kid=sessionStorage.getItem('ka-kid')||''}catch(e){}
+ $('back').href='../../'+(kid?'?kid='+encodeURIComponent(kid):'');
+ if(!host){$('setup').classList.add('on');$('go').style.display='none'}
+ function check(){var t=0;try{t=+sessionStorage.getItem('cp.go')||0;sessionStorage.removeItem('cp.go')}catch(e){}
+  if(t&&Date.now()-t<12000)$('closed').classList.add('on')}
+ check();addEventListener('pageshow',check);
+ $('go').onclick=function(){$('closed').classList.remove('on');try{sessionStorage.setItem('cp.go',String(Date.now()))}catch(e){}
+  location.href='http://'+host+':'+port+'/'+(kid?'?kid='+encodeURIComponent(kid):'')};
+})();
+</script></body></html>
