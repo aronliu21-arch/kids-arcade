@@ -399,7 +399,7 @@ button.pill{cursor:pointer}
       <button class="pill" id="tkBtn" title="Zoo tickets" aria-label="Zoo tickets"><span class="ic" style="background:var(--gold);color:var(--navy)" data-i="ticket"></span><span id="nTickets">0</span></button>
     </div>
     <div class="right">
-      <button class="who" id="whoBtn" aria-label="Change player"><span class="dot" id="whoDot">N</span><span id="whoName">Nora</span></button>
+      <div class="who" id="whoBtn"><span class="dot" id="whoDot">N</span><span id="whoName">Nora</span></div>
       <a class="who hubLink" id="hubLink" href="index.html" hidden>遊戲間</a>
       <button class="roundBtn enamel" id="soundBtn" aria-label="Sound on or off" data-i="sound"></button>
       <button class="roundBtn enamel" id="gearBtn" aria-label="Grown-up settings" data-i="gear"></button>
@@ -415,8 +415,6 @@ button.pill{cursor:pointer}
   <div class="overlay" id="intro">
     <div class="arch"><h1>Family Zoo</h1></div>
     <button class="start" id="startBtn"><span data-i="play" style="font-size:34px"></span>Tap to start</button>
-    <button class="switchP" id="switchBtn" hidden>Switch player</button>
-    <div class="kids" id="kids" hidden></div>
   </div>
 
   <div class="overlay" id="draw" hidden>
@@ -1786,18 +1784,13 @@ function save2(){try{localStorage.setItem(KEY,JSON.stringify(S));return true;}ca
 
 
 /* ---------- intro & players ---------- */
-function showKids(){const box=$('#kids');box.hidden=false;$('#startBtn').hidden=true;
-  box.innerHTML=['nora','lucas','milo'].map(k=>'<button class="kid" data-k="'+k+'"><span class="face" style="background:'+KIDS[k].color+'">'+KIDS[k].name[0]+'</span>'+KIDS[k].name+'</button>').join('');
-  box.querySelectorAll('.kid').forEach(b=>b.onclick=()=>choose(b.dataset.k));}
 function choose(k){S.profile=k;save();syncHub();hud();$('#intro').hidden=true;stopMusic();SFX.place();speak('Welcome to the zoo, '+KIDS[k].name+'!',true);introOrbit=false;fitView(true);
   if(needsGift(k)){setTimeout(openGift,1400);return;}
   if(!S.animals.some(a=>a.maker===k))setTimeout(()=>speak(tickets()<COST.draw?'Your zoo is empty! Tap Tickets and answer questions to earn tickets for your first animal.':'Tap Draw an animal to make your first one!'),2200);}
-function introKid(){return URLKID||(KIDS[S.profile]?S.profile:null);}
-function introBtns(){const k=introKid(),sb=$('#startBtn');if(!k)return;sb.innerHTML=icon('play')+'Play as '+KIDS[k].name;sb.style.background=KIDS[k].color;sb.style.color='#fff';$('#switchBtn').hidden=false;}
-$('#startBtn').onclick=()=>{audio();SFX.boing();const k=introKid();if(k){$('#switchBtn').hidden=true;choose(k);return;}if(S.sound)startMusic();showKids();};
-$('#switchBtn').onclick=()=>{audio();if(S.sound)startMusic();SFX.boing();$('#switchBtn').hidden=true;showKids();};
+function introKid(){return URLKID||(KIDS[S.profile]?S.profile:'nora');}
+function introBtns(){const k=introKid(),sb=$('#startBtn');if(!k)return;sb.innerHTML=icon('play')+'Play as '+KIDS[k].name;sb.style.background=KIDS[k].color;sb.style.color='#fff';}
+$('#startBtn').onclick=()=>{audio();SFX.boing();choose(introKid());};
 introBtns();
-$('#whoBtn').onclick=()=>{$('#intro').hidden=false;showKids();};
 
 /* ---------- sample animals so the zoo opens alive ---------- */
 function sampleDrawing(kind){const c=document.createElement('canvas');c.width=c.height=320;const x=c.getContext('2d');x.lineCap=x.lineJoin='round';x.lineWidth=7;x.strokeStyle='#1f2a44';
@@ -1880,6 +1873,6 @@ window.__test={
 </script>
 
 <!-- version badge: bump data-v on every update -->
-<div id="kaVer" data-v="1.3" data-d="2026-12-03" style="position:fixed;left:8px;bottom:6px;z-index:2147483000;pointer-events:none;font:700 11px/1.2 system-ui,sans-serif;color:#000;opacity:.7;background:#fffc;padding:3px 8px;font-size:12px;border-radius:999px">v1.3 · 2026-12-03</div>
+<div id="kaVer" data-v="1.4" data-d="2026-12-03" style="position:fixed;left:8px;bottom:6px;z-index:2147483000;pointer-events:none;font:700 11px/1.2 system-ui,sans-serif;color:#000;opacity:.7;background:#fffc;padding:3px 8px;font-size:12px;border-radius:999px">v1.4 · 2026-12-03</div>
 <script>(function(){var e=document.getElementById('kaVer');function go(){setTimeout(function(){if(e)e.style.display='none';},400);removeEventListener('pointerdown',go,true);}addEventListener('pointerdown',go,true);})();</script>
 </body></html>

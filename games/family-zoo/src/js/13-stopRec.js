@@ -6,18 +6,13 @@ function save2(){try{localStorage.setItem(KEY,JSON.stringify(S));return true;}ca
 
 
 /* ---------- intro & players ---------- */
-function showKids(){const box=$('#kids');box.hidden=false;$('#startBtn').hidden=true;
-  box.innerHTML=['nora','lucas','milo'].map(k=>'<button class="kid" data-k="'+k+'"><span class="face" style="background:'+KIDS[k].color+'">'+KIDS[k].name[0]+'</span>'+KIDS[k].name+'</button>').join('');
-  box.querySelectorAll('.kid').forEach(b=>b.onclick=()=>choose(b.dataset.k));}
 function choose(k){S.profile=k;save();syncHub();hud();$('#intro').hidden=true;stopMusic();SFX.place();speak('Welcome to the zoo, '+KIDS[k].name+'!',true);introOrbit=false;fitView(true);
   if(needsGift(k)){setTimeout(openGift,1400);return;}
   if(!S.animals.some(a=>a.maker===k))setTimeout(()=>speak(tickets()<COST.draw?'Your zoo is empty! Tap Tickets and answer questions to earn tickets for your first animal.':'Tap Draw an animal to make your first one!'),2200);}
-function introKid(){return URLKID||(KIDS[S.profile]?S.profile:null);}
-function introBtns(){const k=introKid(),sb=$('#startBtn');if(!k)return;sb.innerHTML=icon('play')+'Play as '+KIDS[k].name;sb.style.background=KIDS[k].color;sb.style.color='#fff';$('#switchBtn').hidden=false;}
-$('#startBtn').onclick=()=>{audio();SFX.boing();const k=introKid();if(k){$('#switchBtn').hidden=true;choose(k);return;}if(S.sound)startMusic();showKids();};
-$('#switchBtn').onclick=()=>{audio();if(S.sound)startMusic();SFX.boing();$('#switchBtn').hidden=true;showKids();};
+function introKid(){return URLKID||(KIDS[S.profile]?S.profile:'nora');}
+function introBtns(){const k=introKid(),sb=$('#startBtn');if(!k)return;sb.innerHTML=icon('play')+'Play as '+KIDS[k].name;sb.style.background=KIDS[k].color;sb.style.color='#fff';}
+$('#startBtn').onclick=()=>{audio();SFX.boing();choose(introKid());};
 introBtns();
-$('#whoBtn').onclick=()=>{$('#intro').hidden=false;showKids();};
 
 /* ---------- sample animals so the zoo opens alive ---------- */
 function sampleDrawing(kind){const c=document.createElement('canvas');c.width=c.height=320;const x=c.getContext('2d');x.lineCap=x.lineJoin='round';x.lineWidth=7;x.strokeStyle='#1f2a44';
