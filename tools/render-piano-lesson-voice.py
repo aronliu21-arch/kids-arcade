@@ -451,6 +451,40 @@ PAIRS = [
     "再聽一次"
   ]
 ]
+PAIRS += [
+  [
+    "Listen, then play C.",
+    "先聽，再彈奏 C。"
+  ],
+  [
+    "Listen, then play D.",
+    "先聽，再彈奏 D。"
+  ],
+  [
+    "Listen, then play E.",
+    "先聽，再彈奏 E。"
+  ],
+  [
+    "Listen, then play F.",
+    "先聽，再彈奏 F。"
+  ],
+  [
+    "Listen, then play G.",
+    "先聽，再彈奏 G。"
+  ],
+  [
+    "Listen, then play A.",
+    "先聽，再彈奏 A。"
+  ],
+  [
+    "Listen, then play B.",
+    "先聽，再彈奏 B。"
+  ],
+  [
+    "Listen, then play high C.",
+    "先聽，再彈奏高音 C。"
+  ]
+]
 async def main():
     path=pathlib.Path("games/lab/piano/lesson-clips.js")
     out=json.loads(path.read_text(encoding="utf-8").split("=",1)[1].strip().removesuffix(";")) if path.exists() else {}
