@@ -81,11 +81,11 @@ function teachPage(){var m=P.m,cards=TEACH_CARDS[kid][m.id],t=cards[P.teachPage]
 function guide(){var a=P.m.fresh.split(""),n=a[P.learn];if(!n){$("stage").classList.remove("guidedLayout");glow([]);drill();return;}
  $("stage").classList.add("guidedLayout");kbMode({col:true,lab:true});glow([n]);setProg(P.learn/a.length);
  $("show").innerHTML=kid==="milo"?'<div class="big" style="--c:'+COL[n]+'">'+label(n)+'</div>':staff([n],{names:true,col:true});
- prompt("Listen, then play "+label(n),"先聽，再彈 "+label(n),false);guidedDemo(P.learn===0);}
+ prompt("Listen, then play "+label(n),"先聽，再彈 "+label(n),false);guidedDemo(true);}
 function guidedDemo(withSpeech){var p=P,n=p.m.fresh[p.learn],token=(p.guideToken||0)+1;p.guideToken=token;p.busy=true;msg("Listen","先聽");var started=false;
  function demo(){if(started||P!==p||p.phase!=="guided"||p.guideToken!==token)return;started=true;glow([n]);tone(n,0,.28,.45,.18);
  later(function(){if(p.guideToken!==token)return;p.busy=false;msg("Your turn!","換你！");},620);}
- if(withSpeech){say("Listen, then play.","先聽，再彈。",demo);later(function(){if(!started&&p.guideToken===token)demo();},6000);/* safety only: never cuts the voice */}else demo();}
+ if(withSpeech){say("Listen, then play "+label(n)+".","先聽，再彈 "+label(n)+"。",demo);later(function(){if(!started&&p.guideToken===token)demo();},6000);/* safety only: never cuts the voice */}else demo();}
 function petDance(id){
   var pet=$(id||"playPet").firstElementChild;
   if(!pet||!pet.animate||window.matchMedia("(prefers-reduced-motion: reduce)").matches)return;
@@ -108,5 +108,5 @@ function ask(){var q=P.rounds[P.ri];P.tryNo=1;P.pos=0;P.busy=false;msg();setProg
       later(function(){if(P.rounds[P.ri]!==q)return;if(!P.firstSteps||P.lightsOff)glow([]);P.busy=false;if(P.firstSteps&&!P.lightsOff){prompt("Tap the glowing key.","彈亮亮的琴鍵。",true);return;}prompt("Your turn! Play "+CNAME[n][0]+" "+(n==="c"?"C":label(n))+".","換你！彈"+CNAME[n][1]+" "+(n==="c"?"C":label(n))+"。",true);},620);},220);}
   else if(kid==="lucas"){var n2=q.ns[0];$("show").innerHTML='<div style="display:flex;gap:18px;align-items:center;height:100%"><div class="big">'+label(n2)+'</div><div style="height:100%;max-height:150px">'+staff([n2])+'</div></div>';
     prompt("Find "+label(n2),"找到 "+label(n2),true);}
-  else{$("show").innerHTML=staff(q.ns,{now:0,gap:40,names:q.ns.length===1});prompt("Read and play","看譜彈出來",P.ri===0);}
+  else{$("show").innerHTML=staff(q.ns,{now:0,gap:40,names:q.ns.length===1});prompt("Read and play","看譜彈出來",true);}
 }
