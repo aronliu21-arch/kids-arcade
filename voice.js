@@ -58,10 +58,17 @@
   // - utterances stay referenced until they end, and onEnd always fires (end, error or a time-out) so a game never hangs.
   let seq = 0; const live = new Set();
   try { speechSynthesis.getVoices(); } catch (e) {} // start loading the voice list early
+  // iPhone test (voicetest v3): ONE cancel()+speak() starts at once, but several in the same tap (say A; say B; say C)
+  // left the last sentence stuck. So sentences asked for in the same moment are merged: only the last one is spoken,
+  // a microtask later (still inside the tap).
+  let req = null, queued = false;
   function sayParts(parts, opts) {
     opts = opts || {}; if (!hasTTS()) { opts.onEnd && setTimeout(opts.onEnd, 50); return; }
+    req = { parts, opts, token: ++seq };
+    if (!queued) { queued = true; Promise.resolve().then(() => { queued = false; const r = req; req = null; if (r && r.token === seq) speakNow(r.parts, r.opts, r.token); }); }
+  }
+  function speakNow(parts, opts, token) {
     try {
-      const token = ++seq;
       if (speechSynthesis.speaking || speechSynthesis.pending) speechSynthesis.cancel();
       try { if (speechSynthesis.paused) speechSynthesis.resume(); } catch (e) {}
       const list = (parts || []).map(([t, l]) => [clean(t), l || langOf(t)]).filter(([t]) => /[\p{L}\p{N}]/u.test(t));
@@ -77,7 +84,7 @@
     } catch (e) {}
   }
   const say = (text, opts) => sayParts([[text, langOf(clean(text))]], opts);
-  const stop = () => { seq++; try { if (speechSynthesis.speaking || speechSynthesis.pending) speechSynthesis.cancel(); } catch (e) {} };
+  const stop = () => { seq++; req = null; try { if (speechSynthesis.speaking || speechSynthesis.pending) speechSynthesis.cancel(); } catch (e) {} };
   function picker() {
     const m = document.createElement('div');
     m.style.cssText = 'position:fixed;inset:0;background:rgba(0,0,0,.5);z-index:99999;display:flex;align-items:center;justify-content:center;padding:14px;font-family:-apple-system,system-ui,"PingFang TC",sans-serif';
