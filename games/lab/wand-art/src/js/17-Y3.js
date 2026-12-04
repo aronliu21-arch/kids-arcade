@@ -1,14 +1,15 @@
 // ================= YEAR 3 · THE SILVER PEN =================
 // Story data. The engine that runs it is in 18-Y3ENG.js.
-NAMES.celeste='Celeste'; NAMES.pip='Pip'; NAMES.pen='The Silver Pen'; NAMES.mirror='???';
+NAMES.finn='Finn'; NAMES.celeste='Celeste'; NAMES.pip='Pip'; NAMES.pen='The Silver Pen'; NAMES.mirror='???';
 Object.assign(CAST,{
  celeste:{cast:['Serena','Kate','Samantha'],pitch:1.2,rate:1.0},
+ finn:{cast:['Tom','Alex','Evan','Aaron'],pitch:1.4,rate:1.04},
  pip:{cast:['Samantha','Ava'],pitch:2.0,rate:1.15},
  pen:{cast:['Daniel','Moira','Samantha'],pitch:.75,rate:.84},
  mirror:{cast:['Ava','Samantha','Zoe'],pitch:.95,rate:.9},
 });
 // Celeste and Pip: painted pictures are hooked up in 19-Y3ART.js (these colors are the fallback)
-Object.assign(HAIR,{celeste:'#e9ecef'}); Object.assign(ROBE,{celeste:'#1971c2'}); Object.assign(TRIM,{celeste:'#d0ebff'});
+Object.assign(HAIR,{celeste:'#e9ecef'}); Object.assign(ROBE,{celeste:'#1971c2'}); Object.assign(TRIM,{celeste:'#d0ebff',finn:'#ffd43b'}); Object.assign(HAIR,{finn:'#e9c46a'}); Object.assign(ROBE,{finn:'#a61e4d'});
 if(!DRAGONS.pip) DRAGONS.pip=Object.assign({},DRAGONS.thistle,{c:'#c08a4a',wing:'#f1dcb8',horn:'#ffd43b',belly:'#fff4e0'});
 const PEN_SVG=(x=700,y=300,s=1,o={})=>`<g transform="translate(${x},${y}) scale(${s}) rotate(${o.rot??-30})"><g class="float"><ellipse cx="0" cy="0" rx="120" ry="60" fill="url(#warm)" opacity="${o.dark?.15:.55}"/><path d="M-10 -120Q40 -150 70 -190Q60 -110 14 -70Z" fill="#e9ecef" stroke="#adb5bd" stroke-width="3"/><path d="M-10 -120L14 -70" stroke="#adb5bd" stroke-width="2"/><rect x="-12" y="-80" width="24" height="150" rx="10" fill="${o.dark?'#495057':'#ced4da'}" stroke="#868e96" stroke-width="3"/><rect x="-12" y="-20" width="24" height="10" fill="#7048e8"/><path d="M-12 70L0 110L12 70Z" fill="#343a40"/>${o.eye?`<ellipse cx="0" cy="-40" rx="7" ry="9" fill="#b197fc" filter="url(#glow)"/>`:''}</g></g>`;
 const PEN=(x=700,y=300,s=1,o={})=>{ const A=typeof Y3ART!=='undefined'&&Y3ART.pen[o.eye?'pen-awake':'pen']; if(!A) return PEN_SVG(x,y,s,o); const h=380*s*(o.eye?1.1:1), w=h*A[0]/A[1];
@@ -151,12 +152,26 @@ Y3.TREASURE_TXT=['a silver button','a griffin feather','a blue star pin from Cel
 const s3=(bg,list,x)=>sc(bg,list,x);
 Y3.STORIES={
  // ---------- Chapter 1
- y3back:done=>{ playStory([
+ y3back:done=>{ const fb=(n,f)=>s3('gate',[['nora',300,250,1,n],['finn',720,270,.95,{...f,flip:true}]]); playStory([
   say(null,"This year, Nora doesn't arrive by paper-bird carriage. She arrives on Ember's back, holding on tight, her hair streaming in the wind.",s3('gate',[],D2(512,300,.9,{fly:true,expr:'happy'})),{sfx:'whoosh'}),
   say('mei',"NORA! You're RIDING her? That is the coolest thing I have ever seen in my whole life!",s3('gate',[['mei',250,280,.9,{expr:'wow',arm:'wave'}],['nora',600,250,1,{arm:'wave',expr:'happy'}]],D2(860,330,.6,{expr:'happy'}))),
   say('opal',"Show-off. …Can I pet her later?",s3('gate',[['opal',250,270,.95,{expr:'happy'}],['nora',600,250,1,{expr:'happy'}]])),
   say('nora',"Of course! She likes it right behind the horns. Opal, you look happy. Like, really happy.",s3('gate',[['opal',250,270,.95,{expr:'happy'}],['nora',600,250,1,{expr:'happy'}]])),
   say('opal',"I am. For the first time, I came back to a school where I have friends.",s3('gate',[['opal',250,270,.95,{expr:'happy'}],['nora',600,250,1,{expr:'happy'}]])),
+  ...(!Y2ART.f.finn?[]:[
+  say(null,"THUMP. Something crashes into Nora's back. A boy with messy blond hair is sitting on the ground, surrounded by spilled books. Every single one is about dragons.",fb({expr:'wow'},{expr:'sad'}),{sfx:'whoosh'}),
+  say('finn',"Sorry! Sorry! I'm Finn. I'm new. I was looking up at your dragon, and I forgot to look where my feet were going.",fb({expr:'wow'},{expr:'sad'})),
+  say('finn',"Is that really Ember? Does she breathe real fire? Does she like apples? …Sorry. My mom says I ask too many questions.",fb({expr:'happy'},{expr:'wow'})),
+  say(null,"Some kids are pointing at Finn's books and laughing. Finn's ears go pink. What should Nora do?",fb({expr:'sad'},{expr:'sad'}),{choices:[
+   {t:"😆 Laugh along with everybody",ok:false,why:"Finn looks down at his shoes. Being new is already hard. Laughing makes it harder. Try again."},
+   {t:"🤝 Help him pick up his books",ok:true,reply:[
+    say('nora',"Here, let me help. I love dragon books too. And there's no such thing as too many questions.",fb({arm:'wave',expr:'happy'},{expr:'wow'})),
+    say('nora',"Ember loves being petted right behind her horns. She's really gentle with her friends.",fb({expr:'happy'},{expr:'happy'})),
+    say('finn',"Behind the horns! I'm writing that down! Nora… could I sit with you at the feast? I don't know anybody yet.",fb({expr:'happy'},{expr:'wow'})),
+    say('nora',"Of course you can. Now you know me. And Mei, and Opal, and Ember too.",fb({arm:'wave',expr:'happy'},{expr:'happy'})),
+   ]},
+   {t:"😶 Pretend she didn't see",ok:false,why:"Nobody gets hurt that way, but Finn is still alone on the ground. Nora can do something kind. Try again."},
+  ]})]),
   say('prof',"Welcome, third-years! A little news before the feast. Ms. Wick has become our new Deputy Head.",s3('gate',[['prof',330,250,1,{arm:'wave'}],['wick',700,260,1,{expr:'happy'}]])),
   say('wick',"Thank you, Professor. This year, you will write whole phrases. And remember: your handwriting is yours. Nobody else can write it for you.",s3('gate',[['prof',330,250,1,{}],['wick',700,260,1,{expr:'happy'}]])),
   say(null,"Nora thinks about Wren's perfect letter. For some reason, Ms. Wick's words make her shiver a little.",s3('gate',[['nora',512,250,1.05,{expr:'sad'}]])),
@@ -216,6 +231,14 @@ Y3.STORIES={
   say('opal',"Shh, shh. It's okay, little one. I'm here. Nobody's going to hurt you.",s({expr:'happy'},{expr:'happy',arm:'hold'},PIP(620,400,.45,{expr:'closed'}))),
   say('nora',"Opal, she likes you! I think she thinks you're her mom.",s({expr:'happy'},{expr:'wow'},PIP(620,400,.45,{expr:'closed'}))),
   say('opal',"Me? Nobody ever picks me first. …Pip. Her name is Pip. Help me calm her down?",s({expr:'happy'},{expr:'happy'},PIP(620,400,.45,{expr:'happy'}))),
+  ...(!Y2ART.f.finn?[]:(()=>{ const f3=(n,o,f,x)=>s3('roost',[['nora',230,250,1,n],['opal',530,270,1,o],['finn',830,270,.95,{...f,flip:true}]],x); return [
+  say(null,"Footsteps race up the stairs. It's Finn, out of breath, hugging a big dragon book to his chest.",f3({expr:'wow'},{expr:'wow'},{expr:'wow'},PIP(530,420,.4,{expr:'closed'})),{sfx:'whoosh'}),
+  say('finn',"Is that a GRIFFIN? A real baby griffin? My book says griffins hum when they feel safe! …Sorry. Is that too many questions?",f3({expr:'happy'},{expr:'wow'},{expr:'wow'},PIP(530,420,.4,{expr:'closed'}))),
+  say('opal',"No. That's actually really helpful. Everybody, hum with me. Softly.",f3({expr:'happy'},{expr:'happy',arm:'hold'},{expr:'happy'},PIP(530,420,.4,{expr:'closed'}))),
+  say(null,"Nora, Opal and Finn hum together. Pip's feathers stop shaking. She yawns, and falls asleep with her beak resting on Finn's shoe.",f3({expr:'happy'},{expr:'happy'},{expr:'wow'},PIP(700,430,.4,{expr:'closed'}))),
+  say('finn',"She picked my shoe! Nora, this is the best day of my whole life.",f3({expr:'happy'},{expr:'happy'},{expr:'happy'},PIP(700,430,.4,{expr:'closed'}))),
+  ]; })()),
+
  ],done); },
  y3flight:done=>{ const s=(n,b,x)=>s3('field',[['nora',300,250,1,n],['bree',740,260,1,{...b,flip:true}]],x); playStory([
   say('bree',"All right, Nora. Ember's big enough to carry you properly now. Today's lesson: a real flight. Hold on with your knees, not your hands.",s({expr:'wow'},{arm:'wave'})),
@@ -331,7 +354,11 @@ Y3.STORIES={
    {t:"🤝 “Thanks for telling me. Hold my hand. We'll count the steps together.”",ok:true,reply:[
     say('nora',"Thank you for telling me. Everyone's scared of something. Hold my hand, and don't look down. We'll count the steps together. One… two…",s({arm:'wave',expr:'happy'},{expr:'wow'})),
     say('celeste',"…three… four… five. Okay. Okay, I can do this.",s({expr:'happy'},{expr:'happy'})),
-    say(null,"Outside the window, Ember flies in slow circles, keeping watch. Pip rides on her back, with Opal, Wren and Mei holding on tight.",s({expr:'happy'},{expr:'happy'},D2(860,200,.4,{fly:true,expr:'happy'}))),
+    say(null,"Outside the window, Ember flies in slow circles, keeping watch. Pip rides on her back, with Opal, Wren"+(Y2ART.f.finn?", Mei and Finn":" and Mei")+" holding on tight.",s({expr:'happy'},{expr:'happy'},D2(860,200,.4,{fly:true,expr:'happy'}))),
+    ...(!Y2ART.f.finn?[]:[
+    say('finn',"You can do it, Celeste! My book says the top of a clock tower is the best view in the whole school! …Sorry, I'm shouting. I'm on a DRAGON!",s({expr:'happy'},{expr:'happy'},D2(860,200,.4,{fly:true,expr:'happy'}))),
+    say('celeste',"…Fifty-one, fifty-two. Okay. He's loud. But he's kind of right. Keep counting, Nora.",s({expr:'happy'},{expr:'happy'})),
+    ]),
    ]},
    {t:"🏃 “Then wait here. I'll go up alone.”",ok:false,why:"Nora promised herself she wouldn't face this alone. And Celeste needs a friend, not to be left behind. Try again."},
   ]}),

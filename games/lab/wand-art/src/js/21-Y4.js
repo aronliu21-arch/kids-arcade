@@ -4,7 +4,9 @@
 const N=NAMES.nora, BOY=N!=='Nora';
 const H=BOY?{she:'he',She:'He',her:'his',Her:'His',him:'him',herself:'himself',girl:'boy',GIRL:'BOY'}:{she:'she',She:'She',her:'her',Her:'Her',him:'her',herself:'herself',girl:'girl',GIRL:'GIRL'};
 const CUR=BOY?'handwriting':'cursive';
-NAMES.mirror=`Mirror ${N}`; NAMES.echo='Echo'; NAMES.spirit=NAMES.spirit||'The Whisper';
+NAMES.mirror=`Mirror ${N}`; NAMES.theo='Theo';
+CAST.theo={cast:['Aaron','Tom','Alex','Evan','Daniel'],pitch:1.2,rate:.98};
+Object.assign(HAIR,{theo:'#212529'}); Object.assign(ROBE,{theo:'#5f6f94'}); Object.assign(TRIM,{theo:'#ced4da'}); NAMES.echo='Echo'; NAMES.spirit=NAMES.spirit||'The Whisper';
 CAST.echo=CAST.mirror;
 const s4=(bg,list,x)=>sc(bg,list,x||'');
 // big, grown-up Ember (painted art comes later; until then the Year 3 picture, bigger and glowing)
@@ -198,6 +200,13 @@ Y4.STORIES={
    {t:`🤫 “Hide them. Nobody needs to know.”`,ok:false,why:`Remember Year 2? Heavy secrets aren't meant to be carried alone. Try again.`},
    {t:`📣 “Show my friends in the morning.”`,ok:true,reply:[
     say('nora',`I'm not carrying this alone. Tomorrow, I'm showing everyone.`,s({arm:'wand',expr:'smirk'})),
+    ...(!Y2ART.f.theo?[]:(()=>{ const t=(n,o)=>s4('room',[['nora',300,250,1,n],['theo',720,270,.95,{...o,flip:true}]]); return [
+    say(null,`Knock, knock. A quiet boy with neat black hair and round glasses peeks around the door. It's Theo, from the room across the hall. He's holding a little magnifying glass.`,t({expr:'wow'},{expr:'happy'})),
+    say('theo',`Sorry. I saw the notes sliding under your door. Can I look at them? I'm good with handwriting. It's sort of my hobby.`,t({expr:'happy',arm:'hold'},{expr:'happy'})),
+    say('theo',`Look closely. Your real letters lean forward, like they're walking. These ones lean backward. It's like somebody copied your writing… in a mirror.`,t({expr:'wow'},{expr:'wow'})),
+    say('nora',`In a mirror? Theo, you're like a real handwriting detective!`,t({expr:'happy',arm:'wave'},{expr:'wow'})),
+    say('theo',`…Nobody has ever called me that before. I like it. I'll help you find out who wrote them.`,t({expr:'happy'},{expr:'happy'})),
+    ]; })()),
     say(null,`On the shelf, the lavender lamp flickers, as if the Whisper inside is nodding.`,s({expr:'happy'},LAMP(820,330,.6))),
    ]},
    {t:`🔥 “Burn them.”`,ok:false,why:`Burning them would also burn the clues. Try again.`},
@@ -230,6 +239,12 @@ Y4.STORIES={
     say('celeste',`Okay. What did I tell you on the clock tower stairs, last year?`,s({expr:'happy'})),
     say('nora',`That you're scared of heights. And we counted the steps together. One, two, three…`,s({expr:'happy'})),
     say('celeste',`It's you. It's really you. That one wasn't in any diary.`,s({expr:'happy'})),
+    ...(!Y2ART.f.theo?[]:(()=>{ const t=(n,o,c)=>s4('common',[['nora',240,250,1,n],['theo',520,270,.95,o],['celeste',800,270,.95,{...c,flip:true}]]); return [
+    say('theo',`One more test. Not because I don't believe you. So we can ALWAYS tell. ${N}, write your name on this card.`,t({expr:'happy',arm:'hold'},{expr:'happy'},{expr:'happy'})),
+    say(null,`${N} writes ${H.her} name. Theo holds it next to one of the fake notes and looks through his magnifying glass.`,t({arm:'hold'},{expr:'wow'},{expr:'wow'})),
+    say('theo',`Same letters. But yours lean forward, like they're walking. The copy's lean backward. If we ever get a note, we check the lean.`,t({expr:'wow'},{expr:'happy'},{expr:'happy'})),
+    say('celeste',`A secret handwriting test. Theo, that's genius.`,t({expr:'happy'},{expr:'wow'},{expr:'happy'})),
+    ]; })()),
    ]},
    {t:`🏃 “Forget it. I'll catch ${H.him} by myself.”`,ok:false,why:`${N} learned this lesson three years in a row: don't do it alone. Try again.`},
   ]}),
@@ -294,6 +309,11 @@ Y4.STORIES={
   say('nora',`Then how do I beat ${H.him}?`,s({expr:'sad'},{arm:'wand'})),
   say('celeste',`Do something new. Something you've never done. ${H.She} can only copy the past. ${H.She} can't copy who you are becoming.`,s({expr:'wow'},{expr:'happy',arm:'wand'})),
   say('celeste',`Let's practice. I'll copy every move you make. You surprise me.`,s({arm:'wand',expr:'smirk'},{arm:'wand',expr:'smirk'})),
+  ...(!Y2ART.f.theo?[]:(()=>{ const t=(n,c,o)=>s4('arena',[['nora',240,250,1,n],['celeste',530,270,.95,c],['theo',810,270,.95,{...o,flip:true}]]); return [
+  say(null,`Theo is sitting at the edge of the duel ring with a notebook full of ${N}'s old spell cards.`,t({arm:'wand'},{arm:'wand'},{expr:'happy',arm:'hold'})),
+  say('theo',`A detective tip. The copy learned your writing from the diary, from second year. But your letters have changed since then. Look how much rounder your loops are now.`,t({expr:'wow'},{expr:'happy'},{expr:'happy',arm:'hold'})),
+  say('theo',`So write the way you write NOW. The copy has never seen that ${N}.`,t({expr:'smirk',arm:'wand'},{expr:'happy'},{expr:'happy'})),
+  ]; })()),
  ],done); },
  y4drillPre:done=>playStory([
   say('celeste',`Copycat drill! Every spell you cast, I'll cast right back. Ready?`,s4('arena',[['nora',300,250,1,{arm:'wand'}],['celeste',720,270,1,{arm:'wand',flip:true}]])),
@@ -380,7 +400,11 @@ Y4.STORIES={
   say('mirror',`My own name… Echo. Because I started as an echo of you. But echoes can sing their own songs, can't they?`,s([['nora',300,250,1,{expr:'happy'}]],MIRROR(720,250,1,{expr:'happy',arm:'wave',flip:true})),{sfx:'gold'}),
   say('echo',`I'm going to travel. Fill a brand new diary. With my own days, this time. Will you… write to me?`,s([['nora',300,250,1,{expr:'happy'}]],MIRROR(720,250,1,{arm:'wave',flip:true}))),
   say('nora',`Every week. In my own ${CUR}. So you'll always know it's really me.`,s([['nora',300,250,1,{expr:'happy',arm:'wave'}]],MIRROR(720,250,1,{arm:'wave',flip:true}))),
-  say(null,`And so, one by one, the fourth-years step up to the Great Book of Inkwell, and write their names in their own real handwriting.`,s([['opal',180,270,.85,{expr:'happy'}],['celeste',370,270,.85,{expr:'happy'}],['nora',560,250,1,{expr:'happy',arm:'wand'}],['wren',760,270,.85,{expr:'happy'}],['mei',920,280,.8,{expr:'happy',flip:true}]]),{sfx:'fanfare'}),
+  say(null,`And so, one by one, the fourth-years step up to the Great Book of Inkwell, and write their names in their own real handwriting.`,s(Y2ART.f.theo?[['opal',130,270,.8,{expr:'happy'}],['celeste',290,270,.8,{expr:'happy'}],['nora',470,250,1,{expr:'happy',arm:'wand'}],['theo',650,270,.8,{expr:'happy'}],['wren',800,270,.8,{expr:'happy'}],['mei',940,280,.75,{expr:'happy',flip:true}]]:[['opal',180,270,.85,{expr:'happy'}],['celeste',370,270,.85,{expr:'happy'}],['nora',560,250,1,{expr:'happy',arm:'wand'}],['wren',760,270,.85,{expr:'happy'}],['mei',920,280,.8,{expr:'happy',flip:true}]]),{sfx:'fanfare'}),
+  ...(!Y2ART.f.theo?[]:[
+  say(null,`Theo writes his name very slowly and very neatly. Then he looks at ${N}'s name, just above his, and smiles.`,s([['nora',300,250,1,{expr:'happy'}],['theo',720,270,.95,{expr:'happy',flip:true}]])),
+  say('theo',`Leaning forward. Like it's walking. That's how I know it's really you. Best case I ever solved, ${N}.`,s([['nora',300,250,1,{expr:'happy',arm:'wave'}],['theo',720,270,.95,{expr:'happy',arm:'hold',flip:true}]])),
+  ]),
   say('prof',`Graduates of Inkwell Academy! Four years ago, some of you couldn't join two letters together. Today, you are wizards. Hats in the air!`,s([['prof',512,250,1.05,{arm:'wave',expr:'happy'}]]),{sfx:'fanfare'}),
   say('wick',`${N}. You learned that your handwriting is yours. That secrets are lighter when you share them. And that even a copy deserves kindness. I'm so proud of you.`,s([['nora',300,250,1,{expr:'happy'}],['wick',720,260,1,{expr:'happy',flip:true}]])),
  ],done); },

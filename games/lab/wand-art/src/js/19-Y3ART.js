@@ -2,6 +2,8 @@
 // Painted Year 3 pictures (Gemini watercolor). Built from tools in the art chat; dims are [width,height] of each webp.
 const Y3ART={pen:{"pen": [202, 484], "pen-awake": [195, 488], "pen2": [472, 536]},mirror:{"smirk": [174, 527], "wave": [197, 526], "brave": [247, 506], "sad": [132, 522]}};
 Object.assign(Y2ART.f,{celeste:[277,514,330]});
+Object.assign(Y2ART.f,{finn:[285,520,310]}); Object.assign(Y2ART.femo,{"finn-sad":[221,520],"finn-wow":[248,520]}); // Finn (Year 3 boy), Gemini watercolor
+Object.assign(Y2ART.f,{theo:[210,520,305]}); Object.assign(Y2ART.femo,{"theo-sad":[199,520],"theo-wow":[244,520]}); // Theo (Year 4 boy), Gemini watercolor
 Object.assign(Y2ART.femo,{"celeste-sad": [223, 495], "celeste-wow": [356, 497]});
 Object.assign(Y2ART.drag,{pip:[587,496,400],'pip-fly':[610,537,420]});
 DRAGONS['pip-fly']=DRAGONS.pip;

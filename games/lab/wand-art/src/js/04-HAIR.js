@@ -18,8 +18,21 @@ const FRIEND_ART={mei:[105,190,300],iris:[113,190,300],sunny:[148,191,300],juni:
 const FRIEND_EMO={'mei-sad':[159,285],'iris-sad':[157,283],'sunny-sad':[200,286],'juni-sad':[157,276],'lola-sad':[171,277],'wren-sad':[151,284],'bree-sad':[149,315],'gran-sad':[150,310],'mei-wow':[168,287],'iris-wow':[188,286],'sunny-wow':[204,288],'juni-wow':[158,277],'lola-wow':[172,279],'wren-wow':[152,284],'bree-wow':[190,316],'gran-wow':[174,310]};
 const Y2ART={nora:{},f:{},femo:{},drag:{},foe:{}}; // filled in by the Year 2 art
 function y2(){ return ((S&&S.year)||1)>=2; }
-function fArt(who){ if((y2()||!FRIEND_ART[who])&&Y2ART.f[who]) return [Y2ART.f[who],'f2-']; if(FRIEND_ART[who]) return [FRIEND_ART[who],'f-']; return null; }
-function fEmo(key){ const w0=key.split('-')[0]; if((y2()||!FRIEND_ART[w0])&&Y2ART.f[w0]) return Y2ART.femo[key]?[Y2ART.femo[key],'f2-']:null; return FRIEND_EMO[key]?[FRIEND_EMO[key],'f-']:null; }
+// Students use the newest available portrait for their current school year.
+const STUDENT_H=[300,315,346,368];
+const STUDENTS=new Set(['mei','iris','wren','sunny','juni','opal','celeste','finn','theo']);
+const STUDENT_ART=[null,null,{"f":{"mei":[229,520,0],"iris":[231,520,0],"wren":[222,520,5],"sunny":[392,520,0],"juni":[291,520,0],"opal":[357,520,-3],"celeste":[279,520,12],"finn":[296,520,-8]},"femo":{"mei-sad":[230,520],"mei-wow":[228,520],"iris-sad":[231,520],"iris-wow":[231,520],"wren-sad":[217,520],"wren-wow":[218,520],"sunny-sad":[391,520],"sunny-wow":[392,520],"juni-sad":[291,520],"juni-wow":[291,520],"opal-sad":[352,520],"opal-wow":[353,520],"celeste-sad":[276,520],"celeste-wow":[279,520],"finn-sad":[295,520],"finn-wow":[294,520]}},{"f":{"mei":[188,520,0],"iris":[190,520,0],"wren":[186,520,5],"sunny":[293,520,0],"juni":[217,520,0],"opal":[258,520,-3],"celeste":[228,520,12],"finn":[226,520,-8],"theo":[199,520,-12]},"femo":{"mei-sad":[189,520],"mei-wow":[188,520],"iris-sad":[190,520],"iris-wow":[189,520],"wren-sad":[184,520],"wren-wow":[187,520],"sunny-sad":[293,520],"sunny-wow":[296,520],"juni-sad":[217,520],"juni-wow":[219,520],"opal-sad":[262,520],"opal-wow":[261,520],"celeste-sad":[228,520],"celeste-wow":[228,520],"finn-sad":[228,520],"finn-wow":[227,520],"theo-sad":[199,520],"theo-wow":[199,520]}}];
+for(let i=2;i<STUDENT_ART.length;i++) for(const dim of Object.values(STUDENT_ART[i].f)) dim[2]+=STUDENT_H[i];
+function friendSet(who){
+ if(STUDENTS.has(who)) for(let i=kidYr()-1;i>=2;i--){
+  const set=STUDENT_ART[i]; if(set&&set.f[who]) return [set.f,set.femo,'f'+(i+1)+'-'];
+ }
+ if((y2()||!FRIEND_ART[who])&&Y2ART.f[who]) return [Y2ART.f,Y2ART.femo,'f2-'];
+ if(FRIEND_ART[who]) return [FRIEND_ART,FRIEND_EMO,'f-'];
+ return null;
+}
+function fArt(who){ const set=friendSet(who); if(!set)return null; return [set[0][who],set[2]]; }
+function fEmo(key){ const set=friendSet(key.split('-')[0]); return set&&set[1][key]?[set[1][key],set[2]]:null; }
 function girl(who,x,y,s,o={}){
  const FA=fArt(who);
  if(FA&&window.NORA_ART!==false){ const ek=who+'-'+(o.expr==='sad'?'sad':o.expr==='wow'?'wow':''); const EM=fEmo(ek); const emo=EM&&EM[0]; const pre=EM?EM[1]:FA[1]; const [iw,ih,h]=emo?[emo[0],emo[1],FA[0][2]]:FA[0], w=h*iw/ih;
