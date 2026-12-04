@@ -68,7 +68,8 @@
       if (busy) cancelNow();
       const list = (parts || []).map(([t, l]) => [clean(t), l || langOf(t)]).filter(([t]) => /[\p{L}\p{N}]/u.test(t));
       if (!list.length) { opts.onEnd && setTimeout(opts.onEnd, 50); return; }
-      whenVoices(() => setTimeout(() => {
+      const wait = Math.max(0, 120 - (performance.now() - lastCancel));
+      const run = () => {
         if (token !== seq) return; // a newer sentence or stop() came first
         try { speechSynthesis.resume(); } catch (e) {}
         const us = list.map(([t, l], k) => { const u = utter(t, l, opts.pitch, opts); live.add(u);
@@ -78,7 +79,11 @@
         us.forEach(u => speechSynthesis.speak(u));
         // Safari sometimes drops the first sentence silently: if nothing started after 1.5 s, say it once more
         setTimeout(() => { if (token === seq && !us[0].__started && !speechSynthesis.speaking) { cancelNow(); setTimeout(() => { if (token === seq) us.forEach(u => speechSynthesis.speak(u)); }, 120); } }, 1500);
-      }, Math.max(0, 120 - (performance.now() - lastCancel))));
+      };
+      // iPhone/iPad only allow speech that starts inside a tap, until one sentence has played: so speak right away
+      // (still inside the tap) whenever nothing needs waiting for; otherwise wait for the voices / the gap.
+      let ready = false; try { ready = speechSynthesis.getVoices().length > 0; } catch (e) {}
+      if (ready && !wait) run(); else whenVoices(() => setTimeout(run, wait));
     } catch (e) {}
   }
   const say = (text, opts) => sayParts([[text, langOf(clean(text))]], opts);
@@ -98,6 +103,12 @@
       m.querySelector('#kavDone').onclick = () => m.remove();
     };
     draw(); document.body.appendChild(m);
+  }
+  // Unlock speech on the first touch: a silent word spoken inside the tap lets later sentences play on iOS.
+  if (hasTTS()) {
+    const unlock = () => { document.removeEventListener('pointerdown', unlock, true); document.removeEventListener('touchend', unlock, true);
+      try { if (speechSynthesis.speaking) return; const u = new SpeechSynthesisUtterance('a'); u.volume = 0; u.rate = 2; u.__ka = 1; speechSynthesis.speak(u); } catch (e) {} };
+    document.addEventListener('pointerdown', unlock, true); document.addEventListener('touchend', unlock, true);
   }
   window.KAVoice = { say, sayParts, stop, picker, voiceFor, zhVoices, langOf, castVoice };
   // Older games call speechSynthesis.speak() themselves: give every utterance the shared voice too
