@@ -153,25 +153,36 @@ function scoreInk(text, user, mode) {
     recog = { ok: !beat, lookslike: beat, word: true };
   }
   // print words: check each letter on its own, so a wrong letter (cot for cat) does not pass
+  let lettersOK = false;
   if (mode === 'write' && text.length > 1 && (!recog || recog.ok)) {
+    lettersOK = true;
     // his letters are rarely exactly where the model puts them, so try a few windows around each letter and keep the best match
     const slice = (a, b) => { const part = []; for (const s of U) { let cur = []; for (const p of s) { if (p[0] >= a && p[0] <= b) cur.push(p); else if (cur.length) { part.push(cur); cur = []; } } if (cur.length) part.push(cur); } return part; };
-    for (const lt of L.letters) {
-      if (!GLYPHS[lt.ch] || GLYPHS[lt.ch].punct) continue;
+    // print letters are usually separate strokes: group his strokes by the gaps between them (dots and crosses join their letter)
+    const LT = L.letters.filter(lt => GLYPHS[lt.ch] && !GLYPHS[lt.ch].punct);
+    const groups = [];
+    for (const st of U.filter(s => s.length).map(s => { let a = Infinity, b = -Infinity; for (const p of s) { a = Math.min(a, p[0]); b = Math.max(b, p[0]); } return { s, a, b }; }).sort((x, y) => x.a - y.a)) {
+      const gp = groups[groups.length - 1];
+      if (gp && st.a < gp.b + 0.04) { gp.s.push(st.s); gp.b = Math.max(gp.b, st.b); } else groups.push({ s: [st.s], a: st.a, b: st.b });
+    }
+    const byGap = groups.length === LT.length;
+    for (const lt of LT) {
       const pool = isUpper(lt.ch) ? UPPER : LOWER, c = (lt.x0 + lt.x1) / 2, hw = (lt.x1 - lt.x0) / 2 + 0.12;
       let best = null, any = false;
       let hit = false;
+      if (byGap) { const gs = groups[LT.indexOf(lt)].s; any = true; const ranks = recognize(gs, pool), pos = ranks.findIndex(r => r.ch === lt.ch); if (pos === 0 || (pos < 3 && ranks[pos].d <= ranks[0].d * 1.25)) hit = true; else best = { pos, saw: ranks[0].ch }; }
+      if (!hit)
       win: for (const dx of [0, -0.15, 0.15, -0.3, 0.3]) for (const k of [1, 0.8, 1.25]) {
         const part = slice(c + dx - hw * k, c + dx + hw * k);
         if (!part.length || strokesLen(part) < 0.3) continue; any = true;
         const ranks = recognize(part, pool), pos = ranks.findIndex(r => r.ch === lt.ch);
-        const ok = pos === 0 || (pos < 2 && ranks[pos].d <= ranks[0].d * 1.1);
+        const ok = pos === 0 || (pos < 3 && ranks[pos].d <= ranks[0].d * 1.25);
         if (ok) { hit = true; break win; }
         if (!best || pos < best.pos) best = { pos, saw: ranks[0].ch };
       }
       if (hit) continue;
-      if (!any) { recog = { ok: false, lookslike: null, word: true, missing: lt.ch }; break; }
-      if (best) { recog = { ok: false, lookslike: null, word: true, wrong: lt.ch, saw: best.saw }; break; }
+      if (!any) { lettersOK = false; recog = { ok: false, lookslike: null, word: true, missing: lt.ch }; break; }
+      if (best) { lettersOK = false; recog = { ok: false, lookslike: null, word: true, wrong: lt.ch, saw: best.saw }; break; }
     }
   }
   const dirOK = dir >= 0.6 && startOK;
@@ -184,6 +195,9 @@ function scoreInk(text, user, mode) {
   let stars = score >= 0.8 ? 3 : score >= 0.62 ? 2 : score >= 0.42 ? 1 : 0;
   if (!dirOK) stars = Math.min(stars, 2);                    // right shape, wrong way: still praise, but not perfect
   if (recog && !recog.ok) stars = (recog.wrong || recog.missing) ? 0 : Math.min(stars, shapeScore > 0.75 ? 1 : 0);
+  // Lucas is learning to spell: every letter right and readable means the spell works, even if the handwriting is wobbly
+  res.spelledOK = lettersOK && shapeScore >= 0.25;
+  if (res.spelledOK) stars = Math.max(stars, 1);
   res.stars = stars;
   res.checks = {
     shape: cov >= 0.62 && prec >= 0.6,

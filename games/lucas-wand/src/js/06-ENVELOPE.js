@@ -51,6 +51,12 @@ class Pad{
    g.strokeStyle='rgba(233,215,170,.9)'; g.lineWidth=Math.max(12,U*.32); this.path(s.pts); g.stroke();
    g.strokeStyle='rgba(176,140,80,.85)'; g.lineWidth=2.5; g.setLineDash([3,9]); this.path(s.pts); g.stroke(); g.setLineDash([]); }
   g.restore(); }
+  // free writing: one underscore per letter, so the kid can see how many letters and where each one goes
+  if(GD==='free'&&this.L.letters){ g.save(); g.strokeStyle='rgba(112,72,232,.6)'; g.lineWidth=Math.max(4,U*.07); g.lineCap='round'; const yy=y(-0.3);
+   const LS=this.L.letters.filter(lt=>GLYPHS[lt.ch]&&!GLYPHS[lt.ch].punct), cx=LS.map(lt=>(lt.x0+lt.x1)/2);
+   LS.forEach((lt,i)=>{ const l=i&&cx[i]-cx[i-1]<1.6?(cx[i-1]+cx[i])/2:Math.min(lt.x0,cx[i]-0.35), r=i<LS.length-1&&cx[i+1]-cx[i]<1.6?(cx[i]+cx[i+1])/2:Math.max(lt.x1,cx[i]+0.35), pad=Math.min(0.15,(r-l)*0.18);
+    const a=this.toPx([l+pad,0])[0], b=this.toPx([r-pad,0])[0]; g.beginPath(); g.moveTo(a,yy); g.lineTo(b,yy); g.stroke(); });
+   g.restore(); }
   // arrows + start dots
   if(GD==='full'){
   let num=1; for(const s of this.L.strokes){ if(!s.dot){ let acc=0; for(let i=1;i<s.pts.length-1;i++){ acc+=d2(s.pts[i-1],s.pts[i]); if(acc>.85&&i>4){ acc=0; const [x,yy]=this.toPx(s.pts[i]),[x2,y2]=this.toPx(s.pts[Math.min(s.pts.length-1,i+2)]); const a=Math.atan2(y2-yy,x2-x),r=Math.max(7,U*.13); g.fillStyle='rgba(112,72,232,.75)'; g.beginPath(); g.moveTo(x+Math.cos(a)*r,yy+Math.sin(a)*r); g.lineTo(x+Math.cos(a+2.4)*r,yy+Math.sin(a+2.4)*r); g.lineTo(x+Math.cos(a-2.4)*r,yy+Math.sin(a-2.4)*r); g.fill(); } } }
@@ -70,7 +76,7 @@ class Pad{
   const finish=()=>{ if(done) return; done=true; if(this.demo===me) this.demo=null; try{ this.draw(); }catch(e){} res(); };
   const guard=setTimeout(finish,7000); // safety net: the pad can never stay frozen
   const step=()=>{ if(this.demo!==me){ clearTimeout(guard); return finish(); } me.k+=Math.max(.85,total/106); /* 15% slower demo (v1.3) */ try{ this.draw(); }catch(e){ clearTimeout(guard); return finish(); } if(me.k<total+20) requestAnimationFrame(step); else { clearTimeout(guard); setTimeout(finish,500); } }; step(); }); }
- score(){ const r=scoreInk(this.text,this.strokes,this.guide==='free'?'write':'trace'); if(this.pen){ r.stars=r.score>=.86?3:r.score>=.7?2:r.score>=.5?1:0; } return r; }
+ score(){ const r=scoreInk(this.text,this.strokes,this.guide==='free'?'write':'trace'); if(this.pen){ r.stars=r.score>=.86?3:r.score>=.7?2:r.score>=.5?1:0; } if(r.spelledOK) r.stars=Math.max(r.stars,1); return r; }
 }
 const pad=new Pad($('#padHost'));
 function padScreenPts(){ const r=pad.cv.getBoundingClientRect(); const out=[]; pad.strokes.forEach(s=>s.forEach(p=>{ const [x,y]=pad.toPx(p); out.push([r.left+x,r.top+y]); })); return out; }

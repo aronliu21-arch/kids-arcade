@@ -777,25 +777,36 @@ function scoreInk(text, user, mode) {
     recog = { ok: !beat, lookslike: beat, word: true };
   }
   // print words: check each letter on its own, so a wrong letter (cot for cat) does not pass
+  let lettersOK = false;
   if (mode === 'write' && text.length > 1 && (!recog || recog.ok)) {
+    lettersOK = true;
     // his letters are rarely exactly where the model puts them, so try a few windows around each letter and keep the best match
     const slice = (a, b) => { const part = []; for (const s of U) { let cur = []; for (const p of s) { if (p[0] >= a && p[0] <= b) cur.push(p); else if (cur.length) { part.push(cur); cur = []; } } if (cur.length) part.push(cur); } return part; };
-    for (const lt of L.letters) {
-      if (!GLYPHS[lt.ch] || GLYPHS[lt.ch].punct) continue;
+    // print letters are usually separate strokes: group his strokes by the gaps between them (dots and crosses join their letter)
+    const LT = L.letters.filter(lt => GLYPHS[lt.ch] && !GLYPHS[lt.ch].punct);
+    const groups = [];
+    for (const st of U.filter(s => s.length).map(s => { let a = Infinity, b = -Infinity; for (const p of s) { a = Math.min(a, p[0]); b = Math.max(b, p[0]); } return { s, a, b }; }).sort((x, y) => x.a - y.a)) {
+      const gp = groups[groups.length - 1];
+      if (gp && st.a < gp.b + 0.04) { gp.s.push(st.s); gp.b = Math.max(gp.b, st.b); } else groups.push({ s: [st.s], a: st.a, b: st.b });
+    }
+    const byGap = groups.length === LT.length;
+    for (const lt of LT) {
       const pool = isUpper(lt.ch) ? UPPER : LOWER, c = (lt.x0 + lt.x1) / 2, hw = (lt.x1 - lt.x0) / 2 + 0.12;
       let best = null, any = false;
       let hit = false;
+      if (byGap) { const gs = groups[LT.indexOf(lt)].s; any = true; const ranks = recognize(gs, pool), pos = ranks.findIndex(r => r.ch === lt.ch); if (pos === 0 || (pos < 3 && ranks[pos].d <= ranks[0].d * 1.25)) hit = true; else best = { pos, saw: ranks[0].ch }; }
+      if (!hit)
       win: for (const dx of [0, -0.15, 0.15, -0.3, 0.3]) for (const k of [1, 0.8, 1.25]) {
         const part = slice(c + dx - hw * k, c + dx + hw * k);
         if (!part.length || strokesLen(part) < 0.3) continue; any = true;
         const ranks = recognize(part, pool), pos = ranks.findIndex(r => r.ch === lt.ch);
-        const ok = pos === 0 || (pos < 2 && ranks[pos].d <= ranks[0].d * 1.1);
+        const ok = pos === 0 || (pos < 3 && ranks[pos].d <= ranks[0].d * 1.25);
         if (ok) { hit = true; break win; }
         if (!best || pos < best.pos) best = { pos, saw: ranks[0].ch };
       }
       if (hit) continue;
-      if (!any) { recog = { ok: false, lookslike: null, word: true, missing: lt.ch }; break; }
-      if (best) { recog = { ok: false, lookslike: null, word: true, wrong: lt.ch, saw: best.saw }; break; }
+      if (!any) { lettersOK = false; recog = { ok: false, lookslike: null, word: true, missing: lt.ch }; break; }
+      if (best) { lettersOK = false; recog = { ok: false, lookslike: null, word: true, wrong: lt.ch, saw: best.saw }; break; }
     }
   }
   const dirOK = dir >= 0.6 && startOK;
@@ -808,6 +819,9 @@ function scoreInk(text, user, mode) {
   let stars = score >= 0.8 ? 3 : score >= 0.62 ? 2 : score >= 0.42 ? 1 : 0;
   if (!dirOK) stars = Math.min(stars, 2);                    // right shape, wrong way: still praise, but not perfect
   if (recog && !recog.ok) stars = (recog.wrong || recog.missing) ? 0 : Math.min(stars, shapeScore > 0.75 ? 1 : 0);
+  // Lucas is learning to spell: every letter right and readable means the spell works, even if the handwriting is wobbly
+  res.spelledOK = lettersOK && shapeScore >= 0.25;
+  if (res.spelledOK) stars = Math.max(stars, 1);
   res.stars = stars;
   res.checks = {
     shape: cov >= 0.62 && prec >= 0.6,
@@ -1243,6 +1257,12 @@ class Pad{
    g.strokeStyle='rgba(233,215,170,.9)'; g.lineWidth=Math.max(12,U*.32); this.path(s.pts); g.stroke();
    g.strokeStyle='rgba(176,140,80,.85)'; g.lineWidth=2.5; g.setLineDash([3,9]); this.path(s.pts); g.stroke(); g.setLineDash([]); }
   g.restore(); }
+  // free writing: one underscore per letter, so the kid can see how many letters and where each one goes
+  if(GD==='free'&&this.L.letters){ g.save(); g.strokeStyle='rgba(112,72,232,.6)'; g.lineWidth=Math.max(4,U*.07); g.lineCap='round'; const yy=y(-0.3);
+   const LS=this.L.letters.filter(lt=>GLYPHS[lt.ch]&&!GLYPHS[lt.ch].punct), cx=LS.map(lt=>(lt.x0+lt.x1)/2);
+   LS.forEach((lt,i)=>{ const l=i&&cx[i]-cx[i-1]<1.6?(cx[i-1]+cx[i])/2:Math.min(lt.x0,cx[i]-0.35), r=i<LS.length-1&&cx[i+1]-cx[i]<1.6?(cx[i]+cx[i+1])/2:Math.max(lt.x1,cx[i]+0.35), pad=Math.min(0.15,(r-l)*0.18);
+    const a=this.toPx([l+pad,0])[0], b=this.toPx([r-pad,0])[0]; g.beginPath(); g.moveTo(a,yy); g.lineTo(b,yy); g.stroke(); });
+   g.restore(); }
   // arrows + start dots
   if(GD==='full'){
   let num=1; for(const s of this.L.strokes){ if(!s.dot){ let acc=0; for(let i=1;i<s.pts.length-1;i++){ acc+=d2(s.pts[i-1],s.pts[i]); if(acc>.85&&i>4){ acc=0; const [x,yy]=this.toPx(s.pts[i]),[x2,y2]=this.toPx(s.pts[Math.min(s.pts.length-1,i+2)]); const a=Math.atan2(y2-yy,x2-x),r=Math.max(7,U*.13); g.fillStyle='rgba(112,72,232,.75)'; g.beginPath(); g.moveTo(x+Math.cos(a)*r,yy+Math.sin(a)*r); g.lineTo(x+Math.cos(a+2.4)*r,yy+Math.sin(a+2.4)*r); g.lineTo(x+Math.cos(a-2.4)*r,yy+Math.sin(a-2.4)*r); g.fill(); } } }
@@ -1262,7 +1282,7 @@ class Pad{
   const finish=()=>{ if(done) return; done=true; if(this.demo===me) this.demo=null; try{ this.draw(); }catch(e){} res(); };
   const guard=setTimeout(finish,7000); // safety net: the pad can never stay frozen
   const step=()=>{ if(this.demo!==me){ clearTimeout(guard); return finish(); } me.k+=Math.max(.85,total/106); /* 15% slower demo (v1.3) */ try{ this.draw(); }catch(e){ clearTimeout(guard); return finish(); } if(me.k<total+20) requestAnimationFrame(step); else { clearTimeout(guard); setTimeout(finish,500); } }; step(); }); }
- score(){ const r=scoreInk(this.text,this.strokes,this.guide==='free'?'write':'trace'); if(this.pen){ r.stars=r.score>=.86?3:r.score>=.7?2:r.score>=.5?1:0; } return r; }
+ score(){ const r=scoreInk(this.text,this.strokes,this.guide==='free'?'write':'trace'); if(this.pen){ r.stars=r.score>=.86?3:r.score>=.7?2:r.score>=.5?1:0; } if(r.spelledOK) r.stars=Math.max(r.stars,1); return r; }
 }
 const pad=new Pad($('#padHost'));
 function padScreenPts(){ const r=pad.cv.getBoundingClientRect(); const out=[]; pad.strokes.forEach(s=>s.forEach(p=>{ const [x,y]=pad.toPx(p); out.push([r.left+x,r.top+y]); })); return out; }
@@ -3919,7 +3939,7 @@ renderYears();
  setTimeout(report,2500);
 })();
 </script>
-<div id="kaVer" data-v="1.17" data-d="2026-12-03" style="position:fixed;left:8px;bottom:6px;z-index:2147483000;pointer-events:none;font:700 11px/1.2 system-ui,sans-serif;color:#000;opacity:.7;background:#fffc;padding:3px 8px;font-size:12px;border-radius:999px">v1.17 · 2026-12-03</div>
+<div id="kaVer" data-v="1.18" data-d="2026-12-03" style="position:fixed;left:8px;bottom:6px;z-index:2147483000;pointer-events:none;font:700 11px/1.2 system-ui,sans-serif;color:#000;opacity:.7;background:#fffc;padding:3px 8px;font-size:12px;border-radius:999px">v1.18 · 2026-12-03</div>
 <script>(function(){var e=document.getElementById('kaVer');function go(){setTimeout(function(){if(e)e.style.display='none';},400);removeEventListener('pointerdown',go,true);}addEventListener('pointerdown',go,true);})();</script>
 </body>
 </html>
