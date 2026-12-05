@@ -58,7 +58,8 @@ function makeFog(def) { const wi = worldIndex(), boss = !!def.boss; const hp = M
     const stage = CHAPTER_TWO.indexOf(G.world);
     const health = (boss ? 440 : 205) + stage * (boss ? 100 : 42) +
       Math.max(0, S.lv - WORLDS[G.world].lvl) * (boss ? 10 : 5);
-    return { ...def, hp: health, max: health, atk: (boss ? 25 : 18) + 4 * stage,
+    const scaled = Math.round(health * (supportLumi() ? (boss ? 1.12 : 1.08) : 1));
+    return { ...def, hp: scaled, max: scaled, atk: (boss ? 25 : 18) + 4 * stage,
       xp: (boss ? 300 : 130) + stage * 40, gold: (boss ? 240 : 65) + stage * 30, advanced: true };
   } return Object.assign({}, def, { hp, max: hp, atk: 3 + 2.5 * wi + (boss ? 2 : 0), xp: (10 + 6 * wi) * (boss ? 3 : 1), gold: (8 + 5 * wi) * (boss ? 4 : 1) }); }
 function makeWild() { const w = WORLDS[G.world], sp = w.wild[Math.floor(Math.random() * w.wild.length)], wi = G.world === 'hub' ? 0.6 : worldIndex(); const hp = Math.round(16 + 9 * wi); return { wild: true, sp, name: SPECIES[sp].name, el: SPECIES[sp].el, lv: w.wildLv, hp, max: hp, atk: 3 + 2.2 * wi, xp: Math.round(8 + 5 * wi), gold: 0 }; }
@@ -80,7 +81,7 @@ async function beginBattle(e, ent) {
   G.busy = true; Snd.play('battle');
   await tween(0.35, k => { G.fade = k; });
   G.mode = 'battle'; G.parts = [];
-  G.B = { e, ent, subject: WORLDS[G.world].subject, hx: -300, ex: 300, lx: 0, eHit: 0, hHit: 0, shake: 0, eScale: 1, orb: null, lock: true, swing: 0, rest: [0, 0, 0, 0], fx: null, lastAnimations: {}, comboUsed: false, chill: false, guard: (ARMORS[S.armor].perks || []).includes('guard') };
+  G.B = { e, ent, support: chapterTwo(G.world) ? supportLumi() : null, sx: 0, subject: WORLDS[G.world].subject, hx: -300, ex: 300, lx: 0, eHit: 0, hHit: 0, shake: 0, eScale: 1, orb: null, lock: true, swing: 0, rest: [0, 0, 0, 0], fx: null, lastAnimations: {}, comboUsed: false, chill: false, guard: (ARMORS[S.armor].perks || []).includes('guard') };
   setMood(e.wild ? 'surprised' : 'determined', 1.6); $('battle').hidden = false; showHUD(false); setLog(e.advanced ? 'Alternate hero and Lumi attacks. Guard when the enemy charges.' : e.wild ? `A wild ${e.name} jumped out of the grass!` : e.boss ? `${e.name} blocks the way!` : `A ${e.name} drifts closer…`); renderMoves();
   tween(0.5, k => { G.B.hx = -300 * (1 - k); G.B.ex = 300 * (1 - k); });
   await tween(0.35, k => { G.fade = 1 - k; });
@@ -89,11 +90,18 @@ async function beginBattle(e, ent) {
 function playFx(name, s, t, dur) { const B = G.B; return tween(dur, k => { if (G.B === B) B.fx = k < 1 ? { name, k, s, t } : null; }); }
 // Choose which learned skill to use. Stronger skills rest for a few turns after each use.
 function movePanel() {
-  const B = G.B, l = activeLumi(), sp = SPECIES[l.sp], m = elemMult(sp.el, B.e.el), icon = { fire: '🔥', water: '💧', leaf: '🍃', star: '⭐' }[sp.el];
-  let h = `<h2>${icon} ${lumiName(l)}'s skills</h2><div class="rows">`;
-  MOVES[l.sp].forEach((name, t) => { const known = l.lv >= MOVE_LV[t], rest = B.rest[t]; h += `<div class="row${known ? '' : ' locked'}"><span class="ri">${'★'.repeat(t + 1)}</span><div><b>${known ? name : '???'}</b><small>${known ? `Power ${movePower(l, t)}${m > 1 ? ' · strong against this foe' : m < 1 ? ' · weak against this foe' : ''}${MOVE_REST[t] ? ` · rests ${MOVE_REST[t]} turns after use` : ''}` : `Learns at Level ${MOVE_LV[t]}`}</small></div>${!known ? '<em class="lock">🔒</em>' : rest ? `<em class="lock">Ready in ${rest}</em>` : `<button data-tier="${t}">Use</button>`}</div>`; });
-  const p = openPanel(h + '</div>');
-  $('panelBody').querySelectorAll('[data-tier]').forEach(b => b.addEventListener('click', () => { Snd.play('tap'); closePanel(+b.dataset.tier); }));
+  const B = G.B, lead = activeLumi(), support = B.support;
+  let h = `<h2>${support ? 'Choose one Lumi skill' : lumiName(lead) + '’s skills'}</h2>`;
+  if (support) h += '<p class="hint">Both Lumis share skill cooldowns. Support attacks deal 70% power.</p>';
+  for (const [l, isSupport] of [[lead, false], ...(support ? [[support, true]] : [])]) {
+    const sp = SPECIES[l.sp], m = elemMult(sp.el, B.e.el), icon = { fire: '🔥', water: '💧', leaf: '🍃', star: '⭐' }[sp.el];
+    if (support) h += `<h3>${icon} ${lumiName(l)} · ${isSupport ? 'Support' : 'Lead'}</h3>`;
+    h += '<div class="rows">';
+    MOVES[l.sp].forEach((name, t) => { const known = l.lv >= MOVE_LV[t], rest = B.rest[t]; h += `<div class="row${known ? '' : ' locked'}"><span class="ri">${'★'.repeat(t + 1)}</span><div><b>${known ? name : '???'}</b><small>${known ? `Power ${Math.round(movePower(l, t) * (isSupport ? .7 : 1))}${m > 1 ? ' · strong against this foe' : m < 1 ? ' · weak against this foe' : ''}${MOVE_REST[t] ? ` · rests ${MOVE_REST[t]} turns after use` : ''}` : `Learns at Level ${MOVE_LV[t]}`}</small></div>${!known ? '<em class="lock">🔒</em>' : rest ? `<em class="lock">Ready in ${rest}</em>` : `<button data-tier="${t}" data-caster="${isSupport ? "support" : "lead"}">Use</button>`}</div>`; });
+    h += '</div>';
+  }
+  const p = openPanel(h);
+  $('panelBody').querySelectorAll('[data-tier]').forEach(b => b.addEventListener('click', () => { Snd.play('tap'); closePanel({ tier: +b.dataset.tier, support: b.dataset.caster === 'support' }); }));
   return p;
 }
 // After a battle, play the evolution scene for any Lumi that reached Level 6. It cannot be skipped.
@@ -126,7 +134,7 @@ function renderMoves() {
   const canCap = e.wild && S.orb > 0 && e.hp <= e.max * captureLine();
   const moves = [
     ['strike', { knight: '⚔️', mage: '🪄', ranger: '🏹' }[S.cls] || '⚔️', weaponLook(S.weapon, S.cls).name, `Power ${heroAtk()}`, true],
-    ['skill', { fire: '🔥', water: '💧', leaf: '🍃', star: '⭐' }[sp.el], knownMoves(l) > 1 ? `${lumiName(l)}'s Skills` : MOVES[l.sp][0], (knownMoves(l) > 1 ? `${knownMoves(l)} skills` : `Power ${lumiPower(l)}`) + (m > 1 ? ' · strong!' : m < 1 ? ' · weak' : ''), true],
+    ['skill', { fire: '🔥', water: '💧', leaf: '🍃', star: '⭐' }[sp.el], B.support ? 'Lumi Skills' : knownMoves(l) > 1 ? `${lumiName(l)}'s Skills` : MOVES[l.sp][0], B.support ? `${lumiName(l)} · ${lumiName(B.support)}` : (knownMoves(l) > 1 ? `${knownMoves(l)} skills` : `Power ${lumiPower(l)}`) + (m > 1 ? ' · strong!' : m < 1 ? ' · weak' : ''), true],
     ['combo', '✦', 'Combo Attack', B.comboUsed ? 'Used this battle' : '2 questions · once per battle', !B.comboUsed],
     ['capture', '🔮', 'Capture', !e.wild ? 'Wild Lumis only' : S.orb < 1 ? 'No orbs left' : canCap ? `${S.orb} orbs` : 'Weaken it first', canCap],
     ...(e.advanced ? [
@@ -135,11 +143,11 @@ function renderMoves() {
         .map(([id, item]) => ['charm:' + id, item.icon, item.name, supplyCount(id) + ' left', !B.charm]),
     ] : []),
     ['potion', '🧪', 'Potion', S.potion ? `${S.potion} left` : 'None left', S.potion > 0 && S.hp < maxHP()],
-    ['swap', '🔁', 'Swap Lumi', lumiName(l), S.party.length > 1],
+    ...(chapterTwo(G.world) ? [] : [['swap', '🔁', 'Swap Lumi', lumiName(l), S.party.length > 1]]),
     ['run', '🏃', 'Run', e.boss ? 'No escape!' : 'Leave battle', !e.boss],
   ];
   $('bMoves').style.gridTemplateColumns = `repeat(${moves.length}, minmax(0, 1fr))`;
-  $('bMoves').innerHTML = moves.map(m => `<button class="move m-${m[0]}" data-m="${m[0]}" ${m[4] && !B.lock ? '' : 'disabled'}>${m[0] === 'guard' || m[0].startsWith('charm:') ? `<span class="combo-icon" aria-hidden="true">${m[1]}</span>` : m[0] === "combo" ? '<span class="combo-icon" aria-hidden="true">✦</span>' : `<img class="move-icon" src="art/icon-${m[0]}.webp" alt="">`}<b>${m[2]}</b><small>${m[3]}</small></button>`).join('');
+  $('bMoves').innerHTML = moves.map(m => `<button class="move m-${m[0]}" data-m="${m[0]}" ${m[4] && !B.lock ? '' : 'disabled'}>${m[0].startsWith('charm:') ? `<img class="move-icon" src="art/supply-${m[0].split(':')[1]}.webp" alt="">` : m[0] === 'guard' ? `<span class="combo-icon" aria-hidden="true">${m[1]}</span>` : m[0] === "combo" ? '<span class="combo-icon" aria-hidden="true">✦</span>' : `<img class="move-icon" src="art/icon-${m[0]}.webp" alt="">`}<b>${m[2]}</b><small>${m[3]}</small></button>`).join('');
   $('bMoves').querySelectorAll('button').forEach(b => b.addEventListener('click', () => doMove(b.dataset.m)));
 }
 function nextAttackAnimation(B, family) {
@@ -181,8 +189,17 @@ async function comboAttack(B) {
 async function doMove(kind, tier) {
   const B = G.B; if (!B || B.lock) return; const e = B.e, n = KIDS[S.kid].name;
   Snd.play('tap');
-  if (kind === 'swap') { await teamPanel(true); renderMoves(); return; }
-  if (kind === 'skill' && tier === undefined) { if (knownMoves(activeLumi()) > 1) { tier = await movePanel(); if (tier == null || G.B !== B || B.lock) return; } else tier = 0; }
+  if (kind === 'swap') { if (!chapterTwo(G.world)) { await teamPanel(true); renderMoves(); } return; }
+  let isSupport = false;
+  if (kind === 'skill' && tier === undefined) {
+    if (B.support || knownMoves(activeLumi()) > 1) {
+      const choice = await movePanel();
+      if (!choice || G.B !== B || B.lock) return;
+      ({ tier, support: isSupport } = choice);
+    } else tier = 0;
+  }
+  const caster = isSupport ? B.support : activeLumi();
+  if (kind === 'skill' && (!MOVES[caster.sp][tier] || caster.lv < MOVE_LV[tier] || B.rest[tier])) return;
   if (kind.startsWith('charm:')) {
     const id = kind.split(':')[1];
     if (!e.advanced || B.charm || !SUPPLIES[id]?.power || !supplyCount(id)) return;
@@ -200,13 +217,13 @@ async function doMove(kind, tier) {
   if (kind === 'combo') await comboAttack(B);
   const r = ['combo', 'guard'].includes(kind) ? null : await askQuestion(B.subject);
   if (kind === 'strike' || kind === 'skill') {
-    const l = activeLumi(), sp = SPECIES[l.sp];
+    const l = caster, sp = SPECIES[l.sp];
     const mv = kind === 'skill' ? MOVES[l.sp][tier] : '';
     B.rest = B.rest.map(v => Math.max(0, v - 1));
     if (!r.ok) { setLog(kind === 'strike' ? `${n}'s swing missed!` : `${lumiName(l)}'s ${mv} fizzled!`); await wait(0.7); }
     else {
       const em = kind === 'skill' ? elemMult(sp.el, e.el) : 1;
-      let dmg = Math.max(1, Math.round((kind === 'strike' ? heroAtk() : movePower(l, tier)) * em * r.mult * rnd(0.92, 1.08)));
+      let dmg = Math.max(1, Math.round((kind === 'strike' ? heroAtk() : movePower(l, tier) * (isSupport ? .7 : 1)) * em * r.mult * rnd(0.92, 1.08)));
       const wp = kind === 'strike' ? (WEAPONS[S.weapon].perks || []) : [], lucky = wp.includes('lucky') && Math.random() < 0.25;
       if (wp.includes('boss') && e.boss) dmg = Math.round(dmg * 1.5);
       if (lucky) dmg *= 2;
@@ -214,11 +231,11 @@ async function doMove(kind, tier) {
       if (e.advanced) B.lastAttack = kind;
       if (resisted) dmg = Math.max(1, Math.round(dmg * 0.45));
       if (B.charm?.power === kind) { dmg = Math.round(dmg * 1.3); B.charm = null; }
-      const key = kind === 'strike' ? 'hx' : 'lx', reach = kind === 'strike' ? 300 : 46;
+      const key = kind === 'strike' ? 'hx' : isSupport ? 'sx' : 'lx', reach = kind === 'strike' ? 300 : 46;
       setMood('determined', 2);
       if (kind === 'strike') tween(0.3, k => { B.swing = -Math.sin(k * Math.PI) * 1.6; });
       await tween(0.2, k => { B[key] = k * reach; });
-      if (kind === 'skill') { B.rest[tier] = MOVE_REST[tier]; Snd.play('skill'); await playAttack(B, sp.el + (tier + 1), 'skill', [391, 340], [720, 300], FX.DUR[tier + 1], Art.EL[sp.el]); if (tier >= 2) B.shake = tier === 3 ? 0.7 : 0.45; }
+      if (kind === 'skill') { B.rest[tier] = MOVE_REST[tier]; Snd.play('skill'); await playAttack(B, sp.el + (tier + 1), isSupport ? 'support' : 'skill', [isSupport ? 475 : 391, isSupport ? 400 : 340], [720, 300], FX.DUR[tier + 1], Art.EL[sp.el]); if (tier >= 2) B.shake = tier === 3 ? 0.7 : 0.45; }
       else { const wk = weaponLook(S.weapon, S.cls).kind; await playAttack(B, wk, 'strike', [505, 330], [720, 300], wk === 'boomerang' ? 0.8 : 0.48, '#ffe7a5'); }
       Snd.play('hit'); e.hp = Math.max(0, e.hp - dmg); B.eHit = 0.25;
       burst(720, 280, kind === 'strike' ? '#fff' : Art.EL[sp.el], 18); floater(720, 210, '-' + dmg, r.mult === 1 ? '#ffe066' : '#fff', r.mult === 1 ? 34 : 26);

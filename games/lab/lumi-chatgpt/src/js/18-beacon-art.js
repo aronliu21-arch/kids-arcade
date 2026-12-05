@@ -1,3 +1,15 @@
+const BEACON_STAGES = ['marsh', 'canopy', 'forge', 'sky', 'star'];
+function beaconArtRegion(world) {
+  return world === BEACON_VILLAGE ? 'quay' : chapterTwo(world) ? WORLDS[world].boss.kind : null;
+}
+function drawPaintedBeaconEnemy(c, enemy, t, hit) {
+  const asset = enemy.boss ? `beacon-boss-${enemy.kind}` : `beacon-foe-${enemy.kind}-${enemy.variant}`;
+  if (hit) c.filter = 'brightness(1.5)';
+  const drawn = Storybook.sprite(c, asset, 0, 5, enemy.boss ? 83 : 58, enemy.boss ? 106 : 80);
+  c.filter = 'none';
+  if (!drawn) drawBeaconEnemy(c, enemy, t, hit);
+}
+
 // The beacon creatures use five silhouettes, with each guardian drawn separately
 // from the smaller creatures that share its habitat.
 function drawBeaconEnemy(c, e, t, hit) {
@@ -89,6 +101,14 @@ function drawBeaconEnemy(c, e, t, hit) {
 }
 
 function drawBeaconStation(c, x, y, col, lit, t) {
+  const region = beaconArtRegion(G.world);
+  if (region && Storybook.sprite(c, 'beacon-station-' + region, x, y, 49, 44)) {
+    if (lit) {
+      Art.ell(c, x + 11, y - 44, 5, 5, col, '#2b273b', 1);
+      Art.sparkle(c, x + 11, y - 48, t, .5);
+    }
+    return;
+  }
   Art.ell(c, x, y + 3, 16, 4, 'rgba(20,25,35,.35)');
   Art.rr(c, x - 11, y - 25, 22, 28, 3, '#49435b', '#202235', 2);
   Art.rr(c, x - 17, y - 42, 34, 24, 4, '#686888', '#202235', 2);

@@ -1,4 +1,4 @@
-// Chapter 2 stock. Armour uses the established silhouettes for its visual tiers.
+// Chapter 2 stock and camp activities.
 Object.assign(WEAPONS, {
   reedsteel: { atk: 21, price: 460, chapter: 2, perks: ['chill'] },
   moonshard: { atk: 26, price: 740, chapter: 2, perks: ['drain'] },
@@ -10,9 +10,9 @@ Object.assign(WEAPON_LOOKS, {
   starwell: { knight: ['Starwell Hammer', 'hammer', '#8da9ff'], mage: ['Starwell Scepter', 'staff', '#8da9ff'], ranger: ['Starwell Crossbow', 'crossbow', '#8da9ff'] },
 });
 Object.assign(ARMORS, {
-  reedmail: { name: 'Reedmail', hp: 64, def: 8, tier: 2, icon: 'chain', price: 470, chapter: 2, perks: ['thorns', 'guard'] },
-  moonplate: { name: 'Moonplate', hp: 82, def: 11, tier: 3, icon: 'crystal', price: 730, chapter: 2, perks: ['guard'] },
-  starweave: { name: 'Starweave Armour', hp: 105, def: 14, tier: 4, icon: 'dawn', price: 1040, chapter: 2, perks: ['guard', 'sunrise'] },
+  reedmail: { name: 'Reedmail', hp: 64, def: 8, tier: 2, price: 470, chapter: 2, perks: ['thorns', 'guard'] },
+  moonplate: { name: 'Moonplate', hp: 82, def: 11, tier: 3, price: 730, chapter: 2, perks: ['guard'] },
+  starweave: { name: 'Starweave Armour', hp: 105, def: 14, tier: 4, price: 1040, chapter: 2, perks: ['guard', 'sunrise'] },
 });
 const SUPPLY_CATEGORIES = {
   treats: ['berry', 'biscuit'],
@@ -33,7 +33,7 @@ function supplyRows(tab, shop) {
     const item = SUPPLIES[id], count = supplyCount(id);
     const action = shop ? `<button data-buy="supply:${id}" ${S.gold < item.price ? 'disabled' : ''}>🪙 ${item.price}</button>`
       : item.xp ? `<button data-train="${id}" ${count ? '' : 'disabled'}>Feed ${lumiName(activeLumi())}</button>` : '';
-    return `<div class="row"><span class="ri">${item.icon}</span><div><b>${item.name} × ${count}</b><small>${item.detail}</small></div>${action}</div>`;
+    return `<div class="row"><img class="ricon armor-icon" src="art/supply-${id}.webp" alt=""><div><b>${item.name} × ${count}</b><small>${item.detail}</small></div>${action}</div>`;
   }).join('');
 }
 async function trainingReward(xp, gold = 0) {
@@ -63,7 +63,7 @@ const CAMP_GAMES = {
   listening: ['🔊 Echo’s Listening Lab', 'Listen to an English word and find its match.'],
 };
 async function campGames() {
-  const menu = openPanel(`<h2>Wick’s Camp Games</h2><p>Win coins and train ${lumiName(activeLumi())}.</p><div class="worlds">${Object.entries(CAMP_GAMES).map(([id, [name, detail]]) => `<button class="wcard" data-game="${id}"><b>${name}</b><small>${detail}</small></button>`).join('')}</div>`);
+  const menu = openPanel(`<div class="camp-banner"><h2>Wick’s Camp Games</h2></div><p>Win coins and train ${lumiName(activeLumi())}.</p><div class="worlds">${Object.entries(CAMP_GAMES).map(([id, [name, detail]]) => `<button class="wcard" data-game="${id}"><b>${name}</b><small>${detail}</small></button>`).join('')}</div>`);
   $('panelBody').querySelectorAll('[data-game]').forEach(b => b.onclick = () => closePanel(b.dataset.game));
   const game = await menu;
   if (game) await playCampGame(game);

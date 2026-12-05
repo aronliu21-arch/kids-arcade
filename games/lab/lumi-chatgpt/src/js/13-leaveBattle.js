@@ -21,7 +21,7 @@ async function finishBattle(how) {
   setLog(`${e.name} ${e.wild ? 'ran away' : 'faded into mist'}!`);
   S.gold += gold; addXP(e.xp); addLumiXP(e.xp);
   if (chapterTwo(G.world)) {
-    for (const l of S.party) if (l !== activeLumi()) addLumiXP(Math.floor(e.xp / 4), l);
+    for (const l of S.party) if (l !== activeLumi()) addLumiXP(Math.floor(e.xp / (l === B.support ? 2 : 4)), l);
   }
   updateHUD();
   await say(`Victory! +${e.xp} XP` + (gold ? ` and ${gold} coins.` : '.'));
@@ -81,7 +81,7 @@ async function bossWon() {
 
 function drawBattleBackdrop(c, world, t) {
   const pal = PAL[world];
-  if (chapterTwo(world) || world === BEACON_VILLAGE || !Storybook.arena(c, world, W, H)) {
+  if (!Storybook.arena(c, world, W, H)) {
     const sky = c.createLinearGradient(0, 0, 0, 280); sky.addColorStop(0, pal.sky[0]); sky.addColorStop(1, pal.sky[1]); c.fillStyle = sky; c.fillRect(-20, 0, W + 40, 290);
     // sunburst + far hills
     c.save(); c.translate(W / 2, 250); c.globalAlpha = 0.13; c.fillStyle = '#fff'; for (let i = 0; i < 14; i++) { c.rotate(Math.PI / 7); c.beginPath(); c.moveTo(0, 0); c.lineTo(-40, -700); c.lineTo(40, -700); c.fill(); } c.restore();
@@ -103,6 +103,15 @@ function drawBattle(c) {
   // team
   const l = activeLumi();
   Art.lumi(c, SPECIES[l.sp], 345 + B.hx * 0.6 + B.lx, 384 - lift('skill'), 1.7, t, isEvo(l), false);
+  if (B.support) {
+    const helper = B.support;
+    Art.lumi(c, SPECIES[helper.sp], 452 + B.sx, 410 - lift('support'), 1.3, t, isEvo(helper), false);
+    c.font = '700 13px system-ui'; c.textAlign = 'center';
+    const label = `Support · ${lumiName(helper)}`;
+    c.lineWidth = 3; c.strokeStyle = '#22243b';
+    c.strokeText(label, 452 + B.sx, 427);
+    c.fillStyle = '#fff8e9'; c.fillText(label, 452 + B.sx, 427);
+  }
   c.save(); if (B.hHit > 0) c.globalAlpha = 0.55 + Math.sin(t * 60) * 0.3; Art.hero(c, 205 + B.hx, 376 - lift('strike'), 1.6, heroLook({ swing: B.swing, badge: true, sceneArt: true })); c.restore();
   if (B.fx) FX.battle(c, B.fx, t);
   if (B.orb) { const k = B.orb.k, ox = 240 + (720 - 240) * k, oy = 300 - Math.sin(k * Math.PI) * 190 + (k * 0); c.save(); c.shadowColor = '#e599f7'; c.shadowBlur = 16; Art.ell(c, ox, oy, 13, 13, '#e599f7', '#15131f', 3); c.restore(); Art.ell(c, ox - 4, oy - 4, 4, 4, '#fff'); }

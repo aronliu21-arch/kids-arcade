@@ -31,9 +31,14 @@ async function teleport(dest) {
   const q = S.quests[dest];
   if (dest !== 'hub' && dest !== BEACON_VILLAGE && !q.accepted && !S.bosses[dest]) toast('❗ Talk to the villager with the ! mark');
 }
+function weaponShopIcon(id) {
+  return S.cls === 'knight' && WEAPONS[id].chapter === 2
+    ? `<img class="ricon armor-icon" src="art/weapon-${id}.webp" alt="">`
+    : `<canvas class="ricon" data-weapon="${id}"></canvas>`;
+}
 function shopRows(tab) {
   let h = '';
-  if (tab === 'weapons') for (const [id, w0] of Object.entries(WEAPONS)) { const w = weaponLook(id, S.cls); if ((w.chapter === 2 && !firstChapterDone()) || (w.found && !S.weapons.includes(id))) continue; const own = S.weapons.includes(id), eq = S.weapon === id; h += `<div class="row"><canvas class="ricon" data-weapon="${id}"></canvas><div><b>${w.name}</b><small>+${w.atk} attack${w.found ? ' · found treasure' : ''}</small>${perkList(w.perks)}</div>${eq ? '<em>Equipped</em>' : own ? `<button data-eq="weapon:${id}">Equip</button>` : `<button data-buy="weapon:${id}" ${S.gold >= w.price ? '' : 'disabled'}>🪙 ${w.price}</button>`}</div>`; }
+  if (tab === 'weapons') for (const [id, w0] of Object.entries(WEAPONS)) { const w = weaponLook(id, S.cls); if ((w.chapter === 2 && !firstChapterDone()) || (w.found && !S.weapons.includes(id))) continue; const own = S.weapons.includes(id), eq = S.weapon === id; h += `<div class="row">${weaponShopIcon(id)}<div><b>${w.name}</b><small>+${w.atk} attack${w.found ? ' · found treasure' : ''}</small>${perkList(w.perks)}</div>${eq ? '<em>Equipped</em>' : own ? `<button data-eq="weapon:${id}">Equip</button>` : `<button data-buy="weapon:${id}" ${S.gold >= w.price ? '' : 'disabled'}>🪙 ${w.price}</button>`}</div>`; }
   if (tab === 'armour') for (const [id, a] of Object.entries(ARMORS)) { if (a.chapter === 2 && !firstChapterDone()) continue; const own = S.armors.includes(id), eq = S.armor === id; h += `<div class="row"><img class="ricon armor-icon" src="art/armor-${a.icon || id}.webp" alt=""><div><b>${a.name}</b><small>+${a.hp} health · blocks ${a.def}</small>${perkList(a.perks)}</div>${eq ? '<em>Equipped</em>' : own ? `<button data-eq="armor:${id}">Equip</button>` : `<button data-buy="armor:${id}" ${S.gold >= a.price ? '' : 'disabled'}>🪙 ${a.price}</button>`}</div>`; }
   if (tab === 'items') h += `<div class="row"><span class="ri">🧪</span><div><b>Potion</b><small>Heals in battle · you have ${S.potion}</small></div><button data-buy="item:potion" ${S.gold >= 15 ? '' : 'disabled'}>🪙 15</button></div><div class="row"><span class="ri">🔮</span><div><b>Capture Orb</b><small>Catches a weak wild Lumi · you have ${S.orb}</small></div><button data-buy="item:orb" ${S.gold >= 20 ? '' : 'disabled'}>🪙 20</button></div>`;
   return h + supplyRows(tab, true);
@@ -58,7 +63,7 @@ function gearPanel(title, shop) {
 }
 function bagRows(tab) {
   let h = '';
-  if (tab === 'weapons') for (const id of S.weapons) { const w = weaponLook(id, S.cls); h += `<div class="row"><canvas class="ricon" data-weapon="${id}"></canvas><div><b>${w.name}</b><small>+${w.atk} attack</small>${perkList(w.perks)}</div>${S.weapon === id ? '<em>Equipped</em>' : `<button data-eq="weapon:${id}">Equip</button>`}</div>`; }
+  if (tab === 'weapons') for (const id of S.weapons) { const w = weaponLook(id, S.cls); h += `<div class="row">${weaponShopIcon(id)}<div><b>${w.name}</b><small>+${w.atk} attack</small>${perkList(w.perks)}</div>${S.weapon === id ? '<em>Equipped</em>' : `<button data-eq="weapon:${id}">Equip</button>`}</div>`; }
   if (tab === 'armour') for (const id of S.armors) { const a = ARMORS[id]; h += `<div class="row"><img class="ricon armor-icon" src="art/armor-${a.icon || id}.webp" alt=""><div><b>${a.name}</b><small>+${a.hp} health · blocks ${a.def}</small>${perkList(a.perks)}</div>${S.armor === id ? '<em>Equipped</em>' : `<button data-eq="armor:${id}">Equip</button>`}</div>`; }
   if (tab === 'items') h += `<div class="row"><span class="ri">🧪</span><div><b>Potion × ${S.potion}</b><small>Heals half your health</small></div><button data-use="potion" ${S.potion && S.hp < maxHP() ? '' : 'disabled'}>Use</button></div><div class="row"><span class="ri">🔮</span><div><b>Capture Orb × ${S.orb}</b><small>Use in battle on a weak wild Lumi</small></div></div>`;
   return h + supplyRows(tab, false);
@@ -67,8 +72,10 @@ const shopPanel = () => gearPanel('🛒 Brom\'s Shop', true);
 const bagPanel = () => gearPanel('🎒 Bag', false);
 function teamPanel(inBattle) {
   const render = () => {
-    let h = `<h2>🐾 ${KIDS[S.kid].name}'s Lumis</h2><div class="rows">`;
-    S.party.forEach((l, i) => { const sp = SPECIES[l.sp]; h += `<div class="row lumirow"><canvas data-lumi="${l.sp}" data-evo="${isEvo(l) ? 1 : 0}"></canvas><div><b>${lumiName(l)}${l.nick ? ` <i class="sp">the ${speciesName(l)}</i>` : ''} <span class="el el-${sp.el}">${sp.el}</span></b><small>Level ${l.lv}${isEvo(l) ? '' : ' · evolves at Level 6'}<br>${MOVES[l.sp].map((nm, t) => l.lv >= MOVE_LV[t] ? `${nm} ${movePower(l, t)}` : `🔒 Lv ${MOVE_LV[t]}`).join(' · ')}</small><div class="bar xp"><i style="width:${l.xp / lumiNeed(l.lv) * 100}%"></i></div></div><button class="ren" data-ren="${i}" aria-label="Give ${speciesName(l)} a name">✏️</button>${!inBattle && firstChapterDone() && isEvo(l) ? `<button data-replay="${i}" aria-label="Replay ${speciesName(l)} evolution">Replay ▶</button>` : ''}${i === S.active ? '<em>Active</em>' : `<button data-act="${i}">Choose</button>`}</div>`; });
+    const pairs = firstChapterDone() && !inBattle;
+    const lead = activeLumi(), support = pairs ? supportLumi() : null;
+    let h = `<h2>🐾 ${KIDS[S.kid].name}'s Lumis</h2>${pairs ? '<p class="hint">Choose a lead and a support for Chapter 2. Each can use its skills.</p>' : ''}<div class="rows">`;
+    S.party.forEach((l, i) => { const sp = SPECIES[l.sp]; h += `<div class="row lumirow"><canvas data-lumi="${l.sp}" data-evo="${isEvo(l) ? 1 : 0}"></canvas><div><b>${lumiName(l)}${l.nick ? ` <i class="sp">the ${speciesName(l)}</i>` : ''} <span class="el el-${sp.el}">${sp.el}</span></b><small>Level ${l.lv}${isEvo(l) ? '' : ' · evolves at Level 6'}<br>${MOVES[l.sp].map((nm, t) => l.lv >= MOVE_LV[t] ? `${nm} ${movePower(l, t)}` : `🔒 Lv ${MOVE_LV[t]}`).join(' · ')}</small><div class="bar xp"><i style="width:${l.xp / lumiNeed(l.lv) * 100}%"></i></div></div><button class="ren" data-ren="${i}" aria-label="Give ${speciesName(l)} a name">✏️</button>${!inBattle && firstChapterDone() && isEvo(l) ? `<button data-replay="${i}" aria-label="Replay ${speciesName(l)} evolution">Replay ▶</button>` : ''}${l === lead ? `<em>${pairs ? 'Lead' : 'Active'}</em>` : `<button data-act="${i}">${pairs ? 'Set lead' : 'Choose'}</button>${pairs ? l === support ? '<em>Support</em>' : `<button data-support="${i}">Set support</button>` : ''}`}</div>`; });
     h += '</div><p class="hint">Fire beats Leaf · Leaf beats Water · Water beats Fire</p>';
     $('panelBody').innerHTML = h; drawMinis($('panelBody'));
     $('panelBody').querySelectorAll('[data-replay]').forEach(b => b.onclick = async () => {
@@ -79,7 +86,14 @@ function teamPanel(inBattle) {
       showHUD(true); G.busy = false;
       teamPanel(false);
     });
-    $('panelBody').querySelectorAll('[data-act]').forEach(b => b.onclick = () => { S.active = +b.dataset.act; Snd.play('tap'); save(); if (inBattle) closePanel(); else render(); });
+    $('panelBody').querySelectorAll('[data-act]').forEach(b => b.onclick = () => { const previous = S.party.indexOf(lead);
+      S.active = +b.dataset.act;
+      if (support === activeLumi()) S.support = previous;
+      Snd.play('tap'); save(); if (inBattle) closePanel(); else render(); });
+    $('panelBody').querySelectorAll('[data-support]').forEach(b => b.onclick = () => {
+      S.support = +b.dataset.support;
+      Snd.play('tap'); save(); render();
+    });
     $('panelBody').querySelectorAll('[data-ren]').forEach(b => b.onclick = async () => { Snd.play('tap'); closePanel(); await nameLumi(S.party[+b.dataset.ren]); teamPanel(inBattle); });
   };
   const p = openPanel(''); render(); return p;
@@ -142,6 +156,9 @@ function drawMirror(c, px, py, t) {
 const storybookOak = new Image();
 storybookOak.src = 'art/enchanted-oak-v1.png';
 function drawWorldTree(c, px, py, pal, t, x, y) {
+  const region = beaconArtRegion(G.world);
+  const propHeight = TILE * (region === 'marsh' ? 1 : 1.58);
+  if (region && Storybook.sprite(c, 'beacon-prop-' + region, px + TILE / 2, py + TILE - 5, propHeight, TILE * 1.5, (x + y) % 2 === 1)) return;
   if (pal.tree !== 'round') {
     const name = Storybook.trees[pal.tree];
     const x0 = px + TILE / 2, y0 = py + TILE - 5;

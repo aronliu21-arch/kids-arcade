@@ -197,7 +197,7 @@ const Art = (() => {
       c.restore();
     } else c.drawImage(img, -w / 2, -h, w, h);
     if (o.armor) {
-      const id = Object.keys(ARMORS).find(k => ARMORS[k].tier === o.armor);
+      const id = o.armorArt || Object.keys(ARMORS).find(k => ARMORS[k].tier === o.armor);
       if (id) Storybook.sprite(c, 'armor-' + id, 0, -44, 27, 31);
     }
     if (o.weapon) {
@@ -442,8 +442,8 @@ const Art = (() => {
     const fl = Math.sin(t * 2.5 + (e.ph || 0)) * 3; c.translate(0, -8 - fl);
     const R0 = boss ? 34 : 22, H = boss ? 62 : 42;
     const k = e.kind;
-    if (['marsh', 'canopy', 'forge', 'sky', 'star'].includes(k)) {
-      drawBeaconEnemy(c, e, t, hit);
+    if (BEACON_STAGES.includes(k)) {
+      drawPaintedBeaconEnemy(c, e, t, hit);
       c.restore();
       return;
     }
@@ -506,7 +506,7 @@ const Art = (() => {
   function hash(x, y) { let h = (x * 374761393 + y * 668265263) ^ 0x5bf03635; h = (h ^ (h >> 13)) * 1274126177; return ((h ^ (h >> 16)) >>> 0) / 4294967295; }
   function ground(c, ch, px, py, T, pal, t, gx, gy) {
     const h = hash(gx, gy);
-    c.fillStyle = chapterTwo(G.world) || G.world === BEACON_VILLAGE ? (h > .55 ? pal.g1 : pal.g2) : Storybook.terrain(c, G.world, h > .55 ? pal.g1 : pal.g2); c.fillRect(px, py, T + 1, T + 1);
+    c.fillStyle = Storybook.terrain(c, G.world, h > .55 ? pal.g1 : pal.g2); c.fillRect(px, py, T + 1, T + 1);
     if (!',GPWb'.includes(ch)) {
       c.fillStyle = 'rgba(255,243,191,.13)';
       for (let i = 0; i < 3; i++) {
@@ -536,9 +536,12 @@ const Art = (() => {
     else if (kind === 'dead') { c.strokeStyle = '#3b2f4a'; c.lineWidth = 6; c.lineCap = 'round'; c.beginPath(); c.moveTo(cx, by); c.lineTo(cx, by - 34); c.moveTo(cx, by - 22); c.lineTo(cx - 14, by - 40); c.moveTo(cx, by - 30); c.lineTo(cx + 13, by - 48); c.moveTo(cx, by - 34); c.lineTo(cx - 3, by - 54); c.stroke(); }
     else { rr(c, cx - 5, by - 20, 10, 20, 3, '#7f5539'); ell(c, cx + sw, by - 34, 23, 21, pal.leaf2); ell(c, cx - 7 + sw, by - 40, 14, 13, pal.leaf1); ell(c, cx + 9 + sw, by - 30, 11, 10, pal.leaf1); if (h > 0.6 && pal.fruit) { ell(c, cx - 9 + sw, by - 29, 3, 3, pal.fruit); ell(c, cx + 8 + sw, by - 41, 3, 3, pal.fruit); } }
   }
-  function rock(c, px, py, T, pal) { const cx = px + T / 2, by = py + T - 6; if (Storybook.sprite(c, 'rocks', cx, by, T * .65, T * .85)) return; shadow(c, cx, by, 18); c.beginPath(); c.moveTo(cx - 19, by); c.lineTo(cx - 14, by - 22); c.lineTo(cx - 2, by - 32); c.lineTo(cx + 13, by - 24); c.lineTo(cx + 19, by); c.closePath(); c.fillStyle = pal.rock; c.fill(); c.beginPath(); c.moveTo(cx - 14, by - 22); c.lineTo(cx - 2, by - 32); c.lineTo(cx + 2, by - 16); c.lineTo(cx - 9, by - 10); c.closePath(); c.fillStyle = 'rgba(255,255,255,.22)'; c.fill(); if (pal.snow) { c.beginPath(); c.moveTo(cx - 10, by - 25); c.lineTo(cx - 2, by - 32); c.lineTo(cx + 9, by - 26); c.quadraticCurveTo(cx, by - 20, cx - 10, by - 25); c.fillStyle = '#fff'; c.fill(); } }
+  function rock(c, px, py, T, pal) { const cx = px + T / 2, by = py + T - 6;
+    const region = beaconArtRegion(G.world);
+    const rockArt = region && (region === 'star' || region === 'forge' ? region : 'moss');
+    if (rockArt && Storybook.sprite(c, 'beacon-rock-' + rockArt, cx, by, T * .78, T * .91)) return; if (Storybook.sprite(c, 'rocks', cx, by, T * .65, T * .85)) return; shadow(c, cx, by, 18); c.beginPath(); c.moveTo(cx - 19, by); c.lineTo(cx - 14, by - 22); c.lineTo(cx - 2, by - 32); c.lineTo(cx + 13, by - 24); c.lineTo(cx + 19, by); c.closePath(); c.fillStyle = pal.rock; c.fill(); c.beginPath(); c.moveTo(cx - 14, by - 22); c.lineTo(cx - 2, by - 32); c.lineTo(cx + 2, by - 16); c.lineTo(cx - 9, by - 10); c.closePath(); c.fillStyle = 'rgba(255,255,255,.22)'; c.fill(); if (pal.snow) { c.beginPath(); c.moveTo(cx - 10, by - 25); c.lineTo(cx - 2, by - 32); c.lineTo(cx + 9, by - 26); c.quadraticCurveTo(cx, by - 20, cx - 10, by - 25); c.fillStyle = '#fff'; c.fill(); } }
   // houses are 2x2 tiles, drawn from their top-left tile
-  function house(c, px, py, T, pal, roof) { const w = T * 2, h = T * 2; if (Storybook.sprite(c, 'cottage', px + T, py + h - 4, h * .95, w * 1.05)) return; shadow(c, px + w / 2, py + h - 4, w * 0.48); rr(c, px + 6, py + h * 0.42, w - 12, h * 0.55, 4, pal.wall || '#f8e8c8'); c.beginPath(); c.moveTo(px - 2, py + h * 0.46); c.lineTo(px + w / 2, py + 2); c.lineTo(px + w + 2, py + h * 0.46); c.closePath(); c.fillStyle = roof; c.fill(); c.beginPath(); c.moveTo(px + w / 2, py + 2); c.lineTo(px + w + 2, py + h * 0.46); c.lineTo(px + w / 2, py + h * 0.46); c.closePath(); c.fillStyle = 'rgba(0,0,0,.14)'; c.fill(); rr(c, px + w / 2 - 9, py + h - 30, 18, 27, 5, '#7f5539'); ell(c, px + w / 2 + 4, py + h - 16, 1.8, 1.8, '#ffd43b'); for (const sx of [-1, 1]) { rr(c, px + w / 2 + sx * 28 - 8, py + h * 0.56, 16, 14, 3, '#a5d8ff'); c.fillStyle = 'rgba(255,255,255,.6)'; c.fillRect(px + w / 2 + sx * 28 - 5, py + h * 0.56 + 3, 5, 3); } }
+  function house(c, px, py, T, pal, roof) { const w = T * 2, h = T * 2; if (Storybook.sprite(c, G.world === BEACON_VILLAGE ? 'quay-cottage' : 'cottage', px + T, py + h - 4, h * .95, w * 1.05)) return; shadow(c, px + w / 2, py + h - 4, w * 0.48); rr(c, px + 6, py + h * 0.42, w - 12, h * 0.55, 4, pal.wall || '#f8e8c8'); c.beginPath(); c.moveTo(px - 2, py + h * 0.46); c.lineTo(px + w / 2, py + 2); c.lineTo(px + w + 2, py + h * 0.46); c.closePath(); c.fillStyle = roof; c.fill(); c.beginPath(); c.moveTo(px + w / 2, py + 2); c.lineTo(px + w + 2, py + h * 0.46); c.lineTo(px + w / 2, py + h * 0.46); c.closePath(); c.fillStyle = 'rgba(0,0,0,.14)'; c.fill(); rr(c, px + w / 2 - 9, py + h - 30, 18, 27, 5, '#7f5539'); ell(c, px + w / 2 + 4, py + h - 16, 1.8, 1.8, '#ffd43b'); for (const sx of [-1, 1]) { rr(c, px + w / 2 + sx * 28 - 8, py + h * 0.56, 16, 14, 3, '#a5d8ff'); c.fillStyle = 'rgba(255,255,255,.6)'; c.fillRect(px + w / 2 + sx * 28 - 5, py + h * 0.56 + 3, 5, 3); } }
   function chest(c, px, py, T, open, t) { const cx = px + T / 2, by = py + T - 8; shadow(c, cx, by + 2, 16); if (Storybook.sprite(c, open ? 'chest-open' : 'chest-closed', cx, by, open ? 35 : 28, 37)) return; if (!open) { c.save(); c.globalAlpha = 0.35 + Math.sin(t * 3) * 0.2; const g = c.createRadialGradient(cx, by - 12, 2, cx, by - 12, 30); g.addColorStop(0, '#ffe066'); g.addColorStop(1, 'rgba(255,224,102,0)'); c.fillStyle = g; c.fillRect(cx - 30, by - 42, 60, 60); c.restore(); } rr(c, cx - 15, by - 16, 30, 17, 3, open ? '#8a5a2b' : '#b5712c', '#4a2c0f', 2); if (open) { rr(c, cx - 15, by - 30, 30, 10, 3, '#6d4319', '#4a2c0f', 2); c.fillStyle = '#2b1a0a'; c.fillRect(cx - 12, by - 19, 24, 5); } else { c.beginPath(); c.moveTo(cx - 15, by - 14); c.quadraticCurveTo(cx - 15, by - 29, cx, by - 29); c.quadraticCurveTo(cx + 15, by - 29, cx + 15, by - 14); c.closePath(); c.fillStyle = '#c98434'; c.fill(); c.strokeStyle = '#4a2c0f'; c.lineWidth = 2; c.stroke(); rr(c, cx - 3.5, by - 18, 7, 8, 2, '#ffd43b', '#4a2c0f', 1.5); c.fillStyle = '#ffd43b'; c.fillRect(cx - 15, by - 22, 30, 2.5); } }
   function gate(c, px, py, T, t, col) { const cx = px + T / 2, cy = py + T / 2;
     if (Storybook.sprite(c, 'portal', cx, py + T + 1, 65, 62)) {

@@ -53,6 +53,10 @@ const Storybook = (() => {
     'Woodcutter Ada': 'ada', 'Sailor Mako': 'mako', 'Diver Lin': 'diver-lin',
     'Guide Tenzin': 'tenzin', 'Climber Bo': 'climber-bo', 'Tinker Zadie': 'zadie',
     'Gear Boy Ozzy': 'ozzy', 'Teacher Mei': 'mei', 'Scout Wren': 'wren',
+    'Harbor Master Neri': 'quay-neri', 'Apprentice Lark': 'quay-lark',
+    'Ferryman Neri': 'beacon-ferryman', 'Ranger Mara': 'beacon-mara',
+    'Engineer Flint': 'beacon-flint', 'Pilot Kite': 'beacon-kite',
+    'Archivist Vega': 'beacon-vega', 'Camp Games': 'quay-games',
   };
   const lumis = {
     Emberpup: 'emberpup', Sproutle: 'sproutle', Bubblit: 'bubblit', Acornox: 'acornox',

@@ -20,8 +20,9 @@ async function playFinale() {
   if (G.finale || !firstChapterDone() || !CHAPTER_TWO.every(id => S.bosses[id])) return;
   save();
   const previous = { mode: G.mode, busy: G.busy, focus: document.activeElement };
+  const lead = activeLumi(), support = supportLumi();
   const f = G.finale = { elapsed: 0, scene: null, page: -1, last: null, paused: false, done: false,
-    party: [activeLumi(), ...S.party.filter(l => l !== activeLumi())].filter(Boolean).map(l => ({ ...l })) };
+    party: [lead, support, ...S.party.filter(l => l !== lead && l !== support)].filter(Boolean).map(l => ({ ...l })) };
   G.mode = 'finale'; G.busy = true; G.path = []; G.after = null; showHUD(false);
   $('finale').hidden = false;
   $('finaleSkip').hidden = false;
@@ -86,10 +87,7 @@ function drawFinaleScene(c, scene, f) {
   drawBattleBackdrop(c, world, t);
   const color = WORLDS[world].crystal || '#ffd88c';
   if (scene.kind === 'end') {
-    c.fillStyle = '#397e8e'; c.fillRect(0, 319, W, 221);
-    c.fillStyle = '#8b6349'; c.fillRect(0, 348, W, 57);
-    for (let x = 0; x < W; x += 41) Art.rr(c, x, 348, 38, 54, 3, '#b48660');
-    lantern(c, W / 2, 374, 1.9, true, false);
+    if (!Storybook.sprite(c, 'quay-beacon', W / 2, 410, 173, 200)) lantern(c, W / 2, 374, 1.9, true, false);
     CHAPTER_TWO.forEach((id, i) => {
       const x = 215 + i * 130, y = 192 + Math.abs(i - 2) * 26;
       Art.crystal(c, x, y, 18, WORLDS[id].crystal, t);
