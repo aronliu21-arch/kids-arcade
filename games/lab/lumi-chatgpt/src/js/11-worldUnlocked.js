@@ -28,8 +28,29 @@ async function teleport(dest) {
   loadWorld(dest); save();
   await tween(0.45, k => { G.fade = 1 - k; });
   G.fade = 0; G.busy = false;
+  if (dest === BEACON_VILLAGE || chapterTwo(dest)) await introduceSupportLumi();
   const q = S.quests[dest];
   if (dest !== 'hub' && dest !== BEACON_VILLAGE && !q.accepted && !S.bosses[dest]) toast('❗ Talk to the villager with the ! mark');
+}
+async function introduceSupportLumi() {
+  if (!firstChapterDone() || S.supportIntroSeen) return;
+  G.busy = true;
+  const support = supportLumi();
+  const lineup = support
+    ? `Your current pair is <b>${esc(lumiName(activeLumi()))}</b> in the lead and <b>${esc(lumiName(support))}</b> in support.`
+    : 'You can start with one Lumi and choose a support after you catch another.';
+  const intro = openPanel(`<h2>🐾 Wick’s tip · Bring a support Lumi</h2>
+    <p>In Chapter 2, a lead and a support Lumi can fight beside you. ${lineup}</p>
+    <p>Tap <b>Lumi Skills</b> in battle, then choose a skill from either Lumi. You still take one action per turn. Support skills deal 70% power, and both Lumis share skill cooldowns.</p>
+    <p>Pick a support with a different element so you have more options against each guardian.</p>
+    <div class="gaterow"><button class="big" id="btnSupportTeam">Open Team</button><button class="ghost dark" id="btnSupportContinue">Keep exploring</button></div>`, { noClose: true });
+  $('btnSupportTeam').onclick = () => closePanel(true);
+  $('btnSupportContinue').onclick = () => closePanel(false);
+  const chooseTeam = await intro;
+  S.supportIntroSeen = true;
+  save();
+  G.busy = false;
+  if (chooseTeam) await teamPanel(false);
 }
 function weaponShopIcon(id) {
   return S.cls === 'knight' && WEAPONS[id].chapter === 2

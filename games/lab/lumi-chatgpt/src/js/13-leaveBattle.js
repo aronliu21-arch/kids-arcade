@@ -184,6 +184,7 @@ async function enterGame(fresh) {
   $('creator').hidden = true;
   S.hp = Math.min(S.hp || maxHP(), maxHP()); if (S.hp <= 0) S.hp = maxHP();
   loadWorld(firstChapterDone() ? BEACON_VILLAGE : 'hub'); save();
+  if (G.world === BEACON_VILLAGE) await introduceSupportLumi();
   if (fresh) { G.busy = true; await say(STORY.intro); G.busy = false; toast('❗ Walk to Elder Lumen. Tap where you want to go.'); }
 }
 

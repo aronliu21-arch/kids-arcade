@@ -123,7 +123,7 @@ async function interact(e) {
     await say([
       'Welcome to Lantern Quay. The Great Lantern is shining, but five beacons beyond the harbor have stopped answering.',
       'Someone at the Starwell closed the relay. Let’s find out why. Start at Reedglass Marsh and repair both stations in each land.',
-      'The gate on the pier opens the way. Brom, Rosa and the camp games are here whenever you need a break.',
+      'The gate on the pier opens the way. Before you go, open Team to check your lead and support Lumis.',
     ], 'Wick');
   } else if (e.role === 'games') { G.busy = false; await campGames(); return; }
   else if (e.role === 'chat') {
