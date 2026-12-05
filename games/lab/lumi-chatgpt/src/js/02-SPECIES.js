@@ -60,7 +60,7 @@ const WEAPON_LOOKS = {
   star: { knight: ['Starforged Blade', 'sword', '#ffe066', 'star'], mage: ['Star Wand', 'wand', '#ffe066', 'star'], ranger: ['Starshot Bow', 'bow', '#ffe066', 'star'] },
   staff: { knight: ['Lantern Blade', 'sword', '#ff8787', 'lantern'], mage: ['Lantern Staff', 'staff', '#ff8787', 'lantern'], ranger: ['Lantern Bow', 'bow', '#ff8787', 'lantern'] },
 };
-function weaponLook(id, cls) { const L = (WEAPON_LOOKS[id] || WEAPON_LOOKS.wood)[cls] || WEAPON_LOOKS[id].knight; return Object.assign({}, WEAPONS[id], { name: L[0], kind: L[1], col: L[2], style: L[3] || '' }); }
+function weaponLook(id, cls) { const L = (WEAPON_LOOKS[id] || WEAPON_LOOKS.wood)[cls] || WEAPON_LOOKS[id].knight; return Object.assign({}, WEAPONS[id], { name: L[0], kind: L[1], col: L[2], style: L[3] || '', art: cls === 'knight' && WEAPONS[id].chapter === 2 ? 'weapon-' + id : null }); }
 // Special powers on the better weapons and armour.
 const PERKS = {
   lucky: { icon: '🍀', name: 'Lucky Strike', text: '1 in 4 hits does double damage' },

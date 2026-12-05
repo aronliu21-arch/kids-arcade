@@ -820,7 +820,7 @@ const WEAPON_LOOKS = {
   star: { knight: ['Starforged Blade', 'sword', '#ffe066', 'star'], mage: ['Star Wand', 'wand', '#ffe066', 'star'], ranger: ['Starshot Bow', 'bow', '#ffe066', 'star'] },
   staff: { knight: ['Lantern Blade', 'sword', '#ff8787', 'lantern'], mage: ['Lantern Staff', 'staff', '#ff8787', 'lantern'], ranger: ['Lantern Bow', 'bow', '#ff8787', 'lantern'] },
 };
-function weaponLook(id, cls) { const L = (WEAPON_LOOKS[id] || WEAPON_LOOKS.wood)[cls] || WEAPON_LOOKS[id].knight; return Object.assign({}, WEAPONS[id], { name: L[0], kind: L[1], col: L[2], style: L[3] || '' }); }
+function weaponLook(id, cls) { const L = (WEAPON_LOOKS[id] || WEAPON_LOOKS.wood)[cls] || WEAPON_LOOKS[id].knight; return Object.assign({}, WEAPONS[id], { name: L[0], kind: L[1], col: L[2], style: L[3] || '', art: cls === 'knight' && WEAPONS[id].chapter === 2 ? 'weapon-' + id : null }); }
 // Special powers on the better weapons and armour.
 const PERKS = {
   lucky: { icon: '🍀', name: 'Lucky Strike', text: '1 in 4 hits does double damage' },
@@ -1404,6 +1404,12 @@ const Art = (() => {
 
   // ---------- weapons ----------
   function weapon(c, w) {
+    if (w.art) {
+      c.save(); c.rotate(-.60);
+      const drawn = Storybook.sprite(c, w.art, 22, 6, 66, 56);
+      c.restore();
+      if (drawn) return;
+    }
     // Drawn pointing up from the hand at (0,0). w.style picks the design inside each kind.
     const col = w.col || '#cfd8dc', k = w.kind, st = w.style || '', dk = shade(col, -0.3), T = performance.now() / 1000;
     c.lineJoin = 'round'; c.lineCap = 'round';
@@ -3219,7 +3225,7 @@ function renderMoves() {
     ['run', '🏃', 'Run', e.boss ? 'No escape!' : 'Leave battle', !e.boss],
   ];
   $('bMoves').style.gridTemplateColumns = `repeat(${moves.length}, minmax(0, 1fr))`;
-  $('bMoves').innerHTML = moves.map(m => `<button class="move m-${m[0]}" data-m="${m[0]}" ${m[4] && !B.lock ? '' : 'disabled'}>${m[0].startsWith('charm:') ? `<img class="move-icon" src="art/supply-${m[0].split(':')[1]}.webp" alt="">` : m[0] === 'guard' ? `<span class="combo-icon" aria-hidden="true">${m[1]}</span>` : m[0] === "combo" ? '<span class="combo-icon" aria-hidden="true">✦</span>' : `<img class="move-icon" src="art/icon-${m[0]}.webp" alt="">`}<b>${m[2]}</b><small>${m[3]}</small></button>`).join('');
+  $('bMoves').innerHTML = moves.map(m => `<button class="move m-${m[0]}" data-m="${m[0]}" ${m[4] && !B.lock ? '' : 'disabled'}>${m[0].startsWith('charm:') ? `<img class="move-icon" src="art/supply-${m[0].split(':')[1]}.webp" alt="">` : m[0] === 'guard' ? `<span class="combo-icon" aria-hidden="true">${m[1]}</span>` : m[0] === "combo" ? '<span class="combo-icon" aria-hidden="true">✦</span>' : `<img class="move-icon" src="art/${m[0] === "strike" && weaponLook(S.weapon, S.cls).art || "icon-" + m[0]}.webp" alt="">`}<b>${m[2]}</b><small>${m[3]}</small></button>`).join('');
   $('bMoves').querySelectorAll('button').forEach(b => b.addEventListener('click', () => doMove(b.dataset.m)));
 }
 function nextAttackAnimation(B, family) {
@@ -3475,8 +3481,8 @@ function drawBattle(c) {
     c.font = '700 13px system-ui'; c.textAlign = 'center';
     const label = `Support · ${lumiName(helper)}`;
     c.lineWidth = 3; c.strokeStyle = '#22243b';
-    c.strokeText(label, 452 + B.sx, 427);
-    c.fillStyle = '#fff8e9'; c.fillText(label, 452 + B.sx, 427);
+    c.strokeText(label, 452 + B.sx, 318);
+    c.fillStyle = '#fff8e9'; c.fillText(label, 452 + B.sx, 318);
   }
   c.save(); if (B.hHit > 0) c.globalAlpha = 0.55 + Math.sin(t * 60) * 0.3; Art.hero(c, 205 + B.hx, 376 - lift('strike'), 1.6, heroLook({ swing: B.swing, badge: true, sceneArt: true })); c.restore();
   if (B.fx) FX.battle(c, B.fx, t);

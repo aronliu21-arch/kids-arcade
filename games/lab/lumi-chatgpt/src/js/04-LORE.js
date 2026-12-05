@@ -80,6 +80,12 @@ const Art = (() => {
 
   // ---------- weapons ----------
   function weapon(c, w) {
+    if (w.art) {
+      c.save(); c.rotate(-.60);
+      const drawn = Storybook.sprite(c, w.art, 22, 6, 66, 56);
+      c.restore();
+      if (drawn) return;
+    }
     // Drawn pointing up from the hand at (0,0). w.style picks the design inside each kind.
     const col = w.col || '#cfd8dc', k = w.kind, st = w.style || '', dk = shade(col, -0.3), T = performance.now() / 1000;
     c.lineJoin = 'round'; c.lineCap = 'round';

@@ -109,8 +109,8 @@ function drawBattle(c) {
     c.font = '700 13px system-ui'; c.textAlign = 'center';
     const label = `Support · ${lumiName(helper)}`;
     c.lineWidth = 3; c.strokeStyle = '#22243b';
-    c.strokeText(label, 452 + B.sx, 427);
-    c.fillStyle = '#fff8e9'; c.fillText(label, 452 + B.sx, 427);
+    c.strokeText(label, 452 + B.sx, 318);
+    c.fillStyle = '#fff8e9'; c.fillText(label, 452 + B.sx, 318);
   }
   c.save(); if (B.hHit > 0) c.globalAlpha = 0.55 + Math.sin(t * 60) * 0.3; Art.hero(c, 205 + B.hx, 376 - lift('strike'), 1.6, heroLook({ swing: B.swing, badge: true, sceneArt: true })); c.restore();
   if (B.fx) FX.battle(c, B.fx, t);

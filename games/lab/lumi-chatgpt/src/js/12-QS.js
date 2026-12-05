@@ -147,7 +147,7 @@ function renderMoves() {
     ['run', '🏃', 'Run', e.boss ? 'No escape!' : 'Leave battle', !e.boss],
   ];
   $('bMoves').style.gridTemplateColumns = `repeat(${moves.length}, minmax(0, 1fr))`;
-  $('bMoves').innerHTML = moves.map(m => `<button class="move m-${m[0]}" data-m="${m[0]}" ${m[4] && !B.lock ? '' : 'disabled'}>${m[0].startsWith('charm:') ? `<img class="move-icon" src="art/supply-${m[0].split(':')[1]}.webp" alt="">` : m[0] === 'guard' ? `<span class="combo-icon" aria-hidden="true">${m[1]}</span>` : m[0] === "combo" ? '<span class="combo-icon" aria-hidden="true">✦</span>' : `<img class="move-icon" src="art/icon-${m[0]}.webp" alt="">`}<b>${m[2]}</b><small>${m[3]}</small></button>`).join('');
+  $('bMoves').innerHTML = moves.map(m => `<button class="move m-${m[0]}" data-m="${m[0]}" ${m[4] && !B.lock ? '' : 'disabled'}>${m[0].startsWith('charm:') ? `<img class="move-icon" src="art/supply-${m[0].split(':')[1]}.webp" alt="">` : m[0] === 'guard' ? `<span class="combo-icon" aria-hidden="true">${m[1]}</span>` : m[0] === "combo" ? '<span class="combo-icon" aria-hidden="true">✦</span>' : `<img class="move-icon" src="art/${m[0] === "strike" && weaponLook(S.weapon, S.cls).art || "icon-" + m[0]}.webp" alt="">`}<b>${m[2]}</b><small>${m[3]}</small></button>`).join('');
   $('bMoves').querySelectorAll('button').forEach(b => b.addEventListener('click', () => doMove(b.dataset.m)));
 }
 function nextAttackAnimation(B, family) {
