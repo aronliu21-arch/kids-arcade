@@ -4,7 +4,7 @@ function askQuestion(subject, label) {
   return new Promise(res => {
     const q = chapterTwo(subject) ? nextBeaconQuestion(subject, S.seen) : Q.next(subject, S.kid, S.seen); S.stats.asked++;
     QS = { q, tries: 0, res, seq: [], done: false }; if (window.KA) { KA.setKid(S.kid); KA.shown(); }
-    const sub = q.style ? { style: q.style, name: WORLDS[subject].name } : Q.SUBJECTS[q.subject];
+    const sub = q.style ? { style: q.style, name: WORLDS[G.world].name } : Q.SUBJECTS[q.subject];
     $('qReadFull').hidden = !q.style;
     $('qReadFull').onclick = () => Snd.say(q.q);
     $('qStyle').textContent = `${label ? label + ' · ' : ''}${sub.style} · ${sub.name}`;

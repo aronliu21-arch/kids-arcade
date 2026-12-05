@@ -392,7 +392,7 @@ WORLDS.c2w3 = {
 PAL.c2w3 = { ...PAL.w6, "g1": "#242448", "g2": "#2f2c57", "path": "#8863a9", "water": "#55478e", "rock": "#666296", "sky": ["#161331", "#665299"], "hill": "#3a346e" };
 
 WORLDS[BEACON_VILLAGE] = {
-  name: 'Lantern Quay', icon: '⚓', subject: 'mix', lvl: 0, crystal: '#ffd88c',
+  name: 'Lantern Quay', icon: '⚓', subject: 'c2w1', lvl: 0, crystal: '#ffd88c',
   chests: [{ item: 'potion', n: 3 }],
   wild: ['shellby', 'lampfly', 'acornox'], wildLv: 5,
   villagers: [
