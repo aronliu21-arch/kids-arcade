@@ -4,7 +4,7 @@ from contextlib import closing
 from datetime import datetime, timezone
 from baba_wallet import KIDS
 
-GAMES={'question-beasts','calendar-quest','zhuyin','spelling-bees','kanga-hop','sports-stars','times-tables','magic-academy'}
+GAMES={'lumi-chatgpt','question-beasts','calendar-quest','zhuyin','spelling-bees','kanga-hop','sports-stars','times-tables','magic-academy'}
 
 class Devices:
     def __init__(self,wallet):
