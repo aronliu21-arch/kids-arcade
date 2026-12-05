@@ -208,7 +208,7 @@ footer{text-align:center;color:var(--muted);font-weight:700;font-size:.9rem;padd
     <div class="pick" id="pick"></div>
     <div class="testerrow"><button class="testerbtn" type="button" data-kid="tester">Tester</button></div>
     <div id="lockDlg" hidden><form class="lb" id="lockForm"><div style="font-size:2.2rem">🔒</div><div id="lockMsg" style="font-weight:800"></div>
-      <input id="lockPin" type="password" inputmode="numeric" autocomplete="off" maxlength="8" aria-label="Baba code"><div id="lockErr" style="color:#e03131;min-height:1.2em;font-weight:700"></div>
+      <input id="lockPin" type="password" inputmode="numeric" autocomplete="new-password" maxlength="8" aria-label="Baba code"><div id="lockErr" style="color:#e03131;min-height:1.2em;font-weight:700"></div>
       <button type="submit">Open</button><button type="button" class="ghost" id="lockNo">Back</button></form></div>
   </section>
   <section id="gameView" hidden>
@@ -332,7 +332,7 @@ async function shaHex(t){ const b = await crypto.subtle.digest("SHA-256", new Te
 $("lockForm").addEventListener("submit", async e => {
   e.preventDefault();
   let want = ""; try { want = localStorage.getItem("ka-owner-pin") || ""; } catch (er) {}
-  let got = ""; try { got = await shaHex($("lockPin").value.trim()); } catch (er) {}
+  let got = ""; try { got = await shaHex($("lockPin").value.trim()); } catch (er) {} $("lockPin").value="";
   if (want && got === want) { unlocked[lockFor] = true; $("lockDlg").hidden = true; location.hash = lockFor; }
   else $("lockErr").textContent = "不對 · Wrong code";
 });
@@ -366,6 +366,8 @@ function cardHTML(g){
     <div class="en" lang="en">${g.en}</div>
   </a>`;
 }
+function clearSavedBabaPin(){try{sessionStorage.removeItem("babaPin");localStorage.removeItem("babaPin");}catch(e){}$("lockPin").value="";}
+clearSavedBabaPin();window.addEventListener("pagehide",clearSavedBabaPin);document.addEventListener("visibilitychange",()=>{if(document.hidden)clearSavedBabaPin()});
 function show(){
   const kid = location.hash.slice(1);
   if (kid && Object.prototype.hasOwnProperty.call(NAMES, kid) && isLocked(kid)) { history.replaceState(null, "", location.pathname + location.search); askCode(kid); return show(); }
