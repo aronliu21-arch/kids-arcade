@@ -74,7 +74,7 @@ const Snd = (() => {
     else if (tr.voice === 'pad') { mt(f, L * 3.5, 'sine', 0.16, w, 0.12); mt(f * 1.004, L * 3.5, 'triangle', 0.05, w, 0.15); }
     else if (tr.voice === 'reed') { mt(f, L * 2.2, 'sawtooth', 0.055, w, 0.05); mt(f / 2, L * 2.2, 'triangle', 0.1, w, 0.05); }
   }
-  let curName = null, wantName = null, duckLevel = 1;
+  let curName = null, wantName = null, duckLevel = 1, voiceDuck = 1;
   function tick() {
     const tr = TRACKS[curName]; if (!ac || !tr || ac.state !== 'running') return;
     if (nextT < ac.currentTime) nextT = ac.currentTime + 0.05; // tab was asleep: do not replay the backlog
@@ -90,23 +90,24 @@ const Snd = (() => {
       nextT += tr.step; stepI++;
     }
   }
-  const MUSIC_VOL = 0.75;
+  const MUSIC_VOL = 0.4;
   // Switch track with a short fade. Safe to call every frame: it does nothing if the track is already playing.
   function setMusic(name) {
     wantName = name || null;
     if (!ac || wantName === curName) return;
     const to = wantName; curName = to; music.gain.cancelScheduledValues(ac.currentTime); music.gain.setTargetAtTime(0, ac.currentTime, 0.06);
-    setTimeout(() => { if (curName !== to) return; stepI = 0; nextT = ac.currentTime + 0.05; if (to) music.gain.setTargetAtTime(MUSIC_VOL * duckLevel, ac.currentTime, 0.15); }, 260);
+    setTimeout(() => { if (curName !== to) return; stepI = 0; nextT = ac.currentTime + 0.05; if (to) music.gain.setTargetAtTime(MUSIC_VOL * duckLevel * voiceDuck, ac.currentTime, 0.15); }, 260);
     if (!timer) timer = setInterval(tick, 60);
   }
   // Turn the music down (0..1) while a question is open or the voice is reading.
-  function duck(level) { if (level === duckLevel) return; duckLevel = level; if (ac && curName) music.gain.setTargetAtTime(MUSIC_VOL * level, ac.currentTime, 0.2); }
+  function applyDuck() { if (ac && curName) music.gain.setTargetAtTime(MUSIC_VOL * duckLevel * voiceDuck, ac.currentTime, 0.12); }
+  function duck(level) { if (level === duckLevel) return; duckLevel = level; applyDuck(); }
   function setMuted(m) { muted = m; try { localStorage.setItem('lumiquest.mute', m ? '1' : '0'); } catch (e) { } if (master) master.gain.value = m ? 0 : 0.5; if (m && window.speechSynthesis) speechSynthesis.cancel(); }
   function play(name) { if (ac && !muted && sfx[name]) sfx[name](); }
   function say(text) {
     // Only ever called from a tap on a word, so it works even when music and effects are muted.
     if (!window.speechSynthesis) return;
-    try { speechSynthesis.cancel(); const u = new SpeechSynthesisUtterance(text); u.lang = 'en-US'; u.rate = 0.8; u.pitch = 1.05; speechSynthesis.speak(u); } catch (e) { }
+    try { speechSynthesis.cancel(); const u = new SpeechSynthesisUtterance(text); u.lang = 'en-US'; u.rate = 0.8; u.pitch = 1.05; u.volume = 1; const up = () => { voiceDuck = 1; applyDuck(); }; u.onstart = () => { voiceDuck = 0.12; applyDuck(); }; u.onend = up; u.onerror = up; voiceDuck = 0.12; applyDuck(); speechSynthesis.speak(u); } catch (e) { }
   }
   return { init, play, setMusic, duck, setMuted, say, isMuted: () => muted, track: () => curName };
 })();

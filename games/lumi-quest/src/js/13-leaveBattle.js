@@ -44,8 +44,12 @@ async function bossWon() {
     setMood('worried', 4); await say(L.voice, 'A voice in the fog');
     await say(S.crystals.length === 5 ? 'The way to the Fog Citadel is open. But first, Elder Lumen wants to talk to you in Hearthome.' : `A new land has opened at the Teleport Gate: ${WORLDS[WORLD_ORDER[WORLD_ORDER.indexOf(id) + 1]].name}.`);
   }
-  save(); G.breakOn = true;
-  await openPanel(`<div class="break"><div class="bigc" style="color:${w.crystal}">◆</div><h2>Great practice! Time for a break</h2><p>${final ? 'You finished the whole adventure.' : 'Your adventure is saved. The next land will be waiting.'}</p><p class="tip">💡 ${w.tip}</p><button id="btnFinish" class="big">Finish for now</button></div>`, { noClose: true, cls: 'center' });
+  save();
+  if (w.tip) await say(`💡 ${w.tip}`);
+  await teleport('hub');
+  // The hero walks over to the villager in the middle of Hearthome and talks to them.
+  const elder = G.ents.find(x => x.role === 'elder');
+  if (elder) { const p = findPath(elder.x, elder.y, true); if (p) { G.path = p; G.after = elder; if (!p.length) arrive(); } }
 }
 document.addEventListener('click', ev => { if (ev.target && ev.target.id === 'btnFinish') { Snd.play('tap'); closePanel(); goTitle(); } });
 
