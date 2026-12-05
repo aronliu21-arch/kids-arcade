@@ -4,7 +4,8 @@ from contextlib import closing
 from datetime import datetime, timezone
 from baba_wallet import KIDS
 
-GAMES={'lumi-chatgpt','question-beasts','calendar-quest','zhuyin','spelling-bees','kanga-hop','sports-stars','times-tables','magic-academy'}
+def eligible_game(game):
+    return isinstance(game, str) and game != 'unknown' and re.fullmatch(r'[A-Za-z0-9_.-]{1,80}', game) is not None
 
 class Devices:
     def __init__(self,wallet):
@@ -27,7 +28,7 @@ class Devices:
     def reward(self,row):
         if not isinstance(row,dict): raise ValueError('Invalid reward')
         kid=row.get('kid'); game=row.get('game'); rid=row.get('id'); ts=row.get('ts')
-        if kid not in KIDS or kid=='tester' or game not in GAMES or row.get('correct') is not True or not isinstance(rid,str) or not re.fullmatch(r'[A-Za-z0-9_.:-]{1,120}',rid): raise ValueError('Invalid reward')
+        if kid not in KIDS or kid=='tester' or not eligible_game(game) or row.get('correct') is not True or not isinstance(rid,str) or not re.fullmatch(r'[A-Za-z0-9_.:-]{1,120}',rid): raise ValueError('Invalid reward')
         try:
             d=datetime.fromisoformat(ts.replace('Z','+00:00'))
             if d.tzinfo is None or d>datetime.now(timezone.utc): raise ValueError()
