@@ -104,7 +104,7 @@ const Snd = (() => {
   function setMuted(m) { muted = m; try { localStorage.setItem('lumi-chatgpt.mute', m ? '1' : '0'); } catch (e) { } if (master) master.gain.value = m ? 0 : 0.5; if (m && window.speechSynthesis) speechSynthesis.cancel(); }
   function play(name) { if (ac && !muted && sfx[name]) sfx[name](); }
   function say(text) {
-    // Only ever called from a tap on a word, so it works even when music and effects are muted.
+    // Explicit read-aloud actions can also be used while music and effects are muted.
     if (!window.speechSynthesis) return;
     try { speechSynthesis.cancel(); const u = new SpeechSynthesisUtterance(text); u.lang = /[\p{Script=Han}\u3105-\u312f]/u.test(text) ? 'zh-TW' : 'en-US'; u.volume = 1; u.rate = 0.82; u.pitch = 1.0; speechSynthesis.speak(u); } catch (e) { }
   }

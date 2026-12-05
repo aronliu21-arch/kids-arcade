@@ -298,3 +298,57 @@ button.armed { outline: 4px solid var(--gold); outline-offset: 3px; animation: a
   overflow: hidden; padding: 12px 16px;
 }
 .camp-banner h2 { color: #fff7e2; margin: 0; }
+
+#qChoices.beacon-easy { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+#qChoices.beacon-easy .choice { font-size: 25px; }
+.camp-stage .camp-status { font-size: 20px; font-weight: 800; margin: 0 0 8px; }
+.camp-stage .pills { margin-top: 11px; }
+.camp-scene {
+  display: grid; justify-items: center; align-content: center; gap: 8px; position: relative; overflow: hidden;
+  min-height: 175px; padding: 15px; border-radius: 14px;
+  background: linear-gradient(#14232b46, #14232b99), var(--camp-land) center 68% / cover;
+  --camp-land: url("art/battle-beaconVillage.webp");
+}
+.camp-fishing .camp-scene { --camp-land: url("art/battle-c2w1.webp"); }
+.camp-trail .camp-scene { --camp-land: url("art/battle-c2w2.webp"); }
+.camp-sprint .camp-scene { --camp-land: url("art/battle-c2w5.webp"); }
+.camp-listening .camp-scene { --camp-land: url("art/battle-c2w3.webp"); }
+.camp-stage .camp-tiles { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 7px; }
+.camp-trail .camp-tiles { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.camp-stage .camp-tiles button { margin: 0; }
+.camp-big { font-size: 53px; filter: drop-shadow(0 3px 4px #0b1427a6); }
+.camp-stage .camp-bobber { z-index: 1; font-size: 39px; animation: camp-bob 1s ease-in-out infinite alternate; }
+.camp-line { position: absolute; width: 2px; height: 90px; background: #f0e8d8; left: 50%; top: 0; }
+.camp-ripple::before {
+  content: ''; position: absolute; left: calc(50% - 45px); top: calc(50% - 30px); width: 90px; height: 60px;
+  border: 4px solid #dbfaff; border-radius: 50%; animation: camp-ripple .8s ease-out infinite;
+}
+.camp-splash .camp-bobber, .camp-win .camp-big, .camp-highlight { animation: camp-pop .58s ease-out; }
+.camp-highlight { outline: 4px solid #ffdb6e; outline-offset: 1px; }
+.camp-meadow { width: 77%; }
+.camp-meadow .pill { font-size: 24px; min-height: 44px; }
+.camp-meadow .camp-flutter { background: #fff1ac; animation: camp-flutter .45s ease-in-out infinite alternate; }
+.camp-clock { width: 77%; height: 6px; border-radius: 10px; background: #fff7d0; transform-origin: left; animation: camp-clock 18s linear forwards; }
+.camp-coins { background: #101d2bdd; color: #fff3d4; padding: 7px 12px; border-radius: 12px; font-weight: 800; }
+.camp-win { text-align: center; }
+@keyframes camp-bob { to { transform: translateY(8px); } }
+@keyframes camp-ripple { from { transform: scale(.55); opacity: 1; } to { transform: scale(1.7); opacity: 0; } }
+@keyframes camp-pop { 40% { transform: scale(1.18); } }
+@keyframes camp-flutter { to { transform: rotate(5deg) scale(1.08); } }
+@keyframes camp-clock { to { transform: scaleX(0); } }
+@media (prefers-reduced-motion: reduce) {
+  .camp-stage *, .camp-stage .camp-ripple::before, .camp-win * { animation-duration: .01ms !important; animation-iteration-count: 1 !important; }
+}
+
+#qVisual { display: flex; min-height: 48px; justify-content: center; align-items: center; gap: 10px; }
+.q-art {
+  width: 100%; height: 58px; border-radius: 12px; background: linear-gradient(90deg,#24223833,#24223866),var(--q-scene) center 55% / cover;
+  display: grid; place-items: center;
+}
+.q-art span { font-size: 35px; filter: drop-shadow(0 2px 3px #fff7d3); }
+.q-data, .q-count, .q-gauge { padding: 6px 9px; border-radius: 9px; background: #efe6ff; color: #352551; font-size: 19px; }
+.q-count { display: grid; grid-template-columns: repeat(8, auto); gap: 1px; font-size: 15px; }
+.q-gauge { width: 45px; height: 48px; background: linear-gradient(to top, #81d9ef var(--water), #edf7fa var(--water)); border: 2px solid #8aa7bd; text-align: center; }
+.q-compass { display: grid; grid-template-columns: repeat(3, 22px); grid-template-rows: repeat(3, 15px); align-items: center; text-align: center; font-size: 13px; color: #432c6a; }
+.q-compass b:first-child, .q-compass b:last-child { grid-column: 1 / 4; }
+#qCard:has(#qVisual:not([hidden])) { gap: 6px; }

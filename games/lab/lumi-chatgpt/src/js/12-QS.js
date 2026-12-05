@@ -2,19 +2,25 @@
 let QS = null;
 function askQuestion(subject, label) {
   return new Promise(res => {
-    const q = chapterTwo(subject) ? nextBeaconQuestion(subject, S.seen) : Q.next(subject, S.kid, S.seen); S.stats.asked++;
+    const q = chapterTwo(subject)
+      ? (S.kid === 'lucas' ? nextLucasBeaconQuestion(subject, S.seen) : nextBeaconQuestion(subject, S.seen))
+      : Q.next(subject, S.kid, S.seen); S.stats.asked++;
     QS = { q, tries: 0, res, seq: [], done: false }; if (window.KA) { KA.setKid(S.kid); KA.shown(); }
     const sub = q.style ? { style: q.style, name: WORLDS[G.world].name } : Q.SUBJECTS[q.subject];
     $('qReadFull').hidden = !q.style;
-    $('qReadFull').onclick = () => Snd.say(q.q);
+    const read = () => Snd.say(q.easy ? `${q.q} Choices: ${q.choices.join('. ')}.` : q.q);
+    $('qReadFull').onclick = read;
+    $('qReadFull').setAttribute('aria-label', q.easy ? 'Read question and choices aloud' : 'Read question aloud');
+    $('qReadFull').textContent = q.easy ? '🔊 Read to me' : '🔊';
     $('qStyle').textContent = `${label ? label + ' · ' : ''}${sub.style} · ${sub.name}`;
-    wordify($('qText'), q.q); $('qWhy').hidden = true; $('qNext').hidden = true; $('qMsg').textContent = q.unordered ? 'Choose both correct tiles' : q.type === 'order' ? 'Tap them one by one' : 'Tap a word to hear it';
+    wordify($('qText'), q.q); showBeaconQuestionVisual(q, subject); $('qWhy').hidden = true; $('qNext').hidden = true; $('qMsg').textContent = q.unordered ? 'Choose both correct tiles' : q.type === 'order' ? 'Tap them one by one' : 'Tap a word to hear it';
     $('qBig').hidden = !q.big; $('qBig').textContent = q.big || ''; $('qBig').className = (q.bigSmall ? 'small ' : '') + (q.sub ? 'hasSub' : ''); $('qSub').hidden = !q.sub; $('qSub').textContent = q.sub || '';
-    const box = $('qChoices'); box.innerHTML = ''; box.className = q.type + (q.zh ? ' zh' : '') + (q.emoji ? ' emoji' : '') + (q.style ? ' beacon-choices' : ''); box.style.gridTemplateColumns = q.type === 'order' ? `repeat(${q.items.length}, 1fr)` : '';
+    const box = $('qChoices'); box.innerHTML = ''; box.className = q.type + (q.zh ? ' zh' : '') + (q.emoji ? ' emoji' : '') + (q.style ? ' beacon-choices' : '') + (q.easy ? ' beacon-easy' : ''); box.style.gridTemplateColumns = q.type === 'order' ? `repeat(${q.items.length}, 1fr)` : '';
     const items = q.type === 'order' ? q.items : q.choices;
-    items.forEach((txt, i) => { const b = document.createElement('button'); b.className = 'choice'; b.textContent = q.type === 'tf' ? (i === 0 ? '✅ Fact' : '❌ Fib') : txt; if (q.type === 'mc' && !q.zh && !q.emoji && /[A-Za-z]{3}/.test(txt)) { const chip = document.createElement('span'); chip.className = 'sayChip'; chip.dataset.say = txt; chip.textContent = '🔊'; chip.setAttribute('aria-label', 'Hear this answer'); b.appendChild(chip); b.classList.add('hasChip'); }
+    items.forEach((txt, i) => { const b = document.createElement('button'); b.className = 'choice'; b.textContent = q.type === 'tf' ? (i === 0 ? '✅ Fact' : '❌ Fib') : txt; if (q.type === 'mc' && !q.zh && !q.emoji && (q.easy || /[A-Za-z]{3}/.test(txt))) { const chip = document.createElement('span'); chip.className = 'sayChip'; chip.dataset.say = txt; chip.textContent = '🔊'; chip.setAttribute('aria-label', 'Hear this answer'); b.appendChild(chip); b.classList.add('hasChip'); }
       b.addEventListener('click', () => pickAnswer(i)); box.appendChild(b); });
     drawTries(); $('question').hidden = false;
+    if (q.easy && !Snd.isMuted()) read();
   });
 }
 function drawTries() { $('qTries').textContent = QS.tries === 0 ? '● ●' : '● ○'; }
