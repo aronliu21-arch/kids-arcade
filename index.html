@@ -379,7 +379,7 @@ function show(){
   renderGoals(kid);
   let wallet=document.getElementById("kidWalletLink");
   if(!wallet){wallet=document.createElement("a");wallet.id="kidWalletLink";wallet.className="babalink";wallet.style.minHeight="48px";$("whoNow").after(wallet);}
-  wallet.href="http://macbook-air.local:8765/wallet?kid="+encodeURIComponent(kid);
+  wallet.href="wallet/?kid="+encodeURIComponent(kid);
   wallet.textContent="🪙 我的錢包 · My Wallet";
   wallet.title="Requires MacBook on home Wi-Fi · 需要家中 MacBook";
   window.scrollTo(0, 0);
