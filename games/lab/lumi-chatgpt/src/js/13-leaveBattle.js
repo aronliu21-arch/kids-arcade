@@ -4,7 +4,8 @@ async function finishBattle(how) {
   $('bMoves').innerHTML = '';
   if (how === 'lose') {
     setMood('sad', 5); Snd.play('lose'); setLog(`${n} is out of health…`); await wait(0.8);
-    await tween(0.4, k => { G.fade = k; }); leaveBattle(); S.hp = maxHP(); loadWorld('hub', true); save();
+    await tween(0.4, k => { G.fade = k; }); const refuge = chapterTwo(G.world) ? BEACON_VILLAGE : 'hub';
+    leaveBattle(); S.hp = maxHP(); loadWorld(refuge, true); save();
     await tween(0.4, k => { G.fade = 1 - k; }); G.fade = 0;
     await say(['You ran out of health, so Elder Lumen carried you home.', 'Nothing was lost. Rest, buy a potion or better armour, and try again!'], 'Healer Rosa'); return;
   }
@@ -18,24 +19,40 @@ async function finishBattle(how) {
   }
   Snd.play('win'); await tween(0.5, k => { B.eScale = 1 - k; }); burst(720, 290, '#d0bfff', 26);
   setLog(`${e.name} ${e.wild ? 'ran away' : 'faded into mist'}!`);
-  S.gold += gold; addXP(e.xp); addLumiXP(e.xp); updateHUD();
+  S.gold += gold; addXP(e.xp); addLumiXP(e.xp);
+  if (chapterTwo(G.world)) {
+    for (const l of S.party) if (l !== activeLumi()) addLumiXP(Math.floor(e.xp / 4), l);
+  }
+  updateHUD();
   await say(`Victory! +${e.xp} XP` + (gold ? ` and ${gold} coins.` : '.'));
   await playEvolutions();
   await announceSkills();
   if (B.ent) {
     B.ent.gone = true; const q = S.quests[G.world];
-    if (B.ent.type === 'fog') { q.kills++; if (q.kills === 3) { G.ents.filter(x => x.type === 'wall').forEach(x => { x.gone = true; }); toast(`🌫️ The fog wall has lifted! Find ${w.boss.name}.`); } }
+    if (B.ent.type === 'fog') { q.kills++; if (chapterTwo(G.world)) updateBeaconGate(); else if (q.kills === 3) { G.ents.filter(x => x.type === 'wall').forEach(x => { x.gone = true; }); toast(`🌫️ The fog wall has lifted! Find ${w.boss.name}.`); } }
     if (B.ent.type === 'boss') return bossWon();
   }
   leaveBattle();
 }
 async function bossWon() {
   const w = WORLDS[G.world], n = KIDS[S.kid].name, id = G.world, final = id === 'w6';
-  S.bosses[id] = 1; if (!final) S.crystals.push(id); else S.won = true; S.hp = maxHP();
+  const second = chapterTwo(id);
+  S.bosses[id] = 1;
+  const chapterComplete = second && CHAPTER_TWO.every(world => S.bosses[world]);
+  const echoJoined = final && !S.party.some(l => l.sp === 'echo');
+  if (final) {
+    S.won = true;
+    if (echoJoined) S.party.push({ sp: 'echo', lv: 10, xp: 0 });
+  } else if (!second && !S.crystals.includes(id)) S.crystals.push(id);
+  S.hp = maxHP();
   G.ents.filter(x => x.type === 'wall').forEach(x => { x.gone = true; });
   const bossEnt = G.ents.find(x => x.type === 'boss'); if (bossEnt && LORE[id].was) G.ents.push(restoredNpc(id, bossEnt.x, bossEnt.y));
   leaveBattle(); Snd.play('level'); burst(W / 2, H / 2, w.crystal, 50);
-  if (final) await ending();
+  G.busy = true;
+  if (final) await ending(echoJoined);
+  else if (second) await say(chapterComplete && id !== CHAPTER_TWO.at(-1)
+    ? ['The Starwell was already lit. Your last repair has brought all five beacons back into the relay.']
+    : LORE[id].after, 'Wick');
   else {
     const L = LORE[id];
     await say(`The Fog pours out of ${w.boss.name} like steam, and someone much smaller is left standing there.`);
@@ -44,23 +61,42 @@ async function bossWon() {
     setMood('worried', 4); await say(L.voice, 'A voice in the fog');
     await say(S.crystals.length === 5 ? 'The way to the Fog Citadel is open. But first, Elder Lumen wants to talk to you in Hearthome.' : `A new land has opened at the Teleport Gate: ${WORLDS[WORLD_ORDER[WORLD_ORDER.indexOf(id) + 1]].name}.`);
   }
-  save(); G.breakOn = true;
-  await openPanel(`<div class="break"><div class="bigc" style="color:${w.crystal}">◆</div><h2>Great practice! Time for a break</h2><p>${final ? 'You finished the whole adventure.' : 'Your adventure is saved. The next land will be waiting.'}</p><p class="tip">💡 ${w.tip}</p><button id="btnFinish" class="big">Finish for now</button></div>`, { noClose: true, cls: 'center' });
+  showHUD(true); save();
+  if (chapterComplete) {
+    await playFinale();
+    G.busy = false;
+    return;
+  }
+  const next = final ? BEACON_VILLAGE : second
+    ? CHAPTER_TWO.find(world => !S.bosses[world])
+    : WORLD_ORDER[WORLD_ORDER.indexOf(id) + 1];
+  const heading = final ? 'Chapter 1 complete' : second ? 'Beacon relit' : 'Knowledge Crystal restored';
+  const panel = openPanel(`<div class="break"><div class="bigc" style="color:${w.crystal}">◆</div><h2>${heading}</h2><p>${next ? 'Next stop: ' + WORLDS[next].name : 'All five beacons are shining. Lantern Quay is open for training and camp games.'}</p>${w.tip ? `<p class="tip">💡 ${w.tip}</p>` : ''}<div class="gaterow"><button id="btnFinish" class="big">Keep exploring</button>${next ? `<button id="btnNextWorld" class="big">${final ? 'Start Chapter 2' : 'Travel onward'} ▶</button>` : ''}</div></div>`, { cls: 'center' });
+  $('btnFinish').onclick = () => closePanel();
+  if (next) $('btnNextWorld').onclick = () => closePanel(next);
+  const destination = await panel;
+  G.busy = false;
+  if (destination) await teleport(destination);
 }
-document.addEventListener('click', ev => { if (ev.target && ev.target.id === 'btnFinish') { Snd.play('tap'); closePanel(); goTitle(); } });
 
-function drawBattle(c) {
-  const B = G.B, e = B.e, pal = PAL[G.world], t = G.t;
-  const sx = B.shake > 0 ? Math.sin(t * 90) * 7 * (B.shake / 0.3) : 0;
-  c.save(); c.translate(sx, 0);
-  if (!Storybook.arena(c, G.world, W, H)) {
+function drawBattleBackdrop(c, world, t) {
+  const pal = PAL[world];
+  if (chapterTwo(world) || world === BEACON_VILLAGE || !Storybook.arena(c, world, W, H)) {
     const sky = c.createLinearGradient(0, 0, 0, 280); sky.addColorStop(0, pal.sky[0]); sky.addColorStop(1, pal.sky[1]); c.fillStyle = sky; c.fillRect(-20, 0, W + 40, 290);
     // sunburst + far hills
     c.save(); c.translate(W / 2, 250); c.globalAlpha = 0.13; c.fillStyle = '#fff'; for (let i = 0; i < 14; i++) { c.rotate(Math.PI / 7); c.beginPath(); c.moveTo(0, 0); c.lineTo(-40, -700); c.lineTo(40, -700); c.fill(); } c.restore();
     c.fillStyle = Art.shade(pal.hill, -0.12); c.beginPath(); c.moveTo(-20, 290); for (let x = -20; x <= W + 20; x += 40) c.lineTo(x, 235 - Math.sin(x * 0.012) * 26 - Math.sin(x * 0.031) * 10); c.lineTo(W + 20, 290); c.fill();
     c.fillStyle = pal.hill; c.beginPath(); c.moveTo(-20, 290); for (let x = -20; x <= W + 20; x += 40) c.lineTo(x, 262 - Math.sin(x * 0.009 + 2) * 18); c.lineTo(W + 20, 290); c.fill();
     const gr = c.createLinearGradient(0, 280, 0, H); gr.addColorStop(0, pal.g1); gr.addColorStop(1, Art.shade(pal.g1, -0.3)); c.fillStyle = gr; c.fillRect(-20, 280, W + 40, H);
+    if (chapterTwo(world)) drawBeaconArena(c, WORLDS[world].boss.kind, pal, t);
   }
+}
+
+function drawBattle(c) {
+  const B = G.B, e = B.e, t = G.t;
+  const sx = B.shake > 0 ? Math.sin(t * 90) * 7 * (B.shake / 0.3) : 0;
+  c.save(); c.translate(sx, 0);
+  drawBattleBackdrop(c, G.world, t);
   const lift = family => B.fx?.family === family ? B.fx.rise : 0;
   // enemy
   if (B.eScale > 0.02) { c.save(); c.translate(720 + B.ex, 356 - lift('enemy')); c.scale(B.eScale, B.eScale); if (e.wild) Art.lumi(c, SPECIES[e.sp], 0, 0, 2.6, t, false, true); else Art.fog(c, e, 0, 0, e.boss ? 2.3 : 2.4, t, B.eHit > 0); if (e.wild && B.eHit > 0) { c.globalAlpha = 0.5; Art.ell(c, 0, -50, 55, 55, '#fff'); } c.restore(); }
@@ -86,7 +122,7 @@ function plate(c, x, y, name, hp, max, el, col, mine) {
 }
 
 // The ending: the king turns back into a boy, and the Lantern is relit.
-async function ending() {
+async function ending(echoJoined) {
   const n = KIDS[S.kid].name;
   G.mode = 'ending'; G.end = { scene: 0, k: 0 }; G.parts = []; showHUD(false);
   await say('The Fog thins. The great king shrinks, smaller and smaller, until only a boy-sized wisp of fog is left.');
@@ -99,9 +135,11 @@ async function ending() {
   G.end.scene = 2; Snd.play('win'); burst(W / 2, 150, '#fff9db', 60); setMood('happy', 30);
   await say(['The five crystals fly together. The Great Lantern blazes!', 'All across the land the Fog lifts, and new Lumis leap from the Lantern like sparks.']);
   G.end.scene = 3; Snd.play('capture');
-  if (!S.party.some(l => l.sp === 'echo')) S.party.push({ sp: 'echo', lv: 10, xp: 0 });
-  await say('"This one is called Echo," says Wick. "It is not afraid to answer out loud. I think it wants to go with you."', 'Wick');
-  await say([`Echo joined ${n}'s team!`, `${n}, Hero of Hearthome! The Lantern is safe, and nobody here is afraid of a wrong answer any more.`]);
+  if (echoJoined) {
+    await say('"This one is called Echo," says Wick. "It is not afraid to answer out loud. I think it wants to go with you."', 'Wick');
+    await say(`Echo joined ${n}'s team!`);
+  }
+  await say(`${n}, Hero of Hearthome! The Lantern is safe, and nobody here is afraid of a wrong answer any more.`);
   G.mode = 'world'; G.end = null; G.parts = [];
 }
 
@@ -136,7 +174,7 @@ function pickKid(k) {
 async function enterGame(fresh) {
   $('creator').hidden = true;
   S.hp = Math.min(S.hp || maxHP(), maxHP()); if (S.hp <= 0) S.hp = maxHP();
-  loadWorld('hub'); save();
+  loadWorld(firstChapterDone() ? BEACON_VILLAGE : 'hub'); save();
   if (fresh) { G.busy = true; await say(STORY.intro); G.busy = false; toast('❗ Walk to Elder Lumen. Tap where you want to go.'); }
 }
 

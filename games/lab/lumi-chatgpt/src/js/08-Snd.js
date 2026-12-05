@@ -90,7 +90,7 @@ const Snd = (() => {
       nextT += tr.step; stepI++;
     }
   }
-  const MUSIC_VOL = 0.75;
+  const MUSIC_VOL = 0.28;
   // Switch track with a short fade. Safe to call every frame: it does nothing if the track is already playing.
   function setMusic(name) {
     wantName = name || null;
@@ -106,7 +106,7 @@ const Snd = (() => {
   function say(text) {
     // Only ever called from a tap on a word, so it works even when music and effects are muted.
     if (!window.speechSynthesis) return;
-    try { speechSynthesis.cancel(); const u = new SpeechSynthesisUtterance(text); u.lang = 'en-US'; u.rate = 0.8; u.pitch = 1.05; speechSynthesis.speak(u); } catch (e) { }
+    try { speechSynthesis.cancel(); const u = new SpeechSynthesisUtterance(text); u.lang = /[\p{Script=Han}\u3105-\u312f]/u.test(text) ? 'zh-TW' : 'en-US'; u.volume = 1; u.rate = 0.82; u.pitch = 1.0; speechSynthesis.speak(u); } catch (e) { }
   }
   return { init, play, setMusic, duck, setMuted, say, isMuted: () => muted, track: () => curName };
 })();
@@ -123,5 +123,5 @@ let kid = null, S = null;
 const G = { mode: 'title', t: 0, fast: false, world: null, grid: null, ents: [], px: 0, py: 0, fx: 0, fy: 0, path: [], after: null, walking: false, facing: 1, runTime: 0, grace: 0, cam: { x: 0, y: 0 }, parts: [], B: null, intro: null, busy: false };
 
 // ---------- save ----------
-function newSave(k) { return { v: 1, kid: k, created: false, cls: 'knight', color: TUNICS[0], cape: null, hair: HAIRS[k][0][0], hairCol: HAIR_COLS[0], eyes: 'sparkle', eyeCol: '', extra: '', title: '', readBtns: false, lv: 1, xp: 0, hp: 40, gold: 30, weapon: 'wood', armor: 'cloth', weapons: ['wood'], armors: ['cloth'], potion: 2, orb: 3, party: [], active: 0, crystals: [], chests: {}, bosses: {}, quests: {}, ts: 0, seen: {}, met: {}, news: {}, elderTold: false, stats: { right: 0, asked: 0, wins: 0, first: 0 }, read: k === 'lucas', metElder: false, won: false }; }
+function newSave(k) { return { v: 1, kid: k, created: false, cls: 'knight', color: TUNICS[0], cape: null, hair: HAIRS[k][0][0], hairCol: HAIR_COLS[0], eyes: 'sparkle', eyeCol: '', extra: '', title: '', readBtns: false, lv: 1, xp: 0, hp: 40, gold: 30, weapon: 'wood', armor: 'cloth', weapons: ['wood'], armors: ['cloth'], potion: 2, orb: 3, supplies: {}, party: [], active: 0, crystals: [], chests: {}, bosses: {}, quests: {}, ts: 0, seen: {}, met: {}, news: {}, elderTold: false, stats: { right: 0, asked: 0, wins: 0, first: 0 }, read: k === 'lucas', metElder: false, won: false }; }
 function loadSave(k) { try { const r = localStorage.getItem('lumi-chatgpt.v1.' + k); if (r) { const s = JSON.parse(r); if (s && s.v === 1) { const o = Object.assign(newSave(k), s); if (s.face && s.eyes === undefined) { o.eyes = s.face === 'round' ? 'round' : 'sparkle'; o.extra = ['freckles', 'glasses'].includes(s.face) ? s.face : ''; } return o; } } } catch (e) { } return newSave(k); }

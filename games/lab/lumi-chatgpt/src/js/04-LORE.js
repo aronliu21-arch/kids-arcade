@@ -442,6 +442,11 @@ const Art = (() => {
     const fl = Math.sin(t * 2.5 + (e.ph || 0)) * 3; c.translate(0, -8 - fl);
     const R0 = boss ? 34 : 22, H = boss ? 62 : 42;
     const k = e.kind;
+    if (['marsh', 'canopy', 'forge', 'sky', 'star'].includes(k)) {
+      drawBeaconEnemy(c, e, t, hit);
+      c.restore();
+      return;
+    }
     const bossArt = Storybook.bosses[e.name];
     const sprite = bossArt || Storybook.enemies[k];
     if (sprite && Storybook.image(sprite)) {
@@ -501,7 +506,7 @@ const Art = (() => {
   function hash(x, y) { let h = (x * 374761393 + y * 668265263) ^ 0x5bf03635; h = (h ^ (h >> 13)) * 1274126177; return ((h ^ (h >> 16)) >>> 0) / 4294967295; }
   function ground(c, ch, px, py, T, pal, t, gx, gy) {
     const h = hash(gx, gy);
-    c.fillStyle = Storybook.terrain(c, G.world, h > .55 ? pal.g1 : pal.g2); c.fillRect(px, py, T + 1, T + 1);
+    c.fillStyle = chapterTwo(G.world) || G.world === BEACON_VILLAGE ? (h > .55 ? pal.g1 : pal.g2) : Storybook.terrain(c, G.world, h > .55 ? pal.g1 : pal.g2); c.fillRect(px, py, T + 1, T + 1);
     if (!',GPWb'.includes(ch)) {
       c.fillStyle = 'rgba(255,243,191,.13)';
       for (let i = 0; i < 3; i++) {
@@ -510,8 +515,8 @@ const Art = (() => {
       }
     }
     if (ch === ',' || ch === 'G' || ch === 'P') { c.fillStyle = Storybook.terrain(c, 'path', pal.path); c.beginPath(); c.roundRect(px + 1, py + 1, T - 2, T - 2, 9); c.fill(); c.fillStyle = 'rgba(255,255,255,.12)'; c.fillRect(px + 8 + h * 20, py + 10 + h * 18, 6, 3); c.fillStyle = 'rgba(0,0,0,.08)'; c.fillRect(px + 26 - h * 14, py + 30 - h * 12, 5, 3); }
-    else if (ch === 'W') { c.fillStyle = Storybook.terrain(c, 'water', pal.water); c.fillRect(px, py, T + 1, T + 1); c.strokeStyle = 'rgba(255,255,255,.35)'; c.lineWidth = 2; c.lineCap = 'round'; for (let i = 0; i < 2; i++) { const yy = py + 14 + i * 20, off = Math.sin(t * 1.6 + gx + gy * 0.7 + i * 2) * 5; c.beginPath(); c.moveTo(px + 8 + off, yy); c.quadraticCurveTo(px + 18 + off, yy - 5, px + 28 + off, yy); c.stroke(); } }
-    else if (ch === 'b') { c.fillStyle = Storybook.terrain(c, 'water', pal.water); c.fillRect(px, py, T + 1, T + 1); c.fillStyle = '#a47148'; c.fillRect(px, py + 5, T + 1, T - 10); c.fillStyle = '#7f5539'; for (let i = 0; i < 4; i++) c.fillRect(px + i * 12 + 10, py + 5, 2, T - 10); c.fillRect(px, py + 3, T + 1, 4); c.fillRect(px, py + T - 7, T + 1, 4); }
+    else if (ch === 'W') { c.fillStyle = chapterTwo(G.world) || G.world === BEACON_VILLAGE ? pal.water : Storybook.terrain(c, 'water', pal.water); c.fillRect(px, py, T + 1, T + 1); c.strokeStyle = 'rgba(255,255,255,.35)'; c.lineWidth = 2; c.lineCap = 'round'; for (let i = 0; i < 2; i++) { const yy = py + 14 + i * 20, off = Math.sin(t * 1.6 + gx + gy * 0.7 + i * 2) * 5; c.beginPath(); c.moveTo(px + 8 + off, yy); c.quadraticCurveTo(px + 18 + off, yy - 5, px + 28 + off, yy); c.stroke(); } }
+    else if (ch === 'b') { c.fillStyle = chapterTwo(G.world) || G.world === BEACON_VILLAGE ? pal.water : Storybook.terrain(c, 'water', pal.water); c.fillRect(px, py, T + 1, T + 1); c.fillStyle = '#a47148'; c.fillRect(px, py + 5, T + 1, T - 10); c.fillStyle = '#7f5539'; for (let i = 0; i < 4; i++) c.fillRect(px + i * 12 + 10, py + 5, 2, T - 10); c.fillRect(px, py + 3, T + 1, 4); c.fillRect(px, py + T - 7, T + 1, 4); }
     else if (h > 0.7) { c.fillStyle = pal.tuft; c.fillRect(px + h * 30 + 4, py + (1 - h) * 60 + 6, 3, 6); c.fillRect(px + h * 30 + 8, py + (1 - h) * 60 + 8, 3, 4); }
     if (ch === 'f') { for (let i = 0; i < 3; i++) { const fx = px + 10 + i * 13, fy = py + 14 + ((i * 17 + gx * 7) % 20); const fc = pal.flowers[(gx + gy + i) % pal.flowers.length]; for (let k = 0; k < 5; k++) ell(c, fx + Math.cos(k * 1.257) * 3.4, fy + Math.sin(k * 1.257) * 3.4, 2.4, 2.4, fc); ell(c, fx, fy, 2, 2, '#ffe066'); } }
   }
@@ -547,3 +552,36 @@ const Art = (() => {
 
   return { hero, lumi, fog, villager, weapon, ground, tallGrass, tree, rock, house, chest, gate, fogWall, sparkle, crystal, star, ell, rr, shade, EL, INK, hash };
 })();
+
+Object.assign(LORE, {
+  c2w1: {
+    brief: ['The tide bell missed its answering note from the Starwell. The sluice stayed shut, and Sluiceback settled across it.', 'Read the tide dials on opposite banks.'],
+    intro: ['No bell, no crossing. I sat on the sluice to keep the water from rushing through. Show me the gauges agree.'],
+    half: ['I hear it. That bell came from Lantern Quay, but the Starwell still isn’t answering.'],
+    after: ['The bell rings again. On its frame, Wick finds a message: “Relay closed from the observatory.”', 'Someone closed it on purpose. The canopy keeper might know who.'],
+  },
+  c2w2: {
+    brief: ['The canopy signs point both ways. The Arborist tied the paths shut when the beacon started sending mixed signals.', 'Restore the signs on both loops.'],
+    intro: ['I shut the bridges after a false signal sent hikers toward a broken span. What makes your signs worth following?'],
+    half: ['Those directions are clear. I would let my own apprentice follow them.'],
+    after: ['The Arborist gives Wick a torn repair order. The relay’s regulator is missing, and the Astronomer sent it to Cinderrail for repairs.', 'If we can trace the regulator, we can find out why the relay went dark.'],
+  },
+  c2w4: {
+    brief: ['The repaired regulator is stuck on an ore cart. The control boards need to agree before the rail yard will move it.'],
+    intro: ['I can pull a furnace. I can pull a bridge. But I will not pull a cart whose paperwork says “wrong platform.”'],
+    half: ['The boards agree. The rail is clear. The engine is ready to move.'],
+    after: ['Kilnheart delivers the repaired regulator and a warning: “Carry it to the Starwell by way of Cloudstep. A storm took out the signal line.”'],
+  },
+  c2w5: {
+    brief: ['Both wind vanes stopped giving usable bearings. The Gale Loom is holding the last safe crossing closed.', 'Find a route across the rope bridges and realign the vanes.'],
+    intro: ['I held the bridges closed when the storm tore the signal line. If you can read the wind, I’ll show you the way through.'],
+    half: ['The vanes agree. Wait for the gust, then cross.'],
+    after: ['The Gale Loom sends the first steady signal to the Starwell. The Astronomer replies: “I shut the relay when the storm scrambled its readings. Bring the regulator, and help me test it.”'],
+  },
+  c2w3: {
+    brief: ['The regulator is back in place. Two lenses must be aligned before the relay can send a clean signal.'],
+    intro: ['I closed the relay because I couldn’t trust its signals. Then I kept it closed because I couldn’t be sure it would work again.', 'Show me a test we can run together.'],
+    half: ['I’ve tuned the prism to the element of your current Lumi. Try another partner if you want an advantage.'],
+    after: ['The test signal travels from the Starwell, through the four beacons, all the way to Lantern Quay. Five lights answer.', 'Wick hands the Astronomer the logbook. “If another signal goes wrong, we’ll test it together.”'],
+  },
+});

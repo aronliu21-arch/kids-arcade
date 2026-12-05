@@ -1,6 +1,6 @@
 <!doctype html><html><head>
-<script src="../../../voice.js"></script><script src="../../../tracker.js" data-game="lumi-journey"></script><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
-<title>Lumi Journey · 光靈大挑戰</title>
+<script src="../../../voice.js"></script><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
+<title>Lumi (Chatgpt)</title>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Lilita+One&family=Nunito:wght@600;700;800;900&display=swap">
 <style>
 /* Layout: one fixed 960x540 stage scaled to fit the screen; every overlay lives inside it. */
@@ -156,6 +156,8 @@ h3 { font: 800 13px var(--font-b); letter-spacing: .08em; text-transform: upperc
 #qSub { font-size: 26px; font-weight: 700; color: var(--violet); }
 #qText { font-size: 25px; font-weight: 800; line-height: 1.28; text-align: center; text-wrap: balance; }
 #qChoices { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+#qChoices.beacon-choices.order .choice { font-size: 20px; }
+#qReadFull { flex: none; padding: 5px 10px; }
 #qChoices.order { grid-template-columns: repeat(5, 1fr); }
 .choice { position: relative; min-height: 64px; background: #fff; border: 4px solid var(--ink); border-radius: 16px; box-shadow: 0 5px 0 var(--ink); font-size: 24px; font-weight: 800; padding: 6px 12px; color: var(--ink); font-variant-numeric: tabular-nums; }
 #qChoices.zh .choice { font-size: 32px; font-family: "PingFang TC", "Noto Sans TC", "Microsoft JhengHei", "Heiti TC", var(--font-b); }
@@ -225,7 +227,7 @@ h3 { font: 800 13px var(--font-b); letter-spacing: .08em; text-transform: upperc
 .chips { display: flex; flex-wrap: wrap; gap: 6px; }
 .pill { min-height: 48px; padding: 0 14px; border-radius: 22px; background: #fff; color: var(--text); font-weight: 800; font-size: 15px; border: 3px solid transparent; }
 .pill.on { border-color: var(--gold); box-shadow: 0 0 0 3px var(--ink); }
-#crHeroName, #crNick, #nickIn { font: 800 22px var(--font-b); height: 52px; border-radius: 14px; border: 3px solid var(--ink); padding: 0 14px; width: 100%; box-sizing: border-box; color: var(--ink); background: #fff; -webkit-user-select: text; user-select: text; }
+#crNick, #nickIn { font: 800 22px var(--font-b); height: 52px; border-radius: 14px; border: 3px solid var(--ink); padding: 0 14px; width: 100%; box-sizing: border-box; color: var(--ink); background: #fff; -webkit-user-select: text; user-select: text; }
 .nameRow { display: flex; align-items: center; gap: 12px; margin-bottom: 10px; } .nameRow canvas { flex: none; }
 .ghost.dark { color: var(--ink); border-color: var(--ink); background: transparent; }
 .row .ren { min-width: 52px !important; background: #e5dbff !important; }
@@ -273,13 +275,33 @@ button.armed { outline: 4px solid var(--gold); outline-offset: 3px; animation: a
 
 .m-combo { background: #4e3e72; border-color: #e7c67c; }
 .combo-icon { color: #ffe3a0; line-height: 34px; font-size: 33px !important; }
+
+#finale {
+  position: absolute; inset: 0; z-index: 12; pointer-events: auto;
+  display: flex; flex-direction: column; justify-content: space-between;
+  color: #fff8e9;
+}
+.finale-head, .finale-foot {
+  padding: 18px 30px; background: linear-gradient(#150f23ed, #150f2340);
+}
+.finale-head { display: flex; justify-content: space-between; align-items: flex-start; gap: 20px; }
+.finale-head h2 { margin: 2px 0 0; font: 400 34px var(--font-d); }
+#finaleChapter { font-weight: 900; color: #ffdaa0; }
+.finale-foot { background: linear-gradient(0deg, #150f23f5, #150f2375); }
+#finaleCaption { margin: 0 0 9px; text-align: center; font-size: 21px; font-weight: 800; }
+.finale-controls { display: flex; gap: 12px; align-items: center; }
+.finale-controls progress { flex: 1; height: 7px; accent-color: #ffce84; }
+.finale-visually-hidden {
+  position: absolute; width: 1px; height: 1px; padding: 0; overflow: hidden;
+  clip-path: inset(50%); white-space: nowrap;
+}
 </style>
 <div id="wrap">
   <div id="stage">
-    <canvas id="cv" aria-label="Lumi Journey · 光靈大挑戰 game"></canvas>
+    <canvas id="cv" aria-label="Lumi (Chatgpt) game"></canvas>
 
     <div id="title">
-      <p id="testName">Lumi Journey · 光靈大挑戰</p>
+      <p id="testName">Lumi (Chatgpt)</p>
       <button id="btnStart" class="big start" aria-label="Start"></button>
       <div id="menu" hidden>
         <p class="who" id="whoText"></p>
@@ -323,7 +345,7 @@ button.armed { outline: 4px solid var(--gold); outline-offset: 3px; animation: a
 
     <div id="question" hidden>
       <div id="qCard">
-        <div class="qhead"><canvas id="qFace" aria-hidden="true"></canvas><span id="qStyle"></span><span id="qMsg"></span><span id="qTries"></span></div>
+        <div class="qhead"><canvas id="qFace" aria-hidden="true"></canvas><span id="qStyle"></span><button id="qReadFull" type="button" class="pill" aria-label="Read question aloud" hidden>🔊</button><span id="qMsg"></span><span id="qTries"></span></div>
         <div id="qBigWrap"><div id="qBig" hidden></div><div id="qSub" hidden></div></div>
         <div id="qText"></div>
         <div id="qChoices"></div>
@@ -334,6 +356,21 @@ button.armed { outline: 4px solid var(--gold); outline-offset: 3px; animation: a
 
     <div id="dialog" hidden><canvas id="dlgFace" aria-hidden="true"></canvas><div id="dlgMe" hidden><canvas id="dlgMeFace" aria-hidden="true"></canvas><span id="dlgMeName"></span></div><b id="dlgWho"></b><p id="dlgText"></p><button id="dlgNext" class="more" aria-label="Next">▶</button></div>
     <div id="panel" hidden><div id="panelCard"><button id="panelClose" aria-label="Close">✕</button><div id="panelBody"></div></div></div>
+    <section id="finale" role="dialog" aria-modal="true" aria-labelledby="finaleTitle" hidden>
+      <div class="finale-head">
+        <div><span id="finaleChapter"></span><h2 id="finaleTitle"></h2></div>
+        <button id="finaleSkip" class="pill" type="button">Skip recap</button>
+      </div>
+      <div class="finale-foot">
+        <p id="finaleCaption" aria-live="polite"></p>
+        <p id="finaleRoster" class="finale-visually-hidden" aria-live="polite"></p>
+        <div class="finale-controls">
+          <button id="finalePause" class="pill" type="button">Pause</button>
+          <progress id="finaleProgress" max="60" value="0" aria-label="Finale progress"></progress>
+          <button id="finaleDone" class="big" type="button" hidden>Keep exploring</button>
+        </div>
+      </div>
+    </section>
     <div id="toast"></div>
     <div id="rotate" hidden><div>📱↻<p>Turn your phone sideways</p></div></div>
   </div>
@@ -740,14 +777,7 @@ const MOVES = {
   cogbit: ['Gear Grind', 'Spring Punch', 'Clockwork Storm', 'Great Clockwork'], sandflare: ['Sand Blaze', 'Dune Fang', 'Desert Sun', 'Sun Dragon'], bambu: ['Bamboo Bash', 'Leaf Tornado', 'Panda Quake', 'Bamboo Forest'],
   lampfly: ['Lantern Flash', 'Glow Swarm', 'Festival Fireworks', 'Lantern Sky'], echo: ['Brave Voice', 'Loud Answer', 'Lantern Chorus', 'Hearthome Song'],
 };
-const MOVE_LV = [1, 5, 10, 18, 30], MOVE_MULT = [1, 1.4, 1.9, 2.5, 3.2], MOVE_REST = [0, 2, 3, 4, 5];
-const MAX_LEVEL = 30;
-const HERO_MOVES = {knight:['Swift Slash','Crescent Blade','Thunder Strike','Dragon Blade','Celestial Sword'],mage:['Spark Bolt','Moon Ray','Arcane Tempest','Astral Dragon','Celestial Nova'],ranger:['Quick Shot','Crescent Volley','Thunder Arrow','Dragon Volley','Celestial Arrow']};
-const COMBOS = ['Twin Comet','Prism Storm','Guardian Light','Phoenix Revival','Celestial Unity'];
-const COMBO_LV = [3,8,15,22,30];
-const COMBO_DESC = ['Bonus damage','Weakens next hit','Blocks next hit','Heals 20% HP','Great damage and shield'];
-const ULTIMATES = ['Inferno Dragon','Ancient Forest','Ocean Sovereign','Titan Oak','Celestial Owl','Ocean Fortress','Solar Geyser','Absolute Winter','Skybreaker','Chrono Titan','Solar Dragon','Jade Guardian','Celestial Festival','Light Eternal'];
-Object.keys(MOVES).forEach((id,i)=>MOVES[id].push(ULTIMATES[i]));
+const MOVE_LV = [1, 4, 8, 10], MOVE_MULT = [1, 1.45, 2, 2.6], MOVE_REST = [0, 2, 3, 4];
 const STARTERS = ['emberpup', 'sproutle', 'bubblit'];
 // fire beats leaf, leaf beats water, water beats fire. Star is neutral.
 const BEATS = { fire: 'leaf', leaf: 'water', water: 'fire' };
@@ -859,7 +889,7 @@ const WORLDS = {
       'T..HH...,..L..,...HH...T',
       'T..HH...,.....,...HH...T',
       'T...n,,,,,,,,,,,,,,n...T',
-      'T.......,..f..,........T',
+      'T.......,..f..,.M......T',
       'T.f.....,.....,....f...T',
       'TWWW....,,,P,,,....""".T',
       'TWWWW......,.......""""T',
@@ -869,7 +899,7 @@ const WORLDS = {
       'TTTTTTTTTTTTTTTTTTTTTTTT'],
     chests: [{ gold: 40 }, { item: 'orb', n: 2 }, { item: 'potion', n: 2 }, { gold: 25 }],
     wild: ['tallybird'], wildLv: 1,
-    villagers: [{ name: 'Baker Pim', col: '#f59f00', hair: '#6d4c41', hat: 'bun', lines: ['The fog made me forget my bread recipe! Was it 2 cups of flour or 20?', 'Tall grass hides wild Lumis. Weaken one, then throw a Capture Orb.'] }, { name: 'Farmer Jo', col: '#2f9e44', hair: '#343a40', lines: ['Look for sparkles on the ground. Treasure is buried there!', 'Fire beats Leaf, Leaf beats Water, Water beats Fire. Star is friends with all.'] }],
+    villagers: [{ name: 'Baker Pim', col: '#f59f00', hair: '#6d4c41', hat: 'bun', lines: ['The fog made me forget my bread recipe! Was it 2 cups of flour or 20?', 'Tall grass hides wild Lumis. Weaken one, then throw a Capture Orb.'] }, { name: 'Farmer Jo', col: '#2f9e44', hair: '#343a40', lines: ['Look for sparkles on the ground. Treasure is buried there!', 'Fire beats Leaf, Leaf beats Water, Water beats Fire. Star is friends with all.', 'See the magic mirror by the path? Look into it to change your hair, face and clothes!'] }],
   },
   w1: {
     name: 'Numberwood', subject: 'math', lvl: 1, crystal: '#40c057', icon: '🌳', blurb: 'Maths duels in the counting forest',
@@ -1040,7 +1070,233 @@ const WORLDS = {
     villagers: [],
   },
 };
-const WORLD_ORDER = ['w1', 'w2', 'w3', 'w4', 'w5', 'w6'];
+const CHAPTER_ONE = ['w1', 'w2', 'w3', 'w4', 'w5', 'w6'];
+const CHAPTER_TWO = ['c2w1', 'c2w2', 'c2w4', 'c2w5', 'c2w3'];
+const BEACON_VILLAGE = 'beaconVillage';
+const WORLD_ORDER = [...CHAPTER_ONE, ...CHAPTER_TWO];
+const chapterTwo = id => CHAPTER_TWO.includes(id);
+const firstChapterDone = () => S.won || !!S.bosses.w6;
+const starwellReady = () => new Set(S.party.filter(isEvo).map(l => l.sp)).size >= 2 &&
+  S.party.some(l => l.lv >= 12);
+const STARWELL_REQUIREMENT = 'Train two different Lumi species to Level 6 and at least one Lumi to Level 12.';
+
+WORLDS.c2w1 = {
+  heavy: 'a tidal slam',
+  name: "Reedglass Marsh",
+  icon: "🎣",
+  lvl: 9,
+  crystal: "#4ee0aa",
+  subject: "c2w1",
+  blurb: "Paired boardwalks and tide gauges",
+  trial: "Read the gauges on either bank. The sluice only opens when the readings agree.",
+  console: "Tide Dial",
+  chests: [{"gold": 115}],
+  wild: ["shellby", "bubblit"],
+  wildLv: 9,
+  fogs: [{"name": "Tide Skitter", "kind": "marsh", "variant": 0, "col": "#4ee0aa", "el": "water"}, {"name": "Silt Snipper", "kind": "marsh", "variant": 1, "col": "#4ee0aa", "el": "leaf"}, {"name": "Ripple Shell", "kind": "marsh", "variant": 2, "col": "#4ee0aa", "el": "fire"}, {"name": "Reed Snapper", "kind": "marsh", "variant": 3, "col": "#4ee0aa", "el": "star"}],
+  boss: {"name": "Sluiceback", "kind": "marsh", "col": "#4ee0aa", "el": "water"},
+  giver: {"name": "Wick", "col": "#7950f2", "hair": "#343a40"},
+  villagers: [{"name": "Ferryman Neri", "col": "#4ee0aa", "hair": "#5c3d2e", "lines": ["Read the gauges on either bank. The sluice only opens when the readings agree.", "Win two fights along the trail and repair both stations to reach the guardian."]}],
+  map: [
+    "TTTTTTTTTTTTTTTTTTTTTTTT",
+    "T.\"\"\"\".....TTTTT.......T",
+    "T.\"\"\"\"....ATTTTT...fff.T",
+    "T...N..............fff.T",
+    "T,G,,,,,,,,,,,,,,,,,,,,T",
+    "T......E.......n...E...T",
+    "TWWWWWbWWWWWWWWWWbWWWWWT",
+    "TWWWWWbWWWWWWWWWWbWWWWWT",
+    "TWWWWWbWWWWWWWWWWbWWWWWT",
+    "TWWWWWbWWWWWWWWWWbWWWWWT",
+    "T...E..................T",
+    "T..,,,,,,,,,,E,,,,,RFRRR",
+    "T.C....\"\"\"RR......AR...R",
+    "T......\"\"\"RR.......R..BR",
+    "T......\"\"\"RR.......R...R",
+    "TTTTTTTTTTTTTTTTTTTRRRRR",
+  ],
+};
+PAL.c2w1 = { ...PAL.w2, "g1": "#477d64", "g2": "#52846b", "path": "#c7ad79", "water": "#165d63", "sky": ["#184b5d", "#91bca1"], "hill": "#36716a" };
+
+WORLDS.c2w2 = {
+  heavy: 'a thorn sweep',
+  name: "Moonroot Canopy",
+  icon: "🌙",
+  lvl: 11,
+  crystal: "#c5a1ff",
+  subject: "c2w2",
+  blurb: "Forest loops and damaged trail signs",
+  trial: "Find the two damaged signs on the upper and lower loops. Read their clues to restore them.",
+  console: "Trail Sign",
+  chests: [{"gold": 150}],
+  wild: ["lampfly", "sproutle"],
+  wildLv: 11,
+  fogs: [{"name": "Pollen Puff", "kind": "canopy", "variant": 0, "col": "#c5a1ff", "el": "water"}, {"name": "Vine Mantis", "kind": "canopy", "variant": 1, "col": "#c5a1ff", "el": "leaf"}, {"name": "Spore Kite", "kind": "canopy", "variant": 2, "col": "#c5a1ff", "el": "fire"}, {"name": "Hushcap", "kind": "canopy", "variant": 3, "col": "#c5a1ff", "el": "star"}],
+  boss: {"name": "The Masked Arborist", "kind": "canopy", "col": "#c5a1ff", "el": "leaf"},
+  giver: {"name": "Wick", "col": "#7950f2", "hair": "#343a40"},
+  villagers: [{"name": "Ranger Mara", "col": "#c5a1ff", "hair": "#5c3d2e", "lines": ["Find the two damaged signs on the upper and lower loops. Read their clues to restore them.", "Win two fights along the trail and repair both stations to reach the guardian."]}],
+  map: [
+    "TTTTTTTTTTTTTTTTTTTTTTTT",
+    "T..C.TT..........TTRRRRR",
+    "T,,,,,,,,,,,,,,,,,,R..BR",
+    "T....TT.A........TTR...R",
+    "T....TT....TT....TTR...R",
+    "T.\"\"\"TT....TT....TTRRFRR",
+    "T.\"E\"TT..E.TT....TTffffT",
+    "T,,,,,,,,,,,,,,,,,,ffffT",
+    "T....TT....TT.E..TT....T",
+    "T....TT.RR.TT\"\"\".TT....T",
+    "T....TT.RR.TT\"\"\".TT....T",
+    "T...NTT....TTn\"\"....E..T",
+    "TG,,,,,,,,,,,,,,,,,,,,,T",
+    "T..........TT..A.......T",
+    "T..........TT..........T",
+    "TTTTTTTTTTTTTTTTTTTTTTTT",
+  ],
+};
+PAL.c2w2 = { ...PAL.w1, "g1": "#39466c", "g2": "#434f77", "path": "#9b77bc", "tree": "bamboo", "leaf1": "#7368b7", "leaf2": "#a77edf", "sky": ["#282747", "#a18ece"], "hill": "#574c83" };
+
+WORLDS.c2w4 = {
+  heavy: 'a furnace blast',
+  name: "Cinderrail Foundry",
+  icon: "⚙️",
+  lvl: 13,
+  crystal: "#ffb05c",
+  subject: "c2w4",
+  blurb: "Rail yard switches and a sealed kiln",
+  trial: "Reset the two control boards at opposite ends of the rail yard before entering the kiln.",
+  console: "Control Board",
+  chests: [{"gold": 185}],
+  wild: ["steamlet", "cogbit"],
+  wildLv: 13,
+  fogs: [{"name": "Rivet Rat", "kind": "forge", "variant": 0, "col": "#ffb05c", "el": "water"}, {"name": "Slag Hopper", "kind": "forge", "variant": 1, "col": "#ffb05c", "el": "leaf"}, {"name": "Copper Clacker", "kind": "forge", "variant": 2, "col": "#ffb05c", "el": "fire"}, {"name": "Cinder Piston", "kind": "forge", "variant": 3, "col": "#ffb05c", "el": "star"}],
+  boss: {"name": "Kilnheart Engine", "kind": "forge", "col": "#ffb05c", "el": "fire"},
+  giver: {"name": "Wick", "col": "#7950f2", "hair": "#343a40"},
+  villagers: [{"name": "Engineer Flint", "col": "#ffb05c", "hair": "#5c3d2e", "lines": ["Reset the two control boards at opposite ends of the rail yard before entering the kiln.", "Win two fights along the trail and repair both stations to reach the guardian."]}],
+  map: [
+    "TTTTTTTTTTTTTTTTTTTTTTTT",
+    "T..........,,.....RRRRRR",
+    "T,,,,,,,E,,,,,,,,,F....R",
+    "T.A........,,.....R..B.R",
+    "T..RRRRRRR.,,.RRRRR....R",
+    "TW.RRRRRRR.E,.RRRRRRRRRR",
+    "TW.RRRRRRR.,,.RRRRRRR.WT",
+    "TW,,,,,,,,,,,,,,,E,,,,WT",
+    "TWC.......n,,.........WT",
+    "TW.RRRRRRR.,,.RRRRRRR.WT",
+    "TW.RRRRRRR.,,.RRRRRRR.WT",
+    "TW.RRRRRRR.,,.RRRRRRR.WT",
+    "TW...\"\"\"\"..,N........A.T",
+    "T,,,,E,,,,G,,,,,,,,,,,,T",
+    "T..........,,..........T",
+    "TTTTTTTTTTTTTTTTTTTTTTTT",
+  ],
+};
+PAL.c2w4 = { ...PAL.w4, "g1": "#784d43", "g2": "#875447", "path": "#d98953", "water": "#a63e25", "rock": "#744538", "sky": ["#552946", "#efad66"], "hill": "#995449" };
+
+WORLDS.c2w5 = {
+  heavy: 'a crosswind burst',
+  name: "Cloudstep Isles",
+  icon: "🧭",
+  lvl: 15,
+  crystal: "#9cddff",
+  subject: "c2w5",
+  blurb: "Islands connected by rope bridges",
+  trial: "Cross the rope bridges and read both wind vanes to open the tower.",
+  console: "Wind Vane",
+  chests: [{"gold": 220}],
+  wild: ["peakit", "glaciub"],
+  wildLv: 15,
+  fogs: [{"name": "Kitefin", "kind": "sky", "variant": 0, "col": "#9cddff", "el": "water"}, {"name": "Vapor Claw", "kind": "sky", "variant": 1, "col": "#9cddff", "el": "leaf"}, {"name": "Driftwing", "kind": "sky", "variant": 2, "col": "#9cddff", "el": "fire"}, {"name": "Hail Spinner", "kind": "sky", "variant": 3, "col": "#9cddff", "el": "star"}],
+  boss: {"name": "Gale Loom", "kind": "sky", "col": "#9cddff", "el": "water"},
+  giver: {"name": "Wick", "col": "#7950f2", "hair": "#343a40"},
+  villagers: [{"name": "Pilot Kite", "col": "#9cddff", "hair": "#5c3d2e", "lines": ["Cross the rope bridges and read both wind vanes to open the tower.", "Win two fights along the trail and repair both stations to reach the guardian."]}],
+  map: [
+    "TTTTTTTTTTTTTTTTTTTTTTTT",
+    "TW........WWWWWW..RRRRRR",
+    "TWC.......WWWWWW..R....R",
+    "TW...A....WWWWWW..R...BR",
+    "TW.....E..WWWWWW..R....R",
+    "TW.....b..WWWWWW..RRFRRR",
+    "TWWWWWWb......bbbE.....T",
+    "TWWWWWWbbfff......b....T",
+    "TWWWWWWb.fff.n..WWbWWWWT",
+    "TWWWWWWb...E....WWbWWWWT",
+    "T......b.......bb.b....T",
+    "T...\"\"\"..WWWWWWW.......T",
+    "T...N....WWWWWWW.E..A..T",
+    "T.G......WWWWWWW.......T",
+    "T........WWWWWWW.......T",
+    "TTTTTTTTTTTTTTTTTTTTTTTT",
+  ],
+};
+PAL.c2w5 = { ...PAL.w3, "g1": "#91a8c4", "g2": "#9bb6ca", "water": "#64a6c9", "mist": true, "path": "#d4dcf2", "sky": ["#204d86", "#a6ddf8"], "hill": "#5178a4" };
+
+WORLDS.c2w3 = {
+  heavy: 'a prism flare',
+  name: "The Starwell",
+  icon: "🌌",
+  lvl: 17,
+  crystal: "#e8bcff",
+  subject: "c2w3",
+  blurb: "An observatory ring and a lens chamber",
+  trial: "Align both lenses around the observatory ring. Their light opens the chamber at the center.",
+  console: "Relay Lens",
+  chests: [{"gold": 255}],
+  wild: ["echo", "tallybird"],
+  wildLv: 17,
+  fogs: [{"name": "Prism Crawler", "kind": "star", "variant": 0, "col": "#e8bcff", "el": "water"}, {"name": "Orbit Knuckle", "kind": "star", "variant": 1, "col": "#e8bcff", "el": "leaf"}, {"name": "Lens Shade", "kind": "star", "variant": 2, "col": "#e8bcff", "el": "fire"}, {"name": "Comet Jackal", "kind": "star", "variant": 3, "col": "#e8bcff", "el": "star"}],
+  boss: {"name": "The Glass Astronomer", "kind": "star", "col": "#e8bcff", "el": "star"},
+  giver: {"name": "Wick", "col": "#7950f2", "hair": "#343a40"},
+  villagers: [{"name": "Archivist Vega", "col": "#e8bcff", "hair": "#5c3d2e", "lines": ["Align both lenses around the observatory ring. Their light opens the chamber at the center.", "Win two fights along the trail and repair both stations to reach the guardian."]}],
+  map: [
+    "TTTTTTTTTTTTTTTTTTTTTTTT",
+    "T..........,...........T",
+    "T\"\"\".....A.,.........C.T",
+    "T\"\"\"RRRRRRR,RRRRRRRR...T",
+    "T\"\"\"R.WWW..,.......R...T",
+    "T\"\"\"R.WWWRRRRERR..ER...T",
+    "T...R.WWWR.....R...R...T",
+    "T..NR.WWWR...B.R...R...T",
+    "T,G,,,,,,F.....R,,,,,,,T",
+    "T...R....R.....RWW.Rn..T",
+    "T...R.E..RRRRRRRWW.R...T",
+    "T...R......,...WWW.R\"\"\"T",
+    "T...RRRRRRR,RRRRRRRR\"\"\"T",
+    "T..........,.E..A...\"\"\"T",
+    "T..........,...........T",
+    "TTTTTTTTTTTTTTTTTTTTTTTT",
+  ],
+};
+PAL.c2w3 = { ...PAL.w6, "g1": "#242448", "g2": "#2f2c57", "path": "#8863a9", "water": "#55478e", "rock": "#666296", "sky": ["#161331", "#665299"], "hill": "#3a346e" };
+
+WORLDS[BEACON_VILLAGE] = {
+  name: 'Lantern Quay', icon: '⚓', subject: 'mix', lvl: 0, crystal: '#ffd88c',
+  chests: [{ item: 'potion', n: 3 }], wild: [],
+  villagers: [
+    { name: 'Harbor Master Neri', col: '#4db9b1', hair: '#44392e', lines: ['Harbor rules: every lantern is welcome, even if it flickers.', 'The tide bell went quiet before any of the other beacons. Start at Reedglass Marsh.'] },
+    { name: 'Apprentice Lark', col: '#9f81df', hair: '#473863', lines: ['I help at the games stall. Practicing there helps my Lumi grow.', 'The travel gate by the pier connects to the five beacon routes.'] },
+  ],
+  map: [
+    "TTTTTTTTTTTTTTTTTTTTTTTT",
+    "TWWWWWWWWWWWWWWWWWWWWWWT",
+    "TWWWWWWWWWWbWWWWWWWWWWWT",
+    "TWWWWWWWWWWbWWWWWWbbbbbT",
+    "TWWWWWWWWWWbWWWWWWWWWWWT",
+    "TT.........G.........TTT",
+    "TT.HH...n..,.....HH..TTT",
+    "TT.HH.S....,....IHH..TTT",
+    "TT..,,,,,,,,,,,,,,,,.TTT",
+    "TT.........,......J..TTT",
+    "T.ff.......,V.n......TTT",
+    "T.ffHH.....,.....HH..TTT",
+    "T.ffHH.....,.....HH....T",
+    "T.ff.......P...........T",
+    "T.C........,...........T",
+    "TTTTTTTTTTTTTTTTTTTTTTTT",
+  ],
+};
+PAL[BEACON_VILLAGE] = { ...PAL.w2, g1: '#6e9a77', g2: '#7ca483', path: '#d3ab80', water: '#397e8e' };
 
 const STORY = {
   intro: [
@@ -1499,6 +1755,11 @@ const Art = (() => {
     const fl = Math.sin(t * 2.5 + (e.ph || 0)) * 3; c.translate(0, -8 - fl);
     const R0 = boss ? 34 : 22, H = boss ? 62 : 42;
     const k = e.kind;
+    if (['marsh', 'canopy', 'forge', 'sky', 'star'].includes(k)) {
+      drawBeaconEnemy(c, e, t, hit);
+      c.restore();
+      return;
+    }
     const bossArt = Storybook.bosses[e.name];
     const sprite = bossArt || Storybook.enemies[k];
     if (sprite && Storybook.image(sprite)) {
@@ -1558,7 +1819,7 @@ const Art = (() => {
   function hash(x, y) { let h = (x * 374761393 + y * 668265263) ^ 0x5bf03635; h = (h ^ (h >> 13)) * 1274126177; return ((h ^ (h >> 16)) >>> 0) / 4294967295; }
   function ground(c, ch, px, py, T, pal, t, gx, gy) {
     const h = hash(gx, gy);
-    c.fillStyle = Storybook.terrain(c, G.world, h > .55 ? pal.g1 : pal.g2); c.fillRect(px, py, T + 1, T + 1);
+    c.fillStyle = chapterTwo(G.world) || G.world === BEACON_VILLAGE ? (h > .55 ? pal.g1 : pal.g2) : Storybook.terrain(c, G.world, h > .55 ? pal.g1 : pal.g2); c.fillRect(px, py, T + 1, T + 1);
     if (!',GPWb'.includes(ch)) {
       c.fillStyle = 'rgba(255,243,191,.13)';
       for (let i = 0; i < 3; i++) {
@@ -1567,8 +1828,8 @@ const Art = (() => {
       }
     }
     if (ch === ',' || ch === 'G' || ch === 'P') { c.fillStyle = Storybook.terrain(c, 'path', pal.path); c.beginPath(); c.roundRect(px + 1, py + 1, T - 2, T - 2, 9); c.fill(); c.fillStyle = 'rgba(255,255,255,.12)'; c.fillRect(px + 8 + h * 20, py + 10 + h * 18, 6, 3); c.fillStyle = 'rgba(0,0,0,.08)'; c.fillRect(px + 26 - h * 14, py + 30 - h * 12, 5, 3); }
-    else if (ch === 'W') { c.fillStyle = Storybook.terrain(c, 'water', pal.water); c.fillRect(px, py, T + 1, T + 1); c.strokeStyle = 'rgba(255,255,255,.35)'; c.lineWidth = 2; c.lineCap = 'round'; for (let i = 0; i < 2; i++) { const yy = py + 14 + i * 20, off = Math.sin(t * 1.6 + gx + gy * 0.7 + i * 2) * 5; c.beginPath(); c.moveTo(px + 8 + off, yy); c.quadraticCurveTo(px + 18 + off, yy - 5, px + 28 + off, yy); c.stroke(); } }
-    else if (ch === 'b') { c.fillStyle = Storybook.terrain(c, 'water', pal.water); c.fillRect(px, py, T + 1, T + 1); c.fillStyle = '#a47148'; c.fillRect(px, py + 5, T + 1, T - 10); c.fillStyle = '#7f5539'; for (let i = 0; i < 4; i++) c.fillRect(px + i * 12 + 10, py + 5, 2, T - 10); c.fillRect(px, py + 3, T + 1, 4); c.fillRect(px, py + T - 7, T + 1, 4); }
+    else if (ch === 'W') { c.fillStyle = chapterTwo(G.world) || G.world === BEACON_VILLAGE ? pal.water : Storybook.terrain(c, 'water', pal.water); c.fillRect(px, py, T + 1, T + 1); c.strokeStyle = 'rgba(255,255,255,.35)'; c.lineWidth = 2; c.lineCap = 'round'; for (let i = 0; i < 2; i++) { const yy = py + 14 + i * 20, off = Math.sin(t * 1.6 + gx + gy * 0.7 + i * 2) * 5; c.beginPath(); c.moveTo(px + 8 + off, yy); c.quadraticCurveTo(px + 18 + off, yy - 5, px + 28 + off, yy); c.stroke(); } }
+    else if (ch === 'b') { c.fillStyle = chapterTwo(G.world) || G.world === BEACON_VILLAGE ? pal.water : Storybook.terrain(c, 'water', pal.water); c.fillRect(px, py, T + 1, T + 1); c.fillStyle = '#a47148'; c.fillRect(px, py + 5, T + 1, T - 10); c.fillStyle = '#7f5539'; for (let i = 0; i < 4; i++) c.fillRect(px + i * 12 + 10, py + 5, 2, T - 10); c.fillRect(px, py + 3, T + 1, 4); c.fillRect(px, py + T - 7, T + 1, 4); }
     else if (h > 0.7) { c.fillStyle = pal.tuft; c.fillRect(px + h * 30 + 4, py + (1 - h) * 60 + 6, 3, 6); c.fillRect(px + h * 30 + 8, py + (1 - h) * 60 + 8, 3, 4); }
     if (ch === 'f') { for (let i = 0; i < 3; i++) { const fx = px + 10 + i * 13, fy = py + 14 + ((i * 17 + gx * 7) % 20); const fc = pal.flowers[(gx + gy + i) % pal.flowers.length]; for (let k = 0; k < 5; k++) ell(c, fx + Math.cos(k * 1.257) * 3.4, fy + Math.sin(k * 1.257) * 3.4, 2.4, 2.4, fc); ell(c, fx, fy, 2, 2, '#ffe066'); } }
   }
@@ -1604,6 +1865,39 @@ const Art = (() => {
 
   return { hero, lumi, fog, villager, weapon, ground, tallGrass, tree, rock, house, chest, gate, fogWall, sparkle, crystal, star, ell, rr, shade, EL, INK, hash };
 })();
+
+Object.assign(LORE, {
+  c2w1: {
+    brief: ['The tide bell missed its answering note from the Starwell. The sluice stayed shut, and Sluiceback settled across it.', 'Read the tide dials on opposite banks.'],
+    intro: ['No bell, no crossing. I sat on the sluice to keep the water from rushing through. Show me the gauges agree.'],
+    half: ['I hear it. That bell came from Lantern Quay, but the Starwell still isn’t answering.'],
+    after: ['The bell rings again. On its frame, Wick finds a message: “Relay closed from the observatory.”', 'Someone closed it on purpose. The canopy keeper might know who.'],
+  },
+  c2w2: {
+    brief: ['The canopy signs point both ways. The Arborist tied the paths shut when the beacon started sending mixed signals.', 'Restore the signs on both loops.'],
+    intro: ['I shut the bridges after a false signal sent hikers toward a broken span. What makes your signs worth following?'],
+    half: ['Those directions are clear. I would let my own apprentice follow them.'],
+    after: ['The Arborist gives Wick a torn repair order. The relay’s regulator is missing, and the Astronomer sent it to Cinderrail for repairs.', 'If we can trace the regulator, we can find out why the relay went dark.'],
+  },
+  c2w4: {
+    brief: ['The repaired regulator is stuck on an ore cart. The control boards need to agree before the rail yard will move it.'],
+    intro: ['I can pull a furnace. I can pull a bridge. But I will not pull a cart whose paperwork says “wrong platform.”'],
+    half: ['The boards agree. The rail is clear. The engine is ready to move.'],
+    after: ['Kilnheart delivers the repaired regulator and a warning: “Carry it to the Starwell by way of Cloudstep. A storm took out the signal line.”'],
+  },
+  c2w5: {
+    brief: ['Both wind vanes stopped giving usable bearings. The Gale Loom is holding the last safe crossing closed.', 'Find a route across the rope bridges and realign the vanes.'],
+    intro: ['I held the bridges closed when the storm tore the signal line. If you can read the wind, I’ll show you the way through.'],
+    half: ['The vanes agree. Wait for the gust, then cross.'],
+    after: ['The Gale Loom sends the first steady signal to the Starwell. The Astronomer replies: “I shut the relay when the storm scrambled its readings. Bring the regulator, and help me test it.”'],
+  },
+  c2w3: {
+    brief: ['The regulator is back in place. Two lenses must be aligned before the relay can send a clean signal.'],
+    intro: ['I closed the relay because I couldn’t trust its signals. Then I kept it closed because I couldn’t be sure it would work again.', 'Show me a test we can run together.'],
+    half: ['I’ve tuned the prism to the element of your current Lumi. Try another partner if you want an advantage.'],
+    after: ['The test signal travels from the Starwell, through the four beacons, all the way to Lantern Quay. Five lights answer.', 'Wick hands the Astronomer the logbook. “If another signal goes wrong, we’ll test it together.”'],
+  },
+});
 // Evolved Lumis become animals. Each is drawn in a 190 x 180 box with its feet at (95, 160), facing right.
 const Animals = (() => {
   const TAU = Math.PI * 2, INK = '#15131f';
@@ -1905,7 +2199,7 @@ const Portraits = (() => {
   }
   function forSpeaker(who, text) {
     if (!who) return null;
-    const kid = (S && who === heroBaseName(S)) ? S.kid : Object.keys(KIDS).find(k => KIDS[k].name === who);
+    const kid = Object.keys(KIDS).find(k => KIDS[k].name === who);
     if (kid) return { type: 'hero', kid };
     if (who === 'A voice in the fog') return { type: 'voice' };
     if (who === 'Old Tally') return { type: 'owl', mood: moodOf(text) };
@@ -2186,7 +2480,7 @@ const Snd = (() => {
       nextT += tr.step; stepI++;
     }
   }
-  const MUSIC_VOL = 0.75;
+  const MUSIC_VOL = 0.28;
   // Switch track with a short fade. Safe to call every frame: it does nothing if the track is already playing.
   function setMusic(name) {
     wantName = name || null;
@@ -2202,7 +2496,7 @@ const Snd = (() => {
   function say(text) {
     // Only ever called from a tap on a word, so it works even when music and effects are muted.
     if (!window.speechSynthesis) return;
-    try { speechSynthesis.cancel(); const u = new SpeechSynthesisUtterance(text); u.lang = 'en-US'; u.rate = 0.8; u.pitch = 1.05; speechSynthesis.speak(u); } catch (e) { }
+    try { speechSynthesis.cancel(); const u = new SpeechSynthesisUtterance(text); u.lang = /[\p{Script=Han}\u3105-\u312f]/u.test(text) ? 'zh-TW' : 'en-US'; u.volume = 1; u.rate = 0.82; u.pitch = 1.0; speechSynthesis.speak(u); } catch (e) { }
   }
   return { init, play, setMusic, duck, setMuted, say, isMuted: () => muted, track: () => curName };
 })();
@@ -2219,8 +2513,8 @@ let kid = null, S = null;
 const G = { mode: 'title', t: 0, fast: false, world: null, grid: null, ents: [], px: 0, py: 0, fx: 0, fy: 0, path: [], after: null, walking: false, facing: 1, runTime: 0, grace: 0, cam: { x: 0, y: 0 }, parts: [], B: null, intro: null, busy: false };
 
 // ---------- save ----------
-function newSave(k) { return { v: 1, kid: k, created: false, heroNick: '', cls: 'knight', color: TUNICS[0], cape: null, hair: HAIRS[k][0][0], hairCol: HAIR_COLS[0], eyes: 'sparkle', eyeCol: '', extra: '', title: '', readBtns: false, lv: 1, xp: 0, hp: 40, gold: 30, weapon: 'wood', armor: 'cloth', weapons: ['wood'], armors: ['cloth'], potion: 2, orb: 3, party: [], active: 0, crystals: [], chests: {}, bosses: {}, quests: {}, ts: 0, seen: {}, met: {}, news: {}, elderTold: false, stats: { right: 0, asked: 0, wins: 0, first: 0 }, read: k === 'lucas', metElder: false, won: false }; }
-function loadSave(k) { try { const r = localStorage.getItem('lumi-chatgpt.v1.' + k); if (r) { const s = JSON.parse(r); if (s && s.v === 1) { const o = Object.assign(newSave(k), s); o.lv = Math.min(MAX_LEVEL, o.lv); for (const l of o.party) l.lv = Math.min(MAX_LEVEL, l.lv); if (s.face && s.eyes === undefined) { o.eyes = s.face === 'round' ? 'round' : 'sparkle'; o.extra = ['freckles', 'glasses'].includes(s.face) ? s.face : ''; } return o; } } } catch (e) { } return newSave(k); }
+function newSave(k) { return { v: 1, kid: k, created: false, cls: 'knight', color: TUNICS[0], cape: null, hair: HAIRS[k][0][0], hairCol: HAIR_COLS[0], eyes: 'sparkle', eyeCol: '', extra: '', title: '', readBtns: false, lv: 1, xp: 0, hp: 40, gold: 30, weapon: 'wood', armor: 'cloth', weapons: ['wood'], armors: ['cloth'], potion: 2, orb: 3, supplies: {}, party: [], active: 0, crystals: [], chests: {}, bosses: {}, quests: {}, ts: 0, seen: {}, met: {}, news: {}, elderTold: false, stats: { right: 0, asked: 0, wins: 0, first: 0 }, read: k === 'lucas', metElder: false, won: false }; }
+function loadSave(k) { try { const r = localStorage.getItem('lumi-chatgpt.v1.' + k); if (r) { const s = JSON.parse(r); if (s && s.v === 1) { const o = Object.assign(newSave(k), s); if (s.face && s.eyes === undefined) { o.eyes = s.face === 'round' ? 'round' : 'sparkle'; o.extra = ['freckles', 'glasses'].includes(s.face) ? s.face : ''; } return o; } } } catch (e) { } return newSave(k); }
 function save() { if (!S) return; S.ts = Date.now(); try { localStorage.setItem('lumi-chatgpt.v1.' + S.kid, JSON.stringify(S)); } catch (e) { } Cloud.dirty[S.kid] = JSON.stringify(S); cloudSoon(); }
 function wipe(k) { try { localStorage.removeItem('lumi-chatgpt.v1.' + k); } catch (e) { } delete Cloud.dirty[k]; if (Cloud.ready) Cloud.doc(k).delete().catch(() => { }); }
 
@@ -2264,8 +2558,7 @@ const lumiNeed = lv => 18 * lv;
 const isEvo = l => l.lv >= 6;
 const speciesName = l => isEvo(l) ? SPECIES[l.sp].evo : SPECIES[l.sp].name;
 const lumiName = l => l.nick || speciesName(l);
-const heroBaseName = s => cleanNick(s.heroNick) || KIDS[s.kid].name;
-const heroName = s => heroBaseName(s) + (s.title ? ' ' + s.title : '');
+const heroName = s => KIDS[s.kid].name + (s.title ? ' ' + s.title : '');
 const looksOf = s => ({ avatar: s.avatar, hair: s.hair, hairCol: s.hairCol, eyes: s.eyes, eyeCol: s.eyeCol, extra: s.extra });
 const lumiPower = l => Math.round((9 + 3 * l.lv) * (isEvo(l) ? 1.2 : 1) * (S.cls === 'mage' ? 1.2 : 1));
 const knownMoves = l => MOVE_LV.filter(lv => l.lv >= lv).length;
@@ -2278,15 +2571,13 @@ function curMood() { if (G.moodUntil > G.t) return G.mood; if (QS && !QS.done) r
 
 function addXP(n) {
   S.xp += n; let up = false;
-  while (S.lv < MAX_LEVEL && S.xp >= xpNeed(S.lv)) { S.xp -= xpNeed(S.lv); S.lv++; up = true; }
-  if (S.lv >= MAX_LEVEL) S.xp = 0;
-  if (up) { S.hp = maxHP(); setMood('happy', 3); Snd.play('level'); toast(`⭐ ${heroBaseName(S)} reached Level ${S.lv}! Health restored.`); burst(W / 2, 120, '#ffe066', 30); }
+  while (S.xp >= xpNeed(S.lv)) { S.xp -= xpNeed(S.lv); S.lv++; up = true; }
+  if (up) { S.hp = maxHP(); setMood('happy', 3); Snd.play('level'); toast(`⭐ ${KIDS[S.kid].name} reached Level ${S.lv}! Health restored.`); burst(W / 2, 120, '#ffe066', 30); }
   return up;
 }
-function addLumiXP(n) {
-  const l = activeLumi(); if (!l) return; const was = isEvo(l), knew = knownMoves(l); l.xp += n;
-  while (l.lv < MAX_LEVEL && l.xp >= lumiNeed(l.lv)) { l.xp -= lumiNeed(l.lv); l.lv++; toast(`🐾 ${lumiName(l)} grew to Level ${l.lv}!`); }
-  if (l.lv >= MAX_LEVEL) l.xp = 0;
+function addLumiXP(n, l = activeLumi()) {
+  if (!l) return; const was = isEvo(l), knew = knownMoves(l); l.xp += n;
+  while (l.xp >= lumiNeed(l.lv)) { l.xp -= lumiNeed(l.lv); l.lv++; toast(`🐾 ${lumiName(l)} grew to Level ${l.lv}!`); }
   for (let t = knew; t < knownMoves(l); t++) { Snd.play('level'); toast(`💥 ${lumiName(l)} learned ${MOVES[l.sp][t]}!`); (G.learned = G.learned || []).push([lumiName(l), MOVES[l.sp][t], t]); }
   if (!was && isEvo(l)) (G.evolved = G.evolved || []).push({ sp: l.sp, nick: l.nick }); // the evolution scene plays after the battle
 }
@@ -2343,7 +2634,7 @@ let armed = null, armedHint = false;
 document.addEventListener('click', ev => {
   if (!S || !S.readBtns || G.mode === 'title') return;
   const b = ev.target.closest && ev.target.closest('button'); if (!b || b.disabled) return;
-  if (['dlgNext', 'panelClose', 'qNext', 'crBack'].includes(b.id) || b.classList.contains('choice') || ev.target.closest('[data-say]')) return;
+  if (['dlgNext', 'panelClose', 'qNext', 'qReadFull', 'crBack'].includes(b.id) || b.hasAttribute('data-camp-direct') || b.classList.contains('choice') || ev.target.closest('[data-say]')) return;
   if (armed === b) { armed.classList.remove('armed'); armed = null; return; }
   ev.preventDefault(); ev.stopImmediatePropagation();
   let label = b.getAttribute('aria-label') || b.innerText;
@@ -2359,11 +2650,11 @@ function say(lines, who) {
   return new Promise(res => { dlg = { lines: lines.slice(), who, res }; $('dialog').hidden = false; showLine(); });
 }
 function showLine() {
-  $('dlgWho').textContent = S && (dlg.who === heroBaseName(S) || dlg.who === KIDS[S.kid].name) ? heroName(S) : dlg.who || ''; $('dlgWho').hidden = !dlg.who; wordify($('dlgText'), dlg.lines[0]);
+  $('dlgWho').textContent = S && dlg.who === KIDS[S.kid].name ? heroName(S) : dlg.who || ''; $('dlgWho').hidden = !dlg.who; wordify($('dlgText'), dlg.lines[0]);
   // The speaker's portrait, which talks for a moment while the line appears.
   G.face = Portraits.forSpeaker(dlg.who, dlg.lines[0]); G.faceT0 = G.t; $('dialog').classList.toggle('has-face', !!G.face);
   // The player's own face listens and reacts in a small circle, with their name.
-  G.me = S && (G.mode === 'world' || G.mode === 'battle' || G.mode === 'ending') && dlg.who !== heroBaseName(S) && dlg.who !== KIDS[S.kid].name ? Portraits.reaction(dlg.lines[0]) : null;
+  G.me = S && (G.mode === 'world' || G.mode === 'battle' || G.mode === 'ending') && dlg.who !== KIDS[S.kid].name ? Portraits.reaction(dlg.lines[0]) : null;
   $('dlgMe').hidden = !G.me; if (G.me) $('dlgMeName').textContent = heroName(S);
 }
 function advanceDialog() { if (!dlg) return; Snd.play('tap'); dlg.lines.shift(); if (dlg.lines.length) showLine(); else { const r = dlg.res; dlg = null; $('dialog').hidden = true; r(); } }
@@ -2394,7 +2685,8 @@ function updateHUD() {
   $('hudName').textContent = `${heroName(S)} · Lv ${S.lv}`; $('hudName').style.background = KIDS[S.kid].col;
   $('hudHP').style.width = clamp(S.hp / maxHP() * 100, 0, 100) + '%'; $('hudHPt').textContent = `${Math.max(0, S.hp)} / ${maxHP()}`;
   $('hudXP').style.width = (S.xp / xpNeed(S.lv) * 100) + '%';
-  $('hudGold').textContent = S.gold; $('hudCrys').textContent = `${S.crystals.length}/5`;
+  $('hudGold').textContent = S.gold; $('hudCrys').textContent = chapterTwo(G.world)
+    ? `${CHAPTER_TWO.filter(id => S.bosses[id]).length}/${CHAPTER_TWO.length}` : `${S.crystals.length}/5`;
   renderSoundButtons();
 }
 function showHUD(on) { $('hud').hidden = !on; }
@@ -2403,15 +2695,18 @@ function showHUD(on) { $('hud').hidden = !on; }
 const SOLID_TILES = 'TWRH';
 function loadWorld(id, quiet) {
   const w = WORLDS[id]; G.world = id; G.ents = []; G.grid = []; G.path = []; G.after = null; G.walking = false; G.grace = 3;
-  let ci = 0, fi = 0, vi = 0, start = null;
+  let ci = 0, fi = 0, vi = 0, ai = 0, start = null;
   const q = S.quests[id] || (S.quests[id] = { kills: 0, accepted: false });
   w.map.forEach((row, y) => {
     const out = [];
     [...row].forEach((ch, x) => {
       let t = ch;
       if (ch === 'C' || ch === 'c') { const key = id + ':' + ci, loot = w.chests[ci]; ci++; if (ch === 'C') G.ents.push({ type: 'chest', x, y, key, loot, open: !!S.chests[key], solid: true }); else if (!S.chests[key]) G.ents.push({ type: 'hidden', x, y, key, loot, ph: Math.random() }); t = '.'; }
-      else if (ch === 'G') { G.ents.push({ type: 'gate', x, y }); if (id !== 'hub') start = [x + 1, y]; t = ','; }
+      else if (ch === 'G') { G.ents.push({ type: 'gate', x, y }); if (id !== 'hub' && id !== BEACON_VILLAGE) start = [x + 1, y]; t = ','; }
       else if (ch === 'P') { start = [x, y]; t = ','; }
+      else if (ch === 'A') { G.ents.push({ type: 'station', x, y, id: ai++, solid: true }); t = ','; }
+      else if (ch === 'V') { G.ents.push({ type: 'npc', role: 'quay', x, y, solid: true, v: { name: 'Wick', col: '#7950f2', hair: '#343a40', mark: '!' } }); t = ','; }
+      else if (ch === 'J') { G.ents.push({ type: 'npc', role: 'games', x, y, solid: true, v: { name: 'Camp Games', col: '#fc9a48', hair: '#683b29', mark: '🎣' } }); t = '.'; }
       else if (ch === 'N') { G.ents.push({ type: 'npc', role: 'giver', x, y, solid: true, v: Object.assign({ ph: 1 }, w.giver) }); t = '.'; }
       else if (ch === 'n') { const v = w.villagers[vi++ % w.villagers.length]; G.ents.push({ type: 'npc', role: 'chat', x, y, solid: true, v: Object.assign({ ph: vi * 2 }, v), li: 0 }); t = '.'; }
       else if (ch === 'S') { G.ents.push({ type: 'npc', role: 'shop', x, y, solid: true, v: { name: 'Shopkeeper Brom', col: '#e8590c', hair: '#5c3d2e', hat: 'shop', ph: 0, mark: '🛒' } }); t = '.'; }
@@ -2420,14 +2715,14 @@ function loadWorld(id, quiet) {
       else if (ch === 'L') { G.ents.push({ type: 'npc', role: 'elder', x, y, solid: true, v: { name: 'Elder Lumen', col: '#7048e8', hair: '#adb5bd', hat: 'elder', ph: 3 } }); t = '.'; }
       else if (ch === 'E') { const f = w.fogs[fi++ % w.fogs.length]; G.ents.push({ type: 'fog', x, y, solid: true, def: Object.assign({ ph: fi * 1.7 }, f) }); t = '.'; }
       else if (ch === 'B') { if (S.bosses[id] && LORE[id].was) G.ents.push(restoredNpc(id, x, y)); if (!S.bosses[id]) G.ents.push({ type: 'boss', x, y, solid: true, def: Object.assign({ boss: true, ph: 0 }, w.boss) }); t = '.'; }
-      else if (ch === 'F') { if (!S.bosses[id] && q.kills < 3) G.ents.push({ type: 'wall', x, y, solid: true }); t = '.'; }
+      else if (ch === 'F') { if (!S.bosses[id] && (chapterTwo(id) ? !beaconGateReady(id) : q.kills < 3)) G.ents.push({ type: 'wall', x, y, solid: true }); t = '.'; }
       out.push(t);
     });
     G.grid.push(out);
   });
   G.px = start[0]; G.py = start[1]; G.fx = G.px; G.fy = G.py;
   G.mode = 'world'; showHUD(true); updateHUD(); $('battle').hidden = true;
-  if (!quiet) toast(`${w.icon || '🏡'} ${w.name}` + (w.subject !== 'mix' ? ` · ${Q.SUBJECTS[w.subject].name}` : ''));
+  if (!quiet) toast(`${w.icon || '🏡'} ${w.name}` + (Q.SUBJECTS[w.subject] ? ` · ${Q.SUBJECTS[w.subject].name}` : ''));
   snapCam();
 }
 // After a boss is beaten, the person the Fog had changed stands in its place.
@@ -2487,13 +2782,21 @@ function onStep() {
 async function interact(e) {
   if (G.busy) return; G.path = [];
   if (e.type === 'chest') { if (!e.open) openChest(e); return; }
+  if (e.type === 'station') { await checkBeaconStation(e); return; }
   if (e.type === 'mirror') { openMirror(); return; }
-  if (e.type === 'wall') { const q = S.quests[G.world]; await say(`A wall of fog blocks the way. Defeat ${3 - q.kills} more Fog creature${3 - q.kills === 1 ? '' : 's'} to clear it.`); return; }
+  if (e.type === 'wall') { if (chapterTwo(G.world)) { await say(beaconGateHint(G.world), 'Wick'); return; } const q = S.quests[G.world]; await say(`A wall of fog blocks the way. Defeat ${3 - q.kills} more Fog creature${3 - q.kills === 1 ? '' : 's'} to clear it.`); return; }
   if (e.type === 'fog' || e.type === 'boss') { startBattle(e); return; }
   if (e.type !== 'npc') return;
-  const w = WORLDS[G.world], n = heroBaseName(S);
+  const w = WORLDS[G.world], n = KIDS[S.kid].name;
   G.busy = true;
-  if (e.role === 'chat') {
+  if (e.role === 'quay') {
+    await say([
+      'Welcome to Lantern Quay. The Great Lantern is shining, but five beacons beyond the harbor have stopped answering.',
+      'Someone at the Starwell closed the relay. Let’s find out why. Start at Reedglass Marsh and repair both stations in each land.',
+      'The gate on the pier opens the way. Brom, Rosa and the camp games are here whenever you need a break.',
+    ], 'Wick');
+  } else if (e.role === 'games') { G.busy = false; await campGames(); return; }
+  else if (e.role === 'chat') {
     const nw = (VILLAGER_NEWS[e.v.name] || []).find(([id]) => S.bosses[id] && !S.news[e.v.name + id]);
     if (nw) { S.news[e.v.name + nw[0]] = 1; save(); setMood('happy', 3); await say(nw[1], e.v.name); }
     else if (S.bosses[G.world] && VILLAGER_SAVED[e.v.name]) await say(VILLAGER_SAVED[e.v.name], e.v.name);
@@ -2501,7 +2804,7 @@ async function interact(e) {
   }
   else if (e.role === 'elder') {
     if (!S.metElder) { await say(STORY.elderFirst(n), e.v.name); S.metElder = true; save(); }
-    else if (S.won) await say([`The Great Lantern shines again, thanks to you, ${n}.`, 'Wick is my student again. He gets things wrong every day now, and laughs about it.'], e.v.name);
+    else if (S.won) await say([`The Great Lantern shines again, thanks to you, ${n}.`, 'Wick is waiting at Lantern Quay. Take the gate to meet him and begin Chapter 2.'], e.v.name);
     else if (S.crystals.length === 5 && !S.elderTold) { setMood('sad', 6); await say(ELDER_CONFESS, e.v.name); S.elderTold = true; save(); }
     else { const nx = WORLD_ORDER.find(id => !S.bosses[id]); await say([`You hold ${S.crystals.length} of 5 Knowledge Crystals.`, `Your next adventure is in ${WORLDS[nx].name}. Use the gate behind me.`], e.v.name); }
   }
@@ -2509,8 +2812,11 @@ async function interact(e) {
   else if (e.role === 'shop') { G.busy = false; await shopPanel(); return; }
   else if (e.role === 'giver') {
     const q = S.quests[G.world];
-    if (S.bosses[G.world]) await say(`Thank you, ${n}! ${w.name} remembers everything again.`, e.v.name);
-    else if (!q.accepted) { await say([w.problem, `Please help us, ${n}! Defeat 3 Fog creatures to clear the fog wall.`, `Then beat ${w.boss.name} to win back our Knowledge Crystal.`], e.v.name); q.accepted = true; save(); }
+    if (chapterTwo(G.world)) {
+      await say(S.bosses[G.world] ? 'The beacon is answering Lantern Quay.' : [...LORE[G.world].brief, beaconGateHint(G.world)], 'Wick');
+      q.accepted = true; save();
+    } else if (S.bosses[G.world]) await say(`Thank you, ${n}! ${w.name} remembers everything again.`, e.v.name);
+    else if (!q.accepted) { await say([w.problem, `Please help us, ${n}! Defeat 3 Fog creatures to clear the fog wall.`, `Then beat ${w.boss.name} to ${chapterTwo(G.world) ? "relight the beacon" : "win back our Knowledge Crystal"}.`], e.v.name); q.accepted = true; save(); }
     else if (q.kills < 3) await say(`You have cleared ${q.kills} of 3 Fog creatures. Keep going!`, e.v.name);
     else await say(`The fog wall is gone! ${w.boss.name} is waiting. Be brave!`, e.v.name);
   }
@@ -2523,19 +2829,27 @@ async function openChest(e, hidden) {
   setMood('happy', 3); Snd.play('chest'); burst((e.x + 0.5) * TILE - G.cam.x, (e.y + 0.4) * TILE - G.cam.y, '#ffe066', 22);
   if (l.gold) S.gold += l.gold; else if (l.weapon) { if (!S.weapons.includes(l.weapon)) S.weapons.push(l.weapon); } else S[l.item] += l.n;
   updateHUD(); save();
-  await say((hidden ? `${heroBaseName(S)} searched the ground and dug up ` : `${heroBaseName(S)} opened the chest and found `) + lootText(l) + '!');
+  await say((hidden ? `${KIDS[S.kid].name} searched the ground and dug up ` : `${KIDS[S.kid].name} opened the chest and found `) + lootText(l) + '!');
   if (l.weapon && WEAPONS[l.weapon].atk > WEAPONS[S.weapon].atk) { S.weapon = l.weapon; save(); toast(`⚔️ Equipped ${weaponLook(l.weapon, S.cls).name} (+${WEAPONS[l.weapon].atk} attack)`); }
   G.busy = false;
 }
 // ---------- panels ----------
-function worldUnlocked(id) { const i = WORLD_ORDER.indexOf(id); return i === 0 || !!S.bosses[WORLD_ORDER[i - 1]]; }
+function worldUnlocked(id) { if (id === BEACON_VILLAGE) return firstChapterDone();
+  if (chapterTwo(id)) return firstChapterDone() && CHAPTER_TWO.slice(0, CHAPTER_TWO.indexOf(id)).every(w => S.bosses[w]);
+  const i = CHAPTER_ONE.indexOf(id);
+  return i === 0 || (i > 0 && !!S.bosses[CHAPTER_ONE[i - 1]]); }
 async function gatePanel() {
   Snd.play('tap');
-  let h = '<h2>🌀 Teleport Gate</h2><div class="worlds">';
-  if (G.world !== 'hub') h += `<button class="wcard" data-w="hub"><span class="wi">🏡</span><b>Hearthome Village</b><small>Shop, healer and Elder Lumen</small></button>`;
+  let h = '<h2>🌀 Teleport Gate</h2>';
+  if (G.world !== 'hub') h += `<div class="worlds"><button class="wcard" data-w="hub"><span class="wi">🏡</span><b>Hearthome Village</b><small>Shop, healer and Elder Lumen</small></button></div>`;
   for (const id of WORLD_ORDER) {
+    if (id === CHAPTER_ONE[0]) h += '<h3>Chapter 1 · The Great Lantern</h3><div class="worlds">';
+    if (id === CHAPTER_TWO[0]) {
+      h += '</div><h3>Chapter 2 · The Sleeping Beacons</h3><div class="worlds">';
+      h += `<button class="wcard" data-w="${BEACON_VILLAGE}" ${firstChapterDone() && G.world !== BEACON_VILLAGE ? '' : 'disabled'}><span class="wi">⚓</span><b>Lantern Quay</b><small>Chapter 2 village · market, healer and camp games</small></button>`;
+    }
     const w = WORLDS[id], open = worldUnlocked(id), done = !!S.bosses[id];
-    h += `<button class="wcard${done ? ' done' : ''}" data-w="${id}" ${open && id !== G.world ? '' : 'disabled'}><span class="wi">${open ? w.icon : '🔒'}</span><b>${w.name}${done ? ' ✅' : ''}</b><small>${open ? w.blurb : 'Win the crystal before this one first'}</small><i>Level ${w.lvl}+</i></button>`;
+    h += `<button class="wcard${done ? ' done' : ''}" data-w="${id}" ${open && id !== G.world ? '' : 'disabled'}><span class="wi">${open ? w.icon : '🔒'}</span><b>${w.name}${done ? ' ✅' : ''}</b><small>${open ? w.blurb : 'Complete the previous land to unlock'}</small><i>Level ${w.lvl}+</i></button>`;
   }
   h += '</div>';
   const p = openPanel(h);
@@ -2550,22 +2864,29 @@ async function teleport(dest) {
   await tween(0.45, k => { G.fade = 1 - k; });
   G.fade = 0; G.busy = false;
   const q = S.quests[dest];
-  if (dest !== 'hub' && !q.accepted && !S.bosses[dest]) toast('❗ Talk to the villager with the ! mark');
+  if (dest !== 'hub' && dest !== BEACON_VILLAGE && !q.accepted && !S.bosses[dest]) toast('❗ Talk to the villager with the ! mark');
 }
 function shopRows(tab) {
   let h = '';
-  if (tab === 'weapons') for (const [id, w0] of Object.entries(WEAPONS)) { const w = weaponLook(id, S.cls); if (w.found && !S.weapons.includes(id)) continue; const own = S.weapons.includes(id), eq = S.weapon === id; h += `<div class="row"><canvas class="ricon" data-weapon="${id}"></canvas><div><b>${w.name}</b><small>+${w.atk} attack${w.found ? ' · found treasure' : ''}</small>${perkList(w.perks)}</div>${eq ? '<em>Equipped</em>' : own ? `<button data-eq="weapon:${id}">Equip</button>` : `<button data-buy="weapon:${id}" ${S.gold >= w.price ? '' : 'disabled'}>🪙 ${w.price}</button>`}</div>`; }
-  if (tab === 'armour') for (const [id, a] of Object.entries(ARMORS)) { const own = S.armors.includes(id), eq = S.armor === id; h += `<div class="row"><img class="ricon armor-icon" src="art/armor-${id}.webp" alt=""><div><b>${a.name}</b><small>+${a.hp} health · blocks ${a.def}</small>${perkList(a.perks)}</div>${eq ? '<em>Equipped</em>' : own ? `<button data-eq="armor:${id}">Equip</button>` : `<button data-buy="armor:${id}" ${S.gold >= a.price ? '' : 'disabled'}>🪙 ${a.price}</button>`}</div>`; }
+  if (tab === 'weapons') for (const [id, w0] of Object.entries(WEAPONS)) { const w = weaponLook(id, S.cls); if ((w.chapter === 2 && !firstChapterDone()) || (w.found && !S.weapons.includes(id))) continue; const own = S.weapons.includes(id), eq = S.weapon === id; h += `<div class="row"><canvas class="ricon" data-weapon="${id}"></canvas><div><b>${w.name}</b><small>+${w.atk} attack${w.found ? ' · found treasure' : ''}</small>${perkList(w.perks)}</div>${eq ? '<em>Equipped</em>' : own ? `<button data-eq="weapon:${id}">Equip</button>` : `<button data-buy="weapon:${id}" ${S.gold >= w.price ? '' : 'disabled'}>🪙 ${w.price}</button>`}</div>`; }
+  if (tab === 'armour') for (const [id, a] of Object.entries(ARMORS)) { if (a.chapter === 2 && !firstChapterDone()) continue; const own = S.armors.includes(id), eq = S.armor === id; h += `<div class="row"><img class="ricon armor-icon" src="art/armor-${a.icon || id}.webp" alt=""><div><b>${a.name}</b><small>+${a.hp} health · blocks ${a.def}</small>${perkList(a.perks)}</div>${eq ? '<em>Equipped</em>' : own ? `<button data-eq="armor:${id}">Equip</button>` : `<button data-buy="armor:${id}" ${S.gold >= a.price ? '' : 'disabled'}>🪙 ${a.price}</button>`}</div>`; }
   if (tab === 'items') h += `<div class="row"><span class="ri">🧪</span><div><b>Potion</b><small>Heals in battle · you have ${S.potion}</small></div><button data-buy="item:potion" ${S.gold >= 15 ? '' : 'disabled'}>🪙 15</button></div><div class="row"><span class="ri">🔮</span><div><b>Capture Orb</b><small>Catches a weak wild Lumi · you have ${S.orb}</small></div><button data-buy="item:orb" ${S.gold >= 20 ? '' : 'disabled'}>🪙 20</button></div>`;
-  return h;
+  return h + supplyRows(tab, true);
 }
 function gearPanel(title, shop) {
-  let tab = shop ? 'weapons' : 'weapons';
+  let tab = 'weapons';
   const render = () => {
-    $('panelBody').innerHTML = `<h2>${title} <span class="coins">🪙 ${S.gold}</span></h2><div class="tabs">${['weapons', 'armour', 'items'].map(t => `<button class="tab${t === tab ? ' on' : ''}" data-tab="${t}">${t[0].toUpperCase() + t.slice(1)}</button>`).join('')}</div><div class="rows">${shop ? shopRows(tab) : bagRows(tab)}</div>`; drawMinis($('panelBody'));
+    $('panelBody').innerHTML = `<h2>${title} <span class="coins">🪙 ${S.gold}</span></h2><div class="tabs">${[...['weapons', 'armour', 'items'], ...(firstChapterDone() ? Object.keys(SUPPLY_CATEGORIES) : [])].map(t => `<button class="tab${t === tab ? ' on' : ''}" data-tab="${t}">${t[0].toUpperCase() + t.slice(1)}</button>`).join('')}</div><div class="rows">${shop ? shopRows(tab) : bagRows(tab)}</div>`; drawMinis($('panelBody'));
     $('panelBody').querySelectorAll('[data-tab]').forEach(b => b.onclick = () => { tab = b.dataset.tab; Snd.play('tap'); render(); });
-    $('panelBody').querySelectorAll('[data-buy]').forEach(b => b.onclick = () => { const [k, id] = b.dataset.buy.split(':'); const price = k === 'weapon' ? WEAPONS[id].price : k === 'armor' ? ARMORS[id].price : id === 'potion' ? 15 : 20; if (S.gold < price) return; S.gold -= price; if (k === 'weapon') { S.weapons.push(id); S.weapon = id; } else if (k === 'armor') { const full = S.hp >= maxHP(); S.armors.push(id); S.armor = id; if (full) S.hp = maxHP(); } else S[id]++; Snd.play('coin'); save(); updateHUD(); render(); });
+    $('panelBody').querySelectorAll('[data-buy]').forEach(b => b.onclick = () => { const [k, id] = b.dataset.buy.split(':'); const price = k === 'weapon' ? WEAPONS[id].price : k === 'armor' ? ARMORS[id].price : k === 'supply' ? SUPPLIES[id].price : id === 'potion' ? 15 : 20; if (S.gold < price) return; S.gold -= price; if (k === 'weapon') { S.weapons.push(id); S.weapon = id; } else if (k === 'armor') { const full = S.hp >= maxHP(); S.armors.push(id); S.armor = id; if (full) S.hp = maxHP(); } else if (k === 'supply') { S.supplies[id] = supplyCount(id) + 1; } else S[id]++; Snd.play('coin'); save(); updateHUD(); render(); });
     $('panelBody').querySelectorAll('[data-eq]').forEach(b => b.onclick = () => { const [k, id] = b.dataset.eq.split(':'); S[k] = id; S.hp = Math.min(S.hp, maxHP()); Snd.play('tap'); save(); updateHUD(); render(); });
+    $('panelBody').querySelectorAll('[data-train]').forEach(b => b.onclick = async () => {
+      const id = b.dataset.train;
+      if (!supplyCount(id)) return;
+      S.supplies[id]--;
+      closePanel();
+      await trainingReward(SUPPLIES[id].xp);
+    });
     $('panelBody').querySelectorAll('[data-use]').forEach(b => b.onclick = () => { if (S.potion < 1 || S.hp >= maxHP()) return; S.potion--; S.hp = Math.min(maxHP(), S.hp + Math.round(maxHP() * 0.5)); Snd.play('heal'); save(); updateHUD(); render(); });
   };
   const p = openPanel(''); render(); return p;
@@ -2573,18 +2894,26 @@ function gearPanel(title, shop) {
 function bagRows(tab) {
   let h = '';
   if (tab === 'weapons') for (const id of S.weapons) { const w = weaponLook(id, S.cls); h += `<div class="row"><canvas class="ricon" data-weapon="${id}"></canvas><div><b>${w.name}</b><small>+${w.atk} attack</small>${perkList(w.perks)}</div>${S.weapon === id ? '<em>Equipped</em>' : `<button data-eq="weapon:${id}">Equip</button>`}</div>`; }
-  if (tab === 'armour') for (const id of S.armors) { const a = ARMORS[id]; h += `<div class="row"><img class="ricon armor-icon" src="art/armor-${id}.webp" alt=""><div><b>${a.name}</b><small>+${a.hp} health · blocks ${a.def}</small>${perkList(a.perks)}</div>${S.armor === id ? '<em>Equipped</em>' : `<button data-eq="armor:${id}">Equip</button>`}</div>`; }
+  if (tab === 'armour') for (const id of S.armors) { const a = ARMORS[id]; h += `<div class="row"><img class="ricon armor-icon" src="art/armor-${a.icon || id}.webp" alt=""><div><b>${a.name}</b><small>+${a.hp} health · blocks ${a.def}</small>${perkList(a.perks)}</div>${S.armor === id ? '<em>Equipped</em>' : `<button data-eq="armor:${id}">Equip</button>`}</div>`; }
   if (tab === 'items') h += `<div class="row"><span class="ri">🧪</span><div><b>Potion × ${S.potion}</b><small>Heals half your health</small></div><button data-use="potion" ${S.potion && S.hp < maxHP() ? '' : 'disabled'}>Use</button></div><div class="row"><span class="ri">🔮</span><div><b>Capture Orb × ${S.orb}</b><small>Use in battle on a weak wild Lumi</small></div></div>`;
-  return h;
+  return h + supplyRows(tab, false);
 }
 const shopPanel = () => gearPanel('🛒 Brom\'s Shop', true);
 const bagPanel = () => gearPanel('🎒 Bag', false);
 function teamPanel(inBattle) {
   const render = () => {
-    let h = `<h2>🐾 ${heroBaseName(S)}'s Lumis</h2><div class="rows">`;
-    S.party.forEach((l, i) => { const sp = SPECIES[l.sp]; h += `<div class="row lumirow"><canvas data-lumi="${l.sp}" data-evo="${isEvo(l) ? 1 : 0}"></canvas><div><b>${lumiName(l)}${l.nick ? ` <i class="sp">the ${speciesName(l)}</i>` : ''} <span class="el el-${sp.el}">${sp.el}</span></b><small>Level ${l.lv}${isEvo(l) ? '' : ' · evolves at Level 6'}<br>${MOVES[l.sp].map((nm, t) => l.lv >= MOVE_LV[t] ? `${nm} ${movePower(l, t)}` : `🔒 Lv ${MOVE_LV[t]}`).join(' · ')}</small><div class="bar xp"><i style="width:${l.xp / lumiNeed(l.lv) * 100}%"></i></div></div><button class="ren" data-ren="${i}" aria-label="Give ${speciesName(l)} a name">✏️</button>${i === S.active ? '<em>Active</em>' : `<button data-act="${i}">Choose</button>`}</div>`; });
+    let h = `<h2>🐾 ${KIDS[S.kid].name}'s Lumis</h2><div class="rows">`;
+    S.party.forEach((l, i) => { const sp = SPECIES[l.sp]; h += `<div class="row lumirow"><canvas data-lumi="${l.sp}" data-evo="${isEvo(l) ? 1 : 0}"></canvas><div><b>${lumiName(l)}${l.nick ? ` <i class="sp">the ${speciesName(l)}</i>` : ''} <span class="el el-${sp.el}">${sp.el}</span></b><small>Level ${l.lv}${isEvo(l) ? '' : ' · evolves at Level 6'}<br>${MOVES[l.sp].map((nm, t) => l.lv >= MOVE_LV[t] ? `${nm} ${movePower(l, t)}` : `🔒 Lv ${MOVE_LV[t]}`).join(' · ')}</small><div class="bar xp"><i style="width:${l.xp / lumiNeed(l.lv) * 100}%"></i></div></div><button class="ren" data-ren="${i}" aria-label="Give ${speciesName(l)} a name">✏️</button>${!inBattle && firstChapterDone() && isEvo(l) ? `<button data-replay="${i}" aria-label="Replay ${speciesName(l)} evolution">Replay ▶</button>` : ''}${i === S.active ? '<em>Active</em>' : `<button data-act="${i}">Choose</button>`}</div>`; });
     h += '</div><p class="hint">Fire beats Leaf · Leaf beats Water · Water beats Fire</p>';
     $('panelBody').innerHTML = h; drawMinis($('panelBody'));
+    $('panelBody').querySelectorAll('[data-replay]').forEach(b => b.onclick = async () => {
+      const { sp, nick } = S.party[+b.dataset.replay];
+      closePanel(); G.busy = true;
+      G.evolved = [{ sp, nick }];
+      await playEvolutions();
+      showHUD(true); G.busy = false;
+      teamPanel(false);
+    });
     $('panelBody').querySelectorAll('[data-act]').forEach(b => b.onclick = () => { S.active = +b.dataset.act; Snd.play('tap'); save(); if (inBattle) closePanel(); else render(); });
     $('panelBody').querySelectorAll('[data-ren]').forEach(b => b.onclick = async () => { Snd.play('tap'); closePanel(); await nameLumi(S.party[+b.dataset.ren]); teamPanel(inBattle); });
   };
@@ -2606,14 +2935,31 @@ function nameLumi(l) {
 function questPanel() {
   const w = WORLDS[G.world], q = S.quests[G.world] || {};
   let h = `<h2>📜 Quest Log</h2><div class="crys">${WORLD_ORDER.slice(0, 5).map(id => `<span class="${S.bosses[id] ? 'got' : ''}" style="--c:${WORLDS[id].crystal}">◆<small>${WORLDS[id].name}</small></span>`).join('')}</div>`;
-  if (G.world === 'hub') { const nx = WORLD_ORDER.find(id => !S.bosses[id]); h += nx ? `<p><b>Next:</b> step through the gate to ${WORLDS[nx].name} (${WORLDS[nx].blurb}).</p>` : '<p>The Great Lantern is whole again. You saved Hearthome!</p>'; }
+  if (firstChapterDone()) {
+    const beacons = CHAPTER_TWO.filter(id => S.bosses[id]).length;
+    h += `<p><b>Chapter 2 · The Sleeping Beacons</b> · ${beacons}/${CHAPTER_TWO.length} lit.</p>`;
+    if (beacons < CHAPTER_TWO.length) h += `<p>${STARWELL_REQUIREMENT}</p>`;
+    else h += '<button id="btnFinaleReplay" class="big">▶ Replay the finale</button> ';
+    h += '<button id="btnActivities" class="big">🎣 Wick’s Camp Games</button>';
+  }
+  if (chapterTwo(G.world) && !S.bosses[G.world]) {
+    h += `<p><b>${w.name}</b> · ${beaconGateHint(G.world)}</p>`;
+  } else if (G.world === BEACON_VILLAGE) {
+    const nx = CHAPTER_TWO.find(id => !S.bosses[id]);
+    h += nx ? `<p>Use the pier gate to reach ${WORLDS[nx].name}.</p>` : '<p>All five beacons are answering Lantern Quay.</p>';
+  } else if (G.world === 'hub') { const nx = WORLD_ORDER.find(id => !S.bosses[id]); h += nx ? `<p><b>Next:</b> step through the gate to ${WORLDS[nx].name} (${WORLDS[nx].blurb}).</p>` : '<p>The Great Lantern is whole again. You saved Hearthome!</p>'; }
   else if (S.bosses[G.world]) h += `<p>✅ ${w.name} is saved.</p>`;
   else h += `<p><b>${w.name}:</b> ${w.problem}</p><p>${q.kills >= 3 ? '✅' : '⬜'} Defeat 3 Fog creatures (${Math.min(3, q.kills || 0)}/3)<br>⬜ Defeat ${w.boss.name}</p>`;
   h += `<p class="hint">Answers right first try: ${S.stats.first} · Questions answered: ${S.stats.asked} · Battles won: ${S.stats.wins}</p>`;
   const mem = WORLD_ORDER.slice(0, 5).filter(id => S.bosses[id]).map(id => LORE[id].memory);
   h += '<h3 class="memh">Memories of the boy in the fog</h3>' + (mem.length ? '<ol class="mems">' + mem.map(m => `<li><b>${m[0]}</b> ${m[1]}</li>`).join('') + '</ol>' : '<p class="hint">Beat a Fog boss to find the first memory.</p>');
   h += `<label class="chk"><input type="checkbox" id="optRead" ${S.readBtns ? 'checked' : ''}> Read buttons out loud before choosing them</label>`;
-  const p = openPanel(h); $('optRead').onchange = e => { S.readBtns = e.target.checked; save(); }; return p;
+  const p = openPanel(h);
+  const replay = $('btnFinaleReplay');
+  if (replay) replay.onclick = () => { closePanel(); playFinale(); };
+  const games = $('btnActivities');
+  if (games) games.onclick = () => { closePanel(); campGames(); };
+  $('optRead').onchange = e => { S.readBtns = e.target.checked; save(); }; return p;
 }
 
 // ---------- drawing ----------
@@ -2670,6 +3016,7 @@ function drawWorld(c) {
     else if (e.type === 'hidden') list.push([py, () => Art.sparkle(c, fx + Math.sin(e.ph * 9) * 8, py + 26, t, e.ph)]);
     else if (e.type === 'gate') list.push([py + 2, () => Art.gate(c, px, py, TILE, t, G.world === 'hub' ? '#9775fa' : w.crystal)]);
     else if (e.type === 'mirror') list.push([fy, () => drawMirror(c, px, py, t)]);
+    else if (e.type === 'station') list.push([fy, () => drawBeaconStation(c, fx, fy, w.crystal, !!S.quests[G.world].stations?.[e.id], t)]);
     else if (e.type === 'wall') list.push([fy, () => Art.fogWall(c, px, py, TILE, t)]);
     else if (e.type === 'npc') { const q = S.quests[G.world]; const v = e.role === 'giver' ? Object.assign({}, e.v, { mark: S.bosses[G.world] ? '' : q.accepted ? '…' : '!', sad: !S.bosses[G.world] }) : e.role === 'elder' && (!S.metElder || (S.crystals.length === 5 && !S.elderTold && !S.won)) ? Object.assign({}, e.v, { mark: '!' }) : e.v; list.push([fy, () => Art.villager(c, v, fx, fy, 0.9, t)]); }
     else if (e.type === 'fog') list.push([fy, () => Art.fog(c, e.def, fx, fy, 0.8, t)]);
@@ -2681,7 +3028,7 @@ function drawWorld(c) {
   list.push([hy, () => Art.hero(c, hx, hy, 0.62, heroLook({ walk: G.walking, runTime: G.runTime, facing: G.facing }))]);
   list.sort((a, b) => a[0] - b[0]); for (const d of list) d[1]();
   // name badge last so nothing covers it
-  const nm = heroBaseName(S).toUpperCase(); c.font = '900 11px system-ui'; c.textAlign = 'center'; const bw = c.measureText(nm).width + 12;
+  const nm = KIDS[S.kid].name.toUpperCase(); c.font = '900 11px system-ui'; c.textAlign = 'center'; const bw = c.measureText(nm).width + 12;
   Art.rr(c, hx - bw / 2, hy - 80, bw, 16, 8, KIDS[S.kid].col, '#fff', 1.5); c.fillStyle = '#fff'; c.fillText(nm, hx, hy - 68);
   if (G.path.length) { const [tx, ty] = G.path[G.path.length - 1]; c.strokeStyle = 'rgba(255,255,255,.8)'; c.lineWidth = 3; c.beginPath(); c.ellipse(tx * TILE + TILE / 2, ty * TILE + TILE / 2 + 6, 13 + Math.sin(t * 8) * 2, 6, 0, 0, 6.283); c.stroke(); }
   c.restore();
@@ -2692,13 +3039,15 @@ function drawWorld(c) {
 let QS = null;
 function askQuestion(subject, label) {
   return new Promise(res => {
-    const q = Q.next(subject, S.kid, S.seen); S.stats.asked++;
+    const q = chapterTwo(subject) ? nextBeaconQuestion(subject, S.seen) : Q.next(subject, S.kid, S.seen); S.stats.asked++;
     QS = { q, tries: 0, res, seq: [], done: false }; if (window.KA) { KA.setKid(S.kid); KA.shown(); }
-    const sub = Q.SUBJECTS[q.subject];
+    const sub = q.style ? { style: q.style, name: WORLDS[subject].name } : Q.SUBJECTS[q.subject];
+    $('qReadFull').hidden = !q.style;
+    $('qReadFull').onclick = () => Snd.say(q.q);
     $('qStyle').textContent = `${label ? label + ' · ' : ''}${sub.style} · ${sub.name}`;
-    wordify($('qText'), q.q); $('qWhy').hidden = true; $('qNext').hidden = true; $('qMsg').textContent = q.type === 'order' ? 'Tap them one by one' : 'Tap a word to hear it';
+    wordify($('qText'), q.q); $('qWhy').hidden = true; $('qNext').hidden = true; $('qMsg').textContent = q.unordered ? 'Choose both correct tiles' : q.type === 'order' ? 'Tap them one by one' : 'Tap a word to hear it';
     $('qBig').hidden = !q.big; $('qBig').textContent = q.big || ''; $('qBig').className = (q.bigSmall ? 'small ' : '') + (q.sub ? 'hasSub' : ''); $('qSub').hidden = !q.sub; $('qSub').textContent = q.sub || '';
-    const box = $('qChoices'); box.innerHTML = ''; box.className = q.type + (q.zh ? ' zh' : '') + (q.emoji ? ' emoji' : ''); box.style.gridTemplateColumns = q.type === 'order' ? `repeat(${q.items.length}, 1fr)` : '';
+    const box = $('qChoices'); box.innerHTML = ''; box.className = q.type + (q.zh ? ' zh' : '') + (q.emoji ? ' emoji' : '') + (q.style ? ' beacon-choices' : ''); box.style.gridTemplateColumns = q.type === 'order' ? `repeat(${q.items.length}, 1fr)` : '';
     const items = q.type === 'order' ? q.items : q.choices;
     items.forEach((txt, i) => { const b = document.createElement('button'); b.className = 'choice'; b.textContent = q.type === 'tf' ? (i === 0 ? '✅ Fact' : '❌ Fib') : txt; if (q.type === 'mc' && !q.zh && !q.emoji && /[A-Za-z]{3}/.test(txt)) { const chip = document.createElement('span'); chip.className = 'sayChip'; chip.dataset.say = txt; chip.textContent = '🔊'; chip.setAttribute('aria-label', 'Hear this answer'); b.appendChild(chip); b.classList.add('hasChip'); }
       b.addEventListener('click', () => pickAnswer(i)); box.appendChild(b); });
@@ -2711,10 +3060,10 @@ function pickAnswer(i) {
   const _ka = (ok, given) => { try { try{window.KA && KA.answer({ q: String(q.q), qid: q.id, given, expected: q.type === 'order' ? q.correct.map(j => q.items[j]).join(' → ') : q.choices[q.answer], correct: ok, tryNo: QS.tries + 1, topic: q.type });}catch(e){} } catch (e) {} };
   if (q.type === 'order') {
     if (btns[i].classList.contains('locked')) return;
-    if (i === q.correct[QS.seq.length]) { if (QS.seq.length + 1 === q.correct.length) _ka(true, q.correct.map(j => q.items[j]).join(' → '));
+    if (q.unordered ? q.correct.includes(i) : i === q.correct[QS.seq.length]) { if (QS.seq.length + 1 === q.correct.length) _ka(true, q.correct.map(j => q.items[j]).join(' → '));
       QS.seq.push(i); btns[i].classList.add('locked'); btns[i].dataset.n = QS.seq.length; Snd.play('tap'); if (QS.seq.length === q.correct.length) finishQ(true); return; }
     _ka(false, QS.seq.map(j => q.items[j]).concat([q.items[i]]).join(' → ')); QS.tries++; drawTries(); Snd.play('bad'); QS.seq = []; btns.forEach(b => { b.classList.remove('locked'); delete b.dataset.n; }); shake($('qCard'));
-    if (QS.tries >= 2) finishQ(false); else $('qMsg').textContent = 'Not quite. Start again from the smallest!';
+    if (QS.tries >= 2) finishQ(false); else $('qMsg').textContent = q.unordered ? 'Try choosing both clues again.' : q.style ? 'Try the sequence again from the beginning.' : 'Not quite. Start again from the smallest!';
     return;
   }
   if (btns[i].disabled) return;
@@ -2733,19 +3082,33 @@ function finishQ(ok) {
   btns.forEach(b => { b.disabled = true; });
   $('qWhy').hidden = false; wordify($('qWhy'), (ok ? (first ? '⭐ Perfect! ' : '👍 Got it! ') : 'The answer: ' + (q.type === 'order' ? '' : q.choices[q.answer] + '. ')) + q.why);
   setMood(ok ? 'happy' : 'sad', ok ? 1.8 : 3);
-  if (ok) { Snd.play('ok'); S.stats.right++; if (first) S.stats.first++; $('qMsg').textContent = first ? 'Full power!' : '70% power'; }
+  if (ok) { Snd.play('ok'); S.stats.right++; if (first) S.stats.first++; $('qMsg').textContent = first ? 'Full power!' : 'Half power'; }
   else { $('qMsg').textContent = 'The move fizzled'; }
-  const out = { ok, tries: QS.tries, mult: ok ? (first ? 1 : 0.7) : 0, pts: ok ? (first ? 2 : 1) : 0 };
+  const out = { ok, tries: QS.tries, mult: ok ? (first ? 1 : 0.5) : 0, pts: ok ? (first ? 2 : 1) : 0 };
   const close = () => { $('question').hidden = true; const r = QS.res; QS = null; addXP(out.pts * 2); save(); updateHUD(); r(out); };
   if (ok) setTimeout(close, G.fast ? 0 : 1500); else { $('qNext').hidden = false; $('qNext').onclick = () => { Snd.play('tap'); close(); }; }
 }
 
 // ---------- battle ----------
 const worldIndex = () => Math.max(1, WORLD_ORDER.indexOf(G.world) + 1);
-function makeFog(def) { const wi = worldIndex(), boss = !!def.boss; const hp = Math.round((50 + 26 * wi + Math.min(30,S.lv)*4) * (boss ? 3.0 : 1)); return Object.assign({}, def, { hp, max: hp, atk: 5 + 3 * wi + Math.floor(S.lv * .6) + (boss ? 4 : 0), xp: (10 + 6 * wi) * (boss ? 3 : 1), gold: (8 + 5 * wi) * (boss ? 4 : 1) }); }
-function makeWild() { const w = WORLDS[G.world], sp = w.wild[Math.floor(Math.random() * w.wild.length)], wi = G.world === 'hub' ? 0.6 : worldIndex(); const hp = Math.round(30 + 16 * wi + Math.min(S.lv,30)*3); return { wild: true, sp, name: SPECIES[sp].name, el: SPECIES[sp].el, lv: w.wildLv, hp, max: hp, atk: 3 + 2.2 * wi, xp: Math.round(8 + 5 * wi), gold: 0 }; }
+function makeFog(def) { const wi = worldIndex(), boss = !!def.boss; const hp = Math.round((22 + 17 * wi) * (boss ? 2.5 : 1)); if (chapterTwo(G.world)) {
+    const stage = CHAPTER_TWO.indexOf(G.world);
+    const health = (boss ? 440 : 205) + stage * (boss ? 100 : 42) +
+      Math.max(0, S.lv - WORLDS[G.world].lvl) * (boss ? 10 : 5);
+    return { ...def, hp: health, max: health, atk: (boss ? 25 : 18) + 4 * stage,
+      xp: (boss ? 300 : 130) + stage * 40, gold: (boss ? 240 : 65) + stage * 30, advanced: true };
+  } return Object.assign({}, def, { hp, max: hp, atk: 3 + 2.5 * wi + (boss ? 2 : 0), xp: (10 + 6 * wi) * (boss ? 3 : 1), gold: (8 + 5 * wi) * (boss ? 4 : 1) }); }
+function makeWild() { const w = WORLDS[G.world], sp = w.wild[Math.floor(Math.random() * w.wild.length)], wi = G.world === 'hub' ? 0.6 : worldIndex(); const hp = Math.round(16 + 9 * wi); return { wild: true, sp, name: SPECIES[sp].name, el: SPECIES[sp].el, lv: w.wildLv, hp, max: hp, atk: 3 + 2.2 * wi, xp: Math.round(8 + 5 * wi), gold: 0 }; }
 function wildBattle() { beginBattle(makeWild(), null); }
 async function startBattle(ent) {
+  if (ent.type === 'boss' && chapterTwo(G.world) && !beaconGateReady(G.world)) {
+    await say(beaconGateHint(G.world), 'Wick');
+    return;
+  }
+  if (ent.type === 'boss' && G.world === 'c2w3' && !starwellReady()) {
+    await say(STARWELL_REQUIREMENT, 'Wick');
+    return;
+  }
   // The first time you meet a boss, it speaks before the fight.
   if (ent.type === 'boss' && !S.met[G.world]) { G.busy = true; setMood('surprised', 2.5); await say(LORE[G.world].intro, ent.def.name); S.met[G.world] = 1; save(); G.busy = false; }
   beginBattle(makeFog(ent.def), ent);
@@ -2754,8 +3117,8 @@ async function beginBattle(e, ent) {
   G.busy = true; Snd.play('battle');
   await tween(0.35, k => { G.fade = k; });
   G.mode = 'battle'; G.parts = [];
-  G.B = { e, ent, subject: WORLDS[G.world].subject, hx: -300, ex: 300, lx: 0, eHit: 0, hHit: 0, shake: 0, eScale: 1, orb: null, lock: true, swing: 0, rest: [0, 0, 0, 0, 0], heroRest: [0,0,0,0,0], phase:'hero', round:1, answer:null, comboRest:0, fx: null, lastAnimations: {}, comboUsed: false, chill: false, guard: (ARMORS[S.armor].perks || []).includes('guard') };
-  setMood(e.wild ? 'surprised' : 'determined', 1.6); $('battle').hidden = false; showHUD(false); setLog(e.wild ? `A wild ${e.name} jumped out of the grass!` : e.boss ? `${e.name} blocks the way!` : `A ${e.name} drifts closer…`); renderMoves();
+  G.B = { e, ent, subject: WORLDS[G.world].subject, hx: -300, ex: 300, lx: 0, eHit: 0, hHit: 0, shake: 0, eScale: 1, orb: null, lock: true, swing: 0, rest: [0, 0, 0, 0], fx: null, lastAnimations: {}, comboUsed: false, chill: false, guard: (ARMORS[S.armor].perks || []).includes('guard') };
+  setMood(e.wild ? 'surprised' : 'determined', 1.6); $('battle').hidden = false; showHUD(false); setLog(e.advanced ? 'Alternate hero and Lumi attacks. Guard when the enemy charges.' : e.wild ? `A wild ${e.name} jumped out of the grass!` : e.boss ? `${e.name} blocks the way!` : `A ${e.name} drifts closer…`); renderMoves();
   tween(0.5, k => { G.B.hx = -300 * (1 - k); G.B.ex = 300 * (1 - k); });
   await tween(0.35, k => { G.fade = 1 - k; });
   G.fade = 0; G.busy = false; G.B.lock = false; renderMoves();
@@ -2798,23 +3161,22 @@ const captureLine = () => S.cls === 'ranger' ? 0.65 : 0.5;
 function renderMoves() {
   const B = G.B; if (!B) return; const e = B.e, l = activeLumi(), sp = SPECIES[l.sp], m = elemMult(sp.el, e.el);
   const canCap = e.wild && S.orb > 0 && e.hp <= e.max * captureLine();
-  const oldMoves = [
+  const moves = [
     ['strike', { knight: '⚔️', mage: '🪄', ranger: '🏹' }[S.cls] || '⚔️', weaponLook(S.weapon, S.cls).name, `Power ${heroAtk()}`, true],
     ['skill', { fire: '🔥', water: '💧', leaf: '🍃', star: '⭐' }[sp.el], knownMoves(l) > 1 ? `${lumiName(l)}'s Skills` : MOVES[l.sp][0], (knownMoves(l) > 1 ? `${knownMoves(l)} skills` : `Power ${lumiPower(l)}`) + (m > 1 ? ' · strong!' : m < 1 ? ' · weak' : ''), true],
     ['combo', '✦', 'Combo Attack', B.comboUsed ? 'Used this battle' : '2 questions · once per battle', !B.comboUsed],
     ['capture', '🔮', 'Capture', !e.wild ? 'Wild Lumis only' : S.orb < 1 ? 'No orbs left' : canCap ? `${S.orb} orbs` : 'Weaken it first', canCap],
+    ...(e.advanced ? [
+      ['guard', '🛡️', 'Guard', B.charging ? 'Heavy strike incoming!' : 'Cuts the next hit', true],
+      ...Object.entries(SUPPLIES).filter(([id, item]) => item.power && supplyCount(id))
+        .map(([id, item]) => ['charm:' + id, item.icon, item.name, supplyCount(id) + ' left', !B.charm]),
+    ] : []),
     ['potion', '🧪', 'Potion', S.potion ? `${S.potion} left` : 'None left', S.potion > 0 && S.hp < maxHP()],
     ['swap', '🔁', 'Swap Lumi', lumiName(l), S.party.length > 1],
     ['run', '🏃', 'Run', e.boss ? 'No escape!' : 'Leave battle', !e.boss],
   ];
-  const moves = B.phase === 'hero' ? [
-    ['strike','⚔️','Hero attack','Choose a move · 1 question',true],
-    ...oldMoves.filter(m=>['capture','potion','swap','run'].includes(m[0]))
-  ] : B.phase === 'lumi' ? [['skill','🔥',lumiName(l)+' attack','Choose one move · no extra question',true]] : [
-    ['combo','✦','Team combo',B.comboRest ? 'Ready in '+B.comboRest+' rounds' : 'One extra question',!B.comboRest && Math.min(S.lv,l.lv)>=3],
-    ['end','➡️','End turn','Enemy attacks next',true]
-  ];
-  $('bMoves').innerHTML = moves.map(m => `<button class="move m-${m[0]}" data-m="${m[0]}" ${m[4] && !B.lock ? '' : 'disabled'}>${['combo','end'].includes(m[0]) ? '<span class="combo-icon" aria-hidden="true">'+m[1]+'</span>' : `<img class="move-icon" src="art/icon-${m[0]}.webp" alt="">`}<b>${m[2]}</b><small>${m[3]}</small></button>`).join('');
+  $('bMoves').style.gridTemplateColumns = `repeat(${moves.length}, minmax(0, 1fr))`;
+  $('bMoves').innerHTML = moves.map(m => `<button class="move m-${m[0]}" data-m="${m[0]}" ${m[4] && !B.lock ? '' : 'disabled'}>${m[0] === 'guard' || m[0].startsWith('charm:') ? `<span class="combo-icon" aria-hidden="true">${m[1]}</span>` : m[0] === "combo" ? '<span class="combo-icon" aria-hidden="true">✦</span>' : `<img class="move-icon" src="art/icon-${m[0]}.webp" alt="">`}<b>${m[2]}</b><small>${m[3]}</small></button>`).join('');
   $('bMoves').querySelectorAll('button').forEach(b => b.addEventListener('click', () => doMove(b.dataset.m)));
 }
 function nextAttackAnimation(B, family) {
@@ -2830,64 +3192,76 @@ function playAttack(B, name, family, from, to, duration, color) {
     B.fx = k < 1 ? { name, variant, k, s: from, t: to, color, family, rise } : null;
   });
 }
-function selectTeamMove(kind) {
-  const B=G.B, l=activeLumi(), names=kind==='strike'?HERO_MOVES[S.cls]:COMBOS, levels=kind==='strike'?MOVE_LV:COMBO_LV, lv=kind==='strike'?S.lv:Math.min(S.lv,l.lv);
-  let h='<h2>'+ (kind==='strike'?'Hero moves · 英雄招式':'Team combos · 合體招式')+'</h2><div class="rows">';
-  names.forEach((name,i)=>{const known=lv>=levels[i], rest=kind==='strike'?B.heroRest[i]:B.comboRest; h+='<div class="row"><span class="ri">'+ '★'.repeat(i+1)+'</span><div><b>'+name+'</b><small>'+(!known?'Unlock at Lv '+levels[i]:kind==='strike'?'Power '+Math.round(heroAtk()*MOVE_MULT[i])+' · rest '+MOVE_REST[i]+' rounds':COMBO_DESC[i])+'</small></div>'+(!known||rest?'<em class="lock">'+(!known?'🔒':'Ready in '+rest)+'</em>':'<button data-team-tier="'+i+'">Use</button>')+'</div>';});
-  const p=openPanel(h+'</div>'); $('panelBody').querySelectorAll('[data-team-tier]').forEach(b=>b.onclick=()=>closePanel(+b.dataset.teamTier)); return p;
-}
-async function comboAttack(B,tier) {
-  const second=await askQuestion(B.subject,'Combo bonus question');
-  if(G.B!==B)return;
-  if(!second.ok){setLog('Combo missed. Your regular attacks still count!');await wait(.6);return;}
-  const sp=SPECIES[activeLumi().sp], name=COMBOS[tier], damage=Math.max(1,Math.round((heroAtk()+lumiPower(activeLumi())*elemMult(sp.el,B.e.el))*(.75+tier*.32)*second.mult));
-  B.comboRest=3+tier; setLog(name+'!'); Snd.play('skill');
-  await tween(1.15+tier*.18,k=>{B.fx=k<1?{combo:tier===0?'Twin Comet':tier===1?'Prism Storm':'Dawn Break',k,s:[275,315],t:[720,300],color:Art.EL[sp.el]}:null;B.hx=Math.sin(Math.PI*k)*47;B.lx=Math.sin(Math.PI*k)*85;});
-  B.e.hp=Math.max(0,B.e.hp-damage); B.eHit=.32; Snd.play('hit');burst(720,260,Art.EL[sp.el],24+tier*10);floater(720,205,'-'+damage,'#ffe6a2',37);
-  if(tier===1)B.chill=true; if(tier===2||tier===4)B.guard=true;
-  if(tier===3){const h=Math.round(maxHP()*.2);S.hp=Math.min(maxHP(),S.hp+h);floater(210,220,'+'+h,'#8ce99a');updateHUD();}
+async function comboAttack(B) {
+  const first = await askQuestion(B.subject, 'Combo 1 of 2');
+  if (G.B !== B) return;
+  const second = await askQuestion(B.subject, 'Combo 2 of 2');
+  if (G.B !== B) return;
+  if (!first.ok || !second.ok) { setLog('Combo missed. Both answers need to be correct.'); await wait(.65); return; }
+  const sp = SPECIES[activeLumi().sp];
+  const effect = ['Twin Comet', 'Prism Storm', 'Dawn Break'][Math.floor(Math.random() * 3)];
+  let damage = Math.max(1, Math.round((heroAtk() + lumiPower(activeLumi()) * elemMult(sp.el, B.e.el)) * (1 + .35 * Math.min(first.mult, second.mult))));
+  if (B.e.advanced) damage = Math.min(damage, Math.floor(B.e.max * 0.28));
+  setLog(effect + '!');
+  Snd.play('skill');
+  await tween(1.15, k => {
+    B.fx = k < 1 ? { combo: effect, k, s: [275,315], t: [720,300], color: Art.EL[sp.el] } : null;
+    B.hx = Math.sin(Math.PI * k) * 47;
+    B.lx = Math.sin(Math.PI * k) * 85;
+  });
+  B.e.hp = Math.max(0, B.e.hp - damage);
+  B.eHit = .32; Snd.play('hit');
+  burst(720, 260, Art.EL[sp.el], 24);
+  floater(720, 205, '-' + damage, '#ffe6a2', 37);
   await wait(.35);
 }
 async function doMove(kind, tier) {
-  const B = G.B; if (!B || B.lock) return; const e = B.e, n = heroBaseName(S);
+  const B = G.B; if (!B || B.lock) return; const e = B.e, n = KIDS[S.kid].name;
   Snd.play('tap');
-  if (kind === 'swap' && B.phase === 'hero') { await teamPanel(true); renderMoves(); return; }
-  if ((kind==='strike'||kind==='combo') && tier===undefined) {tier=await selectTeamMove(kind);if(tier==null||G.B!==B||B.lock)return;}
-  if ((B.phase==='hero'&&!['strike','capture','potion','run'].includes(kind))||(B.phase==='lumi'&&kind!=='skill')||(B.phase==='combo'&&!['combo','end'].includes(kind)))return;
+  if (kind === 'swap') { await teamPanel(true); renderMoves(); return; }
   if (kind === 'skill' && tier === undefined) { if (knownMoves(activeLumi()) > 1) { tier = await movePanel(); if (tier == null || G.B !== B || B.lock) return; } else tier = 0; }
-  if(kind==='combo'&&(B.comboRest||Math.min(S.lv,activeLumi().lv)<COMBO_LV[tier]))return;
-  if(kind==='strike'&&(S.lv<MOVE_LV[tier]||B.heroRest[tier]))return;
-  if(kind==='skill'&&(activeLumi().lv<MOVE_LV[tier]||B.rest[tier]))return;
+  if (kind.startsWith('charm:')) {
+    const id = kind.split(':')[1];
+    if (!e.advanced || B.charm || !SUPPLIES[id]?.power || !supplyCount(id)) return;
+    S.supplies[id]--;
+    B.charm = SUPPLIES[id];
+    Snd.play('ok'); save(); renderMoves();
+    setLog(B.charm.detail);
+    return;
+  }
+  if (kind === 'combo' && B.comboUsed) return;
   B.lock = true;
-
+  if (kind === 'combo') B.comboUsed = true;
   renderMoves();
   if (kind === 'run') { setLog(`${n} got away safely.`); await wait(0.6); return leaveBattle(); }
-  if (kind === 'combo') await comboAttack(B,tier);
-  const r = kind==='combo'||kind==='end' ? null : kind==='skill' ? B.answer : await askQuestion(B.subject,kind==='strike'?'Team attack · hero + Lumi':undefined);
-  if(G.B!==B)return;
-  if(kind==='strike') B.answer=r;
+  if (kind === 'combo') await comboAttack(B);
+  const r = ['combo', 'guard'].includes(kind) ? null : await askQuestion(B.subject);
   if (kind === 'strike' || kind === 'skill') {
     const l = activeLumi(), sp = SPECIES[l.sp];
     const mv = kind === 'skill' ? MOVES[l.sp][tier] : '';
-
+    B.rest = B.rest.map(v => Math.max(0, v - 1));
     if (!r.ok) { setLog(kind === 'strike' ? `${n}'s swing missed!` : `${lumiName(l)}'s ${mv} fizzled!`); await wait(0.7); }
     else {
       const em = kind === 'skill' ? elemMult(sp.el, e.el) : 1;
-      let dmg = Math.max(1, Math.round((kind === 'strike' ? heroAtk()*MOVE_MULT[tier] : movePower(l, tier)) * em * r.mult * rnd(0.92, 1.08)));
+      let dmg = Math.max(1, Math.round((kind === 'strike' ? heroAtk() : movePower(l, tier)) * em * r.mult * rnd(0.92, 1.08)));
       const wp = kind === 'strike' ? (WEAPONS[S.weapon].perks || []) : [], lucky = wp.includes('lucky') && Math.random() < 0.25;
       if (wp.includes('boss') && e.boss) dmg = Math.round(dmg * 1.5);
       if (lucky) dmg *= 2;
+      const resisted = e.advanced && B.lastAttack === kind;
+      if (e.advanced) B.lastAttack = kind;
+      if (resisted) dmg = Math.max(1, Math.round(dmg * 0.45));
+      if (B.charm?.power === kind) { dmg = Math.round(dmg * 1.3); B.charm = null; }
       const key = kind === 'strike' ? 'hx' : 'lx', reach = kind === 'strike' ? 300 : 46;
       setMood('determined', 2);
       if (kind === 'strike') tween(0.3, k => { B.swing = -Math.sin(k * Math.PI) * 1.6; });
       await tween(0.2, k => { B[key] = k * reach; });
-      if (kind === 'skill') { B.rest[tier] = MOVE_REST[tier]; Snd.play('skill'); await playAttack(B, sp.el + Math.min(4,tier + 1), 'skill', [391, 340], [720, 300], FX.DUR[Math.min(4,tier + 1)] + (tier===4?.35:0), Art.EL[sp.el]); if (tier >= 2) B.shake = tier >= 3 ? 0.7 : 0.45; }
-      else { B.heroRest[tier]=MOVE_REST[tier]; const wk = weaponLook(S.weapon, S.cls).kind; await playAttack(B, tier>=2?'star'+Math.min(4,tier+1):wk, 'strike', [505, 330], [720, 300], .48+tier*.22, '#ffe7a5'); if(tier>=2)burst(720,280,'#ffe7a5',tier*14); }
+      if (kind === 'skill') { B.rest[tier] = MOVE_REST[tier]; Snd.play('skill'); await playAttack(B, sp.el + (tier + 1), 'skill', [391, 340], [720, 300], FX.DUR[tier + 1], Art.EL[sp.el]); if (tier >= 2) B.shake = tier === 3 ? 0.7 : 0.45; }
+      else { const wk = weaponLook(S.weapon, S.cls).kind; await playAttack(B, wk, 'strike', [505, 330], [720, 300], wk === 'boomerang' ? 0.8 : 0.48, '#ffe7a5'); }
       Snd.play('hit'); e.hp = Math.max(0, e.hp - dmg); B.eHit = 0.25;
       burst(720, 280, kind === 'strike' ? '#fff' : Art.EL[sp.el], 18); floater(720, 210, '-' + dmg, r.mult === 1 ? '#ffe066' : '#fff', r.mult === 1 ? 34 : 26);
       if (lucky) floater(720, 160, '🍀 Lucky!', '#8ce99a', 26);
       if (wp.length) await weaponPowers(wp, dmg, r);
-      setLog((kind === 'strike' ? `${n} used ${HERO_MOVES[S.cls][tier]}!` : `${lumiName(l)} used ${mv}!`) + (em > 1 ? ' It is super strong!' : em < 1 ? ' It is not very strong…' : '') + (r.mult === 1 ? ' Full power!' : ''));
+      setLog((kind === 'strike' ? `${n} attacks with the ${weaponLook(S.weapon, S.cls).name}!` : `${lumiName(l)} used ${mv}!`) + (em > 1 ? ' It is super strong!' : em < 1 ? ' It is not very strong…' : '') + (resisted ? ' The foe braced against the repeat!' : r.mult === 1 ? ' Full power!' : ''));
       await tween(0.25, k => { B[key] = (1 - k) * reach; });
       await wait(0.35);
     }
@@ -2906,12 +3280,21 @@ async function doMove(kind, tier) {
   }
   if (G.B !== B) return;
   if (e.hp <= 0) return finishBattle('win');
-  if (e.boss && !B.half && e.hp <= e.max / 2) { B.half = true; await say(LORE[G.world].half, e.name); }
-  if(kind==='strike'&&r.ok){B.phase='lumi';B.lock=false;setLog('Now choose your Lumi attack! No extra question.');renderMoves();return;}
-  if(kind==='skill'&&Math.min(S.lv,activeLumi().lv)>=3&&!B.comboRest){B.phase='combo';B.lock=false;renderMoves();return;}
+  if (e.boss && !B.half && e.hp <= e.max / 2) { B.half = true;
+    if (G.world === 'c2w3') { e.el = SPECIES[activeLumi().sp].el; renderMoves(); }
+    await say(LORE[G.world].half, e.name); }
+  // Bosses telegraph their heavy hit one turn ahead.
+  if (e.advanced && e.boss && !B.charging && ((B.turn = (B.turn || 0) + 1) % 3 === 0)) {
+    B.charging = true;
+    setLog(e.name + ' is preparing ' + (WORLDS[G.world].heavy || 'a heavy strike') + '. Guard now!');
+    B.lock = false; renderMoves(); save();
+    return;
+  }
   // enemy turn
   await wait(0.25);
   let dmg = Math.max(1, Math.round(e.atk * rnd(0.85, 1.15)) - heroDef());
+  if (B.charging) { dmg = Math.round(dmg * 2.4); B.charging = false; }
+  if (kind === 'guard') dmg = Math.max(1, Math.round(dmg * 0.25));
   const ap = ARMORS[S.armor].perks || [];
   if (B.chill) { dmg = Math.max(1, Math.round(dmg / 2)); B.chill = false; }
   const blocked = B.guard; if (blocked) { dmg = 0; B.guard = false; }
@@ -2927,16 +3310,16 @@ async function doMove(kind, tier) {
   if (S.hp <= 0) return finishBattle('lose');
   if (e.hp <= 0) return finishBattle('win');
   if (ap.includes('sunrise') && S.hp < maxHP()) { const h = Math.max(1, Math.round(maxHP() * 0.1)); S.hp = Math.min(maxHP(), S.hp + h); floater(210, 190, '🌅 +' + h, '#ffd43b', 22); updateHUD(); }
-  B.round++;B.phase='hero';B.answer=null;B.rest=B.rest.map(v=>Math.max(0,v-1));B.heroRest=B.heroRest.map(v=>Math.max(0,v-1));B.comboRest=Math.max(0,B.comboRest-1);
   B.lock = false; renderMoves(); save();
 }
 function leaveBattle() { G.B = null; $('battle').hidden = true; showHUD(true); G.mode = 'world'; G.grace = 5; G.parts = []; updateHUD(); save(); }
 async function finishBattle(how) {
-  const B = G.B, e = B.e, n = heroBaseName(S), w = WORLDS[G.world];
+  const B = G.B, e = B.e, n = KIDS[S.kid].name, w = WORLDS[G.world];
   $('bMoves').innerHTML = '';
   if (how === 'lose') {
     setMood('sad', 5); Snd.play('lose'); setLog(`${n} is out of health…`); await wait(0.8);
-    await tween(0.4, k => { G.fade = k; }); leaveBattle(); S.hp = maxHP(); loadWorld('hub', true); save();
+    await tween(0.4, k => { G.fade = k; }); const refuge = chapterTwo(G.world) ? BEACON_VILLAGE : 'hub';
+    leaveBattle(); S.hp = maxHP(); loadWorld(refuge, true); save();
     await tween(0.4, k => { G.fade = 1 - k; }); G.fade = 0;
     await say(['You ran out of health, so Elder Lumen carried you home.', 'Nothing was lost. Rest, buy a potion or better armour, and try again!'], 'Healer Rosa'); return;
   }
@@ -2950,24 +3333,40 @@ async function finishBattle(how) {
   }
   Snd.play('win'); await tween(0.5, k => { B.eScale = 1 - k; }); burst(720, 290, '#d0bfff', 26);
   setLog(`${e.name} ${e.wild ? 'ran away' : 'faded into mist'}!`);
-  S.gold += gold; addXP(e.xp); addLumiXP(e.xp); updateHUD();
+  S.gold += gold; addXP(e.xp); addLumiXP(e.xp);
+  if (chapterTwo(G.world)) {
+    for (const l of S.party) if (l !== activeLumi()) addLumiXP(Math.floor(e.xp / 4), l);
+  }
+  updateHUD();
   await say(`Victory! +${e.xp} XP` + (gold ? ` and ${gold} coins.` : '.'));
   await playEvolutions();
   await announceSkills();
   if (B.ent) {
     B.ent.gone = true; const q = S.quests[G.world];
-    if (B.ent.type === 'fog') { q.kills++; if (q.kills === 3) { G.ents.filter(x => x.type === 'wall').forEach(x => { x.gone = true; }); toast(`🌫️ The fog wall has lifted! Find ${w.boss.name}.`); } }
+    if (B.ent.type === 'fog') { q.kills++; if (chapterTwo(G.world)) updateBeaconGate(); else if (q.kills === 3) { G.ents.filter(x => x.type === 'wall').forEach(x => { x.gone = true; }); toast(`🌫️ The fog wall has lifted! Find ${w.boss.name}.`); } }
     if (B.ent.type === 'boss') return bossWon();
   }
   leaveBattle();
 }
 async function bossWon() {
-  const w = WORLDS[G.world], n = heroBaseName(S), id = G.world, final = id === 'w6';
-  S.bosses[id] = 1; if (!final) S.crystals.push(id); else S.won = true; S.hp = maxHP();
+  const w = WORLDS[G.world], n = KIDS[S.kid].name, id = G.world, final = id === 'w6';
+  const second = chapterTwo(id);
+  S.bosses[id] = 1;
+  const chapterComplete = second && CHAPTER_TWO.every(world => S.bosses[world]);
+  const echoJoined = final && !S.party.some(l => l.sp === 'echo');
+  if (final) {
+    S.won = true;
+    if (echoJoined) S.party.push({ sp: 'echo', lv: 10, xp: 0 });
+  } else if (!second && !S.crystals.includes(id)) S.crystals.push(id);
+  S.hp = maxHP();
   G.ents.filter(x => x.type === 'wall').forEach(x => { x.gone = true; });
   const bossEnt = G.ents.find(x => x.type === 'boss'); if (bossEnt && LORE[id].was) G.ents.push(restoredNpc(id, bossEnt.x, bossEnt.y));
   leaveBattle(); Snd.play('level'); burst(W / 2, H / 2, w.crystal, 50);
-  if (final) await ending();
+  G.busy = true;
+  if (final) await ending(echoJoined);
+  else if (second) await say(chapterComplete && id !== CHAPTER_TWO.at(-1)
+    ? ['The Starwell was already lit. Your last repair has brought all five beacons back into the relay.']
+    : LORE[id].after, 'Wick');
   else {
     const L = LORE[id];
     await say(`The Fog pours out of ${w.boss.name} like steam, and someone much smaller is left standing there.`);
@@ -2976,23 +3375,42 @@ async function bossWon() {
     setMood('worried', 4); await say(L.voice, 'A voice in the fog');
     await say(S.crystals.length === 5 ? 'The way to the Fog Citadel is open. But first, Elder Lumen wants to talk to you in Hearthome.' : `A new land has opened at the Teleport Gate: ${WORLDS[WORLD_ORDER[WORLD_ORDER.indexOf(id) + 1]].name}.`);
   }
-  save(); G.breakOn = true;
-  await openPanel(`<div class="break"><div class="bigc" style="color:${w.crystal}">◆</div><h2>Great practice! Time for a break</h2><p>${final ? 'You finished the whole adventure.' : 'Your adventure is saved. The next land will be waiting.'}</p><p class="tip">💡 ${w.tip}</p><button id="btnFinish" class="big">Finish for now</button></div>`, { noClose: true, cls: 'center' });
+  showHUD(true); save();
+  if (chapterComplete) {
+    await playFinale();
+    G.busy = false;
+    return;
+  }
+  const next = final ? BEACON_VILLAGE : second
+    ? CHAPTER_TWO.find(world => !S.bosses[world])
+    : WORLD_ORDER[WORLD_ORDER.indexOf(id) + 1];
+  const heading = final ? 'Chapter 1 complete' : second ? 'Beacon relit' : 'Knowledge Crystal restored';
+  const panel = openPanel(`<div class="break"><div class="bigc" style="color:${w.crystal}">◆</div><h2>${heading}</h2><p>${next ? 'Next stop: ' + WORLDS[next].name : 'All five beacons are shining. Lantern Quay is open for training and camp games.'}</p>${w.tip ? `<p class="tip">💡 ${w.tip}</p>` : ''}<div class="gaterow"><button id="btnFinish" class="big">Keep exploring</button>${next ? `<button id="btnNextWorld" class="big">${final ? 'Start Chapter 2' : 'Travel onward'} ▶</button>` : ''}</div></div>`, { cls: 'center' });
+  $('btnFinish').onclick = () => closePanel();
+  if (next) $('btnNextWorld').onclick = () => closePanel(next);
+  const destination = await panel;
+  G.busy = false;
+  if (destination) await teleport(destination);
 }
-document.addEventListener('click', ev => { if (ev.target && ev.target.id === 'btnFinish') { Snd.play('tap'); closePanel(); goTitle(); } });
 
-function drawBattle(c) {
-  const B = G.B, e = B.e, pal = PAL[G.world], t = G.t;
-  const sx = B.shake > 0 ? Math.sin(t * 90) * 7 * (B.shake / 0.3) : 0;
-  c.save(); c.translate(sx, 0);
-  if (!Storybook.arena(c, G.world, W, H)) {
+function drawBattleBackdrop(c, world, t) {
+  const pal = PAL[world];
+  if (chapterTwo(world) || world === BEACON_VILLAGE || !Storybook.arena(c, world, W, H)) {
     const sky = c.createLinearGradient(0, 0, 0, 280); sky.addColorStop(0, pal.sky[0]); sky.addColorStop(1, pal.sky[1]); c.fillStyle = sky; c.fillRect(-20, 0, W + 40, 290);
     // sunburst + far hills
     c.save(); c.translate(W / 2, 250); c.globalAlpha = 0.13; c.fillStyle = '#fff'; for (let i = 0; i < 14; i++) { c.rotate(Math.PI / 7); c.beginPath(); c.moveTo(0, 0); c.lineTo(-40, -700); c.lineTo(40, -700); c.fill(); } c.restore();
     c.fillStyle = Art.shade(pal.hill, -0.12); c.beginPath(); c.moveTo(-20, 290); for (let x = -20; x <= W + 20; x += 40) c.lineTo(x, 235 - Math.sin(x * 0.012) * 26 - Math.sin(x * 0.031) * 10); c.lineTo(W + 20, 290); c.fill();
     c.fillStyle = pal.hill; c.beginPath(); c.moveTo(-20, 290); for (let x = -20; x <= W + 20; x += 40) c.lineTo(x, 262 - Math.sin(x * 0.009 + 2) * 18); c.lineTo(W + 20, 290); c.fill();
     const gr = c.createLinearGradient(0, 280, 0, H); gr.addColorStop(0, pal.g1); gr.addColorStop(1, Art.shade(pal.g1, -0.3)); c.fillStyle = gr; c.fillRect(-20, 280, W + 40, H);
+    if (chapterTwo(world)) drawBeaconArena(c, WORLDS[world].boss.kind, pal, t);
   }
+}
+
+function drawBattle(c) {
+  const B = G.B, e = B.e, t = G.t;
+  const sx = B.shake > 0 ? Math.sin(t * 90) * 7 * (B.shake / 0.3) : 0;
+  c.save(); c.translate(sx, 0);
+  drawBattleBackdrop(c, G.world, t);
   const lift = family => B.fx?.family === family ? B.fx.rise : 0;
   // enemy
   if (B.eScale > 0.02) { c.save(); c.translate(720 + B.ex, 356 - lift('enemy')); c.scale(B.eScale, B.eScale); if (e.wild) Art.lumi(c, SPECIES[e.sp], 0, 0, 2.6, t, false, true); else Art.fog(c, e, 0, 0, e.boss ? 2.3 : 2.4, t, B.eHit > 0); if (e.wild && B.eHit > 0) { c.globalAlpha = 0.5; Art.ell(c, 0, -50, 55, 55, '#fff'); } c.restore(); }
@@ -3006,7 +3424,7 @@ function drawBattle(c) {
   c.restore();
   // name plates
   plate(c, 548, 22, e.name + (e.wild ? `  Lv ${e.lv}` : ''), e.hp, e.max, e.el, e.boss ? '#e03131' : '#495057');
-  plate(c, 28, 22, `${heroBaseName(S)} Lv ${S.lv}  +  ${lumiName(l)} Lv ${l.lv}`, S.hp, maxHP(), SPECIES[l.sp].el, KIDS[S.kid].col, true);
+  plate(c, 28, 22, `${KIDS[S.kid].name} Lv ${S.lv}  +  ${lumiName(l)} Lv ${l.lv}`, S.hp, maxHP(), SPECIES[l.sp].el, KIDS[S.kid].col, true);
 }
 function plate(c, x, y, name, hp, max, el, col, mine) {
   Art.rr(c, x, y, 384, 58, 14, 'rgba(21,19,31,.82)', 'rgba(255,255,255,.35)', 2);
@@ -3018,8 +3436,8 @@ function plate(c, x, y, name, hp, max, el, col, mine) {
 }
 
 // The ending: the king turns back into a boy, and the Lantern is relit.
-async function ending() {
-  const n = heroBaseName(S);
+async function ending(echoJoined) {
+  const n = KIDS[S.kid].name;
   G.mode = 'ending'; G.end = { scene: 0, k: 0 }; G.parts = []; showHUD(false);
   await say('The Fog thins. The great king shrinks, smaller and smaller, until only a boy-sized wisp of fog is left.');
   await tween(1.8, k => { G.end.k = k; });
@@ -3031,9 +3449,11 @@ async function ending() {
   G.end.scene = 2; Snd.play('win'); burst(W / 2, 150, '#fff9db', 60); setMood('happy', 30);
   await say(['The five crystals fly together. The Great Lantern blazes!', 'All across the land the Fog lifts, and new Lumis leap from the Lantern like sparks.']);
   G.end.scene = 3; Snd.play('capture');
-  if (!S.party.some(l => l.sp === 'echo')) S.party.push({ sp: 'echo', lv: 10, xp: 0 });
-  await say('"This one is called Echo," says Wick. "It is not afraid to answer out loud. I think it wants to go with you."', 'Wick');
-  await say([`Echo joined ${n}'s team!`, `${n}, Hero of Hearthome! The Lantern is safe, and nobody here is afraid of a wrong answer any more.`]);
+  if (echoJoined) {
+    await say('"This one is called Echo," says Wick. "It is not afraid to answer out loud. I think it wants to go with you."', 'Wick');
+    await say(`Echo joined ${n}'s team!`);
+  }
+  await say(`${n}, Hero of Hearthome! The Lantern is safe, and nobody here is afraid of a wrong answer any more.`);
   G.mode = 'world'; G.end = null; G.parts = [];
 }
 
@@ -3044,10 +3464,8 @@ G.intro = { state: 'wait', t: 0 };
 // ---------- title ----------
 function profileCards() {
   $('whoText').innerHTML = zh(ZT.who); $('btnReset').innerHTML = zh(ZT.reset);
-  $('saveNote').textContent = Cloud.ready ? '☁️ Progress is synced across connected devices' : '💾 Progress is saved on this device';
-  const requestedKid = new URLSearchParams(location.search).get('kid');
-  const profileList = ['nora', 'lucas'].includes(requestedKid) ? [requestedKid] : ['lucas', 'nora'];
-  $('profiles').innerHTML = profileList.map(k => {
+  $('saveNote').textContent = Cloud.ready ? '☁️ Progress is saved to your Claude account, on every device' : '💾 Progress is saved on this device';
+  $('profiles').innerHTML = ['lucas', 'nora'].map(k => {
     const s = loadSave(k), option = heroAvatar(s);
     return `<button class="pcard ${k}" data-kid="${k}"><img class="profile-portrait" src="art/${option.art}.webp" alt=""><b style="background:${KIDS[k].col}">${KIDS[k].name}</b><small>${s.created ? 'Continue · Level ' + s.lv : 'Choose a hero'}</small></button>`;
   }).join('');
@@ -3064,23 +3482,23 @@ function goTitle() {
   G.breakOn = false; showMenu();
 }
 function pickKid(k) {
-  Snd.play('tap'); kid = k; if (window.KA) KA.setKid(k); S = loadSave(k); $('title').hidden = true; $('menu').hidden = true;
+  Snd.play('tap'); kid = k; S = loadSave(k); $('title').hidden = true; $('menu').hidden = true;
   showCreator();
 }
 async function enterGame(fresh) {
   $('creator').hidden = true;
   S.hp = Math.min(S.hp || maxHP(), maxHP()); if (S.hp <= 0) S.hp = maxHP();
-  loadWorld('hub'); save();
+  loadWorld(firstChapterDone() ? BEACON_VILLAGE : 'hub'); save();
   if (fresh) { G.busy = true; await say(STORY.intro); G.busy = false; toast('❗ Walk to Elder Lumen. Tap where you want to go.'); }
 }
 
 // ---------- hero and companion selection ----------
-let pickSp = STARTERS[0], crStep = 0, crNick = '', crHeroNick = '', selectedAvatar = null;
+let pickSp = STARTERS[0], crStep = 0, crNick = '', selectedAvatar = null;
 const cleanNick = t => String(t || '').replace(/[^\p{L}\p{N} '\-]/gu, '').replace(/\s+/g, ' ').trim().slice(0, 12);
 function openMirror() {
   if (G.busy) return;
   G.mirror = true; G.path = []; G.mode = 'create'; showHUD(false);
-  $('creator').hidden = false; crStep = 0; crHeroNick = cleanNick(S.heroNick); selectedAvatar = heroAvatar(S);
+  $('creator').hidden = false; crStep = 0; selectedAvatar = heroAvatar(S);
   Snd.play('warp'); drawCreatorUI();
 }
 function closeMirror() {
@@ -3089,7 +3507,7 @@ function closeMirror() {
 }
 function showCreator() {
   G.mirror = false; G.mode = 'create'; $('creator').hidden = false;
-  pickSp = STARTERS[0]; crStep = 0; crNick = ''; crHeroNick = cleanNick(S.heroNick); selectedAvatar = heroAvatar(S); drawCreatorUI();
+  pickSp = STARTERS[0]; crStep = 0; crNick = ''; selectedAvatar = heroAvatar(S); drawCreatorUI();
 }
 function drawCreatorUI() {
   const companion = crStep === 1;
@@ -3098,7 +3516,7 @@ function drawCreatorUI() {
   $('crBody').innerHTML = companion
     ? `<div class="opts">${STARTERS.map(id => `<button class="opt lumi${pickSp === id ? ' on' : ''}" data-sp="${id}" aria-pressed="${pickSp === id}"><canvas data-lumi="${id}"></canvas><b>${SPECIES[id].name}</b><small class="el el-${SPECIES[id].el}">${SPECIES[id].el}</small></button>`).join('')}</div>
        <div class="crsec"><h3>Give it a name</h3><input id="crNick" type="text" maxlength="12" autocomplete="off" placeholder="${SPECIES[pickSp].name}" value="${crNick}" aria-label="Lumi name"></div>`
-    : `<div class="crsec"><label for="crHeroName" style="display:block;font-weight:900;margin-bottom:4px">Hero name · 英雄名稱（必填）</label><input id="crHeroName" type="text" maxlength="12" autocomplete="off" placeholder="e.g. Sky / 小星" value="${esc(crHeroNick)}" aria-label="Hero name" required><small id="heroNameHint" style="color:#ffe9a3">Choose your own adventure name · 選擇你的冒險名字</small></div><div class="opts avatar-options">${AVATARS[kid].map(a => `<button class="opt avatar${selectedAvatar === a ? ' on' : ''}" data-avatar="${a.art}" aria-pressed="${selectedAvatar === a}"><img src="art/${a.art}.webp" alt=""><b>${a.label}</b>${S.created ? '' : `<small>${CLASSES[a.cls].name} · ${CLASSES[a.cls].perk}</small>`}</button>`).join('')}</div>`;
+    : `<div class="opts avatar-options">${AVATARS[kid].map(a => `<button class="opt avatar${selectedAvatar === a ? ' on' : ''}" data-avatar="${a.art}" aria-pressed="${selectedAvatar === a}"><img src="art/${a.art}.webp" alt=""><b>${a.label}</b>${S.created ? '' : `<small>${CLASSES[a.cls].name} · ${CLASSES[a.cls].perk}</small>`}</button>`).join('')}</div>`;
   drawMinis($('creator'));
   $('crBack').hidden = false;
   $('crBack').textContent = G.mirror ? '✕ Cancel' : '◀ Back';
@@ -3107,7 +3525,6 @@ function drawCreatorUI() {
   bind('[data-avatar]', b => { selectedAvatar = AVATARS[kid].find(a => a.art === b.dataset.avatar); });
   bind('[data-sp]', b => { if (pickSp !== b.dataset.sp) crNick = ''; pickSp = b.dataset.sp; });
   const input = $('crNick'); if (input) input.oninput = () => { crNick = cleanNick(input.value); };
-  const heroInput = $('crHeroName'); if (heroInput) { heroInput.oninput = () => { crHeroNick = cleanNick(heroInput.value); }; heroInput.onkeydown = ev => { ev.stopPropagation(); if(ev.key==='Enter'&&!ev.isComposing){ev.preventDefault();$('btnBegin').click();} }; }
 }
 $('crBack').addEventListener('click', () => {
   if (G.mirror) return closeMirror();
@@ -3115,8 +3532,6 @@ $('crBack').addEventListener('click', () => {
   S = null; kid = null; G.mode = 'title'; $('creator').hidden = true; $('title').hidden = false; showMenu();
 });
 $('btnBegin').addEventListener('click', () => {
-  if (crStep === 0 || !crHeroNick) { const field = $('crHeroName'); if (field) crHeroNick = cleanNick(field.value); if (!crHeroNick) { if (!field) { crStep = 0; drawCreatorUI(); } $('heroNameHint').textContent = 'Please enter a hero name · 請輸入英雄名稱'; $('crHeroName').focus(); return; } }
-  S.heroNick = crHeroNick;
   if (G.mirror) { S.avatar = selectedAvatar.art; return closeMirror(); }
   if (S.created) { S.avatar = selectedAvatar.art; return enterGame(false); }
   if (crStep === 0) { crStep = 1; Snd.play('tap'); drawCreatorUI(); return; }
@@ -3155,7 +3570,7 @@ function lantern(c, x, y, s, lit, crack) {
 function caption(c, pairs) { zhDraw(c, pairs, W / 2, 506, 34, '#fff', [['#15131f', 7]]); }
 // ---------- Chinese text with zhuyin beside each character ----------
 const ZT = {
-  title: [['光', 'ㄍㄨㄤ'], ['靈', 'ㄌㄧㄥˊ'], ['大', 'ㄉㄚˋ'], ['挑', 'ㄊㄧㄠˇ'], ['戰', 'ㄓㄢˋ']],
+  title: [['光', 'ㄍㄨㄤ'], ['靈', 'ㄌㄧㄥˊ'], ['大', 'ㄉㄚˋ'], ['冒', 'ㄇㄠˋ'], ['險', 'ㄒㄧㄢˇ']],
   sub: [['找', 'ㄓㄠˇ'], ['回', 'ㄏㄨㄟˊ'], ['知', 'ㄓ'], ['識', 'ㄕˋ'], ['神', 'ㄕㄣˊ'], ['燈', 'ㄉㄥ']],
   start: [['開', 'ㄎㄞ'], ['始', 'ㄕˇ']],
   who: [['誰', 'ㄕㄟˊ'], ['要', 'ㄧㄠˋ'], ['玩', 'ㄨㄢˊ'], ['？', '']],
@@ -3270,10 +3685,11 @@ function drawCreator(c) {
 // ---------- loop ----------
 function mini2(el, draw) { const d = DPR; if (el.width !== 72 * d) { el.width = 72 * d; el.height = 72 * d; } const c = el.getContext('2d'); c.setTransform(d, 0, 0, d, 0, 0); c.clearRect(0, 0, 72, 72); draw(c); }
 // Which track fits what is on screen right now.
-const WORLD_MUSIC = { hub: 'village', w1: 'march', w2: 'starry', w3: 'starry', w4: 'march', w5: 'lantern', w6: 'mystery' };
+const WORLD_MUSIC = { hub: 'village', w1: 'march', w2: 'starry', w3: 'starry', w4: 'march', w5: 'lantern', w6: 'mystery', c2w1: 'starry', c2w2: 'lantern', c2w3: 'mystery', c2w4: 'march', c2w5: 'starry', [BEACON_VILLAGE]: 'village' };
 function musicNow() {
   if (G.mode === 'title') return G.intro.state === 'wait' ? null : 'anthem';
   if (G.mode === 'evolve') return null;
+  if (G.mode === 'finale') return G.finale.elapsed < 56 ? 'lantern' : 'anthem';
   if (G.mode === 'create' || G.breakOn) return 'box';
   if (G.mode === 'ending') return G.end && G.end.scene >= 2 ? 'anthem' : 'mystery';
   if (G.mode === 'battle' && G.B) return G.B.e.boss ? 'mystery' : 'battle';
@@ -3284,11 +3700,12 @@ function frame(ts) {
   const dt = Math.min(0.05, (ts - lastTs) / 1000 || 0); lastTs = ts; G.t += dt;
   for (let i = tweens.length - 1; i >= 0; i--) { const tw = tweens[i]; tw.t += dt; tw.fn(Math.min(1, tw.t / tw.dur)); if (tw.t >= tw.dur) { tweens.splice(i, 1); tw.res(); } }
   stepParts(dt);
-  Snd.setMusic(musicNow()); Snd.duck(QS ? 0.4 : 1);
+  Snd.setMusic(musicNow()); Snd.duck(window.speechSynthesis?.speaking ? 0.12 : QS ? 0.38 : 1);
   ctx.setTransform(DPR, 0, 0, DPR, 0, 0);
   if (G.mode === 'title') { if (G.intro.state === 'play') { G.intro.t += dt; if (G.intro.t > 6.2) showMenu(); } drawTitle(ctx); }
   else if (G.mode === 'create') drawCreator(ctx);
   else if (G.mode === 'evolve' && G.evo) { G.evo.k += dt * (G.fast ? 30 : 1); Evolve.draw(ctx, G.evo.st, Math.min(G.evo.k, Evolve.DURATION + 2), dt, n => { if (n === 'rise') Snd.play('warp'); if (n === 'reveal') { Snd.play('capture'); setTimeout(() => Snd.play('level'), 350); } }); if (G.evo.k > Evolve.DURATION + 1.2 && G.evo.done) { const d = G.evo.done; G.evo.done = null; d(); } }
+  else if (G.mode === 'finale') stepFinale(ctx, ts);
   else if (G.mode === 'ending' && G.end) { drawEnding(ctx); drawParts(ctx); }
   else if (G.mode === 'world') { if (held && !G.path.length) worldKey(held[0], held[1]); stepWorld(dt); drawWorld(ctx); drawParts(ctx); }
   if (QS && S) mini2($('qFace'), c => Art.hero(c, 36, 106, 1.05, heroLook({ glow: false, weapon: null, cls: null, cape: null })));
@@ -3297,6 +3714,873 @@ function frame(ts) {
   if (dlg && G.face) Portraits.draw($('dlgFace'), G.face, G.t, G.t - G.faceT0 < Math.min(2.4, 0.5 + dlg.lines[0].length * 0.03));
   if (G.fade > 0) { ctx.fillStyle = `rgba(21,19,31,${G.fade})`; ctx.fillRect(0, 0, W, H); }
   requestAnimationFrame(frame);
+}
+// Chapter 2 stock. Armour uses the established silhouettes for its visual tiers.
+Object.assign(WEAPONS, {
+  reedsteel: { atk: 21, price: 460, chapter: 2, perks: ['chill'] },
+  moonshard: { atk: 26, price: 740, chapter: 2, perks: ['drain'] },
+  starwell: { atk: 31, price: 1020, chapter: 2, perks: ['twin'] },
+});
+Object.assign(WEAPON_LOOKS, {
+  reedsteel: { knight: ['Reedsteel Spear', 'spear', '#40c9a2'], mage: ['Reedsteel Staff', 'staff', '#40c9a2'], ranger: ['Reedsteel Bow', 'bow', '#40c9a2'] },
+  moonshard: { knight: ['Moonshard Blade', 'sword', '#c4abff'], mage: ['Moonshard Wand', 'wand', '#c4abff'], ranger: ['Moonshard Longbow', 'bow', '#c4abff'] },
+  starwell: { knight: ['Starwell Hammer', 'hammer', '#8da9ff'], mage: ['Starwell Scepter', 'staff', '#8da9ff'], ranger: ['Starwell Crossbow', 'crossbow', '#8da9ff'] },
+});
+Object.assign(ARMORS, {
+  reedmail: { name: 'Reedmail', hp: 64, def: 8, tier: 2, icon: 'chain', price: 470, chapter: 2, perks: ['thorns', 'guard'] },
+  moonplate: { name: 'Moonplate', hp: 82, def: 11, tier: 3, icon: 'crystal', price: 730, chapter: 2, perks: ['guard'] },
+  starweave: { name: 'Starweave Armour', hp: 105, def: 14, tier: 4, icon: 'dawn', price: 1040, chapter: 2, perks: ['guard', 'sunrise'] },
+});
+const SUPPLY_CATEGORIES = {
+  treats: ['berry', 'biscuit'],
+  charms: ['edge', 'spark'],
+  tackle: ['bait', 'lure'],
+};
+const SUPPLIES = {
+  berry: { name: 'Glowberry', icon: '🫐', price: 35, xp: 60, detail: '+60 XP for your active Lumi' },
+  biscuit: { name: 'Moon Biscuit', icon: '🍪', price: 100, xp: 200, detail: '+200 XP for your active Lumi' },
+  edge: { name: 'Hero Charm', icon: '⚔️', price: 32, power: 'strike', detail: 'Your next successful hero attack gains 30% damage.' },
+  spark: { name: 'Lumi Charm', icon: '✨', price: 32, power: 'skill', detail: 'Your next successful Lumi skill gains 30% damage.' },
+  bait: { name: 'Glowworm Bait', icon: '🪱', price: 15, window: 3000, bonus: 24, detail: 'Fishing · more time to reel and +24 coins per catch' },
+  lure: { name: 'Silver Lure', icon: '🪝', price: 30, window: 4000, bonus: 45, detail: 'Fishing · widest reel window and +45 coins per catch' },
+};
+const supplyCount = id => S.supplies[id] || 0;
+function supplyRows(tab, shop) {
+  return (SUPPLY_CATEGORIES[tab] || []).map(id => {
+    const item = SUPPLIES[id], count = supplyCount(id);
+    const action = shop ? `<button data-buy="supply:${id}" ${S.gold < item.price ? 'disabled' : ''}>🪙 ${item.price}</button>`
+      : item.xp ? `<button data-train="${id}" ${count ? '' : 'disabled'}>Feed ${lumiName(activeLumi())}</button>` : '';
+    return `<div class="row"><span class="ri">${item.icon}</span><div><b>${item.name} × ${count}</b><small>${item.detail}</small></div>${action}</div>`;
+  }).join('');
+}
+async function trainingReward(xp, gold = 0) {
+  G.busy = true;
+  S.gold += gold;
+  addLumiXP(xp);
+  save(); updateHUD();
+  toast(`${lumiName(activeLumi())} gained ${xp} XP${gold ? ' · +' + gold + ' coins' : ''}!`);
+  await playEvolutions();
+  showHUD(true);
+  await announceSkills();
+  G.busy = false;
+}
+
+function shuffleCamp(options) {
+  for (let i = options.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [options[i], options[j]] = [options[j], options[i]];
+  }
+  return options;
+}
+const CAMP_GAMES = {
+  fishing: ['🎣 Fishing', 'Wait for a bite and reel it in.'],
+  trail: ['🦶 Trail Memory', 'Remember the sequence of four trail markers.'],
+  market: ['🧺 Market Math', 'Give three customers the right change.'],
+  sprint: ['🦋 Meadow Sprint', 'Catch ten butterflies before time runs out.'],
+  listening: ['🔊 Echo’s Listening Lab', 'Listen to an English word and find its match.'],
+};
+async function campGames() {
+  const menu = openPanel(`<h2>Wick’s Camp Games</h2><p>Win coins and train ${lumiName(activeLumi())}.</p><div class="worlds">${Object.entries(CAMP_GAMES).map(([id, [name, detail]]) => `<button class="wcard" data-game="${id}"><b>${name}</b><small>${detail}</small></button>`).join('')}</div>`);
+  $('panelBody').querySelectorAll('[data-game]').forEach(b => b.onclick = () => closePanel(b.dataset.game));
+  const game = await menu;
+  if (game) await playCampGame(game);
+}
+async function playCampGame(game) {
+  const panel = openPanel(`<h2>${CAMP_GAMES[game][0]}</h2><div id="campStage"></div>`);
+  const stage = $('campStage');
+  let timer, rounds = 0, bonus = 0;
+  const show = (msg, choices) => {
+    stage.innerHTML = `<p role="status">${msg}</p><div class="pills"></div>`;
+    for (const [label, action] of choices) {
+      const b = document.createElement('button');
+      b.className = 'pill';
+      if (game === 'fishing' || game === 'sprint' || label === 'Hear word') b.dataset.campDirect = '';
+      b.textContent = label; b.onclick = action;
+      stage.lastElementChild.append(b);
+    }
+  };
+  const win = () => closePanel('win');
+  const retry = msg => show(msg, [['Try again', start], ['Camp games', () => closePanel('menu')]]);
+  const start = () => {
+    rounds = 0; bonus = 0;
+    if (game === 'fishing') {
+      const cast = id => {
+        const tackle = SUPPLIES[id];
+        if (tackle) { S.supplies[id]--; save(); }
+        bonus = tackle?.bonus || 0;
+        show('Waiting for a bite…', []);
+        timer = setTimeout(() => {
+          if (!stage.isConnected) return;
+          Snd.play('tap');
+          show('The bobber dipped! Reel now!', [['Reel in!', win]]);
+          timer = setTimeout(() => { if (stage.isConnected) retry('The fish got away.'); }, (tackle?.window || 2200));
+        }, rnd(1600, 3900));
+      };
+      show('Cast, then reel when the bobber dips.', [
+        ['Cast without bait', () => cast(null)],
+        ...['bait', 'lure'].filter(supplyCount).map(id => [SUPPLIES[id].name, () => cast(id)]),
+      ]);
+    } else if (game === 'trail') {
+      const signs = ['🍄 Mushroom', '🌿 Fern', '🪨 Stone', '🌼 Flower'];
+      const path = Array.from({ length: 4 }, () => signs[Math.floor(Math.random() * signs.length)]);
+      const pick = () => show(`Marker ${rounds + 1} of 4`, signs.map(sign => [sign, () => {
+        if (sign !== path[rounds]) return retry('That trail leads back to camp.');
+        if (++rounds === path.length) win(); else pick();
+      }]));
+      show(path.join(' → '), [['Follow the trail', pick]]);
+    } else if (game === 'sprint') {
+      const dash = () => {
+        const butterfly = Math.floor(Math.random() * 4);
+        show(`Catch the butterfly! ${rounds}/10`, Array.from({ length: 4 }, (_, i) => [
+          i === butterfly ? '🦋 Catch' : ['🌾 Reeds', '🌷 Flowers', '🍀 Clover', '🍃 Leaves'][i],
+          () => { if (i === butterfly) { if (++rounds === 10) win(); else dash(); } },
+        ]));
+      };
+      show('Catch ten butterflies in 14 seconds.', [['Start', () => {
+        timer = setTimeout(() => { if (stage.isConnected) retry('Time is up.'); }, 14000);
+        dash();
+      }]]);
+    } else {
+      const challenge = () => {
+        const options = game === 'market'
+          ? (() => { const price = 3 + Math.floor(Math.random() * 15); return [20 - price, 21 - price, 18 - price, 23 - price]; })()
+          : shuffleCamp(['lantern', 'marsh', 'beacon', 'moonlight', 'canopy', 'river']).slice(0, 4);
+        const answer = options[0];
+        const choices = shuffleCamp([...options]).map(option => [option, () => {
+          if (option !== answer) return retry(game === 'market' ? 'Check the change and try again.' : 'That was a different word.');
+          if (++rounds === 3) win(); else challenge();
+        }]);
+        if (game === 'listening') choices.unshift(['Hear word', () => { Snd.init(); Snd.say(answer); }]);
+        show(game === 'market' ? `Round ${rounds + 1}/3 · The price is ${20 - answer}. What is the change from 20?` : `Round ${rounds + 1}/3 · Hear the word and choose it.`, choices);
+      };
+      challenge();
+    }
+  };
+  start();
+  const outcome = await panel;
+  clearTimeout(timer);
+  if (outcome === 'win') await trainingReward(game === 'fishing' ? 60 : 90, (game === 'fishing' ? 12 : 28) + bonus);
+  if (outcome === 'menu' || outcome === 'win') campGames();
+}
+// Each entry supplies either a correct choice followed by three distractors,
+// or an ordered set of tiles. The question screen shuffles both.
+const BEACON_QUESTIONS = {
+  c2w1: {
+    'Tide chart': [
+      ['Low water is at 8:00 and 14:00. High water is at 11:00. When is the sandbar easiest to cross?', '8:00', '10:30', '11:00', '12:00', 'The shallowest crossings are near low water.'],
+      ['A tide gauge reads 20 cm at dawn, 35 cm at noon and 52 cm at dusk. What happened?', 'It kept rising', 'It kept falling', 'It stayed level', 'It rose, then fell', 'Each reading is higher than the one before.'],
+      ['The stepping stones vanish at 30 cm. Which reading lets you cross?', '24 cm', '30 cm', '36 cm', '42 cm', '24 cm is below the point where the stones vanish.'],
+      ['The tide rose from 12 cm to 27 cm. How much did it rise?', '15 cm', '12 cm', '27 cm', '39 cm', '27 minus 12 is 15.'],
+      ['A flatboat needs at least 40 cm. Gauge A reads 30, B reads 38, C reads 44 and D reads 22. Which berth works?', 'C', 'A', 'B', 'D', 'Only berth C has the required depth.'],
+    ],
+    'Water test': [
+      ['Four cups hold muddy water. Which change tests whether a cloth can trap the mud?', 'Pour one cup through cloth', 'Add more mud', 'Shake all four cups', 'Move the cups to sunlight', 'The cloth is the change you are testing.'],
+      ['Two trays hold equal water. One is wide and one is narrow. Which usually dries faster in the same sun?', 'The wide tray', 'The narrow tray', 'Both freeze first', 'Neither can dry', 'The wide tray exposes more water to the air.'],
+      ['You stir sand into water and leave it still. Where will most sand end up?', 'At the bottom', 'Above the cup', 'In the air', 'At the surface', 'Sand sinks and settles.'],
+      ['A cold jug gets wet on the outside. Where did the outside droplets come from?', 'Water vapor in the air', 'The glass turned to water', 'The table leaked', 'The handle melted', 'Water vapor condenses against the cold surface.'],
+      ['A cup of salty water dries. What does it leave behind?', 'Salt crystals', 'Fresh ice', 'Wet paper', 'Only air', 'The water evaporates and the salt stays.'],
+    ],
+    'Marsh tracks': [
+      ['A trail shows webbed prints from the water to the reeds. Which visitor is most likely?', 'A duck', 'A rabbit', 'A deer', 'A cat', 'Webbed feet help ducks paddle.'],
+      ['A shell lies in a trail of wet slime on a rock. Who probably passed by?', 'A snail', 'An owl', 'A fox', 'A frog', 'Snails leave slime as they glide.'],
+      ['Wick sees tiny holes chewed out of a leaf. Which clue best supports a caterpillar visit?', 'A caterpillar under the same leaf', 'A cloud above the leaf', 'A stone near the pond', 'A feather by the gate', 'The caterpillar is direct evidence beside the damage.'],
+      ['A frog vanished from the path in broad daylight. Which hiding spot would conceal it best?', 'Green reeds beside the pool', 'The middle of a white board', 'The top of a bright red flag', 'An empty bucket in the sun', 'Green reeds offer both cover and camouflage.'],
+      ['Beaver-sized tooth marks appear on young trunks beside a dam. Which fresh clue strengthens the beaver guess?', 'A pile of gnawed branches', 'A line of feather prints', 'A ring of shells', 'Rabbit pellets on a hill', 'Fresh gnawed branches connect the tooth marks to dam building.'],
+    ],
+    'Boardwalk fixes': [
+      ['One plank rocks underfoot. What should Wick do before anyone crosses?', 'Block the path and mark the loose plank', 'Make everyone run faster', 'Hide it under leaves', 'Jump on it to flatten it', 'A visible barrier prevents the next traveler from stepping on it.'],
+      ['A plank can be moved by a 2 m rope or a 5 m rope. The puller must stand 4 m away. Which rope works?', 'Only the 5 m rope', 'Only the 2 m rope', 'Both ropes', 'Neither rope', 'The rope must reach at least 4 m.'],
+      ['Wick wants a sign readable from either bank. Where should he put the same message?', 'On both faces', 'Under the post', 'On the edge', 'Only on the far face', 'Each bank sees a different face.'],
+      ['The crew has three spare bolts and needs one at each end of two planks. What is missing?', 'One bolt', 'Two bolts', 'One plank', 'Nothing', 'Two planks need four bolts in total.'],
+      ['You can cross at a 3-minute bridge or a 2-minute raft with a 5-minute wait. Which is faster right now?', 'The bridge', 'The raft', 'They tie', 'Neither crosses', 'The raft takes 7 minutes including the wait.'],
+    ],
+    'Sequence tiles': [
+      ['Put these tide readings in the order shown on the gauge, from morning to evening.', ['Dawn: 12 cm', 'Noon: 32 cm', 'Dusk: 19 cm']],
+      ['Build the rain cycle starting with water in the marsh.', ['Water evaporates', 'Vapor cools into clouds', 'Rain falls']],
+      ['Open the crossing safely. Arrange the steps.', ['Mark the damaged plank', 'Replace and test it', 'Remove the warning']],
+      ['Follow the sunrise route: step onto the deck, cross the water, then visit the beacon.', ['Dock', 'Footbridge', 'Beacon']],
+      ['Arrange these frog life stages from earliest to latest.', ['Egg', 'Tadpole', 'Froglet', 'Adult frog']],
+    ],
+  },
+  c2w2: {
+    'Meaning in context': [
+      ['“A brittle twig snapped as Wick stepped on it.” What does brittle mean here?', 'Easy to break', 'Very heavy', 'Hard to see', 'Able to bend far', 'The twig breaks instead of bending.'],
+      ['“The elusive moth vanished whenever we got close.” Which phrase fits elusive?', 'Hard to catch or find', 'Loud enough to hear', 'Easy to carry', 'Too sleepy to move', 'The moth keeps escaping attention.'],
+      ['“The canopy sheltered us while the rain poured.” What did it do?', 'Protected us', 'Chased us', 'Tripped us', 'Woke us', 'A shelter gives protection.'],
+      ['“The silver path was faint, so we leaned close.” What was faint?', 'Hard to see', 'Noisy', 'Very hot', 'Permanently shut', 'They leaned close because its markings were weak.'],
+      ['“The owl descended from the canopy to the path.” Where did it move?', 'Downward', 'Upward', 'In circles', 'Backward only', 'Descend means move down.'],
+    ],
+    'Sign repair': [
+      ['Choose the missing word: “Please speak ___ so the nesting birds can rest.”', 'quietly', 'quiets', 'quieter birds', 'quietest', 'Quietly describes how to speak.'],
+      ['Choose the missing word for a warning: “___ the loose bridge. Use the lower path.”', 'Avoid', 'Admire', 'Invite', 'Collect', 'Avoid tells hikers to stay away.'],
+      ['Which sign gives a direction and a landmark?', 'Turn left at the silver stump', 'The trail is lovely', 'Keep your boots dry', 'Wick was here', 'Left is the direction and the stump is the landmark.'],
+      ['Which sentence correctly tells two hikers what to carry?', 'Each hiker needs a lantern.', 'Each hiker need a lantern.', 'Each hikers needs a lantern.', 'Each hiker needing a lantern.', 'Each hiker is singular, so use needs.'],
+      ['Which notice sounds like a request, rather than a question about what happened?', 'Please return the lantern.', 'Where did it go?', 'Who took it?', 'When did it fall?', 'The word please introduces the request.'],
+    ],
+    'Story clues': [
+      ['Mara offered a rope after Wick slipped. What can you infer about Mara?', 'She wants to help', 'She broke the rope', 'She wants him to fall', 'She has never seen a rope', 'Offering a rope after a slip is an attempt to help.'],
+      ['“The map was clean, but their boots were caked with mud.” What got dirty?', 'The boots', 'The map', 'Both', 'Neither', 'The mud is on their boots.'],
+      ['Wick thought the trees were whispering until he saw the wind chimes. What probably made the sound?', 'The chimes', 'A lantern', 'The dirt path', 'The closed gate', 'Seeing the chimes resolves the mystery.'],
+      ['“I’ll check upstairs,” said Mara. In the next sentence, “she climbed the ladder.” Who climbed?', 'Mara', 'Wick', 'An unnamed guard', 'A moth', 'She refers to Mara, the speaker.'],
+      ['Mara says, “Take my scarf. I packed two.” Why can she spare one?', 'She has an extra', 'She has no scarf', 'The scarf is broken', 'Both are stuck', 'Having two leaves one to lend.'],
+    ],
+    'Picture words': [
+      ['Which phrase is a simile about the path?', 'The path curled like a ribbon', 'The path turned twice', 'The path was narrow', 'The path ended here', 'A simile compares things using a word such as like.'],
+      ['“The branches waved hello.” What human action does the writer give the branches?', 'Waving hello', 'Building a bridge', 'Knocking down a wall', 'Clapping twice', 'The branches move as if greeting the traveler.'],
+      ['Which word best captures the sound of dry leaves under boots?', 'Crunch', 'Gleam', 'Float', 'Whirl', 'Crunch suggests a crisp breaking sound.'],
+      ['Which pair begins with the same sound as “moonlit moth”?', 'Silver stream', 'Quiet grove', 'Wet tree', 'Blue flower', 'Silver and stream start with the same s sound.'],
+      ['Which detail most clearly helps you imagine a smell?', 'Peppery sap hung in the air', 'Roots crossed a pale rock', 'The bridge had nine planks', 'The gate pointed north', 'Peppery sap describes the scent.'],
+    ],
+    'Story tiles': [
+      ['Arrange the directions into a route that ends at the lookout.', ['Leave the cabin', 'Cross the footbridge', 'Climb to the lookout']],
+      ['Put the words in order to make a complete sentence.', ['The moon', 'rose', 'above the canopy.']],
+      ['Arrange these moments so the problem is solved last.', ['The lantern went out', 'Mara found a dry wick', 'The path lit up again']],
+      ['Order these plant descriptions from the base of the tree to the top.', ['Buried roots', 'Rough trunk', 'Leafy crown']],
+      ['Arrange the clues into the order Wick could discover the truth.', ['He hears a scratch', 'He follows the noise', 'He finds a squirrel']],
+    ],
+  },
+  c2w4: {
+    'Rail timetable': [
+      ['The supply cart leaves at 10:15 and takes 25 minutes. When does it arrive?', '10:40', '10:25', '10:30', '11:05', 'Add 25 minutes to 10:15.'],
+      ['Two carts leave at 9:10 and 9:40. How long apart are they?', '30 minutes', '20 minutes', '40 minutes', '50 minutes', '9:40 is 30 minutes after 9:10.'],
+      ['Your cart reaches Junction A at 2:36. Transfers leave at 2:30, 2:35 and 2:50. Which can you catch first?', '2:50', '2:30', '2:35', 'None', '2:50 is the first departure after arrival.'],
+      ['A delivery must arrive by noon. Which cart should you take?', '11:35 plus 20 minutes', '11:40 plus 30 minutes', '11:50 plus 15 minutes', '12:05 plus 10 minutes', 'Only that cart arrives by noon, at 11:55.'],
+      ['The ring line leaves every 15 minutes starting at 3:00. Which is a departure time?', '3:45', '3:20', '3:35', '3:50', 'The departures are 3:00, 3:15, 3:30 and 3:45.'],
+    ],
+    'Machine diagnosis': [
+      ['The belt spins but the wheel does not touch it. What should the engineer check first?', 'Whether the belt is on the wheel', 'The paint on the cart', 'The height of the door', 'The label on the lantern', 'The belt cannot turn a wheel it does not touch.'],
+      ['The lamp lights with one battery but not another. The bulb and wires are unchanged. What is most likely?', 'The second battery is drained', 'The bulb is broken', 'The wires were cut', 'The room is too bright', 'The battery was the only part swapped.'],
+      ['Two gears normally mesh. A pebble blocks the teeth. What explains the sudden stop?', 'The teeth cannot pass the pebble', 'The gears became lighter', 'The pebble made more fuel', 'The wheels grew taller', 'The pebble jams the point where the teeth meet.'],
+      ['One identical lever opens when oiled, and the dry lever sticks. What does oil probably do here?', 'Reduces friction', 'Makes the iron colder', 'Blocks the hinge', 'Makes the lever shorter', 'Lubrication lets the parts slide more easily.'],
+      ['A cart pulls to the right. On inspection, only the right wheel is rubbing. What should the mechanic try?', 'Free the rubbing wheel', 'Paint the left wheel', 'Add passengers', 'Remove the brakes forever', 'Fix the observed source of drag first.'],
+    ],
+    'Load limits': [
+      ['A cart carries at most 30 kg. It already holds 18 kg. Which crate fits?', '11 kg', '13 kg', '15 kg', '18 kg', '18 plus 11 is within the limit.'],
+      ['Three 7 kg ore bags share a cart. How heavy is the load?', '21 kg', '14 kg', '24 kg', '10 kg', 'Three times seven is twenty-one.'],
+      ['The platform allows 40 kg. You have a 17 kg crate and a 24 kg crate. What should you do?', 'Make two trips', 'Carry both now', 'Add a third crate', 'Ignore the sign', 'Together the crates weigh 41 kg.'],
+      ['Six equal crates weigh 36 kg total. What does each crate weigh?', '6 kg', '5 kg', '7 kg', '9 kg', '36 divided by 6 is 6.'],
+      ['You need 28 bolts. A kit holds 8 bolts. What is the fewest whole kits you can take?', '4 kits', '3 kits', '5 kits', '2 kits', 'Three kits give 24, so take one more.'],
+    ],
+    'Workshop patterns': [
+      ['Switches flash Red, Red, Blue, Red, Red, Blue. What flashes next?', 'Red', 'Blue', 'Green', 'Neither', 'The repeating block starts with red.'],
+      ['Four teeth turn past a mark each beat. Counts are 4, 8, 12, 16. What is next?', '20', '18', '22', '24', 'Add four each beat.'],
+      ['A gear turns clockwise and touches a second gear directly. Which way does the second turn?', 'Counterclockwise', 'Clockwise', 'Straight up', 'It cannot ever turn', 'Meshed gears rotate in opposite directions.'],
+      ['The code swaps the ends of 281 while leaving the middle. What is the result?', '182', '812', '218', '128', 'Swap the 2 and the 1, leaving 8 in the center.'],
+      ['On the belt, every second crate gets a stripe. Crates 2, 4 and 6 are striped. Which comes next?', '8', '7', '9', '10', 'The stripes appear on even positions.'],
+    ],
+    'Control panel tiles': [
+      ['Place the delivery stops from earliest to latest.', ['Basin 9:20', 'Foundry 9:45', 'Lift 10:05']],
+      ['Assemble this simple belt drive in order.', ['Fit both wheels', 'Loop the belt around them', 'Test the drive']],
+      ['Arrange the steps for a safe machine inspection.', ['Turn power off', 'Check for the jam', 'Clear it and test']],
+      ['Put the code in order using “double, then add one” starting at 2.', ['Start: 2', 'Double: 4', 'Add one: 5']],
+      ['Complete the cargo procedure in order.', ['Weigh the crate', 'Check the limit', 'Load the cart']],
+    ],
+  },
+  c2w5: {
+    'Compass bearings': [
+      ['Facing north, you turn right at a cliff sign. Which way are you facing?', 'East', 'West', 'South', 'North', 'East is to your right when you face north.'],
+      ['A balloon drifts west. To go back to where it started, which way must a pilot steer?', 'East', 'North', 'West', 'South', 'East is the opposite of west.'],
+      ['You face east, then turn left. The next sign points uphill directly ahead. Which direction is uphill?', 'North', 'South', 'East', 'West', 'Left from east faces north.'],
+      ['Mara has the lighthouse to her south and walks toward it. Which direction will she face on the return?', 'North', 'South', 'East', 'West', 'She returns in the opposite direction.'],
+      ['The map puts the lift one square north and one square east of you. Which route works?', 'North, then east', 'South, then east', 'North, then west', 'West, then south', 'Both moves must point toward the lift.'],
+    ],
+    'Altitude and weather': [
+      ['Dark clouds and lightning reach the exposed bridge. Which place offers the best shelter?', 'An enclosed station', 'The tallest tree', 'A wire railing', 'The middle of the exposed bridge', 'An enclosed building is the safer choice.'],
+      ['Fog blocks your view farther down the stairs. Which sign is most helpful?', 'A bright marker at each turn', 'A tiny mark on the far cliff', 'A dark sign in the fog', 'A flag below the last stair only', 'Nearby markers help travelers follow the route one turn at a time.'],
+      ['Cloud Base is 180 m high and the summit is 310 m. How much higher is the summit?', '130 m', '120 m', '150 m', '490 m', '310 minus 180 is 130.'],
+      ['A wind ribbon streams toward the south. From which direction is the wind blowing?', 'North', 'South', 'East', 'West', 'Wind comes from the direction opposite the way the ribbon streams.'],
+      ['The exposed stair ices over during a freeze. Which gear helps boots grip?', 'Ice cleats', 'Slick shoe covers', 'Silk socks', 'A paper map', 'Cleats add traction on ice.'],
+    ],
+    'Map legend': [
+      ['The map key says △ is a summit and ◇ is a lookout. Which mark should you head for to reach a summit?', '△', '◇', '○', '□', 'The triangle represents a summit.'],
+      ['A cliff map shows a dotted line for a footpath and a solid line for a rope lift. Which line takes you by lift?', 'The solid line', 'The dotted line', 'The map border', 'The compass arrow', 'The legend assigns the solid line to the lift.'],
+      ['If one grid square equals 100 m, how far is a three-square straight walk?', '300 m', '30 m', '103 m', '400 m', 'Three squares at 100 m each give 300 m.'],
+      ['Contour lines are much closer together on the east slope. Which slope is steeper?', 'The east slope', 'The west slope', 'They are identical', 'The lines show only the wind', 'Close contour lines mean elevation changes over less ground.'],
+      ['A warning flag means a path is closed. Route A has a flag and Route B does not. Which route is open?', 'Route B', 'Route A', 'Both routes', 'Neither route', 'Route B has no closure flag.'],
+    ],
+    'Route decisions': [
+      ['The lower trail takes 6 minutes and the lift takes 2 minutes after a wait of 7. Which is faster?', 'The lower trail', 'The lift', 'They tie', 'There is no route', 'The lift takes nine minutes counting the wait.'],
+      ['The lift stops at A, B, C, D in order. You get on at A and need the stop just before D. Where do you step off?', 'C', 'D', 'A', 'B', 'C is immediately before D.'],
+      ['One path ends at a locked gate. Another reaches the lookout and a return bridge. Which serves a round trip?', 'The lookout path', 'The locked path', 'Both paths', 'Neither path', 'The return bridge provides the route back.'],
+      ['A marker means “turn right after the lantern.” Where do you turn?', 'After you pass the lantern', 'Before the lantern', 'At the start gate', 'At every corner', 'After tells you to pass the landmark first.'],
+      ['The short bridge is closed, but a signed detour leads to the same tower. What do you take?', 'The signed detour', 'The closed bridge', 'The cliff edge', 'An unmarked drop', 'The detour is the open mapped route.'],
+    ],
+    'Expedition tiles': [
+      ['Climb through these stations from the lowest elevation to the highest.', ['Lift 80 m', 'Shelter 160 m', 'Lookout 240 m', 'Tower 315 m']],
+      ['Prepare for the crossing and get back under cover.', ['Check the wind', 'Cross the bridge', 'Enter the shelter']],
+      ['Trace the map: the lift is beyond the hut, which is beyond the gate.', ['Gate', 'Hut', 'Lift']],
+      ['Order north, east, south and west as a compass turns clockwise from north.', ['North', 'East', 'South', 'West']],
+      ['The trail goes from campsite to ridge to summit, then finishes at the observatory.', ['Camp', 'Ridge', 'Summit', 'Observatory']],
+    ],
+  },
+  c2w3: {
+    'Lens tests': [
+      ['One lens makes a sharp dot while another makes a blurry ring. Which is better for pointing at one mark?', 'The sharp-dot lens', 'The blurry-ring lens', 'Neither can pass light', 'Both are equally precise', 'A smaller sharp spot marks the target more precisely.'],
+      ['Wick rotates a polar filter and the glare drops. What should he write down to repeat the result?', 'The angle of the filter', 'The color of his boots', 'The table’s name', 'The day he bought the lamp', 'The angle is the change that reduced glare.'],
+      ['An experiment tests lens material. What should stay the same for all trials?', 'The lamp and its distance', 'The lens material', 'The name on each lens', 'Nothing', 'Change only the material so comparisons are fair.'],
+      ['Which object best reflects a tight beam toward a target?', 'A flat mirror', 'A wool mitten', 'A rough sponge', 'A paper bag', 'A smooth mirror reflects the beam in a defined direction.'],
+      ['A magnifier makes a tiny symbol appear larger. What stayed the same?', 'The symbol’s actual size', 'Its apparent size', 'How large it looks', 'The distance to your eye', 'Magnification changes how large it appears.'],
+    ],
+    'Star log': [
+      ['Every clear night one star appears in the same place on your sketch. What should you measure to check that claim?', 'Its position against a fixed landmark', 'The weight of your pencil', 'The thickness of your boots', 'The name of the wind', 'A fixed landmark provides a consistent reference.'],
+      ['A star was visible on nights 1 and 3, but clouds covered the sky on night 2. What can you conclude about night 2?', 'The clouds stopped you from seeing it', 'The star definitely vanished', 'The star fell into the sea', 'Night 2 had no stars anywhere', 'Clouds block the observation.'],
+      ['Your log says a light flashes at 9:03, 9:06 and 9:09. When would you look for the next flash?', '9:12', '9:10', '9:15', '9:19', 'The recorded interval is three minutes.'],
+      ['Wick walks behind a wall and loses sight of a lamp. When he steps back, it is still on. What changed?', 'His line of sight', 'The lamp’s fuel', 'The lamp’s color', 'The time on the clock', 'The wall blocked his view.'],
+      ['Mara sketches five stars at 8:00 and all five look a little farther west at 9:00. What did she record?', 'A shift in their apparent positions', 'A new color for each star', 'The stars turning into birds', 'A change in their number', 'The count stays fixed while their positions on the sketch shift.'],
+    ],
+    'Fair comparisons': [
+      ['One Lumi carries a lamp uphill and another downhill. To compare how fast they can carry it, what would make the test fairer?', 'Have both follow the same route', 'Give one a heavier lamp', 'Start one later', 'Keep one in the dark', 'Matching the route removes a difference between the trials.'],
+      ['A single test gave a surprising result. What should Wick do before trusting it?', 'Repeat it under the same conditions', 'Throw away all notes', 'Change every part at once', 'Guess the next result', 'A repeat checks whether the result was consistent.'],
+      ['Lamp A lasts 18 minutes, B lasts 23 and C lasts 20. Which lasts longest?', 'B', 'A', 'C', 'They tie', '23 minutes is the greatest duration.'],
+      ['The crew wants to test whether wind affects a lantern. Which pair makes a fair comparison?', 'The same lantern in still air and moving air', 'Two different lanterns in different rooms', 'Two lamps with different fuel', 'A wet and a dry lantern outdoors in different wind', 'Wind is the only intended difference.'],
+      ['A measured result disagrees with Wick’s guess. Which belongs in the log?', 'The measured result', 'Only his original guess', 'A number made up later', 'No result at all', 'A useful log records what happened.'],
+    ],
+    'Relay logic': [
+      ['Every lit beacon sends a signal to its next neighbor. A lights B, and B lights C. Which signal follows A’s first?', 'B lights C', 'C lights A before B', 'A switches off C', 'Nothing follows A', 'Once B is lit, its signal goes to C.'],
+      ['Two switches must both be on. The left switch is on and the right is off. What will finish the circuit?', 'Turn on the right switch', 'Turn off the left switch', 'Leave both as they are', 'Turn both off', 'The left is already on, so switch on the right.'],
+      ['A response needs two short flashes and one long flash at the end. Which message matches?', 'Short, short, long', 'Long, short, short', 'Short, long, short', 'Long, long, short', 'The two short flashes must come first.'],
+      ['A blue lens may be used only after a clear lens. Which pair is allowed?', 'Clear, then blue', 'Blue, then clear', 'Blue, then blue', 'Blue alone', 'The clear lens is the prerequisite.'],
+      ['Three lamp teams each send two signals. How many signals reach the tower?', '6', '3', '5', '8', 'Three groups of two make six.'],
+    ],
+    'Observatory tiles': [
+      ['Set the observatory up in order.', ['Open the shutter', 'Point the telescope', 'Record what you see']],
+      ['Connect the relay from its source to the village.', ['Great Lantern', 'Beacon relay', 'Hearthome lamps']],
+      ['Put Wick’s investigation in order.', ['Notice the missing signal', 'Test the relay', 'Log the result']],
+      ['Stand these moon phase labels in order starting at new moon.', ['New moon', 'First quarter', 'Full moon', 'Last quarter']],
+      ['Send the final code in order: one flash, three flashes, then two flashes.', ['•', '•••', '••']],
+    ],
+  },
+};
+
+function nextBeaconQuestion(world, seen) {
+  const bank = BEACON_QUESTIONS[world];
+  const pool = Object.entries(bank).flatMap(([style, rows], group) =>
+    rows.map((row, i) => ({ id: `beacon-${world}-${group}-${i}`, style, row })));
+  let available = pool.filter(({ id }) => !seen[id]);
+  if (!available.length) {
+    pool.forEach(({ id }) => delete seen[id]);
+    available = pool;
+  }
+  const { id, style, row: [q, answer, ...rest] } =
+    available[Math.floor(Math.random() * available.length)];
+  seen[id] = 1;
+  if (Array.isArray(answer)) {
+    const distractors = rest[0];
+    const items = shuffleCamp([...answer, ...(distractors || [])]);
+    return { id, style: distractors ? 'Choose the evidence' : style, q, type: 'order',
+      unordered: !!distractors, items, correct: answer.map(tile => items.indexOf(tile)),
+      why: answer.join(distractors ? ' · ' : ' → ') };
+  }
+  const [a, b, c, why] = rest;
+  const choices = shuffleCamp([answer, a, b, c]);
+  return { id, style, q, type: 'mc', choices, answer: choices.indexOf(answer), why };
+}
+
+// Five more challenges in every group. Existing question IDs stay stable.
+const EXTRA_BEACON_QUESTIONS = {
+  c2w1: [
+    [
+      ['The tide at 6:00 is 22 cm, at 7:00 is 38 cm and at 8:00 is 44 cm. Between which readings did it rise most?', '6:00 to 7:00', '7:00 to 8:00', 'It rose equally in both', 'The gauge shows a fall', 'The first rise is 16 cm, compared with 6 cm.'],
+      ['A repair needs at least 30 consecutive minutes below 25 cm. The gauge stays below that line from 9:05 to 9:25. Can it be done then?', 'No, the window lasts 20 minutes', 'Yes, it lasts 30 minutes', 'Yes, it lasts 45 minutes', 'No, it lasts 5 minutes', 'Subtract 9:05 from 9:25.'],
+      ['A flood line is marked at 65 cm. Which reading is 5 cm above it?', '70 cm', '60 cm', '65 cm', '75 cm', '65 plus 5 is 70.'],
+      ['Sunday’s highest tide is 67 cm. Monday’s highest is 78 cm. Which reaches a shelf 75 cm high?', 'Monday only', 'Sunday only', 'Both', 'Neither', 'Only 78 cm reaches the shelf.'],
+      ['Three readings come in as 36, 30 and 24 cm. If the same trend continues, which reading is next?', '18 cm', '20 cm', '23 cm', '28 cm', 'The gauge falls by 6 cm each time.'],
+    ],
+    [
+      ['The clear cup and cloudy cup are the same size. Which tool would measure their water volume?', 'A marked measuring jug', 'A compass', 'A magnifier', 'A stopwatch', 'Jug marks show volume.'],
+      ['Wick mixes warm water and ice. What happens to the ice while it warms?', 'It melts into liquid water', 'It becomes salt', 'It stays frozen no matter what', 'It turns into sand', 'Adding heat can melt solid ice.'],
+      ['Oil forms a layer above water in a jar. How should Wick collect just that top layer?', 'Skim the top carefully', 'Stir the jar fast', 'Scoop only from the bottom', 'Add gravel', 'Skimming takes the layer at the surface.'],
+      ['To compare two filters, which should be the same for both tests?', 'How muddy the starting water is', 'The filter material', 'The filter name', 'The result', 'Use the same muddy mixture so only the filter changes.'],
+      ['What is the best way to compare how fast two cloth filters drip?', 'Count drops in the same time span', 'Use a different cup each time', 'Compare the cloth colors', 'Measure only the water left in one cup', 'Equal timing makes the rates comparable.'],
+    ],
+    [
+      ['An empty dragonfly casing clings to a reed. What is the strongest clue that an insect emerged there?', 'The casing is split along its back', 'The reed grew taller', 'The mud is wet', 'A fish swam past', 'A split casing can be left when an adult emerges.'],
+      ['Two sets of prints cross. One flattens the edge of the other set. Which was made later?', 'The set that flattened the edge', 'The set with the flattened edge', 'They must be the same age', 'The largest tracks always come last', 'The later print disturbs the earlier print.'],
+      ['Small pawprints run from a gap in the fence to a tunnel. What would help see if the same animal returns tonight?', 'A motion camera by the tunnel', 'A mirror in the kitchen', 'A bell on the far shore', 'A map of another marsh', 'Aim the camera where the tracks lead.'],
+      ['A leaf pile looks untouched, but Wick finds a black feather underneath. Which observation is safest?', 'There is a feather under the leaves', 'An eagle built the pile', 'A bird visits every hour', 'The feather proves a storm is coming', 'The feather is observed directly. Its story is still uncertain.'],
+      ['A group of frogs goes quiet as a heron lands. Which idea is worth testing?', 'They go quiet when a predator is near', 'They can never call again', 'All frogs are asleep', 'Herons turn water to ice', 'Compare calling with and without a nearby predator.'],
+    ],
+    [
+      ['Two boards lie end to end across a 4 m gap. One board is 1.5 m. How long must the other be just to span the gap?', '2.5 m', '1.5 m', '3.5 m', '5.5 m', '4 minus 1.5 is 2.5.'],
+      ['A raft drops on the left when a heavy pack is set there. What best balances the load?', 'Move the pack toward the center', 'Add another pack to the left', 'Stand on the left edge', 'Push the raft farther out', 'Moving weight toward the center reduces the tilt.'],
+      ['People keep missing a short bridge because the sign is behind a tree. What change solves that problem?', 'Put the sign where the paths split', 'Make the hidden sign darker', 'Remove all directions', 'Put it underneath the bridge', 'Travelers need the sign before they choose a path.'],
+      ['The repair kit needs a hammer, rope and gloves. Mara already packed rope and gloves. What is missing?', 'Hammer', 'Rope', 'Gloves', 'All three', 'The hammer is the only unpacked item.'],
+      ['Only one person can cross each minute. Five people are waiting and nobody is on the bridge yet. How long for all five crossings?', '5 minutes', '1 minute', '4 minutes', '10 minutes', 'Each of five people needs one minute.'],
+    ],
+    [
+      ['Which two clues support a duck sighting? Choose both.', ['Webbed prints', 'A duck feather'], ['Rabbit pellets', 'A snapped twig']],
+      ['Follow the maintenance notice: first the lower gate, next the pier lock, last the tower bell.', ['Lower gate', 'Pier lock', 'Tower bell']],
+      ['Arrange these depths from the shallowest safe puddle to the deepest channel.', ['7 cm', '22 cm', '68 cm']],
+      ['A mud print forms before the sun hardens it, and rain erases it later. Order the events.', ['Animal makes print', 'Sun dries the mud', 'Rain erases print']],
+      ['Which two observations support a rising tide? Choose both.', ['The waterline moves up a post', 'Dry stones disappear under water'], ['The wind falls quiet', 'The dock rope is blue']],
+    ],
+  ],
+  c2w2: [
+    [
+      ['“The passage was narrow; two hikers could not walk side by side.” What does narrow mean?', 'Not wide', 'Very loud', 'Very steep', 'Made of leaves', 'There is little room across the passage.'],
+      ['“Mara retrieved the fallen sign and put it back.” What did she do first?', 'Got the sign back', 'Buried the sign', 'Painted the trees', 'Snapped the sign in two', 'Retrieve means recover or bring back.'],
+      ['“The hikers paused at the fork to deliberate.” What did they do at the fork?', 'Thought carefully about the choice', 'Ran as fast as they could', 'Went to sleep', 'Forgot the trail existed', 'Deliberate means consider a decision carefully.'],
+      ['“After the storm, the trail was strewn with twigs.” What does strewn mean?', 'Scattered over', 'Swept clean', 'Cooled down', 'Carved in stone', 'Twigs are scattered across the trail.'],
+      ['“Lark was reluctant to climb, but agreed after seeing the handrail.” How did Lark feel at first?', 'Unwilling or hesitant', 'Already at the top', 'Unusually hungry', 'Certain and eager', 'Reluctant means hesitant to do something.'],
+    ],
+    [
+      ['Choose the sign that tells a walker what to do before crossing.', 'Test the rung before climbing.', 'Climbing happened yesterday.', 'The rung is brown.', 'Did you see the rung?', 'An instruction gives the action and its timing.'],
+      ['Choose the correct missing word: “Leave the acorns ___ the basket, where they won’t roll away.”', 'inside', 'after', 'unless', 'quickly', 'Inside gives the location in the basket.'],
+      ['Which revision makes “Meet at the tree” easiest to follow?', 'Meet at the split cedar by the east gate.', 'Meet somewhere over there.', 'Meet beside any tree.', 'Meet where we always meet.', 'The kind of tree and nearby gate identify the meeting place.'],
+      ['A sign should warn only about wet boards. Which wording is most precise?', 'Boards get slippery when wet.', 'Everything is dangerous.', 'The forest is closed forever.', 'Water exists in the canopy.', 'The warning names the surface and when it is slippery.'],
+      ['Which word finishes the sign correctly: “No ___ beyond this gate.”', 'bicycles', 'bicycling were', 'bicycle quickly', 'bicycles goes', 'The plural noun names what the gate prohibits.'],
+    ],
+    [
+      ['Mara takes a quieter path after noticing a bird feeding chicks. What is her likely reason?', 'She wants to leave the birds undisturbed', 'She has forgotten where she lives', 'She dislikes the sound of rain', 'She wants to spill the seed', 'Changing paths avoids getting close to the nest.'],
+      ['Wick finds a second knot tied over his own. What can he reasonably conclude?', 'The second knot was tied later', 'Both knots appeared at the same time', 'Nobody touched the rope', 'An owl definitely tied it', 'The upper knot overlaps the earlier one.'],
+      ['A trail note says “The route was open until the rain.” What may have caused the change?', 'Rain', 'A dry week', 'A clear sunrise', 'A missing compass', 'Until points to the rain as the turning point.'],
+      ['Lark checks her pocket twice before laughing, “It was in my hand!” What was she probably doing?', 'Looking for something she held', 'Putting her hand into a tree', 'Reading the weather', 'Measuring her pocket', 'Her comment explains where the missing object was.'],
+      ['Mara tells Wick to keep the spare map “in case we split up.” What problem is she planning for?', 'Each person might need directions alone', 'The map is too shiny', 'The trail is made of maps', 'Neither can read a map', 'Two groups can navigate separately with a spare.'],
+    ],
+    [
+      ['“The night wrapped the grove in velvet.” Which detail is suggested most strongly?', 'Soft, deep darkness', 'Sharp pieces of glass', 'Bright midday sun', 'A crackling fire', 'Velvet suggests a soft, rich darkness.'],
+      ['Which line gives the most precise picture of a moving moth?', 'A pale moth zigzagged past the lamp', 'An insect did something', 'A thing passed a place', 'It was out there', 'Zigzagged and pale show how the moth looked and moved.'],
+      ['Which word suggests a tiny, sudden flash rather than steady light?', 'Glimmered', 'Sat', 'Rumbled', 'Stayed', 'A glimmer is a brief or faint light.'],
+      ['Which phrase suggests that the bridge made a sound?', 'It creaked under the cart', 'It crossed the brook', 'It was painted blue', 'It cast a shadow', 'Creaked names the sound.'],
+      ['Which phrase helps you imagine how moss feels?', 'A springy cushion underfoot', 'A far-off blue stripe', 'A bitter smell', 'A single bright click', 'Springy and underfoot describe texture.'],
+    ],
+    [
+      ['Build a complete instruction with these tiles.', ['After the bridge,', 'turn left', 'at the tall cedar.']],
+      ['Which two details best show Mara is worried? Choose both.', ['She paces back and forth', 'Her hands tremble'], ['Her jacket is green', 'She carries two maps']],
+      ['Order this short letter.', ['Dear Wick,', 'Meet me at the lookout.', 'Your friend, Mara']],
+      ['Which two signs warn walkers about wet boards? Choose both.', ['Slippery when wet', 'Wet planks ahead'], ['Lanterns on sale', 'End of the map']],
+      ['Assemble the sentence about the canopy.', ['A silver owl', 'waited quietly', 'above the path.']],
+    ],
+  ],
+  c2w4: [
+    [
+      ['The ore cart takes 18 minutes. It arrives at 4:12. When did it leave?', '3:54', '3:44', '4:00', '4:30', 'Go back 12 minutes to 4:00, then six more.'],
+      ['Your route needs six minutes on one cart and nine on the next, with a four-minute wait. What is the total?', '19 minutes', '15 minutes', '21 minutes', '13 minutes', '6 plus 9 plus 4 is 19.'],
+      ['The 8:20 train is delayed 12 minutes. An 8:27 shuttle runs on time. Which leaves first?', 'The 8:27 shuttle', 'The delayed train', 'They depart together', 'Neither runs', 'The delayed train now leaves at 8:32.'],
+      ['A workshop opens at 7:45 and closes at 8:10. How long is it open?', '25 minutes', '15 minutes', '20 minutes', '35 minutes', 'It is 15 minutes to 8:00, plus 10 more.'],
+      ['You need to arrive at 5:20. The trip takes 24 minutes. What is the latest time to leave?', '4:56', '4:48', '5:04', '5:12', 'Subtract 24 minutes from 5:20.'],
+    ],
+    [
+      ['A wheel squeaks only when pressed against a side rail. What should be checked first?', 'Clearance at the rail', 'Lamp oil', 'The cart’s ticket', 'The platform clock', 'The sound starts when the wheel touches the rail.'],
+      ['Pressure builds behind a closed valve. Opening it lets air out. What should happen to the pressure in the tank?', 'It drops', 'It definitely doubles', 'It cannot change', 'It becomes mass', 'Air leaving a tank can reduce the pressure inside it.'],
+      ['One line’s bolts loosen after every test run. What evidence would help find the cause?', 'Compare how much each line vibrates', 'Change the painted numbers', 'Count birds at the door', 'Fill in a blank name tag', 'Vibration may be loosening the bolts.'],
+      ['A motor fan is blocked with dust. Why might the machine grow hotter?', 'Less air can carry heat away', 'The dust adds ice', 'The motor stops needing energy', 'Air can never cool machines', 'The fan helps move warm air away.'],
+      ['A cart brake works when pulled hard but not when pulled lightly. What could a mechanic measure to understand the difference?', 'The force on the lever', 'The label color', 'The size of the timetable', 'The station name', 'The force applied distinguishes the two trials.'],
+    ],
+    [
+      ['Each bar weighs 4 kg. What is the most bars a 23 kg carrier can lift?', '5', '4', '6', '7', 'Five bars weigh 20 kg. Six weigh 24 kg.'],
+      ['An empty carrier is 8 kg and the rail limit is 34 kg including the carrier. What load may you add?', 'Up to 26 kg', 'Up to 34 kg', 'Up to 42 kg', 'Up to 18 kg', 'Subtract the carrier’s 8 kg from the total limit.'],
+      ['A 12 kg crate and a 9 kg crate balance a single crate. How heavy is the single crate?', '21 kg', '3 kg', '20 kg', '24 kg', 'Equal sides have equal total mass.'],
+      ['Five workers share 45 identical rivets equally. How many does each receive?', '9', '8', '10', '15', '45 divided by five is nine.'],
+      ['Wax seals come in packs of six. How many seals remain after opening four packs and using 17?', '7', '5', '9', '13', 'Four packs give 24, and 24 minus 17 is seven.'],
+    ],
+    [
+      ['Switches follow Amber, Blue, Blue, Amber, Blue, Blue. Which is the eighth flash?', 'Blue', 'Amber', 'Both', 'Neither', 'Flashes 7 through 9 repeat Amber, Blue, Blue.'],
+      ['A tally grows by one more each time: 1, 3, 6, 10. What comes next?', '15', '11', '12', '16', 'The differences are 2, 3, 4 and then 5.'],
+      ['The punch pattern alternates circle, square. What goes in position seven?', 'Circle', 'Square', 'Triangle', 'Both shapes', 'Every odd position is a circle.'],
+      ['Gear A turns clockwise. It drives B, which drives C, all meshing directly in a row. Which direction does C turn?', 'Clockwise', 'Counterclockwise', 'North', 'It never moves', 'Each gear reverses the direction, so two reversals restore it.'],
+      ['In a maintenance code, single digits are swapped with the next higher digit. The code 246 turns into what?', '357', '135', '468', '642', 'Increase 2, 4 and 6 by one.'],
+    ],
+    [
+      ['Lay out the shutdown sequence from the moving machine to a locked workshop.', ['Stop the motor', 'Wait for the belt to stop', 'Lock the workshop']],
+      ['Which two changes could lower the load on an overloaded cart? Choose both.', ['Unload a crate', 'Use a lighter carrier'], ['Add spare bolts', 'Push harder']],
+      ['Sort these cargo tags by increasing load.', ['15 kg', '17 kg', '28 kg', '32 kg']],
+      ['Build the trip in schedule order.', ['Load at 7:50', 'Depart at 8:05', 'Transfer at 8:20', 'Unload at 8:32']],
+      ['Which two observations support the idea that a wheel is rubbing? Choose both.', ['Fresh scuffs on the wheel rim', 'Scraping when the wheel turns'], ['The station clock is slow', 'The cart has a new label']],
+    ],
+  ],
+  c2w5: [
+    [
+      ['You walk north one square and east two. Which return route ends at the start?', 'West two, then south one', 'West two, then north one', 'East two, then south one', 'South two, then west one', 'Reverse both parts of the outward route.'],
+      ['Facing south, you turn right. Which direction is the next rope bridge?', 'West', 'East', 'North', 'South', 'West is to the right of someone facing south.'],
+      ['The tower is northwest of the hut. From the tower, in which direction is the hut?', 'Southeast', 'Southwest', 'Northeast', 'Northwest', 'Reverse both north and west.'],
+      ['Facing west, turn left twice. Which way are you looking?', 'East', 'West', 'North', 'South', 'Two quarter-turns turn you around.'],
+      ['The compass needle’s north end points to the left edge of your map. Where is east on the map?', 'The top edge', 'The bottom edge', 'The left edge', 'The right edge', 'Turn clockwise from the left edge to reach the top.'],
+    ],
+    [
+      ['Ice melts into drops on the sheltered side of the tower. Which observation explains it?', 'The temperature rose above freezing there', 'The rock moved north', 'The tower got taller', 'The wind turned into stone', 'Warmer conditions can melt ice.'],
+      ['A valley is at 100 m. A platform is 75 m above it. How high is the platform?', '175 m', '75 m', '125 m', '25 m', 'Add 75 m to 100 m.'],
+      ['You see a flag whipping harder than a second flag of the same size. What is likely different?', 'The wind is stronger at the first flag', 'The first flag is displaying rainfall', 'The second flag is under water', 'The first flag cannot move', 'Stronger airflow can make the flag move more vigorously.'],
+      ['One route has a dry rail and the other has frost on all the steps. Which detail matters most to safe footing?', 'The frost on the steps', 'The name of the rail maker', 'The color of the sign', 'Whether the sky is blue', 'Frost can make steps slippery.'],
+      ['Clouds cover the only visible landmark. What tool can keep telling you which way is north?', 'A compass', 'A ruler', 'A cup', 'An hourglass', 'A compass does not require a visible landmark.'],
+    ],
+    [
+      ['A red X in the map key means bridge out. What should you do at a crossing marked X?', 'Plan a different crossing', 'Assume the bridge is open', 'Wait for the X to turn north', 'Ignore the legend', 'The X warns that the crossing cannot be used.'],
+      ['A map shows a water tap as a blue droplet and a shelter as a square. Where can you refill a bottle?', 'The blue droplet', 'The square', 'The title', 'The scale bar', 'The droplet marks water.'],
+      ['A 4 cm line represents 800 m. At the same scale, what does 2 cm represent?', '400 m', '200 m', '600 m', '1600 m', 'Half the line represents half the distance.'],
+      ['Two maps show different symbols for a lookout. Which key should you use?', 'The key printed on your current map', 'Any key from another map', 'No key is needed', 'Only the nearest street sign', 'Symbols can change between maps.'],
+      ['A route is drawn along a single contour line. What stays about the same?', 'Elevation', 'Time of day', 'Wind direction', 'Trail length', 'A contour joins places at the same elevation.'],
+    ],
+    [
+      ['You must collect a vane at North Pier before visiting the tower. Which route works?', 'Gate → North Pier → Tower', 'Gate → Tower → North Pier', 'North Pier → Gate without visiting Tower', 'Gate → Tower only', 'North Pier has to come before the tower.'],
+      ['A lift carries two people per trip. Six people line up. How many fully loaded trips get everyone up?', '3', '2', '4', '6', 'Six people travelling in pairs need three trips.'],
+      ['Crossing A is windy after noon, and B is closed in the morning. It is 9:30. Which crossing is available?', 'A', 'B', 'Neither', 'Both', 'A is open now, and B is closed in the morning.'],
+      ['A walker passes the hut, but the guide said to turn before the hut. How should the walker recover?', 'Backtrack and find the turn before the hut', 'Keep going away from the hut', 'Assume the turn is now ahead', 'Climb the nearest cliff', 'Passing the hut means the earlier turn was missed.'],
+      ['Three trails to the tower take 8, 11 and 6 minutes. The 6-minute trail is closed. What is the shortest open time?', '8 minutes', '6 minutes', '11 minutes', '19 minutes', 'Compare only the 8- and 11-minute open routes.'],
+    ],
+    [
+      ['Follow the compass ring counterclockwise, starting from east.', ['East', 'North', 'West', 'South']],
+      ['A pass opens only above 180 m. Which two stations meet that requirement? Choose both.', ['Ridge: 195 m', 'Tower: 260 m'], ['Dock: 25 m', 'Camp: 170 m']],
+      ['Assemble a safe route from waiting to reaching shelter.', ['Wait for the gust to pass', 'Cross the open span', 'Enter the hut']],
+      ['Follow the sign pointing past the well to the arch, then up to the weather vane.', ['Well', 'Arch', 'Weather vane']],
+      ['Which two changes would help travelers follow a foggy detour? Choose both.', ['Mark each turn', 'Put up reflective signs'], ['Remove the compass arrows', 'Hide the detour map']],
+    ],
+  ],
+  c2w3: [
+    [
+      ['A mirror sends light left of a target. What can the operator adjust without moving the lamp or target?', 'The mirror’s angle', 'The target’s name', 'The lamp’s label', 'The clock on the wall', 'Tilting the mirror changes where the reflection goes.'],
+      ['A clear lens and a smoky lens are the same shape. The smoky lens passes less light. What property matters here?', 'How much light the material transmits', 'The lens shape', 'The number of lamps', 'The observer’s shoe size', 'Their shape is matched, but the smoky material reduces the transmitted light.'],
+      ['Wick blocks half a beam with a card. What happens to the light that strikes the opaque card?', 'It does not pass through the card', 'It all becomes louder', 'It passes through unchanged', 'It reaches every star', 'Opaque materials block transmitted light.'],
+      ['The same lens gives a sharp image with the screen at 12 cm and a blur at 20 cm. Where should the screen go for a sharp image?', 'At 12 cm', 'At 20 cm', 'Anywhere beyond 20 cm', 'It makes no difference', 'The sharp result was observed at 12 cm.'],
+      ['A mirror is dotted with dust. Which comparison tests whether the dust makes the reflected spot dimmer?', 'Compare the same mirror before and after cleaning', 'Replace both the light and mirror', 'Use two different lamp colors', 'Measure only the dusty mirror', 'Cleaning changes the dust while keeping the mirror the same.'],
+    ],
+    [
+      ['Clouds clear for ten minutes during a long watch. What should a careful star log include?', 'When the sky was clear and when it was blocked', 'Only the name of the observer', 'A guess at every hidden star', 'Nothing about the clouds', 'Visibility affects which observations were possible.'],
+      ['A light flashes at 7:04, 7:10, 7:16 and 7:22. How long is each gap?', '6 minutes', '4 minutes', '8 minutes', '10 minutes', 'Each time is six minutes after the previous one.'],
+      ['Wick wants a second person to find the same star. Which report helps them most?', 'Above the east notch at 9:00', 'It was somewhere bright', 'I was looking generally up', 'It looked like my favorite star', 'A time and a landmark make the observation repeatable.'],
+      ['The telescope shows more faint stars than the naked eye. What can you conclude?', 'The telescope helps reveal faint stars', 'The telescope created those stars', 'The sky gained stars in a second', 'The observer counted only planets', 'A telescope can collect more light than the eye.'],
+      ['A point slowly changes position, but a scratch stays on the same part of the telescope view when you turn it. Which is probably on the instrument?', 'The scratch', 'The moving point', 'Both', 'Neither can be seen', 'A scratch on the optics stays fixed to the instrument.'],
+    ],
+    [
+      ['Two lights use the same fuel, but one starts with twice as much. Can you compare fuel efficiency from hours of light alone?', 'No, the starting amounts differ', 'Yes, fuel amount is irrelevant', 'Only if the lamps are blue', 'Yes, two hours always means equal efficiency', 'Match fuel amounts or compare time per unit of fuel.'],
+      ['A test light measures 4, 5 and 6 units across three runs. What is the average?', '5', '4', '6', '15', 'The sum is 15, divided by three.'],
+      ['One team times a flash with a clock and one estimates silently. What makes their methods more comparable?', 'Give both teams the same timing method', 'Have one team count backward', 'Change the brightness', 'Ask only one team to record a result', 'Matching measurement methods reduces differences unrelated to the flash.'],
+      ['Wick measures before and after changing two switches together. What can he tell from a different result?', 'At least one change mattered, but he cannot tell which alone', 'Only the first switch mattered for sure', 'The second switch cannot matter', 'Both switches did exactly the same thing', 'Changing two things at once cannot isolate either effect.'],
+      ['A single time in a run looks wrong. Which next step helps?', 'Check the measurement and repeat the run', 'Erase every other result', 'Replace it with a prettier number', 'Stop keeping a log', 'Repeat the measurement and investigate the odd reading.'],
+    ],
+    [
+      ['The beacon rings if either lever is raised. Both are down. What is the smallest change that rings it?', 'Raise one lever', 'Lower one lever', 'Raise both or it cannot ring', 'Do nothing', 'Either raised lever is enough.'],
+      ['The message “short, long” means open. “Long, short” means close. A guard hears long, short. What action follows?', 'Close', 'Open', 'Wait forever', 'Ring twice', 'The order of sounds determines the message.'],
+      ['The lens carousel cycles Clear, Blue, Violet, then repeats. Which is the fifth lens?', 'Blue', 'Clear', 'Violet', 'None', 'The fourth is Clear and the fifth is Blue.'],
+      ['A sends to B. If B fails, the only backup line goes from A directly to C. How can A reach C when B fails?', 'Use the backup line', 'Send only to B', 'Unplug the backup', 'A cannot ever reach C', 'The backup bypasses B.'],
+      ['At least two of three sensors must agree before the shutter opens. Two report clear sky and one reports clouds. What should the rule do?', 'Open the shutter', 'Leave it closed because all three must agree', 'Switch off every sensor', 'Wait for a fourth sensor', 'Two agreeing sensors meet the threshold.'],
+    ],
+    [
+      ['Which two things should stay the same when testing a new lens material? Choose both.', ['The lamp', 'The lamp’s distance from the lens'], ['The lens material', 'The measured brightness']],
+      ['Arrange the flashes for a code of three, one, then four.', ['•••', '•', '••••']],
+      ['Set a sighting log in time order.', ['First look at 8:40', 'Cloud break at 9:05', 'Last look at 9:30']],
+      ['Which two notes let another observer repeat a star sighting? Choose both.', ['The time of the sighting', 'Its position above a landmark'], ['The color of the observer’s gloves', 'Their favorite constellation']],
+      ['Rebuild the relay in the order needed to send a final signal.', ['Fit the lens', 'Connect the relay', 'Test the signal', 'Send the opening code']],
+    ],
+  ],
+};
+for (const [world, groups] of Object.entries(EXTRA_BEACON_QUESTIONS)) {
+  Object.values(BEACON_QUESTIONS[world]).forEach((questions, i) => questions.push(...groups[i]));
+}
+
+function beaconGateReady(world) {
+  const quest = S.quests[world];
+  return quest.kills >= 2 && quest.stations?.[0] && quest.stations?.[1];
+}
+function beaconGateHint(world) {
+  if (beaconGateReady(world)) return `The way is open. Find ${WORLDS[world].boss.name}.`;
+  const { kills, stations } = S.quests[world];
+  const aligned = Number(!!stations?.[0]) + Number(!!stations?.[1]);
+  return `Trail fights: ${Math.min(2, kills)}/2. ${WORLDS[world].console} stations aligned: ${aligned}/2.`;
+}
+function updateBeaconGate() {
+  if (!beaconGateReady(G.world)) return;
+  const walls = G.ents.filter(x => x.type === 'wall' && !x.gone);
+  if (!walls.length) return;
+  walls.forEach(wall => { wall.gone = true; });
+  Snd.play('warp');
+  toast(`The guardian chamber is open. Find ${WORLDS[G.world].boss.name}!`);
+}
+async function checkBeaconStation(station) {
+  const world = G.world, quest = S.quests[world];
+  const aligned = quest.stations ||= {};
+  if (S.bosses[world] || aligned[station.id]) {
+    toast(`${WORLDS[world].console} ${station.id + 1} is aligned.`);
+    return;
+  }
+  G.busy = true;
+  const answer = await askQuestion(world, `${WORLDS[world].console} ${station.id + 1}`);
+  if (answer.ok) {
+    aligned[station.id] = true;
+    Snd.play('level');
+    burst((station.x + .5) * TILE - G.cam.x, (station.y + .35) * TILE - G.cam.y, WORLDS[world].crystal, 20);
+    toast(`${WORLDS[world].console} aligned!`);
+    updateBeaconGate();
+    save();
+  }
+  G.busy = false;
+}
+// The beacon creatures use five silhouettes, with each guardian drawn separately
+// from the smaller creatures that share its habitat.
+function drawBeaconEnemy(c, e, t, hit) {
+  const { col, boss, kind, variant = 0 } = e;
+  const dark = Art.shade(col, -.62), light = Art.shade(col, .32), ink = '#182234';
+  const glow = '#fff1b8';
+  const shape = (points, fill) => {
+    c.beginPath();
+    points.forEach(([x, y], i) => i ? c.lineTo(x, y) : c.moveTo(x, y));
+    c.closePath(); c.fillStyle = fill; c.fill();
+    c.strokeStyle = ink; c.lineWidth = 2.6; c.stroke();
+  };
+  const plate = (x, y, rx, ry, fill) => Art.ell(c, x, y, rx, ry, fill, ink, 2.6);
+  const orbit = (radius, y, color) => {
+    c.beginPath(); c.ellipse(0, y, radius, radius * .29, -.35, 0, Math.PI * 2);
+    c.strokeStyle = color; c.lineWidth = 2.8; c.stroke();
+  };
+  const face = (y, distance = 8) => {
+    for (const x of [-distance, distance]) plate(x, y, 3, 4, glow);
+  };
+  const crest = (y, radius) => Art.star(c, 0, y, radius, hit ? '#fff' : glow, ink, 1.6);
+  const body = hit ? '#ffffff' : col;
+
+  if (kind === 'marsh') {
+    const spread = boss ? 33 : 20 + variant * 3;
+    for (const sign of [-1, 1]) {
+      shape([[sign * 8, -16], [sign * spread, -22], [sign * (spread + 9), -5], [sign * spread, -1]], dark);
+      plate(sign * spread, -27, boss ? 12 : 7, boss ? 13 : 7, body);
+    }
+    if (boss) {
+      shape([[-36,-21],[-28,-52],[-14,-57],[0,-66],[18,-55],[32,-48],[35,-21]], body);
+      shape([[-24,-25],[-17,-43],[17,-43],[24,-25]], dark); face(-34, 10); crest(-54, 7);
+    } else {
+      plate(0, -17, 19, 15, body); plate(0, -22, 11 + variant, 8, light); face(-14, 6);
+    }
+  } else if (kind === 'canopy') {
+    for (const sign of [-1, 1]) {
+      shape([[0,-19],[sign * 27,-36 - 5 * variant],[sign * 24,-17],[sign * 38,-8],[sign * 12,-8]], dark);
+    }
+    if (boss) {
+      shape([[-11,-5],[-6,-25],[-19,-44],[-33,-65],[-18,-61],[-8,-73],[0,-57],[10,-73],[20,-60],[34,-66],[18,-43],[7,-25],[13,-5]], dark);
+      shape([[-19,-45],[-14,-66],[0,-59],[14,-66],[20,-45],[0,-28]], body);
+      face(-48, 7); crest(-38, 5);
+    } else {
+      plate(0, -21, 15, 16, body);
+      shape([[-22,-25],[-11,-44],[12,-43],[24,-25]], light); face(-21, 6);
+    }
+  } else if (kind === 'forge') {
+    const spread = boss ? 29 : 16;
+    for (const sign of [-1, 1]) {
+      plate(sign * spread, -7, boss ? 12 : 8, boss ? 11 : 7, dark);
+      Art.rr(c, sign * spread - 6, boss ? -54 : -33 - 3 * variant, 12, 26, 3, light, ink, 2);
+    }
+    const width = boss ? 53 : 35;
+    Art.rr(c, -width / 2, boss ? -50 : -33, width, boss ? 41 : 28, 5, body, ink, 2);
+    if (boss) {
+      Art.rr(c, -17, -47, 34, 31, 3, dark, ink, 2);
+      for (const x of [-9, 0, 9]) Art.rr(c, x - 2, -36, 4, 13, 2, glow);
+      crest(-52, 7);
+    } else face(-22, 6);
+  } else if (kind === 'sky') {
+    for (const sign of [-1, 1]) {
+      const sway = Math.sin(t * 5 + variant) * 5;
+      const tip = boss ? 46 : 30 + variant * 2;
+      shape([[0,-29],[sign * tip,-40 + sway],[sign * (tip - 12),-14],[sign * 8,-10]], light);
+      shape([[0,-28],[sign * (tip - 7),-37 + sway],[sign * 13,-15]], dark);
+    }
+    if (boss) {
+      orbit(43, -37, col);
+      shape([[0,-76],[23,-48],[18,-19],[0,-4],[-18,-19],[-23,-48]], body);
+      shape([[0,-63],[14,-44],[0,-26],[-14,-44]], dark);
+      face(-43, 5); crest(-19, 5);
+    } else {
+      shape([[0,-45],[17,-26],[0,-11],[-17,-26]], body); face(-26, 6);
+    }
+  } else {
+    if (boss) {
+      orbit(43, -34, light); orbit(32, -48, light);
+      for (const sign of [-1, 1]) shape([[sign * 16,-39],[sign * 31,-63],[sign * 39,-44],[sign * 28,-29]], dark);
+      shape([[0,-79],[22,-57],[15,-27],[0,-12],[-15,-27],[-22,-57]], body);
+      shape([[0,-68],[14,-53],[0,-36],[-14,-53]], dark);
+      face(-53, 5); crest(-28, 7);
+    } else {
+      orbit(22 + variant, -25, light);
+      shape([[0,-47],[18,-30],[14,-12],[0,-7],[-14,-12],[-18,-30]], body);
+      face(-28, 6);
+    }
+  }
+}
+
+function drawBeaconStation(c, x, y, col, lit, t) {
+  Art.ell(c, x, y + 3, 16, 4, 'rgba(20,25,35,.35)');
+  Art.rr(c, x - 11, y - 25, 22, 28, 3, '#49435b', '#202235', 2);
+  Art.rr(c, x - 17, y - 42, 34, 24, 4, '#686888', '#202235', 2);
+  Art.ell(c, x, y - 31, 9, 8, lit ? col : '#303244', '#25243a', 1);
+  if (lit) Art.sparkle(c, x + 10, y - 43, t, .5);
+  else Art.rr(c, x - 1.5, y - 36, 3, 7, 1.5, '#ffcf77');
+}
+
+function drawBeaconArena(c, kind, pal, t) {
+  c.save();
+  for (let i = 0; i < 12; i++) {
+    const x = i * 93 - 20, offset = Math.sin(i * 1.9) * 30;
+    c.fillStyle = pal.hill;
+    if (kind === 'marsh') {
+      c.fillRect(x, 242 + offset, 7, 84 - offset);
+      Art.ell(c, x + 3, 242 + offset, 7, 18, pal.g2);
+    } else if (kind === 'canopy') {
+      c.fillRect(x - 14, 145, 26, 210);
+      Art.ell(c, x, 154 + offset, 90, 42, pal.hill);
+    } else if (kind === 'forge') {
+      Art.rr(c, x - 16, 142 + offset, 37, 172 - offset, 8, pal.hill);
+      Art.rr(c, x - 9, 227 + offset, 22, 5, 2, '#ff9d57');
+    } else if (kind === 'sky') {
+      Art.ell(c, x + Math.sin(t * .3 + i) * 10, 216 + offset, 113, 22, i % 2 ? '#a8c9eb' : '#c3ddf1');
+    } else {
+      Art.ell(c, x, 120 + (i * 67 % 124), 2, 2, '#e8c9ff');
+      if (i % 3 === 0) Art.rr(c, x, 221 + offset, 16, 113, 7, pal.hill);
+    }
+  }
+  c.fillStyle = pal.path;
+  c.globalAlpha = kind === 'star' ? .35 : .27;
+  c.fillRect(0, 343, W, kind === 'forge' ? 32 : 69);
+  c.restore();
+}
+const FINALE_DURATION = 60;
+const FINALE_SCENES = [
+  { at: 0, chapter: 1, world: 'hub', title: 'Two chapters, one team', caption: 'A hero and their first Lumi set out from Hearthome.' },
+  { at: 5, chapter: 1, world: 'w1', caption: 'In Numberwood, the team won their first Knowledge Crystal.' },
+  { at: 8, chapter: 1, world: 'w2', caption: 'At Coral Cove, the villagers got their memories back.' },
+  { at: 11, chapter: 1, world: 'w3', caption: 'Up the icy summit, the team kept climbing.' },
+  { at: 14, chapter: 1, world: 'w4', caption: 'The desert guardian yielded the fourth crystal.' },
+  { at: 17, chapter: 1, world: 'w5', caption: 'Five crystals opened the Fog Citadel.' },
+  { at: 19.5, chapter: 1, world: 'w6', caption: 'Wick tried again. The Great Lantern lit up.' },
+  { at: 22, chapter: 2, world: 'c2w1', caption: 'They read the tide and won back the marsh bell.' },
+  { at: 26, chapter: 2, world: 'c2w2', caption: 'They fixed the trail signs and found the Arborist’s clue.' },
+  { at: 30, chapter: 2, world: 'c2w4', caption: 'They reset the rail yard and recovered the regulator.' },
+  { at: 34, chapter: 2, world: 'c2w5', caption: 'They read the wind and crossed the rope bridges.' },
+  { at: 38.5, chapter: 2, world: 'c2w3', caption: 'They aligned the lenses and tested the relay with the Astronomer.' },
+  { at: 44, chapter: 2, kind: 'team', title: 'Your Lumi team', caption: 'Their levels, forms and names tell the story of how far they’ve come.' },
+  { at: 56, chapter: 2, world: BEACON_VILLAGE, kind: 'end', title: 'Chapter 2 complete', caption: 'The Great Lantern shines. All five beacons answer Lantern Quay.' },
+];
+
+async function playFinale() {
+  if (G.finale || !firstChapterDone() || !CHAPTER_TWO.every(id => S.bosses[id])) return;
+  save();
+  const previous = { mode: G.mode, busy: G.busy, focus: document.activeElement };
+  const f = G.finale = { elapsed: 0, scene: null, page: -1, last: null, paused: false, done: false,
+    party: [activeLumi(), ...S.party.filter(l => l !== activeLumi())].filter(Boolean).map(l => ({ ...l })) };
+  G.mode = 'finale'; G.busy = true; G.path = []; G.after = null; showHUD(false);
+  $('finale').hidden = false;
+  $('finaleSkip').hidden = false;
+  $('finalePause').hidden = false;
+  $('finalePause').textContent = 'Pause';
+  $('finaleDone').hidden = true;
+  $('finaleProgress').value = 0;
+  $('finaleTitle').textContent = FINALE_SCENES[0].title;
+  $('finaleRoster').textContent = '';
+  Snd.init();
+  const finished = new Promise(resolve => {
+    const finish = () => resolve();
+    $('finaleDone').onclick = finish;
+    $('finaleSkip').onclick = finish;
+    $('finalePause').onclick = () => {
+      f.paused = !f.paused;
+      f.last = null;
+      $('finalePause').textContent = f.paused ? 'Resume' : 'Pause';
+    };
+    $('finale').onkeydown = event => {
+      if (event.key === 'Escape') { event.preventDefault(); event.stopPropagation(); finish(); }
+    };
+  });
+  $('finaleSkip').focus();
+  await finished;
+  $('finale').hidden = true;
+  G.finale = null;
+  G.mode = previous.mode; G.busy = previous.busy; showHUD(true); updateHUD();
+  if (previous.focus?.isConnected && !previous.focus.closest('[hidden]')) previous.focus.focus();
+  else $('btnQuest').focus();
+}
+
+function stepFinale(c, now) {
+  const f = G.finale;
+  if (!f.paused && !document.hidden && f.last !== null) {
+    f.elapsed = Math.min(FINALE_DURATION, f.elapsed + Math.max(0, now - f.last) / 1000);
+  }
+  f.last = f.paused || document.hidden ? null : now;
+  const scene = FINALE_SCENES.findLast(shot => shot.at <= f.elapsed);
+  if (scene !== f.scene) {
+    f.scene = scene;
+    $('finaleChapter').textContent = scene.chapter === 1 ? 'Chapter 1 · The Great Lantern' : 'Chapter 2 · The Sleeping Beacons';
+    $('finaleTitle').textContent = scene.title || WORLDS[scene.world].name;
+    $('finaleCaption').textContent = scene.caption;
+  }
+  $('finaleProgress').value = f.elapsed;
+  drawFinaleScene(c, scene, f);
+  if (f.elapsed >= FINALE_DURATION && !f.done) {
+    f.done = true;
+    $('finaleSkip').hidden = true;
+    $('finalePause').hidden = true;
+    $('finaleDone').hidden = false;
+    $('finaleDone').focus();
+  }
+}
+document.addEventListener('visibilitychange', () => { if (G.finale) G.finale.last = null; });
+
+function drawFinaleScene(c, scene, f) {
+  const t = REDUCED ? 0 : Math.min(f.elapsed, FINALE_DURATION - .01);
+  if (scene.kind === 'team') { drawFinaleTeam(c, f, t); return; }
+  const { world } = scene;
+  drawBattleBackdrop(c, world, t);
+  const color = WORLDS[world].crystal || '#ffd88c';
+  if (scene.kind === 'end') {
+    c.fillStyle = '#397e8e'; c.fillRect(0, 319, W, 221);
+    c.fillStyle = '#8b6349'; c.fillRect(0, 348, W, 57);
+    for (let x = 0; x < W; x += 41) Art.rr(c, x, 348, 38, 54, 3, '#b48660');
+    lantern(c, W / 2, 374, 1.9, true, false);
+    CHAPTER_TWO.forEach((id, i) => {
+      const x = 215 + i * 130, y = 192 + Math.abs(i - 2) * 26;
+      Art.crystal(c, x, y, 18, WORLDS[id].crystal, t);
+    });
+  } else {
+    const hero = heroLook({ badge: true, sceneArt: true, t, mood: 'happy' });
+    Art.hero(c, 250, 378, 1.6, hero);
+    const lumi = (scene.at === 0 ? S.party[0] : f.party[0]);
+    if (lumi) Art.lumi(c, SPECIES[lumi.sp], 384, 382, 1.65, t, scene.at === 0 ? false : isEvo(lumi), false);
+    const boss = WORLDS[world].boss;
+    if (boss) Art.fog(c, { ...boss, boss: true }, 690, 361, 2.2, t);
+    if (world === 'w6') lantern(c, W / 2 + 28, 304, 1.25, true, false);
+    else if (world !== 'hub') Art.crystal(c, 520, 206, 22, color, t);
+    if (world === 'hub') lantern(c, 690, 335, 1.35, false, false);
+  }
+  if (!REDUCED) {
+    c.fillStyle = `rgba(18,13,25,${Math.max(0, 0.55 - (f.elapsed - scene.at) * 2)})`;
+    c.fillRect(0, 0, W, H);
+  }
+}
+
+function drawFinaleTeam(c, f, t) {
+  const bg = c.createLinearGradient(0, 0, W, H);
+  bg.addColorStop(0, '#244059'); bg.addColorStop(1, '#34254f');
+  c.fillStyle = bg; c.fillRect(0, 0, W, H);
+  const perPage = Math.max(6, Math.ceil(f.party.length / 3));
+  const pages = Math.max(1, Math.ceil(f.party.length / perPage));
+  const page = Math.min(pages - 1, Math.floor((f.elapsed - 44) / (12 / pages)));
+  const sincePage = f.elapsed - 44 - page * (12 / pages);
+  const roster = f.party.slice(page * perPage, (page + 1) * perPage);
+  if (f.page !== page) {
+    f.page = page;
+    $('finaleRoster').textContent = roster.map(l => `${lumiName(l)}, ${speciesName(l)}, level ${l.lv}`).join('. ');
+  }
+  const cols = Math.max(1, Math.min(roster.length, Math.max(3, Math.ceil(roster.length / 3))));
+  const rows = Math.ceil(roster.length / cols);
+  const width = Math.min(240, 880 / cols - 10), height = Math.min(150, 330 / Math.max(1, rows) - 10);
+  const size = Math.min(1.18, height / 120, width / 140);
+  roster.forEach((l, i) => {
+    const row = Math.floor(i / cols), rowCount = Math.min(cols, roster.length - row * cols);
+    const x = W / 2 + (i % cols - (rowCount - 1) / 2) * (width + 10);
+    const y = 254 + (row - (rows - 1) / 2) * (height + 10);
+    const evolved = isEvo(l), sp = SPECIES[l.sp];
+    Art.rr(c, x - width / 2, y - height / 2, width, height, 11, '#191b36', evolved ? '#f5bc78' : '#727997', 2);
+    if (evolved) Art.star(c, x - width / 2 + 12, y - height / 2 + 12, 5, '#ffe19a');
+    const glow = !REDUCED && evolved && sincePage < 1.15;
+    if (glow) {
+      const amount = clamp((sincePage - .25) / .65, 0, 1);
+      c.save(); c.globalAlpha = 1 - amount;
+      Art.lumi(c, sp, x, y + height / 2 - 39, size, t, false, false);
+      c.globalAlpha = amount;
+      Art.lumi(c, sp, x, y + height / 2 - 39, size, t, true, false);
+      c.restore();
+    } else Art.lumi(c, sp, x, y + height / 2 - 39, size, t, evolved, false);
+    c.textAlign = 'center'; c.fillStyle = '#fff5de'; c.font = '800 17px system-ui';
+    c.fillText(lumiName(l), x, y + height / 2 - 22, width - 8);
+    c.font = '700 12px system-ui'; c.fillStyle = '#d0def5';
+    c.fillText(`${speciesName(l)} · Lv ${l.lv}`, x, y + height / 2 - 7, width - 8);
+  });
 }
 let DPR = 1;
 function fit() {
@@ -3358,15 +4642,23 @@ window.__test = {
     if (dlg) return advanceDialog();
     if (panelOpen()) { const f = $('btnFinish'); if (f) return f.click(); return closePanel(); }
     if (G.busy) return;
-    if (G.mode === 'battle') { if (G.B.lock) return; const l = activeLumi(); let best = 0; for (let t = 0; t < knownMoves(l); t++) if (!G.B.rest[t]) best = t; if(G.B.phase==='lumi')doMove('skill',best);else if(G.B.phase==='combo')doMove('end');else {let h=0;for(let i=0;i<5;i++)if(S.lv>=MOVE_LV[i]&&!G.B.heroRest[i])h=i;doMove('strike',h);} return; }
+    if (G.mode === 'battle') { if (G.B.lock) return; const l = activeLumi(); let best = 0; for (let t = 0; t < knownMoves(l); t++) if (!G.B.rest[t]) best = t; if (movePower(l, best) * elemMult(SPECIES[l.sp].el, G.B.e.el) > heroAtk()) doMove('skill', best); else doMove('strike'); return; }
     if (G.mode === 'world') {
+      if (G.world === BEACON_VILLAGE) {
+        const next = CHAPTER_TWO.find(id => !S.bosses[id] && worldUnlocked(id));
+        if (next) return teleport(next);
+      }
       if (G.world === 'hub') { if (!S.metElder) return interact(G.ents.find(e => e.role === 'elder')); const nx = WORLD_ORDER.find(id => !S.bosses[id]); if (nx) return teleport(nx); return; }
       const q = S.quests[G.world], giver = G.ents.find(e => e.role === 'giver');
       if (S.bosses[G.world]) return teleport('hub');
       if (!q.accepted) return interact(giver);
       const chest = G.ents.find(e => (e.type === 'chest' && !e.open) || (e.type === 'hidden' && !e.gone)); if (chest) return openChest(chest, chest.type === 'hidden');
+      if (chapterTwo(G.world)) {
+        const station = G.ents.find(e => e.type === 'station' && !q.stations?.[e.id]);
+        if (station) return interact(station);
+      }
       if (S.hp < maxHP() * 0.4) { S.hp = maxHP(); }
-      const fogE = G.ents.find(e => e.type === 'fog' && !e.gone); if (q.kills < 3 && fogE) return interact(fogE);
+      const fogE = G.ents.find(e => e.type === 'fog' && !e.gone); if (q.kills < (chapterTwo(G.world) ? 2 : 3) && fogE) return interact(fogE);
       const boss = G.ents.find(e => e.type === 'boss' && !e.gone); if (boss) return interact(boss);
     }
   },
@@ -3378,6 +4670,6 @@ requestAnimationFrame(frame);
 </script>
 
 <!-- version badge: bump data-v on every update -->
-<div id="kaVer" data-v="0.7" data-d="2026-11-28" style="position:fixed;left:8px;bottom:6px;z-index:2147483000;pointer-events:none;font:700 11px/1.2 system-ui,sans-serif;color:#000;opacity:.7;background:#fffc;padding:3px 8px;font-size:12px;border-radius:999px">v0.7 · 2026-11-28</div>
+<div id="kaVer" data-v="0.7" data-d="2026-12-04" style="position:fixed;left:8px;bottom:6px;z-index:2147483000;pointer-events:none;font:700 11px/1.2 system-ui,sans-serif;color:#000;opacity:.7;background:#fffc;padding:3px 8px;font-size:12px;border-radius:999px">v0.7 · 2026-12-04</div>
 <script>(function(){var e=document.getElementById('kaVer');function go(){setTimeout(function(){if(e)e.style.display='none';},400);removeEventListener('pointerdown',go,true);}addEventListener('pointerdown',go,true);})();</script>
 </body></html>

@@ -152,6 +152,8 @@ h3 { font: 800 13px var(--font-b); letter-spacing: .08em; text-transform: upperc
 #qSub { font-size: 26px; font-weight: 700; color: var(--violet); }
 #qText { font-size: 25px; font-weight: 800; line-height: 1.28; text-align: center; text-wrap: balance; }
 #qChoices { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+#qChoices.beacon-choices.order .choice { font-size: 20px; }
+#qReadFull { flex: none; padding: 5px 10px; }
 #qChoices.order { grid-template-columns: repeat(5, 1fr); }
 .choice { position: relative; min-height: 64px; background: #fff; border: 4px solid var(--ink); border-radius: 16px; box-shadow: 0 5px 0 var(--ink); font-size: 24px; font-weight: 800; padding: 6px 12px; color: var(--ink); font-variant-numeric: tabular-nums; }
 #qChoices.zh .choice { font-size: 32px; font-family: "PingFang TC", "Noto Sans TC", "Microsoft JhengHei", "Heiti TC", var(--font-b); }
@@ -269,3 +271,23 @@ button.armed { outline: 4px solid var(--gold); outline-offset: 3px; animation: a
 
 .m-combo { background: #4e3e72; border-color: #e7c67c; }
 .combo-icon { color: #ffe3a0; line-height: 34px; font-size: 33px !important; }
+
+#finale {
+  position: absolute; inset: 0; z-index: 12; pointer-events: auto;
+  display: flex; flex-direction: column; justify-content: space-between;
+  color: #fff8e9;
+}
+.finale-head, .finale-foot {
+  padding: 18px 30px; background: linear-gradient(#150f23ed, #150f2340);
+}
+.finale-head { display: flex; justify-content: space-between; align-items: flex-start; gap: 20px; }
+.finale-head h2 { margin: 2px 0 0; font: 400 34px var(--font-d); }
+#finaleChapter { font-weight: 900; color: #ffdaa0; }
+.finale-foot { background: linear-gradient(0deg, #150f23f5, #150f2375); }
+#finaleCaption { margin: 0 0 9px; text-align: center; font-size: 21px; font-weight: 800; }
+.finale-controls { display: flex; gap: 12px; align-items: center; }
+.finale-controls progress { flex: 1; height: 7px; accent-color: #ffce84; }
+.finale-visually-hidden {
+  position: absolute; width: 1px; height: 1px; padding: 0; overflow: hidden;
+  clip-path: inset(50%); white-space: nowrap;
+}

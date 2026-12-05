@@ -58,8 +58,8 @@ function addXP(n) {
   if (up) { S.hp = maxHP(); setMood('happy', 3); Snd.play('level'); toast(`⭐ ${KIDS[S.kid].name} reached Level ${S.lv}! Health restored.`); burst(W / 2, 120, '#ffe066', 30); }
   return up;
 }
-function addLumiXP(n) {
-  const l = activeLumi(); if (!l) return; const was = isEvo(l), knew = knownMoves(l); l.xp += n;
+function addLumiXP(n, l = activeLumi()) {
+  if (!l) return; const was = isEvo(l), knew = knownMoves(l); l.xp += n;
   while (l.xp >= lumiNeed(l.lv)) { l.xp -= lumiNeed(l.lv); l.lv++; toast(`🐾 ${lumiName(l)} grew to Level ${l.lv}!`); }
   for (let t = knew; t < knownMoves(l); t++) { Snd.play('level'); toast(`💥 ${lumiName(l)} learned ${MOVES[l.sp][t]}!`); (G.learned = G.learned || []).push([lumiName(l), MOVES[l.sp][t], t]); }
   if (!was && isEvo(l)) (G.evolved = G.evolved || []).push({ sp: l.sp, nick: l.nick }); // the evolution scene plays after the battle
@@ -117,7 +117,7 @@ let armed = null, armedHint = false;
 document.addEventListener('click', ev => {
   if (!S || !S.readBtns || G.mode === 'title') return;
   const b = ev.target.closest && ev.target.closest('button'); if (!b || b.disabled) return;
-  if (['dlgNext', 'panelClose', 'qNext', 'crBack'].includes(b.id) || b.classList.contains('choice') || ev.target.closest('[data-say]')) return;
+  if (['dlgNext', 'panelClose', 'qNext', 'qReadFull', 'crBack'].includes(b.id) || b.hasAttribute('data-camp-direct') || b.classList.contains('choice') || ev.target.closest('[data-say]')) return;
   if (armed === b) { armed.classList.remove('armed'); armed = null; return; }
   ev.preventDefault(); ev.stopImmediatePropagation();
   let label = b.getAttribute('aria-label') || b.innerText;

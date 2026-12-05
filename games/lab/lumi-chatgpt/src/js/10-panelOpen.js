@@ -15,7 +15,8 @@ function updateHUD() {
   $('hudName').textContent = `${heroName(S)} · Lv ${S.lv}`; $('hudName').style.background = KIDS[S.kid].col;
   $('hudHP').style.width = clamp(S.hp / maxHP() * 100, 0, 100) + '%'; $('hudHPt').textContent = `${Math.max(0, S.hp)} / ${maxHP()}`;
   $('hudXP').style.width = (S.xp / xpNeed(S.lv) * 100) + '%';
-  $('hudGold').textContent = S.gold; $('hudCrys').textContent = `${S.crystals.length}/5`;
+  $('hudGold').textContent = S.gold; $('hudCrys').textContent = chapterTwo(G.world)
+    ? `${CHAPTER_TWO.filter(id => S.bosses[id]).length}/${CHAPTER_TWO.length}` : `${S.crystals.length}/5`;
   renderSoundButtons();
 }
 function showHUD(on) { $('hud').hidden = !on; }
@@ -24,15 +25,18 @@ function showHUD(on) { $('hud').hidden = !on; }
 const SOLID_TILES = 'TWRH';
 function loadWorld(id, quiet) {
   const w = WORLDS[id]; G.world = id; G.ents = []; G.grid = []; G.path = []; G.after = null; G.walking = false; G.grace = 3;
-  let ci = 0, fi = 0, vi = 0, start = null;
+  let ci = 0, fi = 0, vi = 0, ai = 0, start = null;
   const q = S.quests[id] || (S.quests[id] = { kills: 0, accepted: false });
   w.map.forEach((row, y) => {
     const out = [];
     [...row].forEach((ch, x) => {
       let t = ch;
       if (ch === 'C' || ch === 'c') { const key = id + ':' + ci, loot = w.chests[ci]; ci++; if (ch === 'C') G.ents.push({ type: 'chest', x, y, key, loot, open: !!S.chests[key], solid: true }); else if (!S.chests[key]) G.ents.push({ type: 'hidden', x, y, key, loot, ph: Math.random() }); t = '.'; }
-      else if (ch === 'G') { G.ents.push({ type: 'gate', x, y }); if (id !== 'hub') start = [x + 1, y]; t = ','; }
+      else if (ch === 'G') { G.ents.push({ type: 'gate', x, y }); if (id !== 'hub' && id !== BEACON_VILLAGE) start = [x + 1, y]; t = ','; }
       else if (ch === 'P') { start = [x, y]; t = ','; }
+      else if (ch === 'A') { G.ents.push({ type: 'station', x, y, id: ai++, solid: true }); t = ','; }
+      else if (ch === 'V') { G.ents.push({ type: 'npc', role: 'quay', x, y, solid: true, v: { name: 'Wick', col: '#7950f2', hair: '#343a40', mark: '!' } }); t = ','; }
+      else if (ch === 'J') { G.ents.push({ type: 'npc', role: 'games', x, y, solid: true, v: { name: 'Camp Games', col: '#fc9a48', hair: '#683b29', mark: '🎣' } }); t = '.'; }
       else if (ch === 'N') { G.ents.push({ type: 'npc', role: 'giver', x, y, solid: true, v: Object.assign({ ph: 1 }, w.giver) }); t = '.'; }
       else if (ch === 'n') { const v = w.villagers[vi++ % w.villagers.length]; G.ents.push({ type: 'npc', role: 'chat', x, y, solid: true, v: Object.assign({ ph: vi * 2 }, v), li: 0 }); t = '.'; }
       else if (ch === 'S') { G.ents.push({ type: 'npc', role: 'shop', x, y, solid: true, v: { name: 'Shopkeeper Brom', col: '#e8590c', hair: '#5c3d2e', hat: 'shop', ph: 0, mark: '🛒' } }); t = '.'; }
@@ -41,14 +45,14 @@ function loadWorld(id, quiet) {
       else if (ch === 'L') { G.ents.push({ type: 'npc', role: 'elder', x, y, solid: true, v: { name: 'Elder Lumen', col: '#7048e8', hair: '#adb5bd', hat: 'elder', ph: 3 } }); t = '.'; }
       else if (ch === 'E') { const f = w.fogs[fi++ % w.fogs.length]; G.ents.push({ type: 'fog', x, y, solid: true, def: Object.assign({ ph: fi * 1.7 }, f) }); t = '.'; }
       else if (ch === 'B') { if (S.bosses[id] && LORE[id].was) G.ents.push(restoredNpc(id, x, y)); if (!S.bosses[id]) G.ents.push({ type: 'boss', x, y, solid: true, def: Object.assign({ boss: true, ph: 0 }, w.boss) }); t = '.'; }
-      else if (ch === 'F') { if (!S.bosses[id] && q.kills < 3) G.ents.push({ type: 'wall', x, y, solid: true }); t = '.'; }
+      else if (ch === 'F') { if (!S.bosses[id] && (chapterTwo(id) ? !beaconGateReady(id) : q.kills < 3)) G.ents.push({ type: 'wall', x, y, solid: true }); t = '.'; }
       out.push(t);
     });
     G.grid.push(out);
   });
   G.px = start[0]; G.py = start[1]; G.fx = G.px; G.fy = G.py;
   G.mode = 'world'; showHUD(true); updateHUD(); $('battle').hidden = true;
-  if (!quiet) toast(`${w.icon || '🏡'} ${w.name}` + (w.subject !== 'mix' ? ` · ${Q.SUBJECTS[w.subject].name}` : ''));
+  if (!quiet) toast(`${w.icon || '🏡'} ${w.name}` + (Q.SUBJECTS[w.subject] ? ` · ${Q.SUBJECTS[w.subject].name}` : ''));
   snapCam();
 }
 // After a boss is beaten, the person the Fog had changed stands in its place.
@@ -108,13 +112,21 @@ function onStep() {
 async function interact(e) {
   if (G.busy) return; G.path = [];
   if (e.type === 'chest') { if (!e.open) openChest(e); return; }
+  if (e.type === 'station') { await checkBeaconStation(e); return; }
   if (e.type === 'mirror') { openMirror(); return; }
-  if (e.type === 'wall') { const q = S.quests[G.world]; await say(`A wall of fog blocks the way. Defeat ${3 - q.kills} more Fog creature${3 - q.kills === 1 ? '' : 's'} to clear it.`); return; }
+  if (e.type === 'wall') { if (chapterTwo(G.world)) { await say(beaconGateHint(G.world), 'Wick'); return; } const q = S.quests[G.world]; await say(`A wall of fog blocks the way. Defeat ${3 - q.kills} more Fog creature${3 - q.kills === 1 ? '' : 's'} to clear it.`); return; }
   if (e.type === 'fog' || e.type === 'boss') { startBattle(e); return; }
   if (e.type !== 'npc') return;
   const w = WORLDS[G.world], n = KIDS[S.kid].name;
   G.busy = true;
-  if (e.role === 'chat') {
+  if (e.role === 'quay') {
+    await say([
+      'Welcome to Lantern Quay. The Great Lantern is shining, but five beacons beyond the harbor have stopped answering.',
+      'Someone at the Starwell closed the relay. Let’s find out why. Start at Reedglass Marsh and repair both stations in each land.',
+      'The gate on the pier opens the way. Brom, Rosa and the camp games are here whenever you need a break.',
+    ], 'Wick');
+  } else if (e.role === 'games') { G.busy = false; await campGames(); return; }
+  else if (e.role === 'chat') {
     const nw = (VILLAGER_NEWS[e.v.name] || []).find(([id]) => S.bosses[id] && !S.news[e.v.name + id]);
     if (nw) { S.news[e.v.name + nw[0]] = 1; save(); setMood('happy', 3); await say(nw[1], e.v.name); }
     else if (S.bosses[G.world] && VILLAGER_SAVED[e.v.name]) await say(VILLAGER_SAVED[e.v.name], e.v.name);
@@ -122,7 +134,7 @@ async function interact(e) {
   }
   else if (e.role === 'elder') {
     if (!S.metElder) { await say(STORY.elderFirst(n), e.v.name); S.metElder = true; save(); }
-    else if (S.won) await say([`The Great Lantern shines again, thanks to you, ${n}.`, 'Wick is my student again. He gets things wrong every day now, and laughs about it.'], e.v.name);
+    else if (S.won) await say([`The Great Lantern shines again, thanks to you, ${n}.`, 'Wick is waiting at Lantern Quay. Take the gate to meet him and begin Chapter 2.'], e.v.name);
     else if (S.crystals.length === 5 && !S.elderTold) { setMood('sad', 6); await say(ELDER_CONFESS, e.v.name); S.elderTold = true; save(); }
     else { const nx = WORLD_ORDER.find(id => !S.bosses[id]); await say([`You hold ${S.crystals.length} of 5 Knowledge Crystals.`, `Your next adventure is in ${WORLDS[nx].name}. Use the gate behind me.`], e.v.name); }
   }
@@ -130,8 +142,11 @@ async function interact(e) {
   else if (e.role === 'shop') { G.busy = false; await shopPanel(); return; }
   else if (e.role === 'giver') {
     const q = S.quests[G.world];
-    if (S.bosses[G.world]) await say(`Thank you, ${n}! ${w.name} remembers everything again.`, e.v.name);
-    else if (!q.accepted) { await say([w.problem, `Please help us, ${n}! Defeat 3 Fog creatures to clear the fog wall.`, `Then beat ${w.boss.name} to win back our Knowledge Crystal.`], e.v.name); q.accepted = true; save(); }
+    if (chapterTwo(G.world)) {
+      await say(S.bosses[G.world] ? 'The beacon is answering Lantern Quay.' : [...LORE[G.world].brief, beaconGateHint(G.world)], 'Wick');
+      q.accepted = true; save();
+    } else if (S.bosses[G.world]) await say(`Thank you, ${n}! ${w.name} remembers everything again.`, e.v.name);
+    else if (!q.accepted) { await say([w.problem, `Please help us, ${n}! Defeat 3 Fog creatures to clear the fog wall.`, `Then beat ${w.boss.name} to ${chapterTwo(G.world) ? "relight the beacon" : "win back our Knowledge Crystal"}.`], e.v.name); q.accepted = true; save(); }
     else if (q.kills < 3) await say(`You have cleared ${q.kills} of 3 Fog creatures. Keep going!`, e.v.name);
     else await say(`The fog wall is gone! ${w.boss.name} is waiting. Be brave!`, e.v.name);
   }

@@ -60,13 +60,21 @@ window.__test = {
     if (G.busy) return;
     if (G.mode === 'battle') { if (G.B.lock) return; const l = activeLumi(); let best = 0; for (let t = 0; t < knownMoves(l); t++) if (!G.B.rest[t]) best = t; if (movePower(l, best) * elemMult(SPECIES[l.sp].el, G.B.e.el) > heroAtk()) doMove('skill', best); else doMove('strike'); return; }
     if (G.mode === 'world') {
+      if (G.world === BEACON_VILLAGE) {
+        const next = CHAPTER_TWO.find(id => !S.bosses[id] && worldUnlocked(id));
+        if (next) return teleport(next);
+      }
       if (G.world === 'hub') { if (!S.metElder) return interact(G.ents.find(e => e.role === 'elder')); const nx = WORLD_ORDER.find(id => !S.bosses[id]); if (nx) return teleport(nx); return; }
       const q = S.quests[G.world], giver = G.ents.find(e => e.role === 'giver');
       if (S.bosses[G.world]) return teleport('hub');
       if (!q.accepted) return interact(giver);
       const chest = G.ents.find(e => (e.type === 'chest' && !e.open) || (e.type === 'hidden' && !e.gone)); if (chest) return openChest(chest, chest.type === 'hidden');
+      if (chapterTwo(G.world)) {
+        const station = G.ents.find(e => e.type === 'station' && !q.stations?.[e.id]);
+        if (station) return interact(station);
+      }
       if (S.hp < maxHP() * 0.4) { S.hp = maxHP(); }
-      const fogE = G.ents.find(e => e.type === 'fog' && !e.gone); if (q.kills < 3 && fogE) return interact(fogE);
+      const fogE = G.ents.find(e => e.type === 'fog' && !e.gone); if (q.kills < (chapterTwo(G.world) ? 2 : 3) && fogE) return interact(fogE);
       const boss = G.ents.find(e => e.type === 'boss' && !e.gone); if (boss) return interact(boss);
     }
   },

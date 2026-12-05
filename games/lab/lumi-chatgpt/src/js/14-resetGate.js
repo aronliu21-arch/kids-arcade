@@ -144,10 +144,11 @@ function drawCreator(c) {
 // ---------- loop ----------
 function mini2(el, draw) { const d = DPR; if (el.width !== 72 * d) { el.width = 72 * d; el.height = 72 * d; } const c = el.getContext('2d'); c.setTransform(d, 0, 0, d, 0, 0); c.clearRect(0, 0, 72, 72); draw(c); }
 // Which track fits what is on screen right now.
-const WORLD_MUSIC = { hub: 'village', w1: 'march', w2: 'starry', w3: 'starry', w4: 'march', w5: 'lantern', w6: 'mystery' };
+const WORLD_MUSIC = { hub: 'village', w1: 'march', w2: 'starry', w3: 'starry', w4: 'march', w5: 'lantern', w6: 'mystery', c2w1: 'starry', c2w2: 'lantern', c2w3: 'mystery', c2w4: 'march', c2w5: 'starry', [BEACON_VILLAGE]: 'village' };
 function musicNow() {
   if (G.mode === 'title') return G.intro.state === 'wait' ? null : 'anthem';
   if (G.mode === 'evolve') return null;
+  if (G.mode === 'finale') return G.finale.elapsed < 56 ? 'lantern' : 'anthem';
   if (G.mode === 'create' || G.breakOn) return 'box';
   if (G.mode === 'ending') return G.end && G.end.scene >= 2 ? 'anthem' : 'mystery';
   if (G.mode === 'battle' && G.B) return G.B.e.boss ? 'mystery' : 'battle';
@@ -158,11 +159,12 @@ function frame(ts) {
   const dt = Math.min(0.05, (ts - lastTs) / 1000 || 0); lastTs = ts; G.t += dt;
   for (let i = tweens.length - 1; i >= 0; i--) { const tw = tweens[i]; tw.t += dt; tw.fn(Math.min(1, tw.t / tw.dur)); if (tw.t >= tw.dur) { tweens.splice(i, 1); tw.res(); } }
   stepParts(dt);
-  Snd.setMusic(musicNow()); Snd.duck(QS ? 0.4 : 1);
+  Snd.setMusic(musicNow()); Snd.duck(window.speechSynthesis?.speaking ? 0.12 : QS ? 0.38 : 1);
   ctx.setTransform(DPR, 0, 0, DPR, 0, 0);
   if (G.mode === 'title') { if (G.intro.state === 'play') { G.intro.t += dt; if (G.intro.t > 6.2) showMenu(); } drawTitle(ctx); }
   else if (G.mode === 'create') drawCreator(ctx);
   else if (G.mode === 'evolve' && G.evo) { G.evo.k += dt * (G.fast ? 30 : 1); Evolve.draw(ctx, G.evo.st, Math.min(G.evo.k, Evolve.DURATION + 2), dt, n => { if (n === 'rise') Snd.play('warp'); if (n === 'reveal') { Snd.play('capture'); setTimeout(() => Snd.play('level'), 350); } }); if (G.evo.k > Evolve.DURATION + 1.2 && G.evo.done) { const d = G.evo.done; G.evo.done = null; d(); } }
+  else if (G.mode === 'finale') stepFinale(ctx, ts);
   else if (G.mode === 'ending' && G.end) { drawEnding(ctx); drawParts(ctx); }
   else if (G.mode === 'world') { if (held && !G.path.length) worldKey(held[0], held[1]); stepWorld(dt); drawWorld(ctx); drawParts(ctx); }
   if (QS && S) mini2($('qFace'), c => Art.hero(c, 36, 106, 1.05, heroLook({ glow: false, weapon: null, cls: null, cape: null })));
