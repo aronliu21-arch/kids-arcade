@@ -256,7 +256,7 @@ const GAMES = [
   {zh:[["音","ㄧㄣ"],["樂","ㄩㄝˋ"],["積","ㄐㄧ"],["木","ㄇㄨˋ"]], en:"Song Blocks", url:"games/lab/song-blocks/", kids:["tester"], color:"#5f3dc4", icon:"lab"},
   {zh:[["小","ㄒㄧㄠˇ"],["小","ㄒㄧㄠˇ"],["鋼","ㄍㄤ"],["琴","ㄑㄧㄣˊ"],["家","ㄐㄧㄚ"]], en:"Piano Pals", url:"games/lab/piano/", release:"3.36", kids:["nora","lucas","tester"], color:"#7048e8", icon:"piano"},
   {zh:[["小","ㄒㄧㄠˇ"],["劉","ㄌㄧㄡˊ"],["畫","ㄏㄨㄚˋ"],["家","ㄐㄧㄚ"]], en:"Idea Studio", url:"games/lab/idea-studio/", kids:["tester"], color:"#f59f00", icon:"doodle"},
-  {zh:[["卡","ㄎㄚˇ"],["包","ㄅㄠ"],["開","ㄎㄞ"],["開","ㄎㄞ"]], en:"Card Pack Opener", url:"games/card-pack/", kids:["tester"], color:"#7048e8", icon:"cards"},
+  {zh:[["卡","ㄎㄚˇ"],["包","ㄅㄠ"],["開","ㄎㄞ"],["開","ㄎㄞ"]], en:"Card Pack Opener", url:"games/card-pack/", kids:["nora","lucas","milo","tester"], color:"#7048e8", icon:"cards"},
   {zh:[["四","ㄙˋ"],["驅","ㄑㄩ"],["小","ㄒㄧㄠˇ"],["隊","ㄉㄨㄟˋ"]], en:"Mini 4WD Racers", url:"games/lab/mini4wd/", kids:["tester"], color:"#1c7ed6", icon:"car"},
   {zh:[["故","ㄍㄨˋ"],["事","ㄕˋ"],["工","ㄍㄨㄥ"],["坊","ㄈㄤ"]], en:"Story Maker", url:"games/lab/story-maker/", kids:["nora","lucas","milo"], color:"#e8590c", icon:"lab"},
   {zh:[["故","ㄍㄨˋ"],["事","ㄕˋ"],["工","ㄍㄨㄥ"],["坊","ㄈㄤ"],["經","ㄐㄧㄥ"],["典","ㄉㄧㄢˇ"]], en:"Story Maker Classic", url:"games/lab/story-maker-classic/", kids:["tester"], color:"#a0522d", icon:"lab"},  {zh:[["幼","ㄧㄡˋ"],["晴","ㄑㄧㄥˊ"],["的","˙ㄉㄜ"],["卡","ㄎㄚˇ"],["片","ㄆㄧㄢˋ"],["店","ㄉㄧㄢˋ"]], en:"Nora’s Card Shop", url:"games/card-quest/", kids:["nora"], color:"#7048e8", icon:"cards"},
@@ -424,17 +424,17 @@ document.addEventListener("visibilitychange", () => { const k = location.hash.sl
 const MENU = {
   nora: [
     ["練習變大師 Student to Master", ["games/magic-academy/", "games/question-beasts/", "games/spelling-bees/", "games/calendar-quest/", "games/times-tables/", "https://aronliu21-arch.github.io/math-quest/", "games/kanga-hop/", "games/zhuyin/"]],
-    ["爸爸的遊戲", ["games/lab/piano/", "games/lab/story-maker/", "games/lab/lumi-chatgpt/", "games/lab/wand-art/", "games/runway-sketch/", "https://aronliu21-arch.github.io/drawing-game-/", "games/card-quest/"]],
+    ["爸爸的遊戲", ["games/card-pack/", "games/lab/piano/", "games/lab/story-maker/", "games/lab/lumi-chatgpt/", "games/lab/wand-art/", "games/runway-sketch/", "https://aronliu21-arch.github.io/drawing-game-/", "games/card-quest/"]],
     ["Uncategorized", ["games/dragon-heart/", "games/pitch-smarts/", "games/family-zoo/"]],
   ],
   lucas: [
     ["練習變大師 Student to Master", ["games/question-beasts/", "games/calendar-quest/", "games/sports-stars/", "games/zhuyin/", "games/spelling-bees/", "games/kanga-hop/"]],
-    ["爸爸的遊戲", ["games/lab/piano/", "games/lab/story-maker/", "games/lucas-wand/", "games/runway-lucas/", "https://aronliu21-arch.github.io/drawing-game-/", "games/lab/lumi-chatgpt/", "games/card-quest/"]],
+    ["爸爸的遊戲", ["games/card-pack/", "games/lab/piano/", "games/lab/story-maker/", "games/lucas-wand/", "games/runway-lucas/", "https://aronliu21-arch.github.io/drawing-game-/", "games/lab/lumi-chatgpt/", "games/card-quest/"]],
     ["Uncategorized", ["games/dragon-heart/", "https://aronliu21-arch.github.io/math-quest/", "games/pitch-smarts/"]],
   ],
   milo: [
     ["練習變大師 Student to Master", ["games/question-beasts/"]],
-    ["爸爸的遊戲", ["games/lab/story-maker/", "games/family-zoo/", "games/lab/dino-world/"]],
+    ["爸爸的遊戲", ["games/card-pack/", "games/lab/story-maker/", "games/family-zoo/", "games/lab/dino-world/"]],
     ["Uncategorized", ["games/dragon-heart/", "https://aronliu21-arch.github.io/math-quest/", "games/calendar-quest/", "games/zhuyin/"]],
   ],
   tester: [
