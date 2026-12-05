@@ -1,5 +1,5 @@
 <!doctype html><html><head>
-<script src="../../../voice.js"></script><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
+<script src="../../../tracker.js" data-game="lumi-chatgpt"></script><script src="../../../voice.js"></script><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
 <title>Lumi (Chatgpt)</title>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Lilita+One&family=Nunito:wght@600;700;800;900&display=swap">
 <style>
@@ -3180,7 +3180,7 @@ function askQuestion(subject, label) {
 function drawTries() { $('qTries').textContent = QS.tries === 0 ? '● ●' : '● ○'; }
 function pickAnswer(i) {
   if (!QS || QS.done) return; const q = QS.q, btns = [...$('qChoices').children];
-  const _ka = (ok, given) => { try { try{window.KA && KA.answer({ q: String(q.q), qid: q.id, given, expected: q.type === 'order' ? q.correct.map(j => q.items[j]).join(' → ') : q.choices[q.answer], correct: ok, tryNo: QS.tries + 1, topic: q.type });}catch(e){} } catch (e) {} };
+  const _ka = (ok, given) => { try { try{window.KA && KA.setKid(S.kid);window.KA && KA.answer({ q: String(q.q), qid: q.id, given, expected: q.type === 'order' ? q.correct.map(j => q.items[j]).join(' → ') : q.choices[q.answer], correct: ok, tryNo: QS.tries + 1, topic: q.type });}catch(e){} } catch (e) {} };
   if (q.type === 'order') {
     if (btns[i].classList.contains('locked')) return;
     if (q.unordered ? q.correct.includes(i) : i === q.correct[QS.seq.length]) { if (QS.seq.length + 1 === q.correct.length) _ka(true, q.correct.map(j => q.items[j]).join(' → '));
@@ -5070,6 +5070,6 @@ requestAnimationFrame(frame);
 </script>
 
 <!-- version badge: bump data-v on every update -->
-<div id="kaVer" data-v="0.11" data-d="2026-12-05" style="position:fixed;left:8px;bottom:6px;z-index:2147483000;pointer-events:none;font:700 11px/1.2 system-ui,sans-serif;color:#000;opacity:.7;background:#fffc;padding:3px 8px;font-size:12px;border-radius:999px">v0.11 · 2026-12-05</div>
+<div id="kaVer" data-v="0.12" data-d="2026-12-05" style="position:fixed;left:8px;bottom:6px;z-index:2147483000;pointer-events:none;font:700 11px/1.2 system-ui,sans-serif;color:#000;opacity:.7;background:#fffc;padding:3px 8px;font-size:12px;border-radius:999px">v0.12 · 2026-12-05</div>
 <script>(function(){var e=document.getElementById('kaVer');function go(){setTimeout(function(){if(e)e.style.display='none';},400);removeEventListener('pointerdown',go,true);}addEventListener('pointerdown',go,true);})();</script>
 </body></html>
