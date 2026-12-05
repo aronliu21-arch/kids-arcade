@@ -95,7 +95,7 @@ body{height:auto;padding:max(12px,env(safe-area-inset-top)) 12px 36px}
 
 <div id="gate">
   <div style="font-size:44px">👨</div><h1>Baba only</h1><div class="small muted">Dashboard v1.1</div><div class="sub">爸爸專用 · enter the code</div>
-  <form id="gf"><input id="pin" type="password" inputmode="numeric" autocomplete="off" maxlength="8" aria-label="Code"><br>
+  <form id="gf"><input id="pin" type="password" inputmode="numeric" autocomplete="new-password" maxlength="8" aria-label="Code"><br>
   <button class="btn" type="submit">Open</button></form>
   <div class="err" id="gerr"></div>
   <p><a href="../" class="small muted">← Back to the arcade</a></p>
@@ -154,10 +154,15 @@ $("gf").onsubmit=function(e){e.preventDefault();var pin=$("pin").value.trim();$(
   load(pin,function(d){
     if(!d||!d.ok){$("gerr").textContent=d&&d.error==="pin"?"Wrong code.":d&&d.error==="slow"?"Couldn't load. Check you're online, then try again.":"Couldn't reach the Sheet. Are you online?";
       if(d&&d.error!=="pin"&&!d.ok&&!d.error)$("gerr").textContent="The dashboard isn't set up on the Google side yet.";return;}
-    try{sessionStorage.setItem("babaPin",pin);}catch(e){}
+    activeBabaPin=pin;$("pin").value="";
     D=prep(d);$("gate").hidden=true;$("app").hidden=false;render();});
 };
-try{var sp=sessionStorage.getItem("babaPin");if(sp){$("pin").value=sp;}}catch(e){}
+var activeBabaPin="";
+function clearBabaPassword(){activeBabaPin="";$("pin").value="";try{sessionStorage.removeItem("babaPin");localStorage.removeItem("babaPin");}catch(e){}$("gate").hidden=false;$("app").hidden=true;}
+clearBabaPassword();
+window.addEventListener("pagehide",clearBabaPassword);
+window.addEventListener("pageshow",function(e){if(e.persisted)clearBabaPassword();});
+document.addEventListener("visibilitychange",function(){if(document.hidden)clearBabaPassword();});
 
 function prep(d){
   var rows=function(a,cols){return(a||[]).map(function(r){var o={};cols.forEach(function(c,i){o[c]=r[i];});o.ldate=String(o.ldate).slice(0,10);o.lhour=+o.lhour||0;return o;});};
@@ -449,7 +454,7 @@ document.addEventListener("keydown",function(e){if(e.key==="Escape")$("gd").hidd
 /* whose iPad is this: the arcade opens to that kid; the other big kid's profile and Tester then need the code */
 function sha(t){return crypto.subtle.digest("SHA-256",new TextEncoder().encode("ka-owner|"+t)).then(function(b){return Array.from(new Uint8Array(b)).map(function(x){return("0"+x.toString(16)).slice(-2);}).join("");});}
 try{$("ipad").value=localStorage.getItem("ka-owner")||"";}catch(e){}
-$("ipad").onchange=function(){var v=$("ipad").value,pin="";try{pin=sessionStorage.getItem("babaPin")||"";}catch(e){}
+$("ipad").onchange=function(){var v=$("ipad").value,pin=activeBabaPin;
   if(!v){try{localStorage.removeItem("ka-owner");localStorage.removeItem("ka-owner-pin");}catch(e){}alert("This iPad can open every profile again.");return;}
   sha(pin).then(function(hx){try{localStorage.setItem("ka-owner",v);localStorage.setItem("ka-owner-pin",hx);}catch(e){}
     alert("Done. This iPad now opens to "+KIDS[v].n+". Milo, the other profile and Tester need the Baba code.");});};
