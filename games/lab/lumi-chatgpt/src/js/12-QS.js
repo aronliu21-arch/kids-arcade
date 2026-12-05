@@ -62,7 +62,8 @@ function makeFog(def) { const wi = worldIndex(), boss = !!def.boss; const hp = M
     return { ...def, hp: scaled, max: scaled, atk: (boss ? 25 : 18) + 4 * stage,
       xp: (boss ? 300 : 130) + stage * 40, gold: (boss ? 240 : 65) + stage * 30, advanced: true };
   } return Object.assign({}, def, { hp, max: hp, atk: 3 + 2.5 * wi + (boss ? 2 : 0), xp: (10 + 6 * wi) * (boss ? 3 : 1), gold: (8 + 5 * wi) * (boss ? 4 : 1) }); }
-function makeWild() { const w = WORLDS[G.world], sp = w.wild[Math.floor(Math.random() * w.wild.length)], wi = G.world === 'hub' ? 0.6 : worldIndex(); const hp = Math.round(16 + 9 * wi); return { wild: true, sp, name: SPECIES[sp].name, el: SPECIES[sp].el, lv: w.wildLv, hp, max: hp, atk: 3 + 2.2 * wi, xp: Math.round(8 + 5 * wi), gold: 0 }; }
+function makeWild() { const w = WORLDS[G.world], sp = w.wild[Math.floor(Math.random() * w.wild.length)], wi = G.world === 'hub' ? 0.6 : G.world === BEACON_VILLAGE ? 3.5 : worldIndex();
+  const hp = Math.round(G.world === BEACON_VILLAGE ? Math.max(55, 1.6 * heroAtk()) : 16 + 9 * wi); return { wild: true, sp, name: SPECIES[sp].name, el: SPECIES[sp].el, lv: w.wildLv, hp, max: hp, atk: 3 + 2.2 * wi, xp: Math.round(8 + 5 * wi), gold: 0 }; }
 function wildBattle() { beginBattle(makeWild(), null); }
 async function startBattle(ent) {
   if (ent.type === 'boss' && chapterTwo(G.world) && !beaconGateReady(G.world)) {

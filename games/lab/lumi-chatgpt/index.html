@@ -1283,10 +1283,11 @@ PAL.c2w3 = { ...PAL.w6, "g1": "#242448", "g2": "#2f2c57", "path": "#8863a9", "wa
 
 WORLDS[BEACON_VILLAGE] = {
   name: 'Lantern Quay', icon: '⚓', subject: 'mix', lvl: 0, crystal: '#ffd88c',
-  chests: [{ item: 'potion', n: 3 }], wild: [],
+  chests: [{ item: 'potion', n: 3 }],
+  wild: ['shellby', 'lampfly', 'acornox'], wildLv: 5,
   villagers: [
     { name: 'Harbor Master Neri', col: '#4db9b1', hair: '#44392e', lines: ['Harbor rules: every lantern is welcome, even if it flickers.', 'The tide bell went quiet before any of the other beacons. Start at Reedglass Marsh.'] },
-    { name: 'Apprentice Lark', col: '#9f81df', hair: '#473863', lines: ['I help at the games stall. Practicing there helps my Lumi grow.', 'The travel gate by the pier connects to the five beacon routes.'] },
+    { name: 'Apprentice Lark', col: '#9f81df', hair: '#473863', lines: ['I help at the games stall. Practicing there helps my Lumi grow.', 'Look for wild Lumis in the tall grass southwest of the village path. Weaken one, then use a Capture Orb.'] },
   ],
   map: [
     "TTTTTTTTTTTTTTTTTTTTTTTT",
@@ -1300,9 +1301,9 @@ WORLDS[BEACON_VILLAGE] = {
     "TT..,,,,,,,,,,,,,,,,.TTT",
     "TT.........,......J..TTT",
     "T.ff.......,V.n......TTT",
-    "T.ffHH.....,.....HH..TTT",
-    "T.ffHH.....,.....HH....T",
-    "T.ff.......P...........T",
+    "T.ffHH\"\"\"\".,.....HH..TTT",
+    "T.ffHH\"\"\"\".,.....HH....T",
+    "T.ff..\"\"\"\".P...........T",
     "T.C........,...........T",
     "TTTTTTTTTTTTTTTTTTTTTTTT",
   ],
@@ -2897,7 +2898,7 @@ async function introduceSupportLumi() {
   const support = supportLumi();
   const lineup = support
     ? `Your current pair is <b>${esc(lumiName(activeLumi()))}</b> in the lead and <b>${esc(lumiName(support))}</b> in support.`
-    : 'You can start with one Lumi and choose a support after you catch another.';
+    : 'You can catch a support Lumi in the tall grass southwest of Lantern Quay’s main path.';
   const intro = openPanel(`<h2>🐾 Wick’s tip · Bring a support Lumi</h2>
     <p>In Chapter 2, a lead and a support Lumi can fight beside you. ${lineup}</p>
     <p>Tap <b>Lumi Skills</b> in battle, then choose a skill from either Lumi. You still take one action per turn. Support skills deal 70% power, and both Lumis share skill cooldowns.</p>
@@ -3161,7 +3162,8 @@ function makeFog(def) { const wi = worldIndex(), boss = !!def.boss; const hp = M
     return { ...def, hp: scaled, max: scaled, atk: (boss ? 25 : 18) + 4 * stage,
       xp: (boss ? 300 : 130) + stage * 40, gold: (boss ? 240 : 65) + stage * 30, advanced: true };
   } return Object.assign({}, def, { hp, max: hp, atk: 3 + 2.5 * wi + (boss ? 2 : 0), xp: (10 + 6 * wi) * (boss ? 3 : 1), gold: (8 + 5 * wi) * (boss ? 4 : 1) }); }
-function makeWild() { const w = WORLDS[G.world], sp = w.wild[Math.floor(Math.random() * w.wild.length)], wi = G.world === 'hub' ? 0.6 : worldIndex(); const hp = Math.round(16 + 9 * wi); return { wild: true, sp, name: SPECIES[sp].name, el: SPECIES[sp].el, lv: w.wildLv, hp, max: hp, atk: 3 + 2.2 * wi, xp: Math.round(8 + 5 * wi), gold: 0 }; }
+function makeWild() { const w = WORLDS[G.world], sp = w.wild[Math.floor(Math.random() * w.wild.length)], wi = G.world === 'hub' ? 0.6 : G.world === BEACON_VILLAGE ? 3.5 : worldIndex();
+  const hp = Math.round(G.world === BEACON_VILLAGE ? Math.max(55, 1.6 * heroAtk()) : 16 + 9 * wi); return { wild: true, sp, name: SPECIES[sp].name, el: SPECIES[sp].el, lv: w.wildLv, hp, max: hp, atk: 3 + 2.2 * wi, xp: Math.round(8 + 5 * wi), gold: 0 }; }
 function wildBattle() { beginBattle(makeWild(), null); }
 async function startBattle(ent) {
   if (ent.type === 'boss' && chapterTwo(G.world) && !beaconGateReady(G.world)) {
@@ -4777,6 +4779,6 @@ requestAnimationFrame(frame);
 </script>
 
 <!-- version badge: bump data-v on every update -->
-<div id="kaVer" data-v="0.9" data-d="2026-12-05" style="position:fixed;left:8px;bottom:6px;z-index:2147483000;pointer-events:none;font:700 11px/1.2 system-ui,sans-serif;color:#000;opacity:.7;background:#fffc;padding:3px 8px;font-size:12px;border-radius:999px">v0.9 · 2026-12-05</div>
+<div id="kaVer" data-v="0.10" data-d="2026-12-05" style="position:fixed;left:8px;bottom:6px;z-index:2147483000;pointer-events:none;font:700 11px/1.2 system-ui,sans-serif;color:#000;opacity:.7;background:#fffc;padding:3px 8px;font-size:12px;border-radius:999px">v0.10 · 2026-12-05</div>
 <script>(function(){var e=document.getElementById('kaVer');function go(){setTimeout(function(){if(e)e.style.display='none';},400);removeEventListener('pointerdown',go,true);}addEventListener('pointerdown',go,true);})();</script>
 </body></html>

@@ -393,10 +393,11 @@ PAL.c2w3 = { ...PAL.w6, "g1": "#242448", "g2": "#2f2c57", "path": "#8863a9", "wa
 
 WORLDS[BEACON_VILLAGE] = {
   name: 'Lantern Quay', icon: '⚓', subject: 'mix', lvl: 0, crystal: '#ffd88c',
-  chests: [{ item: 'potion', n: 3 }], wild: [],
+  chests: [{ item: 'potion', n: 3 }],
+  wild: ['shellby', 'lampfly', 'acornox'], wildLv: 5,
   villagers: [
     { name: 'Harbor Master Neri', col: '#4db9b1', hair: '#44392e', lines: ['Harbor rules: every lantern is welcome, even if it flickers.', 'The tide bell went quiet before any of the other beacons. Start at Reedglass Marsh.'] },
-    { name: 'Apprentice Lark', col: '#9f81df', hair: '#473863', lines: ['I help at the games stall. Practicing there helps my Lumi grow.', 'The travel gate by the pier connects to the five beacon routes.'] },
+    { name: 'Apprentice Lark', col: '#9f81df', hair: '#473863', lines: ['I help at the games stall. Practicing there helps my Lumi grow.', 'Look for wild Lumis in the tall grass southwest of the village path. Weaken one, then use a Capture Orb.'] },
   ],
   map: [
     "TTTTTTTTTTTTTTTTTTTTTTTT",
@@ -410,9 +411,9 @@ WORLDS[BEACON_VILLAGE] = {
     "TT..,,,,,,,,,,,,,,,,.TTT",
     "TT.........,......J..TTT",
     "T.ff.......,V.n......TTT",
-    "T.ffHH.....,.....HH..TTT",
-    "T.ffHH.....,.....HH....T",
-    "T.ff.......P...........T",
+    "T.ffHH\"\"\"\".,.....HH..TTT",
+    "T.ffHH\"\"\"\".,.....HH....T",
+    "T.ff..\"\"\"\".P...........T",
     "T.C........,...........T",
     "TTTTTTTTTTTTTTTTTTTTTTTT",
   ],

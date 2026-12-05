@@ -38,7 +38,7 @@ async function introduceSupportLumi() {
   const support = supportLumi();
   const lineup = support
     ? `Your current pair is <b>${esc(lumiName(activeLumi()))}</b> in the lead and <b>${esc(lumiName(support))}</b> in support.`
-    : 'You can start with one Lumi and choose a support after you catch another.';
+    : 'You can catch a support Lumi in the tall grass southwest of Lantern Quay’s main path.';
   const intro = openPanel(`<h2>🐾 Wick’s tip · Bring a support Lumi</h2>
     <p>In Chapter 2, a lead and a support Lumi can fight beside you. ${lineup}</p>
     <p>Tap <b>Lumi Skills</b> in battle, then choose a skill from either Lumi. You still take one action per turn. Support skills deal 70% power, and both Lumis share skill cooldowns.</p>
