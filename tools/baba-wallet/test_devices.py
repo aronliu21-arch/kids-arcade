@@ -18,3 +18,9 @@ class DeviceTests(unittest.TestCase):
             self.assertEqual(a.reward(dict(row,id='dev2-1'))['balance'],12)
             with self.assertRaises(ValueError): a.reward(dict(row,id='historical',ts='2000-01-01T00:00:00Z'))
             self.assertFalse(Devices(w).authorized('milo',u))
+            for i,game in enumerate(('lumi-chatgpt','piano','mini4wd','dino-world','future-game')):
+                self.assertEqual(a.reward(dict(row,id='all-'+str(i),game=game))['balance'],13+i)
+            for invalid in ('unknown','', '../private',None):
+                with self.assertRaises(ValueError): a.reward(dict(row,id='invalid',game=invalid))
+            with self.assertRaises(ValueError): a.reward(dict(row,id='wrong',correct=False))
+
