@@ -41,16 +41,16 @@ function recipeFor(species) {
 }
 
 const careActions = [
-  { label: '餵食', icon: '♥', status: '吃飽了！', speech: '吃飽囉！謝謝洛明。', animation: 'eat' },
-  { label: '一起玩', icon: '♪', status: '玩得好開心！', speech: '一起玩真開心！', animation: 'play' },
-  { label: '洗澡', icon: '○', status: '洗乾淨了！', speech: '泡泡都沖乾淨囉！', animation: 'wash' },
-  { label: '睡覺', icon: '☾', status: '睡著了。', speech: '輕輕地，動物朋友睡著囉。', animation: 'sleep' }
+  { label: '餵食', picture: '🥕', icon: '♥', status: '吃飽了！', speech: '吃飽囉！謝謝洛明。', animation: 'eat' },
+  { label: '一起玩', picture: '🧸', icon: '♪', status: '玩得好開心！', speech: '一起玩真開心！', animation: 'play' },
+  { label: '洗澡', picture: '🫧', icon: '○', status: '洗乾淨了！', speech: '泡泡都沖乾淨囉！', animation: 'wash' },
+  { label: '睡覺', picture: '🌙', icon: '☾', status: '睡著了。', speech: '輕輕地，動物朋友睡著囉。', animation: 'sleep' }
 ];
 const workshopSpeech = {
   workshop: '每張組裝圖都有不同的形狀。看看你有哪些積木，再選一隻動物。',
   locked: '先去故事冒險，和動物一起玩，答對問題就能得到積木和組裝圖。',
   empty: '這裡還沒有動物。去組裝工坊蓋一隻動物，再帶牠來這裡玩吧！',
-  home: '點一下動物，牠就會跳起來。也可以點池塘、果樹，或其他地標，帶牠過去玩。',
+  home: '點一下動物，牠就會跳起來。點草地或你想去的地方，帶牠過去玩。',
   move: '選一個新家，要把動物朋友搬到哪裡呢？',
   moved: '搬到新家囉！',
   done: '組裝完成！動物朋友可以去森林的新家囉。',
@@ -65,16 +65,16 @@ function pieceCue(species, index, color) {
 
 const features = {
   forest: [
-    { label: '到池塘玩水', icon: '≈', status: '在池塘裡踩出一圈圈水波！', animation: 'pond', x: 70, y: 75, mapX: 68, mapY: 68 },
-    { label: '到果樹摘果子', icon: '●', status: '摘到一顆紅紅的果子！', animation: 'fruit', x: 25, y: 64, mapX: 19, mapY: 40 }
+    { label: '到池塘玩水', icon: '≈', status: '在池塘裡踩出一圈圈水波！', animation: 'pond', x: 60, y: 65, mapX: 60, mapY: 62 },
+    { label: '到果樹摘果子', icon: '●', status: '跳起來搆一搆，紅蘋果掉到腳邊了！', animation: 'fruit', x: 36, y: 54, mapX: 36, mapY: 46 }
   ],
   grassland: [
-    { label: '跑上小山丘', icon: '↗', status: '爬上小山丘，看到好遠好遠！', animation: 'hill', x: 27, y: 50 },
-    { label: '在沙地挖洞', icon: '◌', status: '沙地裡多了一個小洞！', animation: 'sand', x: 72, y: 82 }
+    { label: '溜滑梯', icon: '↘', status: '爬上去，咻！滑下小山丘。', animation: 'hill', x: 33.7, y: 38, mapX: 35, mapY: 44, slideX: 42, slideY: 55 },
+    { label: '玩沙蓋城堡', icon: '◌', status: '挖一挖、拍一拍，一起蓋沙堡！', animation: 'sand', x: 55, y: 66, mapX: 62, mapY: 61 }
   ],
   mountain: [
-    { label: '跳上大石頭', icon: '▲', status: '跳上大石頭，看到整座山谷！', animation: 'rocks', x: 26, y: 54 },
-    { label: '泡暖暖的溫泉', icon: '♨', status: '泡在暖暖的溫泉裡，好舒服！', animation: 'spring', x: 73, y: 77 }
+    { label: '跳上大石頭', icon: '▲', status: '跳上大石頭，搖一搖，站穩囉！', animation: 'rocks', x: 36, y: 41, mapY: 42 },
+    { label: '泡暖暖的溫泉', icon: '♨', status: '戴上小毛巾，泡在暖暖的溫泉裡！', animation: 'spring', x: 61, y: 64, mapY: 62 }
   ]
 };
 Object.assign(workshopSpeech, {

@@ -15,7 +15,7 @@ let motion;
 
 function speak(clip) {
   voice.pause();
-  voice.src = (clip.startsWith('work-') ? 'workshop-voice/' : 'story-voice/') + clip + '.wav?v=workbench3';
+  voice.src = (clip.startsWith('work-') ? 'workshop-voice/' : 'story-voice/') + clip + '.wav?v=larger-homes';
   voice.play().catch(() => {});
 }
 
@@ -49,10 +49,10 @@ function choices(options, onChoose) {
       tile.setAttribute('aria-hidden', 'true');
       button.prepend(tile);
     }
-    if (option.picture) {
+    if (option.picture || option.imageClass) {
       const picture = document.createElement('span');
-      picture.className = 'choice-picture' + (option.picture === '🎀' ? ' blue-ribbon' : '');
-      picture.textContent = option.picture;
+      picture.className = option.imageClass ? 'activity-thumb ' + option.imageClass : 'choice-picture' + (option.picture === '🎀' ? ' blue-ribbon' : '');
+      picture.textContent = option.picture || '';
       picture.setAttribute('aria-hidden', 'true');
       button.prepend(picture);
     }

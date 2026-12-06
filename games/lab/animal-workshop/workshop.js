@@ -1,5 +1,6 @@
 const board = document.querySelector('.board');
 const tray = document.querySelector('.tray');
+const sandcastle = document.querySelector('#sandcastle');
 const assemblyTarget = document.querySelector('#assembly-target');
 const snapSound = new Audio('workshop-voice/work-snap.wav');
 const modeOptions = document.querySelector('#mode-options');
@@ -137,6 +138,8 @@ function clearBoard() {
   assemblyTarget.hidden = true;
   board.dataset.habitat = 'forest';
   board.classList.remove('workbench', 'animal-shelf', 'habitat-view');
+  sandcastle.hidden = true;
+  marker.style.left = '';
   board.after(tray);
   tray.append(parts);
   animal.classList.add('hidden');
@@ -466,6 +469,8 @@ function animalName(item, index) {
 
 function renderResidents(indices) {
   residents.replaceChildren();
+  const columns = Math.min(Math.max(indices.length, 1), 9);
+  const rows = Math.ceil(indices.length / columns);
   indices.forEach((index, position) => {
     const item = saved.animals[index];
     showAnimal(item.species, item.color, true, item.pieceColors);
@@ -475,9 +480,10 @@ function renderResidents(indices) {
     toy.classList.add('resident');
     toy.classList.toggle('selected', index === selected);
     toy.classList.toggle('sleeping', item.care === '睡著了。');
-    const forest = habitat === 'forest';
-    toy.style.left = (forest ? 30 : 20) + (forest ? 62 : 60) * (position + 1) / (indices.length + 1) + '%';
-    toy.style.top = ((forest ? 43 : 70) + (position % 2) * (forest ? 9 : 18)) + '%';
+    const column = position % columns;
+    const row = Math.floor(position / columns);
+    toy.style.left = 9 + 82 * (column + .5) / columns + '%';
+    toy.style.top = (rows <= 1 ? 41 + (column % 2) * 9 : 35 + 48 * row / Math.max(rows - 1, 1)) + '%';
     toy.dataset.resident = index;
     toy.setAttribute('role', 'button');
     toy.setAttribute('aria-label', animalName(item, index));
@@ -529,6 +535,7 @@ function homes(aloud = true) {
   const located = saved.animals.map((_, index) => index).filter(index => saved.animals[index].habitat === habitat);
   if (!located.includes(selected)) selected = located[0] ?? -1;
   renderResidents(located);
+  paintSandcastle();
   for (const landmark of props.children) landmark.disabled = selected < 0;
   showHomeActions(located, aloud);
 }
@@ -542,15 +549,15 @@ function showHomeActions(located, aloud = true) {
   const item = saved.animals[selected];
   const partners = located.filter(index => index !== selected);
   const animals = located.map(index => ({ label: animalName(saved.animals[index], index) }));
-  const actions = [...careActions.map(action => ({ label: action.label, run: () => perform(action) })),
-    ...features[habitat].map(action => ({ label: action.label, run: () => perform(action) })),
+  const actions = [...careActions.map(action => ({ label: action.label, picture: action.picture, run: () => perform(action) })),
+    ...features[habitat].map(action => ({ label: action.label, imageClass: 'thumb-' + action.animation, run: () => perform(action) })),
     ...['追逐', '一起跳'].filter(() => partners.length).map(label => ({
-      label, run: () => choosePartner(label, partners)
+      label, picture: label === '追逐' ? '🐾' : '🐇', run: () => choosePartner(label, partners)
     })),
-    { label: '搬到別的家', run: relocate }
+    { label: '搬到別的家', picture: '🏡', run: relocate }
   ];
   if (animals.length > 1) actions.push({
-    label: '選另一隻動物', run: () => choices(animals, index => selectResident(located[index], located))
+    label: '選另一隻動物', picture: '🐾', run: () => choices(animals, index => selectResident(located[index], located))
   });
   const tutorial = saved.tutorial === 'care';
   scene(animalName(item, selected), tutorial ? workshopSpeech['tutorial-care'] : (item.care || workshopSpeech.home),
@@ -596,7 +603,7 @@ function stopCareMotion() {
     animation.cancel();
   }
   careMotion = [];
-  board.querySelectorAll('.pond-ripple').forEach(ripple => ripple.remove());
+  board.querySelectorAll('.habitat-effect').forEach(effect => effect.remove());
 }
 
 function animateResident(index, frames, duration, delay = 0) {
@@ -620,21 +627,79 @@ function travel(index, x, y, duration, delay = 0) {
   ], duration, delay);
 }
 
-function splashOnArrival(index, trip) {
-  if (!trip) return;
-  trip.finished.then(() => {
-    if (!careMotion.includes(trip)) return;
+function paintSandcastle() {
+  sandcastle.dataset.level = saved.sandcastle || 0;
+  sandcastle.hidden = habitat !== 'grassland' || !saved.sandcastle;
+}
+
+function slideDown(index) {
+  const toy = resident(index);
+  const from = { left: toy.style.left, top: toy.style.top };
+  const { slideX, slideY } = features.grassland.find(feature => feature.animation === 'hill');
+  toy.style.left = slideX + (index === selected ? 0 : 3) + '%';
+  toy.style.top = slideY + (index === selected ? 0 : 2) + '%';
+  animateResident(index, [
+    { ...from, rotate: '0deg' },
+    { rotate: '13deg', offset: .55 },
+    { left: toy.style.left, top: toy.style.top, rotate: '0deg' }
+  ], 580);
+}
+
+function afterLandmark(index, trip, landmark) {
+  const respond = () => {
+    if (trip && !careMotion.includes(trip)) return;
     const toy = resident(index);
     if (!toy) return;
-    const ripple = document.createElement('span');
-    ripple.className = 'pond-ripple';
-    ripple.style.left = toy.style.left;
-    ripple.style.top = toy.style.top;
-    board.append(ripple);
-    ripple.addEventListener('animationend', () => ripple.remove(), { once: true });
-    animateResident(index, hopFrames(13), 1050);
-  }).catch(() => {});
+    const effect = document.createElement('span');
+    effect.className = 'habitat-effect feature-' + landmark;
+    effect.setAttribute('aria-hidden', 'true');
+    if (landmark === 'pond' || landmark === 'spring') {
+      const ripple = document.createElement('span');
+      ripple.className = 'habitat-effect pond-ripple';
+      ripple.style.left = toy.style.left;
+      ripple.style.top = toy.style.top;
+      if (trip) {
+        board.append(ripple);
+        ripple.addEventListener('animationend', () => ripple.remove(), { once: true });
+      }
+    }
+    if (landmark === 'hill') {
+      slideDown(index);
+      return;
+    }
+    if (landmark === 'sand') {
+      saved.sandcastle = Math.min(3, (saved.sandcastle || 0) + 1);
+      save();
+      paintSandcastle();
+    }
+    if (landmark !== 'pond') toy.append(effect);
+    const gestures = {
+      pond: hopFrames(13),
+      fruit: hopFrames(33),
+      sand: [{ rotate: '0deg' }, { rotate: '10deg' }, { rotate: '-6deg' }, { rotate: '10deg' }, { rotate: '0deg' }],
+      rocks: [{ rotate: '-12deg' }, { rotate: '14deg' }, { rotate: '-8deg' }, { rotate: '0deg' }],
+      spring: hopFrames(7)
+    };
+    animateResident(index, gestures[landmark], 1000);
+  };
+  if (trip) trip.finished.then(respond).catch(() => {});
+  else respond();
 }
+
+board.addEventListener('click', event => {
+  if (mode !== 'homes' || selected < 0 || event.target !== board) return;
+  const mat = board.getBoundingClientRect();
+  const x = Math.max(5, Math.min(95, (event.clientX - mat.left) / mat.width * 100));
+  const y = Math.max(26, Math.min(92, (event.clientY - mat.top) / mat.height * 100));
+  if (groupPlay) {
+    runTogether({ x, y });
+    return;
+  }
+  stopCareMotion();
+  care.hidden = true;
+  resident(selected).classList.remove('sleeping');
+  travel(selected, x, y, 1050);
+});
 
 function perform(action) {
   stopCareMotion();
@@ -649,13 +714,13 @@ function perform(action) {
   }
   save();
   scene(action.label, action.status + (tutorial ? ' 點「繼續故事」，去找小兔子。' : ''), 'work-' + (tutorial ? 'tutorial-return' : action.animation));
-  if (action.animation === 'pond') care.hidden = true;
+  if (action.x) care.hidden = true;
   else showCare(action.icon);
   const toy = resident(selected);
   toy.classList.toggle('sleeping', action.animation === 'sleep');
   if (action.x) {
     const trip = travel(selected, action.x, action.y, 930);
-    if (action.animation === 'pond') splashOnArrival(selected, trip);
+    afterLandmark(selected, trip, action.animation);
     return;
   }
   const gestures = {
@@ -679,7 +744,7 @@ function choosePartner(label, partners) {
     }
     groupPlay = { label, partner: partners[choice], turns: 0 };
     const chase = label === '追逐';
-    choices([{ label: chase ? '再跑一次' : '再跳一次' }, { label: '玩好了' }], picked => {
+    choices([{ label: chase ? '再跑一次' : '再跳一次', picture: chase ? '🐾' : '🐇' }, { label: '玩好了', picture: '✓' }], picked => {
       if (picked === 0) runTogether();
       else homes();
     });
@@ -703,12 +768,13 @@ function runTogether(destination) {
   if (destination || chase) {
     const nextX = destination?.x ?? (groupPlay.turns % 2 ? 73 : 28);
     const nextY = destination?.y ?? 75;
-    const trail = nextX > 50 ? -12 : 12;
+    const gap = destination?.animation ? 4.5 : 12;
+    const trail = nextX > 50 ? -gap : gap;
     const lead = travel(selected, nextX, nextY, 1140);
-    const follow = travel(partner, nextX + trail, Math.min(nextY + 8, 90), 1140, 110);
-    if (destination?.animation === 'pond') {
-      splashOnArrival(selected, lead);
-      splashOnArrival(partner, follow);
+    const follow = travel(partner, nextX + trail, Math.min(nextY + 6, 90), 1140, 110);
+    if (destination?.animation) {
+      afterLandmark(selected, lead, destination.animation);
+      afterLandmark(partner, follow, destination.animation);
     }
   } else {
     animateResident(selected, hopFrames(36), 810);
