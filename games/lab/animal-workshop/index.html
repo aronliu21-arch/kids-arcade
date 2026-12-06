@@ -1,0 +1,39 @@
+<!doctype html>
+<html lang="zh-Hant-TW">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>洛明的動物工坊</title>
+<link rel="stylesheet" href="style.css">
+<main>
+  <header><h1>洛明的動物工坊</h1><div class="header-actions"><button id="listen">聽提示</button><button id="reset">重新開始</button></div></header>
+  <nav class="modes" aria-label="遊戲模式">
+    <button data-mode="story" aria-pressed="true">故事冒險</button>
+    <button data-mode="workshop" aria-pressed="false">組裝動物</button>
+    <button data-mode="homes" aria-pressed="false">動物家園</button>
+    <span id="inventory">積木：0 塊</span>
+  </nav>
+  <div id="mode-options" class="mode-options" hidden></div>
+  <section class="board" aria-label="森林遊戲墊">
+    <div id="chapter-label" class="chapter-label">第一章　星星燈不見了</div>
+    <div id="lantern" class="lantern hidden" aria-hidden="true">★</div>
+    <div id="props" aria-hidden="true"></div>
+    <div id="bridge" aria-hidden="true"></div>
+    <div id="residents"></div>
+    <div id="care" hidden></div>
+    <div id="animal" class="fox hidden" role="img">
+      <div id="tail" class="tail"></div>
+      <div id="body" class="body wood"></div>
+      <div id="paws" class="paws"><i></i><i></i></div>
+      <div id="head" class="head wood"><div id="ears" class="ears"><i></i><i></i></div><div class="muzzle"></div><div class="eyes"></div><div class="nose"></div></div>
+    </div>
+  </section>
+  <div class="tray">
+    <div class="directions"><h2 id="step"></h2><p id="hint" aria-live="polite"></p></div>
+    <div id="parts" role="group" aria-label="選項"></div>
+  </div>
+</main>
+<script src="story.js"></script>
+<script src="game.js"></script>
+<script src="workshop-data.js"></script>
+<script src="workshop.js"></script>
+</html>
