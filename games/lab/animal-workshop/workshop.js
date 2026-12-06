@@ -139,6 +139,7 @@ function clearBoard() {
   board.dataset.habitat = 'forest';
   board.classList.remove('workbench', 'animal-shelf', 'habitat-view');
   sandcastle.hidden = true;
+  document.querySelector('.resident-drag')?.remove();
   marker.style.left = '';
   board.after(tray);
   tray.append(parts);
@@ -488,6 +489,7 @@ function renderResidents(indices) {
     toy.setAttribute('role', 'button');
     toy.setAttribute('aria-label', animalName(item, index));
     toy.tabIndex = 0;
+    enableHabitatDrag(toy, index);
     toy.addEventListener('click', () => activateResident(index, indices));
     toy.addEventListener('keydown', event => {
       if (event.key === 'Enter' || event.key === ' ') {
@@ -500,6 +502,83 @@ function renderResidents(indices) {
   animal.classList.add('hidden');
 }
 
+function habitatFeatures(id = habitat) {
+  saved.habitatLayouts ??= {};
+  if (!saved.habitatLayouts[id]) {
+    const flipped = Math.random() < .5;
+    const jitter = () => Math.round(Math.random() * 10) - 5;
+    const heights = { forest: [45, 66], grassland: [55, 62], mountain: [45, 68] }[id];
+    saved.habitatLayouts[id] = features[id].map((feature, index) => ({
+      x: ((index === 0) !== flipped ? 27 : 73) + jitter(),
+      y: heights[index] + jitter()
+    }));
+    save();
+  }
+  return features[id].map((feature, index) => {
+    const point = saved.habitatLayouts[id][index];
+    const anchor = {
+      pond: [0, .27], fruit: [.04, .35], hill: [-.10, -.19],
+      sand: [-.14, .20], rocks: [0, .03], spring: [0, .24]
+    }[feature.animation];
+    return {
+      ...feature, mapX: point.x, mapY: point.y,
+      x: point.x + feature.width * anchor[0], y: point.y + feature.height * anchor[1],
+      slideX: point.x + feature.width * .32, slideY: point.y + feature.height * .41
+    };
+  });
+}
+
+function enableHabitatDrag(toy, index) {
+  let drag;
+  let suppressClick = false;
+  const destinations = () => [...modeOptions.querySelectorAll('[data-habitat-destination]')];
+  toy.addEventListener('pointerdown', event => {
+    if (!event.isPrimary || event.button !== 0) return;
+    suppressClick = false;
+    drag = { id: event.pointerId, x: event.clientX, y: event.clientY };
+    toy.setPointerCapture(event.pointerId);
+  });
+  toy.addEventListener('pointermove', event => {
+    if (drag?.id !== event.pointerId) return;
+    if (!drag.ghost && Math.hypot(event.clientX - drag.x, event.clientY - drag.y) < 10) return;
+    if (!drag.ghost) {
+      stopCareMotion();
+      const ghost = toy.cloneNode(true);
+      ghost.classList.add('resident-drag');
+      ghost.setAttribute('aria-hidden', 'true');
+      ghost.removeAttribute('tabindex');
+      ghost.style.width = toy.getBoundingClientRect().width + 'px';
+      document.body.append(ghost);
+      toy.classList.add('being-moved');
+      drag.ghost = ghost;
+      suppressClick = true;
+      destinations().forEach(button => button.classList.toggle('drop-target', button.dataset.habitatDestination !== habitat));
+    }
+    drag.ghost.style.left = event.clientX + 'px';
+    drag.ghost.style.top = event.clientY + 'px';
+    const target = document.elementFromPoint(event.clientX, event.clientY)?.closest('.drop-target');
+    destinations().forEach(button => button.classList.toggle('drop-over', button === target));
+  });
+  function end(event) {
+    if (drag?.id !== event.pointerId) return;
+    const target = drag.ghost && event.type === 'pointerup' &&
+      document.elementFromPoint(event.clientX, event.clientY)?.closest('.drop-target');
+    drag.ghost?.remove();
+    drag = undefined;
+    toy.classList.remove('being-moved');
+    destinations().forEach(button => button.classList.remove('drop-target', 'drop-over'));
+    if (target) moveAnimalHome(index, target.dataset.habitatDestination);
+  }
+  toy.addEventListener('pointerup', end);
+  toy.addEventListener('pointercancel', end);
+  toy.addEventListener('lostpointercapture', end);
+  toy.addEventListener('click', event => {
+    if (!suppressClick) return;
+    event.stopImmediatePropagation();
+    suppressClick = false;
+  }, { capture: true });
+}
+
 function homes(aloud = true) {
   stopCareMotion();
   groupPlay = undefined;
@@ -507,7 +586,7 @@ function homes(aloud = true) {
   board.dataset.habitat = habitat;
   board.classList.add('habitat-view');
   props.className = 'features';
-  props.replaceChildren(...features[habitat].map(feature => {
+  props.replaceChildren(...habitatFeatures().map(feature => {
     const landmark = document.createElement('button');
     landmark.type = 'button';
     landmark.addEventListener('click', () => {
@@ -515,6 +594,13 @@ function homes(aloud = true) {
       else if (selected >= 0) perform(feature);
     });
     landmark.className = 'landmark ' + feature.animation;
+    landmark.style.width = feature.width + '%';
+    landmark.style.height = feature.height + '%';
+    const picture = document.createElement('img');
+    picture.src = 'habitat-props/' + feature.animation + '.png';
+    picture.alt = '';
+    picture.draggable = false;
+    landmark.append(picture);
     const caption = document.createElement('span');
     caption.textContent = feature.label;
     landmark.append(caption);
@@ -528,6 +614,7 @@ function homes(aloud = true) {
   modeOptions.replaceChildren(...Object.entries(habitats).map(([id, label]) => {
     const button = document.createElement('button');
     button.textContent = label;
+    button.dataset.habitatDestination = id;
     button.setAttribute('aria-pressed', String(id === habitat));
     button.addEventListener('click', () => { habitat = id; openMode('homes'); });
     return button;
@@ -577,10 +664,12 @@ function selectResident(index, located) {
 function activateResident(index, located) {
   if (groupPlay && (index === selected || index === groupPlay.partner)) {
     runTogether();
+    playAnimalSound(saved.animals[index].species);
     return;
   }
   if (index !== selected) selectResident(index, located);
-  perform(careActions[1]);
+  perform(careActions[1], false);
+  playAnimalSound(saved.animals[index].species);
 }
 
 function showCare(label) {
@@ -630,12 +719,17 @@ function travel(index, x, y, duration, delay = 0) {
 function paintSandcastle() {
   sandcastle.dataset.level = saved.sandcastle || 0;
   sandcastle.hidden = habitat !== 'grassland' || !saved.sandcastle;
+  if (!sandcastle.hidden) {
+    const sand = habitatFeatures().find(feature => feature.animation === 'sand');
+    sandcastle.style.left = sand.mapX + sand.width * .06 + '%';
+    sandcastle.style.top = sand.mapY + sand.height * .09 + '%';
+  }
 }
 
 function slideDown(index) {
   const toy = resident(index);
   const from = { left: toy.style.left, top: toy.style.top };
-  const { slideX, slideY } = features.grassland.find(feature => feature.animation === 'hill');
+  const { slideX, slideY } = habitatFeatures().find(feature => feature.animation === 'hill');
   toy.style.left = slideX + (index === selected ? 0 : 3) + '%';
   toy.style.top = slideY + (index === selected ? 0 : 2) + '%';
   animateResident(index, [
@@ -701,7 +795,7 @@ board.addEventListener('click', event => {
   travel(selected, x, y, 1050);
 });
 
-function perform(action) {
+function perform(action, aloud = true) {
   stopCareMotion();
   const tutorial = saved.tutorial === 'care' && action.animation === 'eat';
   saved.animals[selected].care = action.status;
@@ -713,7 +807,7 @@ function perform(action) {
     parts.append(continueStory);
   }
   save();
-  scene(action.label, action.status + (tutorial ? ' 點「繼續故事」，去找小兔子。' : ''), 'work-' + (tutorial ? 'tutorial-return' : action.animation));
+  scene(action.label, action.status + (tutorial ? ' 點「繼續故事」，去找小兔子。' : ''), 'work-' + (tutorial ? 'tutorial-return' : action.animation), aloud);
   if (action.x) care.hidden = true;
   else showCare(action.icon);
   const toy = resident(selected);
@@ -782,20 +876,22 @@ function runTogether(destination) {
   }
 }
 
+function moveAnimalHome(index, destination) {
+  selected = index;
+  habitat = destination;
+  saved.animals[index].habitat = destination;
+  saved.animals[index].care = '搬到新家了！';
+  save();
+  openMode('homes', false);
+  scene('搬到新家了！', '牠現在住在' + habitats[habitat] + '。', 'work-moved');
+}
+
 function relocate() {
   const destinations = Object.keys(habitats).filter(key => key !== habitat);
   scene('搬到別的家', workshopSpeech.move, 'work-move');
   choices([...destinations.map(id => ({ label: habitats[id] })), { label: '返回' }], choice => {
-    if (choice === destinations.length) {
-      homes();
-      return;
-    }
-    habitat = destinations[choice];
-    saved.animals[selected].habitat = habitat;
-    saved.animals[selected].care = '搬到新家了！';
-    save();
-    openMode('homes', false);
-    scene('搬到新家了！', '牠現在住在' + habitats[habitat] + '。', 'work-moved');
+    if (choice === destinations.length) homes();
+    else moveAnimalHome(selected, destinations[choice]);
   });
 }
 

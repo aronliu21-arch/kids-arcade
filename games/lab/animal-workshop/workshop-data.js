@@ -4,6 +4,16 @@ const encounters = [
   '菜園邊的小兔子正在收星光節的點心。「我聽到兩聲鈴響，還看到上面一盞燈、水裡一盞燈！奇怪，森林明明只有一盞星星燈。」牠提起空籃子。「幫我收好兩根胡蘿蔔，我帶你去看。」',
   '河狸在河灣拍了拍扁扁的尾巴。「水漲高了，這裡沒有石頭可以踩。長木頭可以跨過小溪，短木頭可以補住空隙。洛明，你幫我挑木頭，我來搭橋！」'
 ];
+const animalSoundHints = [
+  '聽那一聲短短的叫聲。找找有尖耳朵和大尾巴的朋友。',
+  '聽那兩下咚咚聲。哪個朋友有長耳朵，會用後腳踏地？',
+  '聽那一聲啪啦！哪個朋友有扁扁的大尾巴，可以拍水？'
+];
+const animalFacts = [
+  '小狐狸也會像小狗一樣，發出短短的吠叫聲。聽到草叢有動靜，牠會豎起尖尖的耳朵，仔細聽。你也來聽聽看！',
+  '小兔子看到危險時，有時會用後腳在地上咚咚地踩，提醒朋友小心。你也可以用手指輕輕敲兩下。',
+  '河狸的尾巴像一片扁扁的槳。牠發現危險時，會用尾巴拍水，啪啦一聲，提醒其他河狸。'
+];
 const palettes = [
   [{ name: '橘色', paint: '#d58037' }, { name: '紫色', paint: '#946bad' }],
   [{ name: '粉紅色', paint: '#de99a6' }, { name: '藍色', paint: '#679dbb' }],
@@ -50,7 +60,7 @@ const workshopSpeech = {
   workshop: '每張組裝圖都有不同的形狀。看看你有哪些積木，再選一隻動物。',
   locked: '先去故事冒險，和動物一起玩，答對問題就能得到積木和組裝圖。',
   empty: '這裡還沒有動物。去組裝工坊蓋一隻動物，再帶牠來這裡玩吧！',
-  home: '點一下動物，牠就會跳起來。點草地或你想去的地方，帶牠過去玩。',
+  home: '點一下動物，牠就會跳起來。點想去的地方，帶牠過去玩。也可以把動物拖到上面的另一個家園。',
   move: '選一個新家，要把動物朋友搬到哪裡呢？',
   moved: '搬到新家囉！',
   done: '組裝完成！動物朋友可以去森林的新家囉。',
@@ -65,18 +75,19 @@ function pieceCue(species, index, color) {
 
 const features = {
   forest: [
-    { label: '到池塘玩水', icon: '≈', status: '在池塘裡踩出一圈圈水波！', animation: 'pond', x: 60, y: 65, mapX: 60, mapY: 62 },
-    { label: '到果樹摘果子', icon: '●', status: '跳起來搆一搆，紅蘋果掉到腳邊了！', animation: 'fruit', x: 36, y: 54, mapX: 36, mapY: 46 }
+    { label: '到池塘玩水', status: '在池塘裡踩出一圈圈水波！', animation: 'pond', width: 36, height: 36 },
+    { label: '到果樹摘果子', status: '跳起來搆一搆，紅蘋果掉到腳邊了！', animation: 'fruit', width: 21, height: 36 }
   ],
   grassland: [
-    { label: '溜滑梯', icon: '↘', status: '爬上去，咻！滑下小山丘。', animation: 'hill', x: 33.7, y: 38, mapX: 35, mapY: 44, slideX: 42, slideY: 55 },
-    { label: '玩沙蓋城堡', icon: '◌', status: '挖一挖、拍一拍，一起蓋沙堡！', animation: 'sand', x: 55, y: 66, mapX: 62, mapY: 61 }
+    { label: '溜滑梯', status: '爬上去，咻！滑下小山丘。', animation: 'hill', width: 33, height: 45 },
+    { label: '玩沙蓋城堡', status: '挖一挖、拍一拍，一起蓋沙堡！', animation: 'sand', width: 33, height: 45 }
   ],
   mountain: [
-    { label: '跳上大石頭', icon: '▲', status: '跳上大石頭，搖一搖，站穩囉！', animation: 'rocks', x: 36, y: 41, mapY: 42 },
-    { label: '泡暖暖的溫泉', icon: '♨', status: '戴上小毛巾，泡在暖暖的溫泉裡！', animation: 'spring', x: 61, y: 64, mapY: 62 }
+    { label: '跳上大石頭', status: '跳上大石頭，搖一搖，站穩囉！', animation: 'rocks', width: 33, height: 45 },
+    { label: '泡暖暖的溫泉', status: '戴上小毛巾，泡在暖暖的溫泉裡！', animation: 'spring', width: 24, height: 32 }
   ]
 };
+
 Object.assign(workshopSpeech, {
   'tutorial-build': '你拿到第一批積木了！點「去組裝動物」，選一個顏色，從身體開始組裝小狐狸。',
   'tutorial-care': '這裡是動物家園，你可以換到草原或山谷。先在森林點「餵食」，照顧你剛組好的動物。',

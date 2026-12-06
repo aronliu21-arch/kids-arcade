@@ -1,0 +1,5 @@
+fox.wav: excerpt of “Bellender Fuchs.ogg” by Jugrü, Wikimedia Commons. Edited for length and volume, converted to mono WAV. License: CC BY-SA 3.0 Unported.
+Source: https://commons.wikimedia.org/wiki/File:Bellender_Fuchs.ogg
+License: https://creativecommons.org/licenses/by-sa/3.0/
+
+rabbit.wav and beaver.wav: original game sound effects representing hind-foot thumps and a tail splash, respectively.

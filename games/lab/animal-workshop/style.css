@@ -252,9 +252,9 @@ button:disabled { cursor: default; opacity: .56; }
   aspect-ratio: auto;
   background-size: 100% 100%;
 }
-.board.habitat-view[data-habitat="forest"] { background-image: url('forest-wide.jpg'); }
-.board.habitat-view[data-habitat="grassland"] { background-image: url('grassland-wide.jpg'); }
-.board.habitat-view[data-habitat="mountain"] { background-image: url('mountain-wide.jpg'); }
+.board.habitat-view[data-habitat="forest"] { background-image: url('forest-clearing.jpg'); }
+.board.habitat-view[data-habitat="grassland"] { background-image: url('grassland.jpg'); }
+.board.habitat-view[data-habitat="mountain"] { background-image: url('mountain.jpg'); }
 .board.habitat-view .resident { width: clamp(43px, 9%, 102px); }
 .board.habitat-view .features .landmark {
   width: 22%;
@@ -266,9 +266,6 @@ button:disabled { cursor: default; opacity: .56; }
   background: transparent;
   box-shadow: none;
 }
-.board.habitat-view .landmark.pond { width: 24%; height: 24%; }
-.board.habitat-view .landmark.fruit { width: 14%; height: 23%; }
-.board.habitat-view .landmark.spring { width: 16%; height: 21%; }
 .board.habitat-view .landmark span {
   position: absolute;
   inset: auto auto 0 50%;
@@ -290,12 +287,30 @@ button:disabled { cursor: default; opacity: .56; }
   background-size: 440%;
   box-shadow: inset 0 0 0 1px #4c322b70;
 }
-.thumb-pond { background-image: url('forest-wide.jpg'); background-position: 64% 73%; }
-.thumb-fruit { background-image: url('forest-wide.jpg'); background-position: 32% 50%; }
-.thumb-hill { background-image: url('grassland-wide.jpg'); background-position: 33% 49%; }
-.thumb-sand { background-image: url('grassland-wide.jpg'); background-position: 67% 76%; }
-.thumb-rocks { background-image: url('mountain-wide.jpg'); background-position: 32% 48%; }
-.thumb-spring { background-image: url('mountain-wide.jpg'); background-position: 65% 77%; }
+.thumb-pond { background-image: url('habitat-props/pond.png'); }
+.thumb-fruit { background-image: url('habitat-props/fruit.png'); }
+.thumb-hill { background-image: url('habitat-props/hill.png'); }
+.thumb-sand { background-image: url('habitat-props/sand.png'); }
+.thumb-rocks { background-image: url('habitat-props/rocks.png'); }
+.thumb-spring { background-image: url('habitat-props/spring.png'); }
+.activity-thumb { background-size: contain; background-position: center; }
+.board.habitat-view .landmark img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: fill;
+  pointer-events: none;
+}
+.board.habitat-view .resident { touch-action: none; cursor: grab; }
+.resident.being-moved { opacity: .3; }
+.fox.resident-drag {
+  position: fixed;
+  z-index: 30;
+  transform: translate(-50%, -50%) scale(1.15);
+  pointer-events: none;
+}
+.mode-options .drop-target { outline: 2px dashed #719b51; outline-offset: 2px; }
+.mode-options .drop-target.drop-over { color: #fff5db; background: #42633c; outline-style: solid; }
 
 .habitat-effect:not(.pond-ripple) { position: absolute; pointer-events: none; z-index: 3; }
 .feature-spring {

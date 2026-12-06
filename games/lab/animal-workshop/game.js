@@ -7,6 +7,17 @@ const bridge = document.querySelector('#bridge');
 const props = document.querySelector('#props');
 const marker = document.querySelector('#chapter-label');
 const voice = new Audio();
+const animalSound = new Audio();
+const animalClips = ['fox', 'rabbit', 'beaver'];
+
+function playAnimalSound(species, then) {
+  animalSound.pause();
+  animalSound.onended = then || null;
+  animalSound.src = 'animal-sounds/' + animalClips[species] + '.wav';
+  animalSound.play().catch(() => {
+    if (then && animalSound.onended === then) then();
+  });
+}
 const colors = { 橘色: '#cf702e', 白色: '#fff1d5', 粉紅色: '#dc8c99', 棕色: '#985c35', 綠色: '#61804c', 黃色: '#e5b449' };
 const shapes = { 三角形: 'triangle', 圓形: 'circle', 橢圓形: 'oval', 長方形: 'rectangle', 半圓形: 'semicircle', 正方形: 'square', 梯形: 'trapezoid' };
 let chapterIndex = 0;
@@ -15,11 +26,14 @@ let motion;
 
 function speak(clip) {
   voice.pause();
-  voice.src = (clip.startsWith('work-') ? 'workshop-voice/' : 'story-voice/') + clip + '.wav?v=larger-homes';
+  voice.src = (clip.startsWith('work-') ? 'workshop-voice/' : 'story-voice/') + clip + '.wav?v=sound-landmarks';
   voice.play().catch(() => {});
 }
 
 function scene(title, message, clip, aloud = true) {
+  animalSound.pause();
+  animalSound.onended = null;
+  voice.pause();
   step.textContent = title;
   hint.textContent = message;
   currentClip = clip;
@@ -99,6 +113,45 @@ function move(to, lift = 38) {
 }
 
 function introduce(aloud = true) {
+  const species = chapterIndex;
+  animal.classList.add('hidden');
+  marker.textContent = '聽聲音猜動物';
+  scene('聽聽看，誰來了？', '聽聲音，再點一隻動物。', 'work-guess-animal', false);
+  const options = story.chapters.map(({ name }, index) => ({
+    label: name, preview: animalPreview(index), pictureOnly: true
+  }));
+  options.push({ label: '再聽一次', picture: '🔊' });
+  choices(options, picked => {
+    if (picked === story.chapters.length) {
+      voice.pause();
+      playAnimalSound(species);
+      return;
+    }
+    if (picked !== species) {
+      hint.textContent = animalSoundHints[species];
+      playAnimalSound(species, () => speak('work-guess-hint-' + species));
+      return;
+    }
+    revealAnimalFact(species);
+  });
+  if (aloud) playAnimalSound(species, () => speak('work-guess-animal'));
+}
+
+function revealAnimalFact(species) {
+  const chapter = story.chapters[species];
+  showAnimal(species);
+  marker.textContent = '動物小發現';
+  scene(chapter.name, animalFacts[species], 'work-animal-fact-' + species);
+  choices([{ label: '繼續探險', picture: '👣' }, { label: '再聽動物聲', picture: '🔊' }], picked => {
+    if (picked === 0) revealEncounter();
+    else {
+      voice.pause();
+      playAnimalSound(species);
+    }
+  });
+}
+
+function revealEncounter() {
   const chapter = story.chapters[chapterIndex];
   motion?.cancel();
   animal.className = 'fox ' + chapter.style;
@@ -106,7 +159,7 @@ function introduce(aloud = true) {
   animal.style.left = '31%';
   showAnimal(chapterIndex);
   marker.textContent = chapter.name + '　' + (chapterIndex + 1) + '／3';
-  scene('遇見' + chapter.name, encounters[chapterIndex], 'work-encounter-' + chapterIndex, aloud);
+  scene('遇見' + chapter.name, encounters[chapterIndex], 'work-encounter-' + chapterIndex);
   next('和牠一起玩', () => activity(0));
 }
 
