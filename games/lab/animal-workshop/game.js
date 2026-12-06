@@ -120,8 +120,16 @@ function activity(index) {
     }
     move([[60, 72, 86], [37, 44], [55, 80]][chapterIndex][index]);
     if (index + 1 < chapter.rounds.length) activity(index + 1);
-    else question();
+    else discover();
   });
+}
+
+function discover() {
+  const discovery = discoveries[chapterIndex];
+  props.className = 'story-clue ' + discovery.style;
+  props.textContent = discovery.item;
+  scene(discovery.title, discovery.cue, 'work-discovery-' + chapterIndex);
+  next('看看線索', () => question());
 }
 
 function question(index = 0) {

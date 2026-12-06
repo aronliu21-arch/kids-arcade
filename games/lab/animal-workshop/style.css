@@ -115,3 +115,9 @@ button:disabled { cursor: default; opacity: .56; }
 #parts .shape-choice { width: clamp(82px, 24vw, 112px); min-height: 76px; align-items: center; }
 .shape-choice .tile { width: 58px; height: 44px; }
 .shape-choice .circle { width: 44px; }
+.story-clue { position: absolute; left: 58%; top: 33%; z-index: 2; max-width: 36%; padding: 6px 10px; border-radius: 9px; background: #f9e8c2; color: #412d1c; font-weight: bold; box-shadow: 2px 5px 10px #29261450; }
+.story-clue.ribbon { border-left: 8px solid #6c9fc7; }
+.story-clue.reflection, .story-clue.trapped-light { background: #ffe49a; box-shadow: 0 0 16px 5px #ffe29891; }
+.story-clue.trapped-light { left: 72%; top: 32%; }
+.board:has(.lantern:not(.hidden))::before { content: ''; position: absolute; inset: 0; pointer-events: none; background: #17264d55; }
+.board:has(.lantern:not(.hidden))::after { content: ''; position: absolute; inset: 0; pointer-events: none; background: radial-gradient(circle at 14% 69%, #ffe697 0 3px, #ffd46388 4px, transparent 13px), radial-gradient(circle at 44% 79%, #ffe697 0 3px, #ffd46388 4px, transparent 13px), radial-gradient(circle at 76% 66%, #ffe697 0 3px, #ffd46388 4px, transparent 13px), radial-gradient(circle at 88% 57%, #ffe697 0 3px, #ffd46388 4px, transparent 13px); }
