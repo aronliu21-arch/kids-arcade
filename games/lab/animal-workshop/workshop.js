@@ -137,6 +137,7 @@ function clearBoard() {
   assemblyTarget.hidden = true;
   board.dataset.habitat = 'forest';
   board.classList.remove('workbench', 'animal-shelf', 'habitat-view');
+  board.after(tray);
   tray.append(parts);
   animal.classList.add('hidden');
   lantern.classList.add('hidden');
@@ -229,6 +230,7 @@ function animalPreview(species) {
 
 function workshop(aloud = true) {
   board.classList.add('workbench', 'animal-shelf');
+  board.before(tray);
   board.append(parts);
   marker.textContent = '木頭工作桌';
   brickStock.hidden = false;
@@ -252,6 +254,7 @@ function workshop(aloud = true) {
       return;
     }
     board.classList.remove('animal-shelf');
+    board.after(tray);
     tray.append(parts);
     scene('選組裝方式', '可以讓工坊從積木盒挑顏色，也可以自己配色。', 'work-color-mode');
     const options = [{ label: '照積木盒組裝', picture: '✦' }];

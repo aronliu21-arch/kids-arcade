@@ -191,8 +191,8 @@ button:disabled { cursor: default; opacity: .56; }
   .story-clue.clue-pulse { animation: none; }
 }
 .board.workbench #animal { top: 62%; }
-.workbench + .tray { flex-direction: column; align-items: center; text-align: center; }
-.workbench + .tray .directions { flex: 0 1 auto; }
+.workbench + .tray, .tray:has(+ .animal-shelf) { flex-direction: column; align-items: center; text-align: center; }
+.workbench + .tray .directions, .tray:has(+ .animal-shelf) .directions { flex: 0 1 auto; }
 .workbench + .tray #parts { justify-content: center; }
 #parts .picture-choice { width: clamp(70px, 22vw, 100px); min-height: 64px; align-items: center; }
 .picture-choice .choice-picture { font-size: clamp(1.25rem, 4vw, 1.9rem); white-space: nowrap; }
@@ -263,3 +263,5 @@ button:disabled { cursor: default; opacity: .56; }
 .beaver-look .nose::after { content: none; }
 #brick-stock .tile:is(.circle, .oval) { border-radius: 50%; }
 #brick-stock .tile.semicircle { border-radius: 100px 100px 2px 2px; }
+
+.tray:has(+ .animal-shelf) { margin: 0 0 14px; }
