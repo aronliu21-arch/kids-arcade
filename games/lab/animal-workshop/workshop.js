@@ -1,6 +1,10 @@
 const board = document.querySelector('.board');
+const tray = document.querySelector('.tray');
+const assemblyTarget = document.querySelector('#assembly-target');
+const snapSound = new Audio('workshop-voice/work-snap.wav');
 const modeOptions = document.querySelector('#mode-options');
 const inventory = document.querySelector('#inventory');
+const brickStock = document.querySelector('#brick-stock');
 const residents = document.querySelector('#residents');
 const care = document.querySelector('#care');
 const tabs = [...document.querySelectorAll('[data-mode]')];
@@ -13,39 +17,127 @@ try {
   const previous = localStorage.getItem(storageKey);
   if (previous) saved = JSON.parse(previous);
 } catch {}
+// Earlier saves counted colors only. Preserve their totals and distribute them across the original reward animal’s recipe.
+if (Object.values(saved.bricks).some(count => typeof count === 'number')) {
+  const oldBricks = saved.bricks;
+  saved.bricks = {};
+  for (const [color, count] of Object.entries(oldBricks)) {
+    const species = palettes.findIndex(pair => pair.some(paint => paint.name === color));
+    const recipe = recipeFor(Math.max(0, species));
+    for (let index = 0; index < count; index += 1) addBrick(recipe[index % recipe.length].shape, color);
+  }
+}
+for (const animal of saved.animals) {
+  if (!animal.name) animal.name = pickNames()[0][0];
+}
 let mode = 'story';
 let habitat = 'forest';
 let selected = -1;
 let careMotion = [];
+let assemblyInput;
+let groupPlay;
 
 function save() {
   try { localStorage.setItem(storageKey, JSON.stringify(saved)); } catch {}
-  const total = Object.values(saved.bricks).reduce((sum, count) => sum + count, 0);
+  const total = Object.keys(shapes).reduce((sum, shape) => sum + brickCount(shape), 0);
   inventory.textContent = '積木：' + total + ' 塊';
+  if (!brickStock.hidden) showBrickStock();
 }
 
-function earnBricks(species, count) {
-  if (count === 2 && !saved.unlocked.includes(species)) saved.unlocked.push(species);
-  for (const color of palettes[species]) saved.bricks[color.name] = (saved.bricks[color.name] || 0) + count;
+function brickCount(shape, color) {
+  const bin = saved.bricks[shape] || {};
+  return color ? (bin[color] || 0) : Object.values(bin).reduce((sum, count) => sum + count, 0);
+}
+
+function addBrick(shape, color) {
+  saved.bricks[shape] ??= {};
+  saved.bricks[shape][color] = brickCount(shape, color) + 1;
+}
+
+function requiredShapes(species) {
+  return recipeFor(species).reduce((counts, { shape }) => {
+    counts[shape] = (counts[shape] || 0) + 1;
+    return counts;
+  }, {});
+}
+
+function hasRequiredBricks(species, color) {
+  return Object.entries(requiredShapes(species)).every(([shape, count]) => brickCount(shape, color) >= count);
+}
+
+function existingPatterns(species) {
+  const length = recipeFor(species).length;
+  return saved.animals.filter(item => item.species === species).map(item =>
+    Array.from({ length }, (_, index) => item.pieceColors?.[index] ?? item.color)
+  );
+}
+
+function planBuild(species, prefix = [], oneColor) {
+  if (!hasRequiredBricks(species, oneColor)) return null;
+  const recipe = recipeFor(species);
+  const patterns = existingPatterns(species);
+  const names = oneColor ? [oneColor] : workshopColors.map(({ name }) => name);
+  const remaining = (shape, color, chosen) => brickCount(shape, color) -
+    chosen.filter((piece, index) => piece === color && recipe[index].shape === shape).length;
+  if (prefix.some((color, index) => !names.includes(color) || remaining(recipe[index].shape, color, prefix.slice(0, index)) < 1)) return null;
+
+  function search(chosen, matching) {
+    if (chosen.length === recipe.length) return matching.length ? null : chosen;
+    const { shape } = recipe[chosen.length];
+    // Try a different color first. Skip any exact patterns already in the habitat.
+    const last = chosen.at(-1);
+    const ordered = [...names.filter(color => color !== last), ...names.filter(color => color === last)];
+    for (const color of ordered) {
+      if (remaining(shape, color, chosen) < 1) continue;
+      const found = search([...chosen, color], matching.filter(pattern => pattern[chosen.length] === color));
+      if (found) return found;
+    }
+    return null;
+  }
+  return search(prefix, patterns.filter(pattern => prefix.every((color, index) => pattern[index] === color)));
+}
+
+
+function earnBricks(species, complete) {
+  const recipe = recipeFor(species);
+  const half = Math.floor(recipe.length / 2);
+  const reward = complete ? recipe.slice(saved.quizRewardSpecies === species ? half : 0) : recipe.slice(0, half);
+  saved.quizRewardSpecies = complete ? null : species;
+  if (complete && !saved.unlocked.includes(species)) saved.unlocked.push(species);
+  for (const { shape } of reward) {
+    for (const { name } of palettes[species]) addBrick(shape, name);
+  }
   save();
-  return count * 2;
+  return reward.length * palettes[species].length;
 }
 
-function showAnimal(species, color, complete = true) {
+function showAnimal(species, color, complete = true, pieceColors) {
   const chapter = story.chapters[species];
   animal.className = 'fox ' + chapter.style;
+  animal.dataset.species = species;
   animal.setAttribute('aria-label', '木頭' + chapter.name);
   animal.style.setProperty('--paint', paint[color] || '');
-  animal.classList.toggle('custom', Boolean(color));
-  animal.style.left = '31%';
-  for (const { slot } of recipe) document.getElementById(slot).classList.toggle('hidden', !complete);
+  animal.classList.toggle('custom', Boolean(color || pieceColors));
+  animal.classList.toggle('mixed', Boolean(pieceColors));
+  animal.style.left = board.classList.contains('workbench') ? '50%' : '31%';
+  const recipe = recipeFor(species);
+  animalParts.forEach(({ slot }) => {
+    const index = recipe.findIndex(part => part.slot === slot);
+    const element = document.getElementById(slot);
+    element.style.setProperty('--part-paint', paint[pieceColors?.[index]] || '');
+    element.classList.toggle('hidden', !complete || index < 0);
+  });
 }
 
 function clearBoard() {
   motion?.cancel();
-  careMotion.forEach(animation => animation.cancel());
+  stopCareMotion();
+  groupPlay = undefined;
+  assemblyInput?.abort();
+  assemblyTarget.hidden = true;
   board.dataset.habitat = 'forest';
-  board.classList.remove('workbench');
+  board.classList.remove('workbench', 'animal-shelf', 'habitat-view');
+  tray.append(parts);
   animal.classList.add('hidden');
   lantern.classList.add('hidden');
   bridge.replaceChildren();
@@ -54,6 +146,7 @@ function clearBoard() {
   residents.replaceChildren();
   care.hidden = true;
   modeOptions.hidden = true;
+  brickStock.hidden = true;
 }
 
 function openMode(target, aloud = true) {
@@ -78,7 +171,8 @@ function openMode(target, aloud = true) {
       chapterIndex = saved.checkpoint;
       showAnimal(chapterIndex);
       marker.textContent = story.chapters[chapterIndex].name;
-      question(saved.quiz);
+      showDiscovery();
+      question(Math.min(saved.quiz, 1));
     } else if (saved.checkpoint > 0) {
       if (saved.tutorial === 'return') saved.tutorial = 'done';
       chapterIndex = saved.checkpoint;
@@ -87,100 +181,337 @@ function openMode(target, aloud = true) {
   }
 }
 
-function workshop(aloud = true) {
-  board.classList.add('workbench');
-  marker.textContent = '木頭工作桌';
-  if (!saved.unlocked.length) {
-    scene('還沒有組裝圖', workshopSpeech.locked, 'work-locked', aloud);
-    next('去故事冒險', () => openMode('story'));
-    return;
+function shapeBadge(shape, count) {
+  const chip = document.createElement('span');
+  const block = document.createElement('i');
+  block.className = 'tile ' + shapes[shape];
+  block.style.setProperty('--piece', '#a67b4d');
+  block.setAttribute('aria-hidden', 'true');
+  chip.append(block, String(count));
+  chip.setAttribute('aria-label', shape + ' ' + count);
+  return chip;
+}
+
+function showBrickStock(reserved = []) {
+  brickStock.replaceChildren(...Object.keys(shapes).map(shape => {
+    const available = brickCount(shape) - reserved.filter(piece => piece.shape === shape).length;
+    return shapeBadge(shape, available);
+  }));
+}
+
+function requirementsFor(species) {
+  const list = document.createElement('span');
+  list.className = 'recipe-shapes';
+  for (const [shape, needed] of Object.entries(requiredShapes(species))) {
+    const have = brickCount(shape);
+    const badge = shapeBadge(shape, Math.min(have, needed) + '/' + needed);
+    badge.classList.toggle('enough', have >= needed);
+    list.append(badge);
   }
-  const keys = Object.keys(saved.bricks);
-  const count = keys.map(color => color + ' ' + saved.bricks[color] + ' 塊').join('、');
-  scene('選一隻想組裝的動物', workshopSpeech.workshop + ' 你的積木：' + count + '。', 'work-workshop', aloud);
-  choices(saved.unlocked.map(index => ({ label: story.chapters[index].name })), picked => {
-    const species = saved.unlocked[picked];
-    scene('選積木顏色', workshopSpeech.workshop, 'work-workshop');
-    choices(palettes[species].map(({ name }) => ({ label: name + '・' + (saved.bricks[name] || 0) + ' 塊', color: name, shape: '長方形' })), (colorIndex) => {
-      const color = palettes[species][colorIndex].name;
-      if ((saved.bricks[color] || 0) < recipe.length) {
-        scene('積木還不夠', workshopSpeech.short, 'work-short');
-        choices([{ label: '換個顏色' }, { label: '去故事冒險' }], index => index ? openMode('story') : workshop());
-        return;
+  return list;
+}
+
+function animalPreview(species) {
+  const toy = animal.cloneNode(true);
+  toy.removeAttribute('id');
+  toy.removeAttribute('style');
+  toy.removeAttribute('aria-label');
+  toy.setAttribute('aria-hidden', 'true');
+  toy.className = 'fox ' + story.chapters[species].style + ' animal-preview';
+  toy.querySelectorAll('[id]').forEach(part => {
+    const used = recipeFor(species).some(({ slot }) => slot === part.id);
+    part.removeAttribute('id');
+    part.removeAttribute('style');
+    part.classList.toggle('hidden', !used);
+  });
+  return toy;
+}
+
+function workshop(aloud = true) {
+  board.classList.add('workbench', 'animal-shelf');
+  board.append(parts);
+  marker.textContent = '木頭工作桌';
+  brickStock.hidden = false;
+  showBrickStock();
+  const hasBuild = saved.unlocked.some(species => planBuild(species));
+  const clip = hasBuild ? 'workshop' : saved.unlocked.length ? 'short' : 'locked';
+  scene('選一隻想組裝的動物', workshopSpeech[clip], 'work-' + clip, aloud);
+  const cards = story.chapters.map(({ name }, species) => {
+    const unlocked = saved.unlocked.includes(species);
+    const buildable = planBuild(species);
+    return {
+      label: name, preview: animalPreview(species), requirements: requirementsFor(species),
+      disabled: !unlocked || !buildable,
+      status: !unlocked ? '等故事遇見牠' : !buildable ? (hasRequiredBricks(species) ? '需要其他顏色' : '還缺形狀積木') : '共 ' + recipeFor(species).length + ' 塊'
+    };
+  });
+  if (!hasBuild) cards.push({ label: '去故事冒險' });
+  choices(cards, species => {
+    if (species === story.chapters.length) {
+      openMode('story');
+      return;
+    }
+    board.classList.remove('animal-shelf');
+    tray.append(parts);
+    scene('選組裝方式', '可以讓工坊從積木盒挑顏色，也可以自己配色。', 'work-color-mode');
+    const options = [{ label: '照積木盒組裝', picture: '✦' }];
+    options.push(...workshopColors.filter(({ name }) => Object.keys(shapes).some(shape => brickCount(shape, name)))
+      .map(({ name }) => ({
+        label: name, color: name, shape: '長方形', disabled: !planBuild(species, [], name)
+      })));
+    options.push({ label: '混色組裝', picture: '◈' }, { label: '換一隻動物' });
+    choices(options, picked => {
+      const option = options[picked];
+      if (option.label === '換一隻動物') {
+        workshop();
+      } else if (option.color) {
+        showAnimal(species, option.color, false);
+        assemble(species, option.color, 0);
+      } else {
+        showAnimal(species, '', false, []);
+        choosePartColor(species, [], picked === 0);
       }
-      showAnimal(species, color, false);
-      assemble(species, color, 0);
     });
   });
 }
 
-function assemble(species, color, index) {
-  const { name, slot } = recipe[index];
-  const shape = pieceShape(species, index);
+function choosePartColor(species, pieceColors, guided = false) {
+  const index = pieceColors.length;
+  const recipe = recipeFor(species);
+  const reserved = pieceColors.map((color, part) => ({ shape: recipe[part].shape, color }));
+  showBrickStock(reserved);
+  const { name, shape } = recipe[index];
+  const remaining = color => brickCount(shape, color) - reserved.filter(piece => piece.shape === shape && piece.color === color).length;
+  const available = workshopColors.filter(color => remaining(color.name) > 0 &&
+    planBuild(species, [...pieceColors, color.name]));
+  if (guided) {
+    const color = planBuild(species, pieceColors)[index];
+    assemble(species, color, index, [...pieceColors, color], true);
+    return;
+  }
+  scene('選' + name + '的顏色', '這些顏色都有你需要的形狀。選一塊吧！', 'work-mixed-color');
+  choices(available.map(({ name }) => ({ label: name + '・' + remaining(name) + ' 塊', color: name, shape })), picked => {
+    const color = available[picked].name;
+    assemble(species, color, index, [...pieceColors, color]);
+  });
+}
+
+function assemble(species, color, index, pieceColors, guided = false) {
+  const recipe = recipeFor(species);
+  if (!pieceColors) showBrickStock(recipe.slice(0, index).map(({ shape }) => ({ shape, color })));
+  const { name, slot, shape } = recipe[index];
   const message = pieceCue(species, index, color);
-  scene('一起組裝・' + name, message, 'work-piece-' + species + '-' + index + '-' + palettes[species].findIndex(item => item.name === color));
+  scene('一起組裝・' + name, message, 'work-' + pieceVoiceKey(species, index, color));
   const right = (index + species + 1) % 3;
   const other = color === '黃色' ? '紫色' : '黃色';
   const tiles = [[other, shape], [color, shape === '圓形' ? '三角形' : '圓形']];
   tiles.splice(right, 0, [color, shape]);
   choices(tiles.map(([color, shape]) => ({ label: color + shape, color, shape, shapeOnly: true })), (picked, button) => {
+    if (placing) return;
+    selectPiece(picked, button);
+    if (picked === right) hint.textContent = '再點一下工作桌上發亮的位置，把' + name + '裝上去。';
+  });
+
+  assemblyInput?.abort();
+  const input = new AbortController();
+  assemblyInput = input;
+  const { signal } = input;
+  const slotElement = document.getElementById(slot);
+  const buttons = [...parts.children];
+  let selection;
+  let placing = false;
+  assemblyTarget.hidden = false;
+  assemblyTarget.dataset.slot = slot;
+  assemblyTarget.setAttribute('aria-label', '裝上' + name);
+  assemblyTarget.textContent = '+';
+  function positionTarget() {
+    slotElement.style.visibility = 'hidden';
+    slotElement.classList.remove('hidden');
+    const part = slotElement.getBoundingClientRect();
+    const mat = board.getBoundingClientRect();
+    assemblyTarget.style.left = part.left + part.width / 2 - mat.left - board.clientLeft + 'px';
+    assemblyTarget.style.top = part.top + part.height / 2 - mat.top - board.clientTop + 'px';
+    slotElement.classList.add('hidden');
+    slotElement.style.visibility = '';
+  }
+  positionTarget();
+  const resize = new ResizeObserver(() => { if (!placing) positionTarget(); });
+  resize.observe(board);
+  signal.addEventListener('abort', () => resize.disconnect(), { once: true });
+  hint.textContent = message + ' 先點積木，再點工作桌上的光圈。';
+
+  function selectPiece(picked, button) {
+    selection = { picked, button };
+    for (const tile of buttons) tile.setAttribute('aria-pressed', String(tile === button));
+  }
+
+  function place() {
+    if (!selection || placing) {
+      if (!placing) hint.textContent = '先從下方選一塊積木。';
+      return;
+    }
+    const { picked, button } = selection;
     if (picked !== right) {
-      incorrect(button, message);
+      incorrect(button, '看看顏色和形狀，再選一塊積木放進光圈。');
+      button.setAttribute('aria-pressed', 'false');
+      selection = undefined;
       return;
     }
-    document.getElementById(slot).classList.remove('hidden');
-    if (index + 1 < recipe.length) {
-      assemble(species, color, index + 1);
+
+    placing = true;
+    const source = button.firstElementChild.getBoundingClientRect();
+    const startX = source.left + source.width / 2;
+    const startY = source.top + source.height / 2;
+    const destination = assemblyTarget.getBoundingClientRect();
+    const piece = floatingPiece(button, startX, startY);
+    signal.addEventListener('abort', () => piece.remove(), { once: true });
+    const animation = piece.animate([
+      { left: startX + 'px', top: startY + 'px' },
+      { left: destination.left + destination.width / 2 + 'px', top: destination.top + destination.height / 2 + 'px' }
+    ], { duration: matchMedia('(prefers-reduced-motion: reduce)').matches ? 0 : 235, easing: 'ease-out' });
+    animation.finished.then(() => {
+      piece.remove();
+      if (signal.aborted) return;
+      if (pieceColors) slotElement.style.setProperty('--part-paint', paint[color]);
+      slotElement.classList.remove('hidden');
+      assemblyTarget.hidden = true;
+      snapSound.currentTime = 0;
+      snapSound.play().catch(() => {});
+      if (!matchMedia('(prefers-reduced-motion: reduce)').matches) {
+        slotElement.animate([{ scale: '1.12' }, { scale: '1' }], { duration: 220, easing: 'ease-out' });
+      }
+      if (index + 1 === recipe.length) finishAssembly(species, color, pieceColors);
+      else if (pieceColors) choosePartColor(species, pieceColors, guided);
+      else assemble(species, color, index + 1);
+    }).catch(() => piece.remove());
+  }
+
+  assemblyTarget.addEventListener('click', place, { signal });
+}
+
+function floatingPiece(button, x, y) {
+  const piece = button.firstElementChild.cloneNode(true);
+  piece.classList.add('floating-piece');
+  piece.style.left = x + 'px';
+  piece.style.top = y + 'px';
+  document.body.append(piece);
+  return piece;
+}
+
+function finishAssembly(species, color, pieceColors) {
+  assemblyInput?.abort();
+  recipeFor(species).forEach(({ shape }, index) => { saved.bricks[shape][pieceColors?.[index] ?? color] -= 1; });
+  const shades = new Set(pieceColors || [color]);
+  const name = pickNames()[0][0];
+  selected = saved.animals.push({ species, color: shades.size > 1 ? '混色' : [...shades][0], name, pieceColors, habitat: 'forest', care: '' }) - 1;
+  if (saved.tutorial === 'build') saved.tutorial = 'care';
+  save();
+  nameAnimal(selected);
+}
+
+function pickNames(except = -1) {
+  const used = new Set(saved.animals.filter((_, index) => index !== except).map(item => item.name));
+  const names = animalNames.filter(([name]) => !used.has(name));
+  if (names.length > 2) return names;
+  const syllables = ['米', '豆', '莓', '木', '圓', '橘', '月', '星', '麥', '雨', '花', '雲', '葉', '桃', '果', '山', '雪', '松', '竹', '海', '石', '芽'];
+  return names.concat(syllables.flatMap(first => syllables.map(last => [first + last, '⭐'])).filter(([name]) => !used.has(name)));
+}
+
+function nameAnimal(index, offset = 0) {
+  const names = pickNames(index);
+  const options = names.slice(offset, offset + 3);
+  const mixed = saved.animals[index];
+  scene('幫牠取名字', '點一個名字，聽聽看。', 'work-name');
+  choices([...options.map(([label, picture]) => ({ label, picture })), { label: '看其他名字' }], picked => {
+    if (picked === options.length) {
+      nameAnimal(index, offset + options.length < names.length ? offset + options.length : 0);
       return;
     }
-    saved.bricks[color] -= recipe.length;
-    selected = saved.animals.push({ species, color, habitat: 'forest', care: '' }) - 1;
-    if (saved.tutorial === 'build') saved.tutorial = 'care';
-    save();
-    scene('組裝完成！', workshopSpeech.done, 'work-done');
-    choices([{ label: '去森林看牠' }, { label: '再組一隻' }], picked => {
-      if (picked === 0) {
-        habitat = 'forest';
-        openMode('homes');
-      } else openMode('workshop');
+    const [name, picture] = options[picked];
+    const key = animalNames.findIndex(([candidate]) => candidate === name);
+    scene(picture + ' ' + name, '要叫牠「' + name + '」嗎？', key < 0 ? 'work-name' : 'work-name-' + key, key >= 0);
+    if (key < 0 && 'speechSynthesis' in window) {
+      const spokenName = new SpeechSynthesisUtterance(name);
+      spokenName.lang = 'zh-TW';
+      speechSynthesis.speak(spokenName);
+    }
+    choices([{ label: '就叫 ' + name, picture }, { label: '再選一個' }], choice => {
+      if (choice === 1) {
+        nameAnimal(index, offset);
+      } else {
+        mixed.name = name;
+        save();
+        assemblyDone();
+      }
     });
   });
 }
 
+function assemblyDone() {
+  scene('組裝完成！', workshopSpeech.done, 'work-done');
+  choices([{ label: '去森林看牠' }, { label: '再組一隻' }], picked => {
+    if (picked === 0) {
+      habitat = 'forest';
+      openMode('homes');
+    } else openMode('workshop');
+  });
+}
+
 function animalName(item, index) {
-  return item.color + story.chapters[item.species].name + ' ' + (index + 1);
+  return item.name || item.color + story.chapters[item.species].name + ' ' + (index + 1);
 }
 
 function renderResidents(indices) {
   residents.replaceChildren();
   indices.forEach((index, position) => {
     const item = saved.animals[index];
-    showAnimal(item.species, item.color);
+    showAnimal(item.species, item.color, true, item.pieceColors);
     const toy = animal.cloneNode(true);
     toy.removeAttribute('id');
     toy.querySelectorAll('[id]').forEach(node => node.removeAttribute('id'));
     toy.classList.add('resident');
     toy.classList.toggle('selected', index === selected);
     toy.classList.toggle('sleeping', item.care === '睡著了。');
-    toy.style.left = 20 + 60 * (position + 1) / (indices.length + 1) + '%';
-    toy.style.top = (position % 2 === 0 ? 70 : 88) + '%';
+    const forest = habitat === 'forest';
+    toy.style.left = (forest ? 30 : 20) + (forest ? 62 : 60) * (position + 1) / (indices.length + 1) + '%';
+    toy.style.top = ((forest ? 43 : 70) + (position % 2) * (forest ? 9 : 18)) + '%';
     toy.dataset.resident = index;
+    toy.setAttribute('role', 'button');
+    toy.setAttribute('aria-label', animalName(item, index));
+    toy.tabIndex = 0;
+    toy.addEventListener('click', () => activateResident(index, indices));
+    toy.addEventListener('keydown', event => {
+      if (event.key === 'Enter' || event.key === ' ') {
+        event.preventDefault();
+        activateResident(index, indices);
+      }
+    });
     residents.append(toy);
   });
   animal.classList.add('hidden');
 }
 
 function homes(aloud = true) {
+  stopCareMotion();
+  groupPlay = undefined;
+  care.hidden = true;
   board.dataset.habitat = habitat;
+  board.classList.add('habitat-view');
   props.className = 'features';
   props.replaceChildren(...features[habitat].map(feature => {
-    const landmark = document.createElement('span');
+    const landmark = document.createElement('button');
+    landmark.type = 'button';
+    landmark.addEventListener('click', () => {
+      if (groupPlay) runTogether(feature);
+      else if (selected >= 0) perform(feature);
+    });
     landmark.className = 'landmark ' + feature.animation;
     const caption = document.createElement('span');
     caption.textContent = feature.label;
     landmark.append(caption);
-    landmark.style.left = feature.x + '%';
-    landmark.style.top = feature.y + '%';
+    landmark.setAttribute('aria-label', feature.label);
+    landmark.style.left = (feature.mapX ?? feature.x) + '%';
+    landmark.style.top = (feature.mapY ?? feature.y) + '%';
     return landmark;
   }));
   marker.textContent = habitats[habitat] + '・動物家園';
@@ -195,6 +526,11 @@ function homes(aloud = true) {
   const located = saved.animals.map((_, index) => index).filter(index => saved.animals[index].habitat === habitat);
   if (!located.includes(selected)) selected = located[0] ?? -1;
   renderResidents(located);
+  for (const landmark of props.children) landmark.disabled = selected < 0;
+  showHomeActions(located, aloud);
+}
+
+function showHomeActions(located, aloud = true) {
   if (selected < 0) {
     scene('這裡還沒有動物', workshopSpeech.empty, 'work-empty', aloud);
     next('組裝動物', () => openMode('workshop'));
@@ -211,13 +547,30 @@ function homes(aloud = true) {
     { label: '搬到別的家', run: relocate }
   ];
   if (animals.length > 1) actions.push({
-    label: '選另一隻動物', run: () => choices(animals, index => { selected = located[index]; homes(); })
+    label: '選另一隻動物', run: () => choices(animals, index => selectResident(located[index], located))
   });
   const tutorial = saved.tutorial === 'care';
   scene(animalName(item, selected), tutorial ? workshopSpeech['tutorial-care'] : (item.care || workshopSpeech.home),
     tutorial ? 'work-tutorial-care' : 'work-home', aloud);
-  if (saved.tutorial === 'return') actions.unshift({ label: '繼續故事', run: () => openMode('story') });
+  if (saved.tutorial === 'return') actions.push({ label: '繼續故事', run: () => openMode('story') });
   choices(actions, index => actions[index].run());
+}
+
+function selectResident(index, located) {
+  groupPlay = undefined;
+  resident(selected)?.classList.remove('selected');
+  selected = index;
+  resident(selected).classList.add('selected');
+  showHomeActions(located, false);
+}
+
+function activateResident(index, located) {
+  if (groupPlay && (index === selected || index === groupPlay.partner)) {
+    runTogether();
+    return;
+  }
+  if (index !== selected) selectResident(index, located);
+  perform(careActions[1]);
 }
 
 function showCare(label) {
@@ -225,38 +578,93 @@ function showCare(label) {
   care.textContent = label;
 }
 
-function animateResident(index, frames, duration) {
+function resident(index) {
+  return residents.querySelector('[data-resident="' + index + '"]');
+}
+
+function stopCareMotion() {
+  for (const animation of careMotion) {
+    if (animation.playState === 'running') {
+      const toy = animation.effect.target;
+      const current = getComputedStyle(toy);
+      toy.style.left = current.left;
+      toy.style.top = current.top;
+    }
+    animation.cancel();
+  }
+  careMotion = [];
+  board.querySelectorAll('.pond-ripple').forEach(ripple => ripple.remove());
+}
+
+function animateResident(index, frames, duration, delay = 0) {
   if (matchMedia('(prefers-reduced-motion: reduce)').matches) return;
-  const toy = residents.querySelector('[data-resident="' + index + '"]');
-  careMotion.push(toy.animate(frames, { duration, easing: 'ease-in-out' }));
+  const animation = resident(index).animate(frames, { duration, delay, fill: 'backwards', easing: 'ease-in-out' });
+  careMotion.push(animation);
+  return animation;
+}
+
+function travel(index, x, y, duration, delay = 0) {
+  const toy = resident(index);
+  const start = { left: toy.style.left, top: toy.style.top };
+  toy.style.left = x + '%';
+  toy.style.top = y + '%';
+  return animateResident(index, [
+    { ...start, translate: '0 0', offset: 0 },
+    { translate: '0 -14px', offset: .25 },
+    { translate: '0 0', offset: .5 },
+    { translate: '0 -12px', offset: .75 },
+    { left: toy.style.left, top: toy.style.top, translate: '0 0', offset: 1 }
+  ], duration, delay);
+}
+
+function splashOnArrival(index, trip) {
+  if (!trip) return;
+  trip.finished.then(() => {
+    if (!careMotion.includes(trip)) return;
+    const toy = resident(index);
+    if (!toy) return;
+    const ripple = document.createElement('span');
+    ripple.className = 'pond-ripple';
+    ripple.style.left = toy.style.left;
+    ripple.style.top = toy.style.top;
+    board.append(ripple);
+    ripple.addEventListener('animationend', () => ripple.remove(), { once: true });
+    animateResident(index, hopFrames(13), 1050);
+  }).catch(() => {});
 }
 
 function perform(action) {
-  careMotion.forEach(animation => animation.cancel());
-  careMotion = [];
+  stopCareMotion();
+  const tutorial = saved.tutorial === 'care' && action.animation === 'eat';
   saved.animals[selected].care = action.status;
-  if (saved.tutorial === 'care' && action.animation === 'eat') saved.tutorial = 'return';
+  if (tutorial) {
+    saved.tutorial = 'return';
+    const continueStory = document.createElement('button');
+    continueStory.textContent = '繼續故事';
+    continueStory.addEventListener('click', () => openMode('story'));
+    parts.append(continueStory);
+  }
   save();
-  homes(false);
-  const tutorial = saved.tutorial === 'return' && action.animation === 'eat';
   scene(action.label, action.status + (tutorial ? ' 點「繼續故事」，去找小兔子。' : ''), 'work-' + (tutorial ? 'tutorial-return' : action.animation));
-  showCare(action.icon);
+  if (action.animation === 'pond') care.hidden = true;
+  else showCare(action.icon);
+  const toy = resident(selected);
+  toy.classList.toggle('sleeping', action.animation === 'sleep');
   if (action.x) {
-    const toy = residents.querySelector('[data-resident="' + selected + '"]');
-    const from = { left: toy.style.left, top: toy.style.top };
-    toy.style.left = action.x + '%';
-    toy.style.top = action.y + '%';
-    animateResident(selected, [from, { left: toy.style.left, top: toy.style.top }], 700);
+    const trip = travel(selected, action.x, action.y, 930);
+    if (action.animation === 'pond') splashOnArrival(selected, trip);
     return;
   }
   const gestures = {
-    eat: [{ scale: '1 1' }, { scale: '1.15 .83' }, { scale: '1 1' }],
-    wash: [{ rotate: '0deg' }, { rotate: '10deg' }, { rotate: '-10deg' }, { rotate: '0deg' }],
-    sleep: [{ rotate: '0deg' }, { rotate: '14deg', translate: '0 12px' }]
+    eat: [{ scale: '1 1' }, { scale: '1.12 .84' }, { scale: '1 1' }, { scale: '1.07 .9' }, { scale: '1 1' }],
+    wash: [{ rotate: '0deg' }, { rotate: '10deg' }, { rotate: '-10deg' }, { rotate: '8deg' }, { rotate: '0deg' }],
+    sleep: [{ rotate: '0deg' }, { rotate: '14deg', translate: '0 10px' }]
   };
-  const toy = residents.querySelector('[data-resident="' + selected + '"]');
-  toy.classList.toggle('sleeping', action.animation === 'sleep');
-  animateResident(selected, gestures[action.animation] || [{ translate: '0 0' }, { translate: '0 -28px' }, { translate: '0 0' }], 700);
+  animateResident(selected, gestures[action.animation] || hopFrames(30), 780);
+}
+
+function hopFrames(height) {
+  return [0, -height, 0, -height * .7, 0].map(offset => ({ translate: '0 ' + offset + 'px' }));
 }
 
 function choosePartner(label, partners) {
@@ -266,18 +674,43 @@ function choosePartner(label, partners) {
       homes();
       return;
     }
-    const partner = partners[choice];
+    groupPlay = { label, partner: partners[choice], turns: 0 };
     const chase = label === '追逐';
-    const status = chase ? '兩隻動物你追我跑！' : '兩隻動物一起跳，好開心！';
-    saved.animals[selected].care = status;
-    saved.animals[partner].care = status;
-    save();
-    homes(false);
-    scene(label, status, chase ? 'work-chase' : 'work-jump');
-    showCare(chase ? '♪ ♪' : '♥ ♥');
-    animateResident(selected, [{ translate: '0 0' }, { translate: chase ? '55px -16px' : '0 -32px' }, { translate: '0 0' }], 950);
-    animateResident(partner, [{ translate: '0 0' }, { translate: chase ? '65px 12px' : '0 -42px' }, { translate: '0 0' }], 950);
+    choices([{ label: chase ? '再跑一次' : '再跳一次' }, { label: '玩好了' }], picked => {
+      if (picked === 0) runTogether();
+      else homes();
+    });
+    runTogether();
   });
+}
+
+function runTogether(destination) {
+  const { label, partner } = groupPlay;
+  const chase = label === '追逐';
+  const first = groupPlay.turns++ === 0;
+  const status = chase ? '兩隻動物你追我跑！' : '兩隻動物一起跳，好開心！';
+  stopCareMotion();
+  for (const index of [selected, partner]) {
+    saved.animals[index].care = status;
+    resident(index).classList.remove('sleeping');
+  }
+  save();
+  scene(label, status + ' 點下方按鈕再玩一次，也可以點地標一起過去。', chase ? 'work-chase' : 'work-jump', first);
+  showCare(chase ? '♪ ♪' : '♥ ♥');
+  if (destination || chase) {
+    const nextX = destination?.x ?? (groupPlay.turns % 2 ? 73 : 28);
+    const nextY = destination?.y ?? 75;
+    const trail = nextX > 50 ? -12 : 12;
+    const lead = travel(selected, nextX, nextY, 1140);
+    const follow = travel(partner, nextX + trail, Math.min(nextY + 8, 90), 1140, 110);
+    if (destination?.animation === 'pond') {
+      splashOnArrival(selected, lead);
+      splashOnArrival(partner, follow);
+    }
+  } else {
+    animateResident(selected, hopFrames(36), 810);
+    animateResident(partner, hopFrames(30), 810, 65);
+  }
 }
 
 function relocate() {

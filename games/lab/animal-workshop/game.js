@@ -8,14 +8,14 @@ const props = document.querySelector('#props');
 const marker = document.querySelector('#chapter-label');
 const voice = new Audio();
 const colors = { 橘色: '#cf702e', 白色: '#fff1d5', 粉紅色: '#dc8c99', 棕色: '#985c35', 綠色: '#61804c', 黃色: '#e5b449' };
-const shapes = { 三角形: 'triangle', 圓形: 'circle', 橢圓形: 'oval', 長方形: 'rectangle' };
+const shapes = { 三角形: 'triangle', 圓形: 'circle', 橢圓形: 'oval', 長方形: 'rectangle', 半圓形: 'semicircle', 正方形: 'square', 梯形: 'trapezoid' };
 let chapterIndex = 0;
 let currentClip = 'intro';
 let motion;
 
 function speak(clip) {
   voice.pause();
-  voice.src = (clip.startsWith('work-') ? 'workshop-voice/' : 'story-voice/') + clip + '.wav';
+  voice.src = (clip.startsWith('work-') ? 'workshop-voice/' : 'story-voice/') + clip + '.wav?v=workbench3';
   voice.play().catch(() => {});
 }
 
@@ -31,8 +31,13 @@ function choices(options, onChoose) {
   parts.replaceChildren();
   options.forEach((option, index) => {
     const button = document.createElement('button');
-    if (option.shapeOnly) {
-      button.classList.add('shape-choice');
+    button.disabled = Boolean(option.disabled);
+    if (option.preview) {
+      button.classList.add('animal-option');
+      if (option.status) button.setAttribute('aria-label', option.label + '，' + option.status);
+    }
+    if (option.shapeOnly || option.pictureOnly) {
+      button.classList.add(option.shapeOnly ? 'shape-choice' : 'picture-choice');
       button.setAttribute('aria-label', option.label);
     } else {
       button.textContent = option.label;
@@ -46,7 +51,7 @@ function choices(options, onChoose) {
     }
     if (option.picture) {
       const picture = document.createElement('span');
-      picture.className = 'choice-picture';
+      picture.className = 'choice-picture' + (option.picture === '🎀' ? ' blue-ribbon' : '');
       picture.textContent = option.picture;
       picture.setAttribute('aria-hidden', 'true');
       button.prepend(picture);
@@ -56,6 +61,13 @@ function choices(options, onChoose) {
       log.className = 'log ' + option.size;
       log.setAttribute('aria-hidden', 'true');
       button.prepend(log);
+    }
+    if (option.preview) button.prepend(option.preview);
+    if (option.requirements) button.append(option.requirements);
+    if (option.status) {
+      const status = document.createElement('small');
+      status.textContent = option.status;
+      button.append(status);
     }
     if (options.length === 1) button.classList.add('primary');
     button.addEventListener('click', () => onChoose(index, button));
@@ -104,7 +116,7 @@ function activity(index) {
   scene(chapter.play, round.cue, chapterIndex + '-play-' + index);
   if (chapterIndex === 1 && index === 0) props.className = 'basket';
   choices(round.choices.map(label => ({
-    label, picture: { 胡蘿蔔: '🥕', 石頭: '🪨', 樹枝: '🪵', 樹葉: '🍃', 小花: '🌼' }[label],
+    label, pictureOnly: true, picture: { 第一塊: '●', 第二塊: '●●', 第三塊: '●●●', 胡蘿蔔: '🥕', 石頭: '🪨', 樹枝: '🪵', 樹葉: '🍃', 小花: '🌼' }[label],
     size: { 短木頭: 'short', 中等木頭: 'medium', 長木頭: 'long' }[label] })), (picked, button) => {
     if (picked !== round.answer) {
       incorrect(button, round.cue);
@@ -124,10 +136,19 @@ function activity(index) {
   });
 }
 
-function discover() {
+function showDiscovery() {
   const discovery = discoveries[chapterIndex];
   props.className = 'story-clue ' + discovery.style;
-  props.textContent = discovery.item;
+  const picture = document.createElement('span');
+  picture.className = 'clue-picture ' + discovery.art;
+  picture.textContent = discovery.picture;
+  picture.setAttribute('aria-hidden', 'true');
+  props.replaceChildren(picture, document.createTextNode(discovery.item));
+}
+
+function discover() {
+  const discovery = discoveries[chapterIndex];
+  showDiscovery();
   scene(discovery.title, discovery.cue, 'work-discovery-' + chapterIndex);
   next('看看線索', () => question());
 }
@@ -136,14 +157,21 @@ function question(index = 0) {
   const chapter = story.chapters[chapterIndex];
   const prompts = [
     { cue: chapter.question, options: chapter.answers, answer: chapter.correct },
-    ...extraQuestions[chapterIndex]
+    extraQuestions[chapterIndex]
   ];
   const prompt = prompts[index];
   const clip = 'work-quiz-' + chapterIndex + '-' + index;
   scene('森林小問題　' + (index + 1) + '／' + prompts.length, prompt.cue, clip);
-  choices(prompt.options.map(option => typeof option === 'string' ? { label: option } : { ...option, shapeOnly: true }), (picked, button) => {
+  const illustrations = discoveries[chapterIndex].answers[index];
+  choices(prompt.options.map((label, answer) => ({
+    label, picture: illustrations[answer], pictureOnly: true
+  })), picked => {
     if (picked !== prompt.answer) {
-      incorrect(button, prompt.cue);
+      hint.textContent = discoveries[chapterIndex].hints[index];
+      speak('work-clue-' + chapterIndex + '-' + index);
+      props.classList.remove('clue-pulse');
+      void props.offsetWidth;
+      props.classList.add('clue-pulse');
       return;
     }
     const complete = index === prompts.length - 1;
@@ -152,7 +180,7 @@ function question(index = 0) {
       saved.checkpoint = chapterIndex + 1;
       if (chapterIndex === 0 && saved.tutorial === 'story') saved.tutorial = 'build';
     }
-    const reward = earnBricks(chapterIndex, complete ? 2 : 1);
+    const reward = earnBricks(chapterIndex, complete);
     if (!complete) {
       scene('答對了！獲得 ' + reward + ' 塊積木', '積木已經放進你的積木盒。', 'work-reward');
       next('下一題', () => question(index + 1));

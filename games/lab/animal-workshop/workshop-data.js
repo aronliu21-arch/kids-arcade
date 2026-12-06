@@ -9,13 +9,37 @@ const palettes = [
   [{ name: '粉紅色', paint: '#de99a6' }, { name: '藍色', paint: '#679dbb' }],
   [{ name: '棕色', paint: '#a56c46' }, { name: '綠色', paint: '#789a57' }]
 ];
-const recipe = [
-  { name: '身體', slot: 'body', shape: '長方形' },
-  { name: '腳掌', slot: 'paws', shape: '長方形' },
-  { name: '頭', slot: 'head', shape: '圓形' },
+const workshopColors = palettes.flat();
+
+function pieceVoiceKey(species, part, color) {
+  const original = palettes[species].findIndex(item => item.name === color);
+  const index = original >= 0 ? original : 2 + workshopColors.findIndex(item => item.name === color);
+  return 'piece-' + species + '-' + part + '-' + index;
+}
+
+const animalParts = [
+  { name: '身體', slot: 'body' },
+  { name: '腳掌', slot: 'paws' },
+  { name: '頭', slot: 'head' },
   { name: '耳朵', slot: 'ears' },
-  { name: '尾巴', slot: 'tail' }
+  { name: '尾巴', slot: 'tail' },
+  { name: '胸口', slot: 'chest' },
+  { name: '門牙', slot: 'teeth' },
+  { name: '後腳', slot: 'hind-foot' }
 ];
+
+function recipeFor(species) {
+  const [chest, teeth, hind] = animalParts.slice(5);
+  const base = animalParts.slice(0, 5);
+  const parts = [base, [...base, chest], [...base, teeth, hind]][species];
+  const required = [
+    ['長方形', '長方形', '圓形', '三角形', '橢圓形'],
+    ['橢圓形', '長方形', '圓形', '橢圓形', '圓形', '半圓形'],
+    ['長方形', '橢圓形', '圓形', '圓形', '橢圓形', '正方形', '梯形']
+  ][species];
+  return parts.map((part, index) => ({ ...part, shape: required[index] }));
+}
+
 const careActions = [
   { label: '餵食', icon: '♥', status: '吃飽了！', speech: '吃飽囉！謝謝洛明。', animation: 'eat' },
   { label: '一起玩', icon: '♪', status: '玩得好開心！', speech: '一起玩真開心！', animation: 'play' },
@@ -23,28 +47,26 @@ const careActions = [
   { label: '睡覺', icon: '☾', status: '睡著了。', speech: '輕輕地，動物朋友睡著囉。', animation: 'sleep' }
 ];
 const workshopSpeech = {
-  workshop: '選一張組裝圖和一種顏色。每隻動物要用五塊積木。',
+  workshop: '每張組裝圖都有不同的形狀。看看你有哪些積木，再選一隻動物。',
   locked: '先去故事冒險，和動物一起玩，答對問題就能得到積木和組裝圖。',
   empty: '這裡還沒有動物。去組裝工坊蓋一隻動物，再帶牠來這裡玩吧！',
-  home: '選一隻動物，就能餵牠吃東西、一起玩、幫牠洗澡，或讓牠睡覺。',
+  home: '點一下動物，牠就會跳起來。也可以點池塘、果樹，或其他地標，帶牠過去玩。',
   move: '選一個新家，要把動物朋友搬到哪裡呢？',
   moved: '搬到新家囉！',
   done: '組裝完成！動物朋友可以去森林的新家囉。',
-  short: '這個顏色的積木還不夠。回故事冒險答題，就能再收集積木。',
+  short: '有些形狀的積木還不夠。回故事冒險答題，就能再收集積木。',
   ...Object.fromEntries(encounters.map((line, index) => ['encounter-' + index, line])),
   ...Object.fromEntries(careActions.map(action => [action.animation, action.speech]))
 };
-function pieceShape(species, index) {
-  return recipe[index].shape || story.chapters[species].build[index - 3][2];
-}
 function pieceCue(species, index, color) {
-  return '找一找' + color + '的' + pieceShape(species, index) + '，裝上' + recipe[index].name + '。';
+  const { name, shape } = recipeFor(species)[index];
+  return '找一找' + color + '的' + shape + '，裝上' + name + '。';
 }
 
 const features = {
   forest: [
-    { label: '到池塘玩水', icon: '≈', status: '在池塘裡踩出一圈圈水波！', animation: 'pond', x: 68, y: 77 },
-    { label: '到果樹摘果子', icon: '●', status: '摘到一顆紅紅的果子！', animation: 'fruit', x: 26, y: 51 }
+    { label: '到池塘玩水', icon: '≈', status: '在池塘裡踩出一圈圈水波！', animation: 'pond', x: 70, y: 75, mapX: 68, mapY: 68 },
+    { label: '到果樹摘果子', icon: '●', status: '摘到一顆紅紅的果子！', animation: 'fruit', x: 25, y: 64, mapX: 19, mapY: 40 }
   ],
   grassland: [
     { label: '跑上小山丘', icon: '↗', status: '爬上小山丘，看到好遠好遠！', animation: 'hill', x: 27, y: 50 },
@@ -70,44 +92,69 @@ const discoveries = [
     "title": "石頭上的線索",
     "cue": "小狐狸落到對岸，甩了甩濕腳掌。咦，泥巴上早就有一串濕腳印！旁邊還有一小段藍緞帶，和大樹上那截一模一樣。",
     "item": "藍色緞帶",
-    "style": "ribbon"
+    "hints": ["看看發亮的緞帶，想想它跟大樹上那截是不是同一個顏色。", "看緞帶旁邊的濕腳印。哪裡會把腳掌弄濕？"],
+    "style": "ribbon",
+    "art": "blue-ribbon",
+    "picture": "🎀",
+    "answers": [["🍃", "🎀", "🪵"], ["🌳", "💧", "☁️"]]
   },
   {
     "title": "水裡有第二盞燈？",
     "cue": "最後一根胡蘿蔔放進籃子，小兔子帶洛明撥開高高的蘆葦。對岸的樹根上有一點金光，水面也有一點。風吹來，水面上的光碎成一圈圈亮紋。",
     "item": "水中的亮光",
-    "style": "reflection"
+    "hints": ["看看水裡晃動的光，再找找另一道沒有動的光。", "看看水面上的亮紋。風吹過的時候，哪一道光跟著水一起動？"],
+    "style": "reflection",
+    "art": "water-light",
+    "picture": "✨ 〰",
+    "answers": [["〰✨", "🥕", "🌳✨"], ["🏮", "〰✨", "🥕"]]
   },
   {
     "title": "橋那頭的鈴聲",
     "cue": "最後一根木頭放下去，橋搭好了。河狸正要向前走，忽然停下來：「等等，我們要先確定木頭放穩了。」對岸傳來輕輕一聲，叮鈴。",
     "item": "卡在樹根上的星星燈",
-    "style": "trapped-light"
+    "hints": ["看看星星燈前面的木橋。過去前，先想想怎麼檢查木頭會不會搖。", "看看卡在樹根上的燈。想想藍色緞帶能不能幫忙把燈提起來。"],
+    "style": "trapped-light",
+    "art": "bridge-light",
+    "picture": "🪵 🏮",
+    "answers": [["✋⬇", "🙈", "🪵➡"], ["〰🪵", "🍴", "🎀🏮"]]
   }
 ];
 
 const extraQuestions = [
-  [
-    { cue: '小狐狸要裝上尖尖的耳朵。哪一種形狀有三個角？', options: ['圓形', '三角形', '橢圓形'], answer: 1 },
-    { cue: '小狐狸跳了兩塊石頭，再跳一塊，一共跳了幾塊？', options: ['三塊', '一塊', '兩塊'], answer: 0 },
-    {
-      cue: '小狐狸的尾巴是橘色的，形狀像一顆拉長的蛋。哪一塊積木最像牠的尾巴？',
-      options: [
-        { label: '紫色橢圓形', color: '紫色', shape: '橢圓形' },
-        { label: '橘色三角形', color: '橘色', shape: '三角形' },
-        { label: '橘色橢圓形', color: '橘色', shape: '橢圓形' }
-      ],
-      answer: 2
-    }
-  ],
-  [
-    { cue: '小兔子的尾巴圓圓的。下面哪樣東西和牠的尾巴形狀最像？', options: ['木板', '三角旗', '小圓球'], answer: 2 },
-    { cue: '籃子裡有兩根胡蘿蔔，拿出一根，還剩幾根？', options: ['一根', '兩根', '三根'], answer: 0 },
-    { cue: '小兔子看到兩道亮光。河水裡搖來晃去的光，最可能是什麼？', options: ['另一盞燈', '星星燈的倒影', '一根胡蘿蔔'], answer: 1 }
-  ],
-  [
-    { cue: '河狸需要一根能跨過小溪的木頭，要先比木頭的什麼？', options: ['長短', '顏色', '味道'], answer: 0 },
-    { cue: '一路帶來的藍色緞帶，現在可以怎麼幫忙？', options: ['拿來填滿小溪', '拿來當點心', '綁在星星燈上當提把'], answer: 2 },
-    { cue: '星星燈要掛回大樹下。天變暗時，亮起的燈能幫大家做什麼？', options: ['讓小溪變深', '看清楚回家的路', '讓胡蘿蔔變大'], answer: 1 }
-  ]
+  {
+    "cue": "藍色緞帶旁有一串濕腳印。腳印最可能從哪裡來？",
+    "options": [
+      "乾乾的樹梢",
+      "小溪邊",
+      "天空"
+    ],
+    "answer": 1
+  },
+  {
+    "cue": "那道會跟著水晃動的光，是什麼？",
+    "options": [
+      "另一盞燈",
+      "星星燈的倒影",
+      "一根胡蘿蔔"
+    ],
+    "answer": 1
+  },
+  {
+    "cue": "星星燈的提把不見了。洛明帶來的藍色緞帶可以怎麼用？",
+    "options": [
+      "拿來填滿小溪",
+      "拿來當點心",
+      "綁在星星燈上當提把"
+    ],
+    "answer": 2
+  }
+];
+
+const animalNames = [
+  ['小米', '🌾'], ['豆豆', '🫘'], ['小莓', '🍓'], ['木木', '🪵'],
+  ['圓圓', '🟠'], ['小橘', '🍊'], ['月月', '🌙'], ['星星', '⭐'],
+  ['小麥', '🌾'], ['小雨', '💧'], ['小花', '🌼'], ['雲雲', '☁️'],
+  ['葉葉', '🍃'], ['小桃', '🍑'], ['亮亮', '✨'], ['果果', '🍎'],
+  ['山山', '⛰️'], ['小雪', '❄️'], ['小松', '🌲'], ['泡泡', '🫧'],
+  ['小竹', '🎋'], ['海海', '🌊'], ['小石', '🪨'], ['芽芽', '🌱']
 ];
