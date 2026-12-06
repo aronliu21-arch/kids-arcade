@@ -2,7 +2,8 @@ const animal = document.querySelector('#animal');
 const parts = document.querySelector('#parts');
 const step = document.querySelector('#step');
 const hint = document.querySelector('#hint');
-const lantern = document.querySelector('#lantern');
+const crossing = document.querySelector('#crossing');
+const basketFill = document.querySelector('#basket-fill');
 const bridge = document.querySelector('#bridge');
 const props = document.querySelector('#props');
 const marker = document.querySelector('#chapter-label');
@@ -26,7 +27,7 @@ let motion;
 
 function speak(clip) {
   voice.pause();
-  voice.src = (clip.startsWith('work-') ? 'workshop-voice/' : 'story-voice/') + clip + '.wav?v=sound-landmarks';
+  voice.src = (clip.startsWith('work-') ? 'workshop-voice/' : 'story-voice/') + clip + '.wav?v=story-shapes';
   voice.play().catch(() => {});
 }
 
@@ -158,32 +159,82 @@ function revealEncounter() {
   animal.setAttribute('aria-label', '木頭' + chapter.name);
   animal.style.left = '31%';
   showAnimal(chapterIndex);
+  board.dataset.storyArt = ['creek', 'garden', 'bridge'][chapterIndex];
   marker.textContent = chapter.name + '　' + (chapterIndex + 1) + '／3';
   scene('遇見' + chapter.name, encounters[chapterIndex], 'work-encounter-' + chapterIndex);
   next('和牠一起玩', () => activity(0));
 }
 
+function crossCreek(index) {
+  const round = story.chapters[0].rounds[index];
+  const rocks = [['圓形', 58], ['三角形', 72], ['長方形', 86]];
+  const restoreFocus = crossing.contains(document.activeElement);
+  let jumped = false;
+  board.dataset.storyArt = 'creek';
+  animal.style.top = '59%';
+  scene('跳過形狀石頭', round.cue, '0-play-' + index);
+  parts.replaceChildren();
+  crossing.replaceChildren(...rocks.map(([shape, x], rock) => {
+    const stone = document.createElement('button');
+    stone.type = 'button';
+    stone.className = 'story-stone ' + shapes[shape];
+    stone.style.left = x + '%';
+    stone.setAttribute('aria-label', shape + '石頭');
+    stone.classList.toggle('visited', rock < index);
+    stone.addEventListener('click', () => {
+      if (jumped) return;
+      if (shape !== round.shape) {
+        hint.textContent = round.hint;
+        speak('work-rock-hint-' + index);
+        stone.animate([{ rotate: '-5deg' }, { rotate: '5deg' }, { rotate: '0deg' }], { duration: 230 });
+        return;
+      }
+      jumped = true;
+      stone.classList.add('visited');
+      move(x, 45);
+      const nextStep = () => {
+        if (mode !== 'story' || !stone.isConnected) return;
+        if (index + 1 < rocks.length) crossCreek(index + 1);
+        else {
+          crossing.querySelectorAll('button').forEach(button => { button.disabled = true; });
+          animal.style.left = '78%';
+          animal.style.top = '83%';
+          discover();
+        }
+      };
+      if (motion?.playState === 'running') motion.finished.then(nextStep).catch(() => {});
+      else nextStep();
+    });
+    return stone;
+  }));
+  if (restoreFocus) crossing.firstElementChild.focus({ preventScroll: true });
+}
+
 function activity(index) {
+  if (chapterIndex === 0) {
+    crossCreek(index);
+    return;
+  }
   const chapter = story.chapters[chapterIndex];
   const round = chapter.rounds[index];
   scene(chapter.play, round.cue, chapterIndex + '-play-' + index);
-  if (chapterIndex === 1 && index === 0) props.className = 'basket';
   choices(round.choices.map(label => ({
-    label, pictureOnly: true, picture: { 第一塊: '●', 第二塊: '●●', 第三塊: '●●●', 胡蘿蔔: '🥕', 石頭: '🪨', 樹枝: '🪵', 樹葉: '🍃', 小花: '🌼' }[label],
+    label, pictureOnly: true, picture: { 紅番茄: '🍅', 地瓜: '🍠', 胡蘿蔔: '🥕', 石頭: '🪨', 樹枝: '🪵', 樹葉: '🍃', 小花: '🌼' }[label],
     size: { 短木頭: 'short', 中等木頭: 'medium', 長木頭: 'long' }[label] })), (picked, button) => {
     if (picked !== round.answer) {
       incorrect(button, round.cue);
       return;
     }
     if (chapterIndex === 1) {
-      const carrot = document.createElement('span');
-      carrot.textContent = '🥕';
-      props.append(carrot);
+      const carrot = document.createElement('img');
+      carrot.src = 'story-art/carrot.png';
+      carrot.alt = '';
+      basketFill.append(carrot);
     }
     if (chapterIndex === 2) {
       bridge.append(document.createElement('i'));
     }
-    move([[60, 72, 86], [37, 44], [55, 80]][chapterIndex][index]);
+    move((chapterIndex === 1 ? [37, 44] : [55, 80])[index]);
     if (index + 1 < chapter.rounds.length) activity(index + 1);
     else discover();
   });
@@ -191,12 +242,10 @@ function activity(index) {
 
 function showDiscovery() {
   const discovery = discoveries[chapterIndex];
-  props.className = 'story-clue ' + discovery.style;
-  const picture = document.createElement('span');
-  picture.className = 'clue-picture ' + discovery.art;
-  picture.textContent = discovery.picture;
-  picture.setAttribute('aria-hidden', 'true');
-  props.replaceChildren(picture, document.createTextNode(discovery.item));
+  board.dataset.storyArt = ['ribbon', 'garden', 'bridge'][chapterIndex];
+  props.className = 'story-picture-clue ' + discovery.style;
+  props.replaceChildren();
+  props.setAttribute('aria-label', discovery.item);
 }
 
 function discover() {
@@ -214,6 +263,7 @@ function question(index = 0) {
   ];
   const prompt = prompts[index];
   const clip = 'work-quiz-' + chapterIndex + '-' + index;
+  props.classList.toggle('follow-up', index === 1);
   scene('森林小問題　' + (index + 1) + '／' + prompts.length, prompt.cue, clip);
   const illustrations = discoveries[chapterIndex].answers[index];
   choices(prompt.options.map((label, answer) => ({
@@ -235,7 +285,7 @@ function question(index = 0) {
     }
     const reward = earnBricks(chapterIndex, complete);
     if (!complete) {
-      scene('答對了！獲得 ' + reward + ' 塊積木', '積木已經放進你的積木盒。', 'work-reward');
+      scene('答對了！獲得 ' + reward + ' 塊積木', discoveries[chapterIndex].feedback, 'work-learn-' + chapterIndex);
       next('下一題', () => question(index + 1));
       return;
     }
@@ -256,7 +306,10 @@ function reset(aloud) {
   bridge.replaceChildren();
   props.className = '';
   props.replaceChildren();
-  lantern.classList.add('hidden');
+  crossing.replaceChildren();
+  basketFill.replaceChildren();
+  board.dataset.storyArt = 'creek';
+  props.removeAttribute('aria-label');
   animal.classList.add('hidden');
   marker.textContent = '第一章　星星燈不見了';
   scene('星星燈不見了', story.intro, 'intro', aloud);

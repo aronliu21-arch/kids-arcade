@@ -121,6 +121,7 @@ function showAnimal(species, color, complete = true, pieceColors) {
   animal.classList.toggle('custom', Boolean(color || pieceColors));
   animal.classList.toggle('mixed', Boolean(pieceColors));
   animal.style.left = board.classList.contains('workbench') ? '50%' : '31%';
+  animal.style.top = '';
   const recipe = recipeFor(species);
   animalParts.forEach(({ slot }) => {
     const index = recipe.findIndex(part => part.slot === slot);
@@ -144,9 +145,12 @@ function clearBoard() {
   board.after(tray);
   tray.append(parts);
   animal.classList.add('hidden');
-  lantern.classList.add('hidden');
+  crossing.replaceChildren();
+  basketFill.replaceChildren();
+  delete board.dataset.storyArt;
   bridge.replaceChildren();
   props.className = '';
+  props.removeAttribute('aria-label');
   props.replaceChildren();
   residents.replaceChildren();
   care.hidden = true;
@@ -163,7 +167,7 @@ function openMode(target, aloud = true) {
   if (mode === 'story') {
     if (saved.checkpoint >= story.chapters.length) {
       marker.textContent = '第一章完成';
-      lantern.classList.remove('hidden');
+      board.dataset.storyArt = 'festival';
       scene('星星燈亮了！', story.finish, 'finish', aloud);
       next('再去冒險', () => { saved.checkpoint = 0; save(); reset(true); });
     } else if (saved.tutorial === 'build' || saved.tutorial === 'care') {
@@ -260,52 +264,21 @@ function workshop(aloud = true) {
     board.classList.remove('animal-shelf');
     board.after(tray);
     tray.append(parts);
-    scene('選組裝方式', '可以讓工坊從積木盒挑顏色，也可以自己配色。', 'work-color-mode');
-    const options = [{ label: '照積木盒組裝', picture: '✦' }];
-    options.push(...workshopColors.filter(({ name }) => Object.keys(shapes).some(shape => brickCount(shape, name)))
-      .map(({ name }) => ({
-        label: name, color: name, shape: '長方形', disabled: !planBuild(species, [], name)
-      })));
-    options.push({ label: '混色組裝', picture: '◈' }, { label: '換一隻動物' });
-    choices(options, picked => {
-      const option = options[picked];
-      if (option.label === '換一隻動物') {
-        workshop();
-      } else if (option.color) {
-        showAnimal(species, option.color, false);
-        assemble(species, option.color, 0);
-      } else {
-        showAnimal(species, '', false, []);
-        choosePartColor(species, [], picked === 0);
-      }
-    });
+    showAnimal(species, '', false, []);
+    guideAssembly(species, []);
   });
 }
 
-function choosePartColor(species, pieceColors, guided = false) {
+function guideAssembly(species, pieceColors) {
   const index = pieceColors.length;
   const recipe = recipeFor(species);
-  const reserved = pieceColors.map((color, part) => ({ shape: recipe[part].shape, color }));
-  showBrickStock(reserved);
-  const { name, shape } = recipe[index];
-  const remaining = color => brickCount(shape, color) - reserved.filter(piece => piece.shape === shape && piece.color === color).length;
-  const available = workshopColors.filter(color => remaining(color.name) > 0 &&
-    planBuild(species, [...pieceColors, color.name]));
-  if (guided) {
-    const color = planBuild(species, pieceColors)[index];
-    assemble(species, color, index, [...pieceColors, color], true);
-    return;
-  }
-  scene('選' + name + '的顏色', '這些顏色都有你需要的形狀。選一塊吧！', 'work-mixed-color');
-  choices(available.map(({ name }) => ({ label: name + '・' + remaining(name) + ' 塊', color: name, shape })), picked => {
-    const color = available[picked].name;
-    assemble(species, color, index, [...pieceColors, color]);
-  });
+  showBrickStock(pieceColors.map((color, part) => ({ shape: recipe[part].shape, color })));
+  const color = planBuild(species, pieceColors)[index];
+  assemble(species, color, index, [...pieceColors, color]);
 }
 
-function assemble(species, color, index, pieceColors, guided = false) {
+function assemble(species, color, index, pieceColors) {
   const recipe = recipeFor(species);
-  if (!pieceColors) showBrickStock(recipe.slice(0, index).map(({ shape }) => ({ shape, color })));
   const { name, slot, shape } = recipe[index];
   const message = pieceCue(species, index, color);
   scene('一起組裝・' + name, message, 'work-' + pieceVoiceKey(species, index, color));
@@ -379,7 +352,7 @@ function assemble(species, color, index, pieceColors, guided = false) {
     animation.finished.then(() => {
       piece.remove();
       if (signal.aborted) return;
-      if (pieceColors) slotElement.style.setProperty('--part-paint', paint[color]);
+      slotElement.style.setProperty('--part-paint', paint[color]);
       slotElement.classList.remove('hidden');
       assemblyTarget.hidden = true;
       snapSound.currentTime = 0;
@@ -388,8 +361,7 @@ function assemble(species, color, index, pieceColors, guided = false) {
         slotElement.animate([{ scale: '1.12' }, { scale: '1' }], { duration: 220, easing: 'ease-out' });
       }
       if (index + 1 === recipe.length) finishAssembly(species, color, pieceColors);
-      else if (pieceColors) choosePartColor(species, pieceColors, guided);
-      else assemble(species, color, index + 1);
+      else guideAssembly(species, pieceColors);
     }).catch(() => piece.remove());
   }
 
