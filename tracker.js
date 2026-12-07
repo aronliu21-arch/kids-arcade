@@ -116,6 +116,7 @@
   var lastAnswerAt = Date.now(), lastShownAt = 0, lastSig = "";
   function clip(v) { if (v === undefined || v === null) return ""; v = String(v); return v.length > 160 ? v.slice(0, 157) + "…" : v; }
   /* ---- speed gate: a correct answer faster than a kid could read the question earns no coin ---- */
+  var SPEED_GATED = { "lumi-chatgpt": 1 }; // games where the gate is on; add a game's data-game name to turn it on
   function minReadMs(q) { return Math.min(2500, 800 + 25 * String(q || "").length); }
   var toastEl = null, toastTimer = 0;
   var slowDown = safe(function () {
@@ -136,7 +137,7 @@
 
   window.KA = {
     game: game,
-    version: "speed-gate-1",
+    version: "speed-gate-2-lumi-only",
     get kid() { return kid; },
     setKid: safe(function (k) { if (kid === "tester") return; /* opened from the Tester page: picking a kid inside the game must not record as that kid */ k = String(k || "").toLowerCase(); if (KIDS[k]) { kid = k; sstore(KIDKEY, k); } }),
     shown: safe(function () { lastShownAt = Date.now(); }),
@@ -156,7 +157,7 @@
       // Virtual Card Pack rewards: one dollar per correct learning answer —
       // unless the answer came too fast to have read the question (speed gate, v1).
       if (r.correct && kid && kid !== 'tester' && game !== 'unknown' && /^[A-Za-z0-9_.-]{1,80}$/.test(game)) {
-        if (r.ms < minReadMs(r.q)) { slowDown(); }
+        if (SPEED_GATED[game] && r.ms < minReadMs(r.q)) { slowDown(); }
         else {
           var key='cp.earned.'+kid, amount=Number(store(key)||0);
           if(Number.isSafeInteger(amount)&&amount>=0&&amount<Number.MAX_SAFE_INTEGER)store(key,String(amount+1));
