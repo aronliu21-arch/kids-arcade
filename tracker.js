@@ -115,8 +115,28 @@
   /* ---- answers ---- */
   var lastAnswerAt = Date.now(), lastShownAt = 0, lastSig = "";
   function clip(v) { if (v === undefined || v === null) return ""; v = String(v); return v.length > 160 ? v.slice(0, 157) + "…" : v; }
+  /* ---- speed gate: a correct answer faster than a kid could read the question earns no coin ---- */
+  function minReadMs(q) { return Math.min(2500, 800 + 25 * String(q || "").length); }
+  var toastEl = null, toastTimer = 0;
+  var slowDown = safe(function () {
+    if (!document.body) return;
+    if (!toastEl) {
+      toastEl = document.createElement("div");
+      toastEl.setAttribute("role", "status");
+      toastEl.style.cssText = "position:fixed;left:50%;bottom:4%;transform:translateX(-50%);max-width:90vw;z-index:2147483000;" +
+        "background:#1b1f3b;color:#fff;font:700 clamp(14px,2.4vw,20px)/1.35 system-ui,sans-serif;text-align:center;" +
+        "padding:10px 16px;border-radius:14px;box-shadow:0 4px 18px rgba(0,0,0,.35);pointer-events:none;opacity:0;transition:opacity .2s";
+      toastEl.innerHTML = "\u6162\u4e00\u9ede\uff0c\u5148\u8b80\u984c\u76ee \uD83D\uDC40 \u9019\u984c\u6c92\u6709\u91d1\u5e63<br>Slow down \u2014 read the question first! No coin this time.";
+      document.body.appendChild(toastEl);
+    }
+    toastEl.style.opacity = "1";
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(function () { toastEl.style.opacity = "0"; }, 2600);
+  });
+
   window.KA = {
     game: game,
+    version: "speed-gate-1",
     get kid() { return kid; },
     setKid: safe(function (k) { if (kid === "tester") return; /* opened from the Tester page: picking a kid inside the game must not record as that kid */ k = String(k || "").toLowerCase(); if (KIDS[k]) { kid = k; sstore(KIDKEY, k); } }),
     shown: safe(function () { lastShownAt = Date.now(); }),
@@ -133,10 +153,14 @@
       lastAnswerAt = now; poke();
       push(r);
       if (r.correct && r.tryNo === 1) tally(r);
-      // Virtual Card Pack rewards: one dollar per correct learning answer.
+      // Virtual Card Pack rewards: one dollar per correct learning answer —
+      // unless the answer came too fast to have read the question (speed gate, v1).
       if (r.correct && kid && kid !== 'tester' && game !== 'unknown' && /^[A-Za-z0-9_.-]{1,80}$/.test(game)) {
-        var key='cp.earned.'+kid, amount=Number(store(key)||0);
-        if(Number.isSafeInteger(amount)&&amount>=0&&amount<Number.MAX_SAFE_INTEGER)store(key,String(amount+1));
+        if (r.ms < minReadMs(r.q)) { slowDown(); }
+        else {
+          var key='cp.earned.'+kid, amount=Number(store(key)||0);
+          if(Number.isSafeInteger(amount)&&amount>=0&&amount<Number.MAX_SAFE_INTEGER)store(key,String(amount+1));
+        }
       }
       if (readQ().length >= 20) flush();
     }),
