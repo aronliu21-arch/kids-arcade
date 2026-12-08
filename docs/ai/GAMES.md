@@ -14,7 +14,7 @@ Regenerate with `python3 tools/gen-game-registry.py`. Profiles: nora, lucas, mil
 | Kanga Hop | `games/kanga-hop/` | nora, lucas | v1.2 (2026-11-25) | single file |
 | Milo's Animal Workshop | `games/lab/animal-workshop/` | tester | v1.4 (2026-12-08) | single file |
 | Christmas Family Party | `games/lab/christmas-family-party/` | tester | - | single file |
-| Detective Lucas | `games/lab/detective-reader/` | tester | v1.0 (2026-12-08) | single file |
+| Detective Lucas | `games/lab/detective-reader/` | tester | v1.1 (2026-12-08) | single file |
 | Dino Chinese | `games/lab/dino-chinese/` | tester | v1.1 (2026-12-03) | single file |
 | Milo's Dino World | `games/lab/dino-world/` | milo | v2.4 (2026-11-30) | src/ + build.py (edit src/, then rebuild) |
 | Doodle Studio | `games/lab/doodle-studio/` | tester | v1.2 (2026-11-25) | single file |

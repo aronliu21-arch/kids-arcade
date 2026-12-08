@@ -51,3 +51,4 @@ Add a dated line under the right game when the user decides something. Do not fi
 - Lucas first (Nora version later); detective-quest theme; story told in English at Lucas's reading level.
 - Anti-guessing for this game: speed gate (answers locked until reading time passes), a wrong answer sends him back to re-read with the key sentence highlighted, and answers are reshuffled on every try. Two tries, then reveal.
 - Art so far is a placeholder (Lucas portrait reused from Lumi, emoji scenes); detective-outfit art still to be made.
+- Detective Lucas story is Traditional Chinese with zhuyin (English only behind the EN button). The user also likes 豬探長; next version is an investigation: meet suspects, scene before/after with animation, ask people and check objects, then accuse the culprit.
