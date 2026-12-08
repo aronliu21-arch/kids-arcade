@@ -41,15 +41,15 @@ function speak(clip) {
   voice.play().catch(() => {});
 }
 
-// Story mode fits one screen: shrink the board (keeping its shape) until the page no longer scrolls.
+// Story and workshop modes fit one screen: shrink the board (keeping its shape) until the page no longer scrolls.
 function fitStoryBoard() {
   const b = document.querySelector('.board');
   b.style.maxWidth = '';
-  if (!document.body.classList.contains('aw-story')) return;
+  if (!document.body.classList.contains('aw-fit') || b.classList.contains('animal-shelf')) return;
   const over = document.documentElement.scrollHeight - innerHeight;
   if (over > 0) b.style.maxWidth = Math.max(150, (b.offsetHeight - over - 2) * 1.8) + 'px';
 }
-document.body.classList.add('aw-story');
+document.body.classList.add('aw-story', 'aw-fit');
 addEventListener('resize', fitStoryBoard);
 
 function scene(title, message, clip, aloud = true) {

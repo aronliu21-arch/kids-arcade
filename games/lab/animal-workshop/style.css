@@ -443,26 +443,52 @@ button:disabled { cursor: default; opacity: .56; }
 .story-picture-clue.clue-pulse { outline: 3px solid #fff1a2; animation: clue-pulse .75s ease-in-out 2; }
 @media (prefers-reduced-motion: reduce) { .story-picture-clue.clue-pulse { animation: none; } }
 
-/* ---------- story mode: always one screen (board shrinks via fitStoryBoard) ---------- */
-body.aw-story main { padding: clamp(8px, 2vw, 22px); }
-body.aw-story header, body.aw-story .modes { margin-bottom: 8px; }
-body.aw-story .board { min-height: 0; margin-inline: auto; }
-body.aw-story .tray { margin-top: 8px; padding: 8px 10px; }
+/* ---------- story + workshop modes: always one screen (board shrinks via fitStoryBoard) ---------- */
+body.aw-fit main { padding: clamp(8px, 2vw, 22px); }
+body.aw-fit header, body.aw-fit .modes { margin-bottom: 8px; }
+body.aw-fit .board { min-height: 0; margin-inline: auto; }
+body.aw-fit .tray { margin-top: 8px; padding: 8px 10px; }
 @media (max-width: 600px), (max-height: 520px) {
-  body.aw-story .modes button, body.aw-story .hp-listen { font-size: 0; gap: 0; padding: .3rem; min-width: 44px; }
-  body.aw-story .modes button::before { width: 34px; height: 34px; }
-  body.aw-story h1 { font-size: 1.3rem; }
+  body.aw-fit .modes button, body.aw-fit .hp-listen { font-size: 0; gap: 0; padding: .3rem; min-width: 44px; }
+  body.aw-fit .modes button::before { width: 34px; height: 34px; }
+  body.aw-fit h1 { font-size: 1.3rem; }
 }
 @media (max-height: 520px) {
-  body.aw-story main { display: grid; grid-template: "nav head" auto "opts opts" auto "board board" auto "tray tray" auto / 1fr auto; padding: 6px 10px; }
-  body.aw-story h1 { display: none; }
-  body.aw-story header { grid-area: head; margin-bottom: 4px; }
-  body.aw-story .modes { grid-area: nav; margin-bottom: 4px; }
-  body.aw-story .mode-options { grid-area: opts; }
-  body.aw-story .board { grid-area: board; }
-  body.aw-story .tray { grid-area: tray; margin-top: 4px; padding: 4px 8px; flex-wrap: nowrap; }
-  body.aw-story .tray #hint { font-size: .9rem; line-height: 1.3; }
-  body.aw-story button { min-height: 40px; padding: .3rem .55rem; }
-  body.aw-story #parts .picture-choice { min-height: 48px; width: 76px; }
-  body.aw-story .choice-picture.art img { width: 40px; height: 40px; }
+  body.aw-fit main { display: grid; grid-template: "nav head" auto "opts opts" auto "board board" auto "tray tray" auto / 1fr auto; padding: 6px 10px; }
+  body.aw-fit h1 { display: none; }
+  body.aw-fit header { grid-area: head; margin-bottom: 4px; }
+  body.aw-fit .modes { grid-area: nav; margin-bottom: 4px; }
+  body.aw-fit .mode-options { grid-area: opts; }
+  body.aw-fit .board { grid-area: board; }
+  body.aw-fit .tray { grid-area: tray; margin-top: 4px; padding: 4px 8px; flex-wrap: nowrap; }
+  body.aw-fit .tray #hint { font-size: .9rem; line-height: 1.3; }
+  body.aw-fit button { min-height: 40px; padding: .3rem .55rem; }
+  body.aw-fit #parts .picture-choice { min-height: 48px; width: 76px; }
+  body.aw-fit .choice-picture.art img { width: 40px; height: 40px; }
+}
+
+/* Workshop shelf: the animal cards sit in the board, so the board grows to fit them instead of keeping its shape. */
+body.aw-fit .board.animal-shelf { aspect-ratio: auto; display: flex; padding: 44px 8px 8px; }
+body.aw-fit .board.animal-shelf #parts { position: static; inset: auto; flex: 1; gap: 8px; }
+body.aw-fit .board.animal-shelf .animal-option { flex: 0 1 180px; min-width: 0; max-width: calc(33.3% - 6px); padding: 4px; }
+body.aw-fit .board.animal-shelf #parts > button:not(.animal-option) { min-height: 48px; }
+@media (max-width: 600px) { body.aw-fit .board.animal-shelf #parts > button:not(.animal-option) { flex-basis: 100%; } }
+body.aw-fit .board.animal-shelf .recipe-shapes { max-width: none; }
+@media (max-width: 600px) {
+  body.aw-fit .tray:has(+ .animal-shelf) #hint { font-size: .85rem; line-height: 1.3; }
+  body.aw-fit #brick-stock { gap: 4px; }
+  body.aw-fit #brick-stock span { padding: 1px 5px; gap: 3px; font-size: .85rem; }
+  body.aw-fit .board.animal-shelf .animal-option { font-size: .9rem; }
+  body.aw-fit .fox.animal-preview { width: 46px; margin-top: 8px; }
+}
+body.aw-fit .board.workbench { max-height: none; }
+@media (max-height: 520px) {
+  body.aw-fit .board.animal-shelf { padding: 30px 6px 4px; }
+  body.aw-fit .board.animal-shelf .animal-option { font-size: .85rem; padding: 2px 4px; }
+  body.aw-fit .board.animal-shelf #parts > button:not(.animal-option) { flex: 0 0 auto; }
+  body.aw-fit .chapter-label { top: 6px; left: 6px; padding: 2px 8px; font-size: .85rem; }
+  body.aw-fit #brick-stock span { padding: 1px 6px; font-size: .85rem; }
+  body.aw-fit .fox.animal-preview { width: 40px; margin-top: 4px; }
+  body.aw-fit .board.animal-shelf .animal-option { line-height: 1.2; }
+  body.aw-fit #parts .shape-choice { min-height: 52px; width: 76px; }
 }

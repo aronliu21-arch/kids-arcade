@@ -161,6 +161,7 @@ function clearBoard() {
 function openMode(target, aloud = true) {
   mode = target;
   document.body.classList.toggle('aw-story', mode === 'story');
+  document.body.classList.toggle('aw-fit', mode !== 'homes');
   clearBoard();
   tabs.forEach(tab => tab.setAttribute('aria-pressed', String(tab.dataset.mode === mode)));
   if (mode === 'workshop') workshop(aloud);
