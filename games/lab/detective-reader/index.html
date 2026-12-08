@@ -113,6 +113,16 @@ html,body{margin:0;height:100%;overflow:hidden;background:#fff4dd;font-family:sy
 .askq.v{background:#d3f9d8;border-color:#40c057}
 .ans{background:#fff8e1;border-radius:12px;padding:6px 10px}.ans:empty{display:none}
 @media (orientation:landscape) and (max-height:520px){.stage.locs{grid-template-columns:58% 1fr;grid-template-rows:1fr}.locbar{gap:4px}.lb{min-height:48px;font-size:12px}.askq{min-height:48px}}
+.sk{font-size:clamp(12px,3.3vw,16px);font-weight:800;color:#5f3dc4;margin:0;line-height:1.25;max-height:2.6em;overflow:hidden}
+.cc{border-radius:6px;transition:background .1s}.cc.on{background:#ffe066;box-shadow:0 0 0 3px #ffe066}
+.hs{position:relative;padding-right:54px!important}
+.spk,.spq{display:inline-flex;align-items:center;justify-content:center;width:40px;height:40px;border-radius:50%;background:#e7f5ff;font-size:20px;cursor:pointer;vertical-align:middle}
+.hs .spk{position:absolute;right:6px;top:50%;transform:translateY(-50%)}
+.note .spk{width:34px;height:34px;font-size:17px;margin-left:6px}
+.spq{width:36px;height:36px;font-size:18px;margin-left:4px}
+.btn small{font-size:.7em;font-weight:700;opacity:.9}
+@media (orientation:landscape) and (max-height:520px){.card>.enl{display:none}.pf .ch1{min-height:38px;padding:2px 8px;font-size:12px;line-height:1.1}.hs{padding-right:42px!important}.hs .spk{width:30px;height:30px;font-size:15px}.choices.pf{gap:4px}.qtxt{font-size:14px}.spq{width:30px;height:30px;font-size:15px}.card{gap:3px;padding:6px 10px}}
+@media (orientation:landscape) and (max-height:520px){.btn small{display:none}#ct,#hp,#nb{white-space:nowrap;padding-left:8px;padding-right:8px;font-size:13px;min-width:0}.sk .en{display:none}}
 @media (prefers-reduced-motion:reduce){.shake{animation:none}.bar i{transition:none!important}}
 </style>
 </head>
@@ -122,7 +132,7 @@ html,body{margin:0;height:100%;overflow:hidden;background:#fff4dd;font-family:sy
  <div id="main"></div>
 </div>
 <div id="orient">Best with your phone upright ↻</div>
-<div id="kaVer" data-v="3.0" data-d="2026-12-08">v3.0 · 2026-12-08</div>
+<div id="kaVer" data-v="4.0" data-d="2026-12-08">v4.0 · 2026-12-08</div>
 <script src="../../../kit.js"></script>
 <script src="../../../voice.js"></script>
 <script src="../../../tracker.js" data-game="detective-reader"></script>
@@ -130,7 +140,7 @@ html,body{margin:0;height:100%;overflow:hidden;background:#fff4dd;font-family:sy
 (function(){
 "use strict";
 function $(id){return document.getElementById(id);}
-var ZYD={"一":"ㄧ","三":"ㄙㄢ","上":"ㄕㄤˋ","下":"ㄒㄧㄚˋ","不":"ㄅㄨˋ","也":"ㄧㄝˇ","乾":"ㄍㄢ","了":"˙ㄌㄜ","事":"ㄕˋ","二":"ㄦˋ","五":"ㄨˇ","些":"ㄒㄧㄝ","亮":"ㄌㄧㄤˋ","人":"ㄖㄣˊ","什":"ㄕㄣˊ","今":"ㄐㄧㄣ","他":"ㄊㄚ","以":"ㄧˇ","低":"ㄉㄧ","你":"ㄋㄧˇ","來":"ㄌㄞˊ","係":"ㄒㄧˋ","修":"ㄒㄧㄡ","個":"ㄍㄜˋ","候":"ㄏㄡˋ","偵":"ㄓㄣ","先":"ㄒㄧㄢ","兔":"ㄊㄨˋ","兩":"ㄌㄧㄤˇ","公":"ㄍㄨㄥ","六":"ㄌㄧㄡˋ","具":"ㄐㄩˋ","再":"ㄗㄞˋ","出":"ㄔㄨ","分":"ㄈㄣ","別":"ㄅㄧㄝˊ","到":"ㄉㄠˋ","包":"ㄅㄠ","十":"ㄕˊ","半":"ㄅㄢˋ","印":"ㄧㄣˋ","去":"ㄑㄩˋ","友":"ㄧㄡˇ","句":"ㄐㄩˋ","叫":"ㄐㄧㄠˋ","可":"ㄎㄜˇ","吃":"ㄔ","呱":"ㄍㄨㄚ","和":"ㄏㄜˊ","哇":"˙ㄨㄚ","員":"ㄩㄢˊ","哪":"ㄋㄚˇ","問":"ㄨㄣˋ","喔":"ㄛ","喜":"ㄒㄧˇ","嗎":"˙ㄇㄚ","四":"ㄙˋ","回":"ㄏㄨㄟˊ","圈":"ㄑㄩㄢ","園":"ㄩㄢˊ","在":"ㄗㄞˋ","地":"ㄉㄧˋ","坐":"ㄗㄨㄛˋ","場":"ㄔㄤˇ","塘":"ㄊㄤˊ","塵":"ㄔㄣˊ","多":"ㄉㄨㄛ","大":"ㄉㄚˋ","天":"ㄊㄧㄢ","太":"ㄊㄞˋ","奇":"ㄑㄧˊ","套":"ㄊㄠˋ","好":"ㄏㄠˇ","始":"ㄕˇ","姨":"ㄧˊ","子":"˙ㄗ","字":"ㄗˋ","它":"ㄊㄚ","守":"ㄕㄡˇ","完":"ㄨㄢˊ","家":"ㄐㄧㄚ","寫":"ㄒㄧㄝˇ","對":"ㄉㄨㄟˋ","小":"ㄒㄧㄠˇ","就":"ㄐㄧㄡˋ","工":"ㄍㄨㄥ","帽":"ㄇㄠˋ","影":"ㄧㄥˇ","很":"ㄏㄣˇ","後":"ㄏㄡˋ","得":"ㄉㄜˊ","從":"ㄘㄨㄥˊ","心":"ㄒㄧㄣ","忘":"ㄨㄤˋ","快":"ㄎㄨㄞˋ","怪":"ㄍㄨㄞˋ","您":"ㄋㄧㄣˊ","想":"ㄒㄧㄤˇ","愛":"ㄞˋ","我":"ㄨㄛˇ","戴":"ㄉㄞˋ","戶":"ㄏㄨˋ","房":"ㄈㄤˊ","所":"ㄙㄨㄛˇ","扁":"ㄅㄧㄢˇ","手":"ㄕㄡˇ","打":"ㄉㄚˇ","找":"ㄓㄠˇ","把":"ㄅㄚˇ","抓":"ㄓㄨㄚ","拿":"ㄋㄚˊ","掛":"ㄍㄨㄚˋ","探":"ㄊㄢˋ","揮":"ㄏㄨㄟ","搖":"ㄧㄠˊ","擔":"ㄉㄢ","據":"ㄐㄩˋ","擺":"ㄅㄞˇ","攤":"ㄊㄢ","收":"ㄕㄡ","放":"ㄈㄤˋ","教":"ㄐㄧㄠˋ","整":"ㄓㄥˇ","新":"ㄒㄧㄣ","早":"ㄗㄠˇ","明":"ㄇㄧㄥˊ","星":"ㄒㄧㄥ","是":"ㄕˋ","時":"ㄕˊ","晨":"ㄔㄣˊ","晶":"ㄐㄧㄥ","暗":"ㄢˋ","最":"ㄗㄨㄟˋ","會":"ㄏㄨㄟˋ","有":"ㄧㄡˇ","朋":"ㄆㄥˊ","期":"ㄑㄧˊ","本":"ㄅㄣˇ","杆":"ㄍㄢ","東":"ㄉㄨㄥ","板":"ㄅㄢˇ","架":"ㄐㄧㄚˋ","根":"ㄍㄣ","案":"ㄢˋ","梯":"ㄊㄧ","棒":"ㄅㄤˋ","楓":"ㄈㄥ","樂":"ㄌㄜˋ","欄":"ㄌㄢˊ","次":"ㄘˋ","步":"ㄅㄨˋ","每":"ㄇㄟˇ","比":"ㄅㄧˇ","池":"ㄔˊ","沒":"ㄇㄟˊ","洗":"ㄒㄧˇ","清":"ㄑㄧㄥ","濕":"ㄕ","灰":"ㄏㄨㄟ","然":"ㄖㄢˊ","熊":"ㄒㄩㄥˊ","牌":"ㄆㄞˊ","犯":"ㄈㄢˋ","狐":"ㄏㄨˊ","獎":"ㄐㄧㄤˇ","玩":"ㄨㄢˊ","球":"ㄑㄧㄡˊ","用":"ㄩㄥˋ","發":"ㄈㄚ","的":"˙ㄉㄜ","盃":"ㄅㄟ","直":"ㄓˊ","看":"ㄎㄢˋ","真":"ㄓㄣ","破":"ㄆㄛˋ","碰":"ㄆㄥˋ","空":"ㄎㄨㄥ","穿":"ㄔㄨㄢ","突":"ㄊㄨ","窗":"ㄔㄨㄤ","站":"ㄓㄢˋ","笑":"ㄒㄧㄠˋ","第":"ㄉㄧˋ","筆":"ㄅㄧˇ","紀":"ㄐㄧˋ","紅":"ㄏㄨㄥˊ","索":"ㄙㄨㄛˇ","結":"ㄐㄧㄝˊ","給":"ㄍㄟˇ","綠":"ㄌㄩˋ","網":"ㄨㄤˇ","線":"ㄒㄧㄢˋ","練":"ㄌㄧㄢˋ","總":"ㄗㄨㄥˇ","聲":"ㄕㄥ","聽":"ㄊㄧㄥ","背":"ㄅㄟˋ","腳":"ㄐㄧㄠˇ","舊":"ㄐㄧㄡˋ","色":"ㄙㄜˋ","葉":"ㄧㄝˋ","著":"˙ㄓㄜ","藍":"ㄌㄢˊ","裡":"ㄌㄧˇ","襪":"ㄨㄚˋ","西":"ㄒㄧ","要":"ㄧㄠˋ","見":"ㄐㄧㄢˋ","記":"ㄐㄧˋ","話":"ㄏㄨㄚˋ","認":"ㄖㄣˋ","說":"ㄕㄨㄛ","誰":"ㄕㄟˊ","謊":"ㄏㄨㄤˇ","證":"ㄓㄥˋ","識":"ㄕˋ","讀":"ㄉㄨˊ","象":"ㄒㄧㄤˋ","買":"ㄇㄞˇ","賽":"ㄙㄞˋ","走":"ㄗㄡˇ","起":"ㄑㄧˇ","足":"ㄗㄨˊ","趾":"ㄓˇ","跑":"ㄆㄠˇ","跟":"ㄍㄣ","蹼":"ㄆㄨˇ","這":"ㄓㄜˋ","連":"ㄌㄧㄢˊ","進":"ㄐㄧㄣˋ","遊":"ㄧㄡˊ","過":"ㄍㄨㄛˋ","還":"ㄏㄞˊ","那":"ㄋㄚˋ","都":"ㄉㄡ","金":"ㄐㄧㄣ","錄":"ㄌㄨˋ","鎖":"ㄙㄨㄛˇ","長":"ㄔㄤˊ","門":"ㄇㄣˊ","閃":"ㄕㄢˇ","閉":"ㄅㄧˋ","開":"ㄎㄞ","關":"ㄍㄨㄢ","阿":"ㄚ","除":"ㄔㄨˊ","陸":"ㄌㄨˋ","電":"ㄉㄧㄢˋ","面":"ㄇㄧㄢˋ","音":"ㄧㄣ","頁":"ㄧㄝˋ","頭":"ㄊㄡˊ","顆":"ㄎㄜ","驚":"ㄐㄧㄥ","鴨":"ㄧㄚ","麼":"˙ㄇㄜ","黃":"ㄏㄨㄤˊ","點":"ㄉㄧㄢˇ"};/*ZYD*/
+var ZYD={"一":"ㄧ","三":"ㄙㄢ","上":"ㄕㄤˋ","下":"ㄒㄧㄚˋ","不":"ㄅㄨˋ","中":"ㄓㄨㄥ","串":"ㄔㄨㄢˋ","九":"ㄐㄧㄡˇ","也":"ㄧㄝˇ","乾":"ㄍㄢ","亂":"ㄌㄨㄢˋ","了":"˙ㄌㄜ","事":"ㄕˋ","二":"ㄦˋ","五":"ㄨˇ","些":"ㄒㄧㄝ","亮":"ㄌㄧㄤˋ","人":"ㄖㄣˊ","什":"ㄕㄣˊ","今":"ㄐㄧㄣ","他":"ㄊㄚ","以":"ㄧˇ","位":"ㄨㄟˋ","低":"ㄉㄧ","住":"ㄓㄨˋ","作":"ㄗㄨㄛˋ","你":"ㄋㄧˇ","來":"ㄌㄞˊ","係":"ㄒㄧˋ","修":"ㄒㄧㄡ","個":"ㄍㄜˋ","們":"˙ㄇㄣ","候":"ㄏㄡˋ","借":"ㄐㄧㄝˋ","做":"ㄗㄨㄛˋ","停":"ㄊㄧㄥˊ","偵":"ㄓㄣ","偶":"ㄡˇ","傅":"ㄈㄨˋ","傳":"ㄔㄨㄢˊ","像":"ㄒㄧㄤˋ","先":"ㄒㄧㄢ","兔":"ㄊㄨˋ","公":"ㄍㄨㄥ","六":"ㄌㄧㄡˋ","具":"ㄐㄩˋ","再":"ㄗㄞˋ","冠":"ㄍㄨㄢ","冬":"ㄉㄨㄥ","出":"ㄔㄨ","分":"ㄈㄣ","別":"ㄅㄧㄝˊ","到":"ㄉㄠˋ","刻":"ㄎㄜˋ","前":"ㄑㄧㄢˊ","剛":"ㄍㄤ","力":"ㄌㄧˋ","助":"ㄓㄨˋ","動":"ㄉㄨㄥˋ","包":"ㄅㄠ","十":"ㄕˊ","半":"ㄅㄢˋ","印":"ㄧㄣˋ","原":"ㄩㄢˊ","去":"ㄑㄩˋ","又":"ㄧㄡˋ","友":"ㄧㄡˇ","口":"ㄎㄡˇ","句":"ㄐㄩˋ","另":"ㄌㄧㄥˋ","只":"ㄓˇ","叫":"ㄐㄧㄠˋ","可":"ㄎㄜˇ","吃":"ㄔ","名":"ㄇㄧㄥˊ","吞":"ㄊㄨㄣ","吧":"˙ㄅㄚ","呢":"˙ㄋㄜ","呱":"ㄍㄨㄚ","味":"ㄨㄟˋ","和":"ㄏㄜˊ","咪":"ㄇㄧ","品":"ㄆㄧㄣˇ","員":"ㄩㄢˊ","哪":"ㄋㄚˇ","問":"ㄨㄣˋ","啦":"ㄌㄚ","喂":"ㄨㄟˋ","喔":"ㄛ","喜":"ㄒㄧˇ","嗎":"˙ㄇㄚ","嗯":"ㄣ","嘛":"ㄇㄚ","囉":"ㄌㄨㄛ","四":"ㄙˋ","回":"ㄏㄨㄟˊ","因":"ㄧㄣ","圈":"ㄑㄩㄢ","園":"ㄩㄢˊ","圓":"ㄩㄢˊ","在":"ㄗㄞˋ","地":"ㄉㄧˋ","城":"ㄔㄥˊ","場":"ㄔㄤˇ","塘":"ㄊㄤˊ","塵":"ㄔㄣˊ","壞":"ㄏㄨㄞˋ","多":"ㄉㄨㄛ","夠":"ㄍㄡˋ","大":"ㄉㄚˋ","天":"ㄊㄧㄢ","太":"ㄊㄞˋ","奇":"ㄑㄧˊ","套":"ㄊㄠˋ","好":"ㄏㄠˇ","始":"ㄕˇ","姨":"ㄧˊ","子":"˙ㄗ","字":"ㄗˋ","它":"ㄊㄚ","守":"ㄕㄡˇ","完":"ㄨㄢˊ","定":"ㄉㄧㄥˋ","家":"ㄐㄧㄚ","寫":"ㄒㄧㄝˇ","寬":"ㄎㄨㄢ","專":"ㄓㄨㄢ","對":"ㄉㄨㄟˋ","小":"ㄒㄧㄠˇ","就":"ㄐㄧㄡˋ","屑":"ㄒㄧㄝˋ","層":"ㄘㄥˊ","工":"ㄍㄨㄥ","己":"ㄐㄧˇ","巴":"ㄅㄚ","布":"ㄅㄨˋ","師":"ㄕ","帶":"ㄉㄞˋ","常":"ㄔㄤˊ","幫":"ㄅㄤ","平":"ㄆㄧㄥˊ","年":"ㄋㄧㄢˊ","幾":"ㄐㄧˇ","床":"ㄔㄨㄤˊ","座":"ㄗㄨㄛˋ","影":"ㄧㄥˇ","往":"ㄨㄤˇ","待":"ㄉㄞˋ","很":"ㄏㄣˇ","後":"ㄏㄡˋ","得":"ㄉㄜˊ","從":"ㄘㄨㄥˊ","心":"ㄒㄧㄣ","忘":"ㄨㄤˋ","忙":"ㄇㄤˊ","快":"ㄎㄨㄞˋ","思":"ㄙ","急":"ㄐㄧˊ","怪":"ㄍㄨㄞˋ","您":"ㄋㄧㄣˊ","想":"ㄒㄧㄤˇ","意":"ㄧˋ","愛":"ㄞˋ","慢":"ㄇㄢˋ","我":"ㄨㄛˇ","戴":"ㄉㄞˋ","戶":"ㄏㄨˋ","房":"ㄈㄤˊ","所":"ㄙㄨㄛˇ","扁":"ㄅㄧㄢˇ","手":"ㄕㄡˇ","才":"ㄘㄞˊ","打":"ㄉㄚˇ","找":"ㄓㄠˇ","把":"ㄅㄚˇ","抓":"ㄓㄨㄚ","抱":"ㄅㄠˋ","拿":"ㄋㄚˊ","捨":"ㄕㄜˇ","掉":"ㄉㄧㄠˋ","掛":"ㄍㄨㄚˋ","探":"ㄊㄢˋ","提":"ㄊㄧˊ","揮":"ㄏㄨㄟ","搬":"ㄅㄢ","摸":"ㄇㄛ","擋":"ㄉㄤˇ","據":"ㄐㄩˋ","擦":"ㄘㄚ","攤":"ㄊㄢ","收":"ㄕㄡ","放":"ㄈㄤˋ","教":"ㄐㄧㄠˋ","整":"ㄓㄥˇ","新":"ㄒㄧㄣ","方":"ㄈㄤ","旁":"ㄆㄤˊ","旗":"ㄑㄧˊ","早":"ㄗㄠˇ","明":"ㄇㄧㄥˊ","星":"ㄒㄧㄥ","是":"ㄕˋ","時":"ㄕˊ","晨":"ㄔㄣˊ","晶":"ㄐㄧㄥ","暗":"ㄢˋ","最":"ㄗㄨㄟˋ","會":"ㄏㄨㄟˋ","有":"ㄧㄡˇ","朋":"ㄆㄥˊ","期":"ㄑㄧˊ","本":"ㄅㄣˇ","朵":"ㄉㄨㄛˇ","杆":"ㄍㄢ","東":"ㄉㄨㄥ","林":"ㄌㄧㄣˊ","架":"ㄐㄧㄚˋ","某":"ㄇㄡˇ","查":"ㄔㄚˊ","案":"ㄢˋ","梯":"ㄊㄧ","棒":"ㄅㄤˋ","森":"ㄙㄣ","椅":"ㄧˇ","楓":"ㄈㄥ","楚":"ㄔㄨˇ","極":"ㄐㄧˊ","樂":"ㄌㄜˋ","樣":"ㄧㄤˋ","檢":"ㄐㄧㄢˇ","欄":"ㄌㄢˊ","次":"ㄘˋ","步":"ㄅㄨˋ","每":"ㄇㄟˇ","比":"ㄅㄧˇ","氣":"ㄑㄧˋ","水":"ㄕㄨㄟˇ","汗":"ㄏㄢˋ","池":"ㄔˊ","沒":"ㄇㄟˊ","沾":"ㄓㄢ","泉":"ㄑㄩㄢˊ","泡":"ㄆㄠˋ","泥":"ㄋㄧˊ","泳":"ㄩㄥˇ","洗":"ㄒㄧˇ","淨":"ㄐㄧㄥˋ","清":"ㄑㄧㄥ","游":"ㄧㄡˊ","溫":"ㄨㄣ","滿":"ㄇㄢˇ","漏":"ㄌㄡˋ","濕":"ㄕ","灰":"ㄏㄨㄟ","為":"ㄨㄟˋ","然":"ㄖㄢˊ","熊":"ㄒㄩㄥˊ","熱":"ㄖㄜˋ","爾":"ㄦˇ","牌":"ㄆㄞˊ","物":"ㄨˋ","特":"ㄊㄜˋ","犯":"ㄈㄢˋ","狐":"ㄏㄨˊ","猜":"ㄘㄞ","獎":"ㄐㄧㄤˇ","玩":"ㄨㄢˊ","現":"ㄒㄧㄢˋ","球":"ㄑㄧㄡˊ","用":"ㄩㄥˋ","發":"ㄈㄚ","百":"ㄅㄞˇ","的":"˙ㄉㄜ","皮":"ㄆㄧˊ","盃":"ㄅㄟ","直":"ㄓˊ","看":"ㄎㄢˋ","真":"ㄓㄣ","眼":"ㄧㄢˇ","睛":"ㄐㄧㄥ","知":"ㄓ","破":"ㄆㄛˋ","示":"ㄕˋ","禪":"ㄔㄢˊ","空":"ㄎㄨㄥ","穿":"ㄔㄨㄢ","突":"ㄊㄨ","窗":"ㄔㄨㄤ","站":"ㄓㄢˋ","笑":"ㄒㄧㄠˋ","第":"ㄉㄧˋ","筆":"ㄅㄧˇ","等":"ㄉㄥˇ","紀":"ㄐㄧˋ","索":"ㄙㄨㄛˇ","累":"ㄌㄟˋ","細":"ㄒㄧˋ","結":"ㄐㄧㄝˊ","給":"ㄍㄟˇ","絲":"ㄙ","經":"ㄐㄧㄥ","綠":"ㄌㄩˋ","維":"ㄨㄟˊ","網":"ㄨㄤˇ","線":"ㄒㄧㄢˋ","練":"ㄌㄧㄢˋ","老":"ㄌㄠˇ","耳":"ㄦˇ","耶":"ㄧㄝ","聞":"ㄨㄣˊ","聲":"ㄕㄥ","聽":"ㄊㄧㄥ","肚":"ㄉㄨˋ","背":"ㄅㄟˋ","腦":"ㄋㄠˇ","腳":"ㄐㄧㄠˇ","自":"ㄗˋ","舊":"ㄐㄧㄡˋ","色":"ㄙㄜˋ","花":"ㄏㄨㄚ","葉":"ㄧㄝˋ","著":"˙ㄓㄜ","薄":"ㄅㄠˊ","藍":"ㄌㄢˊ","藏":"ㄘㄤˊ","蛙":"ㄨㄚ","螺":"ㄌㄨㄛˊ","袋":"ㄉㄞˋ","被":"ㄅㄟˋ","裡":"ㄌㄧˇ","襪":"ㄨㄚˋ","西":"ㄒㄧ","要":"ㄧㄠˋ","見":"ㄐㄧㄢˋ","覺":"ㄐㄧㄠˋ","記":"ㄐㄧˋ","許":"ㄒㄩˇ","話":"ㄏㄨㄚˋ","認":"ㄖㄣˋ","說":"ㄕㄨㄛ","誰":"ㄕㄟˊ","誼":"ㄧˋ","論":"ㄌㄨㄣˋ","謊":"ㄏㄨㄤˇ","證":"ㄓㄥˋ","識":"ㄕˋ","護":"ㄏㄨˋ","讀":"ㄉㄨˊ","讓":"ㄖㄤˋ","豚":"ㄊㄨㄣˊ","象":"ㄒㄧㄤˋ","豬":"ㄓㄨ","貼":"ㄊㄧㄝ","賣":"ㄇㄞˋ","賽":"ㄙㄞˋ","走":"ㄗㄡˇ","起":"ㄑㄧˇ","超":"ㄔㄠ","趕":"ㄍㄢˇ","足":"ㄗㄨˊ","趾":"ㄓˇ","跑":"ㄆㄠˇ","跟":"ㄍㄣ","跳":"ㄊㄧㄠˋ","踢":"ㄊㄧ","身":"ㄕㄣ","軍":"ㄐㄩㄣ","較":"ㄐㄧㄠˋ","近":"ㄐㄧㄣˋ","送":"ㄙㄨㄥˋ","這":"ㄓㄜˋ","連":"ㄌㄧㄢˊ","進":"ㄐㄧㄣˋ","遊":"ㄧㄡˊ","過":"ㄍㄨㄛˋ","道":"ㄉㄠˋ","遠":"ㄩㄢˇ","還":"ㄏㄞˊ","邊":"ㄅㄧㄢ","那":"ㄋㄚˋ","都":"ㄉㄡ","醒":"ㄒㄧㄥˇ","重":"ㄓㄨㄥˋ","金":"ㄐㄧㄣ","鋒":"ㄈㄥ","錄":"ㄌㄨˋ","鎖":"ㄙㄨㄛˇ","長":"ㄔㄤˊ","門":"ㄇㄣˊ","閃":"ㄕㄢˇ","閉":"ㄅㄧˋ","開":"ㄎㄞ","間":"ㄐㄧㄢ","闆":"ㄅㄢˇ","關":"ㄍㄨㄢ","阿":"ㄚ","附":"ㄈㄨˋ","除":"ㄔㄨˊ","陸":"ㄌㄨˋ","隊":"ㄉㄨㄟˋ","隻":"ㄓ","離":"ㄌㄧˊ","雲":"ㄩㄣˊ","電":"ㄉㄧㄢˋ","靈":"ㄌㄧㄥˊ","青":"ㄑㄧㄥ","面":"ㄇㄧㄢˋ","音":"ㄧㄣ","頁":"ㄧㄝˋ","順":"ㄕㄨㄣˋ","頭":"ㄊㄡˊ","顆":"ㄎㄜ","題":"ㄊㄧˊ","風":"ㄈㄥ","飛":"ㄈㄟ","餓":"ㄜˋ","驚":"ㄐㄧㄥ","高":"ㄍㄠ","鬧":"ㄋㄠˋ","鴨":"ㄧㄚ","麼":"˙ㄇㄜ","黃":"ㄏㄨㄤˊ","點":"ㄉㄧㄢˇ","鼻":"ㄅㄧˊ","齊":"ㄑㄧˊ"};/*ZYD*/
 /* zhuyin: zhuyin on the right of the character, tone mark on the right of the zhuyin (Taiwan style) */
 function zy(c,z){var t="",m=z.match(/[ˊˇˋ]$/);if(m){t=m[0];z=z.slice(0,-1);}
  return '<span class="zc"><span class="ch">'+c+'</span><span class="zy"><span class="zv">'+Array.from(z).join("<br>")+'</span><i>'+t+'</i></span></span>';}
@@ -139,17 +149,20 @@ function esc(s){return String(s).replace(/&/g,"&amp;").replace(/</g,"&lt;");}
 function tok(s){var out=[],re=/\{(.)\|([^}]+)\}|([^])/g,m;while((m=re.exec(s))){out.push(m[1]?{c:m[1],z:m[2]}:{c:m[3],z:null});}return out;}
 function plain(s){return tok(s).map(function(x){return x.c;}).join("");}
 function zt(s,key,wrap){var t=tok(s),a=-1,b=-1;if(key){a=plain(s).indexOf(plain(key));if(a>=0)b=a+plain(key).length;}
- return t.map(function(x,i){var h=x.z?zy(x.c,x.z):(ZYD[x.c]?zy(x.c,ZYD[x.c]):esc(x.c));if(wrap)h="<span class='cc'>"+h+"</span>";if(i===a)h="<mark>"+h;if(i===b-1&&a>=0)h+="</mark>";return h;}).join("");}
+ var o=t.map(function(x,i){var h=x.z?zy(x.c,x.z):(ZYD[x.c]?zy(x.c,ZYD[x.c]):esc(x.c));if(i===a)h="<mark>"+h;if(i===b-1&&a>=0)h+="</mark>";return h;});
+ if(!wrap)return o.join("");var r="<span class='cc'>";
+ t.forEach(function(x,i){r+=o[i];var n=t[i+1];if((/[。！？]/.test(x.c)&&!(n&&n.c==="」"))||(x.c==="」"&&i>0&&/[。！？]/.test(t[i-1].c)))r+="</span><span class='cc'>";});
+ return r+"</span>";}
 function len(s){return Array.from(plain(s)).length;}
 /* ---------- scenes: emoji sprites with CSS animation (art is a placeholder) ---------- */
-var BEFORE=[["🏠",50,56,2.8],["🏆",50,30,1.5,"glint"],["✨",61,22,1,"twk"],["🐻",13,76,1.8,"bnc"],["🐰",30,78,1.8,"hop"],["🦊",70,76,1.8,"bnc"],["🦆",88,74,1.8,"wad"],["⚽",42,88,1,"roll"]];
+var BEFORE=[["🏠",50,56,2.8],["🏆",50,30,1.5,"glint"],["✨",61,22,1,"twk"],["🐻",13,76,1.8,"bnc"],["🐰",30,78,1.8,"hop"],["🦊",70,76,1.8,"bnc"],["🐸",88,74,1.8,"wad"],["⚽",42,88,1,"roll"]];
 var SC={
  before:{bg:"day",l:BEFORE},
  after:{bg:"dusk",l:[["🏠",50,56,2.8,"flk"],["❓",50,30,1.6,"bnc"],["😱",13,76,1.8,"shk"],["😱",30,78,1.8,"shk"],["🐘",72,70,2.4,"shk"],["💨",60,26,1.2,"flk"]]},
  arrive:{bg:"day",l:[["🏠",66,52,2.4],["🐘",90,74,1.8],["🔍",50,82,1.2,"bnc"]],hero:24},
- hub:{bg:"day",l:[["🏠",70,38,1.8],["🐻",44,76,1.4,"bnc"],["🐰",58,78,1.4,"hop"],["🦊",72,76,1.4,"bnc"],["🦆",86,78,1.4,"wad"]],hero:22},
- accuse:{bg:"day",l:[["🐻",14,62,2,"bnc"],["🐰",38,62,2,"hop"],["🦊",62,62,2,"bnc"],["🦆",86,62,2,"wad"],["❓",50,20,1.6,"twk"]]},
- reveal:{bg:"day",l:[["🦆",50,62,3.2,"bnc"],["🏆",50,22,2,"pop"],["🎉",18,30,1.6,"twk"],["🎊",82,30,1.6,"twk"],["🐘",90,78,1.6,"hop"]],hero:16}
+ hub:{bg:"day",l:[["🏠",70,38,1.8],["🐻",44,76,1.4,"bnc"],["🐰",58,78,1.4,"hop"],["🦊",72,76,1.4,"bnc"],["🐸",86,78,1.4,"wad"]],hero:22},
+ accuse:{bg:"day",l:[["🐻",14,62,2,"bnc"],["🐰",38,62,2,"hop"],["🦊",62,62,2,"bnc"],["🐸",86,62,2,"wad"],["❓",50,20,1.6,"twk"]]},
+ reveal:{bg:"day",l:[["🐸",50,62,3.2,"bnc"],["🏆",50,22,2,"pop"],["🎉",18,30,1.6,"twk"],["🎊",82,30,1.6,"twk"],["🐘",90,78,1.6,"hop"]],hero:16}
 };
 function whoScene(e){return {bg:"day",l:[[e,64,58,3.4,"bnc"],["💬",86,20,1.4,"twk"]],hero:22};}
 function objScene(e){return {bg:"day",l:[[e,64,56,3.4,"bnc"],["🔍",86,22,1.4,"twk"]],hero:22};}
@@ -158,96 +171,123 @@ function sceneHTML(sc){
  if(sc.hero!=null)h+="<div class='hero' style='left:"+sc.hero+"%'><img src='assets/lucas.webp' alt='Lucas'><span class='badge'>陸晨 Lucas</span></div>";
  return "<div class='scene "+sc.bg+"'>"+h+"</div>";
 }
-/* ---------- the case: a real investigation (original story; animal friends; first names) ---------- */
+/* ---------- the case v4: harder investigation (original story; animal friends) ---------- */
+var CAP="水豚探{長|ㄓㄤˇ}";
 var STORY=[
- {scene:SC.before,zh:"星{期|ㄑㄧ}六{早|ㄗㄠˇ}上，楓葉公園要比足球賽。金色的獎盃放在小房子的架子上，亮晶晶的。大家都好開心！",
-  en:"On Saturday morning, Maple Park had a soccer game. The golden trophy sat on the shelf in the little house, shiny and bright. Everyone was happy!"},
- {scene:SC.after,zh:"十點的時候，天空突然暗了{一|ㄧˊ}下。哇！架子上的獎盃{不|ㄅㄨˊ}見了！大象教練大叫：「誰拿走了獎盃？」",
-  en:"At ten o’clock the sky suddenly went dark. Oh no! The trophy was gone! Coach Elephant shouted, “Who took the trophy?”"},
- {scene:SC.arrive,zh:"大象教練打電話給小偵探陸晨。陸晨拿著筆記本跑來了。「別擔心，我會找到獎盃！」他說。",
-  en:"Coach Elephant called the little detective Lucas. Lucas ran over with his notebook. “Don’t worry, I will find the trophy!” he said."}];
+ {scene:SC.before,zh:"楓葉公園是森林裡最熱鬧的地方。每年冬天，動物們都會來這裡比足球賽。今年的冠軍，可以把金色的大獎盃帶回家，放{一|ㄧˋ}整年！",
+  en:"Maple Park is the liveliest place in the forest. Every winter the animals play a soccer tournament here. This year’s champion gets to take the golden trophy home for a whole year!"},
+ {scene:SC.before,zh:"這座獎盃很特別。它是{一|ㄧˋ}百年前，第{一|ㄧ}位守門員送給大家的。獎盃上刻著：「友誼第{一|ㄧ}，比賽第二。」所以大家都好愛護它，連灰塵都捨不得讓它沾到。",
+  en:"This trophy is special. The very first goalkeeper gave it to everyone a hundred years ago. It says, “Friendship first, winning second.” Everyone takes great care of it."},
+ {scene:SC.before,zh:"星{期|ㄑㄧ}六早上，天氣好極了。大象教練把獎盃放在小房子的架子上，亮晶晶的。小動物們有的在熱身，有的在掛旗子，大家都好{期|ㄑㄧ}待！",
+  en:"On Saturday morning the weather was perfect. Coach Elephant put the trophy on the shelf in the little house, shiny and bright. Some animals warmed up, some hung flags. Everyone was excited!"},
+ {scene:SC.after,zh:"十點整，天空突然暗了{一|ㄧˊ}下，好像有{一|ㄧˋ}朵雲飛快地跑過去。等天空又亮起來，大象教練大叫：「{不|ㄅㄨˋ}好了！獎盃{不|ㄅㄨˊ}見了！」小房子的門開著，架子上空空的。比賽十{一|ㄧ}點就要開始了！",
+  en:"At ten o’clock the sky suddenly went dark, as if a cloud rushed past. When it got bright again, Coach Elephant shouted, “Oh no! The trophy is gone!” The door was open and the shelf was empty. The game would start at eleven!"},
+ {emoji:"🐹",name:["水豚探長","Captain Capybara"],scene:null,zh:"教練趕快打電話給城裡最有名的偵探。「喂？我是"+CAP+"。」電話裡傳來慢吞吞的聲音。探長最愛泡溫泉，從來{不|ㄅㄨˋ}{著|ㄓㄠˊ}急。他的口頭禪是：「慢慢來，比較快。」",
+  en:"The coach phoned the most famous detective in town. “Hello? Captain Capybara here.” The voice was slow and calm. The Captain loves hot springs and never hurries. His catchphrase: “Slow and steady is faster.”"},
+ {emoji:"🐷",name:["小豬","Piggy"],scene:null,zh:"小豬是探長的助手，最愛吃東西，也最愛亂猜。他常常說：「犯人{一|ㄧˊ}定是吃得最多的那個！」可是他的鼻子很靈，偶爾也會聞到重要的線索。不過，他說的話要自己想{一|ㄧˋ}想喔！",
+  en:"Piggy is the Captain’s helper. He loves food and loves wild guesses. He often says, “The culprit must be whoever eats the most!” But his nose is sharp and sometimes smells a real clue. Think for yourself about what he says!"},
+ {emoji:"🦆",name:["小鴨","Ducky"],scene:null,zh:"小鴨是探長的另{一|ㄧˋ}位助手，個子小小的，又細心又貼心。他的筆記本裡寫滿了整齊的字。他會提醒你：「別忘了看筆記本，看看誰的話對不上！」",
+  en:"Ducky is the Captain’s other helper: small, careful and kind. His notebook is full of neat writing. He reminds you, “Check the notebook and see whose words don’t match!”"},
+ {emoji:"🧒",name:["陸晨","Lucas"],scene:null,zh:"探長看著你：「陸晨，今天你就是我們的小偵探！先去認識大家，再去找線索。記住，{不|ㄅㄨˋ}要太快下結論。」好！出發囉！",
+  en:"The Captain looked at you. “Lucas, today you are our little detective! Meet everyone first, then look for clues. Remember, don’t jump to conclusions.” Let’s go!"}];
 var MEET=[
- {emoji:"🐻",name:["小熊","Bear"],zh:"小熊最愛吃包子。他戴著紅色的帽子，手上總是拿著好吃的東西。",en:"Bear loves buns. He wears a red hat and always has something yummy in his hand."},
- {emoji:"🐰",name:["兔兔","Rabbit"],zh:"兔兔跑得最快。他穿著綠色的襪子，每天早上都跑很多圈。",en:"Rabbit runs the fastest. He wears green socks and runs many laps every morning."},
- {emoji:"🦊",name:["小狐","Fox"],zh:"小狐很會修東西。他背著藍色的工具包，今天在修球門的網子。",en:"Fox is good at fixing things. He carries a blue tool bag and is fixing the goal net today."},
- {emoji:"🦆",name:["鴨鴨","Duck"],zh:"鴨鴨是守門員。他的腳扁扁的，腳趾連在{一|ㄧˋ}起，是有蹼的腳。他戴著黃色的手套。",en:"Duck is the goalkeeper. His feet are flat, with the toes joined together (webbed). He wears yellow gloves."}];
+ {emoji:"🐻",name:["小熊","Bear"],zh:"小熊是小吃攤的老闆。他每天早上五點就起床做包子。今天九點，他還幫大象教練搬了好多椅子，累得滿頭大汗。他說：「我的包子最好吃，吃了才有力氣踢球！」",
+  en:"Bear runs the snack stand. He wakes at five every morning to make buns. At nine today he also helped Coach carry lots of chairs. He says, “My buns are the best. You need them for energy to play!”"},
+ {emoji:"🐰",name:["兔兔","Rabbit"],zh:"兔兔是球隊的前鋒，跑得比風還快。今天{一|ㄧ}大早，他就穿著綠色的襪子在球場邊跑圈熱身。他說：「我跑步的時候超專心，什麼都{不|ㄅㄨˊ}會看漏！」",
+  en:"Rabbit is the team’s striker and runs faster than the wind. He was warming up early in his green socks. He says, “I focus so hard when I run, I never miss anything!”"},
+ {emoji:"🦊",name:["小狐","Fox"],zh:"小狐是球隊的維修師傅，球門、球網、椅子，壞了都找他。他背著藍色的工具包。今天早上，他才從小房子借走{一|ㄧˋ}把螺絲起子。他說：「沒有我修{不|ㄅㄨˋ}好的東西！」",
+  en:"Fox is the team’s repairman. Goals, nets, chairs, he fixes them all. He carries a blue tool bag. This morning he borrowed a screwdriver from the little house. He says, “Nothing I can’t fix!”"},
+ {emoji:"🐸",name:["小青","Frog"],zh:"小青是球隊的守門員，跳得又高又遠。他的腳又大又扁，腳趾中間有薄薄的皮，所以也很會游泳。他戴著黃色的手套。今天他{一|ㄧˋ}直笑咪咪的，好像藏著什麼心事。他說：「呱！守門是我的工作，什麼球都擋得住！」",
+  en:"Frog is the goalkeeper and jumps high and far. His feet are big and flat, with thin skin between the toes, so he swims well too. He wears yellow gloves. Today he kept smiling, as if hiding something. He says, “Ribbit! No ball gets past me!”"}];
 var WHERE=["十點的時候你在哪裡？","Where were you at ten?"],HOUSE=["你有進過小房子嗎？","Did you go into the little house?"];
-/* things you can inspect (obj) or interview (person), grouped by place; x,y are % of the scene */
 var LOCS=[
  {id:"club",icon:"🏠",name:["小房子","Clubhouse"],bg:"inn",deco:[["🪟",50,20,1.3]],things:[
   {id:"shelf",type:"obj",e:"🗄️",x:28,y:38,z:2.3,name:["架子","Shelf"],
-   zh:"架子上是空的。架子下面的地板上有濕濕的腳印。腳印扁扁的，有三根長長的腳趾，腳趾連在{一|ㄧˋ}起。",
-   en:"The shelf was empty. There were wet footprints on the floor under it: flat, with three long toes joined together.",
-   clue:["架子下有濕濕的腳印，扁扁的，腳趾連在{一|ㄧˋ}起。","Wet footprints under the shelf: flat, toes joined together."]},
+   zh:"架子是空的。灰塵上有{一|ㄧˊ}個圓圓的印子，是獎盃原來放的地方。印子旁邊特別乾淨，好像被濕布擦過。",en:"The shelf was empty. In the dust was a round mark where the trophy had sat. Beside it the shelf was extra clean, as if wiped with a damp cloth.",
+   clue:["架子上，獎盃的印子旁邊被擦得很乾淨。","On the shelf, the spot beside the trophy mark was wiped clean."]},
   {id:"door",type:"obj",e:"🚪",x:74,y:40,z:2.3,name:["門","Door"],
-   zh:"小房子的門沒有鎖，窗戶是關著的。所以，有人是從門走進去的。",en:"The door was not locked and the window was shut. So someone walked in through the door.",
-   clue:["門沒有鎖，有人從門走進去。","The door was unlocked. Someone walked in."]},
+   zh:"門沒有鎖，窗戶是關著的，所以有人從門走進去。門口的地上，掉了{一|ㄧˋ}些包子屑。",en:"The door was unlocked and the window shut, so someone walked in through the door. A few bun crumbs lay on the floor.",
+   clue:["門沒有鎖。門口有包子屑。","Door unlocked. Bun crumbs at the door."],sk:["🐷","包子屑！一定是小熊！","Bun crumbs! It must be Bear!"]},
+  {id:"prints",type:"obj",e:"👣",x:50,y:80,z:2,name:["腳印","Footprints"],req:["door"],
+   zh:"從門口到架子，有{一|ㄧˊ}串濕濕的腳印。腳印又寬又扁，每個腳趾中間，好像有{一|ㄧˊ}層薄薄的皮連著。",en:"A line of wet footprints led from the door to the shelf. They were wide and flat, and a thin layer of skin seemed to join each toe.",
+   clue:["濕腳印又寬又扁，腳趾中間有薄薄的皮。","Wet prints, wide and flat, thin skin between the toes."],sk:["🦆","這些腳印是誰的腳呢？","Whose feet made these prints?"]},
   {id:"ball",type:"obj",e:"⚽",x:24,y:80,z:1.7,name:["舊球","Old ball"],junk:true,
-   zh:"地上有{一|ㄧˋ}顆舊足球，上面有很多灰塵。這跟獎盃不見了沒有關係。",en:"An old ball lay on the floor, very dusty. It has nothing to do with the missing trophy.",
+   zh:"地上有{一|ㄧˋ}顆舊足球，上面有很多灰塵。這跟獎盃{不|ㄅㄨˊ}見了好像沒有關係。",en:"An old ball lay on the floor, very dusty. It seems unrelated to the missing trophy.",
    clue:["舊足球有灰塵，沒有用。","The old ball is dusty. Not useful."]},
-  {id:"coach",type:"person",e:"🐘",x:74,y:76,z:2.2,name:["教練","Coach"],asks:[
+  {id:"coach",type:"person",e:"🐘",x:78,y:74,z:2.2,name:["教練","Coach"],asks:[
    {id:"last",q:["您最後{一|ㄧˊ}次看到獎盃是什麼時候？","When did you last see the trophy?"],a:["十點的時候，獎盃還在架子上。十點半我回來，它就{不|ㄅㄨˊ}見了。","At ten the trophy was still on the shelf. At 10:30 I came back and it was gone."]},
-   {id:"lock",q:["小房子的門有鎖嗎？","Was the door locked?"],a:["沒有鎖。大家都可以進去。","No. Everyone could go in."]}]}]},
+   {id:"who",q:["今天早上有誰進過小房子？","Who went into the little house this morning?"],req:["door"],a:["九點的時候，小熊來幫我搬椅子，進出好幾次。小狐也來借了螺絲起子。","At nine Bear helped me carry chairs, in and out many times. Fox also came to borrow a screwdriver."]}]}]},
  {id:"field",icon:"🏟️",name:["球場","Field"],bg:"day",deco:[["🌳",93,44,1.6],["⚽",56,90,.9,"roll"]],things:[
   {id:"net",type:"obj",e:"🥅",x:50,y:34,z:2.3,name:["球網","Net"],
-   zh:"球門的網子有很多新的結，結打得很好。這是小狐修的。",en:"The goal net had many new knots, tied neatly. Fox fixed it.",
-   clue:["球網的結是小狐打的。","Fox tied the knots on the net."]},
+   zh:"球門的網子有很多新打的結。小狐說，他十點開始修，修到十點四十。",en:"The goal net had many fresh knots. Fox said he began at ten and worked until 10:40.",
+   clue:["球網有很多新結，是小狐修的。","The net has fresh knots. Fox mended it."]},
   {id:"fox",type:"person",e:"🦊",x:18,y:74,z:2,name:["小狐","Fox"],asks:[
-   {id:"w",q:WHERE,a:["我{一|ㄧˋ}直站在梯子上修球門的網子，從十點修到十點四十分。","I stood on the ladder fixing the goal net from 10:00 to 10:40."]},
-   {id:"odd",q:["你有看到奇怪的事嗎？","Did you see anything strange?"],a:["我看到{一|ㄧˊ}個搖搖擺擺的影子，走進了小房子。","I saw a waddling shadow walk into the little house."]}]},
+   {id:"w",q:WHERE,a:["我{一|ㄧˋ}直站在梯子上修網子，從十點修到十點四十分。","I stood on the ladder fixing the net from 10:00 to 10:40."]},
+   {id:"odd",q:["你有看到奇怪的事嗎？","Did you see anything strange?"],a:["我在梯子上，看到{一|ㄧˋ}個跳來跳去的影子，走進了小房子。我沒看清楚是誰。","From the ladder I saw a hopping shadow go into the little house. I couldn’t see who."]},
+   {id:"bag",q:["你的工具包呢？","Where is your tool bag?"],a:["我放在小房子門口了，因為拿螺絲起子的時候，順手放下的。","I left it by the little house door when I took the screwdriver."]}]},
   {id:"rabbit",type:"person",e:"🐰",x:50,y:78,z:2,name:["兔兔","Rabbit"],asks:[
    {id:"w",q:WHERE,a:["我在跑步，跑了十圈。十點十五分，我看到小熊在小吃攤揮手。","I was running ten laps. At 10:15 I saw Bear waving at the snack stand."]},
-   {id:"hear",q:["你有聽到什麼聲音嗎？","Did you hear anything?"],a:["我聽到小房子那裡有「呱呱」的聲音。","I heard a “quack quack” near the little house."]}]},
-  {id:"duck",type:"person",e:"🦆",x:82,y:74,z:2,name:["鴨鴨","Duck"],asks:[
-   {id:"w",q:WHERE,a:["我去池塘洗手套了。","I went to the pond to wash my gloves."]},
-   {id:"h",q:HOUSE,a:["沒有！我沒有進小房子，也沒有看到獎盃。","No! I did not go into the little house, and I did not see the trophy."]}]}]},
+   {id:"hear",q:["你有聽到什麼聲音嗎？","Did you hear anything?"],a:["我聽到小房子那邊有「呱呱」的聲音。可是池塘就在附近，也許是別的東西。","I heard “ribbit ribbit” near the little house. But the pond is close, so it could be something else."]}]},
+  {id:"frog",type:"person",e:"🐸",x:82,y:74,z:2,name:["小青","Frog"],asks:[
+   {id:"w",q:WHERE,a:["十點的時候，我去池塘洗手套了。十點半就回來了。","At ten I went to the pond to wash my gloves. I came back at 10:30."]},
+   {id:"h",q:HOUSE,a:["沒有！我沒有進過小房子，也沒有看到獎盃。","No! I never went into the little house, and I didn’t see the trophy."]},
+   {id:"smile",q:["你{為|ㄨㄟˋ}什麼一直笑咪咪的？","Why are you smiling so much?"],a:["因為…因為今天天氣好嘛！呱！","Because… because the weather is nice! Ribbit!"]}]}]},
  {id:"stand",icon:"🥟",name:["小吃攤","Snack stand"],bg:"day",deco:[["🌳",93,40,1.5],["🥟",50,24,1.4]],things:[
   {id:"receipt",type:"obj",e:"🧾",x:50,y:48,z:2.1,name:["收據","Receipt"],
-   zh:"收據上寫著：十點十分，包子。十點二十分，包子。",en:"The receipt said: 10:10 buns. 10:20 buns.",
-   clue:["收據：十點十分和十點二十分，都買了包子。","Receipt: buns bought at 10:10 and 10:20."]},
+   zh:"收據上寫著：十點十分，包子。十點二十分，包子。十點三十分，包子。",en:"The receipt said: 10:10 buns. 10:20 buns. 10:30 buns.",
+   clue:["收據：十點十分、二十分、三十分，都賣了包子。","Receipt: buns sold at 10:10, 10:20 and 10:30."]},
   {id:"bear",type:"person",e:"🐻",x:20,y:76,z:2.1,name:["小熊","Bear"],asks:[
-   {id:"w",q:WHERE,a:["我{一|ㄧˋ}直在小吃攤吃包子！","I was at the snack stand eating buns the whole time!"]},
-   {id:"h",q:HOUSE,a:["沒有，我連小房子的門都沒碰過。","No, I never even touched the door of the little house."]}]},
+   {id:"w",q:WHERE,a:["我{一|ㄧˋ}直在小吃攤賣包子，忙得不得了！","I was at the snack stand selling buns, super busy!"]},
+   {id:"morn",q:["你今天早上做了什麼？","What did you do this morning?"],a:["五點做包子，九點幫教練搬椅子，十點開始賣包子。","Buns at five, chairs for Coach at nine, selling buns from ten."]}]},
   {id:"lady",type:"person",e:"👵",x:78,y:76,z:2.1,name:["阿姨","Auntie"],asks:[
-   {id:"came",q:["小熊今天有來過嗎？","Did Bear come today?"],a:["有。他買了兩次包子，{一|ㄧˋ}直坐在這裡吃。","Yes. He bought buns twice and sat here eating the whole time."]}]}]},
+   {id:"came",q:["小熊十點以後有離開嗎？","Did Bear leave after ten?"],a:["沒有。他{一|ㄧˋ}直站在這裡，手都沒停過。","No. He stood here and his hands never stopped."]},
+   {id:"saw",q:["你有看到別人經過嗎？","Did you see anyone pass by?"],req:["frog:w"],a:["十點多，我看到{一|ㄧˊ}個綠綠的、跳跳的影子，抱著大包包，從小房子往池塘跑。","A bit after ten I saw a green, hopping shape hugging a big bag, running from the little house toward the pond."]}]}]},
  {id:"pond",icon:"🏞️",name:["池塘","Pond"],bg:"pond",deco:[["🌿",8,56,1.2],["🐟",50,78,1,"bnc"],["🌳",92,36,1.6]],things:[
   {id:"sign",type:"obj",e:"🪧",x:30,y:36,z:2.4,name:["牌子","Sign"],
-   zh:"牌子上寫著：今天池塘關閉，{不|ㄅㄨˊ}可以進去。",en:"The sign said: The pond is closed today. No entry.",
+   zh:"牌子上寫著：今天池塘關閉，{不|ㄅㄨˋ}可以進去。",en:"The sign said: The pond is closed today. No entry.",
    clue:["池塘今天關閉，不可以進去。","The pond is closed today. No entry."]},
   {id:"gloves",type:"obj",e:"🧤",x:70,y:40,z:2.4,name:["手套","Gloves"],
-   zh:"黃色的手套掛在欄杆上，是乾的。這是鴨鴨的手套。",en:"Yellow gloves hung on the fence. They were dry. They were Duck’s gloves.",
-   clue:["鴨鴨的手套是乾的。","Duck’s gloves are dry."]}]}];
-/* a statement of Duck's is a lie if evidence contradicts it */
-var LIE={"duck:w":["sign","gloves"],"duck:h":["shelf"]};
-var PROOFOBJ=["shelf","sign","gloves"];
+   zh:"黃色的手套掛在欄杆上。我摸{一|ㄧˋ}摸，是乾的。這是小青的手套。",en:"Yellow gloves hung on the fence. I touched them: dry. They are Frog’s gloves.",
+   clue:["小青的手套掛在池塘邊，是乾的。","Frog’s gloves hang by the pond, dry."],sk:["🦆","手套…是乾的耶。","The gloves… are dry."]},
+  {id:"mud",type:"obj",e:"🟫",x:50,y:64,z:2,name:["泥巴","Mud"],
+   zh:"池塘邊的泥巴平平的，沒有{一|ㄧˋ}個新腳印，也沒有水花。",en:"The mud by the pond was smooth. No fresh footprints and no splashes.",
+   clue:["池塘邊的泥巴平平的，沒有新腳印。","Smooth mud by the pond: no fresh prints."],sk:["🐹","嗯…有意思。","Hmm… interesting."]}]}];
+/* the culprit's statements that evidence can break */
+var LIE={"frog:w":["gloves","mud","sign"],"frog:h":["prints"]};
 var REVEAL=[
- {scene:SC.reveal,zh:"陸晨說：「犯人是鴨鴨！」鴨鴨低下頭，從包包裡拿出閃閃發亮的獎盃。「對不起！我想把獎盃洗得亮亮的，給大家{一|ㄧˊ}個驚喜，可是我忘了先說。」",
-  en:"Lucas said, “The culprit is Duck!” Duck looked down and took the shiny trophy out of his bag. “I am sorry! I wanted to wash it so it would shine, as a surprise, but I forgot to say so first.”"},
+ {scene:SC.reveal,zh:"陸晨說：「犯人是小青！」小青低下頭，從包包裡拿出閃閃發亮的獎盃。「對不起！我想把獎盃洗得亮亮的，給大家{一|ㄧˋ}個驚喜，可是我忘了先說。」",
+  en:"Lucas said, “The culprit is Frog!” Frog looked down and took the shiny trophy out of his bag. “I am sorry! I wanted to wash it so it would shine, as a surprise, but I forgot to say so first.”"},
  {scene:SC.reveal,zh:"大象教練笑了：「下次先說{一|ㄧˋ}聲就好！」大家{一|ㄧˋ}起把獎盃放回架子上，開開心心去比賽了。",
-  en:"Coach Elephant smiled. “Next time, just tell me first!” Everyone put the trophy back on the shelf and went happily to the game."}];
+  en:"Coach Elephant smiled. “Next time, just tell me first!” Everyone put the trophy back on the shelf and went happily to the game."},
+ {emoji:"🐷",name:["小豬","Piggy"],scene:null,zh:"小豬說：「我早就知道是青蛙了！」小鴨小聲說：「你剛剛明明說是小熊。」探長笑著說：「慢慢來，比較快。」",
+  en:"Piggy said, “I knew it was Frog all along!” Ducky whispered, “You said Bear a minute ago.” The Captain smiled. “Slow and steady is faster.”"}];
 var ALL=[];LOCS.forEach(function(l){l.things.forEach(function(t){t.loc=l.id;ALL.push(t);});});
 function thing(id){return ALL.filter(function(t){return t.id===id;})[0];}
 var TOTAL=ALL.reduce(function(n,t){return n+(t.type==="obj"?1:t.asks.length);},0);
+var QUIPS=[["🐷","我覺得是小熊！他身上有包子味！","I think it’s Bear! He smells like buns!"],["🐷","不用查啦，抓最大隻的就對了！","No need to check. Catch the biggest one!"],["🐷","我肚子餓了…先吃包子再查案好嗎？","I’m hungry… buns first, then clues?"],["🦆","記得看看筆記本喔！","Don’t forget your notebook!"],["🦆","誰的話和線索對不上呢？","Whose words don’t match the clues?"],["🐹","慢慢來，比較快。","Slow and steady is faster."],["🐹","眼睛看，耳朵聽，腦袋想。","Eyes to see, ears to hear, brain to think."]];
+var NEED_ST=6,NEED_OB=4;
 var UI={
  title:"小偵探", start:"開始", next:"下{一|ㄧˊ}頁", notes:"筆記本", voice:"聲音", reset:"清除紀錄",
  first:"先想{一|ㄧˊ}想喔！", solved:"破案了！", hint:"認識朋友，找線索，抓犯人！", good:"太棒了！", clue:"線索：",
  soon:"第{二|ㄦˋ}案快來了！", again2:"再玩{一|ㄧˊ}次", arcade:"回遊樂場", ok:"好", readpage:"先把整頁讀完喔！",
- tap:"點點看，找線索！", catch:"抓犯人", back:"回去", ask:"問問看", found:"找到線索了！", junk:"這個東西沒有用。",
- q1:"誰拿走了獎盃？", q2:"鴨鴨說的哪{一|ㄧˊ}句話不是真的？", q3:"哪個證據證明他說謊？",
- think:"再想{一|ㄧˊ}想，看看筆記本。", more:"再多找{一|ㄧˊ}些線索", lieok:"對！這句話不是真的。", evok:"這就是證據！"
+ catch:"抓犯人", back:"回去", ask:"問問看", found:"找到線索了！", junk:"這個東西沒有用。",
+ q1:"誰拿走了獎盃？", q2:"哪{一|ㄧˊ}句話{不|ㄅㄨˊ}是真的？", q3:"哪個證據證明他說謊？",
+ think:"再想{一|ㄧˊ}想，看看筆記本。", lieok:"對！這句話{不|ㄅㄨˊ}是真的。", evok:"這就是證據！", askn:"問話", objn:"物品", help:"提示"
 };
 /* ---------- state ---------- */
 var kid="lucas";try{var pk=new URLSearchParams(location.search).get("kid")||sessionStorage.getItem("ka-kid");if(pk&&/^(nora|lucas|milo|tester)$/.test(pk))kid=pk;}catch(e){}
 var DB=KAKit.store("ka-detective-v1",{kids:{}});var KD=KAKit.kidData(DB,kid);KD.best=KD.best||0;KD.solved=KD.solved||0;
-var S={scr:"start",pts:0,loc:"club",order:null,last:null,locked:false,lt:0,done:null,fb:false,tries:0,ev:{},st:{},cfg:null,lie:null,en:!!(KD.settings&&KD.settings.en)};
+var S={scr:"start",pts:0,loc:"club",order:null,last:null,locked:false,lt:0,done:null,fb:false,tries:0,ev:{},st:{},cfg:null,lie:null,quip:null,en:!!(KD.settings&&KD.settings.en)};
 function nfound(){return Object.keys(S.ev).length+Object.keys(S.st).length;}
-function nonproof(){return ALL.filter(function(t){return t.type==="obj"&&S.ev[t.id]&&PROOFOBJ.indexOf(t.id)<0;}).length;}
+function vis(x){return !x.req||x.req.every(function(k){return S.ev[k]||S.st[k];});}
 function lieOptions(){return Object.keys(LIE).filter(function(k){return S.st[k]&&LIE[k].some(function(e){return S.ev[e];});});}
-function ready(){return Object.keys(S.st).length>=4&&nonproof()>=2&&lieOptions().length>0;}
+function ready(){return Object.keys(S.st).length>=NEED_ST&&Object.keys(S.ev).length>=NEED_OB&&lieOptions().length>0;}
 function shuffle(a){a=a.slice();for(var i=a.length-1;i>0;i--){var j=Math.random()*(i+1)|0,t=a[i];a[i]=a[j];a[j]=t;}return a;}
+function pick(a){return a[Math.random()*a.length|0];}
 function say(t){try{KAVoice.stop();KAVoice.say(plain(t));}catch(e){}}
 function enl(t){return S.en?"<p class='enl'>"+esc(t)+"</p>":"";}
 function bi(zh,en){return zt(zh)+" <span class='en'>"+esc(en)+"</span>";}
+function spk(txt){return txt&&len(txt)>7?"<span class='spk' data-s=\""+esc(plain(txt))+"\" role='button' aria-label='Read aloud'>🔊</span>":"";}
 function lock(ms,barEl,onDone){S.locked=true;clearTimeout(S.lt);S.done=onDone;
  var i=barEl&&barEl.querySelector("i");if(i){i.style.transition="none";i.style.width="0";void i.offsetWidth;i.style.transition="width "+ms+"ms linear";i.style.width="100%";}
  S.lt=setTimeout(function(){S.locked=false;if(onDone)onDone();},ms);}
@@ -255,17 +295,18 @@ function unlockNow(){clearTimeout(S.lt);S.locked=false;var f=S.done;S.done=null;
 function toast(html){var t=$("toast");if(!t)return;t.innerHTML=html;t.style.display="block";clearTimeout(toast.h);toast.h=setTimeout(function(){t.style.display="none";},1800);}
 function shakeIt(el){if(!el)return;el.classList.remove("shake");void el.offsetWidth;el.classList.add("shake");}
 function spritesHTML(l){return l.map(function(x){return "<span class='sp' style='left:"+x[1]+"%;top:"+x[2]+"%;--z:"+x[3]+"'><span class='"+(x[4]?"a-"+x[4]:"")+"'>"+x[0]+"</span></span>";}).join("");}
-/* ---------- chrome ---------- */
-/* read aloud + move a highlight over the characters (estimated timing; the voice API has no word events) */
+/* read aloud + highlight the sentence being read (estimated timing; the voice API has no word events) */
 var HLT=null;
 function hlStop(){clearTimeout(HLT);HLT=null;[].forEach.call(document.querySelectorAll(".cc.on"),function(e){e.classList.remove("on");});}
 function speakHL(text){
- hlStop();var cc=[].slice.call(document.querySelectorAll("#tx .cc")),chars=Array.from(plain(text)),i=0,done=false;
+ hlStop();var cc=[].filter.call(document.querySelectorAll("#tx .cc"),function(e){return e.textContent.length>0;}),
+  sents=plain(text).match(/[^。！？]*[。！？]+」?|[^。！？]+$/g)||[plain(text)],i=0,done=false;
  function step(){if(done)return;if(i>0&&cc[i-1])cc[i-1].classList.remove("on");if(i>=cc.length){HLT=null;return;}
-  cc[i].classList.add("on");var c=chars[i]||"",d=/[，。！？、：；「」]/.test(c)?420:255;i++;HLT=setTimeout(step,d);}
+  cc[i].classList.add("on");var d=Array.from(sents[i]||"").length*250+350;i++;HLT=setTimeout(step,d);}
  try{KAVoice.stop();KAVoice.say(plain(text),{onEnd:function(ok){if(ok){done=true;hlStop();}}});}catch(e){}
  step();
 }
+/* ---------- chrome ---------- */
 function chrome(){
  $("ttl").innerHTML=zt(UI.title)+" <span class='en'>Detective Lucas</span>";
  $("stars").textContent="⭐ "+S.pts;$("enb").className=S.en?"on":"";
@@ -274,13 +315,14 @@ function chrome(){
 function stage(inner,sc,raw){S.sc=sc;$("main").innerHTML="<div class='stage"+(raw?" locs":"")+"'>"+(raw||sceneHTML(sc))+"<div class='card'><div id='toast'></div>"+inner+"</div></div>";chrome();}
 function overlay(html,onClose){
  var o=document.createElement("div");o.className="ov";o.innerHTML="<div class='card'>"+html+"<div class='row'><button class='btn go ok'>"+zt(UI.ok)+" ✓</button></div></div>";
- o.querySelector(".ok").onclick=function(){o.remove();if(onClose)onClose();};$("main").appendChild(o);return o;
+ o.querySelector(".ok").onclick=function(){o.remove();if(onClose)onClose();};
+ o.addEventListener("click",function(e){var s=e.target.closest(".spk");if(s){e.stopPropagation();say(s.dataset.s);}});
+ $("main").appendChild(o);return o;
 }
-/* evidence notebook, paged so nothing scrolls */
 function notebook(){
  var items=[];
- ALL.forEach(function(t){if(t.type==="obj"&&S.ev[t.id])items.push("<li>"+t.e+" "+zt(t.clue[0])+(S.en?"<span class='enl'>"+esc(t.clue[1])+"</span>":"")+"</li>");});
- ALL.forEach(function(t){if(t.type==="person")t.asks.forEach(function(a){if(S.st[t.id+":"+a.id])items.push("<li>"+t.e+" "+zt(t.name[0])+"：「"+zt(a.a[0])+"」"+(S.en?"<span class='enl'>"+esc(a.a[1])+"</span>":"")+"</li>");});});
+ ALL.forEach(function(t){if(t.type==="obj"&&S.ev[t.id])items.push("<li>"+t.e+" "+zt(t.clue[0])+spk(t.clue[0])+(S.en?"<span class='enl'>"+esc(t.clue[1])+"</span>":"")+"</li>");});
+ ALL.forEach(function(t){if(t.type==="person")t.asks.forEach(function(a){if(S.st[t.id+":"+a.id])items.push("<li>"+t.e+" "+zt(t.name[0])+"：「"+zt(a.a[0])+"」"+spk(a.a[0])+(S.en?"<span class='enl'>"+esc(a.a[1])+"</span>":"")+"</li>");});});
  var per=innerHeight<450?1:innerHeight<700?3:4,pg=0,pages=Math.max(1,Math.ceil(items.length/per));
  var o=overlay("<div id='nbp'></div><div class='row'><button class='btn sm' id='pv'>◀</button><span class='hint' id='pn'></span><button class='btn sm' id='nx2'>▶</button></div>");
  function draw(){o.querySelector("#nbp").innerHTML="<ul class='note'>"+(items.slice(pg*per,pg*per+per).join("")||"<li>…</li>")+"</ul>";o.querySelector("#pn").textContent=(pg+1)+" / "+pages;}
@@ -288,7 +330,7 @@ function notebook(){
 }
 /* ---------- screens ---------- */
 function start(){
- S.scr="start";S.pts=0;S.ev={};S.st={};S.fb=false;S.loc="club";
+ hlStop();S.scr="start";S.pts=0;S.ev={};S.st={};S.fb=false;S.loc="club";S.quip=null;
  stage("<p class='big'>"+zt(UI.title)+"<br><span class='en'>Detective Lucas</span></p><p class='hint' style='text-align:center'>"+zt("獎盃不見了！")+" <span class='en'>The Trophy Is Gone!</span><br>"+zt(UI.hint)+"</p><div class='sp2'></div>"+
   "<div class='row'><button class='btn go' id='go'>▶ "+bi(UI.start,"Start")+"</button></div>"+
   "<div class='row'><button class='btn sm' id='vc'>🗣 "+bi(UI.voice,"Voice")+"</button><button class='btn sm' id='rs'>↺ "+zt(UI.reset)+"</button></div>",SC.before);
@@ -305,48 +347,57 @@ function read(n,sc,onNext){
  setTimeout(function(){if(S.scr==="page")speakHL(n.zh);},350);
  lock(Math.max(3500,len(n.zh)*110),$("bar"),function(){var b=$("nx");if(b)b.disabled=false;KAKit.sfx("tap");});
 }
-function whoScene2(e){return whoScene(e);}
-function runStory(i){var n=STORY[i];read(n,n.scene,function(){if(i<STORY.length-1)runStory(i+1);else runMeet(0);});}
+function pg(n,sc){return n.scene||whoScene(n.emoji);}
+function runStory(i){var n=STORY[i];read(n,pg(n),function(){if(i<STORY.length-1)runStory(i+1);else runMeet(0);});}
 function runMeet(i){var n=MEET[i];read(n,whoScene(n.emoji),function(){if(i<MEET.length-1)runMeet(i+1);else loc("club");});}
-function runReveal(i){var n=REVEAL[i];read(n,n.scene,function(){if(i<REVEAL.length-1)runReveal(i+1);else result();});}
-function askedAll(t){return t.asks.every(function(a){return S.st[t.id+":"+a.id];});}
-/* investigate a place: tap objects to inspect, tap animals to interview */
+function runReveal(i){var n=REVEAL[i];read(n,pg(n),function(){if(i<REVEAL.length-1)runReveal(i+1);else result();});}
+function asksOf(t){return t.asks.filter(vis);}
+function askedAll(t){return asksOf(t).every(function(a){return S.st[t.id+":"+a.id];});}
+function hintText(){
+ var n=Object.keys(S.st).length,o=Object.keys(S.ev).length;
+ if(ready())return ["你找到夠多線索了，可以抓犯人了！","You have enough clues. Time to catch the culprit!"];
+ if(n<NEED_ST)return ["多問幾個問題吧。有些線索要先問過人、檢查過別的東西才會出現喔。","Ask more questions. Some clues only show up after you ask or check something else."];
+ if(o<NEED_OB)return ["再多檢查幾樣東西，每個地方都走走看。","Check more objects. Walk through every place."];
+ return ["有人說的話，好像和某個地方的東西對不上…再去找找看。","Someone’s words don’t seem to match what is out there… keep looking."];
+}
 function loc(id){
- S.scr="loc";if(id)S.loc=id;var L=LOCS.filter(function(l){return l.id===S.loc;})[0];
- var hot=L.things.map(function(t){var done=t.type==="obj"?S.ev[t.id]:askedAll(t);
+ hlStop();S.scr="loc";if(id)S.loc=id;var L=LOCS.filter(function(l){return l.id===S.loc;})[0];
+ var hot=L.things.filter(vis).map(function(t){var done=t.type==="obj"?S.ev[t.id]:askedAll(t);
   return "<button class='hot"+(done?" v":"")+(t.type==="person"?" p":"")+"' data-id='"+t.id+"' style='left:"+t.x+"%;top:"+t.y+"%;--z:"+t.z+"'><span class='he'>"+t.e+"</span><span class='hl'>"+zt(t.name[0])+"</span>"+(done?"<b>✓</b>":"")+"</button>";}).join("");
  var raw="<div class='scene "+L.bg+"'>"+spritesHTML(L.deco)+hot+"</div>";
- var rd=ready();
- stage("<p class='hint'>🔍 "+bi(UI.tap,"Tap things to find clues.")+"</p><div class='locbar'>"+LOCS.map(function(l){return "<button class='lb"+(l.id===S.loc?" on":"")+"' data-id='"+l.id+"'><span class='si'>"+l.icon+"</span>"+zt(l.name[0])+"</button>";}).join("")+"</div><div class='sp2'></div>"+
-  "<div class='row'><button class='btn sm' id='nb'>📓 "+zt(UI.notes)+"</button><button class='btn go' id='ct'"+(rd?"":" disabled")+">🕵️ "+zt(UI.catch)+"</button></div>",null,raw);
+ var rd=ready(),q=S.quip||(S.quip=pick(QUIPS)),na=Object.keys(S.st).length,no=Object.keys(S.ev).length;
+ stage("<p class='sk'>"+q[0]+" "+zt(q[1])+(S.en?" <span class='en'>"+esc(q[2])+"</span>":"")+"</p><div class='locbar'>"+LOCS.map(function(l){return "<button class='lb"+(l.id===S.loc?" on":"")+"' data-id='"+l.id+"'><span class='si'>"+l.icon+"</span>"+zt(l.name[0])+"</button>";}).join("")+"</div><div class='sp2'></div>"+
+  "<div class='row'><button class='btn sm' id='nb'>📓 "+zt(UI.notes)+"</button><button class='btn sm' id='hp'>🦆 "+zt(UI.help)+"</button><button class='btn go' id='ct'"+(rd?"":" disabled")+">🕵️ "+zt(UI.catch)+(rd?"":" <small>"+Math.min(na,NEED_ST)+"/"+NEED_ST+" · "+Math.min(no,NEED_OB)+"/"+NEED_OB+"</small>")+"</button></div>",null,raw);
  $("nb").onclick=notebook;
+ $("hp").onclick=function(){var h=hintText();overlay("<p class='nm'>🦆 "+zt("小鴨","")+" <span class='en'>Ducky</span></p><p class='txt'>"+zt(h[0])+"</p>"+enl(h[1])+"<p class='hint'>"+zt(UI.catch)+"："+na+"/"+NEED_ST+" "+zt(UI.askn)+" · "+no+"/"+NEED_OB+" "+zt(UI.objn)+"</p>");say(h[0]);};
  $("ct").onclick=function(){if(rd)accuseStart();};
- [].forEach.call(document.querySelectorAll(".lb"),function(b){b.onclick=function(){KAKit.sfx("tap");loc(b.dataset.id);};});
+ [].forEach.call(document.querySelectorAll(".lb"),function(b){b.onclick=function(){KAKit.sfx("tap");S.quip=pick(QUIPS);loc(b.dataset.id);};});
  [].forEach.call(document.querySelectorAll(".hot"),function(b){b.onclick=function(){KAKit.sfx("tap");var t=thing(b.dataset.id);if(t.type==="obj")inspect(t);else interview(t);};});
 }
 function inspect(t){
- var first=!S.ev[t.id];S.ev[t.id]=true;if(first)KAKit.sfx(t.junk?"pop":"ding");
+ var first=!S.ev[t.id];S.ev[t.id]=true;if(first)KAKit.sfx(t.junk?"pop":"ding");S.quip=t.sk||pick(QUIPS);
  overlay("<p class='nm'>"+t.e+" "+zt(t.name[0])+" <span class='en'>"+esc(t.name[1])+"</span></p><p class='txt'>"+zt(t.zh)+"</p>"+enl(t.en)+"<p class='hint'>"+(t.junk?"🤷 "+zt(UI.junk):"📓 "+zt(UI.found))+"</p>",function(){loc();});
  say(t.zh);
 }
 function interview(p){
  S.scr="ask";S.cur=p;
- stage("<p class='nm'>"+p.e+" "+zt(p.name[0])+" <span class='en'>"+esc(p.name[1])+"</span></p><p class='hint'>💬 "+zt(UI.ask)+"</p><div class='asks'>"+p.asks.map(function(a,i){return "<button class='askq"+(S.st[p.id+":"+a.id]?" v":"")+"' data-i='"+i+"'>"+zt(a.q[0])+(S.en?"<span class='enl'>"+esc(a.q[1])+"</span>":"")+"</button>";}).join("")+"</div><div id='ans' class='ans'></div><div class='sp2'></div>"+
+ stage("<p class='nm'>"+p.e+" "+zt(p.name[0])+" <span class='en'>"+esc(p.name[1])+"</span></p><p class='hint'>💬 "+zt(UI.ask)+"</p><div class='asks'>"+asksOf(p).map(function(a){return "<button class='askq hs"+(S.st[p.id+":"+a.id]?" v":"")+"' data-i='"+p.asks.indexOf(a)+"'>"+zt(a.q[0])+(S.en?"<span class='enl'>"+esc(a.q[1])+"</span>":"")+"<span class='spk' data-s=\""+esc(plain(a.q[0]))+"\" role='button' aria-label='Read aloud'>🔊</span></button>";}).join("")+"</div><div id='ans' class='ans'></div><div class='sp2'></div>"+
   "<div class='row'><button class='btn go' id='bk2'>← "+zt(UI.back)+"</button></div>",whoScene(p.e));
- $("bk2").onclick=function(){loc();};
- [].forEach.call(document.querySelectorAll(".askq"),function(b){b.onclick=function(){
+ $("bk2").onclick=function(){S.quip=pick(QUIPS);loc();};
+ [].forEach.call(document.querySelectorAll(".askq"),function(b){b.onclick=function(e){
+  var sp=e.target.closest(".spk");if(sp){say(sp.dataset.s);return;}
   var a=p.asks[+b.dataset.i],key=p.id+":"+a.id,first=!S.st[key];S.st[key]=true;b.classList.add("v");if(first)KAKit.sfx("ding");chrome();
   $("ans").innerHTML="<p class='txt'>"+p.e+" 「"+zt(a.a[0])+"」</p>"+enl(a.a[1]);say(a.a[0]);};});
 }
-/* generic pick-one step with the speed gate, two tries, reshuffle, then the answer is shown */
 function choose(cfg,fresh){
  S.scr="choose";if(fresh){S.tries=0;S.last=null;S.fb=false;}S.cfg=cfg;
  var ord;do{ord=shuffle(cfg.items);}while(S.last&&ord.map(function(o){return o.id;}).join("|")===S.last&&ord.length>1);S.last=ord.map(function(o){return o.id;}).join("|");S.order=ord;
- stage("<p class='qtxt'>"+cfg.icon+" "+zt(cfg.q)+"</p>"+enl(cfg.qen)+"<div class='bar' id='bar'><i></i></div>"+
-  "<div class='choices pf' id='cs'>"+ord.map(function(o,i){return "<button class='ch1 lk' data-i='"+i+"'>"+o.html+(S.en&&o.en?"<span class='enl'>"+esc(o.en)+"</span>":"")+"</button>";}).join("")+"</div><p class='fb' id='fb'></p><div class='sp2'></div>"+
+ stage("<p class='qtxt'>"+cfg.icon+" "+zt(cfg.q)+" <span class='spq' data-s=\""+esc(plain(cfg.q))+"\" role='button' aria-label='Read aloud'>🔊</span></p>"+enl(cfg.qen)+"<div class='bar' id='bar'><i></i></div>"+
+  "<div class='choices pf' id='cs'>"+ord.map(function(o,i){return "<button class='ch1 lk"+(o.say?" hs":"")+"' data-i='"+i+"'>"+o.html+(S.en&&o.en?"<span class='enl'>"+esc(o.en)+"</span>":"")+(o.say?"<span class='spk' data-s=\""+esc(plain(o.say))+"\" role='button' aria-label='Read aloud'>🔊</span>":"")+"</button>";}).join("")+"</div><p class='fb' id='fb'></p><div class='sp2'></div>"+
   "<div class='row'><button class='btn sm' id='nb'>📓 "+zt(UI.notes)+"</button><button class='btn go' id='nx' style='display:none'>"+zt(UI.next)+" ▶</button></div>",SC.accuse);
  $("nb").onclick=notebook;
- $("cs").onclick=function(e){var b=e.target.closest(".ch1");if(b)pickC(+b.dataset.i,b);};
+ document.querySelector(".qtxt .spq").onclick=function(){say(cfg.q);};
+ $("cs").onclick=function(e){var sp=e.target.closest(".spk");if(sp){e.stopPropagation();say(sp.dataset.s);return;}var b=e.target.closest(".ch1");if(b)pickC(+b.dataset.i,b);};
  var cs=$("cs").children;
  lock(cfg.lock||5000,$("bar"),function(){for(var i=0;i<cs.length;i++)cs[i].classList.remove("lk");var b=$("bar");if(b)b.style.visibility="hidden";});
 }
@@ -354,7 +405,7 @@ function pickC(i,btn){
  if(S.fb)return;var cfg=S.cfg;
  if(S.locked){toast("🔍 "+bi(UI.first,"Think first! Check your notebook."));shakeIt(btn);KAKit.sfx("buzz");return;}
  var given=S.order[i],ok=cfg.good.indexOf(given.id)>=0;S.tries++;
- try{KA.answer({q:cfg.qid+" / "+plain(cfg.q),qid:"c2-"+cfg.qid,given:given.id,expected:cfg.good.join("/"),correct:ok,tryNo:S.tries,topic:"deduction-zh"});}catch(e){}
+ try{KA.answer({q:cfg.qid+" / "+plain(cfg.q),qid:"c4-"+cfg.qid,given:given.id,expected:cfg.good.join("/"),correct:ok,tryNo:S.tries,topic:"deduction-zh"});}catch(e){}
  if(ok){S.pts+=KAKit.score(S.tries);doneC(true,given);return;}
  btn.classList.add("no");btn.disabled=true;KAKit.sfx("buzz");
  if(S.tries<2){toast("🤔 "+bi(UI.think,"Think again! Check your notebook."));setTimeout(function(){choose(cfg,false);},1300);}else doneC(false,given);
@@ -366,28 +417,25 @@ function doneC(ok,given){
  $("fb").innerHTML=ok?("🌟 "+zt(cfg.okmsg)+" +"+KAKit.score(S.tries)):("📖 "+zt(UI.clue+cfg.reveal));
  $("nb").style.display="none";$("nx").style.display="";$("nx").onclick=function(){cfg.next(ok?given:first);};chrome();
 }
-/* the accusation: who -> which words were a lie -> which evidence shows it */
 function accuseStart(){
- var A=[["🐻","小熊","Bear","bear"],["🐰","兔兔","Rabbit","rabbit"],["🦊","小狐","Fox","fox"],["🦆","鴨鴨","Duck","duck"]];
- choose({qid:"culprit",icon:"🕵️",q:UI.q1,qen:"Who took the trophy?",lock:5000,good:["duck"],okmsg:"你抓到犯人了！",
-  reveal:"腳印扁扁的，腳趾連在{一|ㄧˋ}起。鴨鴨的腳是有蹼的。",
+ var A=[["🐻","小熊","Bear","bear"],["🐰","兔兔","Rabbit","rabbit"],["🦊","小狐","Fox","fox"],["🐸","小青","Frog","frog"]];
+ choose({qid:"culprit",icon:"🕵️",q:UI.q1,qen:"Who took the trophy?",lock:5000,good:["frog"],okmsg:"你抓到犯人了！",
+  reveal:"濕腳印又寬又扁，腳趾中間有薄皮。只有小青的腳是這樣。",
   items:A.map(function(a){return {id:a[3],html:"<span class='si'>"+a[0]+"</span> "+zt(a[1]),en:a[2]};}),next:lieStep},true);
 }
+function stmts(){var r=[];ALL.forEach(function(t){if(t.type==="person")t.asks.forEach(function(a){if(S.st[t.id+":"+a.id])r.push({id:t.id+":"+a.id,html:t.e+" 「"+zt(a.a[0])+"」",en:a.a[1],say:a.a[0]});});});return r;}
 function lieStep(){
- var opts=lieOptions(),duck=thing("duck"),items=[];
- opts.forEach(function(k){var a=duck.asks.filter(function(x){return "duck:"+x.id===k;})[0];items.push({id:k,html:"🦆 「"+zt(a.a[0])+"」",en:a.a[1]});});
- var others=[];ALL.forEach(function(t){if(t.type==="person"&&t.id!=="duck")t.asks.forEach(function(a){if(S.st[t.id+":"+a.id])others.push({id:t.id+":"+a.id,html:t.e+" 「"+zt(a.a[0])+"」",en:a.a[1]});});});
- items=items.concat(shuffle(others).slice(0,Math.max(2,4-items.length)));
- choose({qid:"lie",icon:"🔎",q:UI.q2,qen:"Which of Duck’s sentences was not true?",lock:Math.round(2500+items.length*1500),good:opts,okmsg:UI.lieok,
-  reveal:"鴨鴨說他去池塘洗手套，可是池塘關閉了，手套也是乾的。",items:items,next:function(g){S.lie=g.id;evStep();}},true);
+ var opts=lieOptions(),all=stmts(),good=all.filter(function(x){return opts.indexOf(x.id)>=0;}),rest=shuffle(all.filter(function(x){return opts.indexOf(x.id)<0;}));
+ var items=good.concat(rest).slice(0,Math.max(good.length,4));
+ choose({qid:"lie",icon:"🔎",q:UI.q2,qen:"Which statement is not true?",lock:Math.round(3000+items.length*1500),good:opts,okmsg:UI.lieok,
+  reveal:"小青說他去池塘洗手套，可是手套是乾的，池塘邊也沒有腳印。",items:items,next:function(g){S.lie=g.id;evStep();}},true);
 }
 function evStep(){
- var goodIds=LIE[S.lie].filter(function(e){return S.ev[e];}),items=[];
- goodIds.forEach(function(id){var t=thing(id);items.push({id:id,html:"<span class='si'>"+t.e+"</span> "+zt(t.clue[0]),en:t.clue[1]});});
- var pool=ALL.filter(function(t){return t.type==="obj"&&S.ev[t.id]&&PROOFOBJ.indexOf(t.id)<0;});
- items=items.concat(shuffle(pool).slice(0,Math.max(2,4-items.length)).map(function(t){return {id:t.id,html:"<span class='si'>"+t.e+"</span> "+zt(t.clue[0]),en:t.clue[1]};}));
- choose({qid:"proof",icon:"🧩",q:UI.q3,qen:"Which evidence shows he did not tell the truth?",lock:Math.round(2500+items.length*1500),good:goodIds,okmsg:UI.evok,
-  reveal:S.lie==="duck:w"?"池塘今天關閉。鴨鴨的手套是乾的。":"腳印扁扁的，腳趾連在{一|ㄧˋ}起。",items:items,next:function(){runReveal(0);}},true);
+ var goodIds=LIE[S.lie].filter(function(e){return S.ev[e];}),found=ALL.filter(function(t){return t.type==="obj"&&S.ev[t.id];});
+ var good=found.filter(function(t){return goodIds.indexOf(t.id)>=0;}),rest=shuffle(found.filter(function(t){return goodIds.indexOf(t.id)<0;}));
+ var items=good.slice(0,2).concat(rest).slice(0,4).map(function(t){return {id:t.id,html:"<span class='si'>"+t.e+"</span> "+zt(t.clue[0]),en:t.clue[1],say:t.clue[0]};});
+ choose({qid:"proof",icon:"🧩",q:UI.q3,qen:"Which evidence shows he did not tell the truth?",lock:Math.round(3000+items.length*1500),good:goodIds,okmsg:UI.evok,
+  reveal:S.lie==="frog:w"?"手套是乾的，池塘邊的泥巴也沒有新腳印。":"小房子裡有又寬又扁、趾間有薄皮的濕腳印。",items:items,next:function(){runReveal(0);}},true);
 }
 function result(){
  S.scr="result";var max=6;KD.best=Math.max(KD.best,S.pts);KD.solved=(KD.solved||0)+1;KD.stars=KD.best;DB.save();KAKit.sfx("win");
@@ -397,7 +445,6 @@ function result(){
 }
 $("enb").onclick=function(){S.en=!S.en;KD.settings=KD.settings||{};KD.settings.en=S.en;DB.save();var sc=S.scr;
  if(sc==="loc")loc();else if(sc==="start")start();else if(sc==="result")result();else if(sc==="ask")interview(S.cur);else if(sc==="choose")choose(S.cfg,false);else chrome();};
-/* automated playtest hook (harmless for players) */
 window.__test={
  state:function(){return {screen:S.scr,found:nfound(),ready:ready(),tries:S.tries,pts:S.pts,locked:S.locked,fb:S.fb,en:S.en,ov:!!document.querySelector(".ov")};},
  skipLock:unlockNow,setEn:function(v){S.en=!!v;},
@@ -410,7 +457,7 @@ window.__test={
    if(ready()){$("ct").click();return;}
    var hs=[].filter.call(document.querySelectorAll(".hot"),function(h){return !h.classList.contains("v");});
    if(hs.length){hs[0].click();return;}
-   for(var i=0;i<LOCS.length;i++){var L=LOCS[i];if(L.things.some(function(t){return t.type==="obj"?!S.ev[t.id]:!askedAll(t);})){document.querySelector(".lb[data-id='"+L.id+"']").click();return;}}
+   for(var i=0;i<LOCS.length;i++){var L=LOCS[i];if(L.things.some(function(t){return vis(t)&&(t.type==="obj"?!S.ev[t.id]:!askedAll(t));})){document.querySelector(".lb[data-id='"+L.id+"']").click();return;}}
    return;}
   if(S.scr==="ask"){var q=document.querySelector(".askq:not(.v)");if(q){q.click();return;}$("bk2").click();return;}
   if(S.scr==="choose"){if(S.fb){$("nx").click();return;}var k=S.order.findIndex(function(o){return S.cfg.good.indexOf(o.id)>=0;});$("cs").children[k].click();return;}
