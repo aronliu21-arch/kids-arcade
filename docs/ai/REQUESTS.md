@@ -23,3 +23,4 @@ Append one line per request: `date | AI | game | request | outcome/version`. Dat
 | 2026-12-04 | ChatGPT | Wand Academy | Classmates age across the years (commit a96ee99) | Nora v2.16, Lucas v1.24 |
 | 2026-12-04 | Claude | Wand Academy | Verify ChatGPT's update; make finale videos match; put Finn and Theo in memory windows | Nora v2.17-2.18, Lucas v1.25-1.26 |
 | 2026-12-08 | Claude | All games | Build one shared place for game info and logs so every AI sees the latest state; give a prompt for other AIs | This documentation folder |
+| 2026-12-08 | Claude | Detective Lucas | RPG story where the kid must read the story to answer questions and proceed; Lucas clicks answers at random, so add anti-guessing (speed gate, re-read on wrong answer, shuffled answers); Lucas first, detective theme | New game `games/lab/detective-reader/` v1.0, Tester |

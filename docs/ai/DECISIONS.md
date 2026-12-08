@@ -46,3 +46,8 @@ Add a dated line under the right game when the user decides something. Do not fi
 - Piano Pals (`games/lab/piano/`, Tester): piano-learning game; all three kids are beginner learners.
 - Card Pack Opener (`games/card-pack/`): pack-opening and binder game using the parent's real Pokemon card scans, which live only on the parent's Mac, so it works only while the Mac is on; the arcade button should say the card store is closed when the Mac is off. Packs from all sets with each era's real rules and rarities; binder with favorites and a Top 100; home page is a table of real packs; wants real pack art per set.
 - "Who's the Baby?" (family baby-photo guessing game) runs only on the parent's Mac, NOT in the arcade; photos come from Google Photos at game start and are never saved locally.
+
+## Detective Lucas (`games/lab/detective-reader/`, Tester)
+- Lucas first (Nora version later); detective-quest theme; story told in English at Lucas's reading level.
+- Anti-guessing for this game: speed gate (answers locked until reading time passes), a wrong answer sends him back to re-read with the key sentence highlighted, and answers are reshuffled on every try. Two tries, then reveal.
+- Art so far is a placeholder (Lucas portrait reused from Lumi, emoji scenes); detective-outfit art still to be made.
