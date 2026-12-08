@@ -25,13 +25,35 @@ let chapterIndex = 0;
 let currentClip = 'intro';
 let motion;
 
+// Lines rewritten after the narration was recorded: read with the shared voice instead of the old .wav.
+const rewrittenClips = {
+  'work-discovery-0': () => discoveries[0].cue,
+  '0-solved': () => story.chapters[0].solved,
+  'work-fox-reward': () => story.chapters[0].solved + ' ' + workshopSpeech['tutorial-build'],
+  'work-quiz-1-0': () => story.chapters[1].question,
+  'work-quiz-2-1': () => extraQuestions[2].cue
+};
+
 function speak(clip) {
   voice.pause();
+  if (rewrittenClips[clip]) { window.KAVoice?.say(rewrittenClips[clip]()); return; }
   voice.src = (clip.startsWith('work-') ? 'workshop-voice/' : 'story-voice/') + clip + '.wav?v=story-shapes';
   voice.play().catch(() => {});
 }
 
+// Story mode fits one screen: shrink the board (keeping its shape) until the page no longer scrolls.
+function fitStoryBoard() {
+  const b = document.querySelector('.board');
+  b.style.maxWidth = '';
+  if (!document.body.classList.contains('aw-story')) return;
+  const over = document.documentElement.scrollHeight - innerHeight;
+  if (over > 0) b.style.maxWidth = Math.max(150, (b.offsetHeight - over - 2) * 1.8) + 'px';
+}
+document.body.classList.add('aw-story');
+addEventListener('resize', fitStoryBoard);
+
 function scene(title, message, clip, aloud = true) {
+  requestAnimationFrame(fitStoryBoard);
   animalSound.pause();
   animalSound.onended = null;
   voice.pause();
@@ -64,7 +86,19 @@ function choices(options, onChoose) {
       tile.setAttribute('aria-hidden', 'true');
       button.prepend(tile);
     }
-    if (option.picture || option.imageClass) {
+    if (option.art) {
+      // Gemini art goes in story-items/<id>.png; until then the .svg placeholder shows.
+      const picture = document.createElement('span');
+      picture.className = 'choice-picture art';
+      picture.setAttribute('aria-hidden', 'true');
+      const img = document.createElement('img');
+      img.alt = '';
+      img.draggable = false;
+      img.src = 'story-items/' + option.art + '.png';
+      img.onerror = () => { img.onerror = null; img.src = 'story-items/' + option.art + '.svg'; };
+      picture.append(img);
+      button.prepend(picture);
+    } else if (option.picture || option.imageClass) {
       const picture = document.createElement('span');
       picture.className = option.imageClass ? 'activity-thumb ' + option.imageClass : 'choice-picture' + (option.picture === '🎀' ? ' blue-ribbon' : '');
       picture.textContent = option.picture || '';
@@ -267,7 +301,7 @@ function question(index = 0) {
   scene('森林小問題　' + (index + 1) + '／' + prompts.length, prompt.cue, clip);
   const illustrations = discoveries[chapterIndex].answers[index];
   choices(prompt.options.map((label, answer) => ({
-    label, picture: illustrations[answer], pictureOnly: true
+    label, art: illustrations[answer], pictureOnly: true
   })), picked => {
     if (picked !== prompt.answer) {
       hint.textContent = discoveries[chapterIndex].hints[index];

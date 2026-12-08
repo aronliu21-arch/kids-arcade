@@ -185,6 +185,7 @@ button:disabled { cursor: default; opacity: .56; }
 #parts .picture-choice { width: clamp(70px, 22vw, 100px); min-height: 64px; align-items: center; }
 .picture-choice .choice-picture { font-size: clamp(1.25rem, 4vw, 1.9rem); white-space: nowrap; }
 .blue-ribbon { filter: hue-rotate(218deg); }
+.choice-picture.art img { display: block; width: clamp(44px, 13vw, 64px); height: clamp(44px, 13vw, 64px); object-fit: contain; }
 
 .fox.mixed .paws i { background: var(--grain), var(--part-paint); }
 .fox.mixed.rabbit-look .tail { background: var(--grain), var(--part-paint); }
@@ -441,3 +442,27 @@ button:disabled { cursor: default; opacity: .56; }
 .story-picture-clue.trapped-light:not(.follow-up) { left: 72%; top: 58%; }
 .story-picture-clue.clue-pulse { outline: 3px solid #fff1a2; animation: clue-pulse .75s ease-in-out 2; }
 @media (prefers-reduced-motion: reduce) { .story-picture-clue.clue-pulse { animation: none; } }
+
+/* ---------- story mode: always one screen (board shrinks via fitStoryBoard) ---------- */
+body.aw-story main { padding: clamp(8px, 2vw, 22px); }
+body.aw-story header, body.aw-story .modes { margin-bottom: 8px; }
+body.aw-story .board { min-height: 0; margin-inline: auto; }
+body.aw-story .tray { margin-top: 8px; padding: 8px 10px; }
+@media (max-width: 600px), (max-height: 520px) {
+  body.aw-story .modes button, body.aw-story .hp-listen { font-size: 0; gap: 0; padding: .3rem; min-width: 44px; }
+  body.aw-story .modes button::before { width: 34px; height: 34px; }
+  body.aw-story h1 { font-size: 1.3rem; }
+}
+@media (max-height: 520px) {
+  body.aw-story main { display: grid; grid-template: "nav head" auto "opts opts" auto "board board" auto "tray tray" auto / 1fr auto; padding: 6px 10px; }
+  body.aw-story h1 { display: none; }
+  body.aw-story header { grid-area: head; margin-bottom: 4px; }
+  body.aw-story .modes { grid-area: nav; margin-bottom: 4px; }
+  body.aw-story .mode-options { grid-area: opts; }
+  body.aw-story .board { grid-area: board; }
+  body.aw-story .tray { grid-area: tray; margin-top: 4px; padding: 4px 8px; flex-wrap: nowrap; }
+  body.aw-story .tray #hint { font-size: .9rem; line-height: 1.3; }
+  body.aw-story button { min-height: 40px; padding: .3rem .55rem; }
+  body.aw-story #parts .picture-choice { min-height: 48px; width: 76px; }
+  body.aw-story .choice-picture.art img { width: 40px; height: 40px; }
+}

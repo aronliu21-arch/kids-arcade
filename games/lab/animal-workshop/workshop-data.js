@@ -101,14 +101,14 @@ Object.assign(workshopSpeech, {
 const discoveries = [
   {
     "title": "石頭上的線索",
-    "cue": "小狐狸落到對岸，甩了甩濕腳掌。咦，樹枝上掛著一小段藍緞帶，和大樹上那截一模一樣！樹下的濕泥巴上，還有一串腳印。",
+    "cue": "小狐狸落到對岸，甩了甩濕腳掌。咦，樹枝上掛著一小段藍緞帶，和大樹上那截一模一樣！樹下的濕泥巴上，還有一串長長的兔子腳印，一路往菜園去。",
     "item": "藍色緞帶",
     "hints": ["看看對岸的樹。樹枝上有一樣東西跟天空一樣藍。", "看看樹下。軟軟的地面被踩過，會留下腳掌的形狀。"],
     "style": "ribbon",
     "feedback": "藍色緞帶跟樹上的一樣。我們可以用顏色和形狀來配對。",
     "art": "blue-ribbon",
     "picture": "🎀",
-    "answers": [["🍃", "🎀", "🪵"], ["🪨", "🟫", "💧"]]
+    "answers": [["leaf", "ribbon", "twig"], ["stone", "mud", "stream"]]
   },
   {
     "title": "水裡有第二盞燈？",
@@ -119,7 +119,7 @@ const discoveries = [
     "feedback": "星星燈卡在樹根上，沒有跟著水動。水面那一道光，是燈的倒影。",
     "art": "water-light",
     "picture": "✨ 〰",
-    "answers": [["〰✨", "⭐", "🌳✨"], ["👂", "🐾", "⚪"]]
+    "answers": [["water-light", "sky-star", "root-lantern"], ["ears", "hind-feet", "round-tail"]]
   },
   {
     "title": "橋那頭的鈴聲",
@@ -130,7 +130,7 @@ const discoveries = [
     "feedback": "從岸邊輕輕按木頭，就能先看看它會不會搖。",
     "art": "bridge-light",
     "picture": "🪵 🏮",
-    "answers": [["✋🪵", "🙈", "💦"], ["🪵", "🪨", "🎀"]]
+    "answers": [["press-log", "eyes-closed-run", "jump-water"], ["short-log", "pebble", "ribbon"]]
   }
 ];
 
@@ -154,7 +154,7 @@ const extraQuestions = [
     "answer": 1
   },
   {
-    "cue": "星星燈缺一個提把。哪樣東西可以彎成圈，綁在燈上？",
+    "cue": "還記得被風吹斷的緞帶提把嗎？星星燈需要一個新提把。哪樣東西可以彎成圈，綁在燈上？",
     "options": [
       "短木頭",
       "小石頭",
