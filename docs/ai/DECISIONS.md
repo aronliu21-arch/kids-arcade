@@ -48,6 +48,7 @@ Add a dated line under the right game when the user decides something. Do not fi
 - "Who's the Baby?" (family baby-photo guessing game) runs only on the parent's Mac, NOT in the arcade; photos come from Google Photos at game start and are never saved locally.
 
 ## Detective Lucas (`games/lab/detective-reader/`, Tester)
+- v3.0: free investigation (walk between 4 places, inspect objects, interview animals by choosing questions); the catch button unlocks after enough clues; accusation = culprit, then the lie, then the proof. Story pages auto-read aloud, with zhuyin and a highlight that follows the characters (timing is estimated, not exact).
 - Lucas first (Nora version later); detective-quest theme; story told in English at Lucas's reading level.
 - Anti-guessing for this game: speed gate (answers locked until reading time passes), a wrong answer sends him back to re-read with the key sentence highlighted, and answers are reshuffled on every try. Two tries, then reveal.
 - Art so far is a placeholder (Lucas portrait reused from Lumi, emoji scenes); detective-outfit art still to be made.

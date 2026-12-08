@@ -31,6 +31,7 @@ html,body{margin:0;height:100%;overflow:hidden;background:#fff4dd;font-family:sy
 .card{background:#fff;border-radius:18px;box-shadow:0 3px 0 #0002;padding:12px 14px;display:flex;flex-direction:column;gap:8px;min-height:0;position:relative}
 .txt,.qtxt{font-size:clamp(15px,min(4.4vw,2.9vh),26px);line-height:1.35;margin:0;font-weight:600}
 .qtxt{font-weight:800}
+.cc{border-radius:6px;transition:background .08s}.cc.on{background:#ffe066;box-shadow:0 0 0 2px #ffe066}
 .txt mark{background:#ffe066;border-radius:6px;padding:0 3px}
 .enl{display:block;font-size:.72em;font-weight:600;color:#6c757d;margin:2px 0 0;line-height:1.25}
 .sp{flex:1;min-height:0}
@@ -96,6 +97,22 @@ html,body{margin:0;height:100%;overflow:hidden;background:#fff4dd;font-family:sy
 @media (orientation:landscape) and (max-height:520px){.pf .enl{display:none}.pf .ch1{font-size:13px}}
 @media (min-height:760px){.stage{grid-template-rows:minmax(110px,22%) 1fr}.enl{font-size:.66em}}
 @media (prefers-reduced-motion:reduce){.sp>span{animation:none!important}}
+.stage.locs{grid-template-rows:minmax(170px,50%) 1fr}
+.hot{position:absolute;transform:translate(-50%,-50%);min-width:48px;min-height:48px;border:0;background:transparent;display:flex;flex-direction:column;align-items:center;gap:1px;font-family:inherit;padding:0}
+.hot .he{font-size:calc(var(--z)*clamp(18px,min(5vw,4.5vh),40px));line-height:1;filter:drop-shadow(0 2px 0 #0003)}
+.hot.p .he{animation:bnc 1.2s ease-in-out infinite}
+.hot .hl{font-size:clamp(12px,3.2vw,15px);font-weight:800;background:#fffe;border-radius:8px;padding:1px 6px;white-space:nowrap;color:#2b2b2b}
+.hot.v .hl{background:#d3f9d8}.hot b{position:absolute;top:-4px;right:-4px;color:#2f9e44;background:#fff;border-radius:50%;width:20px;height:20px;font-size:13px;line-height:20px;text-align:center}
+.scene.inn{background:linear-gradient(#f4dcaa 0 58%,#b88a55 58% 100%)}
+.scene.pond{background:linear-gradient(#bfe6ff 0 40%,#5bb5e8 40% 100%)}
+.locbar{display:grid;grid-template-columns:repeat(4,1fr);gap:6px}
+.lb{min-height:52px;border:3px solid #dee2e6;background:#f8f9fa;border-radius:14px;font-family:inherit;font-weight:800;font-size:clamp(13px,3.4vw,18px);display:flex;flex-direction:column;align-items:center;justify-content:center;padding:2px;color:#2b2b2b}
+.lb .si{font-size:1.4em;line-height:1}.lb.on{border-color:#f76707;background:#fff0e0}
+.asks{display:grid;gap:8px}
+.askq{min-height:52px;border:3px solid #dee2e6;background:#f8f9fa;border-radius:14px;font-family:inherit;font-weight:800;font-size:clamp(14px,min(4vw,2.7vh),22px);text-align:left;padding:6px 12px;color:#2b2b2b}
+.askq.v{background:#d3f9d8;border-color:#40c057}
+.ans{background:#fff8e1;border-radius:12px;padding:6px 10px}.ans:empty{display:none}
+@media (orientation:landscape) and (max-height:520px){.stage.locs{grid-template-columns:58% 1fr;grid-template-rows:1fr}.locbar{gap:4px}.lb{min-height:48px;font-size:12px}.askq{min-height:48px}}
 @media (prefers-reduced-motion:reduce){.shake{animation:none}.bar i{transition:none!important}}
 </style>
 </head>
@@ -105,7 +122,7 @@ html,body{margin:0;height:100%;overflow:hidden;background:#fff4dd;font-family:sy
  <div id="main"></div>
 </div>
 <div id="orient">Best with your phone upright ↻</div>
-<div id="kaVer" data-v="2.0" data-d="2026-12-08">v2.0 · 2026-12-08</div>
+<div id="kaVer" data-v="3.0" data-d="2026-12-08">v3.0 · 2026-12-08</div>
 <script src="../../../kit.js"></script>
 <script src="../../../voice.js"></script>
 <script src="../../../tracker.js" data-game="detective-reader"></script>
@@ -113,7 +130,7 @@ html,body{margin:0;height:100%;overflow:hidden;background:#fff4dd;font-family:sy
 (function(){
 "use strict";
 function $(id){return document.getElementById(id);}
-var ZYD={"一":"ㄧ","三":"ㄙㄢ","上":"ㄕㄤˋ","下":"ㄒㄧㄚˋ","不":"ㄅㄨˋ","也":"ㄧㄝˇ","乾":"ㄍㄢ","了":"˙ㄌㄜ","二":"ㄦˋ","五":"ㄨˇ","亮":"ㄌㄧㄤˋ","人":"ㄖㄣˊ","什":"ㄕㄣˊ","今":"ㄐㄧㄣ","他":"ㄊㄚ","以":"ㄧˇ","低":"ㄉㄧ","來":"ㄌㄞˊ","修":"ㄒㄧㄡ","個":"ㄍㄜˋ","候":"ㄏㄡˋ","做":"ㄗㄨㄛˋ","偵":"ㄓㄣ","像":"ㄒㄧㄤˋ","先":"ㄒㄧㄢ","兔":"ㄊㄨˋ","兩":"ㄌㄧㄤˇ","公":"ㄍㄨㄥ","六":"ㄌㄧㄡˋ","具":"ㄐㄩˋ","再":"ㄗㄞˋ","出":"ㄔㄨ","分":"ㄈㄣ","別":"ㄅㄧㄝˊ","到":"ㄉㄠˋ","包":"ㄅㄠ","十":"ㄕˊ","印":"ㄧㄣˋ","去":"ㄑㄩˋ","友":"ㄧㄡˇ","口":"ㄎㄡˇ","叫":"ㄐㄧㄠˋ","可":"ㄎㄜˇ","吃":"ㄔ","呢":"˙ㄋㄜ","和":"ㄏㄜˊ","哇":"˙ㄨㄚ","員":"ㄩㄢˊ","哪":"ㄋㄚˇ","問":"ㄨㄣˋ","喔":"ㄛ","喜":"ㄒㄧˇ","四":"ㄙˋ","回":"ㄏㄨㄟˊ","圈":"ㄑㄩㄢ","園":"ㄩㄢˊ","圓":"ㄩㄢˊ","在":"ㄗㄞˋ","地":"ㄉㄧˋ","坐":"ㄗㄨㄛˋ","場":"ㄔㄤˇ","塘":"ㄊㄤˊ","多":"ㄉㄨㄛ","大":"ㄉㄚˋ","天":"ㄊㄧㄢ","套":"ㄊㄠˋ","好":"ㄏㄠˇ","始":"ㄕˇ","姨":"ㄧˊ","子":"˙ㄗ","字":"ㄗˋ","守":"ㄕㄡˇ","完":"ㄨㄢˊ","家":"ㄐㄧㄚ","對":"ㄉㄨㄟˋ","小":"ㄒㄧㄠˇ","就":"ㄐㄧㄡˋ","工":"ㄍㄨㄥ","帽":"ㄇㄠˋ","幾":"ㄐㄧˇ","張":"ㄓㄤ","很":"ㄏㄣˇ","得":"ㄉㄜˊ","從":"ㄘㄨㄥˊ","心":"ㄒㄧㄣ","忘":"ㄨㄤˋ","快":"ㄎㄨㄞˋ","怎":"ㄗㄣˇ","想":"ㄒㄧㄤˇ","愛":"ㄞˋ","我":"ㄨㄛˇ","戴":"ㄉㄞˋ","房":"ㄈㄤˊ","扁":"ㄅㄧㄢˇ","手":"ㄕㄡˇ","打":"ㄉㄚˇ","找":"ㄓㄠˇ","把":"ㄅㄚˇ","抓":"ㄓㄨㄚ","拿":"ㄋㄚˊ","掛":"ㄍㄨㄚˋ","探":"ㄊㄢˋ","揮":"ㄏㄨㄟ","擔":"ㄉㄢ","據":"ㄐㄩˋ","攤":"ㄊㄢ","放":"ㄈㄤˋ","教":"ㄐㄧㄠˋ","整":"ㄓㄥˇ","早":"ㄗㄠˇ","明":"ㄇㄧㄥˊ","星":"ㄒㄧㄥ","是":"ㄕˋ","時":"ㄕˊ","晨":"ㄔㄣˊ","晶":"ㄐㄧㄥ","暗":"ㄢˋ","最":"ㄗㄨㄟˋ","會":"ㄏㄨㄟˋ","有":"ㄧㄡˇ","朋":"ㄆㄥˊ","期":"ㄑㄧˊ","本":"ㄅㄣˇ","杆":"ㄍㄢ","東":"ㄉㄨㄥ","板":"ㄅㄢˇ","架":"ㄐㄧㄚˋ","根":"ㄍㄣ","案":"ㄢˋ","梯":"ㄊㄧ","楓":"ㄈㄥ","樂":"ㄌㄜˋ","樣":"ㄧㄤˋ","欄":"ㄌㄢˊ","次":"ㄘˋ","步":"ㄅㄨˋ","每":"ㄇㄟˇ","比":"ㄅㄧˇ","池":"ㄔˊ","沒":"ㄇㄟˊ","洗":"ㄒㄧˇ","清":"ㄑㄧㄥ","濕":"ㄕ","然":"ㄖㄢˊ","熊":"ㄒㄩㄥˊ","牌":"ㄆㄞˊ","犯":"ㄈㄢˋ","狐":"ㄏㄨˊ","獎":"ㄐㄧㄤˇ","玩":"ㄨㄢˊ","球":"ㄑㄧㄡˊ","用":"ㄩㄥˋ","發":"ㄈㄚ","的":"˙ㄉㄜ","盃":"ㄅㄟ","直":"ㄓˊ","看":"ㄎㄢˋ","破":"ㄆㄛˋ","空":"ㄎㄨㄥ","穿":"ㄔㄨㄢ","突":"ㄊㄨ","站":"ㄓㄢˋ","笑":"ㄒㄧㄠˋ","第":"ㄉㄧˋ","筆":"ㄅㄧˇ","紀":"ㄐㄧˋ","紅":"ㄏㄨㄥˊ","索":"ㄙㄨㄛˇ","給":"ㄍㄟˇ","綠":"ㄌㄩˋ","網":"ㄨㄤˇ","線":"ㄒㄧㄢˋ","練":"ㄌㄧㄢˋ","總":"ㄗㄨㄥˇ","聲":"ㄕㄥ","背":"ㄅㄟˋ","腳":"ㄐㄧㄠˇ","色":"ㄙㄜˋ","葉":"ㄧㄝˋ","著":"˙ㄓㄜ","藍":"ㄌㄢˊ","裡":"ㄌㄧˇ","襪":"ㄨㄚˋ","西":"ㄒㄧ","要":"ㄧㄠˋ","見":"ㄐㄧㄢˋ","記":"ㄐㄧˋ","試":"ㄕˋ","話":"ㄏㄨㄚˋ","認":"ㄖㄣˋ","說":"ㄕㄨㄛ","誰":"ㄕㄟˊ","證":"ㄓㄥˋ","識":"ㄕˊ","讀":"ㄉㄨˊ","象":"ㄒㄧㄤˋ","買":"ㄇㄞˇ","賽":"ㄙㄞˋ","走":"ㄗㄡˇ","起":"ㄑㄧˇ","足":"ㄗㄨˊ","趾":"ㄓˇ","跑":"ㄆㄠˇ","蹼":"ㄆㄨˇ","這":"ㄓㄜˋ","連":"ㄌㄧㄢˊ","進":"ㄐㄧㄣˋ","遊":"ㄧㄡˊ","過":"ㄍㄨㄛˋ","還":"ㄏㄞˊ","那":"ㄋㄚˋ","都":"ㄉㄡ","金":"ㄐㄧㄣ","錄":"ㄌㄨˋ","長":"ㄔㄤˊ","門":"ㄇㄣˊ","閃":"ㄕㄢˇ","閉":"ㄅㄧˋ","開":"ㄎㄞ","關":"ㄍㄨㄢ","阿":"ㄚ","除":"ㄔㄨˊ","陸":"ㄌㄨˋ","電":"ㄉㄧㄢˋ","面":"ㄇㄧㄢˋ","音":"ㄧㄣ","頁":"ㄧㄝˋ","頭":"ㄊㄡˊ","題":"ㄊㄧˊ","驚":"ㄐㄧㄥ","鴨":"ㄧㄚ","麼":"˙ㄇㄜ","黃":"ㄏㄨㄤˊ","點":"ㄉㄧㄢˇ"};/*ZYD*/
+var ZYD={"一":"ㄧ","三":"ㄙㄢ","上":"ㄕㄤˋ","下":"ㄒㄧㄚˋ","不":"ㄅㄨˋ","也":"ㄧㄝˇ","乾":"ㄍㄢ","了":"˙ㄌㄜ","事":"ㄕˋ","二":"ㄦˋ","五":"ㄨˇ","些":"ㄒㄧㄝ","亮":"ㄌㄧㄤˋ","人":"ㄖㄣˊ","什":"ㄕㄣˊ","今":"ㄐㄧㄣ","他":"ㄊㄚ","以":"ㄧˇ","低":"ㄉㄧ","你":"ㄋㄧˇ","來":"ㄌㄞˊ","係":"ㄒㄧˋ","修":"ㄒㄧㄡ","個":"ㄍㄜˋ","候":"ㄏㄡˋ","偵":"ㄓㄣ","先":"ㄒㄧㄢ","兔":"ㄊㄨˋ","兩":"ㄌㄧㄤˇ","公":"ㄍㄨㄥ","六":"ㄌㄧㄡˋ","具":"ㄐㄩˋ","再":"ㄗㄞˋ","出":"ㄔㄨ","分":"ㄈㄣ","別":"ㄅㄧㄝˊ","到":"ㄉㄠˋ","包":"ㄅㄠ","十":"ㄕˊ","半":"ㄅㄢˋ","印":"ㄧㄣˋ","去":"ㄑㄩˋ","友":"ㄧㄡˇ","句":"ㄐㄩˋ","叫":"ㄐㄧㄠˋ","可":"ㄎㄜˇ","吃":"ㄔ","呱":"ㄍㄨㄚ","和":"ㄏㄜˊ","哇":"˙ㄨㄚ","員":"ㄩㄢˊ","哪":"ㄋㄚˇ","問":"ㄨㄣˋ","喔":"ㄛ","喜":"ㄒㄧˇ","嗎":"˙ㄇㄚ","四":"ㄙˋ","回":"ㄏㄨㄟˊ","圈":"ㄑㄩㄢ","園":"ㄩㄢˊ","在":"ㄗㄞˋ","地":"ㄉㄧˋ","坐":"ㄗㄨㄛˋ","場":"ㄔㄤˇ","塘":"ㄊㄤˊ","塵":"ㄔㄣˊ","多":"ㄉㄨㄛ","大":"ㄉㄚˋ","天":"ㄊㄧㄢ","太":"ㄊㄞˋ","奇":"ㄑㄧˊ","套":"ㄊㄠˋ","好":"ㄏㄠˇ","始":"ㄕˇ","姨":"ㄧˊ","子":"˙ㄗ","字":"ㄗˋ","它":"ㄊㄚ","守":"ㄕㄡˇ","完":"ㄨㄢˊ","家":"ㄐㄧㄚ","寫":"ㄒㄧㄝˇ","對":"ㄉㄨㄟˋ","小":"ㄒㄧㄠˇ","就":"ㄐㄧㄡˋ","工":"ㄍㄨㄥ","帽":"ㄇㄠˋ","影":"ㄧㄥˇ","很":"ㄏㄣˇ","後":"ㄏㄡˋ","得":"ㄉㄜˊ","從":"ㄘㄨㄥˊ","心":"ㄒㄧㄣ","忘":"ㄨㄤˋ","快":"ㄎㄨㄞˋ","怪":"ㄍㄨㄞˋ","您":"ㄋㄧㄣˊ","想":"ㄒㄧㄤˇ","愛":"ㄞˋ","我":"ㄨㄛˇ","戴":"ㄉㄞˋ","戶":"ㄏㄨˋ","房":"ㄈㄤˊ","所":"ㄙㄨㄛˇ","扁":"ㄅㄧㄢˇ","手":"ㄕㄡˇ","打":"ㄉㄚˇ","找":"ㄓㄠˇ","把":"ㄅㄚˇ","抓":"ㄓㄨㄚ","拿":"ㄋㄚˊ","掛":"ㄍㄨㄚˋ","探":"ㄊㄢˋ","揮":"ㄏㄨㄟ","搖":"ㄧㄠˊ","擔":"ㄉㄢ","據":"ㄐㄩˋ","擺":"ㄅㄞˇ","攤":"ㄊㄢ","收":"ㄕㄡ","放":"ㄈㄤˋ","教":"ㄐㄧㄠˋ","整":"ㄓㄥˇ","新":"ㄒㄧㄣ","早":"ㄗㄠˇ","明":"ㄇㄧㄥˊ","星":"ㄒㄧㄥ","是":"ㄕˋ","時":"ㄕˊ","晨":"ㄔㄣˊ","晶":"ㄐㄧㄥ","暗":"ㄢˋ","最":"ㄗㄨㄟˋ","會":"ㄏㄨㄟˋ","有":"ㄧㄡˇ","朋":"ㄆㄥˊ","期":"ㄑㄧˊ","本":"ㄅㄣˇ","杆":"ㄍㄢ","東":"ㄉㄨㄥ","板":"ㄅㄢˇ","架":"ㄐㄧㄚˋ","根":"ㄍㄣ","案":"ㄢˋ","梯":"ㄊㄧ","棒":"ㄅㄤˋ","楓":"ㄈㄥ","樂":"ㄌㄜˋ","欄":"ㄌㄢˊ","次":"ㄘˋ","步":"ㄅㄨˋ","每":"ㄇㄟˇ","比":"ㄅㄧˇ","池":"ㄔˊ","沒":"ㄇㄟˊ","洗":"ㄒㄧˇ","清":"ㄑㄧㄥ","濕":"ㄕ","灰":"ㄏㄨㄟ","然":"ㄖㄢˊ","熊":"ㄒㄩㄥˊ","牌":"ㄆㄞˊ","犯":"ㄈㄢˋ","狐":"ㄏㄨˊ","獎":"ㄐㄧㄤˇ","玩":"ㄨㄢˊ","球":"ㄑㄧㄡˊ","用":"ㄩㄥˋ","發":"ㄈㄚ","的":"˙ㄉㄜ","盃":"ㄅㄟ","直":"ㄓˊ","看":"ㄎㄢˋ","真":"ㄓㄣ","破":"ㄆㄛˋ","碰":"ㄆㄥˋ","空":"ㄎㄨㄥ","穿":"ㄔㄨㄢ","突":"ㄊㄨ","窗":"ㄔㄨㄤ","站":"ㄓㄢˋ","笑":"ㄒㄧㄠˋ","第":"ㄉㄧˋ","筆":"ㄅㄧˇ","紀":"ㄐㄧˋ","紅":"ㄏㄨㄥˊ","索":"ㄙㄨㄛˇ","結":"ㄐㄧㄝˊ","給":"ㄍㄟˇ","綠":"ㄌㄩˋ","網":"ㄨㄤˇ","線":"ㄒㄧㄢˋ","練":"ㄌㄧㄢˋ","總":"ㄗㄨㄥˇ","聲":"ㄕㄥ","聽":"ㄊㄧㄥ","背":"ㄅㄟˋ","腳":"ㄐㄧㄠˇ","舊":"ㄐㄧㄡˋ","色":"ㄙㄜˋ","葉":"ㄧㄝˋ","著":"˙ㄓㄜ","藍":"ㄌㄢˊ","裡":"ㄌㄧˇ","襪":"ㄨㄚˋ","西":"ㄒㄧ","要":"ㄧㄠˋ","見":"ㄐㄧㄢˋ","記":"ㄐㄧˋ","話":"ㄏㄨㄚˋ","認":"ㄖㄣˋ","說":"ㄕㄨㄛ","誰":"ㄕㄟˊ","謊":"ㄏㄨㄤˇ","證":"ㄓㄥˋ","識":"ㄕˋ","讀":"ㄉㄨˊ","象":"ㄒㄧㄤˋ","買":"ㄇㄞˇ","賽":"ㄙㄞˋ","走":"ㄗㄡˇ","起":"ㄑㄧˇ","足":"ㄗㄨˊ","趾":"ㄓˇ","跑":"ㄆㄠˇ","跟":"ㄍㄣ","蹼":"ㄆㄨˇ","這":"ㄓㄜˋ","連":"ㄌㄧㄢˊ","進":"ㄐㄧㄣˋ","遊":"ㄧㄡˊ","過":"ㄍㄨㄛˋ","還":"ㄏㄞˊ","那":"ㄋㄚˋ","都":"ㄉㄡ","金":"ㄐㄧㄣ","錄":"ㄌㄨˋ","鎖":"ㄙㄨㄛˇ","長":"ㄔㄤˊ","門":"ㄇㄣˊ","閃":"ㄕㄢˇ","閉":"ㄅㄧˋ","開":"ㄎㄞ","關":"ㄍㄨㄢ","阿":"ㄚ","除":"ㄔㄨˊ","陸":"ㄌㄨˋ","電":"ㄉㄧㄢˋ","面":"ㄇㄧㄢˋ","音":"ㄧㄣ","頁":"ㄧㄝˋ","頭":"ㄊㄡˊ","顆":"ㄎㄜ","驚":"ㄐㄧㄥ","鴨":"ㄧㄚ","麼":"˙ㄇㄜ","黃":"ㄏㄨㄤˊ","點":"ㄉㄧㄢˇ"};/*ZYD*/
 /* zhuyin: zhuyin on the right of the character, tone mark on the right of the zhuyin (Taiwan style) */
 function zy(c,z){var t="",m=z.match(/[ˊˇˋ]$/);if(m){t=m[0];z=z.slice(0,-1);}
  return '<span class="zc"><span class="ch">'+c+'</span><span class="zy"><span class="zv">'+Array.from(z).join("<br>")+'</span><i>'+t+'</i></span></span>';}
@@ -121,8 +138,8 @@ function esc(s){return String(s).replace(/&/g,"&amp;").replace(/</g,"&lt;");}
 /* text markup: {字|ㄗˋ} forces a reading; everything else comes from the zhuyin table */
 function tok(s){var out=[],re=/\{(.)\|([^}]+)\}|([^])/g,m;while((m=re.exec(s))){out.push(m[1]?{c:m[1],z:m[2]}:{c:m[3],z:null});}return out;}
 function plain(s){return tok(s).map(function(x){return x.c;}).join("");}
-function zt(s,key){var t=tok(s),a=-1,b=-1;if(key){a=plain(s).indexOf(plain(key));if(a>=0)b=a+plain(key).length;}
- return t.map(function(x,i){var h=x.z?zy(x.c,x.z):(ZYD[x.c]?zy(x.c,ZYD[x.c]):esc(x.c));if(i===a)h="<mark>"+h;if(i===b-1&&a>=0)h+="</mark>";return h;}).join("");}
+function zt(s,key,wrap){var t=tok(s),a=-1,b=-1;if(key){a=plain(s).indexOf(plain(key));if(a>=0)b=a+plain(key).length;}
+ return t.map(function(x,i){var h=x.z?zy(x.c,x.z):(ZYD[x.c]?zy(x.c,ZYD[x.c]):esc(x.c));if(wrap)h="<span class='cc'>"+h+"</span>";if(i===a)h="<mark>"+h;if(i===b-1&&a>=0)h+="</mark>";return h;}).join("");}
 function len(s){return Array.from(plain(s)).length;}
 /* ---------- scenes: emoji sprites with CSS animation (art is a placeholder) ---------- */
 var BEFORE=[["🏠",50,56,2.8],["🏆",50,30,1.5,"glint"],["✨",61,22,1,"twk"],["🐻",13,76,1.8,"bnc"],["🐰",30,78,1.8,"hop"],["🦊",70,76,1.8,"bnc"],["🦆",88,74,1.8,"wad"],["⚽",42,88,1,"roll"]];
@@ -141,255 +158,264 @@ function sceneHTML(sc){
  if(sc.hero!=null)h+="<div class='hero' style='left:"+sc.hero+"%'><img src='assets/lucas.webp' alt='Lucas'><span class='badge'>陸晨 Lucas</span></div>";
  return "<div class='scene "+sc.bg+"'>"+h+"</div>";
 }
-/* ---------- the case: 犯人 hunt (original story; animal friends; first names) ---------- */
-var CASE={id:"c2",title:["獎盃不見了！","The Trophy Is Gone!"],
-story:[
+/* ---------- the case: a real investigation (original story; animal friends; first names) ---------- */
+var STORY=[
  {scene:SC.before,zh:"星{期|ㄑㄧ}六{早|ㄗㄠˇ}上，楓葉公園要比足球賽。金色的獎盃放在小房子的架子上，亮晶晶的。大家都好開心！",
   en:"On Saturday morning, Maple Park had a soccer game. The golden trophy sat on the shelf in the little house, shiny and bright. Everyone was happy!"},
  {scene:SC.after,zh:"十點的時候，天空突然暗了{一|ㄧˊ}下。哇！架子上的獎盃{不|ㄅㄨˊ}見了！大象教練大叫：「誰拿走了獎盃？」",
   en:"At ten o’clock the sky suddenly went dark. Oh no! The trophy was gone! Coach Elephant shouted, “Who took the trophy?”"},
  {scene:SC.arrive,zh:"大象教練打電話給小偵探陸晨。陸晨拿著筆記本跑來了。「別擔心，我會找到獎盃！」他說。",
-  en:"Coach Elephant called the little detective Lucas. Lucas ran over with his notebook. “Don’t worry, I will find the trophy!” he said."}],
-meet:[
+  en:"Coach Elephant called the little detective Lucas. Lucas ran over with his notebook. “Don’t worry, I will find the trophy!” he said."}];
+var MEET=[
  {emoji:"🐻",name:["小熊","Bear"],zh:"小熊最愛吃包子。他戴著紅色的帽子，手上總是拿著好吃的東西。",en:"Bear loves buns. He wears a red hat and always has something yummy in his hand."},
  {emoji:"🐰",name:["兔兔","Rabbit"],zh:"兔兔跑得最快。他穿著綠色的襪子，每天早上都跑很多圈。",en:"Rabbit runs the fastest. He wears green socks and runs many laps every morning."},
  {emoji:"🦊",name:["小狐","Fox"],zh:"小狐很會修東西。他背著藍色的工具包，今天在修球門的網子。",en:"Fox is good at fixing things. He carries a blue tool bag and is fixing the goal net today."},
- {emoji:"🦆",name:["鴨鴨","Duck"],zh:"鴨鴨是守門員。他的腳扁扁的，腳趾連在{一|ㄧˋ}起，是有蹼的腳。他戴著黃色的手套。",en:"Duck is the goalkeeper. His feet are flat, with the toes joined together (webbed). He wears yellow gloves."}],
-spots:[
- {id:"bear",icon:"🐻",name:["小熊","Bear"],scene:whoScene("🐻"),
-  zh:"小熊說：「我一直在小吃攤吃包子！十點十分和十點二十分，我都買了包子。我沒有進小房子。」",
-  en:"Bear said, “I was at the snack stand eating buns the whole time! I bought buns at 10:10 and 10:20. I did not go into the little house.”",
-  key:"我一直在小吃攤吃包子",clue:["小熊一直在小吃攤吃包子。","Bear was at the snack stand eating buns."],
-  q:["小熊說他在哪裡吃包子？","Where did Bear say he ate buns?"],a:["小吃攤","The snack stand"],w:[["小房子","The little house"],["池塘","The pond"],["球門","The goal"]]},
- {id:"rabbit",icon:"🐰",name:["兔兔","Rabbit"],scene:whoScene("🐰"),
-  zh:"兔兔說：「我在跑步，跑了十圈。十點十五分，我看到小熊在小吃攤揮手。」",
-  en:"Rabbit said, “I was running ten laps. At 10:15 I saw Bear waving at the snack stand.”",
-  key:"十點十五分，我看到小熊在小吃攤揮手",clue:["兔兔十點十五分看到小熊在小吃攤。","Rabbit saw Bear at the snack stand at 10:15."],
-  q:["兔兔十點十五分看到誰在小吃攤？","Who did Rabbit see at the snack stand at 10:15?"],a:["小熊","Bear"],w:[["小狐","Fox"],["鴨鴨","Duck"],["大象教練","Coach Elephant"]]},
- {id:"fox",icon:"🦊",name:["小狐","Fox"],scene:whoScene("🦊"),
-  zh:"小狐說：「我一直站在梯子上修球門的網子，從十點修到十點四十分。梯子還在那裡呢！」",
-  en:"Fox said, “I stood on the ladder fixing the goal net from 10:00 to 10:40. The ladder is still there!”",
-  key:"我一直站在梯子上修球門的網子",clue:["小狐一直在修球門的網子。","Fox was fixing the goal net the whole time."],
-  q:["小狐在做什麼？","What was Fox doing?"],a:["修球門的網子","Fixing the goal net"],w:[["洗手套","Washing gloves"],["吃包子","Eating buns"],["跑步","Running"]]},
- {id:"duck",icon:"🦆",name:["鴨鴨","Duck"],scene:whoScene("🦆"),
-  zh:"鴨鴨說：「我去池塘洗手套了。我沒有進小房子，我也沒有看到獎盃。」",
-  en:"Duck said, “I went to the pond to wash my gloves. I did not go into the little house, and I did not see the trophy.”",
-  key:"我去池塘洗手套了",clue:["鴨鴨說他去池塘洗手套。","Duck said he went to the pond to wash his gloves."],
-  q:["鴨鴨說他去哪裡做什麼？","Where did Duck say he went, and why?"],a:["去池塘洗手套","To the pond to wash gloves"],w:[["去小吃攤吃包子","To the snack stand for buns"],["去修球門的網子","To fix the goal net"],["去跑步","To go running"]]},
- {id:"shelf",icon:"🗄️",name:["架子","Shelf"],scene:objScene("🗄️"),
-  zh:"陸晨看看架子下面的地板。地板上有濕濕的腳印。腳印扁扁的，有三根長長的腳趾，腳趾連在{一|ㄧˋ}起。",
-  en:"Lucas looked at the floor under the shelf. There were wet footprints. They were flat, with three long toes joined together.",
-  key:"腳印扁扁的，有三根長長的腳趾，腳趾連在一起",clue:["架子下有濕濕的腳印，扁扁的，腳趾連在一起。","Wet footprints under the shelf: flat, toes joined together."],
-  q:["地板上的腳印是什麼樣子？","What did the footprints look like?"],a:["扁扁的，腳趾連在一起","Flat, toes joined together"],w:[["圓圓的，像小熊的手","Round, like Bear’s paw"],["長長的，像兔子的腳","Long, like Rabbit’s foot"],["小小的，像小狐的腳","Small, like Fox’s foot"]]},
- {id:"pond",icon:"🏞️",name:["池塘","Pond"],scene:objScene("🏞️"),
-  zh:"池塘門口有{一|ㄧˋ}張牌子：「今天池塘關閉，{不|ㄅㄨˊ}可以進去。」黃色的手套掛在欄杆上，是乾的。",
-  en:"There was a sign at the pond: “The pond is closed today. No entry.” A pair of yellow gloves hung on the fence. They were dry.",
-  key:"黃色的手套掛在欄杆上，是乾的",clue:["池塘今天關閉。黃色手套是乾的。","The pond is closed today. The yellow gloves are dry."],
-  q:["掛在欄杆上的黃色手套怎麼樣？","How were the yellow gloves on the fence?"],a:["是乾的","They were dry"],w:[["是濕的","They were wet"],["破了","They were torn"],["是紅色的","They were red"]]},
- {id:"stand",icon:"🥟",name:["小吃攤","Snack stand"],scene:objScene("🥟"),
-  zh:"小吃攤的阿姨說：「小熊今天買了兩次包子，{一|ㄧˊ}次十點十分，{一|ㄧˊ}次十點二十分。他一直坐在這裡吃。」",
-  en:"The lady at the snack stand said, “Bear bought buns twice today, at 10:10 and at 10:20. He sat here eating the whole time.”",
-  key:"小熊今天買了兩次包子",clue:["阿姨說小熊一直坐在小吃攤。","The lady says Bear sat at the snack stand all the time."],
-  q:["小熊今天買了幾次包子？","How many times did Bear buy buns?"],a:["兩次","Two times"],w:[["一次","Once"],["三次","Three times"],["五次","Five times"]]}
-],
-accuse:{q:["誰拿走了獎盃？","Who took the trophy?"],a:["鴨鴨","Duck"],opts:[["🐻","小熊","Bear"],["🐰","兔兔","Rabbit"],["🦊","小狐","Fox"],["🦆","鴨鴨","Duck"]],
- key:"腳印扁扁的，腳趾連在一起；鴨鴨的手套是乾的，他沒有去池塘。",need:5},
-reveal:[
+ {emoji:"🦆",name:["鴨鴨","Duck"],zh:"鴨鴨是守門員。他的腳扁扁的，腳趾連在{一|ㄧˋ}起，是有蹼的腳。他戴著黃色的手套。",en:"Duck is the goalkeeper. His feet are flat, with the toes joined together (webbed). He wears yellow gloves."}];
+var WHERE=["十點的時候你在哪裡？","Where were you at ten?"],HOUSE=["你有進過小房子嗎？","Did you go into the little house?"];
+/* things you can inspect (obj) or interview (person), grouped by place; x,y are % of the scene */
+var LOCS=[
+ {id:"club",icon:"🏠",name:["小房子","Clubhouse"],bg:"inn",deco:[["🪟",50,20,1.3]],things:[
+  {id:"shelf",type:"obj",e:"🗄️",x:28,y:38,z:2.3,name:["架子","Shelf"],
+   zh:"架子上是空的。架子下面的地板上有濕濕的腳印。腳印扁扁的，有三根長長的腳趾，腳趾連在{一|ㄧˋ}起。",
+   en:"The shelf was empty. There were wet footprints on the floor under it: flat, with three long toes joined together.",
+   clue:["架子下有濕濕的腳印，扁扁的，腳趾連在{一|ㄧˋ}起。","Wet footprints under the shelf: flat, toes joined together."]},
+  {id:"door",type:"obj",e:"🚪",x:74,y:40,z:2.3,name:["門","Door"],
+   zh:"小房子的門沒有鎖，窗戶是關著的。所以，有人是從門走進去的。",en:"The door was not locked and the window was shut. So someone walked in through the door.",
+   clue:["門沒有鎖，有人從門走進去。","The door was unlocked. Someone walked in."]},
+  {id:"ball",type:"obj",e:"⚽",x:24,y:80,z:1.7,name:["舊球","Old ball"],junk:true,
+   zh:"地上有{一|ㄧˋ}顆舊足球，上面有很多灰塵。這跟獎盃不見了沒有關係。",en:"An old ball lay on the floor, very dusty. It has nothing to do with the missing trophy.",
+   clue:["舊足球有灰塵，沒有用。","The old ball is dusty. Not useful."]},
+  {id:"coach",type:"person",e:"🐘",x:74,y:76,z:2.2,name:["教練","Coach"],asks:[
+   {id:"last",q:["您最後{一|ㄧˊ}次看到獎盃是什麼時候？","When did you last see the trophy?"],a:["十點的時候，獎盃還在架子上。十點半我回來，它就{不|ㄅㄨˊ}見了。","At ten the trophy was still on the shelf. At 10:30 I came back and it was gone."]},
+   {id:"lock",q:["小房子的門有鎖嗎？","Was the door locked?"],a:["沒有鎖。大家都可以進去。","No. Everyone could go in."]}]}]},
+ {id:"field",icon:"🏟️",name:["球場","Field"],bg:"day",deco:[["🌳",93,44,1.6],["⚽",56,90,.9,"roll"]],things:[
+  {id:"net",type:"obj",e:"🥅",x:50,y:34,z:2.3,name:["球網","Net"],
+   zh:"球門的網子有很多新的結，結打得很好。這是小狐修的。",en:"The goal net had many new knots, tied neatly. Fox fixed it.",
+   clue:["球網的結是小狐打的。","Fox tied the knots on the net."]},
+  {id:"fox",type:"person",e:"🦊",x:18,y:74,z:2,name:["小狐","Fox"],asks:[
+   {id:"w",q:WHERE,a:["我{一|ㄧˋ}直站在梯子上修球門的網子，從十點修到十點四十分。","I stood on the ladder fixing the goal net from 10:00 to 10:40."]},
+   {id:"odd",q:["你有看到奇怪的事嗎？","Did you see anything strange?"],a:["我看到{一|ㄧˊ}個搖搖擺擺的影子，走進了小房子。","I saw a waddling shadow walk into the little house."]}]},
+  {id:"rabbit",type:"person",e:"🐰",x:50,y:78,z:2,name:["兔兔","Rabbit"],asks:[
+   {id:"w",q:WHERE,a:["我在跑步，跑了十圈。十點十五分，我看到小熊在小吃攤揮手。","I was running ten laps. At 10:15 I saw Bear waving at the snack stand."]},
+   {id:"hear",q:["你有聽到什麼聲音嗎？","Did you hear anything?"],a:["我聽到小房子那裡有「呱呱」的聲音。","I heard a “quack quack” near the little house."]}]},
+  {id:"duck",type:"person",e:"🦆",x:82,y:74,z:2,name:["鴨鴨","Duck"],asks:[
+   {id:"w",q:WHERE,a:["我去池塘洗手套了。","I went to the pond to wash my gloves."]},
+   {id:"h",q:HOUSE,a:["沒有！我沒有進小房子，也沒有看到獎盃。","No! I did not go into the little house, and I did not see the trophy."]}]}]},
+ {id:"stand",icon:"🥟",name:["小吃攤","Snack stand"],bg:"day",deco:[["🌳",93,40,1.5],["🥟",50,24,1.4]],things:[
+  {id:"receipt",type:"obj",e:"🧾",x:50,y:48,z:2.1,name:["收據","Receipt"],
+   zh:"收據上寫著：十點十分，包子。十點二十分，包子。",en:"The receipt said: 10:10 buns. 10:20 buns.",
+   clue:["收據：十點十分和十點二十分，都買了包子。","Receipt: buns bought at 10:10 and 10:20."]},
+  {id:"bear",type:"person",e:"🐻",x:20,y:76,z:2.1,name:["小熊","Bear"],asks:[
+   {id:"w",q:WHERE,a:["我{一|ㄧˋ}直在小吃攤吃包子！","I was at the snack stand eating buns the whole time!"]},
+   {id:"h",q:HOUSE,a:["沒有，我連小房子的門都沒碰過。","No, I never even touched the door of the little house."]}]},
+  {id:"lady",type:"person",e:"👵",x:78,y:76,z:2.1,name:["阿姨","Auntie"],asks:[
+   {id:"came",q:["小熊今天有來過嗎？","Did Bear come today?"],a:["有。他買了兩次包子，{一|ㄧˋ}直坐在這裡吃。","Yes. He bought buns twice and sat here eating the whole time."]}]}]},
+ {id:"pond",icon:"🏞️",name:["池塘","Pond"],bg:"pond",deco:[["🌿",8,56,1.2],["🐟",50,78,1,"bnc"],["🌳",92,36,1.6]],things:[
+  {id:"sign",type:"obj",e:"🪧",x:30,y:36,z:2.4,name:["牌子","Sign"],
+   zh:"牌子上寫著：今天池塘關閉，{不|ㄅㄨˊ}可以進去。",en:"The sign said: The pond is closed today. No entry.",
+   clue:["池塘今天關閉，不可以進去。","The pond is closed today. No entry."]},
+  {id:"gloves",type:"obj",e:"🧤",x:70,y:40,z:2.4,name:["手套","Gloves"],
+   zh:"黃色的手套掛在欄杆上，是乾的。這是鴨鴨的手套。",en:"Yellow gloves hung on the fence. They were dry. They were Duck’s gloves.",
+   clue:["鴨鴨的手套是乾的。","Duck’s gloves are dry."]}]}];
+/* a statement of Duck's is a lie if evidence contradicts it */
+var LIE={"duck:w":["sign","gloves"],"duck:h":["shelf"]};
+var PROOFOBJ=["shelf","sign","gloves"];
+var REVEAL=[
  {scene:SC.reveal,zh:"陸晨說：「犯人是鴨鴨！」鴨鴨低下頭，從包包裡拿出閃閃發亮的獎盃。「對不起！我想把獎盃洗得亮亮的，給大家{一|ㄧˊ}個驚喜，可是我忘了先說。」",
   en:"Lucas said, “The culprit is Duck!” Duck looked down and took the shiny trophy out of his bag. “I am sorry! I wanted to wash it so it would shine, as a surprise, but I forgot to say so first.”"},
  {scene:SC.reveal,zh:"大象教練笑了：「下次先說{一|ㄧˋ}聲就好！」大家{一|ㄧˋ}起把獎盃放回架子上，開開心心去比賽了。",
-  en:"Coach Elephant smiled. “Next time, just tell me first!” Everyone put the trophy back on the shelf and went happily to the game."}]
-};
+  en:"Coach Elephant smiled. “Next time, just tell me first!” Everyone put the trophy back on the shelf and went happily to the game."}];
+var ALL=[];LOCS.forEach(function(l){l.things.forEach(function(t){t.loc=l.id;ALL.push(t);});});
+function thing(id){return ALL.filter(function(t){return t.id===id;})[0];}
+var TOTAL=ALL.reduce(function(n,t){return n+(t.type==="obj"?1:t.asks.length);},0);
 var UI={
- title:"小偵探", start:"開始", next:"下{一|ㄧˊ}頁", again:"再試{一|ㄧˊ}次", reread:"再讀{一|ㄧˊ}次", notes:"筆記本", voice:"聲音", reset:"清除紀錄",
- first:"先讀題喔！", solved:"破案了！", hint:"認識朋友，找線索，抓犯人！", wrong:"{不|ㄅㄨˊ}對喔！再讀{一|ㄧˊ}次，找找線索。", good:"讀得好！", clue:"線索：",
+ title:"小偵探", start:"開始", next:"下{一|ㄧˊ}頁", notes:"筆記本", voice:"聲音", reset:"清除紀錄",
+ first:"先想{一|ㄧˊ}想喔！", solved:"破案了！", hint:"認識朋友，找線索，抓犯人！", good:"太棒了！", clue:"線索：",
  soon:"第{二|ㄦˋ}案快來了！", again2:"再玩{一|ㄧˊ}次", arcade:"回遊樂場", ok:"好", readpage:"先把整頁讀完喔！",
- proofq:"哪個線索證明犯人是鴨鴨？",proofok:"這是最好的證據！",proofno:"再想{一|ㄧˊ}想，哪個線索最有用？",best:"證據：",hubt:"找線索！問問大家，看看東西。", catch:"抓犯人", more:"再找幾個線索", think:"再想{一|ㄧˊ}想，看看筆記本。", done:"看過了", back:"回去"
+ tap:"點點看，找線索！", catch:"抓犯人", back:"回去", ask:"問問看", found:"找到線索了！", junk:"這個東西沒有用。",
+ q1:"誰拿走了獎盃？", q2:"鴨鴨說的哪{一|ㄧˊ}句話不是真的？", q3:"哪個證據證明他說謊？",
+ think:"再想{一|ㄧˊ}想，看看筆記本。", more:"再多找{一|ㄧˊ}些線索", lieok:"對！這句話不是真的。", evok:"這就是證據！"
 };
 /* ---------- state ---------- */
 var kid="lucas";try{var pk=new URLSearchParams(location.search).get("kid")||sessionStorage.getItem("ka-kid");if(pk&&/^(nora|lucas|milo|tester)$/.test(pk))kid=pk;}catch(e){}
 var DB=KAKit.store("ka-detective-v1",{kids:{}});var KD=KAKit.kidData(DB,kid);KD.best=KD.best||0;KD.solved=KD.solved||0;
-var S={scr:"start",pts:0,cur:null,sc:null,order:null,last:null,locked:false,lt:0,done:null,fb:false,tries:0,vis:{},onDone:null,en:!!(KD.settings&&KD.settings.en)};
-function nvis(){return Object.keys(S.vis).length;}
+var S={scr:"start",pts:0,loc:"club",order:null,last:null,locked:false,lt:0,done:null,fb:false,tries:0,ev:{},st:{},cfg:null,lie:null,en:!!(KD.settings&&KD.settings.en)};
+function nfound(){return Object.keys(S.ev).length+Object.keys(S.st).length;}
+function nonproof(){return ALL.filter(function(t){return t.type==="obj"&&S.ev[t.id]&&PROOFOBJ.indexOf(t.id)<0;}).length;}
+function lieOptions(){return Object.keys(LIE).filter(function(k){return S.st[k]&&LIE[k].some(function(e){return S.ev[e];});});}
+function ready(){return Object.keys(S.st).length>=4&&nonproof()>=2&&lieOptions().length>0;}
 function shuffle(a){a=a.slice();for(var i=a.length-1;i>0;i--){var j=Math.random()*(i+1)|0,t=a[i];a[i]=a[j];a[j]=t;}return a;}
 function say(t){try{KAVoice.stop();KAVoice.say(plain(t));}catch(e){}}
 function enl(t){return S.en?"<p class='enl'>"+esc(t)+"</p>":"";}
 function bi(zh,en){return zt(zh)+" <span class='en'>"+esc(en)+"</span>";}
-/* speed gate: buttons stay locked for the time it takes to read; a bar shows the wait */
 function lock(ms,barEl,onDone){S.locked=true;clearTimeout(S.lt);S.done=onDone;
  var i=barEl&&barEl.querySelector("i");if(i){i.style.transition="none";i.style.width="0";void i.offsetWidth;i.style.transition="width "+ms+"ms linear";i.style.width="100%";}
  S.lt=setTimeout(function(){S.locked=false;if(onDone)onDone();},ms);}
 function unlockNow(){clearTimeout(S.lt);S.locked=false;var f=S.done;S.done=null;if(f)f();}
 function toast(html){var t=$("toast");if(!t)return;t.innerHTML=html;t.style.display="block";clearTimeout(toast.h);toast.h=setTimeout(function(){t.style.display="none";},1800);}
 function shakeIt(el){if(!el)return;el.classList.remove("shake");void el.offsetWidth;el.classList.add("shake");}
+function spritesHTML(l){return l.map(function(x){return "<span class='sp' style='left:"+x[1]+"%;top:"+x[2]+"%;--z:"+x[3]+"'><span class='"+(x[4]?"a-"+x[4]:"")+"'>"+x[0]+"</span></span>";}).join("");}
 /* ---------- chrome ---------- */
+/* read aloud + move a highlight over the characters (estimated timing; the voice API has no word events) */
+var HLT=null;
+function hlStop(){clearTimeout(HLT);HLT=null;[].forEach.call(document.querySelectorAll(".cc.on"),function(e){e.classList.remove("on");});}
+function speakHL(text){
+ hlStop();var cc=[].slice.call(document.querySelectorAll("#tx .cc")),chars=Array.from(plain(text)),i=0,done=false;
+ function step(){if(done)return;if(i>0&&cc[i-1])cc[i-1].classList.remove("on");if(i>=cc.length){HLT=null;return;}
+  cc[i].classList.add("on");var c=chars[i]||"",d=/[，。！？、：；「」]/.test(c)?420:255;i++;HLT=setTimeout(step,d);}
+ try{KAVoice.stop();KAVoice.say(plain(text),{onEnd:function(ok){if(ok){done=true;hlStop();}}});}catch(e){}
+ step();
+}
 function chrome(){
  $("ttl").innerHTML=zt(UI.title)+" <span class='en'>Detective Lucas</span>";
  $("stars").textContent="⭐ "+S.pts;$("enb").className=S.en?"on":"";
- var d="";CASE.spots.forEach(function(sp){d+="<b class='"+(S.vis[sp.id]?"d":"")+"'></b>";});$("dots").innerHTML=d;
+ $("dots").textContent="🔎 "+nfound()+"/"+TOTAL;
 }
-function stage(inner,sc){S.sc=sc;$("main").innerHTML="<div class='stage'>"+sceneHTML(sc)+"<div class='card'><div id='toast'></div>"+inner+"</div></div>";chrome();}
-function overlay(html){
- var o=document.createElement("div");o.className="ov";o.innerHTML="<div class='card'>"+html+"<div class='row'><button class='btn go'>"+zt(UI.ok)+" ✓</button></div></div>";
- o.querySelector("button").onclick=function(){o.remove();};$("main").appendChild(o);
+function stage(inner,sc,raw){S.sc=sc;$("main").innerHTML="<div class='stage"+(raw?" locs":"")+"'>"+(raw||sceneHTML(sc))+"<div class='card'><div id='toast'></div>"+inner+"</div></div>";chrome();}
+function overlay(html,onClose){
+ var o=document.createElement("div");o.className="ov";o.innerHTML="<div class='card'>"+html+"<div class='row'><button class='btn go ok'>"+zt(UI.ok)+" ✓</button></div></div>";
+ o.querySelector(".ok").onclick=function(){o.remove();if(onClose)onClose();};$("main").appendChild(o);return o;
 }
-function notebook(){var l=CASE.spots.filter(function(x){return S.vis[x.id];}).map(function(x){return "<li>"+x.icon+" "+zt(x.clue[0])+(S.en?"<span class='enl'>"+esc(x.clue[1])+"</span>":"")+"</li>";}).join("");overlay("<ul class='note'>"+(l||"<li>…</li>")+"</ul>");}
+/* evidence notebook, paged so nothing scrolls */
+function notebook(){
+ var items=[];
+ ALL.forEach(function(t){if(t.type==="obj"&&S.ev[t.id])items.push("<li>"+t.e+" "+zt(t.clue[0])+(S.en?"<span class='enl'>"+esc(t.clue[1])+"</span>":"")+"</li>");});
+ ALL.forEach(function(t){if(t.type==="person")t.asks.forEach(function(a){if(S.st[t.id+":"+a.id])items.push("<li>"+t.e+" "+zt(t.name[0])+"：「"+zt(a.a[0])+"」"+(S.en?"<span class='enl'>"+esc(a.a[1])+"</span>":"")+"</li>");});});
+ var per=innerHeight<450?1:innerHeight<700?3:4,pg=0,pages=Math.max(1,Math.ceil(items.length/per));
+ var o=overlay("<div id='nbp'></div><div class='row'><button class='btn sm' id='pv'>◀</button><span class='hint' id='pn'></span><button class='btn sm' id='nx2'>▶</button></div>");
+ function draw(){o.querySelector("#nbp").innerHTML="<ul class='note'>"+(items.slice(pg*per,pg*per+per).join("")||"<li>…</li>")+"</ul>";o.querySelector("#pn").textContent=(pg+1)+" / "+pages;}
+ o.querySelector("#pv").onclick=function(){pg=(pg+pages-1)%pages;draw();};o.querySelector("#nx2").onclick=function(){pg=(pg+1)%pages;draw();};draw();
+}
 /* ---------- screens ---------- */
 function start(){
- S.scr="start";S.pts=0;S.vis={};S.fb=false;
- stage("<p class='big'>"+zt(UI.title)+"<br><span class='en'>Detective Lucas</span></p><p class='hint' style='text-align:center'>"+zt(CASE.title[0])+" <span class='en'>"+esc(CASE.title[1])+"</span><br>"+zt(UI.hint)+"</p><div class='sp2'></div>"+
+ S.scr="start";S.pts=0;S.ev={};S.st={};S.fb=false;S.loc="club";
+ stage("<p class='big'>"+zt(UI.title)+"<br><span class='en'>Detective Lucas</span></p><p class='hint' style='text-align:center'>"+zt("獎盃不見了！")+" <span class='en'>The Trophy Is Gone!</span><br>"+zt(UI.hint)+"</p><div class='sp2'></div>"+
   "<div class='row'><button class='btn go' id='go'>▶ "+bi(UI.start,"Start")+"</button></div>"+
   "<div class='row'><button class='btn sm' id='vc'>🗣 "+bi(UI.voice,"Voice")+"</button><button class='btn sm' id='rs'>↺ "+zt(UI.reset)+"</button></div>",SC.before);
  $("go").onclick=function(){KAKit.sfx("pop");runStory(0);};
  $("vc").onclick=function(){try{KAVoice.picker();}catch(e){}};
  $("rs").onclick=function(){KAKit.resetGate({kids:[kid],onReset:function(){KD.best=0;KD.solved=0;KD.stars=0;DB.save();start();}});};
 }
-/* a page of reading: scene + text; Next unlocks after the reading time */
 function read(n,sc,onNext){
- S.scr="page";S.cur=n;var head=n.name?"<p class='nm'>"+(n.icon||n.emoji)+" "+zt(n.name[0])+" <span class='en'>"+esc(n.name[1])+"</span></p>":"";
- stage(head+"<p class='txt' id='tx'>"+zt(n.zh)+"</p>"+enl(n.en)+"<div class='sp2'></div><div class='bar' id='bar'><i></i></div><p class='hint'>🔍 "+zt(UI.readpage)+"</p>"+
+ hlStop();S.scr="page";var head=n.name?"<p class='nm'>"+n.emoji+" "+zt(n.name[0])+" <span class='en'>"+esc(n.name[1])+"</span></p>":"";
+ stage(head+"<p class='txt' id='tx'>"+zt(n.zh,null,true)+"</p>"+enl(n.en)+"<div class='sp2'></div><div class='bar' id='bar'><i></i></div><p class='hint'>🔍 "+zt(UI.readpage)+"</p>"+
   "<div class='row'><button class='btn' id='say' aria-label='Read to me'>🔊</button><button class='btn go' id='nx' disabled>"+zt(UI.next)+" ▶</button></div>",sc);
- $("say").onclick=function(){say(n.zh);};
+ $("say").onclick=function(){speakHL(n.zh);};
  $("nx").onclick=function(){if(!S.locked)onNext();};
+ setTimeout(function(){if(S.scr==="page")speakHL(n.zh);},350);
  lock(Math.max(3500,len(n.zh)*110),$("bar"),function(){var b=$("nx");if(b)b.disabled=false;KAKit.sfx("tap");});
 }
-function runStory(i){var n=CASE.story[i];read(n,n.scene,function(){if(i<CASE.story.length-1)runStory(i+1);else runMeet(0);});}
-function runMeet(i){var n=CASE.meet[i];read(n,whoScene(n.emoji),function(){if(i<CASE.meet.length-1)runMeet(i+1);else hub();});}
-function runReveal(i){var n=CASE.reveal[i];read(n,n.scene,function(){if(i<CASE.reveal.length-1)runReveal(i+1);else result();});}
-function hub(){
- S.scr="hub";var v=nvis(),need=CASE.accuse.need,ready=v>=need&&!!(S.vis.shelf||S.vis.pond);
- stage("<p class='fb'>"+bi(UI.hubt,"Find clues! Ask everyone and check things.")+"</p><div class='spots'>"+CASE.spots.map(function(x){return "<button class='spot"+(S.vis[x.id]?" v":"")+"' data-id='"+x.id+"'><span class='si'>"+x.icon+"</span><span>"+zt(x.name[0])+(S.en?"<span class='enl'>"+esc(x.name[1])+"</span>":"")+"</span>"+(S.vis[x.id]?"<b>✓</b>":"")+"</button>";}).join("")+"</div><div class='sp2'></div>"+
-  "<div class='row'><button class='btn sm' id='nb'>📓 "+zt(UI.notes)+"</button><button class='btn go' id='ct'"+(ready?"":" disabled")+">🕵️ "+zt(UI.catch)+(ready?"":" ("+v+"/"+need+")")+"</button></div>",SC.hub);
+function whoScene2(e){return whoScene(e);}
+function runStory(i){var n=STORY[i];read(n,n.scene,function(){if(i<STORY.length-1)runStory(i+1);else runMeet(0);});}
+function runMeet(i){var n=MEET[i];read(n,whoScene(n.emoji),function(){if(i<MEET.length-1)runMeet(i+1);else loc("club");});}
+function runReveal(i){var n=REVEAL[i];read(n,n.scene,function(){if(i<REVEAL.length-1)runReveal(i+1);else result();});}
+function askedAll(t){return t.asks.every(function(a){return S.st[t.id+":"+a.id];});}
+/* investigate a place: tap objects to inspect, tap animals to interview */
+function loc(id){
+ S.scr="loc";if(id)S.loc=id;var L=LOCS.filter(function(l){return l.id===S.loc;})[0];
+ var hot=L.things.map(function(t){var done=t.type==="obj"?S.ev[t.id]:askedAll(t);
+  return "<button class='hot"+(done?" v":"")+(t.type==="person"?" p":"")+"' data-id='"+t.id+"' style='left:"+t.x+"%;top:"+t.y+"%;--z:"+t.z+"'><span class='he'>"+t.e+"</span><span class='hl'>"+zt(t.name[0])+"</span>"+(done?"<b>✓</b>":"")+"</button>";}).join("");
+ var raw="<div class='scene "+L.bg+"'>"+spritesHTML(L.deco)+hot+"</div>";
+ var rd=ready();
+ stage("<p class='hint'>🔍 "+bi(UI.tap,"Tap things to find clues.")+"</p><div class='locbar'>"+LOCS.map(function(l){return "<button class='lb"+(l.id===S.loc?" on":"")+"' data-id='"+l.id+"'><span class='si'>"+l.icon+"</span>"+zt(l.name[0])+"</button>";}).join("")+"</div><div class='sp2'></div>"+
+  "<div class='row'><button class='btn sm' id='nb'>📓 "+zt(UI.notes)+"</button><button class='btn go' id='ct'"+(rd?"":" disabled")+">🕵️ "+zt(UI.catch)+"</button></div>",null,raw);
  $("nb").onclick=notebook;
- $("ct").onclick=function(){if(ready)accuse(true);};
- [].forEach.call(document.querySelectorAll(".spot"),function(b){b.onclick=function(){KAKit.sfx("tap");runSpot(b.dataset.id);};});
+ $("ct").onclick=function(){if(rd)accuseStart();};
+ [].forEach.call(document.querySelectorAll(".lb"),function(b){b.onclick=function(){KAKit.sfx("tap");loc(b.dataset.id);};});
+ [].forEach.call(document.querySelectorAll(".hot"),function(b){b.onclick=function(){KAKit.sfx("tap");var t=thing(b.dataset.id);if(t.type==="obj")inspect(t);else interview(t);};});
 }
-function spotById(id){return CASE.spots.filter(function(x){return x.id===id;})[0];}
-function runSpot(id){
- var n=spotById(id);
- if(S.vis[id]){overlay("<p class='nm'>"+n.icon+" "+zt(n.name[0])+"</p><p class='txt'>"+zt(n.zh,n.key)+"</p>"+enl(n.en));return;}
- read(n,n.scene,function(){S.onDone=function(){S.vis[id]=true;hub();};question(n,true);});
+function inspect(t){
+ var first=!S.ev[t.id];S.ev[t.id]=true;if(first)KAKit.sfx(t.junk?"pop":"ding");
+ overlay("<p class='nm'>"+t.e+" "+zt(t.name[0])+" <span class='en'>"+esc(t.name[1])+"</span></p><p class='txt'>"+zt(t.zh)+"</p>"+enl(t.en)+"<p class='hint'>"+(t.junk?"🤷 "+zt(UI.junk):"📓 "+zt(UI.found))+"</p>",function(){loc();});
+ say(t.zh);
 }
-function question(n,fresh){
- S.scr="q";S.cur=n;if(fresh){S.tries=0;S.last=null;S.fb=false;}
- var opts=[n.a].concat(n.w),ord;do{ord=shuffle(opts);}while(S.last&&ord.join("|")===S.last&&opts.length>1);S.last=ord.join("|");S.order=ord;
- var c=len(n.q[0])+ord.reduce(function(t,o){return t+len(o[0]);},0);
- stage("<p class='qtxt'>"+zt(n.q[0])+"</p>"+enl(n.q[1])+"<div class='bar' id='bar'><i></i></div>"+
-  "<div class='choices' id='cs'>"+ord.map(function(o,i){return "<button class='ch1 lk' data-i='"+i+"'>"+zt(o[0])+(S.en?"<span class='enl'>"+esc(o[1])+"</span>":"")+"</button>";}).join("")+"</div><p class='fb' id='fb'></p><div class='sp2'></div>"+
-  "<div class='row'><button class='btn sm' id='pk'>📖 "+zt(UI.reread)+"</button><button class='btn sm' id='nb'>📓 "+zt(UI.notes)+"</button><button class='btn go' id='nx' style='display:none'>"+zt(UI.back)+" ▶</button></div>",n.scene);
- $("cs").onclick=function(e){var b=e.target.closest(".ch1");if(b)pick(+b.dataset.i,b);};
- $("pk").onclick=function(){overlay("<p class='txt'>"+zt(n.zh,n.key)+"</p>"+enl(n.en));};
- $("nb").onclick=notebook;
- var cs=$("cs").children;
- lock(Math.round(1500+c*130),$("bar"),function(){for(var i=0;i<cs.length;i++)cs[i].classList.remove("lk");var b=$("bar");if(b)b.style.visibility="hidden";});
+function interview(p){
+ S.scr="ask";S.cur=p;
+ stage("<p class='nm'>"+p.e+" "+zt(p.name[0])+" <span class='en'>"+esc(p.name[1])+"</span></p><p class='hint'>💬 "+zt(UI.ask)+"</p><div class='asks'>"+p.asks.map(function(a,i){return "<button class='askq"+(S.st[p.id+":"+a.id]?" v":"")+"' data-i='"+i+"'>"+zt(a.q[0])+(S.en?"<span class='enl'>"+esc(a.q[1])+"</span>":"")+"</button>";}).join("")+"</div><div id='ans' class='ans'></div><div class='sp2'></div>"+
+  "<div class='row'><button class='btn go' id='bk2'>← "+zt(UI.back)+"</button></div>",whoScene(p.e));
+ $("bk2").onclick=function(){loc();};
+ [].forEach.call(document.querySelectorAll(".askq"),function(b){b.onclick=function(){
+  var a=p.asks[+b.dataset.i],key=p.id+":"+a.id,first=!S.st[key];S.st[key]=true;b.classList.add("v");if(first)KAKit.sfx("ding");chrome();
+  $("ans").innerHTML="<p class='txt'>"+p.e+" 「"+zt(a.a[0])+"」</p>"+enl(a.a[1]);say(a.a[0]);};});
 }
-function pick(i,btn){
- if(S.fb)return;var n=S.cur;
- if(S.locked){toast("🔍 "+bi(UI.first,"Read the question first!"));shakeIt(btn);KAKit.sfx("buzz");return;}
- var given=S.order[i],ok=given===n.a;S.tries++;
- try{KA.answer({q:n.q[1]+" / "+plain(n.q[0]),qid:CASE.id+"-"+n.id,given:plain(given[0])+" / "+given[1],expected:plain(n.a[0])+" / "+n.a[1],correct:ok,tryNo:S.tries,topic:"reading-zh"});}catch(e){}
- if(ok){S.pts+=KAKit.score(S.tries);reveal(true);return;}
- btn.classList.add("no");KAKit.sfx("buzz");btn.disabled=true;
- if(S.tries<2){setTimeout(function(){reread(n);},500);}else{reveal(false);}
-}
-function reveal(ok){
- S.fb=true;var n=S.cur,cs=$("cs").children;
- for(var i=0;i<cs.length;i++){cs[i].classList.remove("lk");cs[i].disabled=true;if(S.order[i]===n.a)cs[i].classList.add("ok");}
- KAKit.sfx(ok?"ding":"pop");
- $("fb").innerHTML=ok?("🌟 "+bi(UI.good,"Great reading!")+" +"+KAKit.score(S.tries)+" ⭐"+(S.en?"":"<span class='clueln'><br>📓 "+zt(n.clue[0])+"</span>")):("📖 "+zt(UI.clue+"「"+n.key+"」"));
- $("nx").style.display="";$("pk").style.display="none";$("nb").style.display="none";
- $("nx").onclick=function(){KAKit.sfx("tap");if(S.onDone)S.onDone();};
- chrome();
-}
-function reread(n){
- S.scr="reread";S.cur=n;
- stage("<p class='fb'>"+bi(UI.wrong,"Not quite. Find the clue and read it again.")+"</p><p class='txt'>"+zt(n.zh,n.key)+"</p><div class='sp2'></div><div class='bar' id='bar'><i></i></div>"+
-  "<div class='row'><button class='btn' id='say'>🔊</button><button class='btn go' id='nx' disabled>"+zt(UI.again)+" ▶</button></div>",n.scene);
- $("say").onclick=function(){say(n.zh);};
- $("nx").onclick=function(){if(!S.locked)question(n,false);};
- lock(Math.max(4000,len(n.zh)*120),$("bar"),function(){var b=$("nx");if(b)b.disabled=false;});
-}
-/* accusation: pick the culprit; two tries, then the answer is shown */
-function accuse(fresh){
- S.scr="accuse";var A=CASE.accuse;if(fresh){S.tries=0;S.last=null;S.fb=false;}
- var ord;do{ord=shuffle(A.opts);}while(S.last&&ord.map(function(o){return o[1];}).join("|")===S.last);S.last=ord.map(function(o){return o[1];}).join("|");S.order=ord;
- stage("<p class='qtxt'>🕵️ "+zt(A.q[0])+"</p>"+enl(A.q[1])+"<div class='bar' id='bar'><i></i></div>"+
-  "<div class='choices' id='cs'>"+ord.map(function(o,i){return "<button class='ch1 lk' data-i='"+i+"'><span class='si'>"+o[0]+"</span> "+zt(o[1])+(S.en?"<span class='enl'>"+esc(o[2])+"</span>":"")+"</button>";}).join("")+"</div><p class='fb' id='fb'></p><div class='sp2'></div>"+
+/* generic pick-one step with the speed gate, two tries, reshuffle, then the answer is shown */
+function choose(cfg,fresh){
+ S.scr="choose";if(fresh){S.tries=0;S.last=null;S.fb=false;}S.cfg=cfg;
+ var ord;do{ord=shuffle(cfg.items);}while(S.last&&ord.map(function(o){return o.id;}).join("|")===S.last&&ord.length>1);S.last=ord.map(function(o){return o.id;}).join("|");S.order=ord;
+ stage("<p class='qtxt'>"+cfg.icon+" "+zt(cfg.q)+"</p>"+enl(cfg.qen)+"<div class='bar' id='bar'><i></i></div>"+
+  "<div class='choices pf' id='cs'>"+ord.map(function(o,i){return "<button class='ch1 lk' data-i='"+i+"'>"+o.html+(S.en&&o.en?"<span class='enl'>"+esc(o.en)+"</span>":"")+"</button>";}).join("")+"</div><p class='fb' id='fb'></p><div class='sp2'></div>"+
   "<div class='row'><button class='btn sm' id='nb'>📓 "+zt(UI.notes)+"</button><button class='btn go' id='nx' style='display:none'>"+zt(UI.next)+" ▶</button></div>",SC.accuse);
  $("nb").onclick=notebook;
- $("cs").onclick=function(e){var b=e.target.closest(".ch1");if(b)pickA(+b.dataset.i,b);};
+ $("cs").onclick=function(e){var b=e.target.closest(".ch1");if(b)pickC(+b.dataset.i,b);};
  var cs=$("cs").children;
- lock(5000,$("bar"),function(){for(var i=0;i<cs.length;i++)cs[i].classList.remove("lk");var b=$("bar");if(b)b.style.visibility="hidden";});
+ lock(cfg.lock||5000,$("bar"),function(){for(var i=0;i<cs.length;i++)cs[i].classList.remove("lk");var b=$("bar");if(b)b.style.visibility="hidden";});
 }
-function pickA(i,btn){
- if(S.fb)return;
- if(S.locked){toast("🔍 "+bi(UI.think,"Think first! Check your notebook."));shakeIt(btn);KAKit.sfx("buzz");return;}
- var A=CASE.accuse,given=S.order[i],ok=given[1]===A.a[0];S.tries++;
- try{KA.answer({q:"Who took the trophy? / "+plain(A.q[0]),qid:CASE.id+"-accuse",given:plain(given[1])+" / "+given[2],expected:plain(A.a[0])+" / "+A.a[1],correct:ok,tryNo:S.tries,topic:"reading-zh"});}catch(e){}
- if(ok){S.pts+=KAKit.score(S.tries);doneA(true);return;}
+function pickC(i,btn){
+ if(S.fb)return;var cfg=S.cfg;
+ if(S.locked){toast("🔍 "+bi(UI.first,"Think first! Check your notebook."));shakeIt(btn);KAKit.sfx("buzz");return;}
+ var given=S.order[i],ok=cfg.good.indexOf(given.id)>=0;S.tries++;
+ try{KA.answer({q:cfg.qid+" / "+plain(cfg.q),qid:"c2-"+cfg.qid,given:given.id,expected:cfg.good.join("/"),correct:ok,tryNo:S.tries,topic:"deduction-zh"});}catch(e){}
+ if(ok){S.pts+=KAKit.score(S.tries);doneC(true,given);return;}
  btn.classList.add("no");btn.disabled=true;KAKit.sfx("buzz");
- if(S.tries<2){toast("🤔 "+bi(UI.think,"Think again! Check your notebook."));setTimeout(function(){accuse(false);},1300);}else doneA(false);
+ if(S.tries<2){toast("🤔 "+bi(UI.think,"Think again! Check your notebook."));setTimeout(function(){choose(cfg,false);},1300);}else doneC(false,given);
 }
-function doneA(ok){
- S.fb=true;var A=CASE.accuse,cs=$("cs").children;
- for(var i=0;i<cs.length;i++){cs[i].classList.remove("lk");cs[i].disabled=true;if(S.order[i][1]===A.a[0])cs[i].classList.add("ok");}
+function doneC(ok,given){
+ S.fb=true;var cfg=S.cfg;$("cs").classList.add("done");var cs=$("cs").children,first=null;
+ for(var i=0;i<cs.length;i++){cs[i].classList.remove("lk");cs[i].disabled=true;if(cfg.good.indexOf(S.order[i].id)>=0){cs[i].classList.add("ok");if(!first)first=S.order[i];}}
  KAKit.sfx(ok?"win":"pop");
- $("fb").innerHTML=ok?("🌟 "+bi(UI.good,"You caught the culprit!")+" +"+KAKit.score(S.tries)):("📖 "+zt(UI.clue+A.key));
- $("nb").style.display="none";$("nx").style.display="";$("nx").onclick=function(){proof(true);};chrome();
+ $("fb").innerHTML=ok?("🌟 "+zt(cfg.okmsg)+" +"+KAKit.score(S.tries)):("📖 "+zt(UI.clue+cfg.reveal));
+ $("nb").style.display="none";$("nx").style.display="";$("nx").onclick=function(){cfg.next(ok?given:first);};chrome();
 }
-/* evidence: after naming the culprit he must pick the clue (object or statement) that proves it */
-var PROOF=["shelf","pond"];
-function proof(fresh){
- S.scr="proof";if(fresh){S.tries=0;S.last=null;S.fb=false;
-  var good=PROOF.filter(function(id){return S.vis[id];});S.pgood=good;S.pc=spotById(good[(Math.random()*good.length)|0]);
-  var bad=shuffle(CASE.spots.filter(function(x){return S.vis[x.id]&&PROOF.indexOf(x.id)<0;})).slice(0,3);S.popts=[S.pc].concat(bad);}
- var ord;do{ord=shuffle(S.popts);}while(S.last&&ord.map(function(o){return o.id;}).join("|")===S.last);S.last=ord.map(function(o){return o.id;}).join("|");S.order=ord;
- stage("<p class='qtxt'>🔎 "+zt(UI.proofq)+"</p>"+enl("Which clue proves Duck is the culprit?")+"<div class='bar' id='bar'><i></i></div>"+
-  "<div class='choices pf' id='cs'>"+ord.map(function(o,i){return "<button class='ch1 lk' data-i='"+i+"'><span class='si'>"+o.icon+"</span> "+zt(o.clue[0])+(S.en?"<span class='enl'>"+esc(o.clue[1])+"</span>":"")+"</button>";}).join("")+"</div><p class='fb' id='fb'></p><div class='sp2'></div>"+
-  "<div class='row'><button class='btn sm' id='nb'>📓 "+zt(UI.notes)+"</button><button class='btn go' id='nx' style='display:none'>"+zt(UI.next)+" ▶</button></div>",SC.accuse);
- $("nb").onclick=notebook;
- $("cs").onclick=function(e){var b=e.target.closest(".ch1");if(b)pickP(+b.dataset.i,b);};
- var cs=$("cs").children,c=ord.reduce(function(t,o){return t+len(o.clue[0]);},0);
- lock(Math.round(2500+c*110),$("bar"),function(){for(var i=0;i<cs.length;i++)cs[i].classList.remove("lk");var b=$("bar");if(b)b.style.visibility="hidden";});
+/* the accusation: who -> which words were a lie -> which evidence shows it */
+function accuseStart(){
+ var A=[["🐻","小熊","Bear","bear"],["🐰","兔兔","Rabbit","rabbit"],["🦊","小狐","Fox","fox"],["🦆","鴨鴨","Duck","duck"]];
+ choose({qid:"culprit",icon:"🕵️",q:UI.q1,qen:"Who took the trophy?",lock:5000,good:["duck"],okmsg:"你抓到犯人了！",
+  reveal:"腳印扁扁的，腳趾連在{一|ㄧˋ}起。鴨鴨的腳是有蹼的。",
+  items:A.map(function(a){return {id:a[3],html:"<span class='si'>"+a[0]+"</span> "+zt(a[1]),en:a[2]};}),next:lieStep},true);
 }
-function pickP(i,btn){
- if(S.fb)return;
- if(S.locked){toast("🔍 "+bi(UI.first,"Read the clues first!"));shakeIt(btn);KAKit.sfx("buzz");return;}
- var given=S.order[i],ok=S.pgood.indexOf(given.id)>=0;S.tries++;
- try{KA.answer({q:"Which clue proves the culprit? / "+plain(UI.proofq),qid:CASE.id+"-proof",given:given.id+": "+plain(given.clue[0]),expected:S.pgood.join("/"),correct:ok,tryNo:S.tries,topic:"reading-zh"});}catch(e){}
- if(ok){S.pts+=KAKit.score(S.tries);doneP(true);return;}
- btn.classList.add("no");btn.disabled=true;KAKit.sfx("buzz");
- if(S.tries<2){toast("🤔 "+bi(UI.proofno,"Think again: which clue is the best proof?"));setTimeout(function(){proof(false);},1300);}else doneP(false);
+function lieStep(){
+ var opts=lieOptions(),duck=thing("duck"),items=[];
+ opts.forEach(function(k){var a=duck.asks.filter(function(x){return "duck:"+x.id===k;})[0];items.push({id:k,html:"🦆 「"+zt(a.a[0])+"」",en:a.a[1]});});
+ var others=[];ALL.forEach(function(t){if(t.type==="person"&&t.id!=="duck")t.asks.forEach(function(a){if(S.st[t.id+":"+a.id])others.push({id:t.id+":"+a.id,html:t.e+" 「"+zt(a.a[0])+"」",en:a.a[1]});});});
+ items=items.concat(shuffle(others).slice(0,Math.max(2,4-items.length)));
+ choose({qid:"lie",icon:"🔎",q:UI.q2,qen:"Which of Duck’s sentences was not true?",lock:Math.round(2500+items.length*1500),good:opts,okmsg:UI.lieok,
+  reveal:"鴨鴨說他去池塘洗手套，可是池塘關閉了，手套也是乾的。",items:items,next:function(g){S.lie=g.id;evStep();}},true);
 }
-function doneP(ok){
- S.fb=true;$("cs").classList.add("done");var cs=$("cs").children;
- for(var i=0;i<cs.length;i++){cs[i].classList.remove("lk");cs[i].disabled=true;if(S.pgood.indexOf(S.order[i].id)>=0)cs[i].classList.add("ok");}
- KAKit.sfx(ok?"win":"pop");
- $("fb").innerHTML=ok?("🌟 "+bi(UI.proofok,"Best evidence!")+" +"+KAKit.score(S.tries)):("📖 "+zt(UI.best+CASE.accuse.key));
- $("nb").style.display="none";$("nx").style.display="";$("nx").onclick=function(){runReveal(0);};chrome();
+function evStep(){
+ var goodIds=LIE[S.lie].filter(function(e){return S.ev[e];}),items=[];
+ goodIds.forEach(function(id){var t=thing(id);items.push({id:id,html:"<span class='si'>"+t.e+"</span> "+zt(t.clue[0]),en:t.clue[1]});});
+ var pool=ALL.filter(function(t){return t.type==="obj"&&S.ev[t.id]&&PROOFOBJ.indexOf(t.id)<0;});
+ items=items.concat(shuffle(pool).slice(0,Math.max(2,4-items.length)).map(function(t){return {id:t.id,html:"<span class='si'>"+t.e+"</span> "+zt(t.clue[0]),en:t.clue[1]};}));
+ choose({qid:"proof",icon:"🧩",q:UI.q3,qen:"Which evidence shows he did not tell the truth?",lock:Math.round(2500+items.length*1500),good:goodIds,okmsg:UI.evok,
+  reveal:S.lie==="duck:w"?"池塘今天關閉。鴨鴨的手套是乾的。":"腳印扁扁的，腳趾連在{一|ㄧˋ}起。",items:items,next:function(){runReveal(0);}},true);
 }
 function result(){
- S.scr="result";var max=CASE.spots.length*2+4;KD.best=Math.max(KD.best,S.pts);KD.solved=(KD.solved||0)+1;KD.stars=KD.best;DB.save();KAKit.sfx("win");
- stage("<p class='big'>🕵️ "+zt(UI.solved)+"</p><p class='fb' style='text-align:center'>"+zt(CASE.title[0])+"<br>⭐ "+S.pts+" / "+max+"</p><p class='hint' style='text-align:center'>"+bi(UI.soon,"Case 2 is coming soon.")+"</p><div class='sp2'></div>"+
+ S.scr="result";var max=6;KD.best=Math.max(KD.best,S.pts);KD.solved=(KD.solved||0)+1;KD.stars=KD.best;DB.save();KAKit.sfx("win");
+ stage("<p class='big'>🕵️ "+zt(UI.solved)+"</p><p class='fb' style='text-align:center'>⭐ "+S.pts+" / "+max+" &nbsp; 🔎 "+nfound()+"/"+TOTAL+"</p><p class='hint' style='text-align:center'>"+bi(UI.soon,"Case 2 is coming soon.")+"</p><div class='sp2'></div>"+
   "<div class='row'><button class='btn' id='re'>↺ "+zt(UI.again2)+"</button><a class='btn go' href='../../../index.html' style='text-decoration:none;text-align:center'>"+zt(UI.arcade)+"</a></div>",SC.reveal);
  $("re").onclick=function(){start();};
 }
-$("enb").onclick=function(){S.en=!S.en;KD.settings=KD.settings||{};KD.settings.en=S.en;DB.save();var sc=S.scr,n=S.cur;
- if(sc==="hub")hub();else if(sc==="start")start();else if(sc==="result")result();else if(sc==="accuse")accuse(false);else if(sc==="proof")proof(false);else if(sc==="q")question(n,false);else if(sc==="reread")reread(n);else chrome();};
+$("enb").onclick=function(){S.en=!S.en;KD.settings=KD.settings||{};KD.settings.en=S.en;DB.save();var sc=S.scr;
+ if(sc==="loc")loc();else if(sc==="start")start();else if(sc==="result")result();else if(sc==="ask")interview(S.cur);else if(sc==="choose")choose(S.cfg,false);else chrome();};
 /* automated playtest hook (harmless for players) */
 window.__test={
- state:function(){return {screen:S.scr,visited:nvis(),tries:S.tries,pts:S.pts,locked:S.locked,fb:S.fb,en:S.en};},
+ state:function(){return {screen:S.scr,found:nfound(),ready:ready(),tries:S.tries,pts:S.pts,locked:S.locked,fb:S.fb,en:S.en,ov:!!document.querySelector(".ov")};},
  skipLock:unlockNow,setEn:function(v){S.en=!!v;},
  solve:function(){
+  var ov=document.querySelector(".ov .ok");if(ov){ov.click();return;}
   if(S.scr==="start"){$("go").click();return;}
   if(S.locked)unlockNow();
-  if(S.scr==="page"||S.scr==="reread"){$("nx").click();return;}
-  if(S.scr==="hub"){if(nvis()>=CASE.spots.length){$("ct").click();return;}var b=document.querySelector(".spot:not(.v)");b.click();return;}
-  if(S.scr==="q"){if(S.fb){$("nx").click();return;}var i=S.order.indexOf(S.cur.a);$("cs").children[i].click();return;}
-  if(S.scr==="proof"){if(S.fb){$("nx").click();return;}var k=S.order.findIndex(function(o){return S.pgood.indexOf(o.id)>=0;});$("cs").children[k].click();return;}
-  if(S.scr==="accuse"){if(S.fb){$("nx").click();return;}var j=S.order.findIndex(function(o){return o[1]===CASE.accuse.a[0];});$("cs").children[j].click();return;}
+  if(S.scr==="page"){$("nx").click();return;}
+  if(S.scr==="loc"){
+   if(ready()){$("ct").click();return;}
+   var hs=[].filter.call(document.querySelectorAll(".hot"),function(h){return !h.classList.contains("v");});
+   if(hs.length){hs[0].click();return;}
+   for(var i=0;i<LOCS.length;i++){var L=LOCS[i];if(L.things.some(function(t){return t.type==="obj"?!S.ev[t.id]:!askedAll(t);})){document.querySelector(".lb[data-id='"+L.id+"']").click();return;}}
+   return;}
+  if(S.scr==="ask"){var q=document.querySelector(".askq:not(.v)");if(q){q.click();return;}$("bk2").click();return;}
+  if(S.scr==="choose"){if(S.fb){$("nx").click();return;}var k=S.order.findIndex(function(o){return S.cfg.good.indexOf(o.id)>=0;});$("cs").children[k].click();return;}
  },
- wrong:function(){if(S.locked)unlockNow();if(S.scr==="proof"){var m=S.order.findIndex(function(o){return S.pgood.indexOf(o.id)<0;});$("cs").children[m].click();return;}if(S.scr==="accuse"){var j=S.order.findIndex(function(o){return o[1]!==CASE.accuse.a[0];});$("cs").children[j].click();return;}var i=S.order.findIndex(function(o){return o!==S.cur.a;});$("cs").children[i].click();}
+ wrong:function(){if(S.locked)unlockNow();var k=S.order.findIndex(function(o){return S.cfg.good.indexOf(o.id)<0;});$("cs").children[k].click();}
 };
 start();
 })();
