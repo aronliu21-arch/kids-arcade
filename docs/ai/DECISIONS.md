@@ -1,0 +1,48 @@
+# Decisions by game (only what the parent decided or asked for)
+
+Add a dated line under the right game when the user decides something. Do not file your own guesses. Newest first inside each section is fine.
+
+## Whole arcade
+- Games and arcade live on GitHub Pages in this repo; every game update goes here, never to old claude.ai artifact copies.
+- Menu: newest games on top; kids can favorite games; each kid's games are grouped by category.
+- Tester profile (small, hard-to-see button, no categories, most recently changed first) is for the parent's own test play. Moved to Tester only: Life Skills Club, Critter Grove, Game Room.
+- Shelves: "Student to Master" (goals, accuracy) and "Baba's games" (free play: only position, play time, progress to completion).
+- Progress tracking: every answer (right/wrong) and play time go to a Google Sheet through an Apps Script; weekly report emailed Sundays 7 PM; Tester excluded. Parent dashboard is behind a small Baba icon with a PIN (PIN never in code or docs).
+- Weekly goals (Week 1 started 2026-11-28) are played on each kid's iPad and count correct answers: Nora = Time Expert, Times Tables, Spelling Bees, Kanga Hop; Lucas = Time Expert, Spelling Bees, Zhuyin Spell-It. Difficulty by age.
+- Kids earn money (Baba Bank wallet) for right answers in most games. Lucas clicked random answers hoping to get lucky, so anti-guessing was added: a speed gate (no coin for an answer faster than reading time), **Lumi game only for now**; a correct 2nd try after a wrong one earns half (Lumi only).
+- Default read-aloud voice for all games: the Dino World voices.
+- Creative games (Doodle Studio, Song Blocks, Idea Studio) save the kids' creations (autosave about every minute and on leaving; kid names each piece; date added) to the iPad's Photos.
+
+## Wand Academy (Nora: `games/lab/wand-art/`, Lucas: `games/lucas-wand/`)
+- Nora writes cursive to cast spells; story in English, cursive only, no word practiced twice, defensive magic, at least 5 practices per session, no break screen. Art = storybook watercolor plus cozy pixel; JRPG dialogue with expressive characters; deeper, book-like story. Teach joining letters step by step (she cannot join yet).
+- Lucas's copy is print writing and spelling, starring Lucas with a mix of boy and girl friends.
+- Years 1-3 built; **Year 4 is the finale**: "Ember's True Friend" (Mirror Nora fools Ember; on reunion Ember grows big and takes the kid flying). Focus: Nora cursive reading/writing, Lucas English writing. Each game has a 1-minute finale video (riding Ember, memories from all 4 years) as last scene and an MP4.
+- Lucas wants two new boy friends in Years 3-4 (Finn in Year 3, Theo in Year 4), keeping the existing girls; Finn and Theo also appear in Nora's story (exception to girls-only for her games).
+- The kids and the other students must grow gradually from Year 1 to Year 4, matching in game and in the finale video, same watercolor style; new portraits for every year and redone Year 4 scenes.
+- The parent wanted ChatGPT to make the classmate-aging changes (done by ChatGPT, then finale videos patched to match).
+
+## Story Maker (`games/lab/story-maker/`)
+- Page-by-page book maker (drawings with animations, dialog, recorded voices/sounds, backgrounds); replaced the old branching version (kept as Story Maker Classic, Tester). No profile screen; books saved on each kid's iPad. In Nora's and Lucas's profiles, on the "Baba's games" shelf.
+- One-tap upload to the kids' Google Photos albums through a one-time Apps Script helper (no parent gate or sign-in each time).
+
+## Mini 4WD (`games/lab/mini4wd/`, Tester)
+- Racing and build-your-own-car game with a Chapter 2 (store, home, school, jobs, cups building to a World Series, Taiwan-dollar prices). Chase-cam plus 2.5D camera with auto/chase/top modes. 20 new car bodies lack rear-view sprites.
+- The parent declined extending its pager-style no-scroll fix to the other games at that time; the no-scroll rule for all games still stands for new work.
+
+## Milo's games
+- Dino World (`games/lab/dino-world/`): brick dinos, earned bricks, baby dinos, unlockable zoo areas, storybook crayon art; questions at a 4-year-old level.
+- Paper Zoo (`games/lab/paper-zoo/`): real animals, paper-cutout collage art, habitat building, rescue, mix-an-animal, photo safari, puzzles built in, spoken Chinese questions with picture answers (not zhuyin), no break screens, built chapter by chapter. Animal Safari Detective bored him, so feeding, night zoo, poop patrol and zookeeper-says were added.
+- Dino Chinese (Tester): three Chinese-learning ideas tried: zhuyin egg hatching, tone flyer, character puzzle.
+- Family Zoo: removed from Lucas's profile (Nora and Milo only); no in-game player picker, it plays as the arcade profile's kid; land expansion costs 1,000 coins.
+
+## Other games
+- Spelling Bees: penalty-kick spelling, grade-level words; Lucas's profile has first-grade words.
+- Zhuyin Spell-It: tap-to-hear word, drag zhuyin into boxes.
+- Pitch Smarts (shown as 足球高手): soccer decision game for Nora and Lucas.
+- Runway Sketchbook (Nora): dress-up (fashion-sketch style) that must teach real skills (learning jobs, logic, area/fractions, reading, zhuyin, science); picture hints; she also wants some boys' items. Lucas's version has a male model and boys' items only, easier questions, read-aloud and automatic hints.
+- Lucas's Card Shop / Card Quest: trading-card game with battles, side gigs, tournaments to save for his own shop; original full-art creatures (no Pokemon), starter deck plus 5 free packs, rewarding but not too easy pricing.
+- Doodle Dash (separate repo `drawing-game-`): family drawing-guessing game; drawings go to one shared Google Photos album, named "Artist - Title - date", saved only on the artist's device.
+- Lumi Quest / Lumi Journey (`games/lab/lumi-chatgpt/`, built with ChatGPT): pixel RPG with dragons, dad as final boss tricked by a witch who cursed mom; themes family, sharing, teamwork, empathy. No production art pack yet.
+- Piano Pals (`games/lab/piano/`, Tester): piano-learning game; all three kids are beginner learners.
+- Card Pack Opener (`games/card-pack/`): pack-opening and binder game using the parent's real Pokemon card scans, which live only on the parent's Mac, so it works only while the Mac is on; the arcade button should say the card store is closed when the Mac is off. Packs from all sets with each era's real rules and rarities; binder with favorites and a Top 100; home page is a table of real packs; wants real pack art per set.
+- "Who's the Baby?" (family baby-photo guessing game) runs only on the parent's Mac, NOT in the arcade; photos come from Google Photos at game start and are never saved locally.

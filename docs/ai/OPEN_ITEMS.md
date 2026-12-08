@@ -1,0 +1,18 @@
+# Open items and who is working on what
+
+## Active work (claim a game before you start; remove your line when you push)
+Format: `YYYY-MM-DD | AI | game folder | what | expected done`
+(none right now)
+
+If a game is claimed by another AI today, do something else or ask the user. Two AIs editing the same game at the same time is the main cause of lost work.
+
+## Open questions for the parent
+- Wand Academy: Theo's design (round glasses, dark hair) resembles a well-known fictional wizard. Keep, or change glasses/hair? Undecided as of 2026-12-04.
+- Anti-guessing speed gate: only in Lumi for now; the parent has not asked for it in other games.
+- Card Pack Opener: Kids Arcade button that says "card store closed" when the parent's Mac is off. Not confirmed built.
+
+## Known gaps
+- Lumi Quest has no production art pack yet; Mini 4WD's 20 new car bodies lack rear-view sprites.
+- Wand Academy Year 4 finale videos had Flow clips made on free credits (about 50 credits per day); regenerating them takes days.
+- No-scroll was fixed in Mini 4WD only; other older games may still scroll. Check a game before editing it, and fix what you touch.
+- 3D games (Family Zoo) load a library from a CDN, so they cannot be fully tested in an offline sandbox; say so in your log.

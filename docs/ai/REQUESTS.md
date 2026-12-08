@@ -1,0 +1,25 @@
+# Request history (what the parent asked for, oldest first)
+
+Append one line per request: `date | AI | game | request | outcome/version`. Dates before 2026-12-08 were reconstructed from Claude chat summaries (the date is when that chat last changed, so it can be off by a day or two). For exact history use `git log`.
+
+| Date | AI | Game | Request | Outcome |
+|---|---|---|---|---|
+| 2026-11-20 | Claude | Zhuyin Spell-It | Ideas to keep kids practicing: sticker book, star shop, grow-a-pet | Options offered; reward ideas listed |
+| 2026-11-21 | Claude | Whole arcade | Stop toggling artifacts public/private for each update; host on GitHub Pages | Arcade moved to this repo; first names only, ages and surname removed |
+| 2026-11-21 | Claude | Whole arcade | Show Chinese (with zhuyin) on top, English below, for all game names; custom icons per game | Done, tone-mark placement fixed site-wide |
+| 2026-11-21 | Claude | Critter Grove | Fix character-select overlap; rebuild card duel into real card battles with puzzles | Done (later moved to Tester only) |
+| 2026-11-24 | Claude | Whole arcade | Make games work offline on the iPad for flights | Service worker, offline list, Home Screen app, per-device progress |
+| 2026-11-25 | Claude | Song Blocks | Creative game with autosave | Built (Tester) |
+| 2026-11-26 | Claude | Runway Sketchbook | Make career mode teach real skills; picture hints; same game for Lucas with a male model; add boys' items to Nora's | Done (Nora and Lucas versions) |
+| 2026-11-27 | Claude | Whole arcade | Send every game to ChatGPT for testing before the parent tests | Standing rule; ChatGPT run through the parent's Chrome |
+| 2026-11-27 | Claude | Mini 4WD | No-scroll pager, zhuyin tone fix, voice language toggle, new race camera, ChatGPT-made car art | v1.1 to v1.7 |
+| 2026-11-28 | Claude | Mini 4WD | Chapter 2: build cars, store/home/school/jobs, cups, many parts, Gemini food art, 17-item polish list | v1.8 to v2.5 and beyond (now v3.8) |
+| 2026-11-28 | Claude | Progress tracking | Track every kid's answers and play time; weekly goals; parent dashboard | Apps Script v3 deployed; Progress tab; Sunday 7 PM email |
+| 2026-11-28 | Claude | Wand Academy | Year 3 painted art (robe, Celeste, Pip, Silver Pen, Mirror twins, backgrounds) | Nora v2.5, Lucas v1.7 |
+| 2026-11-29 | Claude | Story Maker | Rebuild as page-by-page book maker with export and Google Photos upload; move to the free-play shelf | v2.0 to v2.2, later v3.x |
+| 2026-12-01 | Claude | Whole arcade | Test through ChatGPT in the parent's Chrome (not an API); no break screens anywhere | Standing rules recorded |
+| 2026-12-03 | Claude | Wand Academy | Fix Year 1 skin tone; the kids must grow from Year 1 to Year 4 in game and finale video | Nora v2.12 to v2.14, Lucas v1.14 to v1.16; new finale pipeline in `tools/wand-finale/` |
+| 2026-12-03 | Claude | Family Zoo | Land expansion costs 1,000 coins; remove in-game player picker; remove from Lucas's profile | v1.3, v1.4; arcade menu v1.27 |
+| 2026-12-04 | ChatGPT | Wand Academy | Classmates age across the years (commit a96ee99) | Nora v2.16, Lucas v1.24 |
+| 2026-12-04 | Claude | Wand Academy | Verify ChatGPT's update; make finale videos match; put Finn and Theo in memory windows | Nora v2.17-2.18, Lucas v1.25-1.26 |
+| 2026-12-08 | Claude | All games | Build one shared place for game info and logs so every AI sees the latest state; give a prompt for other AIs | This documentation folder |
