@@ -6,7 +6,7 @@
 <title>水豚探長 Captain Capybara</title>
 <style>
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
-html,body{margin:0;height:100%;overflow:hidden;background:#fff4dd;font-family:system-ui,-apple-system,"PingFang TC","Noto Sans TC",sans-serif;color:#2b2b2b;touch-action:manipulation}
+html,body{margin:0;height:100%;overflow:hidden;background:#3d3652;font-family:system-ui,-apple-system,"PingFang TC","Noto Sans TC",sans-serif;color:#2d2740;touch-action:manipulation}
 #app{height:100vh;height:100dvh;display:flex;flex-direction:column;padding:env(safe-area-inset-top) 8px 6px}
 /* zhuyin on the right of each character, tone mark to the right of the zhuyin */
 .zc{display:inline-flex;align-items:center;margin:0 .04em;vertical-align:middle}
@@ -15,138 +15,142 @@ html,body{margin:0;height:100%;overflow:hidden;background:#fff4dd;font-family:sy
 .zv{display:flex;flex-direction:column;align-items:center}
 .zy i{font-style:normal;margin-left:.05em}
 .en{font-size:.7em;opacity:.8;font-weight:600}
-#hd{display:flex;align-items:center;gap:8px;min-height:48px;flex:none}
-#hd a{min-width:48px;min-height:48px;display:flex;align-items:center;justify-content:center;font-size:24px;text-decoration:none;color:#2b2b2b;background:#fff;border-radius:14px;box-shadow:0 2px 0 #0002}
+#hd{display:flex;align-items:center;gap:8px;min-height:48px;flex:none;color:#fff}
+#hd a{min-width:48px;min-height:48px;display:flex;align-items:center;justify-content:center;font-size:24px;text-decoration:none;color:#2d2740;background:#f1ecd9;border-radius:14px;box-shadow:0 2px 0 #0004}
 .ttl{font-weight:800;font-size:clamp(15px,4.2vw,22px);flex:1;line-height:1.1}
-#dots{display:flex;gap:5px}
-#dots b{width:12px;height:12px;border-radius:50%;background:#e0d4bd}
-#dots b.d{background:#40c057}#dots b.c{background:#f76707;transform:scale(1.25)}
-#enb{min-width:48px;min-height:48px;border:0;border-radius:14px;background:#fff;font-weight:800;font-size:15px;color:#6c757d;box-shadow:0 2px 0 #0002}#enb.on{background:#339af0;color:#fff}
-#stars{font-weight:800;font-size:clamp(14px,3.8vw,18px);background:#fff;border-radius:999px;padding:6px 10px;box-shadow:0 2px 0 #0002;white-space:nowrap}
+.ttl .zy{color:#fff}
+#dots{font-weight:800;font-size:clamp(12px,3.4vw,16px);white-space:nowrap}
+#enb{min-width:48px;min-height:48px;border:0;border-radius:14px;background:#f1ecd9;font-weight:800;font-size:15px;color:#6c757d;box-shadow:0 2px 0 #0004}#enb.on{background:#339af0;color:#fff}
+#stars{font-weight:800;font-size:clamp(14px,3.8vw,18px);background:#f1ecd9;color:#2d2740;border-radius:999px;padding:6px 10px;box-shadow:0 2px 0 #0004;white-space:nowrap}
 #main{flex:1;min-height:0;position:relative}
-.stage{height:100%;display:grid;grid-template-rows:minmax(96px,26%) 1fr;gap:8px;padding-top:6px}
-.hero{position:absolute;bottom:0;transform:translateX(-50%);height:112%;width:34%;z-index:2;display:flex;flex-direction:column;align-items:center;justify-content:flex-end}
-.hero img{height:100%;max-width:100%;object-fit:cover;object-position:top;filter:drop-shadow(0 0 6px #ffd43b) drop-shadow(0 0 2px #ffd43b)}
-.badge{position:absolute;bottom:4px;left:6px;background:#f76707;color:#fff;font-weight:800;font-size:12px;border-radius:999px;padding:2px 9px;box-shadow:0 2px 0 #0003}
-.card{background:#fff;border-radius:18px;box-shadow:0 3px 0 #0002;padding:12px 14px;display:flex;flex-direction:column;gap:8px;min-height:0;position:relative}
+/* stage: the room (view) on top, the dock (text + buttons) below */
+.stage{height:100%;display:grid;grid-template-rows:minmax(0,1fr) auto;gap:6px}
+.stage.tall{grid-template-rows:minmax(90px,22%) 1fr}
+.stage.pg .dock{min-height:clamp(150px,27vh,240px)}
+.stage.mini{grid-template-rows:minmax(150px,33%) 1fr}
+.vw{position:relative;overflow:hidden;border-radius:18px;box-shadow:0 3px 0 #0004;min-height:0;transition:opacity .22s}
+.vw.fo{opacity:0}
+.wd{position:absolute;transition:width .25s,height .25s,left .25s,top .25s}
+.wd .rm{position:absolute;inset:0;width:100%;height:100%;display:block;user-select:none;-webkit-user-drag:none;pointer-events:none}
+.ac{position:absolute;transform:translate(-50%,-100%);height:calc(var(--h)*1%);pointer-events:none;border:0;padding:0;background:none;font-family:inherit}
+.ac img{height:100%;width:auto;display:block;filter:drop-shadow(0 5px 3px #0004);user-select:none;-webkit-user-drag:none}
+.ac.fl img{transform:scaleX(-1)}
+.ac.mv img{animation:wob .34s ease-in-out infinite}
+.ac.talk img{animation:talk .5s ease-in-out 2}
+.ac.pop img{animation:popin .45s ease-out}
+@keyframes wob{25%{transform:translateY(-3%) rotate(-3deg)}75%{transform:translateY(-3%) rotate(3deg)}}
+.ac.fl.mv img{animation-name:wobf}
+@keyframes wobf{0%,100%{transform:scaleX(-1)}25%{transform:scaleX(-1) translateY(-3%) rotate(3deg)}75%{transform:scaleX(-1) translateY(-3%) rotate(-3deg)}}
+@keyframes talk{50%{transform:translateY(-5%)}}
+@keyframes popin{0%{transform:scale(.3);opacity:0}70%{transform:scale(1.1)}100%{transform:scale(1);opacity:1}}
+.ac.pp{pointer-events:auto;min-width:48px;cursor:pointer}
+.ac.pp .pl{position:absolute;left:50%;top:100%;transform:translateX(-50%);margin-top:2px;white-space:nowrap;font-size:clamp(11px,2.9vw,14px);font-weight:800;background:#fffffff0;border-radius:8px;padding:0 6px;color:#2d2740;box-shadow:0 2px 0 #0003}
+.ac.pp.v .pl{background:#d3f9d8}
+.ac.pp .ck,.ob .ck{position:absolute;top:0;right:-2px;color:#fff;background:#2f9e44;border-radius:50%;width:20px;height:20px;font-size:13px;line-height:20px;text-align:center;font-weight:800}
+.ac.pp:not(.v)::after{content:"";position:absolute;left:50%;top:-14px;width:12px;height:12px;margin-left:-6px;background:#ffd43b;border:2px solid #3b3350;border-radius:50%;animation:bnc 1s ease-in-out infinite}
+@keyframes bnc{50%{transform:translateY(-6px)}}
+.ob{position:absolute;transform:translate(-50%,-50%);width:48px;height:48px;border:0;background:none;padding:0;z-index:5000;font-family:inherit}
+.ob .rg{position:absolute;inset:6px;border-radius:50%;border:4px solid #ffd43b;background:#ffd43b44;animation:pls 1.3s ease-in-out infinite;box-shadow:0 0 10px #ffd43b}
+.ob.v .rg{border-color:#69db7c;background:#69db7c33;animation:none;box-shadow:none}
+@keyframes pls{50%{transform:scale(1.25);opacity:.65}}
+.ob .pl{position:absolute;left:50%;top:100%;transform:translateX(-50%);margin-top:-2px;white-space:nowrap;font-size:clamp(11px,2.9vw,14px);font-weight:800;background:#fffffff0;border-radius:8px;padding:0 6px;color:#2d2740;box-shadow:0 2px 0 #0003}
+.ex{position:absolute;transform:translate(-50%,-50%);z-index:5000;min-height:44px;border:3px solid #3b3350;background:#e8833a;color:#fff;border-radius:999px;padding:2px 12px;font-family:inherit;font-weight:800;font-size:clamp(13px,3.4vw,17px);white-space:nowrap;box-shadow:0 3px 0 #0004}
+.ex .zy{color:#fff}
+/* speech bubbles */
+#bub{position:absolute;inset:0;pointer-events:none;z-index:6000}
+.bb{position:absolute;max-width:min(88%,460px);min-width:110px;background:#fffdf4;border:3px solid #3b3350;border-radius:18px;padding:14px 12px 8px;box-shadow:0 4px 0 #0003;pointer-events:auto;visibility:hidden;color:#2d2740;cursor:pointer}
+.bb .tag{position:absolute;top:-14px;left:12px;color:#fff;font-weight:800;font-size:13px;padding:2px 10px;border-radius:9px;white-space:nowrap}
+.bb .tag .zy{color:#fff}
+.bb .tail{position:absolute;bottom:-11px;width:16px;height:16px;background:#fffdf4;border-right:3px solid #3b3350;border-bottom:3px solid #3b3350;transform:rotate(45deg);margin-left:-8px}
+.bb.sm .txt{font-size:clamp(13px,3.6vw,17px)}
+.card{background:#f1ecd9;border:3px solid #3b3350;border-radius:22px;box-shadow:0 5px 0 #0004;padding:10px 14px;display:flex;flex-direction:column;gap:7px;min-height:0;position:relative;color:#2d2740}
+.dk{flex:1;min-height:0;display:flex;flex-direction:column;gap:3px;justify-content:center;cursor:pointer}
+.dk.empty{display:none}
 .txt,.qtxt{font-size:clamp(15px,min(4.4vw,2.9vh),26px);line-height:1.35;margin:0;font-weight:600}
 .qtxt{font-weight:800}
-.cc{border-radius:6px;transition:background .08s}.cc.on{background:#ffe066;box-shadow:0 0 0 2px #ffe066}
-.txt mark{background:#ffe066;border-radius:6px;padding:0 3px}
+.cc{border-radius:6px;transition:background .1s}.cc.on{background:#ffe066;box-shadow:0 0 0 3px #ffe066}
 .enl{display:block;font-size:.72em;font-weight:600;color:#6c757d;margin:2px 0 0;line-height:1.25}
-.sp{flex:1;min-height:0}
-.bar{height:10px;background:#eee;border-radius:99px;overflow:hidden;flex:none}
+.bar{height:9px;background:#d9d0b8;border-radius:99px;overflow:hidden;flex:none}
 .bar i{display:block;height:100%;width:0;background:linear-gradient(90deg,#74c0fc,#339af0)}
 .hint{font-size:clamp(12px,3.2vw,15px);font-weight:700;color:#6c757d;margin:0}
 .choices{display:grid;gap:8px;grid-template-columns:1fr}
-.ch1{min-height:52px;border:3px solid #dee2e6;background:#f8f9fa;border-radius:14px;font-weight:800;font-size:clamp(15px,min(4.2vw,2.8vh),22px);line-height:1.2;font-family:inherit;padding:8px 12px;text-align:left;color:#2b2b2b}
+.ch1{min-height:52px;border:3px solid #cfc6ad;background:#fbf8ec;border-radius:14px;font-weight:800;font-size:clamp(15px,min(4.2vw,2.8vh),22px);line-height:1.2;font-family:inherit;padding:8px 12px;text-align:left;color:#2d2740;display:block}
 .ch1.lk{opacity:.45}
 .ch1.ok{background:#d3f9d8;border-color:#40c057;opacity:1}
 .ch1.no{background:#ffe3e3;border-color:#fa5252}
+.th{height:1.9em;width:auto;vertical-align:middle;margin-right:6px}
 .row{display:flex;gap:8px;align-items:center;flex:none}
-.btn{min-height:52px;min-width:52px;border:0;border-radius:14px;font-weight:800;font-size:clamp(15px,min(4.2vw,2.8vh),22px);font-family:inherit;padding:8px 16px;background:#e9ecef;color:#2b2b2b;box-shadow:0 3px 0 #0003}
-.btn.go{background:#f76707;color:#fff;flex:1}
+.btn{min-height:52px;min-width:52px;border:0;border-radius:14px;font-weight:800;font-size:clamp(15px,min(4.2vw,2.8vh),22px);font-family:inherit;padding:8px 16px;background:#e3dcc6;color:#2d2740;box-shadow:0 3px 0 #0003;display:inline-flex;align-items:center;justify-content:center;gap:6px}
+.btn.go{background:#e8833a;color:#fff;flex:1;box-shadow:0 4px 0 #a85a20}
+.btn.go .zy{color:#fff}
 .btn[disabled]{opacity:.4}
 .btn.sm{min-height:48px;font-size:15px;padding:6px 12px}
+.btn svg{width:22px;height:22px;flex:none}
 .shake{animation:sh .3s}
 @keyframes sh{25%{transform:translateX(-6px)}75%{transform:translateX(6px)}}
-#toast{position:absolute;left:12px;right:12px;top:-6px;transform:translateY(-100%);background:#fff3bf;border:2px solid #fcc419;border-radius:12px;padding:6px 10px;font-weight:800;font-size:14px;text-align:center;display:none;z-index:5}
+#toast{position:absolute;left:10px;right:10px;top:8px;background:#fff3bf;border:2px solid #fcc419;border-radius:12px;padding:6px 10px;font-weight:800;font-size:14px;text-align:center;display:none;z-index:7000;color:#2d2740;align-items:center;justify-content:center;gap:6px}
 .fb{font-weight:800;font-size:clamp(14px,3.8vw,19px);margin:0;line-height:1.3}
 .big{font-size:clamp(26px,8vw,44px);font-weight:900;line-height:1.15;margin:0;text-align:center}
-.center{align-items:center;justify-content:center;text-align:center}
-.ov{position:absolute;inset:0;background:#0006;z-index:20;display:flex;align-items:center;justify-content:center;padding:10px}
+.ov{position:absolute;inset:0;background:#0007;z-index:20;display:flex;align-items:center;justify-content:center;padding:10px}
 .ov .card{width:min(100%,560px);max-height:100%}
 .note{margin:0;padding-left:20px;font-size:clamp(14px,min(3.8vw,2.6vh),22px);font-weight:600;line-height:1.35}
+.nm{margin:0;font-weight:800;font-size:clamp(16px,4.4vw,24px);display:flex;align-items:center;gap:8px}
+.sp2{flex:1;min-height:0}
+.asks{display:grid;gap:8px}
+.askq{min-height:52px;border:3px solid #cfc6ad;background:#fbf8ec;border-radius:14px;font-family:inherit;font-weight:800;font-size:clamp(14px,min(4vw,2.7vh),22px);text-align:left;padding:6px 12px;color:#2d2740}
+.askq.v{background:#d3f9d8;border-color:#40c057}
+.hs{position:relative;padding-right:54px!important}
+.spk,.spq{display:inline-flex;align-items:center;justify-content:center;width:40px;height:40px;border-radius:50%;background:#e7f5ff;cursor:pointer;vertical-align:middle}
+.spk svg,.spq svg{width:22px;height:22px}
+.hs .spk{position:absolute;right:6px;top:50%;transform:translateY(-50%)}
+.note .spk{width:34px;height:34px;margin-left:6px}
+.spq{width:36px;height:36px;margin-left:4px}
+.btn small{font-size:.7em;font-weight:700;opacity:.9}
+.sk{font-size:clamp(12px,3.3vw,16px);font-weight:800;color:#5f3dc4;margin:0}
+.pf.done .enl{display:none}
+@media (max-height:700px){.ch1{min-height:48px;padding:4px 10px}.card{gap:5px;padding:8px 12px}.fb{font-size:14px}.pf .enl{display:none}.choices.pf{gap:5px}.choices.pf .ch1{padding:3px 8px;line-height:1.12}.choices.pf .hs{padding-right:52px}}
 #orient{position:fixed;right:8px;bottom:8px;z-index:30;font-size:11px;font-weight:800;background:#fffc;border-radius:99px;padding:3px 8px;pointer-events:none;display:none}
 @media (orientation:landscape) and (max-height:520px){
- .stage{grid-template-rows:1fr;grid-template-columns:32% 1fr}
- .hero{width:60%;height:70%}
+ .stage{grid-template-rows:1fr;grid-template-columns:minmax(0,1fr) minmax(250px,38%)}
+ .stage.tall,.stage.mini{grid-template-columns:30% 1fr;grid-template-rows:1fr}
+ .stage.pg .dock{min-height:0}
  .choices{grid-template-columns:1fr 1fr}
- .spots{grid-template-columns:1fr 1fr 1fr 1fr}
- .spot{font-size:13px;padding:4px 6px;gap:4px}
- .spot .si{font-size:1.3em}
  .big{font-size:clamp(20px,7vh,30px)}
- .card{padding:8px 12px;gap:6px}
+ .card{padding:8px 12px;gap:5px}
  .enl{font-size:.66em}
- .clueln{display:none}
  #hd{min-height:40px}
- #orient{display:block}
+ #orient{display:block;right:auto;bottom:auto;top:12px;left:49%;font-size:10px;max-width:20%;text-align:center;line-height:1.1}
+ .row{flex-wrap:wrap}
+ #ct{flex-basis:100%}#nb,#hp{flex:1}
+ #nx{flex:1 1 90px}
+ .btn small,.sk .en{display:none}
+ .pf .enl,.card>.enl{display:none}
+ .pf .ch1{min-height:38px;padding:2px 8px;font-size:12px;line-height:1.1}.hs{padding-right:42px!important}.hs .spk{width:30px;height:30px}.choices.pf{gap:4px}.qtxt{font-size:14px}.spq{width:30px;height:30px}
+ .askq{min-height:46px}
+ .bb .txt{font-size:clamp(13px,3.6vh,16px)}
 }
-@media (orientation:landscape) and (min-height:521px){.stage{grid-template-rows:minmax(150px,30%) 1fr}}
-@media (max-height:700px){.ch1{min-height:48px;padding:4px 10px}.card{gap:5px;padding:8px 12px}.fb{font-size:14px}}
-.scene{position:relative;border-radius:18px;overflow:hidden;box-shadow:0 3px 0 #0002;background:linear-gradient(#bfe6ff 0 60%,#7fd36b 60% 100%)}
-.scene.dusk{background:linear-gradient(#4b4f7a 0 60%,#4a7a46 60% 100%)}
-.sp{position:absolute;transform:translate(-50%,-50%);line-height:1;font-size:calc(var(--z)*clamp(18px,min(5vw,4.5vh),42px));filter:drop-shadow(0 2px 0 #0003);pointer-events:none}
-.sp>span{display:inline-block}
-.a-bnc{animation:bnc 1.1s ease-in-out infinite}.a-hop{animation:hop 1.4s ease-in-out infinite}.a-wad{animation:wad 1.2s ease-in-out infinite}
-.a-glint{animation:gl 1.6s ease-in-out infinite}.a-twk{animation:twk 1.2s ease-in-out infinite}.a-shk{animation:shk .5s linear infinite}
-.a-flk{animation:flk 1.1s steps(2,end) infinite}.a-roll{animation:roll 2s linear infinite}.a-pop{animation:pop 1.2s ease-out infinite}
-@keyframes bnc{50%{transform:translateY(-14%)}}@keyframes hop{30%{transform:translateY(-30%)}60%{transform:translateY(0)}}
-@keyframes wad{25%{transform:rotate(-10deg)}75%{transform:rotate(10deg)}}@keyframes gl{50%{transform:scale(1.25);filter:brightness(1.4)}}
-@keyframes twk{50%{opacity:.25;transform:scale(.8)}}@keyframes shk{25%{transform:translateX(-6%)}75%{transform:translateX(6%)}}
-@keyframes flk{50%{opacity:.25}}@keyframes roll{to{transform:translateX(30%) rotate(360deg)}}@keyframes pop{0%{transform:translateY(60%) scale(.4)}60%{transform:translateY(-10%) scale(1.2)}100%{transform:translateY(0) scale(1)}}
-.pf.done .enl{display:none}
-@media (max-height:700px){.pf .enl{display:none}}
-.nm{margin:0;font-weight:800;font-size:clamp(16px,4.4vw,24px)}
-.sp2{flex:1;min-height:0}
-.spots{display:grid;grid-template-columns:1fr 1fr;gap:6px}
-.spot{position:relative;min-height:48px;border:3px solid #dee2e6;background:#f8f9fa;border-radius:14px;display:flex;align-items:center;gap:8px;padding:4px 10px;font-family:inherit;font-weight:800;font-size:clamp(14px,min(4vw,2.6vh),22px);color:#2b2b2b;text-align:left}
-.spot .si,.ch1 .si{font-size:1.5em;line-height:1}
-.spot.v{background:#d3f9d8;border-color:#40c057}.spot b{margin-left:auto;color:#2f9e44}
-@media (orientation:landscape) and (max-height:520px){.spots{grid-template-columns:1fr 1fr 1fr 1fr}.spot{font-size:13px;padding:4px 6px;gap:4px}.spot .si{font-size:1.3em}}
-@media (orientation:landscape) and (max-height:520px){.pf .enl{display:none}.pf .ch1{font-size:13px}}
-@media (min-height:760px){.stage{grid-template-rows:minmax(110px,22%) 1fr}.enl{font-size:.66em}}
-@media (prefers-reduced-motion:reduce){.sp>span{animation:none!important}}
-.stage.locs{grid-template-rows:minmax(170px,50%) 1fr}
-.hot{position:absolute;transform:translate(-50%,-50%);min-width:48px;min-height:48px;border:0;background:transparent;display:flex;flex-direction:column;align-items:center;gap:1px;font-family:inherit;padding:0}
-.hot .he{font-size:calc(var(--z)*clamp(18px,min(5vw,4.5vh),40px));line-height:1;filter:drop-shadow(0 2px 0 #0003)}
-.hot.p .he{animation:bnc 1.2s ease-in-out infinite}
-.hot .hl{font-size:clamp(12px,3.2vw,15px);font-weight:800;background:#fffe;border-radius:8px;padding:1px 6px;white-space:nowrap;color:#2b2b2b}
-.hot.v .hl{background:#d3f9d8}.hot b{position:absolute;top:-4px;right:-4px;color:#2f9e44;background:#fff;border-radius:50%;width:20px;height:20px;font-size:13px;line-height:20px;text-align:center}
-.scene.inn{background:linear-gradient(#f4dcaa 0 58%,#b88a55 58% 100%)}
-.scene.pond{background:linear-gradient(#bfe6ff 0 40%,#5bb5e8 40% 100%)}
-.locbar{display:grid;grid-template-columns:repeat(4,1fr);gap:6px}
-.lb{min-height:52px;border:3px solid #dee2e6;background:#f8f9fa;border-radius:14px;font-family:inherit;font-weight:800;font-size:clamp(13px,3.4vw,18px);display:flex;flex-direction:column;align-items:center;justify-content:center;padding:2px;color:#2b2b2b}
-.lb .si{font-size:1.4em;line-height:1}.lb.on{border-color:#f76707;background:#fff0e0}
-.asks{display:grid;gap:8px}
-.askq{min-height:52px;border:3px solid #dee2e6;background:#f8f9fa;border-radius:14px;font-family:inherit;font-weight:800;font-size:clamp(14px,min(4vw,2.7vh),22px);text-align:left;padding:6px 12px;color:#2b2b2b}
-.askq.v{background:#d3f9d8;border-color:#40c057}
-.ans{background:#fff8e1;border-radius:12px;padding:6px 10px}.ans:empty{display:none}
-@media (orientation:landscape) and (max-height:520px){.stage.locs{grid-template-columns:58% 1fr;grid-template-rows:1fr}.locbar{gap:4px}.lb{min-height:48px;font-size:12px}.askq{min-height:48px}}
-.sk{font-size:clamp(12px,3.3vw,16px);font-weight:800;color:#5f3dc4;margin:0;line-height:1.25;max-height:2.6em;overflow:hidden}
-.cc{border-radius:6px;transition:background .1s}.cc.on{background:#ffe066;box-shadow:0 0 0 3px #ffe066}
-.hs{position:relative;padding-right:54px!important}
-.spk,.spq{display:inline-flex;align-items:center;justify-content:center;width:40px;height:40px;border-radius:50%;background:#e7f5ff;font-size:20px;cursor:pointer;vertical-align:middle}
-.hs .spk{position:absolute;right:6px;top:50%;transform:translateY(-50%)}
-.note .spk{width:34px;height:34px;font-size:17px;margin-left:6px}
-.spq{width:36px;height:36px;font-size:18px;margin-left:4px}
-.btn small{font-size:.7em;font-weight:700;opacity:.9}
-@media (orientation:landscape) and (max-height:520px){.card>.enl{display:none}.pf .ch1{min-height:38px;padding:2px 8px;font-size:12px;line-height:1.1}.hs{padding-right:42px!important}.hs .spk{width:30px;height:30px;font-size:15px}.choices.pf{gap:4px}.qtxt{font-size:14px}.spq{width:30px;height:30px;font-size:15px}.card{gap:3px;padding:6px 10px}}
-@media (orientation:landscape) and (max-height:520px){.btn small{display:none}#ct,#hp,#nb{white-space:nowrap;padding-left:8px;padding-right:8px;font-size:13px;min-width:0}.sk .en{display:none}}
-@media (prefers-reduced-motion:reduce){.shake{animation:none}.bar i{transition:none!important}}
-/* v5: caped capybara, mini-game */
-@media (max-height:700px) and (orientation:portrait){.choices.pf{gap:5px}.choices.pf .ch1{padding:3px 8px;line-height:1.12}.choices.pf .hs{padding-right:52px}}
-.cp{width:1.15em;height:1.15em;display:inline-block;vertical-align:-.2em}
-.cape{transform-box:fill-box;transform-origin:100% 15%;animation:capef 1.3s ease-in-out infinite}
-@keyframes capef{50%{transform:skewY(-8deg) scaleX(.93)}}
-.scene.pitch{background:linear-gradient(#bfe6ff 0 16%,#7fd36b 16% 100%)}
+@media (prefers-reduced-motion:reduce){.ac img,.ob .rg,.ac.pp::after{animation:none!important}.shake{animation:none}.bar i{transition:none!important}}
+/* mini-game */
+.scene.pitch{position:absolute;inset:0;background:linear-gradient(#a9c4de 0 16%,#7fae6a 16% 100%)}
 .goal{position:absolute;left:8%;right:8%;top:8%;height:50%;border:4px solid #fff;border-bottom:0;border-radius:6px 6px 0 0;background:repeating-linear-gradient(90deg,#fff3 0 2px,transparent 2px 14px),repeating-linear-gradient(0deg,#fff3 0 2px,transparent 2px 14px)}
 .goal.in{animation:sh .3s}
-.mg{position:absolute;transform:translate(-50%,-50%);line-height:1;font-size:calc(var(--z)*clamp(18px,min(5vw,4.5vh),42px));filter:drop-shadow(0 2px 0 #0003);pointer-events:none;white-space:nowrap}
-.gk{transition:left .3s ease-out,transform .3s ease-out}
-.gk small{font-size:.55em}
-.kk.kick{animation:hop .5s ease-out}
-.fx{opacity:0}.fx.on{animation:fxp 1s ease-out}
+.mg{position:absolute;transform:translate(-50%,-50%);pointer-events:none;white-space:nowrap}
+img.mg{width:auto;filter:drop-shadow(0 3px 2px #0004)}
+.gk{height:46%;transition:left .3s ease-out,transform .3s ease-out}
+.kk{height:38%}
+.kk.kick{animation:hopk .5s ease-out}
+@keyframes hopk{30%{transform:translate(-50%,-70%)}}
+#ball{width:clamp(18px,5vh,34px);height:auto}
+.fx{opacity:0;font-weight:900;font-size:clamp(18px,5vh,30px);color:#fff;text-shadow:0 2px 0 #3b3350,0 0 6px #3b3350}.fx.on{animation:fxp 1s ease-out}
 @keyframes fxp{0%{transform:translate(-50%,-50%) scale(.3);opacity:0}40%{transform:translate(-50%,-50%) scale(1.3);opacity:1}100%{transform:translate(-50%,-80%) scale(1);opacity:0}}
 .mgh{justify-content:space-between}
 .mgh .nm{white-space:nowrap}
-.dts{display:flex;gap:5px}.dts b{width:14px;height:14px;border-radius:50%;background:#e0d4bd}.dts b.y{background:#40c057}.dts b.n{background:#fa5252}.dts b.c{outline:3px solid #f76707}
+.dts{display:flex;gap:5px}.dts b{width:14px;height:14px;border-radius:50%;background:#d9d0b8}.dts b.y{background:#40c057}.dts b.n{background:#fa5252}.dts b.c{outline:3px solid #e8833a}
 .sign{align-self:center;background:#fff8e1;border:3px solid #f08c00;border-radius:12px;padding:2px 22px;font-weight:900;font-size:clamp(30px,min(11vw,8vh),54px);line-height:1.1;text-align:center}
 .zones{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px}
 .zb{min-height:56px;font-size:28px;padding:4px}
-.zb.pk{background:#ffd8a8;outline:3px solid #f76707}
+.zb.pk{background:#ffd8a8;outline:3px solid #e8833a}
 @media (orientation:landscape) and (max-height:520px){.sign{font-size:clamp(26px,12vh,40px);padding:0 16px}.zb{min-height:48px;font-size:24px}.mgh .nm{font-size:15px}}
-@media (prefers-reduced-motion:reduce){.cape,.fx.on,.kk.kick,.goal.in{animation:none!important}}
 </style>
 </head>
 <body>
@@ -155,7 +159,7 @@ html,body{margin:0;height:100%;overflow:hidden;background:#fff4dd;font-family:sy
  <div id="main"></div>
 </div>
 <div id="orient">Best with your phone upright ↻</div>
-<div id="kaVer" data-v="5.0" data-d="2026-12-08">v5.0 · 2026-12-08</div>
+<div id="kaVer" data-v="5.1" data-d="2026-12-08">v5.1 · 2026-12-08</div>
 <script src="../../../kit.js"></script>
 <script src="../../../voice.js"></script>
 <script src="../../../tracker.js" data-game="detective-reader"></script>
@@ -163,7 +167,7 @@ html,body{margin:0;height:100%;overflow:hidden;background:#fff4dd;font-family:sy
 (function(){
 "use strict";
 function $(id){return document.getElementById(id);}
-var ZYD={"一":"ㄧ","三":"ㄙㄢ","上":"ㄕㄤˋ","下":"ㄒㄧㄚˋ","不":"ㄅㄨˋ","中":"ㄓㄨㄥ","串":"ㄔㄨㄢˋ","九":"ㄐㄧㄡˇ","也":"ㄧㄝˇ","乾":"ㄍㄢ","亂":"ㄌㄨㄢˋ","了":"˙ㄌㄜ","事":"ㄕˋ","二":"ㄦˋ","五":"ㄨˇ","些":"ㄒㄧㄝ","亮":"ㄌㄧㄤˋ","人":"ㄖㄣˊ","什":"ㄕㄣˊ","今":"ㄐㄧㄣ","他":"ㄊㄚ","以":"ㄧˇ","件":"ㄐㄧㄢˋ","位":"ㄨㄟˋ","低":"ㄉㄧ","住":"ㄓㄨˋ","作":"ㄗㄨㄛˋ","你":"ㄋㄧˇ","來":"ㄌㄞˊ","係":"ㄒㄧˋ","修":"ㄒㄧㄡ","個":"ㄍㄜˋ","們":"˙ㄇㄣ","候":"ㄏㄡˋ","借":"ㄐㄧㄝˋ","做":"ㄗㄨㄛˋ","停":"ㄊㄧㄥˊ","偵":"ㄓㄣ","傅":"ㄈㄨˋ","像":"ㄒㄧㄤˋ","先":"ㄒㄧㄢ","兔":"ㄊㄨˋ","公":"ㄍㄨㄥ","六":"ㄌㄧㄡˋ","具":"ㄐㄩˋ","再":"ㄗㄞˋ","冠":"ㄍㄨㄢ","冬":"ㄉㄨㄥ","出":"ㄔㄨ","分":"ㄈㄣ","列":"ㄌㄧㄝˋ","別":"ㄅㄧㄝˊ","到":"ㄉㄠˋ","刻":"ㄎㄜˋ","前":"ㄑㄧㄢˊ","剛":"ㄍㄤ","力":"ㄌㄧˋ","助":"ㄓㄨˋ","勇":"ㄩㄥˇ","動":"ㄉㄨㄥˋ","包":"ㄅㄠ","十":"ㄕˊ","半":"ㄅㄢˋ","印":"ㄧㄣˋ","卻":"ㄑㄩㄝˋ","原":"ㄩㄢˊ","厲":"ㄌㄧˋ","去":"ㄑㄩˋ","又":"ㄧㄡˋ","及":"ㄐㄧˊ","友":"ㄧㄡˇ","口":"ㄎㄡˇ","句":"ㄐㄩˋ","另":"ㄌㄧㄥˋ","只":"ㄓˇ","叫":"ㄐㄧㄠˋ","可":"ㄎㄜˇ","右":"ㄧㄡˋ","吃":"ㄔ","名":"ㄇㄧㄥˊ","向":"ㄒㄧㄤˋ","吞":"ㄊㄨㄣ","吧":"˙ㄅㄚ","告":"ㄍㄠˋ","呢":"˙ㄋㄜ","呱":"ㄍㄨㄚ","味":"ㄨㄟˋ","呼":"ㄏㄨ","和":"ㄏㄜˊ","咦":"ㄧˊ","咪":"ㄇㄧ","品":"ㄆㄧㄣˇ","哇":"˙ㄨㄚ","哈":"ㄏㄚ","員":"ㄩㄢˊ","哪":"ㄋㄚˇ","問":"ㄨㄣˋ","啦":"ㄌㄚ","喂":"ㄨㄟˋ","喔":"ㄛ","喜":"ㄒㄧˇ","單":"ㄉㄢ","嗎":"˙ㄇㄚ","嗯":"ㄣ","嘎":"ㄍㄚ","嘛":"ㄇㄚ","囉":"ㄌㄨㄛ","四":"ㄙˋ","回":"ㄏㄨㄟˊ","因":"ㄧㄣ","圈":"ㄑㄩㄢ","園":"ㄩㄢˊ","圓":"ㄩㄢˊ","在":"ㄗㄞˋ","地":"ㄉㄧˋ","城":"ㄔㄥˊ","場":"ㄔㄤˇ","塘":"ㄊㄤˊ","塵":"ㄔㄣˊ","壞":"ㄏㄨㄞˋ","多":"ㄉㄨㄛ","夠":"ㄍㄡˋ","大":"ㄉㄚˋ","天":"ㄊㄧㄢ","太":"ㄊㄞˋ","奇":"ㄑㄧˊ","套":"ㄊㄠˋ","好":"ㄏㄠˇ","始":"ㄕˇ","姨":"ㄧˊ","子":"˙ㄗ","字":"ㄗˋ","它":"ㄊㄚ","守":"ㄕㄡˇ","完":"ㄨㄢˊ","定":"ㄉㄧㄥˋ","害":"ㄏㄞˋ","家":"ㄐㄧㄚ","寫":"ㄒㄧㄝˇ","寬":"ㄎㄨㄢ","射":"ㄕㄜˋ","專":"ㄓㄨㄢ","對":"ㄉㄨㄟˋ","小":"ㄒㄧㄠˇ","就":"ㄐㄧㄡˋ","屑":"ㄒㄧㄝˋ","層":"ㄘㄥˊ","工":"ㄍㄨㄥ","左":"ㄗㄨㄛˇ","己":"ㄐㄧˇ","巴":"ㄅㄚ","布":"ㄅㄨˋ","師":"ㄕ","帶":"ㄉㄞˋ","常":"ㄔㄤˊ","幫":"ㄅㄤ","平":"ㄆㄧㄥˊ","年":"ㄋㄧㄢˊ","幾":"ㄐㄧˇ","床":"ㄔㄨㄤˊ","座":"ㄗㄨㄛˋ","影":"ㄧㄥˇ","往":"ㄨㄤˇ","待":"ㄉㄞˋ","很":"ㄏㄣˇ","後":"ㄏㄡˋ","得":"ㄉㄜˊ","從":"ㄘㄨㄥˊ","心":"ㄒㄧㄣ","忘":"ㄨㄤˋ","忙":"ㄇㄤˊ","快":"ㄎㄨㄞˋ","思":"ㄙ","急":"ㄐㄧˊ","怪":"ㄍㄨㄞˋ","您":"ㄋㄧㄣˊ","想":"ㄒㄧㄤˇ","意":"ㄧˋ","愛":"ㄞˋ","慢":"ㄇㄢˋ","我":"ㄨㄛˇ","戴":"ㄉㄞˋ","戶":"ㄏㄨˋ","房":"ㄈㄤˊ","所":"ㄙㄨㄛˇ","扁":"ㄅㄧㄢˇ","手":"ㄕㄡˇ","才":"ㄘㄞˊ","打":"ㄉㄚˇ","找":"ㄓㄠˇ","把":"ㄅㄚˇ","抓":"ㄓㄨㄚ","披":"ㄆㄧ","抱":"ㄅㄠˋ","拿":"ㄋㄚˊ","捨":"ㄕㄜˇ","掉":"ㄉㄧㄠˋ","掛":"ㄍㄨㄚˋ","探":"ㄊㄢˋ","提":"ㄊㄧˊ","揮":"ㄏㄨㄟ","搬":"ㄅㄢ","摸":"ㄇㄛ","撲":"ㄆㄨ","擋":"ㄉㄤˇ","據":"ㄐㄩˋ","擦":"ㄘㄚ","攤":"ㄊㄢ","收":"ㄕㄡ","放":"ㄈㄤˋ","教":"ㄐㄧㄠˋ","敢":"ㄍㄢˇ","整":"ㄓㄥˇ","新":"ㄒㄧㄣ","方":"ㄈㄤ","旁":"ㄆㄤˊ","旗":"ㄑㄧˊ","早":"ㄗㄠˇ","明":"ㄇㄧㄥˊ","星":"ㄒㄧㄥ","是":"ㄕˋ","時":"ㄕˊ","晨":"ㄔㄣˊ","晶":"ㄐㄧㄥ","暗":"ㄢˋ","最":"ㄗㄨㄟˋ","會":"ㄏㄨㄟˋ","有":"ㄧㄡˇ","朋":"ㄆㄥˊ","期":"ㄑㄧˊ","本":"ㄅㄣˇ","朵":"ㄉㄨㄛˇ","杆":"ㄍㄢ","東":"ㄉㄨㄥ","林":"ㄌㄧㄣˊ","架":"ㄐㄧㄚˋ","某":"ㄇㄡˇ","查":"ㄔㄚˊ","案":"ㄢˋ","梯":"ㄊㄧ","棒":"ㄅㄤˋ","森":"ㄙㄣ","椅":"ㄧˇ","楓":"ㄈㄥ","楚":"ㄔㄨˇ","極":"ㄐㄧˊ","樂":"ㄌㄜˋ","樣":"ㄧㄤˋ","檢":"ㄐㄧㄢˇ","欄":"ㄌㄢˊ","欠":"ㄑㄧㄢˋ","次":"ㄘˋ","步":"ㄅㄨˋ","每":"ㄇㄟˇ","比":"ㄅㄧˇ","氣":"ㄑㄧˋ","水":"ㄕㄨㄟˇ","汗":"ㄏㄢˋ","池":"ㄔˊ","沒":"ㄇㄟˊ","沾":"ㄓㄢ","泉":"ㄑㄩㄢˊ","泡":"ㄆㄠˋ","泥":"ㄋㄧˊ","泳":"ㄩㄥˇ","洗":"ㄒㄧˇ","淨":"ㄐㄧㄥˋ","清":"ㄑㄧㄥ","游":"ㄧㄡˊ","溫":"ㄨㄣ","滿":"ㄇㄢˇ","漂":"ㄆㄧㄠˋ","漏":"ㄌㄡˋ","濕":"ㄕ","灰":"ㄏㄨㄟ","為":"ㄨㄟˋ","然":"ㄖㄢˊ","熊":"ㄒㄩㄥˊ","熱":"ㄖㄜˋ","牌":"ㄆㄞˊ","物":"ㄨˋ","特":"ㄊㄜˋ","犯":"ㄈㄢˋ","狐":"ㄏㄨˊ","猜":"ㄘㄞ","獎":"ㄐㄧㄤˇ","玩":"ㄨㄢˊ","現":"ㄒㄧㄢˋ","球":"ㄑㄧㄡˊ","用":"ㄩㄥˋ","發":"ㄈㄚ","百":"ㄅㄞˇ","的":"˙ㄉㄜ","皮":"ㄆㄧˊ","盃":"ㄅㄟ","直":"ㄓˊ","看":"ㄎㄢˋ","真":"ㄓㄣ","眼":"ㄧㄢˇ","睛":"ㄐㄧㄥ","睡":"ㄕㄨㄟˋ","知":"ㄓ","破":"ㄆㄛˋ","確":"ㄑㄩㄝˋ","示":"ㄕˋ","禪":"ㄔㄢˊ","空":"ㄎㄨㄥ","穿":"ㄔㄨㄢ","突":"ㄊㄨ","窗":"ㄔㄨㄤ","站":"ㄓㄢˋ","笑":"ㄒㄧㄠˋ","第":"ㄉㄧˋ","筆":"ㄅㄧˇ","等":"ㄉㄥˇ","答":"ㄉㄚˊ","紀":"ㄐㄧˋ","紅":"ㄏㄨㄥˊ","索":"ㄙㄨㄛˇ","累":"ㄌㄟˋ","結":"ㄐㄧㄝˊ","給":"ㄍㄟˇ","絲":"ㄙ","經":"ㄐㄧㄥ","綠":"ㄌㄩˋ","維":"ㄨㄟˊ","網":"ㄨㄤˇ","線":"ㄒㄧㄢˋ","練":"ㄌㄧㄢˋ","羞":"ㄒㄧㄡ","老":"ㄌㄠˇ","考":"ㄎㄠˇ","耳":"ㄦˇ","耶":"ㄧㄝ","聲":"ㄕㄥ","聽":"ㄊㄧㄥ","肚":"ㄉㄨˋ","背":"ㄅㄟˋ","能":"ㄋㄥˊ","腦":"ㄋㄠˇ","腳":"ㄐㄧㄠˇ","膽":"ㄉㄢˇ","自":"ㄗˋ","舉":"ㄐㄩˇ","舊":"ㄐㄧㄡˋ","色":"ㄙㄜˋ","花":"ㄏㄨㄚ","葉":"ㄧㄝˋ","著":"˙ㄓㄜ","薄":"ㄅㄠˊ","藍":"ㄌㄢˊ","藏":"ㄘㄤˊ","蛙":"ㄨㄚ","螺":"ㄌㄨㄛˊ","袋":"ㄉㄞˋ","被":"ㄅㄟˋ","裡":"ㄌㄧˇ","襪":"ㄨㄚˋ","西":"ㄒㄧ","要":"ㄧㄠˋ","見":"ㄐㄧㄢˋ","覺":"ㄐㄧㄠˋ","記":"ㄐㄧˋ","許":"ㄒㄩˇ","訴":"ㄙㄨˋ","話":"ㄏㄨㄚˋ","認":"ㄖㄣˋ","說":"ㄕㄨㄛ","誰":"ㄕㄟˊ","誼":"ㄧˋ","請":"ㄑㄧㄥˇ","論":"ㄌㄨㄣˋ","謊":"ㄏㄨㄤˇ","證":"ㄓㄥˋ","識":"ㄕˋ","護":"ㄏㄨˋ","讀":"ㄉㄨˊ","讓":"ㄖㄤˋ","豚":"ㄊㄨㄣˊ","象":"ㄒㄧㄤˋ","豬":"ㄓㄨ","賣":"ㄇㄞˋ","賽":"ㄙㄞˋ","走":"ㄗㄡˇ","起":"ㄑㄧˇ","超":"ㄔㄠ","趕":"ㄍㄢˇ","足":"ㄗㄨˊ","趾":"ㄓˇ","跑":"ㄆㄠˇ","跟":"ㄍㄣ","跳":"ㄊㄧㄠˋ","踢":"ㄊㄧ","身":"ㄕㄣ","躲":"ㄉㄨㄛˇ","軍":"ㄐㄩㄣ","較":"ㄐㄧㄠˋ","輕":"ㄑㄧㄥ","轉":"ㄓㄨㄢˇ","近":"ㄐㄧㄣˋ","送":"ㄙㄨㄥˋ","這":"ㄓㄜˋ","連":"ㄌㄧㄢˊ","進":"ㄐㄧㄣˋ","遊":"ㄧㄡˊ","過":"ㄍㄨㄛˋ","道":"ㄉㄠˋ","遠":"ㄩㄢˇ","還":"ㄏㄞˊ","邊":"ㄅㄧㄢ","那":"ㄋㄚˋ","都":"ㄉㄡ","醒":"ㄒㄧㄥˇ","金":"ㄐㄧㄣ","鋒":"ㄈㄥ","錄":"ㄌㄨˋ","鎖":"ㄙㄨㄛˇ","長":"ㄔㄤˊ","門":"ㄇㄣˊ","閃":"ㄕㄢˇ","閉":"ㄅㄧˋ","開":"ㄎㄞ","間":"ㄐㄧㄢ","闆":"ㄅㄢˇ","關":"ㄍㄨㄢ","阿":"ㄚ","附":"ㄈㄨˋ","除":"ㄔㄨˊ","陸":"ㄌㄨˋ","隊":"ㄉㄨㄟˋ","隻":"ㄓ","離":"ㄌㄧˊ","雲":"ㄩㄣˊ","電":"ㄉㄧㄢˋ","青":"ㄑㄧㄥ","面":"ㄇㄧㄢˋ","音":"ㄧㄣ","頁":"ㄧㄝˋ","順":"ㄕㄨㄣˋ","頭":"ㄊㄡˊ","顆":"ㄎㄜ","題":"ㄊㄧˊ","風":"ㄈㄥ","飛":"ㄈㄟ","餓":"ㄜˋ","驚":"ㄐㄧㄥ","高":"ㄍㄠ","鬧":"ㄋㄠˋ","鴨":"ㄧㄚ","麼":"˙ㄇㄜ","黃":"ㄏㄨㄤˊ","黑":"ㄏㄟ","點":"ㄉㄧㄢˇ","齊":"ㄑㄧˊ"};/*ZYD*/
+var ZYD={"一":"ㄧ","三":"ㄙㄢ","上":"ㄕㄤˋ","下":"ㄒㄧㄚˋ","不":"ㄅㄨˋ","中":"ㄓㄨㄥ","串":"ㄔㄨㄢˋ","九":"ㄐㄧㄡˇ","也":"ㄧㄝˇ","乾":"ㄍㄢ","亂":"ㄌㄨㄢˋ","了":"˙ㄌㄜ","事":"ㄕˋ","二":"ㄦˋ","五":"ㄨˇ","些":"ㄒㄧㄝ","亮":"ㄌㄧㄤˋ","人":"ㄖㄣˊ","什":"ㄕㄣˊ","今":"ㄐㄧㄣ","他":"ㄊㄚ","以":"ㄧˇ","件":"ㄐㄧㄢˋ","位":"ㄨㄟˋ","低":"ㄉㄧ","住":"ㄓㄨˋ","作":"ㄗㄨㄛˋ","你":"ㄋㄧˇ","來":"ㄌㄞˊ","係":"ㄒㄧˋ","修":"ㄒㄧㄡ","個":"ㄍㄜˋ","們":"˙ㄇㄣ","候":"ㄏㄡˋ","借":"ㄐㄧㄝˋ","做":"ㄗㄨㄛˋ","停":"ㄊㄧㄥˊ","偵":"ㄓㄣ","傅":"ㄈㄨˋ","像":"ㄒㄧㄤˋ","先":"ㄒㄧㄢ","兔":"ㄊㄨˋ","公":"ㄍㄨㄥ","六":"ㄌㄧㄡˋ","具":"ㄐㄩˋ","再":"ㄗㄞˋ","冠":"ㄍㄨㄢ","冬":"ㄉㄨㄥ","出":"ㄔㄨ","分":"ㄈㄣ","列":"ㄌㄧㄝˋ","別":"ㄅㄧㄝˊ","到":"ㄉㄠˋ","刻":"ㄎㄜˋ","前":"ㄑㄧㄢˊ","剛":"ㄍㄤ","力":"ㄌㄧˋ","助":"ㄓㄨˋ","勇":"ㄩㄥˇ","動":"ㄉㄨㄥˋ","包":"ㄅㄠ","十":"ㄕˊ","半":"ㄅㄢˋ","印":"ㄧㄣˋ","卻":"ㄑㄩㄝˋ","原":"ㄩㄢˊ","厲":"ㄌㄧˋ","去":"ㄑㄩˋ","又":"ㄧㄡˋ","及":"ㄐㄧˊ","友":"ㄧㄡˇ","口":"ㄎㄡˇ","句":"ㄐㄩˋ","另":"ㄌㄧㄥˋ","只":"ㄓˇ","叫":"ㄐㄧㄠˋ","可":"ㄎㄜˇ","右":"ㄧㄡˋ","吃":"ㄔ","名":"ㄇㄧㄥˊ","向":"ㄒㄧㄤˋ","吞":"ㄊㄨㄣ","吧":"˙ㄅㄚ","告":"ㄍㄠˋ","呢":"˙ㄋㄜ","呱":"ㄍㄨㄚ","味":"ㄨㄟˋ","呼":"ㄏㄨ","和":"ㄏㄜˊ","咦":"ㄧˊ","咪":"ㄇㄧ","品":"ㄆㄧㄣˇ","哇":"˙ㄨㄚ","哈":"ㄏㄚ","員":"ㄩㄢˊ","哪":"ㄋㄚˇ","問":"ㄨㄣˋ","啦":"ㄌㄚ","喂":"ㄨㄟˋ","喊":"ㄏㄢˇ","喔":"ㄛ","喜":"ㄒㄧˇ","單":"ㄉㄢ","嗎":"˙ㄇㄚ","嗯":"ㄣ","嘎":"ㄍㄚ","嘛":"ㄇㄚ","囉":"ㄌㄨㄛ","四":"ㄙˋ","回":"ㄏㄨㄟˊ","因":"ㄧㄣ","圈":"ㄑㄩㄢ","園":"ㄩㄢˊ","圓":"ㄩㄢˊ","在":"ㄗㄞˋ","地":"ㄉㄧˋ","城":"ㄔㄥˊ","場":"ㄔㄤˇ","塘":"ㄊㄤˊ","塵":"ㄔㄣˊ","壞":"ㄏㄨㄞˋ","多":"ㄉㄨㄛ","夠":"ㄍㄡˋ","大":"ㄉㄚˋ","天":"ㄊㄧㄢ","太":"ㄊㄞˋ","奇":"ㄑㄧˊ","套":"ㄊㄠˋ","好":"ㄏㄠˇ","始":"ㄕˇ","姨":"ㄧˊ","子":"˙ㄗ","字":"ㄗˋ","它":"ㄊㄚ","守":"ㄕㄡˇ","完":"ㄨㄢˊ","定":"ㄉㄧㄥˋ","害":"ㄏㄞˋ","家":"ㄐㄧㄚ","寫":"ㄒㄧㄝˇ","寬":"ㄎㄨㄢ","射":"ㄕㄜˋ","專":"ㄓㄨㄢ","對":"ㄉㄨㄟˋ","小":"ㄒㄧㄠˇ","就":"ㄐㄧㄡˋ","屑":"ㄒㄧㄝˋ","層":"ㄘㄥˊ","工":"ㄍㄨㄥ","左":"ㄗㄨㄛˇ","己":"ㄐㄧˇ","巴":"ㄅㄚ","布":"ㄅㄨˋ","師":"ㄕ","帶":"ㄉㄞˋ","常":"ㄔㄤˊ","幫":"ㄅㄤ","平":"ㄆㄧㄥˊ","年":"ㄋㄧㄢˊ","幾":"ㄐㄧˇ","床":"ㄔㄨㄤˊ","座":"ㄗㄨㄛˋ","影":"ㄧㄥˇ","往":"ㄨㄤˇ","待":"ㄉㄞˋ","很":"ㄏㄣˇ","後":"ㄏㄡˋ","得":"ㄉㄜˊ","從":"ㄘㄨㄥˊ","心":"ㄒㄧㄣ","忘":"ㄨㄤˋ","忙":"ㄇㄤˊ","快":"ㄎㄨㄞˋ","思":"ㄙ","急":"ㄐㄧˊ","怪":"ㄍㄨㄞˋ","您":"ㄋㄧㄣˊ","想":"ㄒㄧㄤˇ","意":"ㄧˋ","愛":"ㄞˋ","慢":"ㄇㄢˋ","我":"ㄨㄛˇ","或":"ㄏㄨㄛˋ","戴":"ㄉㄞˋ","戶":"ㄏㄨˋ","房":"ㄈㄤˊ","所":"ㄙㄨㄛˇ","扁":"ㄅㄧㄢˇ","手":"ㄕㄡˇ","才":"ㄘㄞˊ","打":"ㄉㄚˇ","找":"ㄓㄠˇ","把":"ㄅㄚˇ","抓":"ㄓㄨㄚ","披":"ㄆㄧ","抱":"ㄅㄠˋ","拿":"ㄋㄚˊ","捨":"ㄕㄜˇ","掉":"ㄉㄧㄠˋ","掛":"ㄍㄨㄚˋ","探":"ㄊㄢˋ","提":"ㄊㄧˊ","揮":"ㄏㄨㄟ","搬":"ㄅㄢ","摸":"ㄇㄛ","撲":"ㄆㄨ","擋":"ㄉㄤˇ","據":"ㄐㄩˋ","擦":"ㄘㄚ","攤":"ㄊㄢ","收":"ㄕㄡ","放":"ㄈㄤˋ","教":"ㄐㄧㄠˋ","敢":"ㄍㄢˇ","整":"ㄓㄥˇ","新":"ㄒㄧㄣ","方":"ㄈㄤ","旁":"ㄆㄤˊ","旗":"ㄑㄧˊ","早":"ㄗㄠˇ","明":"ㄇㄧㄥˊ","星":"ㄒㄧㄥ","是":"ㄕˋ","時":"ㄕˊ","晶":"ㄐㄧㄥ","暗":"ㄢˋ","最":"ㄗㄨㄟˋ","會":"ㄏㄨㄟˋ","有":"ㄧㄡˇ","朋":"ㄆㄥˊ","期":"ㄑㄧˊ","本":"ㄅㄣˇ","朵":"ㄉㄨㄛˇ","杆":"ㄍㄢ","東":"ㄉㄨㄥ","板":"ㄅㄢˇ","林":"ㄌㄧㄣˊ","架":"ㄐㄧㄚˋ","某":"ㄇㄡˇ","查":"ㄔㄚˊ","案":"ㄢˋ","梯":"ㄊㄧ","棒":"ㄅㄤˋ","森":"ㄙㄣ","椅":"ㄧˇ","楓":"ㄈㄥ","楚":"ㄔㄨˇ","極":"ㄐㄧˊ","樂":"ㄌㄜˋ","樣":"ㄧㄤˋ","檢":"ㄐㄧㄢˇ","欄":"ㄌㄢˊ","欠":"ㄑㄧㄢˋ","次":"ㄘˋ","步":"ㄅㄨˋ","每":"ㄇㄟˇ","比":"ㄅㄧˇ","氣":"ㄑㄧˋ","水":"ㄕㄨㄟˇ","汗":"ㄏㄢˋ","池":"ㄔˊ","沒":"ㄇㄟˊ","沾":"ㄓㄢ","泉":"ㄑㄩㄢˊ","泡":"ㄆㄠˋ","泥":"ㄋㄧˊ","泳":"ㄩㄥˇ","洗":"ㄒㄧˇ","淨":"ㄐㄧㄥˋ","清":"ㄑㄧㄥ","游":"ㄧㄡˊ","溫":"ㄨㄣ","滿":"ㄇㄢˇ","漂":"ㄆㄧㄠˋ","漏":"ㄌㄡˋ","濕":"ㄕ","灰":"ㄏㄨㄟ","為":"ㄨㄟˋ","然":"ㄖㄢˊ","熊":"ㄒㄩㄥˊ","熱":"ㄖㄜˋ","牌":"ㄆㄞˊ","物":"ㄨˋ","特":"ㄊㄜˋ","犯":"ㄈㄢˋ","狐":"ㄏㄨˊ","猜":"ㄘㄞ","獎":"ㄐㄧㄤˇ","玩":"ㄨㄢˊ","現":"ㄒㄧㄢˋ","球":"ㄑㄧㄡˊ","用":"ㄩㄥˋ","發":"ㄈㄚ","百":"ㄅㄞˇ","的":"˙ㄉㄜ","皮":"ㄆㄧˊ","盃":"ㄅㄟ","直":"ㄓˊ","看":"ㄎㄢˋ","真":"ㄓㄣ","眼":"ㄧㄢˇ","睛":"ㄐㄧㄥ","睡":"ㄕㄨㄟˋ","知":"ㄓ","破":"ㄆㄛˋ","確":"ㄑㄩㄝˋ","示":"ㄕˋ","禪":"ㄔㄢˊ","空":"ㄎㄨㄥ","穿":"ㄔㄨㄢ","突":"ㄊㄨ","窗":"ㄔㄨㄤ","站":"ㄓㄢˋ","笑":"ㄒㄧㄠˋ","第":"ㄉㄧˋ","筆":"ㄅㄧˇ","等":"ㄉㄥˇ","答":"ㄉㄚˊ","紀":"ㄐㄧˋ","紅":"ㄏㄨㄥˊ","索":"ㄙㄨㄛˇ","累":"ㄌㄟˋ","結":"ㄐㄧㄝˊ","給":"ㄍㄟˇ","絲":"ㄙ","經":"ㄐㄧㄥ","綠":"ㄌㄩˋ","維":"ㄨㄟˊ","網":"ㄨㄤˇ","線":"ㄒㄧㄢˋ","練":"ㄌㄧㄢˋ","羞":"ㄒㄧㄡ","老":"ㄌㄠˇ","考":"ㄎㄠˇ","耳":"ㄦˇ","耶":"ㄧㄝ","聲":"ㄕㄥ","聽":"ㄊㄧㄥ","肚":"ㄉㄨˋ","背":"ㄅㄟˋ","能":"ㄋㄥˊ","腦":"ㄋㄠˇ","腳":"ㄐㄧㄠˇ","膽":"ㄉㄢˇ","自":"ㄗˋ","舉":"ㄐㄩˇ","舊":"ㄐㄧㄡˋ","色":"ㄙㄜˋ","花":"ㄏㄨㄚ","葉":"ㄧㄝˋ","著":"˙ㄓㄜ","薄":"ㄅㄠˊ","藍":"ㄌㄢˊ","藏":"ㄘㄤˊ","蛙":"ㄨㄚ","螺":"ㄌㄨㄛˊ","袋":"ㄉㄞˋ","被":"ㄅㄟˋ","裡":"ㄌㄧˇ","襪":"ㄨㄚˋ","西":"ㄒㄧ","要":"ㄧㄠˋ","見":"ㄐㄧㄢˋ","覺":"ㄐㄧㄠˋ","記":"ㄐㄧˋ","許":"ㄒㄩˇ","訴":"ㄙㄨˋ","話":"ㄏㄨㄚˋ","認":"ㄖㄣˋ","說":"ㄕㄨㄛ","誰":"ㄕㄟˊ","誼":"ㄧˋ","請":"ㄑㄧㄥˇ","論":"ㄌㄨㄣˋ","謊":"ㄏㄨㄤˇ","證":"ㄓㄥˋ","識":"ㄕˊ","護":"ㄏㄨˋ","讀":"ㄉㄨˊ","讓":"ㄖㄤˋ","豚":"ㄊㄨㄣˊ","象":"ㄒㄧㄤˋ","豬":"ㄓㄨ","賣":"ㄇㄞˋ","賽":"ㄙㄞˋ","走":"ㄗㄡˇ","起":"ㄑㄧˇ","超":"ㄔㄠ","趕":"ㄍㄢˇ","足":"ㄗㄨˊ","趾":"ㄓˇ","跑":"ㄆㄠˇ","跟":"ㄍㄣ","路":"ㄌㄨˋ","跳":"ㄊㄧㄠˋ","踢":"ㄊㄧ","身":"ㄕㄣ","躲":"ㄉㄨㄛˇ","軍":"ㄐㄩㄣ","較":"ㄐㄧㄠˋ","輕":"ㄑㄧㄥ","轉":"ㄓㄨㄢˇ","近":"ㄐㄧㄣˋ","送":"ㄙㄨㄥˋ","這":"ㄓㄜˋ","連":"ㄌㄧㄢˊ","進":"ㄐㄧㄣˋ","遊":"ㄧㄡˊ","過":"ㄍㄨㄛˋ","道":"ㄉㄠˋ","遠":"ㄩㄢˇ","還":"ㄏㄞˊ","邊":"ㄅㄧㄢ","那":"ㄋㄚˋ","都":"ㄉㄡ","醒":"ㄒㄧㄥˇ","金":"ㄐㄧㄣ","鋒":"ㄈㄥ","錄":"ㄌㄨˋ","鎖":"ㄙㄨㄛˇ","長":"ㄔㄤˊ","門":"ㄇㄣˊ","閃":"ㄕㄢˇ","閉":"ㄅㄧˋ","開":"ㄎㄞ","間":"ㄐㄧㄢ","闆":"ㄅㄢˇ","關":"ㄍㄨㄢ","阿":"ㄚ","附":"ㄈㄨˋ","除":"ㄔㄨˊ","隊":"ㄉㄨㄟˋ","隻":"ㄓ","離":"ㄌㄧˊ","雲":"ㄩㄣˊ","電":"ㄉㄧㄢˋ","青":"ㄑㄧㄥ","面":"ㄇㄧㄢˋ","音":"ㄧㄣ","頁":"ㄧㄝˋ","順":"ㄕㄨㄣˋ","頭":"ㄊㄡˊ","顆":"ㄎㄜ","題":"ㄊㄧˊ","風":"ㄈㄥ","飛":"ㄈㄟ","餓":"ㄜˋ","驚":"ㄐㄧㄥ","高":"ㄍㄠ","鬧":"ㄋㄠˋ","鴨":"ㄧㄚ","麼":"˙ㄇㄜ","黃":"ㄏㄨㄤˊ","黑":"ㄏㄟ","點":"ㄉㄧㄢˇ","齊":"ㄑㄧˊ"};/*ZYD*/
 /* zhuyin: zhuyin on the right of the character, tone mark on the right of the zhuyin (Taiwan style) */
 function zy(c,z){var t="",m=z.match(/[ˊˇˋ]$/);if(m){t=m[0];z=z.slice(0,-1);}
  return '<span class="zc"><span class="ch">'+c+'</span><span class="zy"><span class="zv">'+Array.from(z).join("<br>")+'</span><i>'+t+'</i></span></span>';}
@@ -177,36 +181,32 @@ function zt(s,key,wrap){var t=tok(s),a=-1,b=-1;if(key){a=plain(s).indexOf(plain(
  t.forEach(function(x,i){r+=o[i];var n=t[i+1];if((/[。！？]/.test(x.c)&&!(n&&n.c==="」"))||(x.c==="」"&&i>0&&/[。！？]/.test(t[i-1].c)))r+="</span><span class='cc'>";});
  return r+"</span>";}
 function len(s){return Array.from(plain(s)).length;}
-/* ---------- scenes: emoji sprites with CSS animation (art is a placeholder) ---------- */
-var CAPY='<svg class="cp" viewBox="0 0 120 100" aria-hidden="true">'+
-'<g fill="#8a5524"><rect x="26" y="74" width="11" height="18" rx="5"/><rect x="42" y="76" width="11" height="16" rx="5"/><rect x="70" y="76" width="11" height="16" rx="5"/><rect x="86" y="74" width="11" height="18" rx="5"/></g>'+
-'<ellipse cx="56" cy="60" rx="40" ry="24" fill="#b87a3c"/><ellipse cx="56" cy="72" rx="30" ry="9" fill="#d29c5e" opacity=".55"/>'+
-'<g class="cape"><path d="M74 40 C54 32 26 40 8 66 C18 64 24 68 28 78 C34 70 42 72 48 80 C54 70 62 66 72 66 C76 58 78 48 74 40 Z" fill="#e03131"/><path d="M74 40 C54 32 26 40 8 66" fill="none" stroke="#ffd43b" stroke-width="3" stroke-linecap="round"/><path d="M28 78 C34 70 42 72 48 80" fill="none" stroke="#a51111" stroke-width="2" stroke-linecap="round" opacity=".5"/></g>'+
-'<rect x="76" y="32" width="40" height="36" rx="16" fill="#b87a3c"/><rect x="96" y="44" width="20" height="24" rx="10" fill="#a56a2e"/>'+
-'<ellipse cx="110" cy="46" rx="4" ry="3.2" fill="#3b2412"/><circle cx="90" cy="46" r="3.4" fill="#2b1a0c"/><circle cx="91.2" cy="44.8" r="1.2" fill="#fff"/>'+
-'<ellipse cx="82" cy="36" rx="5" ry="6" fill="#8a5524"/><ellipse cx="82" cy="37" rx="2.6" ry="3.4" fill="#e6b27a"/>'+
-'<path d="M100 62 Q106 66 112 62" fill="none" stroke="#5b3a1c" stroke-width="2" stroke-linecap="round"/>'+
-'<circle cx="75" cy="56" r="4.6" fill="#ffd43b" stroke="#c99700" stroke-width="1.5"/></svg>';
-var PIGE="🐷",DUCKE="🦆";
-var BEFORE=[["🏠",50,56,2.8],["🏆",50,30,1.5,"glint"],["✨",61,22,1,"twk"],["🐻",13,76,1.8,"bnc"],["🐰",30,78,1.8,"hop"],["🦊",70,76,1.8,"bnc"],["🐸",88,74,1.8,"wad"],["⚽",42,88,1,"roll"]];
+/* ---------- art: rooms and characters (isometric stickers, no emoji) ---------- */
+var EM={"🐷":"piggy","🦆":"ducky","🐹":"captain","🐘":"coach","🐻":"bear","🐰":"rabbit","🦊":"fox","🐸":"frog","👵":"auntie"};
+var PIGE="piggy",DUCKE="ducky",CAPY="captain";
+function wk(x){return EM[x]||x||null;}
+/* h = height as % of the room picture; c = name-tag colour; p = voice pitch */
+var CH={captain:{h:27,c:"#3f6b3a",p:.95,n:["水豚探{長|ㄓㄤˇ}","Captain Capybara"]},piggy:{h:13,c:"#c2417a",p:1.3,n:["小豬","Piggy"]},ducky:{h:12,c:"#b8860b",p:1.4,n:["小鴨","Ducky"]},
+ coach:{h:34,c:"#4c5f8a",p:.8,n:["教練","Coach"]},bear:{h:30,c:"#8a5a2e",p:.85,n:["小熊","Bear"]},rabbit:{h:28,c:"#6f6fa8",p:1.3,n:["兔兔","Rabbit"]},
+ fox:{h:28,c:"#c4631d",p:1.05,n:["小狐","Fox"]},frog:{h:20,c:"#2f8a44",p:1.2,n:["小青","Frog"]},auntie:{h:26,c:"#9c4b78",p:1.1,n:["阿姨","Auntie"]}};
+/* fl = walkable floor as a diamond [centre x, centre y, half width, half height], all in % of the room picture */
+var ROOMS={office:{z:1.4,bg:"#635a73",fl:[50,74,27,16]},club:{z:1.4,bg:"#f8efde",fl:[51,72,29,14]},field:{z:1.12,bg:"#f8efde",fl:[52,60,30,19]},stand:{z:1.12,bg:"#f9f2e2",fl:[50,76,30,11]},pond:{z:1.12,bg:"#f8efde",fl:[50,56,33,20]}};
+var POS={shelf:[55,36],door:[40,44],prints:[47,77],ball:[55,58],coach:[76,70],net:[72,40],fox:[56,68],rabbit:[38,64],frog:[76,66],receipt:[56,52],bear:[43,57],lady:[80,67],sign:[65,57],gloves:[70,38],mud:[35,61]};
+var EXITS={club:[{to:"field",x:50,y:88,t:["球場","Field"],at:[27,55]}],
+ field:[{to:"club",x:27,y:50,t:["小房子","Clubhouse"],at:[70,76]},{to:"stand",x:47,y:80,t:["小吃攤","Snack stand"],at:[50,80]},{to:"pond",x:82,y:50,t:["池塘","Pond"],at:[50,66]}],
+ stand:[{to:"field",x:50,y:86,t:["球場","Field"],at:[48,72]}],pond:[{to:"field",x:50,y:73,t:["球場","Field"],at:[78,52]}]};
 var SC={
- title:{bg:"day",l:[[CAPY,50,58,6.6,"bnc"],["🏆",86,30,1.7,"glint"],["✨",14,26,1.2,"twk"],[PIGE,14,80,1.6,"bnc"],[DUCKE,88,82,1.5,"wad"]]},
- pitch:{bg:"pitch",l:[["🐸",50,58,2.8,"bnc"],["🐰",20,78,2,"hop"],["🪧",80,60,2],["⚽",38,90,1,"roll"],["🏆",86,24,1.4,"glint"]]},
- before:{bg:"day",l:BEFORE},
- after:{bg:"dusk",l:[["🏠",50,56,2.8,"flk"],["❓",50,30,1.6,"bnc"],["😱",13,76,1.8,"shk"],["😱",30,78,1.8,"shk"],["🐘",72,70,2.4,"shk"],["💨",60,26,1.2,"flk"]]},
- arrive:{bg:"day",l:[["🏠",66,52,2.4],["🐘",90,74,1.8],["🔍",50,82,1.2,"bnc"],[CAPY,48,76,2.2,"bnc"]],hero:24},
- hub:{bg:"day",l:[["🏠",70,38,1.8],["🐻",44,76,1.4,"bnc"],["🐰",58,78,1.4,"hop"],["🦊",72,76,1.4,"bnc"],["🐸",86,78,1.4,"wad"]],hero:22},
- accuse:{bg:"day",l:[["🐻",14,62,2,"bnc"],["🐰",38,62,2,"hop"],["🦊",62,62,2,"bnc"],["🐸",86,62,2,"wad"],["❓",50,20,1.6,"twk"]]},
- reveal:{bg:"day",l:[["🐸",50,62,3.2,"bnc"],["🏆",50,22,2,"pop"],["🎉",18,30,1.6,"twk"],["🎊",82,30,1.6,"twk"],["🐘",92,80,1.6,"hop"],[CAPY,72,78,2.2,"hop"]],hero:16}
+ title:{room:"office",c:[["captain",50,82,1.5],["piggy",22,88],["ducky",78,88]]},
+ pitch:{room:"field",c:[["frog",66,66],["rabbit",36,70]]},
+ before:{room:"field",c:[["coach",30,60],["rabbit",46,70],["fox",64,58],["frog",74,72]]},
+ after:{room:"club",c:[["coach",56,78]]},
+ arrive:{room:"field",c:[["captain",56,72],["coach",32,64]]},
+ hub:{room:"field",c:[["captain",50,76]]},
+ accuse:{room:"field",c:[["bear",20,76],["rabbit",40,76],["fox",60,76],["frog",80,76]]},
+ reveal:{room:"club",c:[["frog",42,80],["coach",70,74],["piggy",24,86],["ducky",86,86],["captain",56,86]]}
 };
-function whoScene(e){return {bg:"day",l:[[e,64,58,3.4,"bnc"],["💬",86,20,1.4,"twk"]],hero:22};}
-function objScene(e){return {bg:"day",l:[[e,64,56,3.4,"bnc"],["🔍",86,22,1.4,"twk"]],hero:22};}
-function sceneHTML(sc){
- var h=sc.l.map(function(x){return "<span class='sp' style='left:"+x[1]+"%;top:"+x[2]+"%;--z:"+x[3]+"'><span class='"+(x[4]?"a-"+x[4]:"")+"'>"+x[0]+"</span></span>";}).join("");
- if(sc.hero!=null)h+="<div class='hero' style='left:"+sc.hero+"%'><img src='assets/lucas.webp' alt='Lucas'><span class='badge'>陸晨 Lucas</span></div>";
- return "<div class='scene "+sc.bg+"'>"+h+"</div>";
-}
-/* ---------- the case v4: harder investigation (original story; animal friends) ---------- */
+var ROOMOF={captain:"office",piggy:"office",ducky:"office",coach:"club",bear:"stand",auntie:"stand",rabbit:"field",fox:"field",frog:"field"};
+function whoScene(k){k=wk(k)||"captain";return {room:ROOMOF[k]||"office",c:[[k,50,84,1.45]]};}
 var CAP="水豚探{長|ㄓㄤˇ}";
 var STORY=[
  {scene:SC.before,zh:"楓葉公園是森林裡最熱鬧的地方。每年冬天，動物們都會來這裡比足球賽。今年的冠軍，可以把金色的大獎盃帶回家，放{一|ㄧˋ}整年！",
@@ -223,8 +223,8 @@ var STORY=[
   en:"Piggy is the Captain’s helper. He loves food and loves wild guesses. His voice is loud but he is a bit timid, and hides behind the Captain’s cape when it gets dark. He often says, “The culprit must be whoever eats the most!” Think for yourself about what he says!"},
  {emoji:"🦆",name:["小鴨","Ducky"],scene:null,zh:"小鴨是探長的另{一|ㄧˊ}位助手，個子小小的，有點害羞，說話輕輕的。他最愛列清單，筆記本裡寫滿了整齊的字。他會提醒你：「嘎…別忘了看筆記本，看看誰的話對不上！」",
   en:"Ducky is the Captain’s other helper: small, a little shy, and soft-spoken. He loves making lists and his notebook is full of neat writing. He reminds you, “Quack… don’t forget the notebook. Whose words don’t match?”"},
- {emoji:"🧒",name:["陸晨","Lucas"],scene:null,zh:"探長看著你：「陸晨，今天你就是我們的小偵探！先去認識大家，再去找線索。記住，{不|ㄅㄨˋ}要太快下結論。」好！出發囉！",
-  en:"The Captain looked at you. “Lucas, today you are our little detective! Meet everyone first, then look for clues. Remember, don’t jump to conclusions.” Let’s go!"}];
+ {emoji:CAPY,name:["水豚探長","Captain Capybara"],scene:null,zh:"今天，你就是水豚探{長|ㄓㄤˇ}！先去認識大家，再去找線索。記住，{不|ㄅㄨˋ}要太快下結論。小豬和小鴨會跟著你。好！出發囉！",
+  en:"Today, YOU are Captain Capybara! Meet everyone first, then look for clues. Remember, don’t jump to conclusions. Piggy and Ducky will follow you. Let’s go!"}];
 var MEET=[
  {emoji:"🐻",name:["小熊","Bear"],zh:"小熊是小吃攤的老闆。他每天早上五點就起床做包子。今天九點，他還幫大象教練搬了好多椅子，累得滿頭大汗。他說：「我的包子最好吃，吃了才有力氣踢球！」",
   en:"Bear runs the snack stand. He wakes at five every morning to make buns. At nine today he also helped Coach carry lots of chairs. He says, “My buns are the best. You need them for energy to play!”"},
@@ -290,14 +290,14 @@ var LOCS=[
 /* the culprit's statements that evidence can break */
 var LIE={"frog:w":["gloves","mud","sign"],"frog:h":["prints"]};
 var REVEAL=[
- {scene:SC.reveal,zh:"陸晨說：「犯人是小青！」小青低下頭，從包包裡拿出閃閃發亮的獎盃。「對不起！我想把獎盃洗得亮亮的，給大家{一|ㄧˋ}個驚喜，可是我忘了先說。」",
-  en:"Lucas said, “The culprit is Frog!” Frog looked down and took the shiny trophy out of his bag. “I am sorry! I wanted to wash it so it would shine, as a surprise, but I forgot to say so first.”"},
+ {scene:SC.reveal,zh:"探長說：「犯人是小青！」小青低下頭，從包包裡拿出閃閃發亮的獎盃。「對不起！我想把獎盃洗得亮亮的，給大家{一|ㄧˋ}個驚喜，可是我忘了先說。」",
+  en:"The Captain said, “The culprit is Frog!” Frog looked down and took the shiny trophy out of his bag. “I am sorry! I wanted to wash it so it would shine, as a surprise, but I forgot to say so first.”"},
  {scene:SC.reveal,zh:"大象教練笑了：「下次先說{一|ㄧˋ}聲就好！」大家{一|ㄧˋ}起把獎盃放回架子上，開開心心去比賽了。",
   en:"Coach Elephant smiled. “Next time, just tell me first!” Everyone put the trophy back on the shelf and went happily to the game."},
  {emoji:"🐷",name:["小豬","Piggy"],scene:null,zh:"小豬說：「我早就知道是青蛙了！」小鴨小聲說：「你剛剛明明說是小熊。」探長打了個大哈欠，笑著說：「案子破了，我要去泡溫泉囉。慢慢來，比較快。」",
   en:"Piggy said, “I knew it was Frog all along!” Ducky whispered, “You said Bear a minute ago.” The Captain gave a big yawn and smiled. “Case closed. Time for the hot spring. Slow and steady is faster.”"},
- {emoji:"🐰",name:["兔兔","Rabbit"],scene:SC.pitch,mini:true,zh:"比賽開始了！兔兔要射門，他高高舉起字牌，告訴大家球會飛去哪裡：{左|ㄗㄨㄛˇ}、中、右。陸晨，請你看字牌，點方向，讓小青撲球！",
-  en:"The game begins! Rabbit takes a shot and holds up a sign to show where the ball will fly: left, middle or right. Lucas, read the sign, tap the direction, and help Frog save the ball!"}];
+ {emoji:"🐰",name:["兔兔","Rabbit"],scene:SC.pitch,mini:true,zh:"比賽開始了！兔兔要射門，他高高舉起字牌，告訴大家球會飛去哪裡：{左|ㄗㄨㄛˇ}、中、右。探長，請你看字牌，點方向，讓小青撲球！",
+  en:"The game begins! Rabbit takes a shot and holds up a sign to show where the ball will fly: left, middle or right. Captain, read the sign, tap the direction, and help Frog save the ball!"}];
 var ALL=[];LOCS.forEach(function(l){l.things.forEach(function(t){t.loc=l.id;ALL.push(t);});});
 function thing(id){return ALL.filter(function(t){return t.id===id;})[0];}
 var TOTAL=ALL.reduce(function(n,t){return n+(t.type==="obj"?1:t.asks.length);},0);
@@ -307,9 +307,8 @@ var CHEER={
  bad:[[DUCKE,"別急，再看看筆記本。","Don’t rush. Check the notebook."],[CAPY,"慢慢來…再想{一|ㄧˊ}想。","Slow down… think again."],[PIGE,"咦？我也{不|ㄅㄨˋ}確定，問小鴨吧！","Hm? I’m not sure. Ask Ducky!"]],
  save:[[PIGE,"哇！好厲害！","Wow! Amazing!"],[DUCKE,"撲到了！我記下來了。","Saved! I wrote it down."],[CAPY,"漂亮的{一|ㄧˋ}撲。","A fine dive."]],
  goal:[[PIGE,"沒關係！下{一|ㄧˋ}球我來擋！","It’s OK! I’ll block the next one!"],[DUCKE,"沒關係，看清楚字再撲。","It’s OK. Read the word first."],[CAPY,"沒關係，慢慢來，比較快。","It’s OK. Slow and steady is faster."]]};
-function cheerHTML(k){var c=pick(CHEER[k]);return c[0]+" "+zt(c[1])+(S.en?" <span class='en'>"+esc(c[2])+"</span>":"");}
 var NEED_ST=6,NEED_OB=4;
-var UI={
+var UI={ walk:"點地板走路，點朋友或東西。",
  title:"水豚探{長|ㄓㄤˇ}", prev:"{上|ㄕㄤˋ}{一|ㄧˊ}{頁|ㄧㄝˋ}", mg:"小青守門", skip:"跳過", start:"開始", next:"下{一|ㄧˊ}頁", notes:"筆記本", voice:"聲音", reset:"清除紀錄",
  first:"先想{一|ㄧˊ}想喔！", solved:"破案了！", hint:"認識朋友，找線索，抓犯人！", good:"太棒了！", clue:"線索：",
  soon:"第{二|ㄦˋ}案快來了！", again2:"再玩{一|ㄧˊ}次", arcade:"回遊樂場", ok:"好", readpage:"先把整頁讀完喔！",
@@ -320,7 +319,7 @@ var UI={
 /* ---------- state ---------- */
 var kid="lucas";try{var pk=new URLSearchParams(location.search).get("kid")||sessionStorage.getItem("ka-kid");if(pk&&/^(nora|lucas|milo|tester)$/.test(pk))kid=pk;}catch(e){}
 var DB=KAKit.store("ka-detective-v1",{kids:{}});var KD=KAKit.kidData(DB,kid);KD.best=KD.best||0;KD.solved=KD.solved||0;
-var S={scr:"start",seen:{},counted:false,mg:null,mini:null,pts:0,loc:"club",order:null,last:null,locked:false,lt:0,done:null,fb:false,tries:0,ev:{},st:{},cfg:null,lie:null,quip:null,en:!!(KD.settings&&KD.settings.en)};
+var S={scr:"start",seen:{},counted:false,mg:null,mini:null,pts:0,loc:"club",order:null,last:null,locked:false,lt:0,done:null,fb:false,tries:0,ev:{},st:{},cfg:null,lie:null,quip:null,cap:null,sd:null,pl:null,fromEnd:false,en:!!(KD.settings&&KD.settings.en)};
 function nfound(){return Object.keys(S.ev).length+Object.keys(S.st).length;}
 function vis(x){return !x.req||x.req.every(function(k){return S.ev[k]||S.st[k];});}
 function lieOptions(){return Object.keys(LIE).filter(function(k){return S.st[k]&&LIE[k].some(function(e){return S.ev[e];});});}
@@ -330,72 +329,149 @@ function pick(a){return a[Math.random()*a.length|0];}
 function say(t){try{KAVoice.stop();KAVoice.say(plain(t));}catch(e){}}
 function enl(t){return S.en?"<p class='enl'>"+esc(t)+"</p>":"";}
 function bi(zh,en){return zt(zh)+" <span class='en'>"+esc(en)+"</span>";}
-function spk(txt){return txt&&len(txt)>7?"<span class='spk' data-s=\""+esc(plain(txt))+"\" role='button' aria-label='Read aloud'>🔊</span>":"";}
+function spk(txt){return txt&&len(txt)>7?"<span class='spk' data-s=\""+esc(plain(txt))+"\" role='button' aria-label='Read aloud'></span>":"";}
 function lock(ms,barEl,onDone){S.locked=true;clearTimeout(S.lt);S.done=onDone;
  var i=barEl&&barEl.querySelector("i");if(i){i.style.transition="none";i.style.width="0";void i.offsetWidth;i.style.transition="width "+ms+"ms linear";i.style.width="100%";}
  S.lt=setTimeout(function(){S.locked=false;if(onDone)onDone();},ms);}
 function unlockNow(){clearTimeout(S.lt);S.locked=false;var f=S.done;S.done=null;if(f)f();}
 function toast(html){var t=$("toast");if(!t)return;t.innerHTML=html;t.style.display="block";clearTimeout(toast.h);toast.h=setTimeout(function(){t.style.display="none";},1800);}
 function shakeIt(el){if(!el)return;el.classList.remove("shake");void el.offsetWidth;el.classList.add("shake");}
-function spritesHTML(l){return l.map(function(x){return "<span class='sp' style='left:"+x[1]+"%;top:"+x[2]+"%;--z:"+x[3]+"'><span class='"+(x[4]?"a-"+x[4]:"")+"'>"+x[0]+"</span></span>";}).join("");}
+function _unused_spritesHTML(l){return l.map(function(x){return "<span class='sp' style='left:"+x[1]+"%;top:"+x[2]+"%;--z:"+x[3]+"'><span class='"+(x[4]?"a-"+x[4]:"")+"'>"+x[0]+"</span></span>";}).join("");}
 /* read aloud + highlight the sentence being read (estimated timing; the voice API has no word events) */
 var HLT=null;
 function hlStop(){clearTimeout(HLT);HLT=null;[].forEach.call(document.querySelectorAll(".cc.on"),function(e){e.classList.remove("on");});}
-function speakHL(text){
+function speakHL(text,pit){
  hlStop();var cc=[].filter.call(document.querySelectorAll("#tx .cc"),function(e){return e.textContent.length>0;}),
   sents=plain(text).match(/[^。！？]*[。！？]+」?|[^。！？]+$/g)||[plain(text)],i=0,done=false;
  function step(){if(done)return;if(i>0&&cc[i-1])cc[i-1].classList.remove("on");if(i>=cc.length){HLT=null;return;}
   cc[i].classList.add("on");var d=Array.from(sents[i]||"").length*250+350;i++;HLT=setTimeout(step,d);}
- try{KAVoice.stop();KAVoice.say(plain(text),{onEnd:function(ok){if(ok){done=true;hlStop();}}});}catch(e){}
+ try{KAVoice.stop();KAVoice.say(plain(text),{pitch:pit||1.15,onEnd:function(ok){if(ok){done=true;hlStop();}}});}catch(e){}
  step();
 }
-/* ---------- chrome ---------- */
-function chrome(){
- $("ttl").innerHTML=zt(UI.title)+" <span class='en'>Captain Capybara</span>";
- $("stars").textContent="⭐ "+S.pts;$("enb").className=S.en?"on":"";
- $("dots").textContent="🔎 "+nfound()+"/"+TOTAL;
-}
-function stage(inner,sc,raw){S.sc=sc;$("main").innerHTML="<div class='stage"+(raw?" locs":"")+"'>"+(raw||sceneHTML(sc))+"<div class='card'><div id='toast'></div>"+inner+"</div></div>";chrome();}
-function overlay(html,onClose){
- var o=document.createElement("div");o.className="ov";o.innerHTML="<div class='card'>"+html+"<div class='row'><button class='btn go ok'>"+zt(UI.ok)+" ✓</button></div></div>";
- o.querySelector(".ok").onclick=function(){o.remove();if(onClose)onClose();};
- o.addEventListener("click",function(e){var s=e.target.closest(".spk");if(s){e.stopPropagation();say(s.dataset.s);}});
- $("main").appendChild(o);return o;
-}
-function notebook(){
- var items=[];
- ALL.forEach(function(t){if(t.type==="obj"&&S.ev[t.id])items.push("<li>"+t.e+" "+zt(t.clue[0])+spk(t.clue[0])+(S.en?"<span class='enl'>"+esc(t.clue[1])+"</span>":"")+"</li>");});
- ALL.forEach(function(t){if(t.type==="person")t.asks.forEach(function(a){if(S.st[t.id+":"+a.id])items.push("<li>"+t.e+" "+zt(t.name[0])+"：「"+zt(a.a[0])+"」"+spk(a.a[0])+(S.en?"<span class='enl'>"+esc(a.a[1])+"</span>":"")+"</li>");});});
- var per=innerHeight<450?1:innerHeight<700?3:4,pg=0,pages=Math.max(1,Math.ceil(items.length/per));
- var o=overlay("<div id='nbp'></div><div class='row'><button class='btn sm' id='pv'>◀</button><span class='hint' id='pn'></span><button class='btn sm' id='nx2'>▶</button></div>");
- function draw(){o.querySelector("#nbp").innerHTML="<ul class='note'>"+(items.slice(pg*per,pg*per+per).join("")||"<li>…</li>")+"</ul>";o.querySelector("#pn").textContent=(pg+1)+" / "+pages;}
- o.querySelector("#pv").onclick=function(){pg=(pg+pages-1)%pages;draw();};o.querySelector("#nx2").onclick=function(){pg=(pg+1)%pages;draw();};draw();
-}
-/* ---------- screens ---------- */
-function start(){
- hlStop();mgClear();S.scr="start";S.pts=0;S.ev={};S.st={};S.fb=false;S.loc="club";S.quip=null;S.seen={};S.counted=false;S.mg=null;
- stage("<p class='big'>"+zt(UI.title)+"<br><span class='en'>Captain Capybara</span></p><p class='hint' style='text-align:center'>🔎 "+zt("案件")+" 001："+zt("獎盃不見了！")+" <span class='en'>Case 001: The Trophy Is Gone!</span><br>"+zt(UI.hint)+"</p><div class='sp2'></div>"+
-  "<div class='row'><button class='btn go' id='go'>▶ "+bi(UI.start,"Start")+"</button></div>"+
-  "<div class='row'><button class='btn sm' id='vc'>🗣 "+bi(UI.voice,"Voice")+"</button><button class='btn sm' id='rs'>↺ "+zt(UI.reset)+"</button></div>",SC.title,sceneHTML(SC.title));
- $("go").onclick=function(){KAKit.sfx("pop");runStory(0);};
- $("vc").onclick=function(){try{KAVoice.picker();}catch(e){}};
- $("rs").onclick=function(){KAKit.resetGate({kids:[kid],onReset:function(){KD.best=0;KD.solved=0;KD.stars=0;KD.mgBest=0;DB.save();start();}});};
-}
-function read(n,sc,onNext,onPrev){
- hlStop();S.scr="page";var seen=!!S.seen[n.zh],head=n.name?"<p class='nm'>"+n.emoji+" "+zt(n.name[0])+" <span class='en'>"+esc(n.name[1])+"</span></p>":"";
- stage(head+"<p class='txt' id='tx'>"+zt(n.zh,null,true)+"</p>"+enl(n.en)+"<div class='sp2'></div>"+(seen?"":"<div class='bar' id='bar'><i></i></div><p class='hint'>🔍 "+zt(UI.readpage)+"</p>")+
-  "<div class='row'>"+(onPrev?"<button class='btn sm' id='pv' aria-label='Previous page'>◀ "+zt(UI.prev)+"</button>":"")+"<button class='btn' id='say' aria-label='Read to me'>🔊</button><button class='btn go' id='nx'"+(seen?"":" disabled")+">"+zt(UI.next)+" ▶</button></div>",sc);
- $("say").onclick=function(){speakHL(n.zh);};
- $("nx").onclick=function(){if(!S.locked)onNext();};
- if(onPrev)$("pv").onclick=function(){KAKit.sfx("tap");clearTimeout(S.lt);S.locked=false;S.done=null;hlStop();try{KAVoice.stop();}catch(e){}onPrev();};
- setTimeout(function(){if(S.scr==="page")speakHL(n.zh);},350);
- if(seen){clearTimeout(S.lt);S.locked=false;S.done=null;}
- else lock(Math.max(3500,len(n.zh)*110),$("bar"),function(){S.seen[n.zh]=true;var b=$("nx");if(b)b.disabled=false;KAKit.sfx("tap");});
-}
-function pg(n,sc){return n.scene||whoScene(n.emoji);}
+/* ---------- small helpers ---------- */
+var IC_SPK="<svg viewBox='0 0 24 24' aria-hidden='true'><path d='M4 9v6h4l5 4V5L8 9H4z' fill='#1c7ed6'/><path d='M16 8.5c1.6 1.8 1.6 5.2 0 7M18.6 6c3 3 3 9 0 12' fill='none' stroke='#1c7ed6' stroke-width='2' stroke-linecap='round'/></svg>";
+function th(k){return "<img class='th' src='assets/art/"+wk(k)+".webp' alt=''>";}
+function cname(k){var n=CH[wk(k)].n;return zt(n[0]);}
+function cheerHTML(k){var c=pick(CHEER[k]);return th(c[0])+"<span>"+zt(c[1])+(S.en?" <span class='en'>"+esc(c[2])+"</span>":"")+"</span>";}
+/* ---------- the view: a room picture with characters standing in it ---------- */
+var V={band:null,on:false,raf:0,roam:0,last:0,tgt:null,done:null,el:{},qt:0};
+function actorHTML(c,o){o=o||{};var k=wk(c[0]),h=CH[k].h*(c[3]||1);
+ return "<"+(o.tag||"div")+" class='ac"+(o.cls?" "+o.cls:"")+"' data-k='"+k+"'"+(o.id?" data-id='"+o.id+"'":"")+" style='left:"+c[1]+"%;top:"+c[2]+"%;z-index:"+Math.round(c[2]*10)+";--h:"+h+"'><img src='assets/art/"+k+".webp' alt='' draggable='false'>"+(o.extra||"")+"</"+(o.tag||"div")+">";}
+function worldHTML(sc,inner){return "<div class='wd' id='wd'><img class='rm' src='assets/art/"+sc.room+".webp' alt='' draggable='false'>"+(sc.c||[]).map(function(c){return actorHTML(c);}).join("")+(inner||"")+"</div>";}
+function fit(){var v=$("vw"),w=$("wd");if(!v||!w)return;var vw=v.clientWidth,vh=v.clientHeight,W,H,top;
+ if(V.band){var b=V.band;H=vh/(b[1]-b[0]);W=H*4/3;W=Math.max(vw*1.05,Math.min(vw*1.5,W));H=W*.75;top=vh/2-H*(b[0]+b[1])/2;top=Math.max(vh-H,Math.min(0,top));}
+ else{W=Math.min(vw*(V.zoom||1.3),vh*4/3*1.1);H=W*.75;top=(vh-H)/2;}
+ w.style.width=W+"px";w.style.height=H+"px";w.style.left=(vw-W)/2+"px";w.style.top=top+"px";}
+window.addEventListener("resize",function(){fit();});
+function stage(dock,sc,o){o=o||{};V.band=o.band||null;V.zoom=sc&&ROOMS[sc.room].z;S.sc=sc;
+ $("main").innerHTML="<div class='stage"+(o.cls?" "+o.cls:"")+"'><div class='vw' id='vw'"+(sc?" style='background:"+ROOMS[sc.room].bg+"'":"")+">"+(o.raw||worldHTML(sc,o.inner))+"<div id='bub'></div><div id='toast'></div></div><div class='card dock' id='dock'>"+dock+"</div></div>";
+ chrome();fit();try{if(window.ResizeObserver){if(V.ro)V.ro.disconnect();V.ro=new ResizeObserver(function(){fit();});V.ro.observe($("vw"));}}catch(e){}}
+function setDock(h){var d=$("dock");if(d)d.innerHTML=h;}
+/* ---------- speech bubbles ---------- */
+function clearBubble(){var b=$("bub");if(b)b.innerHTML="";clearTimeout(V.qt);[].forEach.call(document.querySelectorAll(".ac.talk"),function(e){e.classList.remove("talk");});}
+function actorEl(k){return document.querySelector("#wd .ac[data-k='"+k+"']");}
+function ensureActor(k){var a=actorEl(k);if(a)return a;var w=$("wd");if(!w)return null;var n=w.querySelectorAll(".ac").length;
+ w.insertAdjacentHTML("beforeend",actorHTML([k,n%2?28:72,84,1.35],{cls:"pop"}));return actorEl(k);}
+function bubble(k,html,small){var b=$("bub");if(!b)return;k=wk(k)||"captain";var a=ensureActor(k);if(!a)return;a.classList.remove("talk");void a.offsetWidth;a.classList.add("talk");
+ b.innerHTML="<div class='bb"+(small?" sm":"")+"' id='bb'><span class='tag' style='background:"+CH[k].c+"'>"+cname(k)+(S.en?" <span class='en'>"+esc(CH[k].n[1])+"</span>":"")+"</span>"+html+"<i class='tail'></i></div>";
+ var bb=$("bb"),vr=$("vw").getBoundingClientRect(),ar=a.getBoundingClientRect(),bw=bb.offsetWidth,bh=bb.offsetHeight,cx=ar.left+ar.width/2-vr.left,
+  left=Math.max(6,Math.min(vr.width-bw-6,cx-bw/2)),top=ar.top-vr.top-bh-12;if(top<12)top=12;
+ bb.style.left=left+"px";bb.style.top=top+"px";bb.querySelector(".tail").style.left=Math.max(18,Math.min(bw-18,cx-left))+"px";bb.style.visibility="visible";return bb;}
+function quip(k,zh,en){clearTimeout(V.qt);bubble(k,"<p class='txt'>"+zt(zh)+"</p>"+enl(en),true);var bb=$("bb");if(bb)bb.onclick=clearBubble;V.qt=setTimeout(clearBubble,5600);}
+/* ---------- chunking: long text becomes short pieces; quotes are bubbles, the rest is narration ---------- */
+var NAMES=[["水豚探長","captain"],["探長","captain"],["小豬","piggy"],["小鴨","ducky"],["教練","coach"],["小熊","bear"],["兔兔","rabbit"],["小狐","fox"],["小青","frog"],["青蛙","frog"],["阿姨","auntie"]];
+function nameIn(p){var best=null,bi=1e9;NAMES.forEach(function(n){var i=p.indexOf(n[0]);if(i>=0&&i<bi){bi=i;best=n[1];}});return best;}
+function rawOf(ts){return ts.map(function(x){return x.z?"{"+x.c+"|"+x.z+"}":x.c;}).join("");}
+function sentsOf(zh){var t=tok(zh),out=[],cur=[];
+ t.forEach(function(x,i){cur.push(x);var n=t[i+1];if((/[。！？]/.test(x.c)&&!(n&&n.c==="」"))||(x.c==="」"&&i>0&&/[。！？]/.test(t[i-1].c))){out.push(cur);cur=[];}});
+ if(cur.length)out.push(cur);return out;}
+function splitLong(ts,mx){var out=[],cur=[],n=0;ts.forEach(function(x,i){cur.push(x);n++;if(/[，、]/.test(x.c)&&n>=mx*.55){out.push(cur);cur=[];n=0;}});if(cur.length)out.push(cur);return out;}
+function enSplit(en,n){var m=(en||"").match(/[^.!?]+[.!?]+[”"’]?\s*|[^.!?]+$/g)||[en||""];m=m.map(function(s){return s.trim();}).filter(Boolean);var out=[],r=m.length/n;
+ for(var j=0;j<n;j++){var a=Math.floor(j*r),b=Math.max(a+1,Math.round((j+1)*r));out.push(m.slice(a,b).join(" "));}return out;}
+function maxc(kind){var W=innerWidth,H=innerHeight,land=W>H&&H<520,fs=Math.max(15,Math.min(26,Math.min(W*.044,H*.029))),cw=fs*1.45;
+ if(kind==="n"){var cols=(land?W*.38:W)-50;return Math.max(14,Math.floor(cols/cw)*(land?3:3)-(S.en?5:0));}
+ var bw=Math.min(land?W*.5:W*.84,440)-34;return Math.max(10,Math.floor(bw/cw)*(land?2:3)-(S.en?3:0));}
+/* opts.force: "n" (all narration) or "b" (all one speaker's bubbles, speaker in opts.who) */
+function chunkify(n,opts){opts=opts||{};var who=opts.who||wk(n.emoji),ss=sentsOf(n.zh),en=enSplit(n.en,ss.length),items=[],prevName=null;
+ ss.forEach(function(s,i){var p=plain(rawOf(s)),qi=p.indexOf("「"),k="n",spk=null,toks=s;
+  if(opts.force==="b"){k="b";spk=who;}
+  else if(opts.force!=="n"&&qi>=0){var lead=p.slice(0,qi);
+   if(lead===""||/[說問叫喊笑答道禪提醒]/.test(lead)){k="b";spk=nameIn(lead)||who||prevName||"captain";
+    var a=-1,b=-1;s.forEach(function(x,j){if(x.c==="「"&&a<0)a=j;if(x.c==="」")b=j;});toks=s.slice(a+1,b>a?b:s.length);}}
+  if(k==="n"){var nm=nameIn(p);if(nm)prevName=nm;}
+  var mx=maxc(k);splitLong(toks,mx).forEach(function(part,pi){items.push({k:k,who:spk,raw:rawOf(part),en:pi?"":en[i],len:part.filter(function(x){return !/[「」]/.test(x.c);}).length});});});
+ var out=[];items.forEach(function(it){var l=out[out.length-1],mx=maxc(it.k);
+  if(l&&l.k===it.k&&l.who===it.who&&l.len+it.len<=mx){l.zh+=it.raw;l.len+=it.len;if(it.en)l.en=(l.en?l.en+" ":"")+it.en;}else out.push({k:it.k,who:it.who,zh:it.raw,en:it.en,len:it.len});});
+ return out;}
+/* ---------- the dialogue player: one short chunk at a time, tap to continue ---------- */
+function rowHTML(o,i){return "<div class='row'>"+(o.back&&(i>0||o.onBack)?"<button class='btn sm' id='pv' aria-label='Previous'>◀</button>":"")+"<button class='btn' id='say' aria-label='Read to me'>"+IC_SPK+"</button><button class='btn go' id='nx'>"+zt(UI.next)+" ▶</button></div>";}
+function player(chunks,o){o=o||{};var i=o.fromEnd?chunks.length-1:0;
+ function key(c){return (o.key||"")+c.zh;}
+ function show(){clearBubble();hlStop();var c=chunks[i],seen=!!S.seen[key(c)],narr=c.k==="n",pit=c.who?CH[wk(c.who)].p:1.05;
+  setDock((o.head||"")+"<div class='dk"+(narr?"":" empty")+"' id='dk'>"+(narr?"<p class='txt' id='tx'>"+zt(c.zh,null,true)+"</p>"+enl(c.en):"")+"</div>"+(seen?"":"<p class='hint' id='rh'>"+zt(UI.readpage)+"</p>")+"<div class='bar' id='bar'><i></i></div>"+rowHTML(o,i));
+  if(!narr)bubble(c.who,"<p class='txt' id='tx'>"+zt(c.zh,null,true)+"</p>"+enl(c.en));
+  var nx=$("nx"),adv=function(){if(S.locked)return;if(i<chunks.length-1){i++;KAKit.sfx("tap");show();}else{hlStop();clearBubble();try{KAVoice.stop();}catch(e){}if(o.onDone)o.onDone();}};
+  nx.onclick=adv;$("say").onclick=function(){speakHL(c.zh,pit);};
+  if($("pv"))$("pv").onclick=function(){KAKit.sfx("tap");clearTimeout(S.lt);S.locked=false;S.done=null;hlStop();try{KAVoice.stop();}catch(e){}if(i>0){i--;show();}else if(o.onBack){clearBubble();S.fromEnd=true;o.onBack();}};
+  var dk=$("dk");if(dk)dk.onclick=adv;var bb=$("bb");if(bb)bb.onclick=adv;
+  setTimeout(function(){if(S.pl&&S.pl.show===show)speakHL(c.zh,pit);},350);
+  if(seen){clearTimeout(S.lt);S.locked=false;S.done=null;}
+  else{nx.disabled=true;lock(Math.max(2400,len(c.zh)*100),$("bar"),function(){S.seen[key(c)]=true;var b=$("nx"),h=$("rh");if(b)b.disabled=false;if(h)h.style.visibility="hidden";KAKit.sfx("tap");});}
+ }
+ S.pl={show:show,chunks:chunks};show();}
+function read(n,sc,onNext,onPrev){hlStop();S.scr="page";var fe=S.fromEnd;S.fromEnd=false;stage("",sc,{cls:"pg"});player(chunkify(n),{key:n.zh+"#",back:true,onDone:onNext,onBack:onPrev,fromEnd:fe});}
+function pg(n){return n.scene||whoScene(n.emoji);}
 function runStory(i){var n=STORY[i];read(n,pg(n),function(){if(i<STORY.length-1)runStory(i+1);else runMeet(0);},i>0?function(){runStory(i-1);}:null);}
-function runMeet(i){var n=MEET[i];read(n,whoScene(n.emoji),function(){if(i<MEET.length-1)runMeet(i+1);else loc("club");},function(){if(i>0)runMeet(i-1);else runStory(STORY.length-1);});}
+function runMeet(i){var n=MEET[i];read(n,whoScene(n.emoji),function(){if(i<MEET.length-1)runMeet(i+1);else{S.cap=null;loc("club");}},function(){if(i>0)runMeet(i-1);else runStory(STORY.length-1);});}
 function runReveal(i){var n=REVEAL[i];read(n,pg(n),function(){if(n.mini)miniStart();else if(i<REVEAL.length-1)runReveal(i+1);else result();},i>0?function(){runReveal(i-1);}:null);}
+/* ---------- exploring: walk the Captain around the room; Piggy and Ducky follow or wander ---------- */
+function clampFloor(x,y,F){F=F||ROOMS[S.loc].fl;var dx=(x-F[0])/F[2],dy=(y-F[1])/F[3],r=Math.abs(dx)+Math.abs(dy);if(r<=1)return {x:x,y:y};return {x:F[0]+dx/r*F[2],y:F[1]+dy/r*F[3]};}
+function stepTo(o,tx,ty,sp,dt){var dx=tx-o.x,dy=ty-o.y,ux=dx,uy=dy*.75,d=Math.sqrt(ux*ux+uy*uy);if(d<.4)return false;var f=Math.min(1,sp*dt/d);o.x+=dx*f;o.y+=dy*f;if(Math.abs(dx)>.2)o.fl=dx<0;return true;}
+function place(o,el,mv){if(!el)return;el.style.left=o.x+"%";el.style.top=o.y+"%";el.style.zIndex=Math.round(o.y*10);el.classList.toggle("fl",!!o.fl);el.classList.toggle("mv",!!mv);}
+var SIDE={piggy:{dx:-7,dy:2},ducky:{dx:-12,dy:4}};
+function tick(t){if(!V.on)return;var dt=Math.min(.05,(t-V.last)/1000||.016);V.last=t;var c=S.cap,moving=false;
+ if(V.tgt){moving=stepTo(c,V.tgt.x,V.tgt.y,46,dt);if(!moving){V.tgt=null;var f=V.done;V.done=null;if(f)f();}}
+ place(c,V.el.cap,moving);
+ ["piggy","ducky"].forEach(function(k){var s=S.sd[k],m=false;
+  if(moving||V.tgt){var tp=clampFloor(c.x+(c.fl?-SIDE[k].dx:SIDE[k].dx),c.y+SIDE[k].dy);s.tx=tp.x;s.ty=tp.y;m=stepTo(s,s.tx,s.ty,42,dt);}
+  else if(s.tx!=null){m=stepTo(s,s.tx,s.ty,17,dt);}
+  place(s,V.el[k],m);});
+ V.raf=requestAnimationFrame(tick);}
+function startTick(){V.on=true;cancelAnimationFrame(V.raf);V.last=performance.now();V.raf=requestAnimationFrame(tick);clearInterval(V.roam);
+ V.roam=setInterval(function(){if(V.tgt)return;["piggy","ducky"].forEach(function(k){if(Math.random()<.6){var s=S.sd[k],p=clampFloor(S.cap.x+(Math.random()*30-15),S.cap.y+(Math.random()*14-5));s.tx=p.x;s.ty=p.y;}});},3300);}
+function stopTick(){V.on=false;cancelAnimationFrame(V.raf);clearInterval(V.roam);V.tgt=null;V.done=null;}
+function walkTo(x,y,fn){var p=clampFloor(x,y);V.tgt=p;V.done=fn||null;clearBubble();if(Math.abs(S.cap.x-p.x)+Math.abs(S.cap.y-p.y)<1.5){V.tgt=null;V.done=null;if(fn)fn();}}
+function faceTo(x){S.cap.fl=x<S.cap.x;place(S.cap,V.el.cap,false);}
+function hotsHTML(L){var h="";
+ L.things.filter(vis).forEach(function(t){var p=POS[t.id],done=t.type==="obj"?S.ev[t.id]:askedAll(t);
+  if(t.type==="person")h+=actorHTML([wk(t.e),p[0],p[1]],{tag:"button",cls:"pp"+(done?" v":""),id:t.id,extra:"<span class='pl'>"+zt(t.name[0])+"</span>"+(done?"<b class='ck'>✓</b>":"")});
+  else h+="<button class='ob"+(done?" v":"")+"' data-id='"+t.id+"' style='left:"+p[0]+"%;top:"+p[1]+"%'><span class='rg'></span><span class='pl'>"+zt(t.name[0])+"</span>"+(done?"<b class='ck'>✓</b>":"")+"</button>";});
+ (EXITS[L.id]||[]).forEach(function(e,i){h+="<button class='ex' data-i='"+i+"' style='left:"+e.x+"%;top:"+e.y+"%'>"+zt(e.t[0])+" ▸</button>";});
+ return h;}
+function loc(id,at){
+ hlStop();mgClear();clearTimeout(S.lt);S.locked=false;S.scr="loc";if(id)S.loc=id;var L=LOCS.filter(function(l){return l.id===S.loc;})[0],R=ROOMS[S.loc];
+ if(at||!S.cap){var a=clampFloor(at?at[0]:60,at?at[1]:80);S.cap={x:a.x,y:a.y,fl:false};S.sd={piggy:{x:a.x-7,y:a.y+2},ducky:{x:a.x-12,y:a.y+4}};}
+ var inner=hotsHTML(L)+actorHTML([ "captain",S.cap.x,S.cap.y],{cls:"cap",id:"cap"})+actorHTML(["piggy",S.sd.piggy.x,S.sd.piggy.y],{cls:"sd",id:"piggy"})+actorHTML(["ducky",S.sd.ducky.x,S.sd.ducky.y],{cls:"sd",id:"ducky"});
+ stop2();stage("",{room:S.loc,c:[]},{inner:inner,cls:"lc"});
+ V.el={cap:document.querySelector("#wd .ac.cap"),piggy:document.querySelector("#wd .ac[data-id=piggy]"),ducky:document.querySelector("#wd .ac[data-id=ducky]")};
+ $("wd").onclick=function(e){if(S.scr!=="loc")return;var r=this.getBoundingClientRect();walkTo((e.clientX-r.left)/r.width*100,(e.clientY-r.top)/r.height*100);};
+ [].forEach.call(document.querySelectorAll("#wd .ob,#wd .ac.pp"),function(b){b.onclick=function(e){e.stopPropagation();if(S.scr!=="loc")return;KAKit.sfx("tap");var t=thing(b.dataset.id),p=POS[t.id];
+  var tx=t.type==="obj"?p[0]:p[0]+(S.cap.x<p[0]?-11:11),ty=t.type==="obj"?p[1]+8:p[1]+2;
+  walkTo(tx,ty,function(){faceTo(p[0]);if(t.type==="obj")inspect(t);else interview(t);});};});
+ [].forEach.call(document.querySelectorAll("#wd .ex"),function(b){b.onclick=function(e){e.stopPropagation();if(S.scr!=="loc")return;KAKit.sfx("tap");var ex=EXITS[S.loc][+b.dataset.i];
+  walkTo(ex.x,ex.y,function(){S.scr="fade";var v=$("vw");v.classList.add("fo");setTimeout(function(){loc(ex.to,ex.at);},230);});};});
+ hud();startTick();
+ setTimeout(function(){if(S.scr==="loc"&&!S.quipShown){S.quipShown=true;var q=S.quip||pick(QUIPS);S.quip=null;quip(q[0],q[1],q[2]);}},900);
+ S.quipShown=false;
+}
+function stop2(){stopTick();}
+function updateHots(){var L=LOCS.filter(function(l){return l.id===S.loc;})[0];[].forEach.call(document.querySelectorAll("#wd .ob,#wd .ac.pp"),function(b){b.remove();});[].forEach.call(document.querySelectorAll("#wd .ex"),function(b){b.remove();});
+ var w=$("wd");if(!w)return;w.insertAdjacentHTML("beforeend",hotsHTML(L));
+ [].forEach.call(document.querySelectorAll("#wd .ob,#wd .ac.pp"),function(b){b.onclick=function(e){e.stopPropagation();if(S.scr!=="loc")return;KAKit.sfx("tap");var t=thing(b.dataset.id),p=POS[t.id];
+  var tx=t.type==="obj"?p[0]:p[0]+(S.cap.x<p[0]?-11:11),ty=t.type==="obj"?p[1]+8:p[1]+2;
+  walkTo(tx,ty,function(){faceTo(p[0]);if(t.type==="obj")inspect(t);else interview(t);});};});
+ [].forEach.call(document.querySelectorAll("#wd .ex"),function(b){b.onclick=function(e){e.stopPropagation();if(S.scr!=="loc")return;KAKit.sfx("tap");var ex=EXITS[S.loc][+b.dataset.i];
+  walkTo(ex.x,ex.y,function(){S.scr="fade";var v=$("vw");v.classList.add("fo");setTimeout(function(){loc(ex.to,ex.at);},230);});};});}
 function asksOf(t){return t.asks.filter(vis);}
 function askedAll(t){return asksOf(t).every(function(a){return S.st[t.id+":"+a.id];});}
 function hintText(){
@@ -405,41 +481,65 @@ function hintText(){
  if(o<NEED_OB)return ["再多檢查幾樣東西，每個地方都走走看。","Check more objects. Walk through every place."];
  return ["有人說的話，好像和某個地方的東西對不上…再去找找看。","Someone’s words don’t seem to match what is out there… keep looking."];
 }
-function loc(id){
- hlStop();S.scr="loc";if(id)S.loc=id;var L=LOCS.filter(function(l){return l.id===S.loc;})[0];
- var hot=L.things.filter(vis).map(function(t){var done=t.type==="obj"?S.ev[t.id]:askedAll(t);
-  return "<button class='hot"+(done?" v":"")+(t.type==="person"?" p":"")+"' data-id='"+t.id+"' style='left:"+t.x+"%;top:"+t.y+"%;--z:"+t.z+"'><span class='he'>"+t.e+"</span><span class='hl'>"+zt(t.name[0])+"</span>"+(done?"<b>✓</b>":"")+"</button>";}).join("");
- var raw="<div class='scene "+L.bg+"'>"+spritesHTML(L.deco)+hot+"</div>";
- var rd=ready(),q=S.quip||(S.quip=pick(QUIPS)),na=Object.keys(S.st).length,no=Object.keys(S.ev).length;
- stage("<p class='sk'>"+q[0]+" "+zt(q[1])+(S.en?" <span class='en'>"+esc(q[2])+"</span>":"")+"</p><div class='locbar'>"+LOCS.map(function(l){return "<button class='lb"+(l.id===S.loc?" on":"")+"' data-id='"+l.id+"'><span class='si'>"+l.icon+"</span>"+zt(l.name[0])+"</button>";}).join("")+"</div><div class='sp2'></div>"+
-  "<div class='row'><button class='btn sm' id='nb'>📓 "+zt(UI.notes)+"</button><button class='btn sm' id='hp'>🦆 "+zt(UI.help)+"</button><button class='btn go' id='ct'"+(rd?"":" disabled")+">🕵️ "+zt(UI.catch)+(rd?"":" <small>"+Math.min(na,NEED_ST)+"/"+NEED_ST+" · "+Math.min(no,NEED_OB)+"/"+NEED_OB+"</small>")+"</button></div>",null,raw);
+function hud(){
+ S.scr="loc";clearBubble();var rd=ready(),na=Object.keys(S.st).length,no=Object.keys(S.ev).length;
+ setDock("<p class='hint' style='text-align:center'>"+zt(UI.walk)+(S.en?" <span class='en'>Tap the floor to walk. Tap things and friends.</span>":"")+"</p><div class='sp2'></div>"+
+  "<div class='row'><button class='btn sm' id='nb'>"+zt(UI.notes)+"</button><button class='btn sm' id='hp'>"+zt(UI.help)+"</button><button class='btn go' id='ct'"+(rd?"":" disabled")+">"+zt(UI.catch)+(rd?"":" <small>"+Math.min(na,NEED_ST)+"/"+NEED_ST+" · "+Math.min(no,NEED_OB)+"/"+NEED_OB+"</small>")+"</button></div>");
  $("nb").onclick=notebook;
- $("hp").onclick=function(){var h=hintText();overlay("<p class='nm'>🦆 "+zt("小鴨","")+" <span class='en'>Ducky</span></p><p class='txt'>"+zt(h[0])+"</p>"+enl(h[1])+"<p class='hint'>"+zt(UI.catch)+"："+na+"/"+NEED_ST+" "+zt(UI.askn)+" · "+no+"/"+NEED_OB+" "+zt(UI.objn)+"</p>");say(h[0]);};
- $("ct").onclick=function(){if(rd)accuseStart();};
- [].forEach.call(document.querySelectorAll(".lb"),function(b){b.onclick=function(){KAKit.sfx("tap");S.quip=pick(QUIPS);loc(b.dataset.id);};});
- [].forEach.call(document.querySelectorAll(".hot"),function(b){b.onclick=function(){KAKit.sfx("tap");var t=thing(b.dataset.id);if(t.type==="obj")inspect(t);else interview(t);};});
+ $("hp").onclick=function(){var h=hintText();overlay("<p class='nm'>"+th("ducky")+zt("小鴨")+" <span class='en'>Ducky</span></p><p class='txt'>"+zt(h[0])+"</p>"+enl(h[1])+"<p class='hint'>"+zt(UI.catch)+"："+na+"/"+NEED_ST+" "+zt(UI.askn)+" · "+no+"/"+NEED_OB+" "+zt(UI.objn)+"</p>");say(h[0]);};
+ $("ct").onclick=function(){if(rd){stopTick();accuseStart();}};
 }
 function inspect(t){
- var first=!S.ev[t.id];S.ev[t.id]=true;if(first)KAKit.sfx(t.junk?"pop":"ding");S.quip=t.sk||(t.junk?[PIGE,"這個不能吃，也不是線索。","Not edible, and not a clue."]:pick(QUIPS));
- overlay("<p class='nm'>"+t.e+" "+zt(t.name[0])+" <span class='en'>"+esc(t.name[1])+"</span></p><p class='txt'>"+zt(t.zh)+"</p>"+enl(t.en)+"<p class='hint'>"+(t.junk?"🤷 "+zt(UI.junk):"📓 "+zt(UI.found))+"</p>",function(){loc();});
- say(t.zh);
+ var first=!S.ev[t.id];S.ev[t.id]=true;if(first)KAKit.sfx(t.junk?"pop":"ding");S.quip=t.sk||(t.junk?[PIGE,"這個不能吃，也不是線索。","Not edible, and not a clue."]:pick(QUIPS));chrome();
+ S.scr="talk";var chunks=chunkify({zh:t.zh,en:t.en},{force:"n"});
+ player(chunks,{key:"obj:"+t.id+"#",head:"<p class='nm'>"+zt(t.name[0])+" <span class='en'>"+esc(t.name[1])+"</span></p>",onDone:function(){updateHots();hud();var q=S.quip;S.quip=null;if(q)quip(q[0],q[1],q[2]);chrome();}});
 }
 function interview(p){
- S.scr="ask";S.cur=p;
- stage("<p class='nm'>"+p.e+" "+zt(p.name[0])+" <span class='en'>"+esc(p.name[1])+"</span></p><p class='hint'>💬 "+zt(UI.ask)+"</p><div class='asks'>"+asksOf(p).map(function(a){return "<button class='askq hs"+(S.st[p.id+":"+a.id]?" v":"")+"' data-i='"+p.asks.indexOf(a)+"'>"+zt(a.q[0])+(S.en?"<span class='enl'>"+esc(a.q[1])+"</span>":"")+"<span class='spk' data-s=\""+esc(plain(a.q[0]))+"\" role='button' aria-label='Read aloud'>🔊</span></button>";}).join("")+"</div><div id='ans' class='ans'></div><div class='sp2'></div>"+
-  "<div class='row'><button class='btn go' id='bk2'>← "+zt(UI.back)+"</button></div>",whoScene(p.e));
- $("bk2").onclick=function(){S.quip=pick(QUIPS);loc();};
+ S.scr="ask";S.cur=p;clearBubble();var k=wk(p.e);
+ setDock("<p class='nm'>"+th(k)+zt(p.name[0])+" <span class='en'>"+esc(p.name[1])+"</span></p><p class='hint'>"+zt(UI.ask)+"</p><div class='asks'>"+asksOf(p).map(function(a){return "<button class='askq hs"+(S.st[p.id+":"+a.id]?" v":"")+"' data-i='"+p.asks.indexOf(a)+"'>"+zt(a.q[0])+(S.en?"<span class='enl'>"+esc(a.q[1])+"</span>":"")+"<span class='spk' data-s=\""+esc(plain(a.q[0]))+"\" role='button' aria-label='Read aloud'>"+IC_SPK+"</span></button>";}).join("")+"</div><div class='sp2'></div>"+
+  "<div class='row'><button class='btn go' id='bk2'>← "+zt(UI.back)+"</button></div>");
+ $("bk2").onclick=function(){updateHots();hud();chrome();};
  [].forEach.call(document.querySelectorAll(".askq"),function(b){b.onclick=function(e){
   var sp=e.target.closest(".spk");if(sp){say(sp.dataset.s);return;}
-  var a=p.asks[+b.dataset.i],key=p.id+":"+a.id,first=!S.st[key];S.st[key]=true;b.classList.add("v");if(first)KAKit.sfx("ding");chrome();
-  $("ans").innerHTML="<p class='txt'>"+p.e+" 「"+zt(a.a[0])+"」</p>"+enl(a.a[1]);say(a.a[0]);};});
+  var a=p.asks[+b.dataset.i],key=p.id+":"+a.id,first=!S.st[key];S.st[key]=true;if(first)KAKit.sfx("ding");chrome();
+  S.scr="talk";player(chunkify({zh:a.a[0],en:a.a[1]},{force:"b",who:k}),{key:"ans:"+key+"#",onDone:function(){interview(p);}});};});
+}
+function notebook(){
+ var items=[];
+ ALL.forEach(function(t){if(t.type==="obj"&&S.ev[t.id])items.push("<li>"+zt(t.clue[0])+spk(t.clue[0])+(S.en?"<span class='enl'>"+esc(t.clue[1])+"</span>":"")+"</li>");});
+ ALL.forEach(function(t){if(t.type==="person")t.asks.forEach(function(a){if(S.st[t.id+":"+a.id])items.push("<li>"+th(t.e)+zt(t.name[0])+"：「"+zt(a.a[0])+"」"+spk(a.a[0])+(S.en?"<span class='enl'>"+esc(a.a[1])+"</span>":"")+"</li>");});});
+ var per=innerHeight<450?1:innerHeight<700?3:4,pg=0,pages=Math.max(1,Math.ceil(items.length/per));
+ var o=overlay("<div id='nbp'></div><div class='row'><button class='btn sm' id='pv'>◀</button><span class='hint' id='pn'></span><button class='btn sm' id='nx2'>▶</button></div>");
+ function draw(){o.querySelector("#nbp").innerHTML="<ul class='note'>"+(items.slice(pg*per,pg*per+per).join("")||"<li>…</li>")+"</ul>";o.querySelector("#pn").textContent=(pg+1)+" / "+pages;}
+ o.querySelector("#pv").onclick=function(){pg=(pg+pages-1)%pages;draw();};o.querySelector("#nx2").onclick=function(){pg=(pg+1)%pages;draw();};draw();
+}
+function overlay(html,onClose){
+ var o=document.createElement("div");o.className="ov";o.innerHTML="<div class='card'>"+html+"<div class='row'><button class='btn go ok'>"+zt(UI.ok)+" ✓</button></div></div>";
+ o.querySelector(".ok").onclick=function(){o.remove();if(onClose)onClose();};
+ o.addEventListener("click",function(e){var s=e.target.closest(".spk");if(s){e.stopPropagation();say(s.dataset.s);}});
+ $("main").appendChild(o);return o;
+}
+function chrome(){
+ $("ttl").innerHTML=zt(UI.title)+" <span class='en'>Captain Capybara</span>";
+ $("stars").textContent="★ "+S.pts;$("enb").className=S.en?"on":"";
+ $("dots").innerHTML=zt("線索")+" "+nfound()+"/"+TOTAL;
+}
+/* ---------- title ---------- */
+function start(){
+ hlStop();mgClear();stopTick();S.scr="start";S.pts=0;S.ev={};S.st={};S.fb=false;S.loc="club";S.quip=null;S.seen={};S.counted=false;S.mg=null;S.cap=null;S.pl=null;
+ stage("<p class='big'>"+zt(UI.title)+"<br><span class='en'>Captain Capybara</span></p><p class='hint' style='text-align:center'>"+zt("案件")+" 001："+zt("獎盃不見了！")+" <span class='en'>Case 001: The Trophy Is Gone!</span><br>"+zt(UI.hint)+"</p><div class='sp2'></div>"+
+  "<div class='row'><button class='btn go' id='go'>▶ "+bi(UI.start,"Start")+"</button></div>"+
+  "<div class='row'><button class='btn sm' id='vc'>"+IC_SPK+bi(UI.voice,"Voice")+"</button><button class='btn sm' id='rs'>↺ "+zt(UI.reset)+"</button></div>",SC.title,{cls:"pg"});
+ $("go").onclick=function(){KAKit.sfx("pop");runStory(0);};
+ $("vc").onclick=function(){try{KAVoice.picker();}catch(e){}};
+ $("rs").onclick=function(){KAKit.resetGate({kids:[kid],onReset:function(){KD.best=0;KD.solved=0;KD.stars=0;KD.mgBest=0;DB.save();start();}});};
 }
 function choose(cfg,fresh){
  S.scr="choose";if(fresh){S.tries=0;S.last=null;S.fb=false;}S.cfg=cfg;
  var ord;do{ord=shuffle(cfg.items);}while(S.last&&ord.map(function(o){return o.id;}).join("|")===S.last&&ord.length>1);S.last=ord.map(function(o){return o.id;}).join("|");S.order=ord;
- stage("<p class='qtxt'>"+cfg.icon+" "+zt(cfg.q)+" <span class='spq' data-s=\""+esc(plain(cfg.q))+"\" role='button' aria-label='Read aloud'>🔊</span></p>"+enl(cfg.qen)+"<div class='bar' id='bar'><i></i></div>"+
-  "<div class='choices pf' id='cs'>"+ord.map(function(o,i){return "<button class='ch1 lk"+(o.say?" hs":"")+"' data-i='"+i+"'>"+o.html+(S.en&&o.en?"<span class='enl'>"+esc(o.en)+"</span>":"")+(o.say?"<span class='spk' data-s=\""+esc(plain(o.say))+"\" role='button' aria-label='Read aloud'>🔊</span>":"")+"</button>";}).join("")+"</div><p class='fb' id='fb'></p><div class='sp2'></div>"+
-  "<div class='row'><button class='btn sm' id='nb'>📓 "+zt(UI.notes)+"</button><button class='btn go' id='nx' style='display:none'>"+zt(UI.next)+" ▶</button></div>",SC.accuse);
+ stage("<p class='qtxt'>"+zt(cfg.q)+" <span class='spq' data-s=\""+esc(plain(cfg.q))+"\" role='button' aria-label='Read aloud'>"+IC_SPK+"</span></p>"+enl(cfg.qen)+"<div class='bar' id='bar'><i></i></div>"+
+  "<div class='choices pf' id='cs'>"+ord.map(function(o,i){return "<button class='ch1 lk"+(o.say?" hs":"")+"' data-i='"+i+"'>"+o.html+(S.en&&o.en?"<span class='enl'>"+esc(o.en)+"</span>":"")+(o.say?"<span class='spk' data-s=\""+esc(plain(o.say))+"\" role='button' aria-label='Read aloud'>"+IC_SPK+"</span>":"")+"</button>";}).join("")+"</div><p class='fb' id='fb'></p><div class='sp2'></div>"+
+  "<div class='row'><button class='btn sm' id='nb'>"+zt(UI.notes)+"</button><button class='btn go' id='nx' style='display:none'>"+zt(UI.next)+" ▶</button></div>",SC.accuse,{band:[.36,.9],cls:"tall"});
  $("nb").onclick=notebook;
  document.querySelector(".qtxt .spq").onclick=function(){say(cfg.q);};
  $("cs").onclick=function(e){var sp=e.target.closest(".spk");if(sp){e.stopPropagation();say(sp.dataset.s);return;}var b=e.target.closest(".ch1");if(b)pickC(+b.dataset.i,b);};
@@ -448,7 +548,7 @@ function choose(cfg,fresh){
 }
 function pickC(i,btn){
  if(S.fb)return;var cfg=S.cfg;
- if(S.locked){toast("🔍 "+bi(UI.first,"Think first! Check your notebook."));shakeIt(btn);KAKit.sfx("buzz");return;}
+ if(S.locked){toast(bi(UI.first,"Think first! Check your notebook."));shakeIt(btn);KAKit.sfx("buzz");return;}
  var given=S.order[i],ok=cfg.good.indexOf(given.id)>=0;S.tries++;
  try{KA.answer({q:cfg.qid+" / "+plain(cfg.q),qid:"c4-"+cfg.qid,given:given.id,expected:cfg.good.join("/"),correct:ok,tryNo:S.tries,topic:"deduction-zh"});}catch(e){}
  if(ok){S.pts+=KAKit.score(S.tries);doneC(true,given);return;}
@@ -459,16 +559,16 @@ function doneC(ok,given){
  S.fb=true;var cfg=S.cfg;$("cs").classList.add("done");var cs=$("cs").children,first=null;
  for(var i=0;i<cs.length;i++){cs[i].classList.remove("lk");cs[i].disabled=true;if(cfg.good.indexOf(S.order[i].id)>=0){cs[i].classList.add("ok");if(!first)first=S.order[i];}}
  KAKit.sfx(ok?"win":"pop");if(ok)toast(cheerHTML("ok"));
- $("fb").innerHTML=ok?("🌟 "+zt(cfg.okmsg)+" +"+KAKit.score(S.tries)):("📖 "+zt(UI.clue+cfg.reveal));
+ $("fb").innerHTML=ok?("★ "+zt(cfg.okmsg)+" +"+KAKit.score(S.tries)):(zt(UI.clue+cfg.reveal));
  $("nb").style.display="none";$("nx").style.display="";$("nx").onclick=function(){cfg.next(ok?given:first);};chrome();
 }
 function accuseStart(){
- var A=[["🐻","小熊","Bear","bear"],["🐰","兔兔","Rabbit","rabbit"],["🦊","小狐","Fox","fox"],["🐸","小青","Frog","frog"]];
- choose({qid:"culprit",icon:"🕵️",q:UI.q1,qen:"Who took the trophy?",lock:5000,good:["frog"],okmsg:"你抓到犯人了！",
+ var A=[["小熊","Bear","bear"],["兔兔","Rabbit","rabbit"],["小狐","Fox","fox"],["小青","Frog","frog"]];
+ choose({qid:"culprit",icon:"",q:UI.q1,qen:"Who took the trophy?",lock:5000,good:["frog"],okmsg:"你抓到犯人了！",
   reveal:"濕腳印又寬又扁，腳趾中間有薄皮。只有小青的腳是這樣。",
-  items:A.map(function(a){return {id:a[3],html:"<span class='si'>"+a[0]+"</span> "+zt(a[1]),en:a[2]};}),next:lieStep},true);
+  items:A.map(function(a){return {id:a[2],html:th(a[2])+zt(a[0]),en:a[1]};}),next:lieStep},true);
 }
-function stmts(){var r=[];ALL.forEach(function(t){if(t.type==="person")t.asks.forEach(function(a){if(S.st[t.id+":"+a.id])r.push({id:t.id+":"+a.id,html:t.e+" 「"+zt(a.a[0])+"」",en:a.a[1],say:a.a[0]});});});return r;}
+function stmts(){var r=[];ALL.forEach(function(t){if(t.type==="person")t.asks.forEach(function(a){if(S.st[t.id+":"+a.id])r.push({id:t.id+":"+a.id,html:th(t.who||t.e)+" 「"+zt(a.a[0])+"」",en:a.a[1],say:a.a[0]});});});return r;}
 function lieStep(){
  var opts=lieOptions(),all=stmts(),good=all.filter(function(x){return opts.indexOf(x.id)>=0;}),rest=shuffle(all.filter(function(x){return opts.indexOf(x.id)<0;}));
  var items=good.concat(rest).slice(0,Math.max(good.length,4));
@@ -478,31 +578,30 @@ function lieStep(){
 function evStep(){
  var goodIds=LIE[S.lie].filter(function(e){return S.ev[e];}),found=ALL.filter(function(t){return t.type==="obj"&&S.ev[t.id];});
  var good=found.filter(function(t){return goodIds.indexOf(t.id)>=0;}),rest=shuffle(found.filter(function(t){return goodIds.indexOf(t.id)<0;}));
- var items=good.slice(0,2).concat(rest).slice(0,4).map(function(t){return {id:t.id,html:"<span class='si'>"+t.e+"</span> "+zt(t.clue[0]),en:t.clue[1],say:t.clue[0]};});
+ var items=good.slice(0,2).concat(rest).slice(0,4).map(function(t){return {id:t.id,html:zt(t.clue[0]),en:t.clue[1],say:t.clue[0]};});
  choose({qid:"proof",icon:"🧩",q:UI.q3,qen:"Which evidence shows he did not tell the truth?",lock:Math.round(3000+items.length*1500),good:goodIds,okmsg:UI.evok,
   reveal:S.lie==="frog:w"?"手套是乾的，池塘邊的泥巴也沒有新腳印。":"小房子裡有又寬又扁、趾間有薄皮的濕腳印。",items:items,next:function(){runReveal(0);}},true);
 }
 function result(){
  S.scr="result";var max=6;
  if(!S.counted){S.counted=true;KD.best=Math.max(KD.best,S.pts);KD.solved=(KD.solved||0)+1;KD.stars=KD.best;DB.save();KAKit.sfx("win");}
- var mg=S.mg!=null?"<p class='fb' style='text-align:center'>🧤 "+zt(UI.mg)+" "+S.mg+" / "+MG.shots+"</p>":"";
- stage("<p class='big'>🕵️ "+zt(UI.solved)+"</p><p class='fb' style='text-align:center'>⭐ "+S.pts+" / "+max+" &nbsp; 🔎 "+nfound()+"/"+TOTAL+"</p>"+mg+"<p class='hint' style='text-align:center'>"+bi(UI.soon,"Case 2 is coming soon.")+"</p><div class='sp2'></div>"+
-  "<div class='row'><button class='btn' id='mgb' style='flex:1'>🧤 "+zt(UI.mg)+"</button><button class='btn' id='re' style='flex:1'>↺ "+zt(UI.again2)+"</button></div><div class='row'><a class='btn go' href='../../../index.html' style='text-decoration:none;text-align:center'>"+zt(UI.arcade)+"</a></div>",SC.reveal);
+ var mg=S.mg!=null?"<p class='fb' style='text-align:center'>"+zt(UI.mg)+" "+S.mg+" / "+MG.shots+"</p>":"";
+ stage("<p class='big'>"+zt(UI.solved)+"</p><p class='fb' style='text-align:center'>★ "+S.pts+" / "+max+" &nbsp; "+zt("線索")+" "+nfound()+"/"+TOTAL+"</p>"+mg+"<p class='hint' style='text-align:center'>"+bi(UI.soon,"Case 2 is coming soon.")+"</p><div class='sp2'></div>"+
+  "<div class='row'><button class='btn' id='mgb' style='flex:1'>"+zt(UI.mg)+"</button><button class='btn' id='re' style='flex:1'>↺ "+zt(UI.again2)+"</button></div><div class='row'><a class='btn go' href='../../../index.html' style='text-decoration:none;text-align:center'>"+zt(UI.arcade)+"</a></div>",SC.reveal,{band:[.36,.9],cls:"tall"});
  $("re").onclick=function(){start();};
  $("mgb").onclick=function(){miniStart();};
 }
-/* ---------- case 001 mini-game: 小青守門 (read the sign, send Frog the right way) ---------- */
-var MG={shots:5,kt:[3400,2900,2500,2100,1800],fl:900,Z:{L:{w:"左",en:"left",x:22,ar:"⬅️"},M:{w:"中",en:"middle",x:50,ar:"⬆️"},R:{w:"右",en:"right",x:78,ar:"➡️"}}};
+var MG={shots:5,kt:[3400,2900,2500,2100,1800],fl:900,Z:{L:{w:"左",en:"left",x:22,ar:"◀"},M:{w:"中",en:"middle",x:50,ar:"▲"},R:{w:"右",en:"right",x:78,ar:"▶"}}};
 var MT=[];function mgClear(){MT.forEach(clearTimeout);MT=[];}
 function mgLater(f,ms){MT.push(setTimeout(function(){if(S.scr==="mini")f();},ms));}
 function miniStart(){mgClear();var K=["L","M","R"];S.mini={seq:shuffle(K.concat([pick(K),pick(K)])),i:0,saves:0,picked:null,res:[]};runMini();}
 function runMini(){
  mgClear();S.scr="mini";var M=S.mini,k=M.seq[M.i],Z=MG.Z[k];M.picked=null;M.over=false;
- var scene="<div class='scene pitch'><div class='goal' id='goal'></div><span class='mg gk' id='gk' style='left:50%;top:46%;--z:2.6'>🐸<small>🧤</small></span><span class='mg kk' id='kk' style='left:50%;top:92%;--z:2'>🐰</span><span class='mg' id='ball' style='left:50%;top:78%;--z:1.1'>⚽</span><span class='mg fx' id='fx' style='left:50%;top:36%;--z:2.6'></span></div>";
+ var scene="<div class='scene pitch'><div class='goal' id='goal'></div><img class='mg gk' id='gk' src='assets/art/frog.webp' alt='' style='left:50%;top:46%'><img class='mg kk' id='kk' src='assets/art/rabbit.webp' alt='' style='left:50%;top:92%'><svg class='mg' id='ball' viewBox='0 0 40 40' style='left:50%;top:78%'><circle cx='20' cy='20' r='18' fill='#fff' stroke='#3b3350' stroke-width='2.5'/><path d='M20 11l8 6-3 9h-10l-3-9z' fill='#3b3350'/></svg><span class='mg fx' id='fx' style='left:50%;top:36%'></span></div>";
  var dots=[0,1,2,3,4].map(function(j){return "<b class='"+(j<M.res.length?(M.res[j]?"y":"n"):j===M.i?"c":"")+"'></b>";}).join("");
- stage("<div class='row mgh'><span class='nm'>🧤 "+zt(UI.mg)+"</span><span class='dts'>"+dots+"</span><button class='btn sm' id='skp'>"+zt(UI.skip)+" ⏭</button></div>"+
+ stage("<div class='row mgh'><span class='nm'>"+zt(UI.mg)+"</span><span class='dts'>"+dots+"</span><button class='btn sm' id='skp'>"+zt(UI.skip)+"</button></div>"+
   "<div class='sign' id='sign'>"+zt(Z.w)+(S.en?" <span class='en'>"+Z.en+"</span>":"")+"</div><div class='bar' id='bar'><i></i></div>"+
-  "<div class='zones' id='zs'>"+["L","M","R"].map(function(q){return "<button class='btn zb' data-k='"+q+"' aria-label='"+MG.Z[q].en+"'>"+MG.Z[q].ar+"</button>";}).join("")+"</div><p class='fb' id='fb'>&nbsp;</p>",null,scene);
+  "<div class='zones' id='zs'>"+["L","M","R"].map(function(q){return "<button class='btn zb' data-k='"+q+"' aria-label='"+MG.Z[q].en+"'>"+MG.Z[q].ar+"</button>";}).join("")+"</div><p class='fb' id='fb'>&nbsp;</p>",null,{raw:scene,cls:"mini"});
  var bar=$("bar").querySelector("i");bar.style.transition="width "+MG.kt[M.i]+"ms linear";void bar.offsetWidth;bar.style.width="100%";
  $("skp").onclick=function(){mgClear();miniEnd(false);};
  $("zs").onclick=function(e){var b=e.target.closest(".zb");if(!b||M.picked||M.over)return;M.picked=b.dataset.k;KAKit.sfx("tap");b.classList.add("pk");
@@ -512,7 +611,7 @@ function runMini(){
   mgLater(function(){
    var ok=M.picked===k;M.over=true;M.res.push(ok);if(ok)M.saves++;
    try{KA.answer({q:"mg1 "+Z.w,qid:"mg1-"+M.i,given:M.picked||"none",expected:k,correct:ok,tryNo:1,topic:"reading-left-right"});}catch(e){}
-   var fx=$("fx");fx.style.left=Z.x+"%";fx.textContent=ok?"✨🧤":"💥";fx.classList.add("on");if(!ok)$("goal").classList.add("in");
+   var fx=$("fx");fx.style.left=Z.x+"%";fx.textContent=ok?"撲到！":"進球…";fx.classList.add("on");if(!ok)$("goal").classList.add("in");
    KAKit.sfx(ok?"ding":"buzz");$("fb").innerHTML=M.picked||ok?cheerHTML(ok?"save":"goal"):"⏰ "+zt("來{不|ㄅㄨˋ}及了！");
    [].forEach.call(document.querySelectorAll(".dts b"),function(d,j){if(j===M.i)d.className=ok?"y":"n";});
    mgLater(function(){if(M.i<MG.shots-1){M.i++;runMini();}else miniEnd(true);},1500);
@@ -524,26 +623,26 @@ function miniEnd(played){
  S.scr="miniend";result();
 }
 $("enb").onclick=function(){S.en=!S.en;KD.settings=KD.settings||{};KD.settings.en=S.en;DB.save();var sc=S.scr;
- if(sc==="loc")loc();else if(sc==="start")start();else if(sc==="result")result();else if(sc==="ask")interview(S.cur);else if(sc==="choose")choose(S.cfg,false);else chrome();};
+ if(sc==="loc")loc();else if(sc==="start")start();else if(sc==="result")result();else if(sc==="ask")interview(S.cur);else if(sc==="choose")choose(S.cfg,false);else if((sc==="page"||sc==="talk")&&S.pl&&S.pl.show)S.pl.show();else chrome();};
 window.__test={
- state:function(){return {mini:S.mini?{i:S.mini.i,saves:S.mini.saves,target:S.mini.seq[S.mini.i],res:S.mini.res.length}:null,mg:S.mg,screen:S.scr,found:nfound(),ready:ready(),tries:S.tries,pts:S.pts,locked:S.locked,fb:S.fb,en:S.en,ov:!!document.querySelector(".ov")};},
+ state:function(){return {mini:S.mini?{i:S.mini.i,saves:S.mini.saves,target:S.mini.seq[S.mini.i],res:S.mini.res.length}:null,mg:S.mg,screen:S.scr,room:S.loc,found:nfound(),ready:ready(),tries:S.tries,pts:S.pts,locked:S.locked,fb:S.fb,en:S.en,ov:!!document.querySelector(".ov")};},
  skipLock:unlockNow,setEn:function(v){S.en=!!v;},
- go:function(w){hlStop();mgClear();
+ go:function(w){hlStop();mgClear();stopTick();
   function fill(){ALL.forEach(function(t){if(t.type==="obj")S.ev[t.id]=true;else t.asks.forEach(function(a){S.st[t.id+":"+a.id]=true;});});}
   if(w==="start")start();else if(w==="story")runStory(0);else if(w==="story-last")runStory(STORY.length-1);else if(w==="meet")runMeet(0);
-  else if(w==="loc"){loc("club");}else if(w==="ask"){interview(thing("coach"));}
+  else if(w==="loc"){S.cap=null;loc("club");}else if(/^loc:/.test(w)){S.cap=null;loc(w.slice(4));}else if(w==="ask"){S.cap=null;loc("club");interview(thing("coach"));}
   else if(w==="accuse"){fill();accuseStart();}else if(w==="lie"){fill();lieStep();}else if(w==="proof"){fill();S.lie="frog:w";evStep();}
   else if(w==="reveal")runReveal(0);else if(w==="reveal-last")runReveal(REVEAL.length-1);else if(w==="mini")miniStart();else if(w==="result"){S.pts=5;S.mg=4;result();}},
  solve:function(){
   var ov=document.querySelector(".ov .ok");if(ov){ov.click();return;}
   if(S.scr==="start"){$("go").click();return;}
   if(S.locked)unlockNow();
-  if(S.scr==="page"){$("nx").click();return;}
+  if(S.scr==="page"||S.scr==="talk"){$("nx").click();return;}
+  if(S.scr==="fade")return;
   if(S.scr==="loc"){
    if(ready()){$("ct").click();return;}
-   var hs=[].filter.call(document.querySelectorAll(".hot"),function(h){return !h.classList.contains("v");});
-   if(hs.length){hs[0].click();return;}
-   for(var i=0;i<LOCS.length;i++){var L=LOCS[i];if(L.things.some(function(t){return vis(t)&&(t.type==="obj"?!S.ev[t.id]:!askedAll(t));})){document.querySelector(".lb[data-id='"+L.id+"']").click();return;}}
+   for(var i=0;i<LOCS.length;i++){var L=LOCS[i];var t=L.things.filter(function(t){return vis(t)&&(t.type==="obj"?!S.ev[t.id]:!askedAll(t));})[0];
+    if(t){if(L.id!==S.loc){loc(L.id,[60,80]);return;}stopTick();var p=POS[t.id];S.cap.x=p[0];S.cap.y=p[1]+8;if(t.type==="obj")inspect(t);else interview(t);return;}}
    return;}
   if(S.scr==="mini"){var M=S.mini;if(M&&!M.picked&&!M.over){var zb=document.querySelector(".zb[data-k='"+M.seq[M.i]+"']");if(zb)zb.click();}return;}
   if(S.scr==="ask"){var q=document.querySelector(".askq:not(.v)");if(q){q.click();return;}$("bk2").click();return;}
@@ -552,6 +651,7 @@ window.__test={
  wrong:function(){if(S.locked)unlockNow();var k=S.order.findIndex(function(o){return S.cfg.good.indexOf(o.id)<0;});$("cs").children[k].click();}
 };
 start();
+
 })();
 </script>
 </body>
