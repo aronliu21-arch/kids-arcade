@@ -148,6 +148,10 @@ html,body{margin:0;height:100%;overflow:hidden;background:#3d3652;font-family:sy
 @keyframes mshk{25%{translate:-4% 0}75%{translate:4% 0}}
 @keyframes mtrm{50%{translate:1.5% 0}}
 @keyframes mslp{0%,100%{rotate:0deg}50%{rotate:-7deg}}
+.wd.zm .ac,.wd.zm .ex,.wd.zm .ob:not(.sel){opacity:0;pointer-events:none}
+.wd.zm .ac.cap{opacity:0}
+.wd.zm .ob.sel{pointer-events:none}.wd.zm .ob.sel .rg{inset:-30%;border-width:5px}
+.wd.zm .ob.sel .it{width:170px;height:170px}.wd.zm .ob.sel .pl{display:none}
 @media (prefers-reduced-motion:reduce){.ac img,.ob .rg,.ac.pp::after{animation:none!important}.shake{animation:none}.bar i{transition:none!important}}
 /* mini-game */
 .scene.pitch{position:absolute;inset:0;background:linear-gradient(#a9c4de 0 16%,#7fae6a 16% 100%)}
@@ -178,7 +182,7 @@ img.mg{width:auto;filter:drop-shadow(0 3px 2px #0004)}
  <div id="main"></div>
 </div>
 <div id="orient">Best with your phone upright ↻</div>
-<div id="kaVer" data-v="5.4" data-d="2026-12-08">v5.4 · 2026-12-08</div>
+<div id="kaVer" data-v="5.5" data-d="2026-12-08">v5.5 · 2026-12-08</div>
 <script src="../../../kit.js"></script>
 <script src="../../../voice.js"></script>
 <script src="../../../tracker.js" data-game="detective-reader"></script>
@@ -389,7 +393,7 @@ function clearMood(){[].forEach.call(document.querySelectorAll(".ac[class*=mo-]"
 function applyMood(c){clearMood();var m=moodOf(c.zh);if(!m)return;var k=c.who?wk(c.who):nameIn(plain(c.zh));if(!k)return;var a=actorEl(k);if(a)a.classList.add("mo-"+m);}
 function worldHTML(sc,inner){if(sc.html)return "<div class='wd tr' id='wd'>"+sc.html()+"</div>";return "<div class='wd' id='wd'><img class='rm' src='assets/art/"+sc.room+".webp' alt='' draggable='false'>"+(sc.c||[]).map(function(c){return actorHTML(c);}).join("")+(inner||"")+"</div>";}
 function fit(){var v=$("vw"),w=$("wd");if(!v||!w)return;var vw=v.clientWidth,vh=v.clientHeight,W,H,top;
- var fc=S.sc&&S.sc.focus;if(fc){W=vw*fc[2];H=W*.75;w.style.width=W+"px";w.style.height=H+"px";w.style.left=(vw/2-W*fc[0])+"px";w.style.top=(vh/2-H*fc[1])+"px";return;}
+ var fc=S.sc&&S.sc.focus;if(fc){W=vw*fc[2];H=W*.75;w.style.width=W+"px";w.style.height=H+"px";w.style.left=Math.min(0,Math.max(vw-W,vw/2-W*fc[0]))+"px";w.style.top=Math.min(0,Math.max(vh-H,vh/2-H*fc[1]))+"px";return;}
  if(V.band){var b=V.band;H=vh/(b[1]-b[0]);W=H*4/3;W=Math.max(vw*1.05,Math.min(vw*1.5,W));H=W*.75;top=vh/2-H*(b[0]+b[1])/2;top=Math.max(vh-H,Math.min(0,top));}
  else{W=Math.min(vw*(V.zoom||1.3),vh*4/3*1.1);H=W*.75;top=(vh-H)/2;}
  w.style.width=W+"px";w.style.height=H+"px";w.style.left=(vw-W)/2+"px";w.style.top=top+"px";}
@@ -407,7 +411,9 @@ function bubble(k,html,small){var b=$("bub");if(!b)return;k=wk(k)||"captain";var
  b.innerHTML="<div class='bb"+(small?" sm":"")+"' id='bb'><span class='tag' style='background:"+CH[k].c+"'>"+cname(k)+(S.en?" <span class='en'>"+esc(CH[k].n[1])+"</span>":"")+"</span>"+html+"<i class='tail'></i></div>";
  var bb=$("bb"),vr=$("vw").getBoundingClientRect(),ar=a.getBoundingClientRect(),bw=bb.offsetWidth,bh=bb.offsetHeight,cx=ar.left+ar.width/2-vr.left,
   left=Math.max(6,Math.min(vr.width-bw-6,cx-bw/2)),top=ar.top-vr.top-bh-12;if(top<12)top=12;
- bb.style.left=left+"px";bb.style.top=top+"px";bb.querySelector(".tail").style.left=Math.max(18,Math.min(bw-18,cx-left))+"px";bb.style.visibility="visible";return bb;}
+ bb.style.left=left+"px";bb.style.top=top+"px";bb.querySelector(".tail").style.left=Math.max(18,Math.min(bw-18,cx-left))+"px";
+ if(document.querySelector(".wd.zm")){bb.style.left=Math.max(6,(vr.width-bw)/2)+"px";bb.style.top="10px";bb.querySelector(".tail").style.display="none";}
+ bb.style.visibility="visible";return bb;}
 function quip(k,zh,en){clearTimeout(V.qt);bubble(k,"<p class='txt'>"+zt(zh)+"</p>"+enl(en),true);var bb=$("bb");if(bb)bb.onclick=clearBubble;V.qt=setTimeout(clearBubble,5600);}
 /* ---------- chunking: long text becomes short pieces; quotes are bubbles, the rest is narration ---------- */
 var NAMES=[["水豚探長","captain"],["探長","captain"],["小豬","piggy"],["小鴨","ducky"],["教練","coach"],["小熊","bear"],["兔兔","rabbit"],["小狐","fox"],["小青","frog"],["青蛙","frog"],["阿姨","auntie"]];
@@ -473,16 +479,17 @@ function startTick(){V.on=true;cancelAnimationFrame(V.raf);V.last=performance.no
 function stopTick(){V.on=false;cancelAnimationFrame(V.raf);clearInterval(V.roam);V.tgt=null;V.done=null;}
 function walkTo(x,y,fn){var p=clampFloor(x,y);V.tgt=p;V.done=fn||null;clearBubble();if(Math.abs(S.cap.x-p.x)+Math.abs(S.cap.y-p.y)<1.5){V.tgt=null;V.done=null;if(fn)fn();}}
 function faceTo(x){S.cap.fl=x<S.cap.x;place(S.cap,V.el.cap,false);}
+var LS=.68; /* cast size in explorable rooms, so the map reads bigger */
 function hotsHTML(L){var h="";
  L.things.filter(vis).forEach(function(t){var p=POS[t.id],done=t.type==="obj"?S.ev[t.id]:askedAll(t);
-  if(t.type==="person")h+=actorHTML([wk(t.e),p[0],p[1]],{tag:"button",cls:"pp"+(done?" v":""),id:t.id,extra:"<span class='pl'>"+zt(t.name[0])+"</span>"+(done?"<b class='ck'>✓</b>":"")});
+  if(t.type==="person")h+=actorHTML([wk(t.e),p[0],p[1],LS],{tag:"button",cls:"pp"+(done?" v":""),id:t.id,extra:"<span class='pl'>"+zt(t.name[0])+"</span>"+(done?"<b class='ck'>✓</b>":"")});
   else h+="<button class='ob"+(done?" v":"")+"' data-id='"+t.id+"' style='left:"+p[0]+"%;top:"+p[1]+"%'><span class='rg'></span><img class='it' src='assets/art/i_"+t.id+".webp' alt='' draggable='false' onload=\"this.parentNode.classList.add('hi')\" onerror=\"this.remove()\"><span class='pl'>"+zt(t.name[0])+"</span>"+(done?"<b class='ck'>✓</b>":"")+"</button>";});
  (EXITS[L.id]||[]).forEach(function(e,i){h+="<button class='ex' data-i='"+i+"' style='left:"+e.x+"%;top:"+e.y+"%'>"+zt(e.t[0])+" ▸</button>";});
  return h;}
 function loc(id,at){
  hlStop();mgClear();clearTimeout(S.lt);S.locked=false;S.scr="loc";if(id)S.loc=id;var L=LOCS.filter(function(l){return l.id===S.loc;})[0],R=ROOMS[S.loc];
  if(at||!S.cap){var a=clampFloor(at?at[0]:60,at?at[1]:80);S.cap={x:a.x,y:a.y,fl:false};S.sd={piggy:{x:a.x-7,y:a.y+2},ducky:{x:a.x-12,y:a.y+4}};}
- var inner=hotsHTML(L)+actorHTML([ "captain",S.cap.x,S.cap.y],{cls:"cap",id:"cap"})+actorHTML(["piggy",S.sd.piggy.x,S.sd.piggy.y],{cls:"sd",id:"piggy"})+actorHTML(["ducky",S.sd.ducky.x,S.sd.ducky.y],{cls:"sd",id:"ducky"});
+ var inner=hotsHTML(L)+actorHTML([ "captain",S.cap.x,S.cap.y,LS],{cls:"cap",id:"cap"})+actorHTML(["piggy",S.sd.piggy.x,S.sd.piggy.y,LS],{cls:"sd",id:"piggy"})+actorHTML(["ducky",S.sd.ducky.x,S.sd.ducky.y,LS],{cls:"sd",id:"ducky"});
  stop2();stage("",{room:S.loc,c:[]},{inner:inner,cls:"lc"});
  V.el={cap:document.querySelector("#wd .ac.cap"),piggy:document.querySelector("#wd .ac[data-id=piggy]"),ducky:document.querySelector("#wd .ac[data-id=ducky]")};
  $("wd").onclick=function(e){if(S.scr!=="loc")return;var r=this.getBoundingClientRect();walkTo((e.clientX-r.left)/r.width*100,(e.clientY-r.top)/r.height*100);};
@@ -520,10 +527,12 @@ function hud(){
  $("hp").onclick=function(){var h=hintText();overlay("<p class='nm'>"+th("ducky")+zt("小鴨")+" <span class='en'>Ducky</span></p><p class='txt'>"+zt(h[0])+"</p>"+enl(h[1])+"<p class='hint'>"+zt(UI.catch)+"："+na+"/"+NEED_ST+" "+zt(UI.askn)+" · "+no+"/"+NEED_OB+" "+zt(UI.objn)+"</p>");say(h[0]);};
  $("ct").onclick=function(){if(rd){stopTick();accuseStart();}};
 }
+function zoomIn(t){var w=$("wd"),p=POS[t.id];if(!w||!p||!S.sc||t.type!=="obj")return;S.sc.focus=[p[0]/100,p[1]/100,2.7];w.classList.add("zm");[].forEach.call(w.querySelectorAll(".ob"),function(b){b.classList.toggle("sel",b.dataset.id===t.id);});fit();}
+function zoomOut(){var w=$("wd");if(S.sc)delete S.sc.focus;if(w){w.classList.remove("zm");[].forEach.call(w.querySelectorAll(".ob.sel"),function(b){b.classList.remove("sel");});}fit();}
 function inspect(t){
  var first=!S.ev[t.id];S.ev[t.id]=true;if(first)KAKit.sfx(t.junk?"pop":"ding");S.quip=t.sk||(t.junk?[PIGE,"這個不能吃，也不是線索。","Not edible, and not a clue."]:pick(QUIPS));chrome();
- S.scr="talk";var chunks=chunkify({zh:t.zh,en:t.en},{force:"n"});
- player(chunks,{key:"obj:"+t.id+"#",head:"<p class='nm'>"+zt(t.name[0])+" <span class='en'>"+esc(t.name[1])+"</span></p>",onDone:function(){updateHots();hud();var q=S.quip;S.quip=null;if(q)quip(q[0],q[1],q[2]);chrome();}});
+ S.scr="talk";stopTick();zoomIn(t);var chunks=chunkify({zh:t.zh,en:t.en},{force:"b",who:"captain"});
+ player(chunks,{key:"obj:"+t.id+"#",head:"<p class='nm'>"+zt(t.name[0])+" <span class='en'>"+esc(t.name[1])+"</span></p>",onDone:function(){zoomOut();startTick();updateHots();hud();var q=S.quip;S.quip=null;if(q)quip(q[0],q[1],q[2]);chrome();}});
 }
 function interview(p){
  S.scr="ask";S.cur=p;clearBubble();var k=wk(p.e);
