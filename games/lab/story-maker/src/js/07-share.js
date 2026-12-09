@@ -86,7 +86,7 @@ async function bookMovie(V,onProg){const mime=vidMime();if(!mime)throw new Error
       while(!done&&Date.now()-t0<90000)await wait(100);await wait(pg.steps.length?1200:2500)}
     stopStage();stc=null;mode='end';SFX('tada');await wait(2500)}
   finally{alive=false;cancelAnimationFrame(raf);stopStage();host.remove();try{OUTN().disconnect(dest)}catch(e){}}
-  await new Promise(r=>{rec.onstop=r;rec.stop()});stream.getTracks().forEach(t=>t.stop());
+  await new Promise(r=>{rec.onstop=r;setTimeout(r,12000);try{rec.requestData()}catch(e){}try{rec.stop()}catch(e){r()}});stream.getTracks().forEach(t=>t.stop());
   const type=mime.split(';')[0];return{blob:new Blob(chunks,{type}),name:fileBase()+(type==='video/mp4'?'.mp4':'.webm')}}
 // v3.15: several books in a row — each movie is made, then sent to its author's album; a summary at the end
 async function batchPhotos(ids){if(!ids.length)return;const V=$('gpPrev');V.width=960;V.height=720;const res=[];let stop=false,lock=null;

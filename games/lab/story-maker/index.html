@@ -217,7 +217,7 @@ button:focus-visible,.cell:focus-visible{outline:4px solid #1c7ed6;outline-offse
 <script src="../../../savepic.js"></script>
 <script src="../../../voice.js"></script>
 <script src="../../../mp4fix.js?v=3.9"></script>
-<script src="../../../gphotos.js?v=3.9"></script>
+<script src="../../../gphotos.js?v=3.10"></script>
 <script>const PAGE_SRC=window.BOOK_EMBED?'':'<!DOCTYPE html>\n'+document.documentElement.outerHTML;
 
 {
@@ -227,6 +227,7 @@ const MOVES=[['wander','🚶 Wander 走來走去'],['bounce','🦘 Bounce 原地
 const reduced=matchMedia('(prefers-reduced-motion: reduce)').matches;
 const rand=(a,b)=>a+Math.random()*(b-a),clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
 const stickers={};
+// v3.19: batch Google Photos no longer hangs on "The End" (movie recorder stop has a 12 s fallback); uploader gets stall timeouts and reports a full device
 // v3.18: stickers cache capped (was unbounded: every redrawn character kept its old canvas + data-URL key all session)
 function stickerTrim(){const ks=Object.keys(stickers);if(ks.length<=12)return;const now=performance.now();
   ks.sort((a,b)=>stickers[a].t-stickers[b].t).slice(0,ks.length-12).forEach(k=>{const o=stickers[k];if(now-o.t>5000){if(o.c)freeCanvas(o.c);o.c=null;o.ready=false;delete stickers[k]}})}
@@ -314,7 +315,7 @@ const spriteOf=(a,media)=>a.txt!=null?textSticker(a.txt,a.col):a.img?sticker(((m
 /* ---- one audio output for everything (so the book movie can record voices + sounds) ---- */
 let OUT=null;function ACX(){AC=AC||new (window.AudioContext||window.webkitAudioContext)();if(AC.state==='suspended')AC.resume();return AC}
 function OUTN(){ACX();if(!OUT){OUT=AC.createGain();OUT.connect(AC.destination)}return OUT}
-const VERSION='v3.18';
+const VERSION='v3.19';
 let book=null,dirty=false;
 
 // story steps → groups that start together (step.with joins the step before)
@@ -1199,7 +1200,7 @@ async function bookMovie(V,onProg){const mime=vidMime();if(!mime)throw new Error
       while(!done&&Date.now()-t0<90000)await wait(100);await wait(pg.steps.length?1200:2500)}
     stopStage();stc=null;mode='end';SFX('tada');await wait(2500)}
   finally{alive=false;cancelAnimationFrame(raf);stopStage();host.remove();try{OUTN().disconnect(dest)}catch(e){}}
-  await new Promise(r=>{rec.onstop=r;rec.stop()});stream.getTracks().forEach(t=>t.stop());
+  await new Promise(r=>{rec.onstop=r;setTimeout(r,12000);try{rec.requestData()}catch(e){}try{rec.stop()}catch(e){r()}});stream.getTracks().forEach(t=>t.stop());
   const type=mime.split(';')[0];return{blob:new Blob(chunks,{type}),name:fileBase()+(type==='video/mp4'?'.mp4':'.webm')}}
 // v3.15: several books in a row — each movie is made, then sent to its author's album; a summary at the end
 async function batchPhotos(ids){if(!ids.length)return;const V=$('gpPrev');V.width=960;V.height=720;const res=[];let stop=false,lock=null;
@@ -1308,6 +1309,6 @@ $('intro').addEventListener('click',()=>{if(running)endIntro()});
 }
 </script>
 <script src="../../../tracker.js" data-game="story-maker"></script>
-<div id="kaVer" data-v="3.18" data-d="2026-12-02" style="position:fixed;left:8px;bottom:6px;z-index:2147483000;pointer-events:none;font:700 11px/1.2 system-ui,sans-serif;color:#000;opacity:.7;background:#fffc;padding:3px 8px;font-size:12px;border-radius:999px">v3.18 · 2026-12-02</div>
+<div id="kaVer" data-v="3.19" data-d="2026-12-08" style="position:fixed;left:8px;bottom:6px;z-index:2147483000;pointer-events:none;font:700 11px/1.2 system-ui,sans-serif;color:#000;opacity:.7;background:#fffc;padding:3px 8px;font-size:12px;border-radius:999px">v3.19 · 2026-12-08</div>
 </body>
 </html>

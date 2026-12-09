@@ -25,7 +25,7 @@ Regenerate with `python3 tools/gen-game-registry.py`. Profiles: nora, lucas, mil
 | Piano Pals | `games/lab/piano/` | nora, lucas, tester | v3.36 (2026-12-03) | src/ + build.py (edit src/, then rebuild) |
 | Song Blocks | `games/lab/song-blocks/` | tester | v1.0 (2026-11-24) | single file |
 | Story Maker Classic | `games/lab/story-maker-classic/` | tester | v1.14 (2026-11-29) | src/ + build.py (edit src/, then rebuild) |
-| Story Maker | `games/lab/story-maker/` | nora, lucas, milo | v3.18 (2026-12-02) | src/ + build.py (edit src/, then rebuild) |
+| Story Maker | `games/lab/story-maker/` | nora, lucas, milo | v3.19 (2026-12-08) | src/ + build.py (edit src/, then rebuild) |
 | Nora's Wand Academy | `games/lab/wand-art/` | nora | v2.18 (2026-12-04) | src/ + build.py (edit src/, then rebuild) |
 | Life Skills Club | `games/life-skills/` | tester | v1.2 (2026-11-25) | single file |
 | Lucas's Wand Academy | `games/lucas-wand/` | lucas | v1.26 (2026-12-04) | src/ + build.py (edit src/, then rebuild) |

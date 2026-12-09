@@ -3,6 +3,8 @@
 Format: `YYYY-MM-DD | AI | game (folder) | version | what changed | tested how`
 Entries before 2026-12-08 are a rough reconstruction from Claude chat summaries; the current versions are in GAMES.md and the exact history is in `git log`.
 
+2026-12-08 | Claude | Story Maker (games/lab/story-maker) | v3.19 | Batch Google Photos upload stalled on book 1 at "The End" with a full movie bar (iPad never fired the recorder's stop event): stop now has a 12 s fallback + requestData. Shared gphotos.js: queue write rejects on abort/full storage (was a silent hang), 120 s upload-stall timeout, 45-60 s timeouts on helper/Google calls so a stuck book fails and the batch moves on | headless 3-book batch with stubbed uploader finishes; real iPad Safari not tested
+
 2026-12-08 | Claude | 水豚探長 / Captain Capybara (games/lab/detective-reader) | v5.3 | Item button grows to 64px once its sticker loads so the tap target matches the visible sticker (found by Gemini review; other Gemini points were already handled: stopPropagation, green visited ring, check badge) | page loads, no errors
 
 2026-12-08 | Claude | 水豚探長 / Captain Capybara (games/lab/detective-reader) | v5.2 | Item hotspots now render assets/art/i_<id>.webp as a sticker (ring shown until the image loads, ring kept if the file is missing); art files not made yet. index.html edited directly because the pieces (style.css, art.js, engine.js, hooks.js, assemble.py) are not in the repo | page loads with no errors; stickers themselves not yet tested (no art)

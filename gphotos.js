@@ -24,8 +24,8 @@
   function db(){return dbp=dbp||new Promise((res,rej)=>{const r=indexedDB.open('ka-gphotos',1);r.onupgradeneeded=()=>r.result.createObjectStore('queue',{autoIncrement:true});r.onsuccess=()=>res(r.result);r.onerror=()=>rej(r.error)})}
   async function qAll(){const d=await db();return new Promise(res=>{const out=[];const c=d.transaction('queue').objectStore('queue').openCursor();
     c.onsuccess=()=>{const cur=c.result;if(cur){out.push({key:cur.key,...cur.value});cur.continue()}else res(out)};c.onerror=()=>res(out)})}
-  async function qAdd(v){const d=await db();return new Promise(res=>{const t=d.transaction('queue','readwrite');t.objectStore('queue').add(v);t.oncomplete=res;t.onerror=res})}
-  async function qDel(k){const d=await db();return new Promise(res=>{const t=d.transaction('queue','readwrite');t.objectStore('queue').delete(k);t.oncomplete=res;t.onerror=res})}
+  async function qAdd(v){const d=await db();return new Promise((res,rej)=>{const bad=()=>rej(new Error('could not save the movie on this device (storage full?) 存不進這台裝置,空間可能不夠'));try{const t=d.transaction('queue','readwrite');t.objectStore('queue').add(v);t.oncomplete=res;t.onerror=bad;t.onabort=bad}catch(e){bad()}})}
+  async function qDel(k){const d=await db();return new Promise(res=>{const t=d.transaction('queue','readwrite');t.objectStore('queue').delete(k);t.oncomplete=res;t.onerror=res;t.onabort=res})}
 
   /* ---- Google sign-in ---- */
   function loadGIS(){if(window.google&&google.accounts&&google.accounts.oauth2){setup();return}
@@ -37,7 +37,7 @@
   // Must run inside a tap, or the browser blocks Google's window.
   function askToken(prompt){return new Promise((res,rej)=>{if(!tokenClient)return rej('not ready');tokenWait={res,rej};tokenClient.requestAccessToken({prompt})})}
 
-  async function gfetch(path,opt={}){const r=await fetch(path.startsWith('http')?path:API+path,{...opt,headers:{...(opt.headers||{}),Authorization:'Bearer '+ls.get('gp.token')}});
+  async function gfetch(path,opt={}){const ac=new AbortController(),tt=setTimeout(()=>ac.abort(),60000);let r;try{r=await fetch(path.startsWith('http')?path:API+path,{...opt,signal:ac.signal,headers:{...(opt.headers||{}),Authorization:'Bearer '+ls.get('gp.token')}})}catch(e){throw new Error(e&&e.name==='AbortError'?'timed out 太久了':'network — check Wi-Fi 網路斷了')}finally{clearTimeout(tt)}
     if(r.status===401){ls.del('gp.token');throw new Error('auth')}if(!r.ok)throw new Error('http '+r.status+' '+await r.text());return r}
   async function albumId(kid,fresh){let id=!fresh&&ls.get('gp.album2.'+kid);if(id)return id;
     let page='';do{const j=await (await gfetch('albums?pageSize=50&excludeNonAppCreatedData=true'+(page?'&pageToken='+page:''))).json();
@@ -62,14 +62,14 @@
     const u=new Uint8Array(buf),tag=String.fromCharCode(...u.slice(4,8)),head=tag==='ftyp'?'mp4':(u[0]===0x1a&&u[1]===0x45)?'webm':u[0]===0xff&&u[1]===0xd8?'jpg':u[0]===0x89?'png':'unknown '+[...u.slice(0,8)].map(x=>x.toString(16)).join('');
     sentInfo=(u.length/1048576).toFixed(1)+' MB '+head+(u.length!==blob.size?' of '+(blob.size/1048576).toFixed(1):'');
     if(!u.length)throw new Error('the saved file is empty on this device 檔案是空的 — make the movie again');
-    return new Promise((res,rej)=>{const x=new XMLHttpRequest();x.open('POST',API+'uploads');
+    return new Promise((res0,rej0)=>{let tm=0;const stall=()=>{clearTimeout(tm);tm=setTimeout(()=>{try{x.abort()}catch(e){}rej0(new Error('timed out 太久了'))},120000)};const res=v=>{clearTimeout(tm);res0(v)},rej=e=>{clearTimeout(tm);rej0(e)};const x=new XMLHttpRequest();x.open('POST',API+'uploads');
     x.setRequestHeader('Authorization','Bearer '+ls.get('gp.token'));x.setRequestHeader('Content-type','application/octet-stream');
     x.setRequestHeader('X-Goog-Upload-Content-Type',blob.type||'image/png');x.setRequestHeader('X-Goog-Upload-Protocol','raw');
-    x.upload.onprogress=e=>prog({stage:'send',loaded:e.loaded,total:e.lengthComputable?e.total:u.length});
+    x.upload.onprogress=e=>{stall();prog({stage:'send',loaded:e.loaded,total:e.lengthComputable?e.total:u.length})};
     x.onload=()=>{if(x.status===401){ls.del('gp.token');rej(new Error('auth'))}else if(x.status<200||x.status>299)rej(new Error('http '+x.status+' '+String(x.responseText||'').slice(0,80)));else res(x.responseText)};
     x.onerror=()=>rej(new Error('network — check Wi-Fi 網路斷了'));x.ontimeout=()=>rej(new Error('timed out 太久了'));
-    prog({stage:'send',loaded:0,total:u.length});x.send(u)})}
-  async function hook(body){const r=await fetch(HOOK,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify(body)});
+    prog({stage:'send',loaded:0,total:u.length});stall();x.send(u)})}
+  async function hook(body){const ac=new AbortController(),tt=setTimeout(()=>ac.abort(),45000);let r;try{r=await fetch(HOOK,{method:'POST',signal:ac.signal,headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify(body)})}catch(e){throw new Error(e&&e.name==='AbortError'?'timed out 太久了':'network — check Wi-Fi 網路斷了')}finally{clearTimeout(tt)}
     if(!r.ok)throw new Error('http '+r.status);const j=await r.json();if(j.error==='code'){ls.del('gp.code');throw new Error('parent code not accepted — enter it again 代碼不對,請重新輸入')}if(!j.ok)throw new Error(j.error||'helper');return j}
   // the helper hands out a 1-hour Photos pass + album ids; the file then goes straight to Google Photos (no size limit)
   async function helperPass(fresh){prog({stage:'pass'});const j=await hook({code:ls.get('gp.code'),token:true,fresh:!!fresh});
