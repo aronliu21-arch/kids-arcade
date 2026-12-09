@@ -48,6 +48,7 @@ Add a dated line under the right game when the user decides something. Do not fi
 - "Who's the Baby?" (family baby-photo guessing game) runs only on the parent's Mac, NOT in the arcade; photos come from Google Photos at game start and are never saved locally.
 
 ## Detective Lucas (`games/lab/detective-reader/`, Tester)
+- v5.0: the game is named 水豚探長 (Captain Capybara); main character is a capybara wearing a cape. Every story page can go back (上一頁). Each story gets its own relevant mini-game; story 001's is 小青守門 (goalkeeper, read 左/中/右). Sidekicks keep distinct personalities: Captain calm and sleepy-clever, Piggy loud/timid/foodie with wrong guesses, Ducky shy list-maker with real hints.
 - v4.0: hero team is 水豚探長 + 小豬 (funny wrong guesses) + 小鴨 (real hints). Suspect is Frog (not Duck). Clues must need thinking: some only appear after asking or checking something else, decoy clues exist, accusation options mix true and false statements and evidence. 抓犯人 unlocks after 6 questions, 4 objects and one provable lie. Read-aloud highlights the sentence, and long options have a 🔊 button.
 - v3.0: free investigation (walk between 4 places, inspect objects, interview animals by choosing questions); the catch button unlocks after enough clues; accusation = culprit, then the lie, then the proof. Story pages auto-read aloud, with zhuyin and a highlight that follows the characters (timing is estimated, not exact).
 - Lucas first (Nora version later); detective-quest theme; story told in English at Lucas's reading level.
