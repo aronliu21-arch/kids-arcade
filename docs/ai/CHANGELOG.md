@@ -3,6 +3,8 @@
 Format: `YYYY-MM-DD | AI | game (folder) | version | what changed | tested how`
 Entries before 2026-12-08 are a rough reconstruction from Claude chat summaries; the current versions are in GAMES.md and the exact history is in `git log`.
 
+2026-12-08 | Claude | 水豚探長 / Captain Capybara (games/lab/detective-reader) | v5.7 | Added assets/celebrate.mp4 (1.4 MB, 960x540, no audio): Flow clip made from a start frame built from the game's own character art (Captain, Piggy, Ducky, Coach, Rabbit, Fox, Frog, Bear, Auntie plus trophy), replacing the first clip where the capybara looked like a beaver and characters were missing | clip plays in headless Chromium (frames advance, no errors)
+
 2026-12-08 | Claude | 水豚探長 / Captain Capybara (games/lab/detective-reader) | v5.6 | Case-solved celebration on the result screen: full-screen overlay that plays assets/celebrate.mp4 (Google Flow clip, 8 s) with a confetti burst, tap to skip; confetti only if the clip is missing (the clip is not in the repo yet); skipped video under reduced motion | confetti path tested headless at 393x660, no errors; video path untested until the file is added
 
 2026-12-08 | Claude | 水豚探長 / Captain Capybara (games/lab/detective-reader) | v5.5 | Tapping an object now zooms the room art in on that object (ring, or its i_<id> sticker enlarged once made) and the text is a Captain speech bubble at the top, not the bottom box; zoom ends when the text ends. Cast in explorable rooms drawn at 68% size so the map reads bigger | headless run, no page errors, no scrolling at 393x660 and 750x340; real touch not tested
