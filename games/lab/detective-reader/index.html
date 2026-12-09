@@ -179,6 +179,40 @@ img.mg{width:auto;filter:drop-shadow(0 3px 2px #0004)}
 .zb{min-height:56px;font-size:28px;padding:4px}
 .zb.pk{background:#ffd8a8;outline:3px solid #e8833a}
 @media (orientation:landscape) and (max-height:520px){.sign{font-size:clamp(26px,12vh,40px);padding:0 16px}.zb{min-height:48px;font-size:24px}.mgh .nm{font-size:15px}}
+/* ---------- epic intro ---------- */
+#intro{position:fixed;inset:0;z-index:99970;background:radial-gradient(ellipse at 50% 40%,#2b2150 0,#0d0a1a 70%);overflow:hidden;color:#fff;opacity:0;transition:opacity .5s;touch-action:manipulation}
+#intro.on{opacity:1}
+#intro .rays{position:absolute;left:50%;top:42%;width:260vmax;height:260vmax;margin:-130vmax 0 0 -130vmax;background:repeating-conic-gradient(from 0deg,rgba(255,214,102,0) 0 9deg,rgba(255,214,102,.16) 9deg 18deg);-webkit-mask-image:radial-gradient(circle,#000 0,transparent 42%);mask-image:radial-gradient(circle,#000 0,transparent 42%);animation:irot 50s linear infinite;opacity:0;transition:opacity 1.2s}
+#intro.r .rays{opacity:1}
+@keyframes irot{to{transform:rotate(360deg)}}
+#intro .vig{position:absolute;inset:0;background:radial-gradient(ellipse at 50% 45%,transparent 45%,rgba(0,0,0,.75) 100%);pointer-events:none}
+#intro .fl{position:absolute;inset:0;background:#fff;opacity:0;pointer-events:none}
+#intro .fl.go{animation:iflash .7s ease-out}
+@keyframes iflash{0%{opacity:.95}100%{opacity:0}}
+#intro.shk{animation:ishake .5s}
+@keyframes ishake{0%,100%{transform:none}15%{transform:translate(-9px,5px)}30%{transform:translate(8px,-6px)}45%{transform:translate(-6px,-4px)}60%{transform:translate(5px,5px)}80%{transform:translate(-3px,2px)}}
+#intro .cap{position:absolute;left:0;right:0;bottom:15%;text-align:center;padding:0 6%;font-size:clamp(20px,6.4vw,40px);font-weight:900;line-height:1.5;opacity:0;transform:translateY(16px);transition:opacity .5s,transform .5s;text-shadow:0 3px 16px #000,0 0 22px rgba(255,200,80,.5)}
+#intro .cap.on{opacity:1;transform:none}
+#intro .cap.low{bottom:3%}
+#intro .cap .en{display:block;font-size:.5em;font-weight:700;opacity:.85;margin-top:2px}
+#intro .q{position:absolute;left:50%;top:34%;transform:translate(-50%,-50%);font-size:min(40vw,200px);font-weight:900;color:rgba(255,214,102,.9);opacity:0;text-shadow:0 0 40px rgba(255,190,60,.9);transition:opacity .6s}
+#intro .q.on{opacity:1;animation:ipulse 1.1s ease-in-out infinite}
+@keyframes ipulse{50%{transform:translate(-50%,-50%) scale(1.12)}}
+#intro .hero{position:absolute;left:50%;bottom:13%;height:44%;transform:translate(-50%,115%);filter:brightness(0) drop-shadow(0 0 14px rgba(255,214,102,.8));transition:transform 1.4s cubic-bezier(.2,.8,.3,1),filter .25s}
+#intro .hero.up{transform:translate(-50%,-4%)}
+#intro .hero.lit{filter:none;animation:ibob 2.6s ease-in-out infinite}
+@keyframes ibob{50%{transform:translate(-50%,-7%) scale(1.02)}}
+#intro .ttl{position:absolute;left:0;right:0;top:9%;text-align:center;font-weight:900;font-size:clamp(34px,11.5vw,84px);white-space:nowrap;line-height:1.15;text-shadow:0 5px 0 #7a4b12,0 0 36px rgba(255,200,60,.95);color:#ffe27a;opacity:0;transform:scale(3.2);letter-spacing:.04em}
+#intro .ttl.on{opacity:1;transform:scale(1);transition:transform .32s cubic-bezier(.1,.9,.3,1.1),opacity .12s}
+#intro .sub{position:absolute;left:0;right:0;top:calc(9% + clamp(62px,19vw,120px));text-align:center;font-size:clamp(16px,5.6vw,32px);font-weight:800;letter-spacing:.12em;opacity:0;transition:opacity .8s .3s;text-shadow:0 2px 10px #000}
+#intro .sub.on{opacity:1}
+#intro .pal{position:absolute;bottom:13%;height:22%;opacity:0;transition:transform .8s cubic-bezier(.2,.9,.3,1.1),opacity .5s}
+#intro .pal.l{left:2%;transform:translateX(-120%)}#intro .pal.r2{right:2%;transform:translateX(120%)}
+#intro .pal.on{opacity:1;transform:none}
+#intro .skip{position:absolute;top:max(12px,env(safe-area-inset-top));right:12px;z-index:5;background:rgba(255,255,255,.16);color:#fff;border:1.5px solid rgba(255,255,255,.4);border-radius:22px;min-height:44px;padding:0 16px;font:800 15px inherit;font-family:inherit}
+@media (max-height:480px){#intro .cap{bottom:6%;font-size:clamp(16px,4.6vw,26px)}#intro .cap.low{bottom:2%}#intro .hero{height:52%;bottom:15%}#intro .ttl{top:4%;font-size:clamp(30px,10vh,60px)}#intro .sub{top:calc(4% + 12vh);font-size:clamp(13px,4vh,20px)}#intro .pal{height:28%;bottom:15%}#intro .cup{top:40%;width:min(24vw,150px)}}
+@media (prefers-reduced-motion:reduce){#intro .rays,#intro .q.on,#intro .hero.lit{animation:none!important}#intro.shk{animation:none}}
+.stage.pg .big{animation:tglow 3.2s ease-in-out infinite}@keyframes tglow{50%{text-shadow:0 0 18px rgba(255,190,60,.55)}}
 </style>
 </head>
 <body>
@@ -187,7 +221,7 @@ img.mg{width:auto;filter:drop-shadow(0 3px 2px #0004)}
  <div id="main"></div>
 </div>
 <div id="orient">Best with your phone upright ↻</div>
-<div id="kaVer" data-v="5.9" data-d="2026-12-08">v5.9 · 2026-12-08</div>
+<div id="kaVer" data-v="6.0" data-d="2026-12-09">v6.0 · 2026-12-09</div>
 <script src="../../../kit.js"></script>
 <script src="../../../voice.js"></script>
 <script src="../../../tracker.js" data-game="detective-reader"></script>
@@ -195,7 +229,7 @@ img.mg{width:auto;filter:drop-shadow(0 3px 2px #0004)}
 (function(){
 "use strict";
 function $(id){return document.getElementById(id);}
-var ZYD={"一":"ㄧ","三":"ㄙㄢ","上":"ㄕㄤˋ","下":"ㄒㄧㄚˋ","不":"ㄅㄨˋ","中":"ㄓㄨㄥ","串":"ㄔㄨㄢˋ","九":"ㄐㄧㄡˇ","也":"ㄧㄝˇ","乾":"ㄍㄢ","亂":"ㄌㄨㄢˋ","了":"˙ㄌㄜ","事":"ㄕˋ","二":"ㄦˋ","五":"ㄨˇ","些":"ㄒㄧㄝ","亮":"ㄌㄧㄤˋ","人":"ㄖㄣˊ","什":"ㄕㄣˊ","今":"ㄐㄧㄣ","他":"ㄊㄚ","以":"ㄧˇ","件":"ㄐㄧㄢˋ","位":"ㄨㄟˋ","低":"ㄉㄧ","住":"ㄓㄨˋ","作":"ㄗㄨㄛˋ","你":"ㄋㄧˇ","來":"ㄌㄞˊ","係":"ㄒㄧˋ","修":"ㄒㄧㄡ","個":"ㄍㄜˋ","們":"˙ㄇㄣ","候":"ㄏㄡˋ","借":"ㄐㄧㄝˋ","做":"ㄗㄨㄛˋ","停":"ㄊㄧㄥˊ","偵":"ㄓㄣ","傅":"ㄈㄨˋ","像":"ㄒㄧㄤˋ","先":"ㄒㄧㄢ","兔":"ㄊㄨˋ","公":"ㄍㄨㄥ","六":"ㄌㄧㄡˋ","具":"ㄐㄩˋ","再":"ㄗㄞˋ","冠":"ㄍㄨㄢ","冬":"ㄉㄨㄥ","出":"ㄔㄨ","分":"ㄈㄣ","列":"ㄌㄧㄝˋ","別":"ㄅㄧㄝˊ","到":"ㄉㄠˋ","刻":"ㄎㄜˋ","前":"ㄑㄧㄢˊ","剛":"ㄍㄤ","力":"ㄌㄧˋ","助":"ㄓㄨˋ","勇":"ㄩㄥˇ","動":"ㄉㄨㄥˋ","包":"ㄅㄠ","十":"ㄕˊ","半":"ㄅㄢˋ","印":"ㄧㄣˋ","卻":"ㄑㄩㄝˋ","原":"ㄩㄢˊ","厲":"ㄌㄧˋ","去":"ㄑㄩˋ","又":"ㄧㄡˋ","及":"ㄐㄧˊ","友":"ㄧㄡˇ","口":"ㄎㄡˇ","句":"ㄐㄩˋ","另":"ㄌㄧㄥˋ","只":"ㄓˇ","叫":"ㄐㄧㄠˋ","可":"ㄎㄜˇ","右":"ㄧㄡˋ","吃":"ㄔ","名":"ㄇㄧㄥˊ","向":"ㄒㄧㄤˋ","吞":"ㄊㄨㄣ","吧":"˙ㄅㄚ","告":"ㄍㄠˋ","呢":"˙ㄋㄜ","呱":"ㄍㄨㄚ","味":"ㄨㄟˋ","呼":"ㄏㄨ","和":"ㄏㄜˊ","咦":"ㄧˊ","咪":"ㄇㄧ","品":"ㄆㄧㄣˇ","哇":"˙ㄨㄚ","哈":"ㄏㄚ","員":"ㄩㄢˊ","哪":"ㄋㄚˇ","問":"ㄨㄣˋ","啦":"ㄌㄚ","喂":"ㄨㄟˋ","喊":"ㄏㄢˇ","喔":"ㄛ","喜":"ㄒㄧˇ","單":"ㄉㄢ","嗎":"˙ㄇㄚ","嗯":"ㄣ","嘎":"ㄍㄚ","嘛":"ㄇㄚ","囉":"ㄌㄨㄛ","四":"ㄙˋ","回":"ㄏㄨㄟˊ","因":"ㄧㄣ","圈":"ㄑㄩㄢ","園":"ㄩㄢˊ","圓":"ㄩㄢˊ","團":"ㄊㄨㄢˊ","在":"ㄗㄞˋ","地":"ㄉㄧˋ","城":"ㄔㄥˊ","場":"ㄔㄤˇ","塘":"ㄊㄤˊ","塵":"ㄔㄣˊ","壞":"ㄏㄨㄞˋ","多":"ㄉㄨㄛ","夠":"ㄍㄡˋ","大":"ㄉㄚˋ","天":"ㄊㄧㄢ","太":"ㄊㄞˋ","奇":"ㄑㄧˊ","套":"ㄊㄠˋ","好":"ㄏㄠˇ","始":"ㄕˇ","姨":"ㄧˊ","子":"˙ㄗ","字":"ㄗˋ","它":"ㄊㄚ","守":"ㄕㄡˇ","完":"ㄨㄢˊ","定":"ㄉㄧㄥˋ","害":"ㄏㄞˋ","家":"ㄐㄧㄚ","寫":"ㄒㄧㄝˇ","寬":"ㄎㄨㄢ","射":"ㄕㄜˋ","專":"ㄓㄨㄢ","對":"ㄉㄨㄟˋ","小":"ㄒㄧㄠˇ","就":"ㄐㄧㄡˋ","屑":"ㄒㄧㄝˋ","層":"ㄘㄥˊ","工":"ㄍㄨㄥ","左":"ㄗㄨㄛˇ","己":"ㄐㄧˇ","巴":"ㄅㄚ","布":"ㄅㄨˋ","師":"ㄕ","帶":"ㄉㄞˋ","常":"ㄔㄤˊ","幫":"ㄅㄤ","平":"ㄆㄧㄥˊ","年":"ㄋㄧㄢˊ","幾":"ㄐㄧˇ","床":"ㄔㄨㄤˊ","座":"ㄗㄨㄛˋ","影":"ㄧㄥˇ","往":"ㄨㄤˇ","待":"ㄉㄞˋ","很":"ㄏㄣˇ","後":"ㄏㄡˋ","得":"ㄉㄜˊ","從":"ㄘㄨㄥˊ","心":"ㄒㄧㄣ","忘":"ㄨㄤˋ","忙":"ㄇㄤˊ","快":"ㄎㄨㄞˋ","怎":"ㄗㄣˇ","思":"ㄙ","急":"ㄐㄧˊ","怪":"ㄍㄨㄞˋ","您":"ㄋㄧㄣˊ","想":"ㄒㄧㄤˇ","意":"ㄧˋ","愛":"ㄞˋ","慢":"ㄇㄢˋ","我":"ㄨㄛˇ","或":"ㄏㄨㄛˋ","戴":"ㄉㄞˋ","戶":"ㄏㄨˋ","房":"ㄈㄤˊ","所":"ㄙㄨㄛˇ","扁":"ㄅㄧㄢˇ","手":"ㄕㄡˇ","才":"ㄘㄞˊ","打":"ㄉㄚˇ","找":"ㄓㄠˇ","把":"ㄅㄚˇ","抓":"ㄓㄨㄚ","披":"ㄆㄧ","抱":"ㄅㄠˋ","拿":"ㄋㄚˊ","捨":"ㄕㄜˇ","掉":"ㄉㄧㄠˋ","掛":"ㄍㄨㄚˋ","探":"ㄊㄢˋ","提":"ㄊㄧˊ","揮":"ㄏㄨㄟ","搬":"ㄅㄢ","摸":"ㄇㄛ","撲":"ㄆㄨ","擋":"ㄉㄤˇ","擔":"ㄉㄢ","據":"ㄐㄩˋ","擦":"ㄘㄚ","攤":"ㄊㄢ","收":"ㄕㄡ","放":"ㄈㄤˋ","教":"ㄐㄧㄠˋ","敢":"ㄍㄢˇ","整":"ㄓㄥˇ","新":"ㄒㄧㄣ","方":"ㄈㄤ","旁":"ㄆㄤˊ","旗":"ㄑㄧˊ","早":"ㄗㄠˇ","明":"ㄇㄧㄥˊ","星":"ㄒㄧㄥ","是":"ㄕˋ","時":"ㄕˊ","晶":"ㄐㄧㄥ","暗":"ㄢˋ","最":"ㄗㄨㄟˋ","會":"ㄏㄨㄟˋ","有":"ㄧㄡˇ","朋":"ㄆㄥˊ","期":"ㄑㄧˊ","本":"ㄅㄣˇ","朵":"ㄉㄨㄛˇ","杆":"ㄍㄢ","東":"ㄉㄨㄥ","板":"ㄅㄢˇ","林":"ㄌㄧㄣˊ","架":"ㄐㄧㄚˋ","某":"ㄇㄡˇ","查":"ㄔㄚˊ","案":"ㄢˋ","梯":"ㄊㄧ","棒":"ㄅㄤˋ","森":"ㄙㄣ","椅":"ㄧˇ","楓":"ㄈㄥ","楚":"ㄔㄨˇ","極":"ㄐㄧˊ","樂":"ㄌㄜˋ","樣":"ㄧㄤˋ","檢":"ㄐㄧㄢˇ","欄":"ㄌㄢˊ","欠":"ㄑㄧㄢˋ","次":"ㄘˋ","步":"ㄅㄨˋ","每":"ㄇㄟˇ","比":"ㄅㄧˇ","氣":"ㄑㄧˋ","水":"ㄕㄨㄟˇ","汗":"ㄏㄢˋ","池":"ㄔˊ","沒":"ㄇㄟˊ","沾":"ㄓㄢ","泉":"ㄑㄩㄢˊ","泡":"ㄆㄠˋ","泥":"ㄋㄧˊ","泳":"ㄩㄥˇ","洗":"ㄒㄧˇ","淨":"ㄐㄧㄥˋ","清":"ㄑㄧㄥ","游":"ㄧㄡˊ","溫":"ㄨㄣ","滿":"ㄇㄢˇ","漂":"ㄆㄧㄠˋ","漏":"ㄌㄡˋ","濕":"ㄕ","灰":"ㄏㄨㄟ","為":"ㄨㄟˋ","然":"ㄖㄢˊ","熊":"ㄒㄩㄥˊ","熱":"ㄖㄜˋ","牌":"ㄆㄞˊ","物":"ㄨˋ","特":"ㄊㄜˋ","犯":"ㄈㄢˋ","狐":"ㄏㄨˊ","猜":"ㄘㄞ","獎":"ㄐㄧㄤˇ","玩":"ㄨㄢˊ","現":"ㄒㄧㄢˋ","球":"ㄑㄧㄡˊ","用":"ㄩㄥˋ","發":"ㄈㄚ","百":"ㄅㄞˇ","的":"˙ㄉㄜ","皮":"ㄆㄧˊ","盃":"ㄅㄟ","直":"ㄓˊ","看":"ㄎㄢˋ","真":"ㄓㄣ","眼":"ㄧㄢˇ","睛":"ㄐㄧㄥ","睡":"ㄕㄨㄟˋ","知":"ㄓ","破":"ㄆㄛˋ","確":"ㄑㄩㄝˋ","示":"ㄕˋ","禪":"ㄔㄢˊ","空":"ㄎㄨㄥ","穿":"ㄔㄨㄢ","突":"ㄊㄨ","窗":"ㄔㄨㄤ","站":"ㄓㄢˋ","笑":"ㄒㄧㄠˋ","第":"ㄉㄧˋ","筆":"ㄅㄧˇ","等":"ㄉㄥˇ","答":"ㄉㄚˊ","紀":"ㄐㄧˋ","紅":"ㄏㄨㄥˊ","索":"ㄙㄨㄛˇ","累":"ㄌㄟˋ","結":"ㄐㄧㄝˊ","給":"ㄍㄟˇ","絲":"ㄙ","經":"ㄐㄧㄥ","綠":"ㄌㄩˋ","維":"ㄨㄟˊ","網":"ㄨㄤˇ","線":"ㄒㄧㄢˋ","練":"ㄌㄧㄢˋ","羞":"ㄒㄧㄡ","老":"ㄌㄠˇ","考":"ㄎㄠˇ","耳":"ㄦˇ","耶":"ㄧㄝ","聲":"ㄕㄥ","聽":"ㄊㄧㄥ","肚":"ㄉㄨˋ","背":"ㄅㄟˋ","能":"ㄋㄥˊ","腦":"ㄋㄠˇ","腳":"ㄐㄧㄠˇ","膽":"ㄉㄢˇ","自":"ㄗˋ","舉":"ㄐㄩˇ","舊":"ㄐㄧㄡˋ","色":"ㄙㄜˋ","花":"ㄏㄨㄚ","葉":"ㄧㄝˋ","著":"˙ㄓㄜ","薄":"ㄅㄠˊ","藍":"ㄌㄢˊ","藏":"ㄘㄤˊ","蛙":"ㄨㄚ","螺":"ㄌㄨㄛˊ","袋":"ㄉㄞˋ","被":"ㄅㄟˋ","裡":"ㄌㄧˇ","襪":"ㄨㄚˋ","西":"ㄒㄧ","要":"ㄧㄠˋ","見":"ㄐㄧㄢˋ","覺":"ㄐㄧㄠˋ","記":"ㄐㄧˋ","許":"ㄒㄩˇ","訴":"ㄙㄨˋ","話":"ㄏㄨㄚˋ","認":"ㄖㄣˋ","說":"ㄕㄨㄛ","誰":"ㄕㄟˊ","誼":"ㄧˋ","請":"ㄑㄧㄥˇ","論":"ㄌㄨㄣˋ","謊":"ㄏㄨㄤˇ","證":"ㄓㄥˋ","識":"ㄕˊ","護":"ㄏㄨˋ","讀":"ㄉㄨˊ","讓":"ㄖㄤˋ","豚":"ㄊㄨㄣˊ","象":"ㄒㄧㄤˋ","豬":"ㄓㄨ","賣":"ㄇㄞˋ","賽":"ㄙㄞˋ","走":"ㄗㄡˇ","起":"ㄑㄧˇ","超":"ㄔㄠ","趕":"ㄍㄢˇ","足":"ㄗㄨˊ","趾":"ㄓˇ","跑":"ㄆㄠˇ","跟":"ㄍㄣ","路":"ㄌㄨˋ","跳":"ㄊㄧㄠˋ","踢":"ㄊㄧ","身":"ㄕㄣ","躲":"ㄉㄨㄛˇ","軍":"ㄐㄩㄣ","較":"ㄐㄧㄠˋ","輕":"ㄑㄧㄥ","轉":"ㄓㄨㄢˇ","辦":"ㄅㄢˋ","近":"ㄐㄧㄣˋ","送":"ㄙㄨㄥˋ","這":"ㄓㄜˋ","連":"ㄌㄧㄢˊ","進":"ㄐㄧㄣˋ","遊":"ㄧㄡˊ","過":"ㄍㄨㄛˋ","道":"ㄉㄠˋ","遠":"ㄩㄢˇ","還":"ㄏㄞˊ","邊":"ㄅㄧㄢ","那":"ㄋㄚˋ","都":"ㄉㄡ","醒":"ㄒㄧㄥˇ","金":"ㄐㄧㄣ","鋒":"ㄈㄥ","錄":"ㄌㄨˋ","鎖":"ㄙㄨㄛˇ","長":"ㄔㄤˊ","門":"ㄇㄣˊ","閃":"ㄕㄢˇ","閉":"ㄅㄧˋ","開":"ㄎㄞ","間":"ㄐㄧㄢ","闆":"ㄅㄢˇ","關":"ㄍㄨㄢ","阿":"ㄚ","附":"ㄈㄨˋ","除":"ㄔㄨˊ","隊":"ㄉㄨㄟˋ","隻":"ㄓ","離":"ㄌㄧˊ","雲":"ㄩㄣˊ","電":"ㄉㄧㄢˋ","青":"ㄑㄧㄥ","面":"ㄇㄧㄢˋ","音":"ㄧㄣ","頁":"ㄧㄝˋ","順":"ㄕㄨㄣˋ","頭":"ㄊㄡˊ","顆":"ㄎㄜ","題":"ㄊㄧˊ","風":"ㄈㄥ","飛":"ㄈㄟ","餓":"ㄜˋ","馬":"ㄇㄚˇ","驚":"ㄐㄧㄥ","高":"ㄍㄠ","鬧":"ㄋㄠˋ","鴨":"ㄧㄚ","麼":"˙ㄇㄜ","黃":"ㄏㄨㄤˊ","黑":"ㄏㄟ","點":"ㄉㄧㄢˇ","齊":"ㄑㄧˊ"};/*ZYD*/
+var ZYD={"一":"ㄧ","三":"ㄙㄢ","上":"ㄕㄤˋ","下":"ㄒㄧㄚˋ","不":"ㄅㄨˋ","中":"ㄓㄨㄥ","串":"ㄔㄨㄢˋ","九":"ㄐㄧㄡˇ","也":"ㄧㄝˇ","乾":"ㄍㄢ","亂":"ㄌㄨㄢˋ","了":"˙ㄌㄜ","事":"ㄕˋ","二":"ㄦˋ","五":"ㄨˇ","些":"ㄒㄧㄝ","亮":"ㄌㄧㄤˋ","人":"ㄖㄣˊ","什":"ㄕㄣˊ","今":"ㄐㄧㄣ","他":"ㄊㄚ","以":"ㄧˇ","件":"ㄐㄧㄢˋ","位":"ㄨㄟˋ","低":"ㄉㄧ","住":"ㄓㄨˋ","作":"ㄗㄨㄛˋ","你":"ㄋㄧˇ","來":"ㄌㄞˊ","係":"ㄒㄧˋ","修":"ㄒㄧㄡ","個":"ㄍㄜˋ","們":"˙ㄇㄣ","候":"ㄏㄡˋ","借":"ㄐㄧㄝˋ","做":"ㄗㄨㄛˋ","停":"ㄊㄧㄥˊ","偵":"ㄓㄣ","傅":"ㄈㄨˋ","像":"ㄒㄧㄤˋ","先":"ㄒㄧㄢ","兔":"ㄊㄨˋ","公":"ㄍㄨㄥ","六":"ㄌㄧㄡˋ","具":"ㄐㄩˋ","再":"ㄗㄞˋ","冠":"ㄍㄨㄢ","冬":"ㄉㄨㄥ","出":"ㄔㄨ","分":"ㄈㄣ","列":"ㄌㄧㄝˋ","別":"ㄅㄧㄝˊ","到":"ㄉㄠˋ","刻":"ㄎㄜˋ","前":"ㄑㄧㄢˊ","剛":"ㄍㄤ","力":"ㄌㄧˋ","助":"ㄓㄨˋ","勇":"ㄩㄥˇ","動":"ㄉㄨㄥˋ","包":"ㄅㄠ","十":"ㄕˊ","半":"ㄅㄢˋ","印":"ㄧㄣˋ","卻":"ㄑㄩㄝˋ","原":"ㄩㄢˊ","厲":"ㄌㄧˋ","去":"ㄑㄩˋ","又":"ㄧㄡˋ","及":"ㄐㄧˊ","友":"ㄧㄡˇ","口":"ㄎㄡˇ","句":"ㄐㄩˋ","另":"ㄌㄧㄥˋ","只":"ㄓˇ","叫":"ㄐㄧㄠˋ","可":"ㄎㄜˇ","右":"ㄧㄡˋ","吃":"ㄔ","名":"ㄇㄧㄥˊ","向":"ㄒㄧㄤˋ","吞":"ㄊㄨㄣ","吧":"˙ㄅㄚ","告":"ㄍㄠˋ","呢":"˙ㄋㄜ","呱":"ㄍㄨㄚ","味":"ㄨㄟˋ","呼":"ㄏㄨ","和":"ㄏㄜˊ","咦":"ㄧˊ","咪":"ㄇㄧ","品":"ㄆㄧㄣˇ","哇":"˙ㄨㄚ","哈":"ㄏㄚ","員":"ㄩㄢˊ","哪":"ㄋㄚˇ","問":"ㄨㄣˋ","啦":"ㄌㄚ","喂":"ㄨㄟˋ","喊":"ㄏㄢˇ","喔":"ㄛ","喜":"ㄒㄧˇ","單":"ㄉㄢ","嗎":"˙ㄇㄚ","嗯":"ㄣ","嘎":"ㄍㄚ","嘛":"ㄇㄚ","囉":"ㄌㄨㄛ","四":"ㄙˋ","回":"ㄏㄨㄟˊ","因":"ㄧㄣ","圈":"ㄑㄩㄢ","園":"ㄩㄢˊ","圓":"ㄩㄢˊ","團":"ㄊㄨㄢˊ","在":"ㄗㄞˋ","地":"ㄉㄧˋ","城":"ㄔㄥˊ","場":"ㄔㄤˇ","塘":"ㄊㄤˊ","塵":"ㄔㄣˊ","壞":"ㄏㄨㄞˋ","多":"ㄉㄨㄛ","夠":"ㄍㄡˋ","大":"ㄉㄚˋ","天":"ㄊㄧㄢ","太":"ㄊㄞˋ","奇":"ㄑㄧˊ","套":"ㄊㄠˋ","好":"ㄏㄠˇ","始":"ㄕˇ","姨":"ㄧˊ","子":"˙ㄗ","字":"ㄗˋ","它":"ㄊㄚ","守":"ㄕㄡˇ","完":"ㄨㄢˊ","定":"ㄉㄧㄥˋ","害":"ㄏㄞˋ","家":"ㄐㄧㄚ","寫":"ㄒㄧㄝˇ","寬":"ㄎㄨㄢ","射":"ㄕㄜˋ","專":"ㄓㄨㄢ","對":"ㄉㄨㄟˋ","小":"ㄒㄧㄠˇ","就":"ㄐㄧㄡˋ","屑":"ㄒㄧㄝˋ","層":"ㄘㄥˊ","工":"ㄍㄨㄥ","左":"ㄗㄨㄛˇ","己":"ㄐㄧˇ","巴":"ㄅㄚ","布":"ㄅㄨˋ","師":"ㄕ","帶":"ㄉㄞˋ","常":"ㄔㄤˊ","幫":"ㄅㄤ","平":"ㄆㄧㄥˊ","年":"ㄋㄧㄢˊ","幾":"ㄐㄧˇ","床":"ㄔㄨㄤˊ","座":"ㄗㄨㄛˋ","影":"ㄧㄥˇ","往":"ㄨㄤˇ","待":"ㄉㄞˋ","很":"ㄏㄣˇ","後":"ㄏㄡˋ","得":"ㄉㄜˊ","從":"ㄘㄨㄥˊ","心":"ㄒㄧㄣ","忘":"ㄨㄤˋ","忙":"ㄇㄤˊ","快":"ㄎㄨㄞˋ","怎":"ㄗㄣˇ","思":"ㄙ","急":"ㄐㄧˊ","怪":"ㄍㄨㄞˋ","您":"ㄋㄧㄣˊ","想":"ㄒㄧㄤˇ","意":"ㄧˋ","愛":"ㄞˋ","慢":"ㄇㄢˋ","我":"ㄨㄛˇ","或":"ㄏㄨㄛˋ","戴":"ㄉㄞˋ","戶":"ㄏㄨˋ","房":"ㄈㄤˊ","所":"ㄙㄨㄛˇ","扁":"ㄅㄧㄢˇ","手":"ㄕㄡˇ","才":"ㄘㄞˊ","打":"ㄉㄚˇ","找":"ㄓㄠˇ","把":"ㄅㄚˇ","抓":"ㄓㄨㄚ","披":"ㄆㄧ","抱":"ㄅㄠˋ","拿":"ㄋㄚˊ","捨":"ㄕㄜˇ","掉":"ㄉㄧㄠˋ","掛":"ㄍㄨㄚˋ","探":"ㄊㄢˋ","提":"ㄊㄧˊ","揭":"ㄐㄧㄝ","揮":"ㄏㄨㄟ","搬":"ㄅㄢ","摸":"ㄇㄛ","撲":"ㄆㄨ","擋":"ㄉㄤˇ","擔":"ㄉㄢ","據":"ㄐㄩˋ","擦":"ㄘㄚ","攤":"ㄊㄢ","收":"ㄕㄡ","放":"ㄈㄤˋ","教":"ㄐㄧㄠˋ","敢":"ㄍㄢˇ","整":"ㄓㄥˇ","新":"ㄒㄧㄣ","方":"ㄈㄤ","旁":"ㄆㄤˊ","旗":"ㄑㄧˊ","早":"ㄗㄠˇ","明":"ㄇㄧㄥˊ","星":"ㄒㄧㄥ","是":"ㄕˋ","時":"ㄕˊ","晶":"ㄐㄧㄥ","暗":"ㄢˋ","最":"ㄗㄨㄟˋ","會":"ㄏㄨㄟˋ","有":"ㄧㄡˇ","朋":"ㄆㄥˊ","期":"ㄑㄧˊ","本":"ㄅㄣˇ","朵":"ㄉㄨㄛˇ","杆":"ㄍㄢ","東":"ㄉㄨㄥ","板":"ㄅㄢˇ","林":"ㄌㄧㄣˊ","架":"ㄐㄧㄚˋ","某":"ㄇㄡˇ","查":"ㄔㄚˊ","案":"ㄢˋ","梯":"ㄊㄧ","棒":"ㄅㄤˋ","森":"ㄙㄣ","椅":"ㄧˇ","楓":"ㄈㄥ","楚":"ㄔㄨˇ","極":"ㄐㄧˊ","樂":"ㄌㄜˋ","樣":"ㄧㄤˋ","檢":"ㄐㄧㄢˇ","欄":"ㄌㄢˊ","欠":"ㄑㄧㄢˋ","次":"ㄘˋ","步":"ㄅㄨˋ","每":"ㄇㄟˇ","比":"ㄅㄧˇ","氣":"ㄑㄧˋ","水":"ㄕㄨㄟˇ","汗":"ㄏㄢˋ","池":"ㄔˊ","沒":"ㄇㄟˊ","沾":"ㄓㄢ","泉":"ㄑㄩㄢˊ","泡":"ㄆㄠˋ","泥":"ㄋㄧˊ","泳":"ㄩㄥˇ","洗":"ㄒㄧˇ","淨":"ㄐㄧㄥˋ","清":"ㄑㄧㄥ","游":"ㄧㄡˊ","溫":"ㄨㄣ","滿":"ㄇㄢˇ","漂":"ㄆㄧㄠˋ","漏":"ㄌㄡˋ","濕":"ㄕ","灰":"ㄏㄨㄟ","為":"ㄨㄟˋ","然":"ㄖㄢˊ","熊":"ㄒㄩㄥˊ","熱":"ㄖㄜˋ","牌":"ㄆㄞˊ","物":"ㄨˋ","特":"ㄊㄜˋ","犯":"ㄈㄢˋ","狐":"ㄏㄨˊ","猜":"ㄘㄞ","獎":"ㄐㄧㄤˇ","玩":"ㄨㄢˊ","現":"ㄒㄧㄢˋ","球":"ㄑㄧㄡˊ","用":"ㄩㄥˋ","發":"ㄈㄚ","百":"ㄅㄞˇ","的":"˙ㄉㄜ","皮":"ㄆㄧˊ","盃":"ㄅㄟ","直":"ㄓˊ","相":"ㄒㄧㄤ","看":"ㄎㄢˋ","真":"ㄓㄣ","眼":"ㄧㄢˇ","睛":"ㄐㄧㄥ","睡":"ㄕㄨㄟˋ","知":"ㄓ","破":"ㄆㄛˋ","確":"ㄑㄩㄝˋ","示":"ㄕˋ","禪":"ㄔㄢˊ","空":"ㄎㄨㄥ","穿":"ㄔㄨㄢ","突":"ㄊㄨ","窗":"ㄔㄨㄤ","站":"ㄓㄢˋ","笑":"ㄒㄧㄠˋ","第":"ㄉㄧˋ","筆":"ㄅㄧˇ","等":"ㄉㄥˇ","答":"ㄉㄚˊ","紀":"ㄐㄧˋ","紅":"ㄏㄨㄥˊ","索":"ㄙㄨㄛˇ","累":"ㄌㄟˋ","結":"ㄐㄧㄝˊ","給":"ㄍㄟˇ","絲":"ㄙ","經":"ㄐㄧㄥ","綠":"ㄌㄩˋ","維":"ㄨㄟˊ","網":"ㄨㄤˇ","線":"ㄒㄧㄢˋ","練":"ㄌㄧㄢˋ","羞":"ㄒㄧㄡ","老":"ㄌㄠˇ","考":"ㄎㄠˇ","耳":"ㄦˇ","耶":"ㄧㄝ","聲":"ㄕㄥ","聽":"ㄊㄧㄥ","肚":"ㄉㄨˋ","背":"ㄅㄟˋ","能":"ㄋㄥˊ","腦":"ㄋㄠˇ","腳":"ㄐㄧㄠˇ","膽":"ㄉㄢˇ","自":"ㄗˋ","舉":"ㄐㄩˇ","舊":"ㄐㄧㄡˋ","色":"ㄙㄜˋ","花":"ㄏㄨㄚ","葉":"ㄧㄝˋ","著":"˙ㄓㄜ","薄":"ㄅㄠˊ","藍":"ㄌㄢˊ","藏":"ㄘㄤˊ","蛙":"ㄨㄚ","螺":"ㄌㄨㄛˊ","袋":"ㄉㄞˋ","被":"ㄅㄟˋ","裡":"ㄌㄧˇ","襪":"ㄨㄚˋ","西":"ㄒㄧ","要":"ㄧㄠˋ","見":"ㄐㄧㄢˋ","覺":"ㄐㄧㄠˋ","記":"ㄐㄧˋ","許":"ㄒㄩˇ","訴":"ㄙㄨˋ","話":"ㄏㄨㄚˋ","認":"ㄖㄣˋ","說":"ㄕㄨㄛ","誰":"ㄕㄟˊ","誼":"ㄧˋ","請":"ㄑㄧㄥˇ","論":"ㄌㄨㄣˋ","謊":"ㄏㄨㄤˇ","謎":"ㄇㄧˊ","證":"ㄓㄥˋ","識":"ㄕˋ","護":"ㄏㄨˋ","讀":"ㄉㄨˊ","讓":"ㄖㄤˋ","豚":"ㄊㄨㄣˊ","象":"ㄒㄧㄤˋ","豬":"ㄓㄨ","賣":"ㄇㄞˋ","賽":"ㄙㄞˋ","走":"ㄗㄡˇ","起":"ㄑㄧˇ","超":"ㄔㄠ","趕":"ㄍㄢˇ","足":"ㄗㄨˊ","趾":"ㄓˇ","跑":"ㄆㄠˇ","跟":"ㄍㄣ","路":"ㄌㄨˋ","跳":"ㄊㄧㄠˋ","踢":"ㄊㄧ","身":"ㄕㄣ","躲":"ㄉㄨㄛˇ","軍":"ㄐㄩㄣ","較":"ㄐㄧㄠˋ","輕":"ㄑㄧㄥ","轉":"ㄓㄨㄢˇ","辦":"ㄅㄢˋ","近":"ㄐㄧㄣˋ","送":"ㄙㄨㄥˋ","這":"ㄓㄜˋ","連":"ㄌㄧㄢˊ","進":"ㄐㄧㄣˋ","遊":"ㄧㄡˊ","過":"ㄍㄨㄛˋ","道":"ㄉㄠˋ","遠":"ㄩㄢˇ","還":"ㄏㄞˊ","邊":"ㄅㄧㄢ","那":"ㄋㄚˋ","都":"ㄉㄡ","醒":"ㄒㄧㄥˇ","金":"ㄐㄧㄣ","鋒":"ㄈㄥ","錄":"ㄌㄨˋ","鎖":"ㄙㄨㄛˇ","長":"ㄔㄤˊ","門":"ㄇㄣˊ","閃":"ㄕㄢˇ","閉":"ㄅㄧˋ","開":"ㄎㄞ","間":"ㄐㄧㄢ","闆":"ㄅㄢˇ","關":"ㄍㄨㄢ","阿":"ㄚ","附":"ㄈㄨˋ","除":"ㄔㄨˊ","隊":"ㄉㄨㄟˋ","隻":"ㄓ","離":"ㄌㄧˊ","雲":"ㄩㄣˊ","電":"ㄉㄧㄢˋ","青":"ㄑㄧㄥ","面":"ㄇㄧㄢˋ","音":"ㄧㄣ","頁":"ㄧㄝˋ","順":"ㄕㄨㄣˋ","頭":"ㄊㄡˊ","顆":"ㄎㄜ","題":"ㄊㄧˊ","風":"ㄈㄥ","飛":"ㄈㄟ","餓":"ㄜˋ","馬":"ㄇㄚˇ","驚":"ㄐㄧㄥ","高":"ㄍㄠ","鬧":"ㄋㄠˋ","鴨":"ㄧㄚ","麼":"˙ㄇㄜ","黃":"ㄏㄨㄤˊ","黑":"ㄏㄟ","點":"ㄉㄧㄢˇ","齊":"ㄑㄧˊ"};/*ZYD*/
 /* zhuyin: zhuyin on the right of the character, tone mark on the right of the zhuyin (Taiwan style) */
 function zy(c,z){var t="",m=z.match(/[ˊˇˋ]$/);if(m){t=m[0];z=z.slice(0,-1);}
  return '<span class="zc"><span class="ch">'+c+'</span><span class="zy"><span class="zv">'+Array.from(z).join("<br>")+'</span><i>'+t+'</i></span></span>';}
@@ -580,12 +614,68 @@ function chrome(){
  $("dots").innerHTML=zt("線索")+" "+nfound()+"/"+TOTAL;
 }
 /* ---------- title ---------- */
+/* ---------- epic intro: synthesized anthem + narrator voice + cinematic title sequence (plays on the first Start tap) ---------- */
+var introSeen=false;
+function introMusic(){
+ try{if(KAKit.muted&&KAKit.muted())return null;var ac=KAKit.ac&&KAKit.ac();if(!ac)return null;if(ac.state==="suspended")ac.resume();
+ var T=ac.currentTime+.08,comp=ac.createDynamicsCompressor(),m=ac.createGain();m.gain.value=.6;m.connect(comp);comp.connect(ac.destination);
+ function env(g,t,a,d,v){g.gain.setValueAtTime(.0001,T+t);g.gain.linearRampToValueAtTime(v,T+t+a);g.gain.exponentialRampToValueAtTime(.0008,T+t+d);}
+ function osc(ty,f,t,d,v,lp,a,det){var o=ac.createOscillator(),g=ac.createGain();o.type=ty;o.frequency.value=f;if(det)o.detune.value=det;env(g,t,a||.02,d,v);if(lp){var fl=ac.createBiquadFilter();fl.type="lowpass";fl.frequency.value=lp;o.connect(fl);fl.connect(g);}else o.connect(g);g.connect(m);o.start(T+t);o.stop(T+t+d+.05);}
+ function noise(t,d,v,f1,f2,ty){var n=Math.floor(ac.sampleRate*d),b=ac.createBuffer(1,n,ac.sampleRate),a=b.getChannelData(0);for(var i=0;i<n;i++)a[i]=(Math.random()*2-1)*(1-i/n);var s=ac.createBufferSource();s.buffer=b;var fl=ac.createBiquadFilter();fl.type=ty||"highpass";fl.frequency.setValueAtTime(f1,T+t);fl.frequency.linearRampToValueAtTime(f2,T+t+d);var g=ac.createGain();g.gain.value=v;s.connect(fl);fl.connect(g);g.connect(m);s.start(T+t);}
+ function tim(t,v){var o=ac.createOscillator(),g=ac.createGain();o.type="sine";o.frequency.setValueAtTime(130,T+t);o.frequency.exponentialRampToValueAtTime(42,T+t+.4);env(g,t,.005,.7,v||.9);o.connect(g);g.connect(m);o.start(T+t);o.stop(T+t+.8);noise(t,.12,.25,3000,3000,"lowpass");}
+ [65.4,98,130.8].forEach(function(f){var o=ac.createOscillator(),g=ac.createGain(),fl=ac.createBiquadFilter();o.type="sawtooth";o.frequency.value=f;fl.type="lowpass";fl.frequency.setValueAtTime(180,T);fl.frequency.exponentialRampToValueAtTime(1600,T+5.5);g.gain.setValueAtTime(.0001,T);g.gain.linearRampToValueAtTime(.13,T+5.4);g.gain.exponentialRampToValueAtTime(.0008,T+5.9);o.connect(fl);fl.connect(g);g.connect(m);o.start(T);o.stop(T+6);});
+ [0,1.2,2.4,3.2,3.6,4,4.4,4.8,5.1,5.3,5.45].forEach(function(t,i){tim(t,.55+i*.03);});
+ var arp=[131,156,196,262,311,392,523,622,784];for(var i=0;i<18;i++)osc("sawtooth",arp[i%arp.length]*(i>8?2:1),3.4+i*.12,.16,.05+i*.004,2200,.01);
+ noise(5.6,2.2,.35,6000,800,"highpass");tim(5.6,1);tim(5.78,.8);
+ [131,196,262,330,392,523].forEach(function(f,i){osc("sawtooth",f,5.6,2.6,.1,3200,.03,i%2?6:-6);osc("square",f,5.6,2.4,.03,2000,.03);});
+ [[6.4,392,.28],[6.7,523,.28],[7,659,.55],[7.6,587,.28],[7.9,523,.28],[8.2,587,.28],[8.5,659,.55],[9.1,784,.28],[9.4,659,.28],[9.7,523,.28],[10,587,.28],[10.3,659,.28],[10.6,587,.28],[10.9,523,1.3]].forEach(function(n){osc("sawtooth",n[1],n[0],n[2]+.12,.09,3000,.02);osc("square",n[1]/2,n[0],n[2]+.1,.03,1200,.02);});
+ [[6.2,65.4],[7.4,87.3],[8.6,98],[9.8,65.4]].forEach(function(c){for(var k=0;k<4;k++)osc("sawtooth",c[1],c[0]+k*.3,.26,.13,500,.01);});
+ [[6.2,[130.8,196,261.6,329.6]],[7.4,[174.6,261.6,349.2,440]],[8.6,[196,293.7,392,493.9]],[9.8,[130.8,196,261.6,329.6]]].forEach(function(c){c[1].forEach(function(f){osc("triangle",f,c[0],1.25,.06,1800,.08);});});
+ tim(10.9,1);noise(10.9,1.8,.3,5000,900,"highpass");[130.8,196,261.6,329.6,392,523].forEach(function(f){osc("sawtooth",f,10.9,1.8,.09,3200,.03);});
+ return {stop:function(){try{m.gain.cancelScheduledValues(ac.currentTime);m.gain.setValueAtTime(m.gain.value,ac.currentTime);m.gain.linearRampToValueAtTime(0,ac.currentTime+.25);}catch(e){}}};
+ }catch(e){return null;}
+}
+function intro(done){
+ var reduce=window.matchMedia&&matchMedia("(prefers-reduced-motion:reduce)").matches;if(reduce){done();return;}
+ var o=document.createElement("div");o.id="intro";
+ function cp(id,zh,en,lo){return "<div class='cap"+(lo?" low":"")+"' id='"+id+"'>"+zt(zh)+"<span class='en'>"+esc(en)+"</span></div>";}
+ o.innerHTML="<div class='rays'></div><div class='vig'></div><div class='q' id='iq'>？</div>"+
+  "<img class='hero' id='ihero' src='assets/art/captain.webp' alt=''><img class='pal l' id='ipg' src='assets/art/piggy.webp' alt=''><img class='pal r2' id='idk' src='assets/art/ducky.webp' alt=''>"+
+  "<div class='ttl' id='ittl'>"+zt(UI.title)+"</div><div class='sub' id='isub'>Captain Capybara</div>"+
+  cp("c1","每個謎團，都藏著答案。","Every mystery hides an answer.")+cp("c2","誰來揭開真相？","Who will uncover the truth?")+cp("c3","「慢慢來，比較快。」","“Slow and steady is faster.”",1)+cp("c4","新的案件，等著你！","A new case awaits you!",1)+
+  "<div class='fl' id='ifl'></div><button class='skip' id='iskip'>⏭ "+zt("跳過")+"</button>";
+ document.body.appendChild(o);
+ var T=[],ended=false,armed=false,mus=introMusic();
+ function at(ms,fn){T.push(setTimeout(fn,ms));}
+ function $i(id){return o.querySelector("#"+id);}
+ function on(id,c){var e=$i(id);if(e)e.classList.add(c||"on");}
+ function off(id,c){var e=$i(id);if(e)e.classList.remove(c||"on");}
+ function flash(){var f=$i("ifl");f.classList.remove("go");void f.offsetWidth;f.classList.add("go");}
+ function shake(){o.classList.remove("shk");void o.offsetWidth;o.classList.add("shk");}
+ function vo(t,p){try{KAVoice.stop();KAVoice.say(t,{pitch:p||.9});}catch(e){}}
+ function end(){if(ended)return;ended=true;T.forEach(clearTimeout);try{KAVoice.stop();}catch(e){}if(mus)mus.stop();o.classList.remove("on");setTimeout(function(){o.remove();},550);done();}
+ $i("iskip").onclick=function(e){e.stopPropagation();end();};
+ o.onclick=function(){if(armed)end();};
+ requestAnimationFrame(function(){o.classList.add("on");});
+ at(300,function(){o.classList.add("r");});
+ at(500,function(){on("iq");on("c1");vo("每個謎團，都藏著答案。",.85);});
+ at(2700,function(){off("c1");flash();});
+ at(3400,function(){on("c2");vo("誰來揭開真相？",.85);});
+ at(5000,function(){off("c2");off("iq");on("ihero","up");});
+ at(5600,function(){flash();shake();on("ihero","lit");on("ittl");on("isub");vo("水豚探長！",.75);});
+ at(8000,function(){on("ipg");on("idk");on("c3");});
+ at(8300,function(){vo("慢慢來，比較快。",1);});
+ at(10300,function(){off("c3");on("c4");vo("新的案件，等著你！",.9);});
+ at(12300,end);
+ at(900,function(){armed=true;});
+}
 function start(){
  hlStop();mgClear();stopTick();S.scr="start";S.pts=0;S.ev={};S.st={};S.fb=false;S.loc="club";S.quip=null;S.seen={};S.counted=false;S.mg=null;S.cap=null;S.pl=null;
  stage("<p class='big'>"+zt(UI.title)+"<br><span class='en'>Captain Capybara</span></p><p class='hint' style='text-align:center'>"+zt("案件")+" 001："+zt("獎盃不見了！")+" <span class='en'>Case 001: The Trophy Is Gone!</span><br>"+zt(UI.hint)+"</p><div class='sp2'></div>"+
   "<div class='row'><button class='btn go' id='go'>▶ "+bi(UI.start,"Start")+"</button></div>"+
   "<div class='row'><button class='btn sm' id='vc'>"+IC_SPK+bi(UI.voice,"Voice")+"</button><button class='btn sm' id='rs'>↺ "+zt(UI.reset)+"</button></div>",SC.title,{cls:"pg"});
- $("go").onclick=function(){KAKit.sfx("pop");runStory(0);};
+ $("go").onclick=function(){KAKit.sfx("pop");if(introSeen)runStory(0);else intro(function(){introSeen=true;runStory(0);});};
+ var bg=document.querySelector(".stage .big");if(bg)bg.onclick=function(){intro(function(){});};
  $("vc").onclick=function(){try{KAVoice.picker();}catch(e){}};
  $("rs").onclick=function(){KAKit.resetGate({kids:[kid],onReset:function(){KD.best=0;KD.solved=0;KD.stars=0;KD.mgBest=0;DB.save();start();}});};
 }
