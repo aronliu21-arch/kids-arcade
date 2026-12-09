@@ -187,7 +187,7 @@ img.mg{width:auto;filter:drop-shadow(0 3px 2px #0004)}
  <div id="main"></div>
 </div>
 <div id="orient">Best with your phone upright ↻</div>
-<div id="kaVer" data-v="5.8" data-d="2026-12-08">v5.8 · 2026-12-08</div>
+<div id="kaVer" data-v="5.9" data-d="2026-12-08">v5.9 · 2026-12-08</div>
 <script src="../../../kit.js"></script>
 <script src="../../../voice.js"></script>
 <script src="../../../tracker.js" data-game="detective-reader"></script>
@@ -387,6 +387,7 @@ function speakHL(text,pit){
 var IC_SPK="<svg viewBox='0 0 24 24' aria-hidden='true'><path d='M4 9v6h4l5 4V5L8 9H4z' fill='#1c7ed6'/><path d='M16 8.5c1.6 1.8 1.6 5.2 0 7M18.6 6c3 3 3 9 0 12' fill='none' stroke='#1c7ed6' stroke-width='2' stroke-linecap='round'/></svg>";
 function th(k){return "<img class='th' src='assets/art/"+wk(k)+".webp' alt=''>";}
 function cname(k){var n=CH[wk(k)].n;return zt(n[0]);}
+function cheer(k){var c=pick(CHEER[k]);quip(c[0],c[1],c[2]);}
 function cheerHTML(k){var c=pick(CHEER[k]);return th(c[0])+"<span>"+zt(c[1])+(S.en?" <span class='en'>"+esc(c[2])+"</span>":"")+"</span>";}
 /* ---------- the view: a room picture with characters standing in it ---------- */
 var V={band:null,on:false,raf:0,roam:0,last:0,tgt:null,done:null,el:{},qt:0};
@@ -434,7 +435,7 @@ function rawOf(ts){return ts.map(function(x){return x.z?"{"+x.c+"|"+x.z+"}":x.c;
 function sentsOf(zh){var t=tok(zh),out=[],cur=[],open=false;
  t.forEach(function(x,i){cur.push(x);var n=t[i+1];if(x.c==="「")open=true;
   if(x.c==="」"){open=false;if(i>0&&/[。！？]/.test(t[i-1].c)){out.push(cur);cur=[];}}
-  else if(/[。！？]/.test(x.c)&&!(n&&n.c==="」")){if(open){cur.push({c:"」"});out.push(cur);cur=[{c:"「"}];}else{out.push(cur);cur=[];}}});
+  else if(/[。！？]/.test(x.c)&&!(n&&n.c==="」")){if(open){cur.push({c:"」"});out.push(cur);cur=[{c:"「",v:1}];}else{out.push(cur);cur=[];}}});
  if(cur.length)out.push(cur);return out;}
 function splitLong(ts,mx){var out=[],cur=[],n=0;ts.forEach(function(x,i){cur.push(x);n++;if(/[，、]/.test(x.c)&&n>=mx*.55){out.push(cur);cur=[];n=0;}});if(cur.length)out.push(cur);return out;}
 function enSplit(en,n){var m=(en||"").match(/[^.!?]+[.!?]+[”"’]?\s*|[^.!?]+$/g)||[en||""];m=m.map(function(s){return s.trim();}).filter(Boolean);var out=[],r=m.length/n;
@@ -447,7 +448,7 @@ function chunkify(n,opts){opts=opts||{};var who=opts.who||wk(n.emoji),ss=sentsOf
  ss.forEach(function(s,i){var p=plain(rawOf(s)),qi=p.indexOf("「"),k="n",spk=null,toks=s;
   if(opts.force==="b"){k="b";spk=who;}
   else if(opts.force!=="n"&&qi>=0){var lead=p.slice(0,qi);
-   if(lead===""||/[說問叫喊笑答道禪提醒]/.test(lead)){k="b";spk=nameIn(lead)||who||prevName||"captain";prevName=spk;
+   if(lead===""||/[說問叫喊笑答道禪提醒]/.test(lead)){k="b";spk=nameIn(lead)||(s[0]&&s[0].v&&prevName)||who||prevName||"captain";prevName=spk;
     var a=-1,b=-1;s.forEach(function(x,j){if(x.c==="「"&&a<0)a=j;if(x.c==="」")b=j;});toks=s.slice(a+1,b>a?b:s.length);}}
   if(k==="n"){var nm=nameIn(p);if(nm)prevName=nm;}
   var mx=maxc(k);splitLong(toks,mx).forEach(function(part,pi){items.push({k:k,who:spk,raw:rawOf(part),en:pi?"":en[i],len:part.filter(function(x){return !/[「」]/.test(x.c);}).length});});});
@@ -607,12 +608,12 @@ function pickC(i,btn){
  try{KA.answer({q:cfg.qid+" / "+plain(cfg.q),qid:"c4-"+cfg.qid,given:given.id,expected:cfg.good.join("/"),correct:ok,tryNo:S.tries,topic:"deduction-zh"});}catch(e){}
  if(ok){S.pts+=KAKit.score(S.tries);doneC(true,given);return;}
  btn.classList.add("no");btn.disabled=true;KAKit.sfx("buzz");
- if(S.tries<2){toast(cheerHTML("bad"));setTimeout(function(){choose(cfg,false);},1300);}else doneC(false,given);
+ if(S.tries<2){cheer("bad");setTimeout(function(){choose(cfg,false);},2600);}else doneC(false,given);
 }
 function doneC(ok,given){
  S.fb=true;var cfg=S.cfg;$("cs").classList.add("done");var cs=$("cs").children,first=null;
  for(var i=0;i<cs.length;i++){cs[i].classList.remove("lk");cs[i].disabled=true;if(cfg.good.indexOf(S.order[i].id)>=0){cs[i].classList.add("ok");if(!first)first=S.order[i];}}
- KAKit.sfx(ok?"win":"pop");if(ok)toast(cheerHTML("ok"));
+ KAKit.sfx(ok?"win":"pop");if(ok)cheer("ok");
  $("fb").innerHTML=ok?("★ "+zt(cfg.okmsg)+" +"+KAKit.score(S.tries)):(zt(UI.clue+cfg.reveal));
  $("nb").style.display="none";$("nx").style.display="";$("nx").onclick=function(){cfg.next(ok?given:first);};chrome();
 }
@@ -691,7 +692,7 @@ function runMini(){
    var ok=M.picked===k;M.over=true;M.res.push(ok);if(ok)M.saves++;
    try{KA.answer({q:"mg1 "+Z.w,qid:"mg1-"+M.i,given:M.picked||"none",expected:k,correct:ok,tryNo:1,topic:"reading-left-right"});}catch(e){}
    var fx=$("fx");fx.style.left=Z.x+"%";fx.textContent=ok?"撲到！":"進球…";fx.classList.add("on");if(!ok)$("goal").classList.add("in");
-   KAKit.sfx(ok?"ding":"buzz");$("fb").innerHTML=M.picked||ok?cheerHTML(ok?"save":"goal"):"⏰ "+zt("來{不|ㄅㄨˋ}及了！");
+   KAKit.sfx(ok?"ding":"buzz");if(M.picked||ok){cheer(ok?"save":"goal");$("fb").innerHTML="";}else $("fb").innerHTML="⏰ "+zt("來{不|ㄅㄨˋ}及了！");
    [].forEach.call(document.querySelectorAll(".dts b"),function(d,j){if(j===M.i)d.className=ok?"y":"n";});
    mgLater(function(){if(M.i<MG.shots-1){M.i++;runMini();}else miniEnd(true);},1500);
   },MG.fl+60);
