@@ -131,6 +131,23 @@ html,body{margin:0;height:100%;overflow:hidden;background:#3d3652;font-family:sy
  .askq{min-height:46px}
  .bb .txt{font-size:clamp(13px,3.6vh,16px)}
 }
+.wd.tr{container-type:inline-size}
+.ac::after{content:"";position:absolute;top:-6%;right:-14%;width:34%;aspect-ratio:1;background:center/contain no-repeat;opacity:0;pointer-events:none;transition:opacity .2s}
+.ac[class*=mo-]::after{opacity:1}
+.ac.mo-alarm::after{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M9 2h6l-1 13h-4z' fill='%23e03131'/%3E%3Ccircle cx='12' cy='20' r='2.6' fill='%23e03131'/%3E%3C/svg%3E")}
+.ac.mo-think::after{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M8 8a4 4 0 118 0c0 3-4 3-4 6' fill='none' stroke='%231c7ed6' stroke-width='3' stroke-linecap='round'/%3E%3Ccircle cx='12' cy='20' r='2' fill='%231c7ed6'/%3E%3C/svg%3E")}
+.ac.mo-happy::after{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M12 2l2.5 7.5L22 12l-7.5 2.5L12 22l-2.5-7.5L2 12l7.5-2.5z' fill='%23fcc419' stroke='%23e8590c' stroke-width='1.2'/%3E%3C/svg%3E")}
+.ac.mo-sleepy::after{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M5 5h12L5 19h14' fill='none' stroke='%237048e8' stroke-width='3' stroke-linejoin='round'/%3E%3C/svg%3E")}
+.ac.mo-worry::after{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M12 2C12 2 5 11 5 16a7 7 0 0014 0c0-5-7-14-7-14z' fill='%2374c0fc' stroke='%231971c2' stroke-width='1.5'/%3E%3C/svg%3E")}
+.ac.mo-happy img{animation:mhop .5s ease-in-out 4}
+.ac.mo-alarm img{animation:mshk .14s linear 9}
+.ac.mo-worry img{animation:mtrm .18s linear 9}
+.ac.mo-sleepy img{animation:mslp 2.4s ease-in-out infinite}
+.ac.mo-think img{rotate:5deg}
+@keyframes mhop{0%,100%{translate:0 0}40%{translate:0 -9%}}
+@keyframes mshk{25%{translate:-4% 0}75%{translate:4% 0}}
+@keyframes mtrm{50%{translate:1.5% 0}}
+@keyframes mslp{0%,100%{rotate:0deg}50%{rotate:-7deg}}
 @media (prefers-reduced-motion:reduce){.ac img,.ob .rg,.ac.pp::after{animation:none!important}.shake{animation:none}.bar i{transition:none!important}}
 /* mini-game */
 .scene.pitch{position:absolute;inset:0;background:linear-gradient(#a9c4de 0 16%,#7fae6a 16% 100%)}
@@ -161,7 +178,7 @@ img.mg{width:auto;filter:drop-shadow(0 3px 2px #0004)}
  <div id="main"></div>
 </div>
 <div id="orient">Best with your phone upright ↻</div>
-<div id="kaVer" data-v="5.3" data-d="2026-12-08">v5.3 · 2026-12-08</div>
+<div id="kaVer" data-v="5.4" data-d="2026-12-08">v5.4 · 2026-12-08</div>
 <script src="../../../kit.js"></script>
 <script src="../../../voice.js"></script>
 <script src="../../../tracker.js" data-game="detective-reader"></script>
@@ -192,7 +209,7 @@ var CH={captain:{h:27,c:"#3f6b3a",p:.95,n:["水豚探{長|ㄓㄤˇ}","Captain Ca
  coach:{h:34,c:"#4c5f8a",p:.8,n:["教練","Coach"]},bear:{h:30,c:"#8a5a2e",p:.85,n:["小熊","Bear"]},rabbit:{h:28,c:"#6f6fa8",p:1.3,n:["兔兔","Rabbit"]},
  fox:{h:28,c:"#c4631d",p:1.05,n:["小狐","Fox"]},frog:{h:20,c:"#2f8a44",p:1.2,n:["小青","Frog"]},auntie:{h:26,c:"#9c4b78",p:1.1,n:["阿姨","Auntie"]}};
 /* fl = walkable floor as a diamond [centre x, centre y, half width, half height], all in % of the room picture */
-var ROOMS={office:{z:1.4,bg:"#635a73",fl:[50,74,27,16]},club:{z:1.4,bg:"#f8efde",fl:[51,72,29,14]},field:{z:1.12,bg:"#f8efde",fl:[52,60,30,19]},stand:{z:1.12,bg:"#f9f2e2",fl:[50,76,30,11]},pond:{z:1.12,bg:"#f8efde",fl:[50,56,33,20]}};
+var ROOMS={office:{z:1.4,bg:"#635a73",fl:[50,74,27,16]},club:{z:1.4,bg:"#f8efde",fl:[51,72,29,14]},trophy:{z:1,bg:"#efe3f3",fl:[50,80,10,5]},field:{z:1.12,bg:"#f8efde",fl:[52,60,30,19]},stand:{z:1.12,bg:"#f9f2e2",fl:[50,76,30,11]},pond:{z:1.12,bg:"#f8efde",fl:[50,56,33,20]}};
 var POS={shelf:[55,36],door:[40,44],prints:[47,77],ball:[55,58],coach:[76,70],net:[72,40],fox:[56,68],rabbit:[38,64],frog:[76,66],receipt:[56,52],bear:[43,57],lady:[80,67],sign:[65,57],gloves:[70,38],mud:[35,61]};
 var EXITS={club:[{to:"field",x:50,y:88,t:["球場","Field"],at:[27,55]}],
  field:[{to:"club",x:27,y:50,t:["小房子","Clubhouse"],at:[70,76]},{to:"stand",x:47,y:80,t:["小吃攤","Snack stand"],at:[50,80]},{to:"pond",x:82,y:50,t:["池塘","Pond"],at:[50,66]}],
@@ -200,7 +217,9 @@ var EXITS={club:[{to:"field",x:50,y:88,t:["球場","Field"],at:[27,55]}],
 var SC={
  title:{room:"office",c:[["captain",50,82,1.5],["piggy",22,88],["ducky",78,88]]},
  pitch:{room:"field",c:[["frog",66,66],["rabbit",36,70]]},
- before:{room:"field",c:[["coach",30,60],["rabbit",46,70],["fox",64,58],["frog",74,72]]},
+ before:{room:"field",c:[["coach",30,60,.72],["rabbit",46,70,.72],["frog",68,53,.85],["fox",76,72,.72]]},
+ trophy:{room:"trophy",c:[],html:function(){return trophyHTML();}},
+ shelf:{room:"club",focus:[.58,.36,2.6],c:[]},
  after:{room:"club",c:[["coach",56,78]]},
  arrive:{room:"field",c:[["captain",56,72],["coach",32,64]]},
  hub:{room:"field",c:[["captain",50,76]]},
@@ -213,8 +232,10 @@ var CAP="水豚探{長|ㄓㄤˇ}";
 var STORY=[
  {scene:SC.before,zh:"楓葉公園是森林裡最熱鬧的地方。每年冬天，動物們都會來這裡比足球賽。今年的冠軍，可以把金色的大獎盃帶回家，放{一|ㄧˋ}整年！",
   en:"Maple Park is the liveliest place in the forest. Every winter the animals play a soccer tournament here. This year’s champion gets to take the golden trophy home for a whole year!"},
- {scene:SC.before,zh:"這座獎盃很特別。它是{一|ㄧˋ}百年前，第{一|ㄧ}位守門員送給大家的。獎盃上刻著：「友誼第{一|ㄧ}，比賽第二。」所以大家都好愛護它，連灰塵都捨不得讓它沾到。",
-  en:"This trophy is special. The very first goalkeeper gave it to everyone a hundred years ago. It says, “Friendship first, winning second.” Everyone takes great care of it."},
+ {scene:SC.trophy,zh:"這座獎盃很特別。它是{一|ㄧˋ}百年前，第{一|ㄧ}位守門員送給大家的。獎盃上刻著：「友誼第{一|ㄧ}，比賽第二。」",
+  en:"This trophy is special. The very first goalkeeper gave it to everyone a hundred years ago. It says, “Friendship first, winning second.”"},
+ {scene:SC.shelf,zh:"所以大家都好愛護它，連灰塵都捨不得讓它沾到。",
+  en:"Everyone takes great care of it, and cannot bear to let even dust touch it."},
  {scene:SC.before,zh:"星{期|ㄑㄧ}六早上，天氣好極了。大象教練把獎盃放在小房子的架子上，亮晶晶的。小動物們有的在熱身，有的在掛旗子，大家都好{期|ㄑㄧ}待！",
   en:"On Saturday morning the weather was perfect. Coach Elephant put the trophy on the shelf in the little house, shiny and bright. Some animals warmed up, some hung flags. Everyone was excited!"},
  {scene:SC.after,zh:"十點整，天空突然暗了{一|ㄧˊ}下，好像有{一|ㄧˋ}朵雲飛快地跑過去。等天空又亮起來，大象教練大叫：「{不|ㄅㄨˋ}好了！獎盃{不|ㄅㄨˊ}見了！」小房子的門開著，架子上空空的。比賽十{一|ㄧ}點就要開始了！",
@@ -359,8 +380,16 @@ function cheerHTML(k){var c=pick(CHEER[k]);return th(c[0])+"<span>"+zt(c[1])+(S.
 var V={band:null,on:false,raf:0,roam:0,last:0,tgt:null,done:null,el:{},qt:0};
 function actorHTML(c,o){o=o||{};var k=wk(c[0]),h=CH[k].h*(c[3]||1);
  return "<"+(o.tag||"div")+" class='ac"+(o.cls?" "+o.cls:"")+"' data-k='"+k+"'"+(o.id?" data-id='"+o.id+"'":"")+" style='left:"+c[1]+"%;top:"+c[2]+"%;z-index:"+Math.round(c[2]*10)+";--h:"+h+"'><img src='assets/art/"+k+".webp' alt='' draggable='false'>"+(o.extra||"")+"</"+(o.tag||"div")+">";}
-function worldHTML(sc,inner){return "<div class='wd' id='wd'><img class='rm' src='assets/art/"+sc.room+".webp' alt='' draggable='false'>"+(sc.c||[]).map(function(c){return actorHTML(c);}).join("")+(inner||"")+"</div>";}
+/* original placeholder trophy close-up (SVG); the engraving is real text so it can carry zhuyin */
+function trophyHTML(){return "<svg viewBox='0 0 800 600' preserveAspectRatio='xMidYMid slice' style='position:absolute;inset:0;width:100%;height:100%'><defs><radialGradient id='tbg' cx='50%' cy='42%' r='70%'><stop offset='0' stop-color='#fff6d6'/><stop offset='1' stop-color='#d9c4e8'/></radialGradient><linearGradient id='tg' x1='0' x2='1'><stop offset='0' stop-color='#f2b92e'/><stop offset='.45' stop-color='#ffe27a'/><stop offset='1' stop-color='#d98e12'/></linearGradient></defs><rect width='800' height='600' fill='url(#tbg)'/><g opacity='.35' fill='#fff'><path d='M400 250L120 0h140zM400 250L330 0h110zM400 250L540 0h140zM400 250L800 90v110zM400 250L0 90v110z'/></g><rect y='500' width='800' height='100' fill='#8a5a3a'/><rect y='496' width='800' height='10' fill='#a8754d'/><rect x='250' y='452' width='300' height='50' rx='6' fill='#6e4420'/><rect x='215' y='380' width='370' height='90' rx='10' fill='#c99a2e' stroke='#8a6a1c' stroke-width='5'/><rect x='376' y='330' width='48' height='56' fill='url(#tg)'/><ellipse cx='400' cy='332' rx='58' ry='14' fill='#d98e12'/><path d='M262 120h276c0 150-52 214-138 214S262 270 262 120z' fill='url(#tg)' stroke='#b9770e' stroke-width='5'/><path d='M262 150C176 146 168 262 276 272M538 150c86-4 94 112-14 122' fill='none' stroke='#e5a41c' stroke-width='22' stroke-linecap='round'/><ellipse cx='400' cy='120' rx='138' ry='22' fill='#ffe9a0' stroke='#b9770e' stroke-width='5'/><path d='M400 160l16 44 46 2-37 28 14 45-39-27-39 27 14-45-37-28 46-2z' fill='#fff7d6' opacity='.9'/><ellipse cx='318' cy='220' rx='16' ry='62' fill='#fff' opacity='.4'/><g fill='#fff'><path d='M120 120l8 22 22 8-22 8-8 22-8-22-22-8 22-8z'/><path d='M680 200l6 16 16 6-16 6-6 16-6-16-16-6 16-6z'/></g></svg><div style='position:absolute;left:50%;top:71.5%;transform:translate(-50%,-50%);text-align:center;font-weight:800;font-size:3.5cqw;line-height:1.5;color:#5b3a05;text-shadow:0 1px 0 #ffe9a0'>"+zt("友誼第{一|ㄧ}，")+"<br>"+zt("比賽第二。")+"</div>";}
+/* ---------- moods: one picture per character, so mood = motion + a small mark (no emoji) ---------- */
+var MOODS=[["alarm",/不好了|不見了|空空|暗了一下|大叫/],["sleepy",/哈欠|慢吞吞|慢慢來|泡溫泉/],["worry",/膽子|害羞|躲到|累得|滿頭大汗|心事|輕輕/],["think",/想一想|亂猜|猜|\？|筆記|提醒/],["happy",/期待|愛護|好吃|笑咪咪|好極了|熱鬧|冠軍|亮晶晶|出發|比風還快|跑得|跳得|最愛|金色|！/]];
+function moodOf(zh){var t=plain(zh);for(var i=0;i<MOODS.length;i++)if(MOODS[i][1].test(t))return MOODS[i][0];return null;}
+function clearMood(){[].forEach.call(document.querySelectorAll(".ac[class*=mo-]"),function(e){e.className=e.className.replace(/\s*mo-\w+/g,"");});}
+function applyMood(c){clearMood();var m=moodOf(c.zh);if(!m)return;var k=c.who?wk(c.who):nameIn(plain(c.zh));if(!k)return;var a=actorEl(k);if(a)a.classList.add("mo-"+m);}
+function worldHTML(sc,inner){if(sc.html)return "<div class='wd tr' id='wd'>"+sc.html()+"</div>";return "<div class='wd' id='wd'><img class='rm' src='assets/art/"+sc.room+".webp' alt='' draggable='false'>"+(sc.c||[]).map(function(c){return actorHTML(c);}).join("")+(inner||"")+"</div>";}
 function fit(){var v=$("vw"),w=$("wd");if(!v||!w)return;var vw=v.clientWidth,vh=v.clientHeight,W,H,top;
+ var fc=S.sc&&S.sc.focus;if(fc){W=vw*fc[2];H=W*.75;w.style.width=W+"px";w.style.height=H+"px";w.style.left=(vw/2-W*fc[0])+"px";w.style.top=(vh/2-H*fc[1])+"px";return;}
  if(V.band){var b=V.band;H=vh/(b[1]-b[0]);W=H*4/3;W=Math.max(vw*1.05,Math.min(vw*1.5,W));H=W*.75;top=vh/2-H*(b[0]+b[1])/2;top=Math.max(vh-H,Math.min(0,top));}
  else{W=Math.min(vw*(V.zoom||1.3),vh*4/3*1.1);H=W*.75;top=(vh-H)/2;}
  w.style.width=W+"px";w.style.height=H+"px";w.style.left=(vw-W)/2+"px";w.style.top=top+"px";}
@@ -370,7 +399,7 @@ function stage(dock,sc,o){o=o||{};V.band=o.band||null;V.zoom=sc&&ROOMS[sc.room].
  chrome();fit();try{if(window.ResizeObserver){if(V.ro)V.ro.disconnect();V.ro=new ResizeObserver(function(){fit();});V.ro.observe($("vw"));}}catch(e){}}
 function setDock(h){var d=$("dock");if(d)d.innerHTML=h;}
 /* ---------- speech bubbles ---------- */
-function clearBubble(){var b=$("bub");if(b)b.innerHTML="";clearTimeout(V.qt);[].forEach.call(document.querySelectorAll(".ac.talk"),function(e){e.classList.remove("talk");});}
+function clearBubble(){clearMood();var b=$("bub");if(b)b.innerHTML="";clearTimeout(V.qt);[].forEach.call(document.querySelectorAll(".ac.talk"),function(e){e.classList.remove("talk");});}
 function actorEl(k){return document.querySelector("#wd .ac[data-k='"+k+"']");}
 function ensureActor(k){var a=actorEl(k);if(a)return a;var w=$("wd");if(!w)return null;var n=w.querySelectorAll(".ac").length;
  w.insertAdjacentHTML("beforeend",actorHTML([k,n%2?28:72,84,1.35],{cls:"pop"}));return actorEl(k);}
@@ -411,7 +440,7 @@ function player(chunks,o){o=o||{};var i=o.fromEnd?chunks.length-1:0;
  function key(c){return (o.key||"")+c.zh;}
  function show(){clearBubble();hlStop();var c=chunks[i],seen=!!S.seen[key(c)],narr=c.k==="n",pit=c.who?CH[wk(c.who)].p:1.05;
   setDock((o.head||"")+"<div class='dk"+(narr?"":" empty")+"' id='dk'>"+(narr?"<p class='txt' id='tx'>"+zt(c.zh,null,true)+"</p>"+enl(c.en):"")+"</div>"+(seen?"":"<p class='hint' id='rh'>"+zt(UI.readpage)+"</p>")+"<div class='bar' id='bar'><i></i></div>"+rowHTML(o,i));
-  if(!narr)bubble(c.who,"<p class='txt' id='tx'>"+zt(c.zh,null,true)+"</p>"+enl(c.en));
+  if(!narr)bubble(c.who,"<p class='txt' id='tx'>"+zt(c.zh,null,true)+"</p>"+enl(c.en));applyMood(c);
   var nx=$("nx"),adv=function(){if(S.locked)return;if(i<chunks.length-1){i++;KAKit.sfx("tap");show();}else{hlStop();clearBubble();try{KAVoice.stop();}catch(e){}if(o.onDone)o.onDone();}};
   nx.onclick=adv;$("say").onclick=function(){speakHL(c.zh,pit);};
   if($("pv"))$("pv").onclick=function(){KAKit.sfx("tap");clearTimeout(S.lt);S.locked=false;S.done=null;hlStop();try{KAVoice.stop();}catch(e){}if(i>0){i--;show();}else if(o.onBack){clearBubble();S.fromEnd=true;o.onBack();}};
@@ -421,7 +450,7 @@ function player(chunks,o){o=o||{};var i=o.fromEnd?chunks.length-1:0;
   else{nx.disabled=true;lock(Math.max(2400,len(c.zh)*100),$("bar"),function(){S.seen[key(c)]=true;var b=$("nx"),h=$("rh");if(b)b.disabled=false;if(h)h.style.visibility="hidden";KAKit.sfx("tap");});}
  }
  S.pl={show:show,chunks:chunks};show();}
-function read(n,sc,onNext,onPrev){hlStop();S.scr="page";var fe=S.fromEnd;S.fromEnd=false;stage("",sc,{cls:"pg"});player(chunkify(n),{key:n.zh+"#",back:true,onDone:onNext,onBack:onPrev,fromEnd:fe});}
+function read(n,sc,onNext,onPrev){hlStop();S.scr="page";var fe=S.fromEnd;S.fromEnd=false;stage("",sc,{cls:"pg",band:sc&&sc.band});player(chunkify(n),{key:n.zh+"#",back:true,onDone:onNext,onBack:onPrev,fromEnd:fe});}
 function pg(n){return n.scene||whoScene(n.emoji);}
 function runStory(i){var n=STORY[i];read(n,pg(n),function(){if(i<STORY.length-1)runStory(i+1);else runMeet(0);},i>0?function(){runStory(i-1);}:null);}
 function runMeet(i){var n=MEET[i];read(n,whoScene(n.emoji),function(){if(i<MEET.length-1)runMeet(i+1);else{S.cap=null;loc("club");}},function(){if(i>0)runMeet(i-1);else runStory(STORY.length-1);});}
