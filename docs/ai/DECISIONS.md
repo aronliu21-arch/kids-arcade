@@ -79,3 +79,5 @@ Add a dated line under the right game when the user decides something. Do not fi
 - 2026-12-10: Parent requested recurring main character, owner, guests and grandpa; more physical interactions, individual shrimp drag to plate, and researched popular game design improvements.
 
 - 2026-12-10: Parent selected all seven expansion ideas (underwater world, assemble rig, more Taiwanese recipes, dining interactions, Taiwan venues, NPC competitions, friendship stories) and asked to implement all.
+
+- 2026-12-11: Parent asked to simplify home to Taiwan RPG only, use JRPG dialogue style, improve fishing/cooking and especially shrimp artwork.
