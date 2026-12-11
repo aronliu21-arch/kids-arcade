@@ -3,6 +3,8 @@
 Format: `YYYY-MM-DD | AI | game (folder) | version | what changed | tested how`
 Entries before 2026-12-08 are a rough reconstruction from Claude chat summaries; the current versions are in GAMES.md and the exact history is in `git log`.
 
+2026-12-10 | ChatGPT | 蝦蝦樂 / Shrimp Life (games/lab/shrimp-life) | v1.0 | New pixel-art Tester game: pool and bait selection, float timing, weighing, two-sided grilling, peeling, eating, profile records; arcade v1.49 | Independent Node VM gameplay QA and JS syntax passed; browser executable missing, physical iPad/audio untested
+
 2026-12-10 | ChatGPT | Shared AI documentation | - | Backfilled prior Piano Pals, Christmas Family Party, Card Pack Opener, Baba Bank, Lumi Journey and Animal Workshop work in docs/ai/logs/2026-12-10-chatgpt-history-backfill.md; no game changes | Cross-checked commit history and registry; no gameplay retested
 
 2026-12-09 | Claude | 水豚探長 / Captain Capybara (games/lab/detective-reader) | v6.0 | Epic series intro on the first Start tap (about 12 s, tap or ⏭ to skip, skipped for reduced motion): rotating sunburst, big ？, Captain rises as a silhouette then the title slams in with flash and shake, Piggy and Ducky slide in, ends on 'A new case awaits you!'. Synthesized anthem (drone, timpani, rising arpeggio, brass hit, hero theme, final chord; follows the shared mute) plus narrator voice lines through KAVoice. Deliberately not tied to case 001 so it works for every story; tap the title on the start screen to replay. Start-screen title glows. | Playwright 393x660 and 750x340: frames at 6 timestamps, skip button, hand-off to the story; sound and voice not heard on real devices
