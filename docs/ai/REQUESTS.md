@@ -54,3 +54,5 @@ Append one line per request: `date | AI | game | request | outcome/version`. Dat
 | 2026-12-11 | Claude | Ninja Move Party | Camera-movement brain-break party game for all 3 kids at once, ninja theme, MacBook cast to TV by Chromecast | v1.0 |
 
 | 2026-12-11 | Claude | Ninja Move Party | Version to test on phone without Chromecast; a way for Claude to record test data | v1.1-v1.2 |
+
+| 2026-12-11 | Claude | Ninja Move Party | A body-controlled way to stop the game (knee); turn the player into a ninja in the game | v1.3 |

@@ -13,3 +13,6 @@
 ## Update v1.1-v1.2
 - Phone mode (2 players on touch devices, bigger targets, fps readout) and in-game test report with Copy button; paste the report into chat so the AI can read it.
 - Still untested: real camera, model load, real phone.
+
+## Update v1.3
+- Added knee-hold STOP circle and ninja costume overlay. Tested with a fake skeleton injected into S.players.
