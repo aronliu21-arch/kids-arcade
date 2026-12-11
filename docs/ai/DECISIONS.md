@@ -62,3 +62,6 @@ Add a dated line under the right game when the user decides something. Do not fi
 - Art so far is a placeholder (Lucas portrait reused from Lumi, emoji scenes); detective-outfit art still to be made.
 - Detective Lucas story is Traditional Chinese with zhuyin (English only behind the EN button). The user also likes 豬探長; next version is an investigation: meet suspects, scene before/after with animation, ask people and check objects, then accuse the culprit.
 - Detective Lucas v2: the culprit word is 犯人 (not 兇手) because the plot is a gentle trophy mix-up; accusing needs 5 clues including the footprint shelf or the pond; after naming the culprit he must pick the clue (object or statement) that proves it; two tries each, then the answer is shown. Art is still emoji sprites with CSS animation (placeholder).
+
+## Shrimp Life (games/lab/shrimp-life/)
+- 2026-12-10: Parent chose F, rich retro pixel art, for Taiwanese shrimping, grilling, peeling and eating; approved core gameplay and requested full implementation.

@@ -38,3 +38,5 @@ Append one line per request: `date | AI | game | request | outcome/version`. Dat
 | 2026-12-08 | Claude | 水豚探長 | Check all dialog: anything a character says should be a bubble | v5.9: audited every line; cheers converted to bubbles; one wrong speaker fixed |
 | 2026-12-09 | Claude | 水豚探長 | Epic intro with sound, voice and opening animation; must not be tied to one story because there will be many | v6.0: generic series intro (no trophy or case text) |
 | 2026-12-10 | ChatGPT | Whole arcade | Read shared repo instructions first; backfill missing historical work; use Google Drive as master game asset library and preserve originals | Historical session log added; no new game change specified |
+
+| 2026-12-10 | ChatGPT | Shrimp Life | Build Taiwanese shrimp-fishing, grilling and eating game; chose pixel art F | v1.0 Tester |
