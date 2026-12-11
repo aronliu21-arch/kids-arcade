@@ -50,3 +50,5 @@ Append one line per request: `date | AI | game | request | outcome/version`. Dat
 | 2026-12-11 | ChatGPT | Shrimp Life | Simplify home to Taiwan RPG; JRPG dialogue; improve shrimp, fishing and cooking art | v4.1 |
 
 | 2026-12-11 | ChatGPT | Shrimp Life | Work on recommended live shrimp and fishing feel improvements | v4.2 |
+
+| 2026-12-11 | Claude | Ninja Move Party | Camera-movement brain-break party game for all 3 kids at once, ninja theme, MacBook cast to TV by Chromecast | v1.0 |

@@ -83,3 +83,6 @@ Add a dated line under the right game when the user decides something. Do not fi
 - 2026-12-11: Parent asked to simplify home to Taiwan RPG only, use JRPG dialogue style, improve fishing/cooking and especially shrimp artwork.
 
 - 2026-12-11: Parent approved focusing the next Shrimp Life release on live shrimp movement and fishing interaction.
+
+## Ninja Move Party (games/lab/move-party)
+- 2026-12-11: Parent wants a YouTube-style "brain break party" game that tracks kids' body movement with a camera; runs on the MacBook, shown on the TV by Chromecast; all three kids play together; ninja theme.

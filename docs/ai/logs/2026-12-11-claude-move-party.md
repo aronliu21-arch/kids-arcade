@@ -1,0 +1,11 @@
+# Session log: Claude - Ninja Move Party - 2026-12-11
+
+- **AI / model / tool:** Claude, in chat
+- **User request (their words, short):** brain-break party game that captures kids' movement in real time; MacBook + Chromecast; all 3 kids; ninja
+- **Games touched (folder + version before -> after):** games/lab/move-party new -> v1.0
+- **What I changed:** new single-file game; Tester menu entry; menu kaVer 1.49 -> 1.50
+- **What I tested and how:** headless Chromium at 1280x800, 1180x820, 393x660, 750x340: no page errors, no scroll, mouse mode plays, __test hook
+- **What I could NOT test:** real camera, MediaPipe model load (CDN blocked in sandbox), 3 real people, Chromecast lag
+- **Decisions the user made (also copied to DECISIONS.md):** see DECISIONS.md
+- **Open items / next steps:** real-camera test on the MacBook; tune hit radius; add more ninja moves
+- **Traps found for the next AI:** needs internet first load (MediaPipe from jsdelivr + model from storage.googleapis.com); Chromecast tab cast adds about 0.5-1 s delay
