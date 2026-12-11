@@ -16,3 +16,11 @@ If a game is claimed by another AI today, do something else or ask the user. Two
 - Wand Academy Year 4 finale videos had Flow clips made on free credits (about 50 credits per day); regenerating them takes days.
 - No-scroll was fixed in Mini 4WD only; other older games may still scroll. Check a game before editing it, and fix what you touch.
 - 3D games (Family Zoo) load a library from a CDN, so they cannot be fully tested in an offline sandbox; say so in your log.
+
+## Shrimp Life follow-up roadmap
+- v2.1: portrait scene and float legibility; larger select/text.
+- v2.2: false float signals, meaningful bait/pool, depth-setting, early-tap time cost.
+- v2.3: grill hot spots, salt, flare-ups, age tiers.
+- v2.4: consistent pixel sprite art and pool-specific backgrounds.
+- v2.5: collection, progression and replay modes.
+- v2.6: refined audio and real-device verification.

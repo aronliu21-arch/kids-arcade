@@ -3,6 +3,8 @@
 Format: `YYYY-MM-DD | AI | game (folder) | version | what changed | tested how`
 Entries before 2026-12-08 are a rough reconstruction from Claude chat summaries; the current versions are in GAMES.md and the exact history is in `git log`.
 
+2026-12-10 | ChatGPT | Shrimp Life | v2.0 | Burnt shrimp discarded, zero-to-three star results, distinct sauce preferences and animated dining, guided Milo, pause/exit confirmation and incremental catch records | Node VM all three profiles and fail/replay/exit paths; browser and hardware untested
+
 2026-12-10 | ChatGPT | Shrimp Life | v1.3 | Traditional Chinese-only game UI, canvas/HUD, accessibility labels and AI Tester entry; profile keys and gameplay preserved | Node VM full loops and source checks, browser untested
 
 2026-12-10 | ChatGPT | Shrimp Life | v1.2 | Multi-stage float, tap cooldown, pool/bait differences, seven-step tactile peeling, pixel cooking feedback, ambient sound and encouragement | Node VM full loop all three profiles, early tapping, undercooked gate, record idempotence; browser and physical devices untested

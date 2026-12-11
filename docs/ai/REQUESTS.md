@@ -43,3 +43,4 @@ Append one line per request: `date | AI | game | request | outcome/version`. Dat
 | 2026-12-10 | ChatGPT | Shrimp Life | Add to AI Tester and provide AI review prompt | v1.1 |
 | 2026-12-10 | ChatGPT | Shrimp Life | Implement first AI review: float, peeling, grill, audio polish | v1.2 |
 | 2026-12-10 | ChatGPT | Shrimp Life | Full Traditional Chinese only | v1.3 |
+| 2026-12-10 | ChatGPT | Shrimp Life | Second AI QA roadmap, ordered thin releases | v2.0 fail states, dining, guided beginner, safe exit; remaining phases queued |

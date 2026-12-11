@@ -71,3 +71,5 @@ Add a dated line under the right game when the user decides something. Do not fi
 - 2026-12-10: Parent requested first AI review improvements: float readability and timing, tactile peeling, grill visual feedback, ambient audio and Taiwanese hall authenticity while preserving architecture and profiles.
 
 - 2026-12-10: Parent requested Shrimp Life in Traditional Chinese only, overriding the arcade bilingual rule for this game.
+
+- 2026-12-10: Parent provided second AI QA roadmap; implement in ordered thin releases, beginning v2.0 stakes, dining, guided Milo and safe exit; Traditional Chinese only retained.
