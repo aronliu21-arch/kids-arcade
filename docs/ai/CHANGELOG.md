@@ -3,6 +3,8 @@
 Format: `YYYY-MM-DD | AI | game (folder) | version | what changed | tested how`
 Entries before 2026-12-08 are a rough reconstruction from Claude chat summaries; the current versions are in GAMES.md and the exact history is in `git log`.
 
+2026-12-11 | ChatGPT | Shrimp Life | v4.2 | Animated live shrimp, bait approach and retreat, species-specific rod resistance, safe tension landing progress and continuous drag controls | Independent Node VM 15 full sessions with natural fishing and actual pull controls; physical device/browser pending
+
 2026-12-11 | ChatGPT | Shrimp Life | v4.1 | Single Taiwan RPG home entry, chapter camp, JRPG dialogues, prawn sprite atlas and painted underwater/prep/grill/peel/dining backgrounds | Node VM 15 campaign runs and rendered asset path; browser/device untested
 
 2026-12-10 | ChatGPT | Shrimp Life | v4.0 | Underwater shrimp agents, 5-part drag rig assembly, 5 recipes, richer diner moods, 5 fictional Taiwan venues, 3 NPC tournaments and friendship stories/missions | Node VM all 15 campaign runs plus drag rig, recipes, tournaments, friendship rewards; hardware/browser not available

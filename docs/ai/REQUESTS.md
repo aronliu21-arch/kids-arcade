@@ -48,3 +48,5 @@ Append one line per request: `date | AI | game | request | outcome/version`. Dat
 | 2026-12-10 | ChatGPT | Shrimp Life | Character-driven story, gesture controls, individual cooked shrimp drag, research popular games | v3.1 |
 | 2026-12-10 | ChatGPT | Shrimp Life | Implement selected features 3,4,5,6,8,9,10 | v4.0 |
 | 2026-12-11 | ChatGPT | Shrimp Life | Simplify home to Taiwan RPG; JRPG dialogue; improve shrimp, fishing and cooking art | v4.1 |
+
+| 2026-12-11 | ChatGPT | Shrimp Life | Work on recommended live shrimp and fishing feel improvements | v4.2 |

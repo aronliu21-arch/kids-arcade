@@ -81,3 +81,5 @@ Add a dated line under the right game when the user decides something. Do not fi
 - 2026-12-10: Parent selected all seven expansion ideas (underwater world, assemble rig, more Taiwanese recipes, dining interactions, Taiwan venues, NPC competitions, friendship stories) and asked to implement all.
 
 - 2026-12-11: Parent asked to simplify home to Taiwan RPG only, use JRPG dialogue style, improve fishing/cooking and especially shrimp artwork.
+
+- 2026-12-11: Parent approved focusing the next Shrimp Life release on live shrimp movement and fishing interaction.
