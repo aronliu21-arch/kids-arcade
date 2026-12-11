@@ -65,3 +65,5 @@ Add a dated line under the right game when the user decides something. Do not fi
 
 ## Shrimp Life (games/lab/shrimp-life/)
 - 2026-12-10: Parent chose F, rich retro pixel art, for Taiwanese shrimping, grilling, peeling and eating; approved core gameplay and requested full implementation.
+
+- 2026-12-10: Parent asked to add Shrimp Life to AI Tester for external AI review.

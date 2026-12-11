@@ -40,3 +40,4 @@ Append one line per request: `date | AI | game | request | outcome/version`. Dat
 | 2026-12-10 | ChatGPT | Whole arcade | Read shared repo instructions first; backfill missing historical work; use Google Drive as master game asset library and preserve originals | Historical session log added; no new game change specified |
 
 | 2026-12-10 | ChatGPT | Shrimp Life | Build Taiwanese shrimp-fishing, grilling and eating game; chose pixel art F | v1.0 Tester |
+| 2026-12-10 | ChatGPT | Shrimp Life | Add to AI Tester and provide AI review prompt | v1.1 |

@@ -3,6 +3,8 @@
 Format: `YYYY-MM-DD | AI | game (folder) | version | what changed | tested how`
 Entries before 2026-12-08 are a rough reconstruction from Claude chat summaries; the current versions are in GAMES.md and the exact history is in `git log`.
 
+2026-12-10 | ChatGPT | Shrimp Life | v1.1 | AI Tester entry and isolated AI-test storage; no tracker loaded in AI mode | Source checks; browser untested
+
 2026-12-10 | ChatGPT | 蝦蝦樂 / Shrimp Life (games/lab/shrimp-life) | v1.0 | New pixel-art Tester game: pool and bait selection, float timing, weighing, two-sided grilling, peeling, eating, profile records; arcade v1.49 | Independent Node VM gameplay QA and JS syntax passed; browser executable missing, physical iPad/audio untested
 
 2026-12-10 | ChatGPT | Shared AI documentation | - | Backfilled prior Piano Pals, Christmas Family Party, Card Pack Opener, Baba Bank, Lumi Journey and Animal Workshop work in docs/ai/logs/2026-12-10-chatgpt-history-backfill.md; no game changes | Cross-checked commit history and registry; no gameplay retested
