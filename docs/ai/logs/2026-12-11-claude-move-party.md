@@ -9,3 +9,7 @@
 - **Decisions the user made (also copied to DECISIONS.md):** see DECISIONS.md
 - **Open items / next steps:** real-camera test on the MacBook; tune hit radius; add more ninja moves
 - **Traps found for the next AI:** needs internet first load (MediaPipe from jsdelivr + model from storage.googleapis.com); Chromecast tab cast adds about 0.5-1 s delay
+
+## Update v1.1-v1.2
+- Phone mode (2 players on touch devices, bigger targets, fps readout) and in-game test report with Copy button; paste the report into chat so the AI can read it.
+- Still untested: real camera, model load, real phone.

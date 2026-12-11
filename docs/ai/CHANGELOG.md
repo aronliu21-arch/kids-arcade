@@ -3,6 +3,8 @@
 Format: `YYYY-MM-DD | AI | game (folder) | version | what changed | tested how`
 Entries before 2026-12-08 are a rough reconstruction from Claude chat summaries; the current versions are in GAMES.md and the exact history is in `git log`.
 
+2026-12-11 | Claude | Ninja Move Party (games/lab/move-party) | v1.2 | Phone-friendly (2 players, bigger targets, fps readout, upright-phone layout) and a test report (device, camera, model, fps, detect ms, players seen, pops, errors) shown on the end screen with a Copy button; last 10 reports kept in localStorage key mp.reports | Headless Chromium at 4 sizes incl. camera-error path; real camera not tested
+
 2026-12-11 | Claude | Ninja Move Party (games/lab/move-party) | v1.0 | New Tester game: webcam + MediaPipe pose tracking (up to 3 players), ninja targets popped by hands/head/knees, bombs to dodge, 60 s round, mouse fallback | Headless Chromium at 4 sizes (no errors, no scroll, __test hook); camera and pose model NOT tested (CDN blocked in sandbox)
 
 2026-12-11 | ChatGPT | Shrimp Life | v4.2 | Animated live shrimp, bait approach and retreat, species-specific rod resistance, safe tension landing progress and continuous drag controls | Independent Node VM 15 full sessions with natural fishing and actual pull controls; physical device/browser pending

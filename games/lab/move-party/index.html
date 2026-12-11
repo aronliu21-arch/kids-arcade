@@ -25,6 +25,9 @@ h1{margin:0;font-size:clamp(26px,8vh,64px);display:flex;gap:.08em;align-items:ce
 .pill{background:rgba(0,0,0,.45);border-radius:999px;padding:4px 14px;font-weight:800;font-size:clamp(16px,4vh,28px)}
 .sp{flex:1}
 #msg{position:fixed;left:0;right:0;top:46%;text-align:center;font-weight:900;font-size:clamp(28px,9vh,80px);pointer-events:none;text-shadow:0 4px 0 rgba(0,0,0,.4);opacity:0;transition:opacity .25s}
+.phonetip{display:none;font-size:13px;color:#ffe066;max-width:340px}
+@media (max-width:500px){.phonetip{display:block}.tips small{display:none}.tips{font-size:12px;line-height:1.25}.scr{gap:6px}.go{min-height:52px;font-size:20px}.alt{font-size:14px}h1{font-size:34px}}
+#rep{margin:0;max-width:94vw;font:11px/1.35 ui-monospace,Menlo,monospace;color:#c5f6fa;text-align:left;white-space:pre-wrap;background:rgba(0,0,0,.35);border-radius:10px;padding:6px 10px}
 #status{font-size:clamp(12px,2.8vh,17px);color:#ffe066;min-height:1.3em}
 #kaVer{position:fixed;left:8px;bottom:6px;z-index:2147483000;pointer-events:none;font:700 11px/1.2 system-ui,sans-serif;color:#000;opacity:.7;background:#fffc;padding:3px 8px;border-radius:999px}
 </style>
@@ -47,7 +50,9 @@ h1{margin:0;font-size:clamp(26px,8vh,64px);display:flex;gap:.08em;align-items:ce
   <h1><span class="zh">忍<span class="zy">ㄖㄣˇ</span></span><span class="zh">者<span class="zy">ㄓㄜˇ</span></span><span class="zh">動<span class="zy">ㄉㄨㄥˋ</span></span><span class="zh">動<span class="zy">ㄉㄨㄥˋ</span></span><span class="zh">派<span class="zy">ㄆㄞˋ</span></span><span class="zh">對<span class="zy">ㄉㄨㄟˋ</span></span></h1>
   <div class="sub">🥷 Ninja Move Party</div>
   <div class="tips">站遠一點，讓全身都在畫面裡！用手、頭、膝蓋打中靶子，小心炸彈！<br>Stand back so the camera sees your whole body. Hit the targets with hands ✋, head 🙂 and knees 🦵. Dodge the bombs 💣!<br><small>Chromecast: Chrome menu → Cast → Cast tab (HDMI cable has less lag)</small></div>
+  <div class="phonetip">📱 Phone: lean it against something at kid height, step back about 6 ft, whole body in view. 手機靠穩，退後約兩公尺。</div>
   <div id="status"></div>
+  <button class="alt" id="copy0" type="button" style="display:none">📋 Copy test report</button>
   <div class="row">
     <button class="go" id="goCam" type="button">▶ 開始 Start (camera)</button>
     <button class="alt" id="goMouse" type="button">🖱 Practice with mouse / touch</button>
@@ -57,13 +62,15 @@ h1{margin:0;font-size:clamp(26px,8vh,64px);display:flex;gap:.08em;align-items:ce
 <div class="scr" id="end">
   <h1 id="endT">太棒了！ Great!</h1>
   <div class="sub">⭐ <span id="endS">0</span></div>
+  <pre id="rep"></pre>
   <div class="row">
     <button class="go" id="again" type="button">▶ 再玩 Again</button>
+    <button class="alt" id="copy" type="button">📋 Copy test report</button>
     <button class="alt" id="home" type="button">⌂ Arcade</button>
   </div>
 </div>
 
-<div id="kaVer" data-v="1.0" data-d="2026-12-11">v1.0 · 2026-12-11</div>
+<div id="kaVer" data-v="1.2" data-d="2026-12-11">v1.2 · 2026-12-11</div>
 <script>(function(){var e=document.getElementById('kaVer');function go(){setTimeout(function(){if(e)e.style.display='none';},400);removeEventListener('pointerdown',go,true);}addEventListener('pointerdown',go,true);})();</script>
 <script src="../../../kit.js"></script>
 <script src="../../../voice.js"></script>
@@ -91,10 +98,30 @@ var KINDS={
 var BONES=[[11,13],[13,15],[12,14],[14,16],[11,12],[11,23],[12,24],[23,24],[23,25],[24,26]];
 
 var S={mode:"idle",score:0,left:ROUND,bubbles:[],parts:[],pops:0,players:[],ptr:null,camOK:false,muted:false,spawnT:0,lastVT:-1,test:/[?&]test/.test(location.search)};
-var landmarker=null;
+var T={frames:0,withP:0,detMs:0,detN:0,fpsMin:999,fpsSum:0,fpsN:0,maxPl:0,plSum:0,pops:{hand:0,head:0,knee:0},bombs:0,errs:[],delegate:"-",camRes:"-",modelS:"-",mode:"mouse",body:{hand:0,head:0,knee:0}};
+var landmarker=null,fps=0,fpsN=0,fpsT=performance.now();
 
 function say(t){var m=$("msg");m.textContent=t;m.style.opacity=1;clearTimeout(say.t);say.t=setTimeout(function(){m.style.opacity=0},900);}
 function status(t){$("status").textContent=t||"";}
+
+// ---------- test report (so Claude can read how a test went: tap Copy, paste into chat) ----------
+function devShort(){var u=navigator.userAgent,d=/iPhone/.test(u)?"iPhone":/iPad/.test(u)?"iPad":/Macintosh/.test(u)?(navigator.maxTouchPoints>1?"iPad":"Mac"):/Android/.test(u)?"Android":"Other";
+  var b=/CriOS|Chrome/.test(u)?"Chrome":/Safari/.test(u)?"Safari":"Browser";return d+" "+b+" "+innerWidth+"x"+innerHeight+" dpr"+(window.devicePixelRatio||1);}
+function pct(a,b){return b?Math.round(100*a/b)+"%":"-";}
+function buildReport(){
+  var d=new Date(),pad=function(n){return(n<10?"0":"")+n;},ts=d.getFullYear()+"-"+pad(d.getMonth()+1)+"-"+pad(d.getDate())+" "+pad(d.getHours())+":"+pad(d.getMinutes());
+  var L=["MovePartyTest v"+$("kaVer").dataset.v+" "+ts,"Device: "+devShort(),
+   "Mode: "+T.mode+(T.mode==="camera"?" "+T.camRes+" "+T.delegate+" model "+T.modelS:""),
+   "Round: score "+S.score+" | pops hand "+T.pops.hand+" head "+T.pops.head+" knee "+T.pops.knee+" | bombs "+T.bombs];
+  if(T.mode==="camera")L.push("Tracking: fps avg "+(T.fpsN?Math.round(T.fpsSum/T.fpsN):"-")+" min "+(T.fpsMin===999?"-":T.fpsMin)+" | detect "+(T.detN?Math.round(T.detMs/T.detN):"-")+"ms | players avg "+(T.frames?(T.plSum/T.frames).toFixed(1):"-")+" max "+T.maxPl+" | someone seen "+pct(T.withP,T.frames)+" | player1 hands/head/knees seen "+pct(T.body.hand,T.frames)+"/"+pct(T.body.head,T.frames)+"/"+pct(T.body.knee,T.frames));
+  L.push("Errors: "+(T.errs.length?T.errs.join("; "):"none"));return L.join("\n");
+}
+function saveReport(r){try{var a=JSON.parse(localStorage.getItem("mp.reports")||"[]");a.push(r);localStorage.setItem("mp.reports",JSON.stringify(a.slice(-10)));}catch(e){}}
+function copyReport(btn,txt){
+  txt=txt||buildReport();var done=function(){var o=btn.textContent;btn.textContent="✅ Copied! 已複製";setTimeout(function(){btn.textContent=o;},1800);};
+  try{navigator.clipboard.writeText(txt).then(done,fb);}catch(e){fb();}
+  function fb(){var t=document.createElement("textarea");t.value=txt;document.body.appendChild(t);t.select();try{document.execCommand("copy");}catch(e){}t.remove();done();}
+}
 
 // ---------- music (tiny synth loop, starts on the first tap) ----------
 var mus={on:false,step:0,tm:null};
@@ -108,14 +135,14 @@ function sfx(n){if(!S.muted)try{KAKit.sfx(n);}catch(e){}}
 async function startCamera(){
   status("Loading camera… 載入攝影機…");
   var stream=await navigator.mediaDevices.getUserMedia({video:{facingMode:"user",width:{ideal:1280},height:{ideal:720}},audio:false});
-  vid.srcObject=stream;await vid.play();
+  vid.srcObject=stream;await vid.play();T.camRes=vid.videoWidth+"x"+vid.videoHeight;var tm0=performance.now();
   status("Loading pose model… 載入動作偵測…");
   var mod=await import(MP_URL+"/vision_bundle.mjs");
   var fs=await mod.FilesetResolver.forVisionTasks(MP_URL+"/wasm");
-  var opts={baseOptions:{modelAssetPath:MODEL,delegate:"GPU"},runningMode:"VIDEO",numPoses:3,minPoseDetectionConfidence:.4,minPosePresenceConfidence:.4,minTrackingConfidence:.4};
+  var opts={baseOptions:{modelAssetPath:MODEL,delegate:"GPU"},runningMode:"VIDEO",numPoses:(matchMedia("(pointer:coarse)").matches?2:3),minPoseDetectionConfidence:.4,minPosePresenceConfidence:.4,minTrackingConfidence:.4};
   try{landmarker=await mod.PoseLandmarker.createFromOptions(fs,opts);}
   catch(e){opts.baseOptions.delegate="CPU";landmarker=await mod.PoseLandmarker.createFromOptions(fs,opts);}
-  S.camOK=true;
+  T.delegate=opts.baseOptions.delegate;T.modelS=((performance.now()-tm0)/1000).toFixed(1)+"s";S.camOK=true;
 }
 // video pixel -> screen pixel (mirrored, "cover" fit)
 function mapPt(l){
@@ -126,22 +153,26 @@ function mapPt(l){
 function detect(){
   if(!landmarker||!S.camOK||vid.readyState<2||vid.currentTime===S.lastVT)return;
   S.lastVT=vid.currentTime;
-  var r;try{r=landmarker.detectForVideo(vid,performance.now());}catch(e){return;}
+  var r,t0=performance.now();try{r=landmarker.detectForVideo(vid,t0);}catch(e){if(T.errs.length<5)T.errs.push("detect:"+String(e.message||e).slice(0,50));return;}
   S.players=(r.landmarks||[]).map(function(p){return p.map(mapPt);});
-  $("pl").textContent="👥 "+S.players.length;
+  if(S.mode==="play"){var n=S.players.length;T.frames++;T.detMs+=performance.now()-t0;T.detN++;T.plSum+=n;if(n)T.withP++;if(n>T.maxPl)T.maxPl=n;
+    var pp=S.players[0];if(pp){["hand","head","knee"].forEach(function(k){if(KINDS[k].lm.some(function(i){return pp[i]&&pp[i].v>.4;}))T.body[k]++;});}}
+  fpsN++;var tn=performance.now();if(tn-fpsT>1000){fps=Math.round(fpsN*1000/(tn-fpsT));if(S.mode==="play"){T.fpsSum+=fps;T.fpsN++;if(fps<T.fpsMin)T.fpsMin=fps;}fpsN=0;fpsT=tn;}
+  $("pl").textContent="👥 "+S.players.length+" · "+fps+"fps";
 }
 
 // ---------- game ----------
-function newGame(){S.score=0;S.left=ROUND;S.bubbles=[];S.parts=[];S.pops=0;S.spawnT=0;$("sc").textContent=0;$("tm").textContent=ROUND;S.mode="play";
+function newGame(){T.frames=T.withP=T.detMs=T.detN=T.fpsSum=T.fpsN=T.maxPl=T.plSum=T.bombs=0;T.fpsMin=999;T.pops={hand:0,head:0,knee:0};T.body={hand:0,head:0,knee:0};T.mode=S.camOK?"camera":"mouse";
+  S.score=0;S.left=ROUND;S.bubbles=[];S.parts=[];S.pops=0;S.spawnT=0;$("sc").textContent=0;$("tm").textContent=ROUND;S.mode="play";
   $("start").classList.remove("on");$("end").classList.remove("on");$("hud").classList.add("on");say("🥷 Go! 開始！");try{KAVoice.say("開始！");}catch(e){}}
-function endGame(){S.mode="end";$("hud").classList.remove("on");$("endS").textContent=S.score;$("end").classList.add("on");sfx("win");}
+function endGame(){S.mode="end";$("hud").classList.remove("on");$("endS").textContent=S.score;var rp=buildReport();$("rep").textContent=rp;saveReport(rp);$("end").classList.add("on");sfx("win");}
 function spawn(){
-  var r=Math.max(34,Math.min(W,H)*.09),keys=["hand","hand","hand","head","knee"],k=keys[Math.random()*keys.length|0];if(ROUND-S.left>6&&Math.random()<.14)k="bomb";
+  var r=Math.max(44,Math.min(W,H)*(Math.min(W,H)<500?.12:.09)),keys=["hand","hand","hand","head","knee"],k=keys[Math.random()*keys.length|0];if(ROUND-S.left>6&&Math.random()<.14)k="bomb";
   S.bubbles.push({x:r+Math.random()*(W-2*r),y:H+r,r:r,vy:H*(.10+Math.random()*.06),k:k,ph:Math.random()*6.28});
 }
 function popB(b,who){
-  if(b.k==="bomb"){S.score=Math.max(0,S.score-3);$("sc").textContent=S.score;sfx("buzz");say("Boom! 💥");for(var z=0;z<18;z++)S.parts.push({x:b.x,y:b.y,vx:(Math.random()-.5)*600,vy:(Math.random()-.5)*600,t:.7,c:"#ff6b00"});return;}
-  S.score++;S.pops++;$("sc").textContent=S.score;sfx("pop");
+  if(b.k==="bomb"){T.bombs++;S.score=Math.max(0,S.score-3);$("sc").textContent=S.score;sfx("buzz");say("Boom! 💥");for(var z=0;z<18;z++)S.parts.push({x:b.x,y:b.y,vx:(Math.random()-.5)*600,vy:(Math.random()-.5)*600,t:.7,c:"#ff6b00"});return;}
+  if(T.pops[b.k]!=null)T.pops[b.k]++;S.score++;S.pops++;$("sc").textContent=S.score;sfx("pop");
   for(var i=0;i<14;i++)S.parts.push({x:b.x,y:b.y,vx:(Math.random()-.5)*420,vy:(Math.random()-.5)*420,t:.6,c:KINDS[b.k].color});
   if(S.pops%10===0){say("忍者大師！ Ninja!");sfx("ding");}
 }
@@ -195,11 +226,13 @@ function unlock(){try{KAKit.ac();}catch(e){}musicStart();}
 $("goCam").onclick=async function(){
   unlock();$("goCam").disabled=true;
   try{await startCamera();newGame();}
-  catch(e){console.warn(e);var n=e&&e.name;
+  catch(e){console.warn(e);var n=e&&e.name;T.errs.push("start:"+(n||"")+" "+String(e&&e.message||e).slice(0,60));$("copy0").style.display="";
     status(n==="NotAllowedError"?"Camera blocked. Allow it in the browser address bar, then tap Start again. 請允許使用攝影機。":"Camera or model could not load (needs internet the first time). 無法載入，請連網後再試。");}
   $("goCam").disabled=false;
 };
 $("goMouse").onclick=function(){unlock();newGame();};
+$("copy").onclick=function(){copyReport($("copy"),$("rep").textContent);};
+$("copy0").onclick=function(){copyReport($("copy0"),buildReport());};
 $("again").onclick=function(){unlock();newGame();};
 $("home").onclick=$("back").onclick=function(){location.href="../../../";};
 $("mute").onclick=function(){S.muted=!S.muted;$("mute").textContent=S.muted?"🔇":"🔊";try{KAKit.muted(S.muted);}catch(e){}};
