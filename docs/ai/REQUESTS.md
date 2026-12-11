@@ -41,3 +41,4 @@ Append one line per request: `date | AI | game | request | outcome/version`. Dat
 
 | 2026-12-10 | ChatGPT | Shrimp Life | Build Taiwanese shrimp-fishing, grilling and eating game; chose pixel art F | v1.0 Tester |
 | 2026-12-10 | ChatGPT | Shrimp Life | Add to AI Tester and provide AI review prompt | v1.1 |
+| 2026-12-10 | ChatGPT | Shrimp Life | Implement first AI review: float, peeling, grill, audio polish | v1.2 |
