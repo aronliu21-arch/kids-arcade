@@ -1,0 +1,4 @@
+# Shrimp Life v4.0
+- Parent requested seven selected expansions. Implemented all in one coordinated build: underwater agents whose position influences casting and whose identity can determine catches, 5-component ordered drag assembly with buttons, 5 recipes with unique finishing gestures, varied eating reactions, fictional Taiwan venue map with story unlocks and visual variants, three simulated NPC tournaments, friendship stories and six NPC quests.
+- Preserved game save keys, existing campaign and difficulty profiles, Chinese-only text, original hall and code-native artwork. No new generated raster assets.
+- Tested Node VM 15 campaign runs, wrong slot, drag assembly, underwater selection, all four added recipes, tournament medal, one-time friendship award. Independent QA performed. Real browser layout and device sound/touch unavailable; art remains programmatic and venue backgrounds reuse hall.

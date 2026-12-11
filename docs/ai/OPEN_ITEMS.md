@@ -22,3 +22,5 @@ If a game is claimed by another AI today, do something else or ask the user. Two
 - Remaining: independent real-browser four viewport and iOS/audio testing; production pixel sprite sheet and distinct venue background art; richer audio recordings; multiplayer if requested. Portrait layout and gesture mapping still need hardware verification.
 
 - v3.1: recurring characters, guest quests/friendship, direct rod and dining gestures, individual drag-to-plate implemented. Next design options: customer orders with varied recipes, character friendship unlocks, skill medals and venue progression; avoid streak pressure or paid random rewards.
+
+- v4.0: all seven selected expansion features implemented. Remaining polish: dedicated raster pixel art for distinct venues and NPCs, real hardware/browser QA, richer recorded audio. Tournaments are local simulated NPC competitions, not network multiplayer.

@@ -77,3 +77,5 @@ Add a dated line under the right game when the user decides something. Do not fi
 - 2026-12-10: Parent requested full RPG expansion with story, level ups, equipment and bait, deeper shrimp interaction, washing/cutting/prep and a fun eating mini-game.
 
 - 2026-12-10: Parent requested recurring main character, owner, guests and grandpa; more physical interactions, individual shrimp drag to plate, and researched popular game design improvements.
+
+- 2026-12-10: Parent selected all seven expansion ideas (underwater world, assemble rig, more Taiwanese recipes, dining interactions, Taiwan venues, NPC competitions, friendship stories) and asked to implement all.
