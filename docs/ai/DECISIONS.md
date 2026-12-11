@@ -3,6 +3,7 @@
 Add a dated line under the right game when the user decides something. Do not file your own guesses. Newest first inside each section is fine.
 
 ## Whole arcade
+- 2026-12-10: Google Drive is the master game asset library; check reusable assets before generating new artwork, organize by game/category/style/version, preserve originals, save game-ready copies separately and maintain the asset catalog.
 - Games and arcade live on GitHub Pages in this repo; every game update goes here, never to old claude.ai artifact copies.
 - Menu: newest games on top; kids can favorite games; each kid's games are grouped by category.
 - Tester profile (small, hard-to-see button, no categories, most recently changed first) is for the parent's own test play. Moved to Tester only: Life Skills Club, Critter Grove, Game Room.
