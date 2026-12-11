@@ -45,3 +45,4 @@ Append one line per request: `date | AI | game | request | outcome/version`. Dat
 | 2026-12-10 | ChatGPT | Shrimp Life | Full Traditional Chinese only | v1.3 |
 | 2026-12-10 | ChatGPT | Shrimp Life | Second AI QA roadmap, ordered thin releases | v2.0 fail states, dining, guided beginner, safe exit; remaining phases queued |
 | 2026-12-10 | ChatGPT | Shrimp Life | Full RPG story, leveling, equipment/bait, fishing skills, prep and eating minigame | v3.0 |
+| 2026-12-10 | ChatGPT | Shrimp Life | Character-driven story, gesture controls, individual cooked shrimp drag, research popular games | v3.1 |

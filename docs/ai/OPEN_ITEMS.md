@@ -20,3 +20,5 @@ If a game is claimed by another AI today, do something else or ask the user. Two
 ## Shrimp Life follow-up roadmap
 - v3.0 implements campaign, equipment/collection, depth, bait/false signals, tension, prep, grill heat zones/flare-ups, timed dining, and portrait float closeup.
 - Remaining: independent real-browser four viewport and iOS/audio testing; production pixel sprite sheet and distinct venue background art; richer audio recordings; multiplayer if requested. Portrait layout and gesture mapping still need hardware verification.
+
+- v3.1: recurring characters, guest quests/friendship, direct rod and dining gestures, individual drag-to-plate implemented. Next design options: customer orders with varied recipes, character friendship unlocks, skill medals and venue progression; avoid streak pressure or paid random rewards.

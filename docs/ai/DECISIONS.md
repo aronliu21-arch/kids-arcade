@@ -75,3 +75,5 @@ Add a dated line under the right game when the user decides something. Do not fi
 - 2026-12-10: Parent provided second AI QA roadmap; implement in ordered thin releases, beginning v2.0 stakes, dining, guided Milo and safe exit; Traditional Chinese only retained.
 
 - 2026-12-10: Parent requested full RPG expansion with story, level ups, equipment and bait, deeper shrimp interaction, washing/cutting/prep and a fun eating mini-game.
+
+- 2026-12-10: Parent requested recurring main character, owner, guests and grandpa; more physical interactions, individual shrimp drag to plate, and researched popular game design improvements.
