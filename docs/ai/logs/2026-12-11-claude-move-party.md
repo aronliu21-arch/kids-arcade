@@ -25,3 +25,6 @@
 - Spell Battle mode: 2 players, held-pose spells (Fireball low at hip, Shield crossed at face), 2 minion waves + boss. Hold times: Fireball .4 s then 1.1 s cooldown, Shield .25 s with .25 s grace. Thresholds in spells() are guesses to tune from real test reports.
 - Not built yet: Lightning, Wind, Duel mode. Players are mapped to slots P1/P2 by left-to-right position (mapSlots).
 - Tested with fake landmarks via __test.feed; real camera and real poses not tested.
+
+## v3.1
+Built tutorial, Lightning and Wind, side bar, camera background, Play Again fix, one-at-a-time enemies, life bars, 30 s critical spell, locked P1/P2. Tested with Playwright only; real camera and ChatGPT review still to do.
