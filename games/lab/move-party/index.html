@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
-<title>Ninja Move Party 忍者動動派對</title>
+<title>Spell Battle 法術大戰</title>
 <style>
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
 html,body{margin:0;height:100%;overflow:hidden;font-family:-apple-system,system-ui,"PingFang TC",sans-serif;background:#12163a;color:#fff;overscroll-behavior:none;touch-action:none}
@@ -71,19 +71,17 @@ h1{margin:0;font-size:clamp(26px,8vh,64px);display:flex;gap:.08em;align-items:ce
 <button class="alt" id="skipT" type="button" style="display:none;position:fixed;left:8px;bottom:8px;z-index:6">⏭ Skip tutorial</button>
 
 <div class="scr on" id="start">
-  <h1><span class="zh">忍<span class="zy">ㄖㄣˇ</span></span><span class="zh">者<span class="zy">ㄓㄜˇ</span></span><span class="zh">動<span class="zy">ㄉㄨㄥˋ</span></span><span class="zh">動<span class="zy">ㄉㄨㄥˋ</span></span><span class="zh">派<span class="zy">ㄆㄞˋ</span></span><span class="zh">對<span class="zy">ㄉㄨㄟˋ</span></span></h1>
-  <div class="sub">🥷 Ninja Move Party</div>
-  <div class="tips">站遠一點，讓全身都在畫面裡！你會變成忍者，用手、頭、膝蓋打中靶子，小心炸彈！聽「忍者說」做動作。<br>Stand back so the camera sees your whole body. You become a ninja! Hit targets with hands ✋, head 🙂 and knees 🦵, dodge bombs 💣, and do what Ninja Says.<br><small>⚔️ Spell Battle (2 players, team up): 🔥 Fireball = hands together at your hip. 🛡️ Shield = cross your arms at your face. Beat the minions, then the boss!<br>Chromecast: Chrome menu → Cast → Cast tab (HDMI cable has less lag)</small></div>
+  <h1><span class="zh">法<span class="zy">ㄈㄚˇ</span></span><span class="zh">術<span class="zy">ㄕㄨˋ</span></span><span class="zh">大<span class="zy">ㄉㄚˋ</span></span><span class="zh">戰<span class="zy">ㄓㄢˋ</span></span></h1>
+  <div class="sub">⚔️ Spell Battle</div>
+  <div class="tips">站遠一點，讓全身都在畫面裡！兩個人一起合作，擺姿勢放法術，打敗小妖怪和魔王！<br>Stand back so the camera sees your whole body. 2 players team up and strike poses to cast spells, beat the minions, then the boss!<br><small>🔥 Fireball = hands together at your hip · 🛡️ Shield = arms crossed at your face · ⚡ Lightning = both arms up · 🌪️ Wind = arms out wide · 🐯 Summon = one arm up, one arm out<br>Chromecast: Chrome menu → Cast → Cast tab (HDMI cable has less lag)</small></div>
   <div class="phonetip">📱 Phone: lean it against something at kid height, step back about 6 ft, whole body in view. 手機靠穩，退後約兩公尺。</div>
   <div id="status"></div>
   <button class="alt" id="copy0" type="button" style="display:none">📋 Copy test report</button>
   <div class="row">
-    <button class="go" id="goCam" type="button">🎯 Target party (camera)</button>
-    <button class="go go2" id="goBat" type="button">⚔️ <span class="zh">法<span class="zy">ㄈㄚˇ</span></span><span class="zh">術<span class="zy">ㄕㄨˋ</span></span> Spell Battle (camera)</button>
+    <button class="go" id="goBat" type="button">⚔️ <span class="zh">法<span class="zy">ㄈㄚˇ</span></span><span class="zh">術<span class="zy">ㄕㄨˋ</span></span> Spell Battle (camera)</button>
   </div>
   <div class="row">
-    <button class="alt" id="goMouse" type="button">🖱 Practice 🎯</button>
-    <button class="alt" id="goMouseB" type="button">🖱 Practice ⚔️</button>
+    <button class="alt" id="goMouseB" type="button">🖱 Practice (mouse)</button>
     <button class="alt" id="tutb" type="button">📖 Tutorial: ON</button>
   </div>
 </div>
@@ -99,7 +97,7 @@ h1{margin:0;font-size:clamp(26px,8vh,64px);display:flex;gap:.08em;align-items:ce
   </div>
 </div>
 
-<div id="kaVer" data-v="3.8" data-d="2026-12-11">v3.8 · 2026-12-11</div>
+<div id="kaVer" data-v="3.9" data-d="2026-12-11">v3.9 · 2026-12-11</div>
 <script>(function(){var e=document.getElementById('kaVer');function go(){setTimeout(function(){if(e)e.style.display='none';},400);removeEventListener('pointerdown',go,true);}addEventListener('pointerdown',go,true);})();</script>
 <script src="../../../kit.js"></script>
 <script src="../../../voice.js"></script>
@@ -327,7 +325,7 @@ function drawEnv(t,dt,sc){
 }
 
 // ---------- game ----------
-function newGame(kind){T.errs=[];kind=kind||S.kind||"party";S.kind=kind;S.hold=0;
+function newGame(kind){T.errs=[];kind="battle";S.kind=kind;S.hold=0;
   T.frames=T.withP=T.detMs=T.detN=T.fpsSum=T.fpsN=T.maxPl=T.plSum=T.bombs=T.segMs=T.segN=T.stopped=0;T.fpsMin=999;T.pops={hand:0,head:0,knee:0};T.body={hand:0,head:0,knee:0};T.act={slash:0,jump:0,kick:0,up:0,duck:0};T.says={asked:0,hit:0};T.mode=S.camOK?"camera":"mouse";
   S.score=0;S.left=ROUND;S.bubbles=[];S.parts=[];S.rings=[];S.tint=null;S.calls=[];S.pops=0;S.spawnT=0;S.scene=0;S.base=[];S.says={state:"idle",act:"",t:0,next:7,done:{},last:""};$("says").style.display="none";
   $("sc").textContent=0;if($("tm"))$("tm").textContent=ROUND;S.mode="play";initKind(kind);
@@ -772,9 +770,7 @@ async function goCamera(kind,btn){
     status(n==="NotAllowedError"?"Camera blocked. Allow it in the browser address bar, then tap Start again. 請允許使用攝影機。":"Camera or model could not load (needs internet the first time). 無法載入，請連網後再試。");}
   btn.disabled=false;
 }
-$("goCam").onclick=function(){goCamera("party",$("goCam"));};
 $("goBat").onclick=function(){goCamera("battle",$("goBat"));};
-$("goMouse").onclick=function(){unlock();newGame("party");};
 $("goMouseB").onclick=function(){unlock();newGame("battle");};
 $("again").onclick=function(){unlock();newGame(S.kind);};
 [].forEach.call(document.querySelectorAll("#cb button"),function(b){var si=+b.dataset.s,a=b.dataset.a;

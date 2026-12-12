@@ -67,3 +67,4 @@ Append one line per request: `date | AI | game | request | outcome/version`. Dat
 | 2026-12-11 | Claude | Ninja Move Party | Camera looks zoomed in; centre line instead of the stand box; ask player to step back if body parts not visible; Lightning pose too strict; P1/P2 swap after crossing; (asked, not built yet: Gemini spell art and sounds) | v3.6 |
 | 2026-12-11 | Claude | Ninja Move Party (Spell Battle only) | Make spell art and sounds with Gemini; work only on the spell game, nothing for the ninja party game | v3.7 (art by Gemini, sounds synthesized because Gemini cannot make audio) |
 | 2026-12-11 | Claude | Ninja Move Party (Spell Battle only) | Too easy and fireball repeats when standing still; improve spell animations (Lightning A, Wind A chosen); better enemy and boss graphics; new spell to summon random animals | v3.8 |
+| 2026-12-11 | Claude | Spell Battle (was Ninja Move Party) | Remove target party; game is Spell Battle for now; rename the game | v3.9 |
