@@ -70,3 +70,4 @@ Append one line per request: `date | AI | game | request | outcome/version`. Dat
 | 2026-12-11 | Claude | Spell Battle (was Ninja Move Party) | Remove target party; game is Spell Battle for now; rename the game | v3.9 |
 | 2026-12-11 | Claude | Spell Battle | No repeat spell in a row; team Summon pose with different animals; boss stays put with attack animations; charge +25%; revive by heart orb and rescue pose; boss music options asked | v4.0 |
 | 2026-12-11 | Claude | Spell Battle | Show Summon pose bigger on the side (A); boss music option A; random animals every team Summon, 10 kinds; summon does 2x damage | v4.1 (6 of 10 animals done) |
+| 2026-12-11 | Claude | Spell Battle | Combo (team Summon) spell doesn't work (test report: 0 summon frames, tried at the start); Summon pose image doesn't match its description | v4.2 |

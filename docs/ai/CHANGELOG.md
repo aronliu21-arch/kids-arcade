@@ -3,6 +3,12 @@
 Format: `YYYY-MM-DD | AI | game (folder) | version | what changed | tested how`
 Entries before 2026-12-08 are a rough reconstruction from Claude chat summaries; the current versions are in GAMES.md and the exact history is in `git log`.
 
+## 2026-12-11 · Spell Battle v4.2 · Claude
+- Fix: team Summon (combo) never fired on a real camera (0 of 4316 frames in the parent's test report). Cause: the two inner wrists had to be closer than 0.9 shoulder-widths, but with fingertips touching the wrists are about 1 shoulder-width apart. Now: inner wrist at least 0.5 shoulder-widths toward the partner at shoulder height, wrists under 1.7 shoulder-widths apart, outer wrist clearly above the shoulder (keeps two people doing Wind from triggering it), hold 0.5 s. If both players' last spell was Summon, it shows "Cast another spell first!".
+- Fix: Summon pose frame counter in the test report was never counted (always 0); now counted.
+- Summon pose picture redrawn to match the text: side by side, inner arms meet at a spark, outer hand straight up; card and tips text now say the same ("inner arms out so fingertips touch in the middle, outer hand up").
+- Test hook bt() also returns summons, pose and tm.
+
 ## 2026-12-11 · Spell Battle v4.1 · Claude
 - Boss music (synthesized, no files): pre-boss taiko heartbeat that speeds up and ends in a gong; during the boss a taiko beat with a minor-pentatonic flute riff and a low drone; when the boss gets angry a gong hit, faster tempo, extra taiko, shaker and an octave-up flute layer. Follows the mute button and stops when the fight ends.
 - Team Summon: random animals every cast (6 per team cast, 3 each, none repeated within a cast, and a cast avoids the previous cast's animals when it can). Now 6 kinds (new: fox, lion); target is 10, so add dragon, bear, owl and dolphin art, then add their names to ANN in index.html.
