@@ -89,3 +89,4 @@ Append one line per request: `date | AI | game | request | outcome/version`. Dat
 2026-12-12 | Codex | Spell Battle | Create an easier solo mode for Milo | v5.8
 2026-12-12 | Codex | Spell Battle | Fix Ice casting Wind and make Milo Solo longer and harder | v5.9
 2026-12-12 | Codex | Spell Battle | Give summons stronger boss-like attack animations | v5.10
+2026-12-12 | Codex | Spell Battle | Open all individual spells to Milo and make Solo Level 1 a guided pose tutorial | v5.11

@@ -21,7 +21,7 @@ Regenerate with `python3 tools/gen-game-registry.py`. Profiles: nora, lucas, mil
 | Idea Studio | `games/lab/idea-studio/` | tester | v1.6 (2026-11-26) | single file |
 | Lumi Journey | `games/lab/lumi-chatgpt/` | nora, lucas | v0.12 (2026-12-05) | src/ + build.py (edit src/, then rebuild) |
 | Mini 4WD Racers | `games/lab/mini4wd/` | tester | v3.8 (2026-11-29) | src/ + build.py (edit src/, then rebuild) |
-| Spell Battle | `games/lab/move-party/` | tester | v5.10 (2026-12-12) | single file |
+| Spell Battle | `games/lab/move-party/` | tester | v5.11 (2026-12-12) | single file |
 | Milo's Paper Zoo | `games/lab/paper-zoo/` | tester | v1.3 (2026-11-26) | single file |
 | Piano Pals | `games/lab/piano/` | nora, lucas, tester | v3.36 (2026-12-03) | src/ + build.py (edit src/, then rebuild) |
 | Shrimp Life | `games/lab/shrimp-life/` | tester | v4.2 (2026-12-11) | single file |

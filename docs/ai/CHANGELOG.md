@@ -3,6 +3,11 @@
 Format: `YYYY-MM-DD | AI | game (folder) | version | what changed | tested how`
 Entries before 2026-12-08 are a rough reconstruction from Claude chat summaries; the current versions are in GAMES.md and the exact history is in `git log`.
 
+## 2026-12-12 · Spell Battle v5.11 · Codex
+
+- Made Milo Solo Level 1 an eight-spell pose lesson with a matching tap button and practice targets. Completing or skipping the lesson opens the existing three-wave challenge as Solo Level 2.
+- Made all individual spells available in the solo challenge. Tap Shield grants temporary protection, and the Thunder King's shield blocks damage from each attack spell.
+
 ## 2026-12-12 · Spell Battle v5.10 · Codex
 
 - Made summoned animals larger at impact and added stronger first and second strike beats, with colored slash, dive, fire and shockwave effects matched to the animal. Each summon still registers one combat hit.
