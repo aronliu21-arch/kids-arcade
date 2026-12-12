@@ -48,12 +48,26 @@
   AU.unlock = function () {
     try {
       if (!ac) { var C = window.AudioContext || window.webkitAudioContext; if (!C) return; ac = new C(); master = ac.createGain(); master.gain.value = .85; master.connect(ac.destination); }
-      if (ac.state === 'suspended') ac.resume();
+      if (ac.state === 'suspended') { ac.resume().then(function () { AU.confirm(); }, function () { }); } else AU.confirm();
+      AU.loadClips();
       if (!AU.spoke && 'speechSynthesis' in window) { AU.spoke = true; try { var u = new SpeechSynthesisUtterance(' '); u.volume = 0; speechSynthesis.speak(u); } catch (e) { } }
     } catch (e) { }
   };
   ['pointerdown', 'keydown', 'touchstart', 'click'].forEach(function (ev) { addEventListener(ev, AU.unlock, { passive: true }); });
+  AU.running = function () { return !!ac && ac.state === 'running'; };
+  AU.confirm = function () { if (AU.confirmed || !AU.running()) return; AU.confirmed = true; try { AU.sfx('chime'); } catch (e) { } };
   AU.ok = function () { return ac && ac.state === 'running' && !AU.muted; };
+  /* recorded voice clips (assets/voice/*.mp3, map in js/voice-map.js): played through Web Audio so a casted tab carries them to the TV */
+  var clipBuf = {}, clipSrc = null, clipLoaded = false;
+  AU.loadClips = function () {
+    if (clipLoaded || !ac || !TV.VOICE) return; clipLoaded = true;
+    Object.keys(TV.VOICE).forEach(function (k) { var f = TV.VOICE[k]; if (clipBuf[f]) return; clipBuf[f] = 1; fetch('assets/voice/' + f + '.mp3').then(function (r) { if (!r.ok) throw 0; return r.arrayBuffer(); }).then(function (b) { return new Promise(function (ok, no) { ac.decodeAudioData(b, ok, no); }); }).then(function (buf) { clipBuf[f] = buf; }).catch(function () { delete clipBuf[f]; }); });
+  };
+  AU.playClip = function (f) {
+    var b = clipBuf[f]; if (!b || b === 1 || !AU.ok()) return false;
+    try { if (clipSrc) clipSrc.stop(); } catch (e) { }
+    var s = ac.createBufferSource(), gn = ac.createGain(); gn.gain.value = 1.15; s.buffer = b; s.connect(gn); gn.connect(master); s.start(); clipSrc = s; return true;
+  };
   AU.tone = function (f, d, type, v, slide, delay) {
     if (!AU.ok()) return; d = d || .2; v = v == null ? .2 : v;
     var t0 = ac.currentTime + (delay || 0), o = ac.createOscillator(), g = ac.createGain();
@@ -94,6 +108,7 @@
   TV.say = function (zh, o) {
     var now = performance.now(); if (AU.muted || (!(o && o.force) && now - lastSay < 1500)) return; lastSay = now;
     try {
+      var clip = TV.VOICE && TV.VOICE[zh]; if (clip) { if (!AU.playClip(clip)) AU.sfx('chime'); return; }
       if (window.KAVoice && KAVoice.say) { KAVoice.stop && KAVoice.stop(); KAVoice.say(zh, o); return; }
       if ('speechSynthesis' in window) {
         speechSynthesis.cancel(); var u = new SpeechSynthesisUtterance(zh); u.lang = 'zh-TW'; u.rate = .9; u.pitch = 1.15;
@@ -436,6 +451,13 @@
         if (ex.p > 0) { fx.strokeStyle = '#ffd43b'; fx.lineWidth = 7; fx.beginPath(); fx.arc(0, 0, 40, -Math.PI / 2, -Math.PI / 2 + ex.p * 6.283); fx.stroke(); }
         fx.restore();
       });
+    }
+    if (TV.state && !AU.running() && !AU.muted) {
+      var pulse = .8 + .2 * Math.sin(TV.t * 5), big = TV.state !== 'game', bw = Math.min(W * .86, 1100), bh = big ? H * .13 : H * .065, bx = (W - bw) / 2, by = big ? H * .8 : H * .93;
+      fx.save(); fx.globalAlpha = pulse * (big ? 1 : .9); fx.fillStyle = '#e03131'; rr(fx, bx, by, bw, bh, bh / 2); fx.fill(); fx.strokeStyle = '#fff'; fx.lineWidth = big ? 6 : 4; fx.stroke(); fx.globalAlpha = 1; fx.textAlign = 'center'; fx.textBaseline = 'middle'; fx.fillStyle = '#fff';
+      if (big) { fx.font = '900 ' + Math.round(H * .055) + 'px ' + FONT; fx.fillText('🔇 電視沒有聲音！按空白鍵或點一下滑鼠', W / 2, by + bh * .38); fx.font = '800 ' + Math.round(H * .035) + 'px ' + FONT; fx.fillText('Press SPACE or click once to turn the sound on', W / 2, by + bh * .75); }
+      else { fx.font = '900 ' + Math.round(H * .034) + 'px ' + FONT; fx.fillText('🔇 沒有聲音！按空白鍵或點一下 · Press SPACE for sound', W / 2, by + bh / 2 + 1); }
+      fx.restore();
     }
     (TV.cursorsNow || []).forEach(function (c) {
       fx.save(); fx.translate(c.x, c.y); fx.fillStyle = c.p ? 'rgba(255,120,190,.85)' : 'rgba(90,220,255,.85)'; fx.beginPath(); fx.arc(0, 0, 18 + Math.sin(TV.t * 8) * 2, 0, 7); fx.fill();

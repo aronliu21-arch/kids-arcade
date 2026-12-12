@@ -5,6 +5,9 @@
   g.thumb = { key: 'ui-mascot', anim: 'cheer' }; g.target = { 3: 15, 6: 24, 9: 36 };
   var ART = { star: 'w0', rightup: 'w2', tpose: 'w3', bridge: 'w4' };
   var SAY = { star: '像大字一樣！', tpose: '張開手臂，變飛機！', leftup: '舉起左手！', rightup: '舉起右手！', yay: '雙手高高，歡呼！', tree: '雙手舉高，變大樹！', wide: '雙腳張開！', bridge: '兩個人，手牽手搭橋！' };
+  var PCOL = ['#5adcff', '#ff78be'];
+  var SAY2 = { star: '兩個人一起，像大字一樣！', tpose: '兩個人一起，張開手臂，變飛機！', tree: '兩個人一起，雙手舉高，變大樹！' };
+  g.stats = function () { return I.st; };
   var cache = {};
   function procWall(pose, w, h) {
     var k = pose + w + 'x' + h; if (cache[k]) return cache[k];
@@ -21,29 +24,30 @@
     var r = p.slice(); if (mode === 2) { r = r.concat(['twin:star', 'twin:tpose', 'bridge', 'bridge']); if (cfg.id !== '3') r.push('twin:tree'); } return r;
   }
   g.init = function (cfg, mode) {
-    I = { cfg: cfg, mode: mode, wall: null, gap: 1.2, seq: pool(cfg, mode), n: 0, spirits: [], match: 0, torch: TV.sprite('shadow-fx', { anim: 'torch' }), tl: 0 };
+    I = { st: { walls: 0, ok: 0, perfect: 0, solo: 0, twin: 0, bridge: 0, bestAvg: 0, _n: 0 }, cfg: cfg, mode: mode, wall: null, gap: 1.2, seq: pool(cfg, mode), n: 0, spirits: [], match: 0, torch: TV.sprite('shadow-fx', { anim: 'torch' }), tl: 0 };
     g.score = 0; TV.setMask(true); TV.say('擺出和牆上一樣的姿勢！', { force: true });
   };
   function spawn() {
     var id = I.seq[Math.floor(Math.random() * I.seq.length)], kind = 'solo', pose = id;
     if (id.indexOf('twin:') === 0) { kind = 'twin'; pose = id.slice(5); } else if (id === 'bridge') { kind = 'bridge'; }
     var T = I.cfg.id === '3' ? 9 : I.cfg.id === '6' ? 7 : 5;
-    I.wall = { kind: kind, pose: pose, z: 0, T: T, best: 0, done: false, out: 0, ok: false, sp: pose === 'rightup' && Math.random() < .5 ? 'leftup' : pose, flip: false };
+    var who = I.mode === 2 && kind === 'solo' ? Math.floor(Math.random() * 2) : 0;
+    I.wall = { who: who, m: [0, 0], kind: kind, pose: pose, z: 0, T: T, best: 0, done: false, out: 0, ok: false, sp: pose === 'rightup' && Math.random() < .5 ? 'leftup' : pose, flip: false };
     if (pose === 'rightup' && I.wall.sp === 'leftup') { I.wall.pose = 'leftup'; I.wall.flip = true; }
     I.wall.spr = ART[pose] || (kind === 'bridge' ? ART.bridge : null) ? TV.sprite('shadow-wall', { anim: ART[kind === 'bridge' ? 'bridge' : pose] || 'w0' }) : null;
     if (kind === 'bridge') I.wall.spr = TV.sprite('shadow-wall', { anim: 'w4' });
     if (kind === 'solo' && !ART[pose] && !(pose === 'leftup')) I.wall.spr = null;
     if (!TVAssets.ok('shadow-wall')) I.wall.spr = null;
-    TV.say(kind === 'bridge' ? SAY.bridge : kind === 'twin' ? '兩個人一起，' + (SAY[pose] || '') : SAY[pose] || '擺姿勢！');
-    I.n++;
+    TV.say(kind === 'bridge' ? SAY.bridge : kind === 'twin' ? (SAY2[pose] || '兩個人一起，擺姿勢！') : SAY[pose] || '擺姿勢！');
+    I.n++; I.st.walls++; I.st[kind]++;
   }
   function matchNow(w) {
     var H = TV.H, W = TV.W, P = TV.players, cfg = I.cfg;
     if (w.kind === 'bridge') { if (!P[0].present || !P[1].present) return 0; var a = P[0].lm[16], b = P[1].lm[15], d = Math.hypot(a.x - b.x, a.y - b.y); return (d < W * .13 * cfg.hit && a.y < H * .62) ? 1 : Math.max(0, .5 - d / W); }
-    if (w.kind === 'twin') { if (!P[0].present || !P[1].present) return 0; return Math.min(TV.poseScore(P[0].lm, w.pose, cfg.tol), TV.poseScore(P[1].lm, w.pose, cfg.tol)); }
-    var p = P[0]; if (!p.present) return 0; var s = TV.poseScore(p.lm, w.pose, cfg.tol); return s;
+    if (w.kind === 'twin') { w.m[0] = P[0].present ? TV.poseScore(P[0].lm, w.pose, cfg.tol) : 0; w.m[1] = P[1].present ? TV.poseScore(P[1].lm, w.pose, cfg.tol) : 0; if (!P[0].present || !P[1].present) return 0; return Math.min(w.m[0], w.m[1]); }
+    var p = P[w.who]; if (!p.present) return 0; var s = TV.poseScore(p.lm, w.pose, cfg.tol); w.m[w.who] = s; return s;
   }
-  function anyone() { return TV.players.some(function (p, i) { return p.present && (I.mode === 2 || i === 0); }); }
+  function anyone() { var w = I.wall; if (w && w.kind === 'solo') return TV.players[w.who].present; return TV.players.some(function (p, i) { return p.present && (I.mode === 2 || i === 0); }); }
   g.update = function (dt) {
     var cfg = I.cfg, w = I.wall; I.torch.update(dt);
     if (!w) { I.gap -= dt; if (I.gap <= 0) spawn(); }
@@ -51,7 +55,7 @@
       if (w.z < .82 || anyone()) w.z += dt / w.T;
       I.match = matchNow(w); if (w.z > .72) w.best = Math.max(w.best, I.match);
       if (w.z >= 1) {
-        w.done = true; w.ok = w.best >= cfg.poseNeed || (!cfg.fail && anyone());
+        w.done = true; w.ok = w.best >= cfg.poseNeed || (!cfg.fail && anyone()); if (w.ok) { I.st.ok++; if (w.best >= .99) I.st.perfect++; } I.st._n++; I.st.bestAvg = Math.round(((I.st.bestAvg * (I.st._n - 1)) + w.best * 100) / I.st._n);
         var cxs = TV.W * .5, cys = TV.H * .5;
         if (w.ok) { var perfect = w.best >= .99; g.score += perfect ? 5 : 3; var si = Math.floor(Math.random() * 3); I.spirits.push({ t: 0, s: TV.sprite('shadow-spirits', { anim: 's' + si, row: si }), x: cxs, y: cys }); TV.burst(cxs, cys, 60, { shape: 'star', size: 12, speed: 650, life: 1.4, g: 200 }); TV.text(cxs, cys - 120, perfect ? '+5 完美！' : '+3', '#ffd43b', 60); TV.audio.sfx('win'); TV.cheer(); TV.doHit(.08); I.chefPulse = 1; }
         else { TV.burst(cxs, cys, 30, { colors: ['#adb5bd', '#868e96', '#5c5f66'], size: 14, speed: 500 }); TV.doShake(14); TV.audio.sfx('boom'); TV.say('差一點，再試試看！'); }
@@ -70,14 +74,32 @@
     if (Math.random() < .12) TV.burst(TV.rnd(0, W), TV.rnd(H * .3, H), 1, { colors: ['#fff59d'], g: -20, speed: 20, size: 4, life: 2 });
     if (w) {
       var b = wallBox(w), a = w.done ? Math.max(0, 1 - w.out / 1.1) : 1, sc = w.done ? 1 + w.out * (w.ok ? .5 : -.2) : 1; c.save(); c.globalAlpha = a; c.translate(b.cx, b.cy); c.scale(sc, sc);
+      var good = !w.done && I.match >= I.cfg.poseNeed;
       if (w.kind === 'twin') {
         [-1, 1].forEach(function (sd) { var ww = b.w * .5; c.save(); c.translate(sd * ww * .52, 0); if (w.spr) { var sp = TV.sprite('shadow-wall', { anim: ART[w.pose] || 'w0' }); sp.draw(c, 0, 0, b.h, { flip: w.flip }); } else c.drawImage(procWall(w.pose, 260, 520), -ww / 2, -b.h / 2, ww, b.h); c.restore(); });
       } else if (w.spr) { w.spr.draw(c, 0, 0, b.h, { flip: w.flip }); }
       else c.drawImage(procWall(w.pose, 360, 560), -b.w / 2, -b.h / 2, b.w, b.h);
       c.restore();
-      // match meter + label
-      if (w.z > .35 && !w.done) { var mw = W * .3; c.save(); c.fillStyle = 'rgba(0,0,0,.45)'; TV.rr(c, W / 2 - mw / 2, H * .9, mw, 18, 9); c.fill(); c.fillStyle = I.match >= I.cfg.poseNeed ? '#69db7c' : '#ffd43b'; TV.rr(c, W / 2 - mw / 2, H * .9, Math.max(10, mw * I.match), 18, 9); c.fill(); c.restore(); }
-      if (!w.done) TV.prompt(c, w.kind === 'bridge' ? '🤝 手牽手搭橋！' : (TV.POSES[w.pose] ? TV.POSES[w.pose].zh : '擺姿勢'), H * .2);
+      // match feedback, whose-hole tint, and what-kind-of-wall label
+      var need = I.cfg.poseNeed, mm = I.match, okNow = mm >= need;
+      if (!w.done) {
+        var bx0 = b.cx - b.w / 2, by0 = b.cy - b.h / 2;
+        c.save(); c.lineWidth = 10; c.strokeStyle = okNow ? '#69db7c' : 'rgba(255,212,59,' + (.35 + .3 * Math.sin(TV.t * 6)) + ')'; c.shadowColor = c.strokeStyle; c.shadowBlur = okNow ? 36 : 14; TV.rr(c, bx0 - 8, by0 - 8, b.w + 16, b.h + 16, 26); c.stroke(); c.restore();
+        var tags = w.kind === 'twin' ? [[0, b.cx - b.w * .26], [1, b.cx + b.w * .26]] : w.kind === 'solo' ? [[w.who, b.cx]] : [[0, b.cx - b.w * .3], [1, b.cx + b.w * .3]];
+        tags.forEach(function (t) {
+          var pi = t[0], ok1 = w.kind === 'bridge' ? okNow : w.m[pi] >= need, col = PCOL[pi], ty = by0 - H * .03; if (ty < H * .36) ty = H * .36;
+          c.save(); c.fillStyle = col; c.strokeStyle = ok1 ? '#69db7c' : '#fff'; c.lineWidth = ok1 ? 8 : 4; c.beginPath(); c.arc(t[1], ty, H * .036, 0, 7); c.fill(); c.stroke();
+          c.fillStyle = '#123'; c.font = '900 ' + Math.round(H * .04) + 'px ' + TV.FONT; c.textAlign = 'center'; c.textBaseline = 'middle'; c.fillText(I.mode === 2 ? 'P' + (pi + 1) : '你', t[1], ty + 2);
+          if (w.z > .3) { c.font = '900 ' + Math.round(H * .045) + 'px ' + TV.FONT; c.fillStyle = ok1 ? '#69db7c' : '#fff'; c.lineWidth = 6; c.strokeStyle = 'rgba(0,0,0,.6)'; var m1 = ok1 ? '✔ 對了！' : '調整姿勢'; c.strokeText(m1, t[1], ty + H * .075); c.fillText(m1, t[1], ty + H * .075); }
+          c.restore();
+        });
+        if (w.z > .35) { var mw = W * .3; c.save(); c.fillStyle = 'rgba(0,0,0,.45)'; TV.rr(c, W / 2 - mw / 2, H * .92, mw, 18, 9); c.fill(); c.fillStyle = okNow ? '#69db7c' : '#ffd43b'; TV.rr(c, W / 2 - mw / 2, H * .92, Math.max(10, mw * mm), 18, 9); c.fill(); c.restore(); }
+        var pn = TV.POSES[w.pose] ? TV.POSES[w.pose].zh : '擺姿勢';
+        var lab = w.kind === 'bridge' ? '🤝 兩個人手牽手，搭一座橋！' : w.kind === 'twin' ? '👥 兩個人一起，擺出：' + pn : (I.mode === 2 ? '👤 P' + (w.who + 1) + ' 擺出：' : '👤 你擺出：') + pn;
+        TV.prompt(c, lab, H * .235);
+        c.save(); c.font = '800 ' + Math.round(H * .034) + 'px ' + TV.FONT; c.textAlign = 'center'; c.fillStyle = '#fff'; c.lineWidth = 6; c.strokeStyle = 'rgba(0,0,0,.6)';
+        var how = w.kind === 'bridge' ? '兩隻手碰在一起 · Touch hands' : '身體對準牆上的洞 · Fit your body in the hole'; c.strokeText(how, W / 2, H * .3); c.fillText(how, W / 2, H * .3); c.restore();
+      }
     }
     I.spirits.forEach(function (s) { var k = Math.min(1, s.t / .5), sc = 1 + .2 * Math.sin(k * 3.14) + k * .9; s.s.draw(c, s.x, s.y - s.t * 40, H * .32 * Math.min(1.2, sc), { alpha: Math.min(1, (2.2 - s.t) * 1.2) }); });
   };

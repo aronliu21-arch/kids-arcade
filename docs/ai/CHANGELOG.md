@@ -13,6 +13,16 @@ Entries before 2026-12-08 are a rough reconstruction from Claude chat summaries;
 - Mirrored the Ice diagram, shortened and showed solo spell cooldowns, and added eight side pose cards and direct monster taps or camera jabs in Milo Solo.
 - Standardized Shield timing for taps and camera poses. Show the Revive pose when one co-op player is down.
 
+## 2026-12-12 · TV Party v1.1 · Claude
+
+- Sound: visible "sound off" banner until the browser audio is unlocked (hands-free start never gave it a click or key); all 40 voice lines are now recorded clips (assets/voice/*.mp3, map js/voice-map.js) played through Web Audio so the casted tab carries them to the TV.
+- Play record: after every game (and on quit) a compact JSON line (version, tier, players, score, stars, seconds, camera/audio flags, per-game stats) goes to the tracker Progress tab as where "tv-party/<game>".
+- Monster Kitchen: one pot per player (P1/P2 colors) with one shared recipe, step pills (catch, stir, soup), per-player stir bars and hands-up status, all players must stir.
+- Shadow Sculptor: each wall labeled (you / both / bridge) with a P1/P2 tag per hole, green or amber glow and per-player right-or-wrong; 2P solo walls pick one player.
+- Dragon Flight School: about 40 percent slower scroll and spawn with a 4 s get-ready ramp, stiffer direct hand-follow, bigger crystals, hand-height guide per player, control demo line; star targets lowered.
+- Jungle Rhythm Vines removed from the hub, replaced by Sports Party 運動派對 (js/games/sports.js): coach demo then ~12 s each of jump, throw, shoot, bike, kick, swim; reps and goals score; P1 and P2 scores plus team total. Procedural stick-figure coach and props (no sprite art yet).
+- Version badge is bigger and only shows on the calibration screen. Tested headless only (synthetic skeleton feed, all tiers, 1P and 2P, no page errors); not tested with the real camera or real cast audio.
+
 ## 2026-12-12 · TV Party v1.0 · Claude
 
 - New webcam living-room arcade at games/lab/tv-party/ (Tester profile): 5 mini-games (Monster Kitchen, Shadow Sculptor, Dragon Flight School, Bubble Paint Wall, Jungle Rhythm Vines), 1P and 2P, ?kid= tiers, hands-free calibration and hub, 2-second top-corner exit. Art is 5 Gemini sprite sheets and 5 backgrounds, auto-keyed to WebP by tools/tv-party-atlas.py (frame rects in js/atlas.js). Arcade menu v1.51.

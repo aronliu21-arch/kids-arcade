@@ -1,12 +1,12 @@
 /* TV Party — screen flow: boot -> calibration -> hub -> (mode) -> game -> result */
 (function () {
   var TV = window.TV, $ = function (id) { return document.getElementById(id); };
-  var ORDER = ['kitchen', 'shadow', 'dragon', 'bubbles', 'jungle'], cur = null, curMode = null, left = 0, total = 60, over = 0, calT = 0, calOK = 0;
+  var ORDER = ['kitchen', 'shadow', 'dragon', 'bubbles', 'sports'], cur = null, curMode = null, left = 0, total = 60, over = 0, calT = 0, calOK = 0;
   function zyIn(z) { var m = /^(.*?)([ˊˇˋ˙])$/.exec(z); return m ? '<span class="zl">' + m[1] + '</span><span class="zt">' + m[2] + '</span>' : '<span class="zl">' + z + '</span>'; }
   function zhHTML(a) { return a.map(function (c) { return '<span class="zh">' + c[0] + '<span class="zy">' + zyIn(c[1]) + '</span></span>'; }).join(''); }
   var TITLE = [['電', 'ㄉㄧㄢˋ'], ['視', 'ㄕˋ'], ['派', 'ㄆㄞˋ'], ['對', 'ㄉㄨㄟˋ']];
   $('hubTitle').innerHTML = '📺 ' + zhHTML(TITLE); $('calTitle').innerHTML = '📺 ' + zhHTML(TITLE);
-  function show(id) { TV.state = id === 'game' ? 'game' : id === 'result' ? 'result' : id; ['calib', 'hub', 'mode', 'result'].forEach(function (s) { $('scr-' + s).classList.toggle('on', s === id); }); }
+  function show(id) { var kv = document.getElementById('kaVer'); if (kv) kv.style.display = id === 'calib' ? '' : 'none'; TV.state = id === 'game' ? 'game' : id === 'result' ? 'result' : id; ['calib', 'hub', 'mode', 'result'].forEach(function (s) { $('scr-' + s).classList.toggle('on', s === id); }); }
 
   /* ---------- hub ---------- */
   var thumbs = [];
@@ -54,7 +54,7 @@
     thumbs.forEach(function (t) { t.sp.update(dt); var x = t.cv.getContext('2d'); x.clearRect(0, 0, 200, 200); t.sp.draw(x, 100, 190, 170, { bottom: true }); });
     if (TV.camOK) TV.drawAura(c);
   }
-  function goHub() { cur = null; show('hub'); TV.setMask(false); buildHub(); TV.onFrame = frameHub; TV.exitCb = null; if (!goHub.said) { goHub.said = 1; TV.say('選一個遊戲，用手指一指！', { force: true }); } }
+  function goHub() { if (cur && TV.state === 'game' && !over) record(cur, 'quit', 0); cur = null; show('hub'); TV.setMask(false); buildHub(); TV.onFrame = frameHub; TV.exitCb = null; if (!goHub.said) { goHub.said = 1; TV.say('選一個遊戲，用手指一指！', { force: true }); } }
 
   /* ---------- game ---------- */
   function pick(id) {
@@ -62,15 +62,20 @@
     if (g.modes) { $('modeTitle').innerHTML = zhHTML(g.zh); var bx = $('modeBtns'); bx.innerHTML = ''; g.modes.forEach(function (m) { var b = document.createElement('button'); b.className = 'big dw'; b.innerHTML = m.icon + ' ' + m.zh + '<br><small style="font-size:.5em">' + m.en + '</small>'; b.onclick = function () { launch(id, m.id); }; bx.appendChild(b); }); show('mode'); TV.onFrame = frameHub; return; }
     launch(id);
   }
+  var t0 = 0;
+  function record(id, how, stars) { /* auto play record for the next update: sent to the tracker sheet (Progress tab) after each game */
+    try { var g = TV.games[id], cfg = TV.cfg(), o = { v: '1.1', how: how, tier: cfg.name, p: TV.store.mode, sc: g.score, st: stars || 0, sec: Math.round((performance.now() - t0) / 1000), cam: TV.camOK ? 1 : 0, ac: TV.audio.running() ? 1 : 0 }; if (g.stats) { var x = g.stats(), y = {}; for (var k in x) if (k.charAt(0) !== '_') y[k] = x[k]; o.g = y; }
+      var d = JSON.stringify(o); if (d.length > 480) d = d.slice(0, 480); if (window.KA && KA.progress) KA.progress({ where: 'tv-party/' + id, pct: (stars || 0) * 33, detail: d }); } catch (e) { }
+  }
+  TV.record = record;
   function launch(id, mid) {
     var g = TV.games[id], cfg = TV.cfg(); cur = id; curMode = mid; TV.parts && (TV.parts.length = 0);
-    total = cfg.round; left = total; over = 0; g.init(cfg, TV.store.mode, mid); TV.state = 'game'; show('game'); TV.exitCb = goHub; TV.onFrame = frameGame;
-    try { KA && KA.progress && KA.progress({ where: id, pct: 0, detail: cfg.name }); } catch (e) { }
+    t0 = performance.now(); total = cfg.round; left = total; over = 0; g.init(cfg, TV.store.mode, mid); TV.state = 'game'; show('game'); TV.exitCb = goHub; TV.onFrame = frameGame;
   }
   function frameGame(dt, c) {
     var g = TV.games[cur], cfg = TV.cfg();
     if (!(g.hold && g.hold())) left -= dt;
-    g.update(dt); g.draw(c); TV.hud(c, g.score, left, total, '');
+    g.update(dt); g.draw(c); TV.hud(c, g.score, left, total, g.tag ? g.tag() : '');
     if (left <= 0 && !over) { over = 1; finish(); }
   }
   function finish() {
@@ -78,7 +83,7 @@
     TV.audio.sfx('win'); TV.cheer(); TV.burst(TV.W / 2, TV.H / 2, 80, { shape: 'star', size: 14, speed: 650, life: 1.6 });
     $('resTitle').innerHTML = zhHTML(g.zh); $('resStars').innerHTML = [0, 1, 2].map(function (i) { return '<i class="' + (i < s ? '' : 'off') + '">⭐</i>'; }).join('');
     $('resScore').textContent = '⭐ ' + g.score; show('result'); TV.state = 'result'; TV.exitCb = goHub;
-    try { KA && KA.progress && KA.progress({ where: cur, pct: s * 33, detail: 'score ' + g.score }); } catch (e) { }
+    record(cur, 'done', s);
     TV.onFrame = function (dt, c) { g.draw(c); };
   }
   $('resAgain').addEventListener('click', function () { launch(cur, curMode); });
