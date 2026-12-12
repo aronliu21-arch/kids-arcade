@@ -3,6 +3,10 @@
 Format: `YYYY-MM-DD | AI | game (folder) | version | what changed | tested how`
 Entries before 2026-12-08 are a rough reconstruction from Claude chat summaries; the current versions are in GAMES.md and the exact history is in `git log`.
 
+## 2026-12-11 · Spell Battle v4.5 · Claude
+- Real art (made with ChatGPT in the parent's Chrome, magenta background chroma-keyed to webp): 4 new Summon animals (dragon, bear, owl, dolphin; now 10 kinds in `ANN`), sprites for the 6 new enemies (bat, slime, ghost, knight, bomber, healer), Santa on his sleigh with 2 reindeer (flipped to fly right to left) and a heal potion. Old drawn shapes and emoji stay as fallback if an image fails to load.
+- Tested: all 10 animal and 8 new sprites load and draw, enemies and Santa screenshots checked, bar and buttons fit at 1280x800, 1180x820, 393x660, 750x340, no page errors. Not tested: real two-person camera, sound on devices, real touch.
+
 ## 2026-12-11 · Spell Battle v4.4 · Claude
 - Santa team combo (6th row on the left bar): both players join their inner hands high above their heads, other arms down, hold 1 s. Santa flies across on a sleigh and drops a heal potion on each player: full hearts, and a downed player is revived. 40 s cooldown. While a team pose is held, single spells from the same poses are suppressed. Mouse mode has a Santa button per player.
 - 6 new enemy types (drawn shapes for now, real art to come): Bat (zigzag, weak to Wind = crit), Slime (splits in two unless killed by Fire), Ghost (Fire and Quake pass through, weak to Lightning = crit), Knight (armor: only Wind, Meteor or a Summon animal breaks it, everything else CLANKs), Bomber (throws bombs that hurt BOTH players; Shield blocks, Wind blows bombs away), Healer (heals other enemies +1 every 3.5 s). Wave 1 imps + slimes, wave 2 adds bats, knights, ghosts, bombers; wave 3 adds healers. A tip is shown the first time each type appears. Frozen enemies also shatter for +1 damage.
