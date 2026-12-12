@@ -3,6 +3,11 @@
 Format: `YYYY-MM-DD | AI | game (folder) | version | what changed | tested how`
 Entries before 2026-12-08 are a rough reconstruction from Claude chat summaries; the current versions are in GAMES.md and the exact history is in `git log`.
 
+## 2026-12-11 · Spell Battle v5.0 · Claude
+- Start screen now shows all 10 spell poses as a picture grid (stick figure + name, TEAM poses gold-outlined; how-to text on wide screens). Landscape phone uses two columns.
+- Zhuyin tone marks now sit to the right of the zhuyin letters (was under them): `.zy` = `.zl` letters + `.zt` tone, built by `zyIn()`.
+- Tested: no-scroll/no-clip at 1280x800, 1180x820, 393x660, 750x340 start screen. Not tested: real touch.
+
 ## 2026-12-11 · Spell Battle v4.9 + shared version badge · Claude
 - Version badge (bottom-left) is bigger: font 11-12 px -> clamp(15px,2.2vmin,20px), more opaque, larger pill. Changed in `kit.js` (all kit games) and in Spell Battle's own style; rule added to docs/ai/RULES.md for all future games.
 - Tested: badge size and no overlap with game buttons at 1280x800, 393x660, 750x340 on Spell Battle start and wave screens. Not tested: other kit games' screens one by one.

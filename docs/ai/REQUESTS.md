@@ -76,3 +76,4 @@ Append one line per request: `date | AI | game | request | outcome/version`. Dat
 | 2026-12-11 | Claude | Spell Battle | Playtest v4.6 and fix reproducible bugs (combo, synergy, wave goals, victory, replay, 4 viewport sizes) without changing art, balance or pose definitions | v4.7 |
 | 2026-12-11 | Claude | Spell Battle | Separate the spells on both left and right sides to avoid clutter; STOP button should be on top and not round; (asked why there are 2 rows of spells at the bottom: they are the mouse practice buttons, one row per player) | v4.8 |
 | 2026-12-11 | Claude | All games | For all future games make the version ("revision") text on the bottom left bigger | Spell Battle v4.9, kit.js, RULES.md |
+| 2026-12-11 | Claude | Spell Battle | Show all spell poses on the opening screen; zhuyin tones must be right of the zhuyin | v5.0 |

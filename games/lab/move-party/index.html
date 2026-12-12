@@ -13,7 +13,7 @@ button{font:inherit;border:0;border-radius:16px;cursor:pointer;min-width:48px;mi
 .scr.on{display:flex}
 h1{margin:0;font-size:clamp(26px,8vh,64px);display:flex;gap:.08em;align-items:center;justify-content:center;flex-wrap:wrap}
 .zh{display:inline-flex;align-items:center}
-.zy{writing-mode:vertical-rl;font-size:.32em;line-height:1;margin-left:.05em;font-weight:700;color:#ffd43b}
+.zy{display:inline-flex;align-items:center;font-size:.32em;line-height:1;margin-left:.05em;font-weight:700;color:#ffd43b}.zy .zl{writing-mode:vertical-rl}.zy .zt{margin-left:.08em;align-self:center;font-size:1.1em}
 .sub{font-size:clamp(15px,3.6vh,26px);font-weight:700}
 .tips{font-size:clamp(12px,2.9vh,19px);max-width:720px;color:#dbe4ff;line-height:1.35}
 .go{background:#40c057;color:#fff;font-weight:800;font-size:clamp(20px,5vh,34px);padding:0 28px;min-height:clamp(52px,12vh,76px);box-shadow:0 6px 0 rgba(0,0,0,.35)}
@@ -35,6 +35,14 @@ h1{margin:0;font-size:clamp(26px,8vh,64px);display:flex;gap:.08em;align-items:ce
 .d0{background:#845ef7}.d1{background:#ff922b}
 .mr.team{padding:6px 8px}.mr.team svg{width:64px;height:62px}
 @media (max-width:500px){#cb.on ~ #skipT{bottom:92px!important}}
+#posegrid{display:grid;grid-template-columns:repeat(5,1fr);gap:clamp(3px,.8vh,8px);width:min(760px,100%)}
+.pg{background:rgba(0,0,0,.5);border:2px solid rgba(255,255,255,.18);border-radius:12px;padding:3px 2px;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;gap:1px;min-width:0}
+.pg.team{border-color:#ffd43b}
+.pg svg{height:clamp(30px,6.5vh,54px);width:auto}
+.pg b{font-size:clamp(10px,1.9vh,14px);white-space:nowrap}
+.pg small{font-size:clamp(9px,1.6vh,12px);color:#cfd8ff;line-height:1.12}
+@media (max-width:500px){.pg small{display:none}.pg b{font-size:10px}.pg svg{height:36px}#posegrid{gap:4px}}
+@media (max-height:420px) and (min-width:501px){#start{display:grid;grid-template-columns:1fr 1.3fr;column-gap:10px;align-content:center;justify-items:center}#start>*{grid-column:1}#start #posegrid{grid-column:2;grid-row:1/9;align-self:center}#start .tips small{display:none}.pg small{display:none}.pg svg{height:34px}.pg b{font-size:11px}}
 @media (max-height:420px) and (min-width:501px){#start{gap:3px;padding:4px}#start .tips{font-size:11px;line-height:1.2}#start .go,#start .alt{min-height:44px}}
 @media (max-width:500px){.mr.team svg{width:38px;height:37px}}
 @media (max-height:420px){.mr.team{padding:2px 6px}.mr.team svg{width:34px;height:33px}}
@@ -80,7 +88,8 @@ h1{margin:0;font-size:clamp(26px,8vh,64px);display:flex;gap:.08em;align-items:ce
 <div class="scr on" id="start">
   <h1><span class="zh">法<span class="zy">ㄈㄚˇ</span></span><span class="zh">術<span class="zy">ㄕㄨˋ</span></span><span class="zh">大<span class="zy">ㄉㄚˋ</span></span><span class="zh">戰<span class="zy">ㄓㄢˋ</span></span></h1>
   <div class="sub">⚔️ Spell Battle</div>
-  <div class="tips">站遠一點，讓全身都在畫面裡！兩個人一起合作，擺姿勢放法術，打敗小妖怪和魔王！<br>Stand back so the camera sees your whole body. 2 players team up and strike poses to cast spells, beat the minions, then the boss!<br><small>🔥 Fireball = hands together at your hip · 🛡️ Shield = arms crossed at your face · ⚡ Lightning = both arms up · 🌪️ Wind = arms out wide · 🐯 Summon = TEAM pose: stand side by side, inner arms out so fingertips touch in the middle, outer hand up (1 animal runs in to attack) · 🎅 Santa = TEAM pose: join your inner hands high above your heads, other arms down (heals both) · ❄️ Ice = one arm straight out, other arm down · ☄️ Meteor = one arm straight up, other arm down · 🌍 Quake = both arms out low like a ∧ · 🌿 Heal = hands on hips, elbows out · 🙆 Revive = hands on head 2.5 s (or shoot the ❤️) · Hold a pose longer = charged +25%<br>Chromecast: Chrome menu → Cast → Cast tab (HDMI cable has less lag)</small></div>
+  <div class="tips">站遠一點，讓全身都在畫面裡！兩個人一起合作，擺姿勢放法術，打敗小妖怪和魔王！<br>Stand back so the camera sees your whole body. 2 players team up and strike poses to cast spells, beat the minions, then the boss!<br><small>🙆 Revive = hands on head 2.5 s (or shoot the ❤️) · Hold a pose longer = charged +25%<br>Chromecast: Chrome menu → Cast → Cast tab</small></div>
+  <div id="posegrid" aria-label="Spell poses"></div>
   <div class="phonetip">📱 Phone: lean it against something at kid height, step back about 6 ft, whole body in view. 手機靠穩，退後約兩公尺。</div>
   <div id="status"></div>
   <button class="alt" id="copy0" type="button" style="display:none">📋 Copy test report</button>
@@ -104,7 +113,7 @@ h1{margin:0;font-size:clamp(26px,8vh,64px);display:flex;gap:.08em;align-items:ce
   </div>
 </div>
 
-<div id="kaVer" data-v="4.9" data-d="2026-12-11">v4.9 · 2026-12-11</div>
+<div id="kaVer" data-v="5.0" data-d="2026-12-11">v5.0 · 2026-12-11</div>
 <script>(function(){var e=document.getElementById('kaVer');function go(){setTimeout(function(){if(e)e.style.display='none';},400);removeEventListener('pointerdown',go,true);}addEventListener('pointerdown',go,true);})();</script>
 <script src="../../../kit.js"></script>
 <script src="../../../voice.js"></script>
@@ -151,7 +160,9 @@ resize();addEventListener("resize",resize);
 
 function say(t){var m=$("msg");m.textContent=t;m.style.opacity=1;clearTimeout(say.t);say.t=setTimeout(function(){m.style.opacity=0},1100);}
 function status(t){$("status").textContent=t||"";}
-function zhHTML(a){return a.map(function(c){return '<span class="zh">'+c[0]+'<span class="zy">'+c[1]+'</span></span>';}).join("");}
+function zyIn(z){var m=/^(.*?)([\u02CA\u02C7\u02CB\u02D9])$/.exec(z);return m?'<span class="zl">'+m[1]+'</span><span class="zt">'+m[2]+'</span>':'<span class="zl">'+z+'</span>';}
+function zhHTML(a){return a.map(function(c){return '<span class="zh">'+c[0]+'<span class="zy">'+zyIn(c[1])+'</span></span>';}).join("");}
+document.querySelectorAll(".zy").forEach(function(e){if(!e.querySelector(".zl"))e.innerHTML=zyIn(e.textContent);});
 
 // ---------- test report (tap Copy, paste into chat so Claude can read how a test went) ----------
 function devShort(){var u=navigator.userAgent,d=/iPhone/.test(u)?"iPhone":/iPad/.test(u)?"iPad":/Macintosh/.test(u)?(navigator.maxTouchPoints>1?"iPad":"Mac"):/Android/.test(u)?"Android":"Other";
@@ -466,6 +477,7 @@ SVGI.meteor=SVG0+'<circle cx="30" cy="30" r="7"/><path d="M30 38v22M30 60l-9 18M
 SVGI.quake=SVG0+'<circle cx="30" cy="22" r="7"/><path d="M30 30v26M30 56l-9 18M30 56l9 18M30 36l-22 20M30 36l22 20"/><path d="M2 77l9-5 8 5 9-5 8 5 9-5 8 5 8-5" stroke="#c08457" stroke-width="3"/></svg>';
 SVGI.leaf=SVG0+'<circle cx="30" cy="22" r="7"/><path d="M30 30v26M30 56l-9 20M30 56l9 20M30 36l-14 10 8 8M30 36l14 10-8 8"/><path d="M48 6v14M41 13h14" stroke="#51cf66" stroke-width="4"/></svg>';
 var PEMO={fire:"🔥",shield:"🛡️",light:"⚡",wind:"🌪️",summon:"🐯",rescue:"🙆",santa:"🎅",ice:"❄️",meteor:"☄️",quake:"🌍",leaf:"🌿"};
+(function(){var g=document.getElementById("posegrid");if(!g)return;g.innerHTML=KEYS.map(function(k){var t=k==="summon"||k==="santa";return '<div class="pg'+(t?' team':'')+'">'+SVGI[k]+'<b>'+SPELLS[k].icon+' '+SPELLS[k].nm+'</b><small>'+SPELLS[k].how+'</small></div>';}).join("");})();
 var BOSSHP=60;
 function newBT(){return {ph:"intro",wave:0,pt:0,t:0,toSpawn:0,spT:0,en:[],orbs:[],fb:[],bolts:[],winds:[],ani:[],met:[],qk:0,seen:{},santa:null,pot:[],santaCd:0,sat:0,tor:[],cloud:0,hearts:[],ks:0,hT:0,tm:0,boss:null,bossT:3,aimT:2.5,blast:null,weak:"fire",weakT:30,res:"",step:0,stepOk:0,tut:null,tutH:"",
   combo:0,comboMax:0,comboT:0,lastSpell:"",lastCastT:0,tmS:[-99,-99],synT:-99,wc:0,goalsN:0,goal:null,goalDone:false,killFlash:0,
