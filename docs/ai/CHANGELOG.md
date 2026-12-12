@@ -3,6 +3,14 @@
 Format: `YYYY-MM-DD | AI | game (folder) | version | what changed | tested how`
 Entries before 2026-12-08 are a rough reconstruction from Claude chat summaries; the current versions are in GAMES.md and the exact history is in `git log`.
 
+## 2026-12-11 · Spell Battle v4.6 · Grok
+- Juice + addiction pass: floating damage numbers, stronger hierarchical screen shake/flash, kill flash + expand ring, bigger charged-cast particles and text.
+- Combo / streak system (switch spells to build COMBO xN, score multiplier, floating COMBO text, decays if idle).
+- Team synergy bonus when both players land hits close together (+15 + green flash).
+- Per-wave short goals shown on wave intro and as HUD progress (Wave 1: 6 kills, Wave 2: break armor / Wind, Wave 3: 4 different spells); +40 score on complete.
+- Background lanterns react harder to shake; victory screen celebrates with particles, combo max, goal badge, and “one more round” prompt.
+- Tested: mouse practice mode, syntax check, force-spawn + multi-spell casts, combo and goal progress visible, 4 sizes not re-checked this pass. Not tested: real two-person camera, real device audio/touch.
+
 ## 2026-12-11 · Spell Battle v4.5 · Claude
 - Real art (made with ChatGPT in the parent's Chrome, magenta background chroma-keyed to webp): 4 new Summon animals (dragon, bear, owl, dolphin; now 10 kinds in `ANN`), sprites for the 6 new enemies (bat, slime, ghost, knight, bomber, healer), Santa on his sleigh with 2 reindeer (flipped to fly right to left) and a heal potion. Old drawn shapes and emoji stay as fallback if an image fails to load.
 - Tested: all 10 animal and 8 new sprites load and draw, enemies and Santa screenshots checked, bar and buttons fit at 1280x800, 1180x820, 393x660, 750x340, no page errors. Not tested: real two-person camera, sound on devices, real touch.

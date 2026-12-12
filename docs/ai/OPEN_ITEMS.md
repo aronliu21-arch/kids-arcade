@@ -31,4 +31,4 @@ If a game is claimed by another AI today, do something else or ask the user. Two
 - Move Party: still open = real two-person camera + TV cast test, duel mode, spell art/sound via Gemini (style and sound source undecided), record voice clips voice/back.mp3 and voice/closer.mp3, camera still looks zoomed (try Center Stage off in macOS).
 - Move Party Spell Battle v3.8: spells now travel to enemies (done). Still open: real 2-person camera + TV cast test (parent), duel mode, voice clips back.mp3/closer.mp3 not recorded.
 
-- Spell Battle v4.5: art is in. Still open: Santa pose, Ice/Meteor/Quake/Heal poses need a real two-person camera test (parent); new art not yet added to the Master Game Asset Library/Catalog (Drive). Boss music A is built but not heard on a real device yet.
+- Spell Battle v4.6: juice/combo/wave-goal/team-synergy/victory pass done. Still open: Santa pose, Ice/Meteor/Quake/Heal poses need a real two-person camera test (parent); new art not yet added to the Master Game Asset Library/Catalog (Drive). Boss music A is built but not heard on a real device yet. Real 2-person + TV cast still open.
