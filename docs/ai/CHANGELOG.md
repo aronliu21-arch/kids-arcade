@@ -3,6 +3,9 @@
 Format: `YYYY-MM-DD | AI | game (folder) | version | what changed | tested how`
 Entries before 2026-12-08 are a rough reconstruction from Claude chat summaries; the current versions are in GAMES.md and the exact history is in `git log`.
 
+## 2026-12-11 · Spell Battle v5.3 · Codex
+- Kept the opening-screen title on one line and tightened the controls column to fit shorter MacBook windows with double-height pose diagrams.
+
 ## 2026-12-11 · Spell Battle v5.2 · Codex
 - Fixed enemies getting pinned to the right by using the edges of both pose panels as the arena bounds.
 - Made battle diagrams and bilingual labels clearer. On MacBook, the opening screen puts the ten pose cards beside the controls and doubles the diagram height.
