@@ -93,3 +93,5 @@ Add a dated line under the right game when the user decides something. Do not fi
 - Move Party (2026-12-11): Spell Battle uses the real camera picture (no ninja); 4 moves shown in a side bar; enemies come one at a time with life bars; a random spell (fire, lightning or wind) is critical x2 and changes every 30 s; P1/P2 are locked when two people are first seen and then follow nearest position.
 
 - Move Party (2026-12-11): the stand box for players is annoying; use a centre line on screen to separate P1 and P2 instead. Players are asked to move back when body parts are not visible or they are too close. Spell animation and sound art to be made with Gemini (art style and sound source not yet chosen).
+
+- Move Party (2026-12-11): for now work only on Spell Battle, nothing for the ninja party game. Spell art is storybook style made with Gemini.

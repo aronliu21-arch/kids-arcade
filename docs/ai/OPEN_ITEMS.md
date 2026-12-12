@@ -29,3 +29,4 @@ If a game is claimed by another AI today, do something else or ask the user. Two
 
 - v4.2: animated existing prawn atlas and articulated appendages, active bait response and tension-based landing. Remaining: actual browser/device and audio tests, dedicated animation frames and venue/NPC art.
 - Move Party: still open = real two-person camera + TV cast test, duel mode, spell art/sound via Gemini (style and sound source undecided), record voice clips voice/back.mp3 and voice/closer.mp3, camera still looks zoomed (try Center Stage off in macOS).
+- Move Party Spell Battle: parent asked (2026-12-11) that cast spells travel to and attack the enemy; not built yet, waiting for the parent's go.
