@@ -89,7 +89,7 @@
     ".kk-r{display:flex;gap:10px;justify-content:center;margin-top:14px}.kk-r button{min-height:48px;min-width:96px;border:0;border-radius:12px;font-weight:800;font-size:16px}" +
     ".kk-c{background:#e9ecef}.kk-ok{background:#1c7ed6;color:#fff}.kk-x{background:#e03131;color:#fff}" +
     ".kk-k{display:flex;align-items:center;gap:10px;justify-content:center;font-size:20px;margin:6px;min-height:48px}.kk-k input{width:26px;height:26px}" +
-    "#kaVer{position:fixed;left:8px;bottom:6px;z-index:2147483000;pointer-events:none;font:700 12px/1.2 system-ui,sans-serif;color:#000;opacity:.7;background:#fffc;padding:3px 8px;border-radius:999px}";
+    "#kaVer{position:fixed;left:8px;bottom:6px;z-index:2147483000;pointer-events:none;font:700 clamp(15px,2.2vmin,20px)/1.2 system-ui,sans-serif;color:#000;opacity:.9;background:#fffe;padding:4px 12px;border-radius:999px}";
   var NAMES = { nora: "Nora", lucas: "Lucas", milo: "Milo" };
   function addCss() { if (document.getElementById("kk-css")) return; var s = document.createElement("style"); s.id = "kk-css"; s.textContent = CSS; document.head.appendChild(s); }
   K.resetGate = safe(function (opt) {

@@ -15,7 +15,7 @@ A new request from the user beats these rules. If it conflicts, follow the reque
 - Live site: GitHub Pages from this repo, `main` branch. Allow a minute or two after pushing.
 
 ## Must-have for every game
-1. **Version badge on the opening page:** `<div id="kaVer" data-v="X.Y" data-d="YYYY-MM-DD">vX.Y - YYYY-MM-DD</div>`. Bump the minor number on every change; tell the user the latest version.
+1. **Version badge on the opening page:** `<div id="kaVer" data-v="X.Y" data-d="YYYY-MM-DD">vX.Y - YYYY-MM-DD</div>`. Bump the minor number on every change; tell the user the latest version. Show it bottom-left and BIG enough to read from across the room: `font:700 clamp(15px,2.2vmin,20px)`, black text on a light pill (`kit.js` already styles `#kaVer` this way; use it, do not shrink it).
 2. **No scrolling, ever.** Every screen must fit without vertical scrolling on MacBook (1280x800), iPad landscape (1180x820), iPhone upright (393x660) and iPhone sideways (750x340). Split long content into pages instead; never use `overflow:auto` as a fix. Check all four sizes before calling anything done.
 3. **Touch first:** tap targets at least 48 px, no hover-only controls.
 4. **No break screens.**

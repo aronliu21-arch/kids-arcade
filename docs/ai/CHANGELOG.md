@@ -3,6 +3,10 @@
 Format: `YYYY-MM-DD | AI | game (folder) | version | what changed | tested how`
 Entries before 2026-12-08 are a rough reconstruction from Claude chat summaries; the current versions are in GAMES.md and the exact history is in `git log`.
 
+## 2026-12-11 · Spell Battle v4.9 + shared version badge · Claude
+- Version badge (bottom-left) is bigger: font 11-12 px -> clamp(15px,2.2vmin,20px), more opaque, larger pill. Changed in `kit.js` (all kit games) and in Spell Battle's own style; rule added to docs/ai/RULES.md for all future games.
+- Tested: badge size and no overlap with game buttons at 1280x800, 393x660, 750x340 on Spell Battle start and wave screens. Not tested: other kit games' screens one by one.
+
 ## 2026-12-11 · Spell Battle v4.8 · Claude
 - Spell bar split to avoid clutter: Fireball, Shield, Lightning, Wind, Summon on the left; Santa, Ice, Meteor, Quake, Heal on the right (same cards, same highlight and dots).
 - STOP is now the flat button at the top right (the big round STOP circle in the middle right is gone). Camera and pointer can still hold it for 2 s; a yellow progress bar shows under the button.
