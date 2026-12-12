@@ -28,3 +28,4 @@ If a game is claimed by another AI today, do something else or ask the user. Two
 - v4.1: dedicated prawn atlas and painted cooking/underwater backgrounds implemented; remaining distinct venue raster art, expressive NPC portraits, real-browser and iOS audio/touch checks.
 
 - v4.2: animated existing prawn atlas and articulated appendages, active bait response and tension-based landing. Remaining: actual browser/device and audio tests, dedicated animation frames and venue/NPC art.
+- Move Party: still open = real two-person camera + TV cast test, duel mode, spell art/sound via Gemini (style and sound source undecided), record voice clips voice/back.mp3 and voice/closer.mp3, camera still looks zoomed (try Center Stage off in macOS).

@@ -98,7 +98,7 @@ h1{margin:0;font-size:clamp(26px,8vh,64px);display:flex;gap:.08em;align-items:ce
   </div>
 </div>
 
-<div id="kaVer" data-v="3.5" data-d="2026-12-11">v3.5 · 2026-12-11</div>
+<div id="kaVer" data-v="3.6" data-d="2026-12-11">v3.6 · 2026-12-11</div>
 <script>(function(){var e=document.getElementById('kaVer');function go(){setTimeout(function(){if(e)e.style.display='none';},400);removeEventListener('pointerdown',go,true);}addEventListener('pointerdown',go,true);})();</script>
 <script src="../../../kit.js"></script>
 <script src="../../../voice.js"></script>
@@ -191,7 +191,7 @@ function spSnd(k){if(S.muted)return;try{
 function ring(x,y,c,r1,t,w){S.rings.push({x:x,y:y,c:c,r1:r1,t:t,t0:t,w:w||10});}
 function fxp(x,y,c,n,sp,r,t,g){for(var i=0;i<n;i++){var a=Math.random()*6.283,v=sp*(.3+Math.random()*.7);S.parts.push({x:x,y:y,vx:Math.cos(a)*v,vy:Math.sin(a)*v,t:t*(.6+Math.random()*.4),c:c,r:r*(.5+Math.random()*.7),g:g||0,l:1});}}
 function tint(c,a){S.tint={c:c,a:a};}
-var VC={},VKEYS=["fire","shield","light","wind","wave1","wave2","win","boss","shieldb","ns_slash","ns_jump","ns_kick","ns_up","ns_duck","stand","locked","c3","c2","c1","go"];
+var VC={},VKEYS=["fire","shield","light","wind","wave1","wave2","win","boss","shieldb","ns_slash","ns_jump","ns_kick","ns_up","ns_duck","stand","back","closer","locked","c3","c2","c1","go"];
 function vfb(t){if(t){try{KAVoice.say(t);}catch(e){}}}
 function vstop(){for(var k in VC){try{VC[k].pause();}catch(e){}}}
 function vload(){VKEYS.forEach(function(k){if(!VC[k]){try{var a=new Audio("voice/"+k+".mp3");a.preload="auto";VC[k]=a;}catch(e){}}});}
@@ -416,7 +416,7 @@ function tutHTML(){var B=S.bt,k=KEYS[B.step],sp=SPELLS[k];
   var m=B.sl.map(function(s,si){return (!s.act&&S.camOK)?"":'<span style="color:'+COLORS[si]+'">P'+(si+1)+(B.tut.done[si][k]?" ✅":" ⬜")+"</span>";}).join(" &nbsp; ");
   return "Step "+(B.step+1)+"/4<br>"+SVGI[k]+" "+zhHTML(sp.zh)+" "+sp.icon+"<br>"+sp.en+": "+sp.how+"<br>"+m;}
 // ----- stand phase: P1 left zone, P2 right zone, then lock the players -----
-function standZ(){var d=vdim();return {z:[[d.ox+d.dw*.06,d.ox+d.dw*.44],[d.ox+d.dw*.56,d.ox+d.dw*.94]],y0:d.oy+d.dh*.3,y1:d.oy+d.dh*.97,d:d};}
+function standZ(){var d=vdim(),c=d.ox+d.dw/2,g=d.dw*.03;return {z:[[d.ox+d.dw*.02,c-g],[c+g,d.ox+d.dw*.98]],y0:d.oy+d.dh*.3,y1:d.oy+d.dh*.97,c:c,d:d};}
 function startStand(){var B=S.bt;B.ph="stand";B.lock=false;B.sd={st:"wait",hold:0,cd:0,n:3,lone:0,t:0,lk:0,occ:[false,false]};T.bt.stand="started";
   $("tmp").textContent="👣 Get ready";var sk=$("skipT");sk.textContent="⏭ Skip";sk.style.display="block";
   var el=$("says");el.style.display="block";el.innerHTML="👣 P1 LEFT · P2 RIGHT<br>站好 Stay put";
@@ -429,21 +429,35 @@ function updStand(dt){var B=S.bt,D=B.sd,Z=standZ();if(!D)return;D.t+=dt;
   if(D.st==="locked"){D.lk-=dt;if(D.lk<=0)endStand();return;}
   var occ=[false,false];S.players.forEach(function(p,pi){var si=S.slotMap[pi];if(si==null||si<0)return;var a=p[11],b=p[12],x=(a&&b)?(a.x+b.x)/2:(p[0]?p[0].x:null);if(x!=null&&x>=Z.z[si][0]&&x<=Z.z[si][1])occ[si]=true;});
   D.occ=occ;var n=(occ[0]?1:0)+(occ[1]?1:0);
-  if(D.st==="wait"){if(n===2){D.hold+=dt;D.lone=0;}else{D.hold=0;D.lone=n===1?D.lone+dt:0;}
+  if(D.st==="wait"){if(n===2&&!(B.fi&&B.fi.on)){D.hold+=dt;D.lone=0;}else if(n===2){D.hold=0;}else{D.hold=0;D.lone=n===1?D.lone+dt:0;}
     if(D.hold>=1.2){D.st="count";D.n=3;D.cd=1;$("says").style.display="none";vclip("c3","3");}
     else if(D.lone>=6){lockIn("lone");}
     else if(D.t>40){endStand();}}
   else if(D.st==="count"){if(n<2){D.st="wait";D.hold=0;$("says").style.display="block";vstop();say("Stay in your spot! 站好");return;}
     D.cd-=dt;if(D.cd<=0){D.n--;D.cd=1;if(D.n<=0)lockIn("both");else vclip("c"+D.n,String(D.n));}}}
-function drawStand(t){var B=S.bt,D=B.sd;if(!D)return;var Z=standZ(),h=Z.y1-Z.y0,i,fs=Math.max(13,Math.min(h*.075,Z.d.dw*.032));
-  for(i=0;i<2;i++){var x0=Z.z[i][0],w=Z.z[i][1]-x0,on=D.occ[i],c=COLORS[i];
-    cx.fillStyle=c;cx.globalAlpha=on?.38:.2;cx.beginPath();cx.roundRect(x0,Z.y0,w,h,18);cx.fill();cx.globalAlpha=1;
-    cx.setLineDash([16,10]);cx.lineDashOffset=-t*30;cx.lineWidth=on?7:5;cx.strokeStyle=c;cx.stroke();cx.setLineDash([]);
-    cx.textAlign="center";cx.textBaseline="middle";cx.font="800 "+fs*1.5+"px system-ui";cx.fillStyle="#fff";cx.fillText("P"+(i+1),x0+w/2,Z.y0+h*.13);
-    cx.font="700 "+fs+"px system-ui";cx.fillText("站這裡 Stand here",x0+w/2,Z.y0+h*.3);
-    cx.font=(fs*2.4)+"px system-ui";cx.fillText(on?"✅":"👣",x0+w/2,Z.y0+h*.8);}
+function drawStand(t){var B=S.bt,D=B.sd;if(!D)return;var Z=standZ(),d=Z.d,h=Z.y1-Z.y0,fs=Math.max(13,Math.min(d.dh*.06,d.dw*.03)),i;
+  for(i=0;i<2;i++){var x0=i?Z.c:d.ox,w=i?d.ox+d.dw-Z.c:Z.c-d.ox,on=D.occ[i],c=COLORS[i],tx=x0+w/2,ty=d.oy+d.dh*.6;
+    cx.fillStyle=c;cx.globalAlpha=on?.2:.07;cx.fillRect(x0,d.oy,w,d.dh);cx.globalAlpha=1;
+    cx.textAlign="center";cx.textBaseline="middle";cx.fillStyle="#fff";cx.strokeStyle="rgba(0,0,0,.65)";cx.lineWidth=5;cx.lineJoin="round";
+    var t1="P"+(i+1)+(on?" ✅":"");cx.font="800 "+fs*1.6+"px system-ui";cx.strokeText(t1,tx,ty);cx.fillText(t1,tx,ty);
+    var t2=i?"站右邊 Right side ▶":"◀ 站左邊 Left side";cx.font="700 "+fs*.9+"px system-ui";cx.strokeText(t2,tx,ty+fs*1.6);cx.fillText(t2,tx,ty+fs*1.6);}
+  cx.save();cx.setLineDash([18,12]);cx.lineDashOffset=-t*30;cx.lineWidth=6;cx.strokeStyle="rgba(255,255,255,.9)";cx.beginPath();cx.moveTo(Z.c,d.oy);cx.lineTo(Z.c,d.oy+d.dh);cx.stroke();cx.restore();
   var big="";if(D.st==="count")big=String(D.n);else if(D.st==="locked")big="🔒";
-  if(big){cx.font="900 "+Math.min(h*.45,Z.d.dw*.25)+"px system-ui";cx.fillStyle="#ffd43b";cx.strokeStyle="rgba(0,0,0,.7)";cx.lineWidth=10;cx.strokeText(big,W/2,Z.y0+h*.5);cx.fillText(big,W/2,Z.y0+h*.5);}}
+  if(big){cx.font="900 "+Math.min(h*.45,d.dw*.25)+"px system-ui";cx.textAlign="center";cx.textBaseline="middle";cx.fillStyle="#ffd43b";cx.strokeStyle="rgba(0,0,0,.7)";cx.lineWidth=10;cx.strokeText(big,W/2,Z.y0+h*.5);cx.fillText(big,W/2,Z.y0+h*.5);}}
+// ----- step-back / step-closer check (stand, tutorial and wave intros only) -----
+function frameIssue(p){var d=vdim(),a=p[11],b=p[12];if(!a||!b||a.v<.5||b.v<.5)return "";
+  var sw=dist(a,b);if(sw>d.dw*.34)return "back";
+  var ins=function(i){var q=p[i];return q&&q.v>.35&&q.y>d.oy+2&&q.y<d.oy+d.dh-2&&q.x>d.ox+2&&q.x<d.ox+d.dw-2;};
+  var miss=[0,15,16,23,24].filter(function(i){return !ins(i);}).length;
+  if(miss>=2)return "back";if(sw<d.dw*.06)return "closer";return "";}
+function chkFrame(dt){var B=S.bt;if(!B||!S.camOK)return;if(!B.fi)B.fi={on:false,t:0,q:0,v:-99,msg:""};var F=B.fi,iss="";
+  S.players.forEach(function(p,pi){var si=S.slotMap[pi];if(si==null||si<0)return;var r=frameIssue(p);if(r==="back")iss="back";else if(r&&!iss)iss=r;});
+  if(iss){F.q=0;F.t+=dt;F.msg=iss;if(!F.on&&F.t>=.8){F.on=true;if(B.t-F.v>9){F.v=B.t;vclip(iss==="back"?"back":"closer",iss==="back"?"Please step back":"Please step a little closer");}}}
+  else{F.t=0;F.q+=dt;if(F.on&&F.q>=.7)F.on=false;}}
+function drawFrameMsg(){var B=S.bt,F=B&&B.fi;if(!F||!F.on||(B.ph!=="stand"&&B.ph!=="tut"&&B.ph!=="intro"))return;var d=vdim(),fs=Math.max(18,Math.min(d.dh*.07,d.dw*.04)),bk=F.msg==="back";
+  var t1=bk?"⬅ Step back 往後退一點":"➡ Step closer 靠近一點",t2=bk?"Show your hands and hips 讓手和腰都入鏡":"Fill more of the picture 站近一點";
+  var w=Math.min(d.dw*.64,fs*18),h=fs*3.4,x=W/2-w/2,y=d.oy+d.dh*.52;cx.save();cx.globalAlpha=.9;cx.fillStyle="#c92a2a";cx.beginPath();cx.roundRect(x,y,w,h,16);cx.fill();cx.globalAlpha=1;
+  cx.textAlign="center";cx.textBaseline="middle";cx.fillStyle="#fff";cx.font="800 "+fs*1.2+"px system-ui";cx.fillText(t1,W/2,y+h*.35);cx.font="700 "+fs*.8+"px system-ui";cx.fillText(t2,W/2,y+h*.75);cx.restore();}
 function startTut(){var B=S.bt;B.ph="tut";B.step=0;B.pt=25;B.stepOk=0;B.tut={done:[{},{}]};B.tutH="";S.scene=0;T.bt.tut="started";
   $("tmp").textContent="📖 Tutorial";$("skipT").style.display="block";$("says").style.display="block";showHint("fire");say("📖 P1 left · P2 right");}
 function tutNext(){var B=S.bt;B.step++;B.stepOk=0;B.pt=25;B.tutH="";if(B.step>=4)finishTut(false);else showHint(KEYS[B.step]);}
@@ -455,9 +469,11 @@ function startIntro(w){var B=S.bt;B.wave=w;B.ph="intro";B.pt=2.8;B.en=[];B.orbs=
   el.innerHTML=w===1?"🌊 Wave 1<br>"+PEMO.fire+" One minion at a time!":"🌊 Wave 2<br>They shoot! "+PEMO.shield+" Shield!";
   say("🌊 Wave "+w);vclip("wave"+w,"Wave "+w);}
 function isPres(s){return !S.camOK||(s.act&&performance.now()-s.last<700);}
+// who is who after two people cross: position plus body size (shoulder width), so a taller/closer person keeps their slot
+function idCost(sl,c){return Math.abs(sl.x-c.x)+((sl.sw>0&&c.sw>0)?2.5*Math.abs(sl.sw-c.sw):0);}
 function mapSlots(){
   // identities are locked: first time two people are seen they become P1 (left) and P2 (right); after that each person keeps the slot whose last position is nearest
-  var B=S.bt,cs=S.players.map(function(p,i){var a=p[11],b=p[12];return {i:i,x:(a&&b)?(a.x+b.x)/2:(p[0]?p[0].x:W/2)};});
+  var B=S.bt,cs=S.players.map(function(p,i){var a=p[11],b=p[12];return {i:i,x:(a&&b)?(a.x+b.x)/2:(p[0]?p[0].x:W/2),sw:(a&&b)?dist(a,b):0};});
   cs.sort(function(a,b){return a.x-b.x;});S.slotMap=[];
   if(B.ph==="stand"&&!B.lock){var tk=[0,0];cs.forEach(function(c){var si=c.x<W/2?0:1;if(!tk[si]){tk[si]=1;S.slotMap[c.i]=si;}else S.slotMap[c.i]=-1;});return;}
   var s0=B.sl[0],s1=B.sl[1];
@@ -465,9 +481,11 @@ function mapSlots(){
     if(cs.length===1){S.slotMap[cs[0].i]=cs[0].x<W/2?0:1;}return;}
   if(cs.length===1){var c=cs[0],sl;
     if(s0.act&&!s1.act)sl=0;else if(s1.act&&!s0.act)sl=1;
-    else sl=Math.abs(s0.x-c.x)<=Math.abs(s1.x-c.x)?0:1;S.slotMap[c.i]=sl;return;}
+    else sl=idCost(s0,c)<=idCost(s1,c)?0:1;S.slotMap[c.i]=sl;return;}
   if(cs.length>=2){var a=cs[0],b=cs[1];
-    var keep=Math.abs(a.x-s0.x)+Math.abs(b.x-s1.x),swap=Math.abs(a.x-s1.x)+Math.abs(b.x-s0.x);
+    var keep=idCost(s0,a)+idCost(s1,b),swap=idCost(s1,a)+idCost(s0,b);
+    // people close together (crossing): position says nothing, so go by body size alone when the two sizes differ clearly
+    if(s0.sw>0&&s1.sw>0&&Math.abs(s0.sw-s1.sw)>.15*Math.max(s0.sw,s1.sw)&&a.sw>0&&b.sw>0&&Math.abs(a.x-b.x)<2.2*Math.max(a.sw,b.sw)){keep=Math.abs(a.sw-s0.sw)+Math.abs(b.sw-s1.sw);swap=Math.abs(a.sw-s1.sw)+Math.abs(b.sw-s0.sw);}
     if(keep<=swap){S.slotMap[a.i]=0;S.slotMap[b.i]=1;}else{S.slotMap[a.i]=1;S.slotMap[b.i]=0;}
     for(var k=2;k<cs.length;k++)S.slotMap[cs[k].i]=-1;}
 }
@@ -481,12 +499,16 @@ function spells(pi,p,dt){
   var sw=Math.max(20,dist(p[11],p[12])),shY=(p[11].y+p[12].y)/2,hipY=(ok(23)&&ok(24))?(p[23].y+p[24].y)/2:shY+sw*1.3,torso=Math.max(20,hipY-shY);
   var noseY=okw(0)?p[0].y:shY-torso*.4,pose="";
   s.x=(p[11].x+p[12].x)/2;s.y=shY+torso*.3;s.sw=sw;s.tor=torso;
+  // Lightning: each arm up (wrist clearly above the nose, or, if the wrist is out of frame, the elbow above the nose) and roughly above its own shoulder
+  var up=function(w,e,sh){if(okw(w)&&p[w].y<noseY-.25*torso&&Math.abs(p[w].x-p[sh].x)<1.1*sw)return true;
+    if(!okw(w)&&okw(e)&&p[e].y<noseY-.1*torso&&Math.abs(p[e].x-p[sh].x)<1.1*sw)return true;return false;};
+  var lp=up(15,13,11)&&up(16,14,12);
+  if(lp){pose="light";if(!(okw(15)&&okw(16))){s.hx=s.x;s.hy=noseY-.6*torso;}}
   if(okw(15)&&okw(16)){var wy=(p[15].y+p[16].y)/2,wd=dist(p[15],p[16]);s.hx=(p[15].x+p[16].x)/2;s.hy=wy;
-    var lp=p[15].y<noseY-.5*torso&&p[16].y<noseY-.5*torso,
-        wp=wd>1.8*sw&&Math.abs(p[15].y-shY)<.5*torso&&Math.abs(p[16].y-shY)<.5*torso,
+    var wp=wd>1.8*sw&&Math.abs(p[15].y-shY)<.5*torso&&Math.abs(p[16].y-shY)<.5*torso,
         sp=!lp&&wd<1.0*sw&&wy>noseY-.4*torso&&wy<shY+.25*torso,
         fp=wd<.8*sw&&wy>shY+.3*torso&&wy<shY+2*torso;
-    pose=lp?"light":wp?"wind":sp?"shield":fp?"fire":"";}
+    if(!lp)pose=wp?"wind":sp?"shield":fp?"fire":"";}
   s.pose=pose;
   if(pose==="fire")T.bt.fireF[si]++;else if(pose==="shield")T.bt.shF[si]++;else if(pose==="light")T.bt.lightF[si]++;else if(pose==="wind")T.bt.windF[si]++;
   var live=!s.ko;
@@ -544,6 +566,7 @@ function updBT(dt){
     else if(!isPres(s)){s.shield=false;s.fh=s.lh=s.wh=0;s.sh=0;s.pose="";}
     if(s.shield)T.bt.shS[si]+=dt;
     if(S.mv)KEYS.forEach(function(k,ki){S.mv[ki][si].style.opacity=(s.pose===k||(k==="shield"&&s.shield))?1:.18;});});
+  if(B.ph==="stand"||B.ph==="tut"||B.ph==="intro")chkFrame(dt);else if(B.fi)B.fi.on=false;
   if(B.ph==="stand")updStand(dt);
   else if(B.ph==="tut"){B.pt-=dt;var k0=KEYS[B.step];
     B.sl.forEach(function(s,si){if(k0==="shield"&&s.sh>=1)B.tut.done[si].shield=1;});
@@ -609,6 +632,7 @@ function oni(e,t){var r=e.r,b=e.boss,fl=e.flash>0,bob=Math.sin(t*3+(e.ph||0))*r*
 function drawBT(t){
   var B=S.bt,fs=Math.max(16,Math.min(26,Math.min(W,H)*.045)),i;
   if(B.ph==="stand")drawStand(t);
+  drawFrameMsg();
   if(B.blast){var bk=B.blast.t/B.blast.T,bs=B.boss;cx.fillStyle="rgba(255,0,0,"+(.1+.16*Math.abs(Math.sin(B.blast.t*10)))+")";cx.fillRect(0,0,W,H);
     if(bs){cx.beginPath();cx.arc(bs.x,bs.y,bs.r*(1.1+bk*3.2),0,6.283);cx.lineWidth=8;cx.strokeStyle="rgba(255,80,80,"+(1-bk*.6)+")";cx.stroke();}}
   // player badges above the head: P1/P2 plus the pose the camera sees right now
@@ -736,6 +760,9 @@ window.__test={
   shield:function(si,on){if(S.bt)S.bt.sl[si].mouseSh=!!on;},
   stand:function(pl,dt){S.players=pl;mapSlots();updStand(dt||.1);var D=S.bt.sd;return D?{ph:S.bt.ph,st:D.st,n:D.n,occ:D.occ,lock:S.bt.lock,map:S.slotMap.slice()}:{ph:S.bt.ph};},
   startStand:function(){startStand();},
+  cam:function(v){S.camOK=!!v;},
+  track:function(pl,dt){S.players=pl;mapSlots();pl.forEach(function(p,pi){spells(pi,p,dt||.05);});return S.slotMap.slice();},
+  fi:function(pl,dt,n){S.players=pl;mapSlots();for(var i=0;i<(n||1);i++)chkFrame(dt||.1);var F=S.bt.fi||{};return {on:!!F.on,msg:F.msg||""};},
   skip:function(){var B=S.bt;if(B&&(B.ph==="intro"))B.pt=0;},
   killMinions:function(){var B=S.bt;B.en.slice().forEach(function(e){if(!e.boss){e.hp=0;}});B.en=B.en.filter(function(e){return e.hp>0;});B.toSpawn=0;},
   hurt:function(si){hurt(si,W/2,H/2);},
