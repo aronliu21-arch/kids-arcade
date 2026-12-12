@@ -3,6 +3,13 @@
 Format: `YYYY-MM-DD | AI | game (folder) | version | what changed | tested how`
 Entries before 2026-12-08 are a rough reconstruction from Claude chat summaries; the current versions are in GAMES.md and the exact history is in `git log`.
 
+## 2026-12-11 · Spell Battle v4.0 · Claude
+- Same spell can't be cast twice in a row (switch spells). Hold a pose longer = charge: release to cast, or hold 1.5 s for a charged cast with +25% damage (ring fills, "CHARGED +25%").
+- Summon is now a TEAM pose for 2 players: stand side by side, touch fingertips in the middle, outer hand up (hold 0.6 s). 3 different animals per player.
+- Revive: every 6 kills (or 12 s while someone is down) a heart drops; shoot it with Fireball to revive (2 hearts). Or the other player puts hands on head for 2.5 s (revives with 1 heart).
+- Boss stays in place (no flying/swaying) and animates: wind-up pose with red glow, then attack pose with a shockwave (Gemini poses in assets/boss-windup.webp, boss-attack.webp). Orb shots also use the attack pose.
+
+
 ## 2026-12-11 · Spell Battle v3.9 (was Ninja Move Party) · Claude
 - Target party removed; the game is Spell Battle only. Renamed "Spell Battle 法術大戰" (title, start screen, arcade menu). Folder games/lab/move-party/ kept so links and offline cache still work. Start screen now has one camera button plus a mouse practice button.
 
