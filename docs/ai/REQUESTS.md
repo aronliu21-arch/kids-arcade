@@ -58,3 +58,5 @@ Append one line per request: `date | AI | game | request | outcome/version`. Dat
 | 2026-12-11 | Claude | Ninja Move Party | A body-controlled way to stop the game (knee); turn the player into a ninja in the game | v1.3 |
 
 | 2026-12-11 | Claude | Ninja Move Party | Replace the whole person with a ninja (not stick figures), more environment features, call out actions | v2.0 |
+
+| 2026-12-11 | Claude | Ninja Move Party | 2 players only, cast spells with certain moves; both co-op and duel modes; Milo out for now; level 1 with minions then a boss | v3.0 (thin: co-op, Fireball + Shield) |

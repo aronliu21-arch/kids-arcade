@@ -87,3 +87,5 @@ Add a dated line under the right game when the user decides something. Do not fi
 ## Ninja Move Party (games/lab/move-party)
 - 2026-12-11: Parent wants a YouTube-style "brain break party" game that tracks kids' body movement with a camera; runs on the MacBook, shown on the TV by Chromecast; all three kids play together; ninja theme.
 - 2026-12-11: Parent wants the whole tracked person replaced by a ninja (not stick figures), a richer environment, and actions called out on screen.
+
+- Move Party (2026-12-11): new Spell Battle mode is 2 players only (Milo left out for now), both co-op and duel wanted; spells are held poses (Fireball = hands together at hip, Shield = arms crossed at face, Lightning = arms straight up, Wind = arms wide, no spin). v3.0 ships only co-op + Fireball + Shield; Lightning, Wind and Duel come later. Level 1 = minion waves then a boss.

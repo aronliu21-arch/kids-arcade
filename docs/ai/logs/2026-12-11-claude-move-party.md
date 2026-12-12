@@ -20,3 +20,8 @@
 ## Update v2.0
 - Body mask silhouette, 3 scenes, action recognition + Ninja Says. Thresholds (jump .30 torso, duck .40 torso, slash 5 shoulder-widths/s) are guesses to tune from real test reports.
 - Trap: MediaPipe masks must be read inside the detectForVideo callback (they are closed afterwards).
+
+## Update v3.0
+- Spell Battle mode: 2 players, held-pose spells (Fireball low at hip, Shield crossed at face), 2 minion waves + boss. Hold times: Fireball .4 s then 1.1 s cooldown, Shield .25 s with .25 s grace. Thresholds in spells() are guesses to tune from real test reports.
+- Not built yet: Lightning, Wind, Duel mode. Players are mapped to slots P1/P2 by left-to-right position (mapSlots).
+- Tested with fake landmarks via __test.feed; real camera and real poses not tested.
