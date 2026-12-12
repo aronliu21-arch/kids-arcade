@@ -3,6 +3,12 @@
 Format: `YYYY-MM-DD | AI | game (folder) | version | what changed | tested how`
 Entries before 2026-12-08 are a rough reconstruction from Claude chat summaries; the current versions are in GAMES.md and the exact history is in `git log`.
 
+## 2026-12-11 · Spell Battle v4.3 · Claude
+- Summon: now ONE animal per team cast (from between the two players), only one animal on screen at a time, it runs to an enemy, hits for 2x (SUMMON_DMG) and makes its own animal sound (Web Audio, `animalSnd`, also for the 4 animals still to come: dragon, bear, owl, dolphin). Bigger sprite.
+- 4 new spells, each with a camera pose, a button in mouse mode, a hold ring and a sound: Ice (one arm straight out, other down: freezes all enemies 3 s, 1 damage to the nearest; hitting a frozen enemy with anything else shatters it for +1 damage; freezing the boss mid-attack cancels the attack), Meteor (one arm up, other down: big hit, 3x on one enemy, 1 splash), Quake (both arms out low like a ∧: stuns 2 s, pushes minions back, boss takes 2), Heal (hands on hips, elbows out: +1 heart, or the partner's if yours are full).
+- Pose bar moved to the LEFT side and shows all 9 spells (2 columns on short landscape phones). The red STOP circle moved to the right in battle. Mouse-mode buttons are two rows (one per player). Tutorial still teaches the first 5 spells only.
+- Test report now has a "New spells" line (casts and pose frames).
+
 ## 2026-12-11 · Spell Battle v4.2 · Claude
 - Fix: team Summon (combo) never fired on a real camera (0 of 4316 frames in the parent's test report). Cause: the two inner wrists had to be closer than 0.9 shoulder-widths, but with fingertips touching the wrists are about 1 shoulder-width apart. Now: inner wrist at least 0.5 shoulder-widths toward the partner at shoulder height, wrists under 1.7 shoulder-widths apart, outer wrist clearly above the shoulder (keeps two people doing Wind from triggering it), hold 0.5 s. If both players' last spell was Summon, it shows "Cast another spell first!".
 - Fix: Summon pose frame counter in the test report was never counted (always 0); now counted.
