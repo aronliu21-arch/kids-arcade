@@ -123,3 +123,5 @@ Add a dated line under the right game when the user decides something. Do not fi
 - Move Party (2026-12-11): the stand box for players is annoying; use a centre line on screen to separate P1 and P2 instead. Players are asked to move back when body parts are not visible or they are too close. Spell animation and sound art to be made with Gemini (art style and sound source not yet chosen).
 
 - Move Party (2026-12-11): for now work only on Spell Battle, nothing for the ninja party game. Spell art is storybook style made with Gemini.
+
+- TV Party (2026-12-12): parent asked for a unified webcam living-room arcade (MacBook under TV, cast by Chromecast) based on Spell Battle: 5 mini-games, 1P Solo and 2P Co-op (left/right zones), ?kid= tiers (milo 3+, lucas 6+, nora 9+) with an on-screen switcher, Traditional Chinese with zhuyin, zh-TW voice cues, sprite sheets with a fallback when art is missing, hands-free calibration, and a 2-second top-corner gesture back to the hub.

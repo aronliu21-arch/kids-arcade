@@ -93,3 +93,5 @@ Append one line per request: `date | AI | game | request | outcome/version`. Dat
 2026-12-12 | Codex | Spell Battle | Fix navigation, enlarge Milo’s tutorial pose and route all game voice through the tab for TV casting | v5.12
 2026-12-12 | Codex | Spell Battle | Check the latest round and fix Heal’s pose circle failing to finish | v5.13
 2026-12-12 | Dot | Spell Battle | Let players select results and main game menu buttons with their hands | v5.14
+
+- 2026-12-12 TV Party: build games/lab/tv-party/ from the Gemini art (5 sheets + 5 backgrounds), wired with the 5 mini-games, 1P/2P and ?kid= profiles.

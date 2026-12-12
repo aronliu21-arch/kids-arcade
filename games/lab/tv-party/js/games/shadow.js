@@ -1,0 +1,86 @@
+/* 影子變變變 Shadow Sculptor: match the cutout wall with your body. 1P solo poses, 2P twin walls + hand-bridge walls. */
+(function () {
+  var TV = window.TV, g = { id: 'shadow', score: 0 }, I = {};
+  g.zh = [['影', 'ㄧㄥˇ'], ['子', 'ㄗˇ'], ['變', 'ㄅㄧㄢˋ'], ['變', 'ㄅㄧㄢˋ'], ['變', 'ㄅㄧㄢˋ']]; g.en = 'Shadow Sculptor';
+  g.thumb = { key: 'ui-mascot', anim: 'cheer' }; g.target = { 3: 15, 6: 24, 9: 36 };
+  var ART = { star: 'w0', rightup: 'w2', tpose: 'w3', bridge: 'w4' };
+  var SAY = { star: '像大字一樣！', tpose: '張開手臂，變飛機！', leftup: '舉起左手！', rightup: '舉起右手！', yay: '雙手高高，歡呼！', tree: '雙手舉高，變大樹！', wide: '雙腳張開！', bridge: '兩個人，手牽手搭橋！' };
+  var cache = {};
+  function procWall(pose, w, h) {
+    var k = pose + w + 'x' + h; if (cache[k]) return cache[k];
+    var c = document.createElement('canvas'); c.width = w; c.height = h; var x = c.getContext('2d');
+    var gr = x.createLinearGradient(0, 0, 0, h); gr.addColorStop(0, '#9a968c'); gr.addColorStop(1, '#6c685f'); x.fillStyle = gr; TV.rr(x, 0, 0, w, h, 18); x.fill();
+    x.strokeStyle = 'rgba(40,35,30,.45)'; x.lineWidth = 3; for (var r = 0; r < 8; r++) { var y = r * h / 8; x.beginPath(); x.moveTo(0, y); x.lineTo(w, y); x.stroke(); for (var q = (r % 2) * .5; q < 6; q++) { x.beginPath(); x.moveTo(q * w / 5, y); x.lineTo(q * w / 5, y + h / 8); x.stroke(); } }
+    x.globalCompositeOperation = 'destination-out';
+    var pts = TV.skel({ cx: w / 2, top: h * .06, h: h * .88, pose: pose }); TV.drawFigure(x, pts, h * .055, '#000', h * .07);
+    x.globalCompositeOperation = 'source-over'; x.strokeStyle = 'rgba(255,225,120,.8)'; x.lineWidth = 4; x.globalCompositeOperation = 'source-atop';
+    cache[k] = c; return c;
+  }
+  function pool(cfg, mode) {
+    var p = ['star', 'tpose', 'rightup']; if (cfg.id !== '3') p = p.concat(['leftup', 'tree', 'yay']); if (cfg.id === '9') p.push('wide');
+    var r = p.slice(); if (mode === 2) { r = r.concat(['twin:star', 'twin:tpose', 'bridge', 'bridge']); if (cfg.id !== '3') r.push('twin:tree'); } return r;
+  }
+  g.init = function (cfg, mode) {
+    I = { cfg: cfg, mode: mode, wall: null, gap: 1.2, seq: pool(cfg, mode), n: 0, spirits: [], match: 0, torch: TV.sprite('shadow-fx', { anim: 'torch' }), tl: 0 };
+    g.score = 0; TV.setMask(true); TV.say('擺出和牆上一樣的姿勢！', { force: true });
+  };
+  function spawn() {
+    var id = I.seq[Math.floor(Math.random() * I.seq.length)], kind = 'solo', pose = id;
+    if (id.indexOf('twin:') === 0) { kind = 'twin'; pose = id.slice(5); } else if (id === 'bridge') { kind = 'bridge'; }
+    var T = I.cfg.id === '3' ? 9 : I.cfg.id === '6' ? 7 : 5;
+    I.wall = { kind: kind, pose: pose, z: 0, T: T, best: 0, done: false, out: 0, ok: false, sp: pose === 'rightup' && Math.random() < .5 ? 'leftup' : pose, flip: false };
+    if (pose === 'rightup' && I.wall.sp === 'leftup') { I.wall.pose = 'leftup'; I.wall.flip = true; }
+    I.wall.spr = ART[pose] || (kind === 'bridge' ? ART.bridge : null) ? TV.sprite('shadow-wall', { anim: ART[kind === 'bridge' ? 'bridge' : pose] || 'w0' }) : null;
+    if (kind === 'bridge') I.wall.spr = TV.sprite('shadow-wall', { anim: 'w4' });
+    if (kind === 'solo' && !ART[pose] && !(pose === 'leftup')) I.wall.spr = null;
+    if (!TVAssets.ok('shadow-wall')) I.wall.spr = null;
+    TV.say(kind === 'bridge' ? SAY.bridge : kind === 'twin' ? '兩個人一起，' + (SAY[pose] || '') : SAY[pose] || '擺姿勢！');
+    I.n++;
+  }
+  function matchNow(w) {
+    var H = TV.H, W = TV.W, P = TV.players, cfg = I.cfg;
+    if (w.kind === 'bridge') { if (!P[0].present || !P[1].present) return 0; var a = P[0].lm[16], b = P[1].lm[15], d = Math.hypot(a.x - b.x, a.y - b.y); return (d < W * .13 * cfg.hit && a.y < H * .62) ? 1 : Math.max(0, .5 - d / W); }
+    if (w.kind === 'twin') { if (!P[0].present || !P[1].present) return 0; return Math.min(TV.poseScore(P[0].lm, w.pose, cfg.tol), TV.poseScore(P[1].lm, w.pose, cfg.tol)); }
+    var p = P[0]; if (!p.present) return 0; var s = TV.poseScore(p.lm, w.pose, cfg.tol); return s;
+  }
+  function anyone() { return TV.players.some(function (p, i) { return p.present && (I.mode === 2 || i === 0); }); }
+  g.update = function (dt) {
+    var cfg = I.cfg, w = I.wall; I.torch.update(dt);
+    if (!w) { I.gap -= dt; if (I.gap <= 0) spawn(); }
+    else if (!w.done) {
+      if (w.z < .82 || anyone()) w.z += dt / w.T;
+      I.match = matchNow(w); if (w.z > .72) w.best = Math.max(w.best, I.match);
+      if (w.z >= 1) {
+        w.done = true; w.ok = w.best >= cfg.poseNeed || (!cfg.fail && anyone());
+        var cxs = TV.W * .5, cys = TV.H * .5;
+        if (w.ok) { var perfect = w.best >= .99; g.score += perfect ? 5 : 3; var si = Math.floor(Math.random() * 3); I.spirits.push({ t: 0, s: TV.sprite('shadow-spirits', { anim: 's' + si, row: si }), x: cxs, y: cys }); TV.burst(cxs, cys, 60, { shape: 'star', size: 12, speed: 650, life: 1.4, g: 200 }); TV.text(cxs, cys - 120, perfect ? '+5 完美！' : '+3', '#ffd43b', 60); TV.audio.sfx('win'); TV.cheer(); TV.doHit(.08); I.chefPulse = 1; }
+        else { TV.burst(cxs, cys, 30, { colors: ['#adb5bd', '#868e96', '#5c5f66'], size: 14, speed: 500 }); TV.doShake(14); TV.audio.sfx('boom'); TV.say('差一點，再試試看！'); }
+      }
+    } else { w.out += dt; if (w.out > 1.2) { I.wall = null; I.gap = 1; } }
+    for (var i = I.spirits.length - 1; i >= 0; i--) { var s = I.spirits[i]; s.t += dt; s.s.update(dt); if (s.t > 2.2) I.spirits.splice(i, 1); }
+  };
+  function wallBox(w) { // draw rect for current scale
+    var H = TV.H, W = TV.W, sc = .3 + .7 * Math.min(w.z, 1), hh = H * (w.kind === 'bridge' ? .62 : .86) * sc, ratio = w.spr ? w.spr.ratio() : (w.kind === 'solo' ? .62 : w.kind === 'bridge' ? 1.5 : 1.25);
+    if (w.kind === 'twin') ratio = 1.1; return { h: hh, w: hh * ratio, cx: W / 2, cy: H * (.55 - .05 * (1 - sc)) };
+  }
+  g.draw = function (c) {
+    var W = TV.W, H = TV.H, w = I.wall; TV.drawBG(c, 'bg-temple'); TV.drawCam(c, .55); TV.drawAura(c);
+    // torches
+    [W * .06, W * .94].forEach(function (x, k) { I.torch.draw(c, x, H * .72, H * .3, { bottom: true, flip: k === 1, sy: 1 + .04 * Math.sin(TV.t * 12 + k) }); if (Math.random() < .3) TV.burst(x, H * .45, 1, { colors: ['#ffd43b', '#ff922b'], g: -200, speed: 40, size: 6, life: .8 }); });
+    if (Math.random() < .12) TV.burst(TV.rnd(0, W), TV.rnd(H * .3, H), 1, { colors: ['#fff59d'], g: -20, speed: 20, size: 4, life: 2 });
+    if (w) {
+      var b = wallBox(w), a = w.done ? Math.max(0, 1 - w.out / 1.1) : 1, sc = w.done ? 1 + w.out * (w.ok ? .5 : -.2) : 1; c.save(); c.globalAlpha = a; c.translate(b.cx, b.cy); c.scale(sc, sc);
+      if (w.kind === 'twin') {
+        [-1, 1].forEach(function (sd) { var ww = b.w * .5; c.save(); c.translate(sd * ww * .52, 0); if (w.spr) { var sp = TV.sprite('shadow-wall', { anim: ART[w.pose] || 'w0' }); sp.draw(c, 0, 0, b.h, { flip: w.flip }); } else c.drawImage(procWall(w.pose, 260, 520), -ww / 2, -b.h / 2, ww, b.h); c.restore(); });
+      } else if (w.spr) { w.spr.draw(c, 0, 0, b.h, { flip: w.flip }); }
+      else c.drawImage(procWall(w.pose, 360, 560), -b.w / 2, -b.h / 2, b.w, b.h);
+      c.restore();
+      // match meter + label
+      if (w.z > .35 && !w.done) { var mw = W * .3; c.save(); c.fillStyle = 'rgba(0,0,0,.45)'; TV.rr(c, W / 2 - mw / 2, H * .9, mw, 18, 9); c.fill(); c.fillStyle = I.match >= I.cfg.poseNeed ? '#69db7c' : '#ffd43b'; TV.rr(c, W / 2 - mw / 2, H * .9, Math.max(10, mw * I.match), 18, 9); c.fill(); c.restore(); }
+      if (!w.done) TV.prompt(c, w.kind === 'bridge' ? '🤝 手牽手搭橋！' : (TV.POSES[w.pose] ? TV.POSES[w.pose].zh : '擺姿勢'), H * .2);
+    }
+    I.spirits.forEach(function (s) { var k = Math.min(1, s.t / .5), sc = 1 + .2 * Math.sin(k * 3.14) + k * .9; s.s.draw(c, s.x, s.y - s.t * 40, H * .32 * Math.min(1.2, sc), { alpha: Math.min(1, (2.2 - s.t) * 1.2) }); });
+  };
+  g.stars = function (score, cfg) { if (!cfg.fail) return 3; var T = g.target[cfg.id]; return score >= T ? 3 : score >= T * .6 ? 2 : 1; };
+  TV.games.shadow = g;
+})();

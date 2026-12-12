@@ -1,0 +1,65 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<title>電視派對 TV Party</title>
+<link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+<canvas id="cv"></canvas>
+<video id="vid" playsinline muted></video>
+
+<!-- Living-room calibration -->
+<div class="scr" id="scr-calib">
+  <h1 id="calTitle"></h1>
+  <div class="sub" id="calSub">站到畫面中間，讓全身都入鏡 · Stand back so your whole body fits</div>
+  <div class="chk" id="calChk"></div>
+  <div class="row"><button class="big dw" id="calGo">▶ 開始 Start</button><button class="alt dw" id="calSkip">🖱 用滑鼠／鍵盤 Mouse &amp; keys</button></div>
+  <div class="sub" id="calMsg"></div>
+</div>
+
+<!-- Hub -->
+<div class="scr" id="scr-hub">
+  <h1 id="hubTitle"></h1>
+  <div class="hubtop">
+    <div class="row" id="pBadges">
+      <button class="badge dw" data-p="1">1P<small>一個人 Solo</small></button>
+      <button class="badge dw" data-p="2">2P<small>兩個人 Co-op</small></button>
+    </div>
+    <div class="row" id="kBadges">
+      <button class="badge dw" data-t="3">Milo<small>⭐</small></button>
+      <button class="badge dw" data-t="6">Lucas<small>⭐⭐</small></button>
+      <button class="badge dw" data-t="9">Nora<small>⭐⭐⭐</small></button>
+    </div>
+  </div>
+  <div class="cards" id="cards"></div>
+  <div class="hubfoot"><button class="alt dw" id="hubCal">📷 重新校準 Recalibrate</button><button class="alt dw" id="hubSnd">🔊</button><button class="alt dw" id="hubVoice">🗣 聲音 Voice</button></div>
+</div>
+
+<!-- Mode chooser (games with sub-modes) -->
+<div class="scr" id="scr-mode"><h1 id="modeTitle"></h1><div class="row" id="modeBtns"></div></div>
+
+<!-- Result -->
+<div class="scr" id="scr-result">
+  <div class="panel"><h1 id="resTitle"></h1><div class="rstars" id="resStars"></div><div class="sub" id="resScore"></div></div>
+  <div class="row"><button class="big dw" id="resAgain">🔁 再玩一次 Again</button><button class="big dw" id="resHub" style="background:#7048e8">🏠 回大廳 Hub</button></div>
+</div>
+
+<div id="kaVer" data-v="1.0" data-d="2026-12-12">v1.0 · 2026-12-12</div>
+<script>(function(){var e=document.getElementById('kaVer');function go(){setTimeout(function(){if(e)e.style.display='none';},400);removeEventListener('pointerdown',go,true);}addEventListener('pointerdown',go,true);})();</script>
+<canvas id="fx"></canvas>
+<script src="../../../kit.js"></script>
+<script src="../../../voice.js"></script>
+<script src="../../../tracker.js" data-game="tv-party"></script>
+<script src="js/assets.js"></script>
+<script src="js/atlas.js"></script>
+<script src="js/engine.js"></script>
+<script src="js/games/kitchen.js"></script>
+<script src="js/games/shadow.js"></script>
+<script src="js/games/dragon.js"></script>
+<script src="js/games/bubbles.js"></script>
+<script src="js/games/jungle.js"></script>
+<script src="js/main.js"></script>
+</body>
+</html>

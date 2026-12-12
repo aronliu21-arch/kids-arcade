@@ -3,6 +3,10 @@
 Format: `YYYY-MM-DD | AI | game (folder) | version | what changed | tested how`
 Entries before 2026-12-08 are a rough reconstruction from Claude chat summaries; the current versions are in GAMES.md and the exact history is in `git log`.
 
+## 2026-12-12 · TV Party v1.0 · Claude
+
+- New webcam living-room arcade at games/lab/tv-party/ (Tester profile): 5 mini-games (Monster Kitchen, Shadow Sculptor, Dragon Flight School, Bubble Paint Wall, Jungle Rhythm Vines), 1P and 2P, ?kid= tiers, hands-free calibration and hub, 2-second top-corner exit. Art is 5 Gemini sprite sheets and 5 backgrounds, auto-keyed to WebP by tools/tv-party-atlas.py (frame rects in js/atlas.js). Arcade menu v1.51.
+
 ## 2026-12-12 · Spell Battle v5.14 · Dot
 
 - Added webcam hand selection to the Spell Battle menu and results. Lower your hand, then raise one hand and hold over a button for about one second. Controls stay available after camera rounds and returning to the game menu. Camera Off, Practice/Tap, or leaving for the Arcade releases the camera. Copy test report remains a normal click.

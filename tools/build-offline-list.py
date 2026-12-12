@@ -18,6 +18,9 @@ for p in sorted((root / "games").rglob("*.html")):
 for p in sorted(set((root / "games").rglob("art/*")) | set((root / "games/lab/move-party/voice").glob("*")) | set((root / "games/lab/mini4wd/assets").rglob("*")) | set((root / "games/lab/mini4wd/art/crew").glob("*.webp"))):
     if p.suffix.lower() in (".webp", ".jpg", ".jpeg", ".png", ".mp3", ".wav"):
         files.append(p.relative_to(root).as_posix())
+for p in sorted((root / "games/lab/tv-party").rglob("*")):
+    if p.is_file() and p.suffix.lower() in (".webp", ".js", ".css"):
+        files.append(p.relative_to(root).as_posix())
 files = [f for f in files if (root / f.rstrip("/")).exists() or f == "./" or f.endswith("/")]
 out = sorted(set(files)) + sorted(ext)
 (root / "offline-files.json").write_text(json.dumps(out, indent=0) + "\n", encoding="utf-8")
