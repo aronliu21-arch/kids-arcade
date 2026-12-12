@@ -86,6 +86,8 @@ Add a dated line under the right game when the user decides something. Do not fi
 
 ## Ninja Move Party (games/lab/move-party)
 
+- Spell Battle (2026-12-12): parent asked for low-health warnings, a warm-up and 3–2–1 start, and a second level whose boss evolves into a second form after the first defeat.
+
 - Spell Battle (2026-12-12): parent asked to use the [boss entrance reel](https://www.instagram.com/reel/DeozoT-xXrP/) as the reference for the Spell Battle intro.
 - Spell Battle (2026-12-11, v5.5): parent wants large stacked pose cards, clearer life bars, distinct 3–5 second animal attacks with sounds, and automatic round reports. When asked for game updates, analyze all available uploaded rounds and present a proposed plan and rationale first. See [round reports](SPELL_BATTLE_REPORTS.md).
 - Spell Battle (2026-12-11, v5.2): parent said this game is played on MacBook only and asked for opening-screen pose diagrams twice as big.

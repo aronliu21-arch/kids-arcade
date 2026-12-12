@@ -3,6 +3,11 @@
 Format: `YYYY-MM-DD | AI | game (folder) | version | what changed | tested how`
 Entries before 2026-12-08 are a rough reconstruction from Claude chat summaries; the current versions are in GAMES.md and the exact history is in `git log`.
 
+## 2026-12-12 · Spell Battle v5.7 · Codex
+
+- Added a one-heart warning and a bilingual warm-up with a voiced 3–2–1 start. Level 1 victory opens a Level 2 preview.
+- Level 2 adds two Crystal Sanctum waves and a Warden who evolves into a faster second form with a fresh health bar. Existing storybook sprites are reused with crystal effects.
+
 ## 2026-12-12 · Spell Battle v5.6 · Codex
 
 - Replaced the boss warning with arena wards, a rumble and gradual Hornflame King reveal, a bilingual name card, a filling health bar, and a roar into the existing boss theme. Reduced-motion mode uses a still reveal. Combat begins at full HP with the existing attack timing and spell rules.
