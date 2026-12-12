@@ -3,6 +3,10 @@
 Format: `YYYY-MM-DD | AI | game (folder) | version | what changed | tested how`
 Entries before 2026-12-08 are a rough reconstruction from Claude chat summaries; the current versions are in GAMES.md and the exact history is in `git log`.
 
+## 2026-12-12 · Spell Battle v5.14 · Dot
+
+- Added webcam hand selection to the Spell Battle menu and results. Lower your hand, then raise one hand and hold over a button for about one second. Controls stay available after camera rounds and returning to the game menu. Camera Off, Practice/Tap, or leaving for the Arcade releases the camera. Copy test report remains a normal click.
+
 ## 2026-12-12 · Spell Battle v5.13 · Codex
 
 - Made Heal complete after a steady 0.8-second pose, tolerate short pose-tracking gaps, and detect hands at the hips with either elbow visible and out. Added a visible cooldown cue and allowed Heal again once the cooldown ends.

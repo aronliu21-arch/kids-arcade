@@ -115,6 +115,13 @@ h1{margin:0;font-size:clamp(26px,8vh,64px);display:flex;gap:.08em;align-items:ce
 #rep{margin:0;max-width:94vw;font:11px/1.35 ui-monospace,Menlo,monospace;color:#c5f6fa;text-align:left;white-space:pre-wrap;background:rgba(0,0,0,.35);border-radius:10px;padding:6px 10px}
 @media (max-width:500px){#msg{font-size:40px}.go{font-size:17px;padding:0 14px}#hud button{min-width:38px;padding:0 4px}.pill{padding:4px 8px;font-size:15px}.fpsn{display:none}.phonetip{display:block}.tips small{display:none}.tips{font-size:12px;line-height:1.25}.scr{gap:6px}.go{min-height:52px;font-size:20px}.alt{font-size:14px}h1{font-size:34px}}
 #kaVer{position:fixed;left:8px;bottom:6px;z-index:2147483000;pointer-events:none;font:700 clamp(15px,2.2vmin,20px)/1.2 system-ui,sans-serif;color:#000;opacity:.9;background:#fffe;padding:4px 12px;border-radius:999px}
+
+#handToggle{position:fixed;z-index:8;top:8px;left:8px;min-height:48px;padding:0 10px;font-size:clamp(12px,1.35vw,17px)}
+#handHint{position:fixed;z-index:7;top:9px;left:50%;transform:translateX(-50%);padding:5px 9px;background:#141334;color:#fff;border-radius:9px;font-size:clamp(11px,1.6vw,17px);max-width:48vw;text-align:center;pointer-events:none}
+#handCursor{position:fixed;z-index:20;display:grid;place-items:center;transform:translate(-50%,-50%);width:42px;height:42px;border-radius:50%;background:conic-gradient(#ffe066 var(--fill,0deg),#313353 var(--fill,0deg));border:2px solid white;font-size:22px;pointer-events:none}
+#handCursor[hidden],#handHint[hidden],#handToggle[hidden]{display:none}
+button.handTarget{outline:4px solid #ffe066;outline-offset:3px}
+@media(max-height:420px){#handHint{left:auto;right:8px;transform:none;max-width:30vw}}
 </style>
 </head>
 <body>
@@ -171,7 +178,10 @@ h1{margin:0;font-size:clamp(26px,8vh,64px);display:flex;gap:.08em;align-items:ce
   </div>
 </div>
 
-<div id="kaVer" data-v="5.13" data-d="2026-12-12">v5.13 · 2026-12-12</div>
+<button class="alt" id="handToggle" type="button" hidden>✋ 手勢選單 · Hand controls</button>
+<div id="handHint" hidden>先放下手，再舉手停住選擇<br>Lower your hand, then raise and hold to select.</div>
+<div id="handCursor" aria-hidden="true" hidden>✋</div>
+<div id="kaVer" data-v="5.14" data-d="2026-12-12">v5.14 · 2026-12-12</div>
 <script>(function(){var e=document.getElementById('kaVer');function go(){setTimeout(function(){if(e)e.style.display='none';},400);removeEventListener('pointerdown',go,true);}addEventListener('pointerdown',go,true);})();</script>
 <script src="../../../kit.js"></script>
 <script src="../../../voice.js"></script>
@@ -365,6 +375,58 @@ function tabVoice(k){
 }
 function sfx(n){if(!S.muted)try{KAKit.sfx(n);}catch(e){}}
 
+
+var handMenu={arm:0,last:0,id:"",at:0,x:null,y:null,screen:"",busy:false,kind:"",roundCamera:false};
+var MENU_HOLD=1050;
+function handReset(){
+  if(handMenu.id){var old=$(handMenu.id);if(old)old.classList.remove("handTarget");}
+  handMenu.arm=0;handMenu.last=0;handMenu.id="";handMenu.at=0;handMenu.x=null;handMenu.y=null;
+  $("handCursor").hidden=true;
+}
+function handUI(){
+  var menu=S.mode==="idle"||S.mode==="end", on=menu&&S.camOK;
+  $("handToggle").hidden=!menu;
+  $("handToggle").disabled=handMenu.busy;
+  var label=handMenu.busy?"載入中 · Loading…":on?"關攝影機 · Camera off":"✋ 手勢選單 · Hand controls";
+  if($("handToggle").textContent!==label)$("handToggle").textContent=label;
+  $("handHint").hidden=!on;
+  if(!on||(handMenu.last&&performance.now()-handMenu.last>230))handReset();
+}
+function handMenuFrame(raw,now){
+  if(!S.camOK||handMenu.busy){handReset();return;}
+  if(S.mode!==handMenu.screen){handReset();handMenu.screen=S.mode;}
+  var p=raw[0], wrist=null, reach=-Infinity, low=false;
+  if(p)for(var i=0;i<2;i++){
+    var w=p[15+i],s=p[11+i];
+    if(w&&s&&(w.visibility??1)>.55&&(s.visibility??1)>.5&&w.x>=0&&w.x<=1&&w.y>=0&&w.y<=1){
+      var dy=s.y+.025-w.y;if(dy>.025&&dy>reach){reach=dy;wrist=w;}else if(dy<-.035)low=true;
+    }
+  }
+  if(!wrist){if(handMenu.last)handReset();if(low){if(!handMenu.arm)handMenu.arm=now;}else handMenu.arm=0;return;}
+  if(!handMenu.arm||now-handMenu.arm<270){handMenu.arm=0;return;}
+  handMenu.last=now;
+  var sl=p[11],sr=p[12], both=sl&&sr&&(sl.visibility??1)>.5&&(sr.visibility??1)>.5;
+  var spread=both?Math.abs(sl.x-sr.x):.13;
+  var middle=both?(sl.x+sr.x)/2:.5;
+  var shoulder=both?(sl.y+sr.y)/2:(p[11]||p[12]).y;
+  var width=Math.max(.19,spread*1.62),height=Math.max(.22,spread*1.82);
+  var x=Math.max(0,Math.min(W-1,(.5+(middle-wrist.x)/(2*width))*W));
+  var y=Math.max(0,Math.min(H-1,((wrist.y-shoulder+.036)/height+1)*H));
+  handMenu.x=handMenu.x===null?x:handMenu.x+(x-handMenu.x)*.45;
+  handMenu.y=handMenu.y===null?y:handMenu.y+(y-handMenu.y)*.45;
+  var cur=$("handCursor"), node=document.elementFromPoint(handMenu.x,handMenu.y);
+  var b=node&&node.closest("button"), allowed=S.mode==="end"?["again","gameMenu","home","handToggle"]:["goBat","goSolo","goSoloTap","goMouseB","tutb","handToggle"];
+  var id=b&&!b.disabled&&allowed.includes(b.id)?b.id:"";
+  if(id!==handMenu.id){
+    var old=$(handMenu.id);if(old)old.classList.remove("handTarget");
+    handMenu.id=id;handMenu.at=now;if(id)b.classList.add("handTarget");
+  }
+  var pct=id?Math.min(1,(now-handMenu.at)/MENU_HOLD):0;
+  cur.hidden=false;cur.style.left=handMenu.x+"px";cur.style.top=handMenu.y+"px";
+  cur.style.setProperty("--fill",pct*360+"deg");
+  if(pct>=1){handReset();b.click();}
+}
+
 // ---------- camera + pose + body mask ----------
 async function startCamera(kind){
   status("Loading camera… 載入攝影機…");
@@ -392,7 +454,7 @@ function maskToCanvas(m,idx){
   c.getContext("2d").putImageData(S.maskD[idx],0,0);
 }
 function detect(){
-  if(S.mode==="end")return;
+  if(S.mode!=="play"&&(!S.camOK||handMenu.busy))return;
   if(!landmarker||!S.camOK||vid.readyState<2||vid.currentTime===S.lastVT)return;
   S.lastVT=vid.currentTime;
   var t0=performance.now(),dtd=Math.max(.01,Math.min(.2,(t0-S.lastDetT)/1000));S.lastDetT=t0;
@@ -404,6 +466,7 @@ function detect(){
   $("pl").innerHTML="👥 "+S.players.length+'<span class="fpsn"> · '+fps+"fps</span>";
 }
 function onResult(r,dtd){
+  if(S.mode!=="play"){handMenuFrame(r.landmarks||[],performance.now());return;}
   S.players=(r.landmarks||[]).map(function(p){return p.map(mapPt);});
   var ms=r.segmentationMasks;
   if(S.seg&&!S.bt&&ms&&ms.length){var t1=performance.now();
@@ -485,12 +548,12 @@ function drawEnv(t,dt,sc){
 }
 
 // ---------- game ----------
-function newGame(kind){T.errs=[];T.roundStarted=performance.now();kind=kind==="solo"?"solo":"battle";S.kind=kind;S.hold=0;
+function newGame(kind){handReset();T.errs=[];T.roundStarted=performance.now();kind=kind==="solo"?"solo":"battle";S.kind=kind;S.hold=0;
   T.frames=T.withP=T.detMs=T.detN=T.fpsSum=T.fpsN=T.maxPl=T.plSum=T.bombs=T.segMs=T.segN=T.stopped=0;T.fpsMin=999;fps=0;fpsN=0;fpsT=performance.now();T.pops={hand:0,head:0,knee:0};T.body={hand:0,head:0,knee:0};T.act={slash:0,jump:0,kick:0,up:0,duck:0};T.says={asked:0,hit:0};T.mode=S.camOK?"camera":"mouse";
   S.score=0;S.left=ROUND;S.bubbles=[];S.parts=[];S.rings=[];S.tint=null;S.calls=[];S.pops=0;S.spawnT=0;S.scene=0;S.base=[];S.says={state:"idle",act:"",t:0,next:7,done:{},last:""};$("says").style.display="none";
   $("sc").textContent=0;if($("tm"))$("tm").textContent=ROUND;S.mode="play";initKind(kind);
   $("start").classList.remove("on");$("end").classList.remove("on");$("hud").classList.add("on");}
-function endGame(){if(S.mode==="end")return;S.mode="end";$("soloTap").classList.remove("on");$("again").textContent=S.bt&&!S.bt.solo&&S.bt.level===1&&S.bt.res==="win"?"▶ 第二關 · Level 2":"▶ 再玩 Again";$("mv").classList.remove("on");$("cb").classList.remove("on");$("skipT").style.display="none";$("hud").classList.remove("on");$("says").style.display="none";$("endS").textContent=S.score;var rp=buildReport();$("rep").textContent=rp;saveReport(rp);uploadRoundReport();$("end").classList.add("on");sfx("win");}
+function endGame(){if(S.mode==="end")return;handReset();S.mode="end";handMenu.roundCamera=S.camOK;$("soloTap").classList.remove("on");$("again").textContent=S.bt&&!S.bt.solo&&S.bt.level===1&&S.bt.res==="win"?"▶ 第二關 · Level 2":"▶ 再玩 Again";$("mv").classList.remove("on");$("cb").classList.remove("on");$("skipT").style.display="none";$("hud").classList.remove("on");$("says").style.display="none";$("endS").textContent=S.score;var rp=buildReport();$("rep").textContent=rp;saveReport(rp);uploadRoundReport();$("end").classList.add("on");sfx("win");}
 function spawn(){
   var r=Math.max(44,Math.min(W,H)*(Math.min(W,H)<500?.12:.09)),keys=["hand","hand","hand","head","knee"],k=keys[Math.random()*keys.length|0];if(ROUND-S.left>6&&Math.random()<.14)k="bomb";
   S.bubbles.push({x:r+Math.random()*(W-2*r),y:H+r,r:r,vy:H*(.10+Math.random()*.06),k:k,ph:Math.random()*6.28});
@@ -1485,7 +1548,7 @@ $("mv").innerHTML='<div class="mvc">'+lifeCard(0)+KEYS.slice(0,5).map(mvCard).jo
 var last=performance.now();
 function frame(now){
   var dt=Math.min(.05,(now-last)/1000),t=now/1000;last=now;DT=dt;
-  detect();
+  handUI();detect();
   S.flash=Math.max(0,S.flash-dt*2);S.shake=Math.max(0,S.shake-dt);
   cx.save();if(S.shake>0)cx.translate((Math.random()-.5)*40*S.shake,(Math.random()-.5)*40*S.shake);
   if((S.bgCam||S.bt)&&S.camOK&&vid.readyState>=2){var d=vdim();cx.save();cx.translate(W,0);cx.scale(-1,1);cx.drawImage(vid,d.ox,d.oy,d.dw,d.dh);cx.restore();cx.fillStyle=S.bt?"rgba(10,12,30,.12)":"rgba(18,22,58,.35)";cx.fillRect(0,0,W,H);}
@@ -1547,15 +1610,34 @@ function frame(now){
 
 // ---------- wiring ----------
 function unlock(){try{KAKit.ac();}catch(e){}musicStart();}
-async function goCamera(kind,btn){
-  unlock();btn.disabled=true;
-  try{await startCamera(kind);newGame(kind);}
-  catch(e){if(kind==="solo"){soloTapStart();btn.disabled=false;return;}console.warn(e);var n=e&&e.name;T.errs.push("start:"+(n||"")+" "+String(e&&e.message||e).slice(0,60));$("copy0").style.display="";
-    status(n==="NotAllowedError"?"Camera blocked. Allow it in the browser address bar, then tap Start again. 請允許使用攝影機。":"Camera or model could not load (needs internet the first time). 無法載入，請連網後再試。");}
-  btn.disabled=false;
+
+async function readyHandCamera(kind){
+  if(S.camOK&&handMenu.kind===kind)return;
+  stopGameCamera();
+  try{await startCamera(kind);handMenu.kind=kind;}
+  catch(e){stopGameCamera();throw e;}
 }
+async function goCamera(kind,btn){
+  if(handMenu.busy)return;
+  unlock();handMenu.busy=true;btn.disabled=true;
+  try{await readyHandCamera(kind);newGame(kind);}
+  catch(e){
+    if(kind==="solo"){stopGameCamera();newGame("solo");return;}
+    console.warn(e);var n=e&&e.name;T.errs.push("start:"+(n||"")+" "+String(e&&e.message||e).slice(0,60));$("copy0").style.display="";
+    status(n==="NotAllowedError"?"Camera blocked. Allow it in the browser address bar, then tap Start again. 請允許使用攝影機。":"Camera or model could not load (needs internet the first time). 無法載入，請連網後再試。");
+  }finally{handMenu.busy=false;btn.disabled=false;handUI();}
+}
+$("handToggle").onclick=async function(){
+  if(handMenu.busy||S.mode==="play")return;
+  if(S.camOK){stopGameCamera();handUI();return;}
+  handMenu.busy=true;handUI();
+  try{await readyHandCamera(S.mode==="end"&&S.kind==="solo"?"solo":"battle");status("");}
+  catch(e){status("Camera unavailable. Use mouse or touch. 攝影機無法使用，請改用滑鼠或觸控。");}
+  finally{handMenu.busy=false;handUI();}
+};
 $("goBat").onclick=function(){goCamera("battle",$("goBat"));};
 function stopGameCamera(){
+  handReset();handMenu.kind="";
   if(vid.srcObject){
     vid.srcObject.getTracks().forEach(function(track){track.stop();});
     vid.srcObject=null;
@@ -1564,6 +1646,7 @@ function stopGameCamera(){
   if(landmarker){try{landmarker.close();}catch(e){}landmarker=null;}
 }
 function soloTapStart(){
+  if(handMenu.busy)return;
   unlock();
   stopGameCamera();
   newGame("solo");
@@ -1586,8 +1669,8 @@ function renderSoloSpells(B){
     button.dataset.cue=key===k||B.sl[0].pose===k;
   });
 }
-$("goMouseB").onclick=function(){unlock();newGame("battle");};
-$("again").onclick=function(){unlock();if(S.bt&&!S.bt.solo&&S.bt.res==="win"&&S.bt.level===1)battleLevel=2;newGame(S.kind);};
+$("goMouseB").onclick=function(){if(handMenu.busy)return;unlock();stopGameCamera();newGame("battle");};
+$("again").onclick=function(){if(handMenu.busy)return;unlock();if(S.bt&&!S.bt.solo&&S.bt.res==="win"&&S.bt.level===1)battleLevel=2;if(handMenu.roundCamera&&!S.camOK)goCamera(S.kind,$("again"));else newGame(S.kind);};
 (function(){var ic={fire:"🔥",shield:"🛡️",light:"⚡",wind:"🌪️",summon:"🐯",santa:"🎅",ice:"❄️",meteor:"☄️",quake:"🌍",leaf:"🌿"};
   $("cb").innerHTML=[0,1].map(function(si){return '<div class="cbr">'+KEYS.map(function(k){return '<button class="p'+si+'" data-s="'+si+'" data-a="'+k+'" type="button">'+ic[k]+'</button>';}).join("")+'</div>';}).join("");})();
 [].forEach.call(document.querySelectorAll("#cb button"),function(b){var si=+b.dataset.s,a=b.dataset.a;
@@ -1599,10 +1682,11 @@ $("stopb").onclick=function(){if(S.mode==="play"){T.stopped=1;endGame();}};
 $("bgb").onclick=function(){S.bgCam=!S.bgCam;try{localStorage.setItem("mp.bgcam",S.bgCam?"1":"0");}catch(e){}say(S.bgCam?"🎥 Camera background":"🌙 Dojo background");};
 addEventListener("keydown",function(e){if(e.key==="Escape"&&S.mode==="play"){T.stopped=1;endGame();}});
 function showGameMenu(){
+  if(handMenu.busy)return;
+  handReset();
   if(S.mode==="play"){T.stopped=1;endGame();}
   S.mode="idle";S.bt=null;S.slotMap=[];S.ptr=null;S.hold=0;S.scene=0;
   S.calls=[];S.parts=[];S.rings=[];S.tint=null;S.shake=S.flash=0;
-  stopGameCamera();
   vstop();try{KAVoice.stop();}catch(e){}
   if(bm.tm){clearInterval(bm.tm);bm.tm=null;}
   $("says").classList.remove("solo-lesson");
@@ -1617,7 +1701,9 @@ function arcadeHomeURL(href){
   return home.href;
 }
 $("gameMenu").onclick=$("back").onclick=showGameMenu;
-$("home").onclick=function(){location.href=arcadeHomeURL(location.href);};
+$("home").onclick=function(){if(handMenu.busy)return;stopGameCamera();location.href=arcadeHomeURL(location.href);};
+addEventListener("pagehide",stopGameCamera);
+document.addEventListener("visibilitychange",function(){if(document.hidden&&S.mode!=="play"&&!handMenu.busy)stopGameCamera();});
 $("mute").onclick=function(){S.muted=!S.muted;if(S.muted)vstop();$("mute").textContent=S.muted?"🔇":"🔊";try{KAKit.muted(S.muted);}catch(e){}};
 cv.addEventListener("pointermove",function(e){S.ptr={x:e.clientX,y:e.clientY};});
 cv.addEventListener("pointerdown",function(e){S.ptr={x:e.clientX,y:e.clientY};});
