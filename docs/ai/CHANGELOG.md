@@ -3,6 +3,11 @@
 Format: `YYYY-MM-DD | AI | game (folder) | version | what changed | tested how`
 Entries before 2026-12-08 are a rough reconstruction from Claude chat summaries; the current versions are in GAMES.md and the exact history is in `git log`.
 
+## 2026-12-12 · Spell Battle v5.12 · Codex
+
+- Added a direct Game Menu on the results screen and made the in-game back arrow return to it. Arcade preserves the current profile.
+- Enlarged Milo’s lesson pose diagrams. Routed all Spell Battle speech through tab audio. Added recorded cues for Wave 3, positioning, warm-up and the eight solo lessons. Playback failures use an in-tab chime.
+
 ## 2026-12-12 · Spell Battle v5.11 · Codex
 
 - Made Milo Solo Level 1 an eight-spell pose lesson with a matching tap button and practice targets. Completing or skipping the lesson opens the existing three-wave challenge as Solo Level 2.

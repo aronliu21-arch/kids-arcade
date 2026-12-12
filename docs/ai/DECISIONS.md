@@ -86,6 +86,8 @@ Add a dated line under the right game when the user decides something. Do not fi
 
 ## Ninja Move Party (games/lab/move-party)
 
+- Spell Battle (2026-12-12): parent requested large Milo tutorial pose illustrations and all voice cues through the TV when tab casting.
+
 - Spell Battle (2026-12-12): parent asked to give Milo all individual spells and use Solo Level 1 to teach every spell pose.
 
 - Spell Battle (2026-12-12): parent asked to make summons feel more like bosses with stronger attack animations.
