@@ -63,3 +63,4 @@ Append one line per request: `date | AI | game | request | outcome/version`. Dat
 
 | 2026-12-11 | Claude | Ninja Move Party | Tutorial, real body instead of ninja, 4-move side bar, fix Play Again, one enemy at a time, life bars and random critical spell, lock P1/P2 | v3.1 |
 | 2026-12-11 | Claude | Ninja Move Party | Camera must not zoom in; better spell effects (sound and graphics); instructions too small | v3.2 |
+| 2026-12-11 | Claude | Ninja Move Party | Voice should play on the TV with the music (not the MacBook); at the start clearly show where P1 and P2 stand, then lock the players | v3.5 |

@@ -3,6 +3,8 @@
 Format: `YYYY-MM-DD | AI | game (folder) | version | what changed | tested how`
 Entries before 2026-12-08 are a rough reconstruction from Claude chat summaries; the current versions are in GAMES.md and the exact history is in `git log`.
 
+2026-12-11 | Claude | Ninja Move Party (games/lab/move-party) | v3.5 | Voice lines now play as recorded clips (voice/*.mp3, Google TTS) from the page so Chromecast tab cast carries them with the music; falls back to KAVoice if a clip fails. New start-of-battle stand phase (camera only): P1 left / P2 right zones, 3-2-1 countdown when both are in place, then players are locked (one player alone for 6 s starts 1-player; Skip button). Offline list includes the clips. | headless 4 sizes (stand logic via __test.stand, no scroll, no page errors); real TV cast not tested
+
 2026-12-11 | Claude | Ninja Move Party (games/lab/move-party) | v3.4 | Camera asks for 640x480 (4:3) instead of 640x360: on a MacBook Air camera 640x360 is a cropped slice (looked zoomed in, knees never seen); 4:3 shows the full sensor view. Found by comparing live frames in the user's Chrome | live camera check
 
 2026-12-11 | Claude | Ninja Move Party (games/lab/move-party) | v3.3 | Camera diagnostics in the test report (camera name, stream size, zoom control, number of stream size changes); resets camera zoom to minimum when the camera exposes zoom. Page code has no zoom; shifting/zooming is likely the Mac camera's own Center Stage | node syntax, headless playtest
