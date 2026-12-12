@@ -3,6 +3,11 @@
 Format: `YYYY-MM-DD | AI | game (folder) | version | what changed | tested how`
 Entries before 2026-12-08 are a rough reconstruction from Claude chat summaries; the current versions are in GAMES.md and the exact history is in `git log`.
 
+## 2026-12-11 · Spell Battle v4.4 · Claude
+- Santa team combo (6th row on the left bar): both players join their inner hands high above their heads, other arms down, hold 1 s. Santa flies across on a sleigh and drops a heal potion on each player: full hearts, and a downed player is revived. 40 s cooldown. While a team pose is held, single spells from the same poses are suppressed. Mouse mode has a Santa button per player.
+- 6 new enemy types (drawn shapes for now, real art to come): Bat (zigzag, weak to Wind = crit), Slime (splits in two unless killed by Fire), Ghost (Fire and Quake pass through, weak to Lightning = crit), Knight (armor: only Wind, Meteor or a Summon animal breaks it, everything else CLANKs), Bomber (throws bombs that hurt BOTH players; Shield blocks, Wind blows bombs away), Healer (heals other enemies +1 every 3.5 s). Wave 1 imps + slimes, wave 2 adds bats, knights, ghosts, bombers; wave 3 adds healers. A tip is shown the first time each type appears. Frozen enemies also shatter for +1 damage.
+- Enemies now bounce off the left spell bar. Test hooks: force, spawnOne, spread, hit, santaNow.
+
 ## 2026-12-11 · Spell Battle v4.3 · Claude
 - Summon: now ONE animal per team cast (from between the two players), only one animal on screen at a time, it runs to an enemy, hits for 2x (SUMMON_DMG) and makes its own animal sound (Web Audio, `animalSnd`, also for the 4 animals still to come: dragon, bear, owl, dolphin). Bigger sprite.
 - 4 new spells, each with a camera pose, a button in mouse mode, a hold ring and a sound: Ice (one arm straight out, other down: freezes all enemies 3 s, 1 damage to the nearest; hitting a frozen enemy with anything else shatters it for +1 damage; freezing the boss mid-attack cancels the attack), Meteor (one arm up, other down: big hit, 3x on one enemy, 1 splash), Quake (both arms out low like a ∧: stuns 2 s, pushes minions back, boss takes 2), Heal (hands on hips, elbows out: +1 heart, or the partner's if yours are full).
