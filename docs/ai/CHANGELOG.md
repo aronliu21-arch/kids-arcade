@@ -3,6 +3,11 @@
 Format: `YYYY-MM-DD | AI | game (folder) | version | what changed | tested how`
 Entries before 2026-12-08 are a rough reconstruction from Claude chat summaries; the current versions are in GAMES.md and the exact history is in `git log`.
 
+## 2026-12-12 · Spell Battle v5.9 · Codex
+
+- Distinguished Ice and Wind using each wrist’s position relative to its own shoulder. Moving directly between the two cancels the previous partial charge.
+- Expanded Milo Solo to three waves with 14 enemies, escalating health and speed, and a 24-HP Thunder King who briefly shields at half health. Beating an enemy restores one heart.
+
 ## 2026-12-12 · Spell Battle v5.8 · Codex
 
 - Added Milo Solo with single-person camera tracking and a tap-only option. Raise either hand or press Zap to beat three slow minions and a short boss. The solo round has a one-heart floor and each defeated enemy restores hearts.

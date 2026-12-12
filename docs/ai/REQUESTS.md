@@ -87,3 +87,4 @@ Append one line per request: `date | AI | game | request | outcome/version`. Dat
 2026-12-12 | Codex | Spell Battle | Improve the boss introduction using the linked reel | v5.6
 2026-12-12 | Codex | Spell Battle | Add low-health warnings, a warm-up countdown and begin Level 2 with new enemies and an evolving boss | v5.7 preview
 2026-12-12 | Codex | Spell Battle | Create an easier solo mode for Milo | v5.8
+2026-12-12 | Codex | Spell Battle | Fix Ice casting Wind and make Milo Solo longer and harder | v5.9
