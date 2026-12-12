@@ -3,6 +3,8 @@
 Format: `YYYY-MM-DD | AI | game (folder) | version | what changed | tested how`
 Entries before 2026-12-08 are a rough reconstruction from Claude chat summaries; the current versions are in GAMES.md and the exact history is in `git log`.
 
+2026-12-11 | Claude | Ninja Move Party (games/lab/move-party) | v3.3 | Camera diagnostics in the test report (camera name, stream size, zoom control, number of stream size changes); resets camera zoom to minimum when the camera exposes zoom. Page code has no zoom; shifting/zooming is likely the Mac camera's own Center Stage | node syntax, headless playtest
+
 2026-12-11 | Claude | Ninja Move Party (games/lab/move-party) | v3.2 | Camera shows full frame (no zoom-crop); bigger instruction text; new spell effects (fireball glow+trail+explosion, 2-layer lightning, 3-ring wind with leaves, pulsing shield, screen tint, rings) and synthesized Web Audio sounds per spell; no segmentation in battle; detect() stops on end screen; errors reset per round | node syntax, headless playtest 4 sizes, no scroll, no page errors
 
 2026-12-11 | Claude | Ninja Move Party (games/lab/move-party) | v3.1 | Spell Battle: fixed Play Again (null #tm), real camera body/face instead of ninja, 4 spells (Fireball, Shield, Lightning, Wind) with a side bar, tutorial with Skip and ON/OFF, easier Fireball, live pose badges, one minion at a time, life bars on all enemies, a random critical spell (x2) every 30 s, P1/P2 locked at start | Playwright at 4 sizes (no scroll, no errors), fake-landmark poses, full win and lose runs, Play Again twice; real camera not tested
