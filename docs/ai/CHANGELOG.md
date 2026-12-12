@@ -3,6 +3,13 @@
 Format: `YYYY-MM-DD | AI | game (folder) | version | what changed | tested how`
 Entries before 2026-12-08 are a rough reconstruction from Claude chat summaries; the current versions are in GAMES.md and the exact history is in `git log`.
 
+## 2026-12-11 · Spell Battle v4.1 · Claude
+- Boss music (synthesized, no files): pre-boss taiko heartbeat that speeds up and ends in a gong; during the boss a taiko beat with a minor-pentatonic flute riff and a low drone; when the boss gets angry a gong hit, faster tempo, extra taiko, shaker and an octave-up flute layer. Follows the mute button and stops when the fight ends.
+- Team Summon: random animals every cast (6 per team cast, 3 each, none repeated within a cast, and a cast avoids the previous cast's animals when it can). Now 6 kinds (new: fox, lion); target is 10, so add dragon, bear, owl and dolphin art, then add their names to ANN in index.html.
+- Summon damage is an explicit 2x multiplier per animal hit (SUMMON_DMG).
+- Pose bar: bigger Summon card with a 2-figure diagram labelled P1 / P2; on short landscape phones the bar moves up so it no longer covers the bottom icon row.
+
+
 ## 2026-12-11 · Spell Battle v4.0 · Claude
 - Same spell can't be cast twice in a row (switch spells). Hold a pose longer = charge: release to cast, or hold 1.5 s for a charged cast with +25% damage (ring fills, "CHARGED +25%").
 - Summon is now a TEAM pose for 2 players: stand side by side, touch fingertips in the middle, outer hand up (hold 0.6 s). 3 different animals per player.
