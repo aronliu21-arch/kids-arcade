@@ -3,6 +3,13 @@
 Format: `YYYY-MM-DD | AI | game (folder) | version | what changed | tested how`
 Entries before 2026-12-08 are a rough reconstruction from Claude chat summaries; the current versions are in GAMES.md and the exact history is in `git log`.
 
+## 2026-12-11 · Ninja Move Party v3.8 (Spell Battle only) · Claude
+- Harder: a spell can't auto-repeat while the pose is held (leave it ~0.3 s first); Fireball cooldown 1.5 s; Lightning hits the boss 2x (was 4x); 3 waves (6/7/8 enemies, wave 3 two at a time); minions 2-3 HP; boss 60 HP and angry below 50% (faster blasts and orbs).
+- New art: sprites for minion, shooter, boss and angry boss (Gemini, keyed webp).
+- Lightning A (sky strike: storm cloud, a bolt falls on each enemy) and Wind A (tornado flies from player to each enemy, then pushes it back); spells now travel to the enemy.
+- New 5th spell Summon (one arm up, other arm out): 3 random animals (tiger, wolf, panda, eagle) run to enemies and bite. Tutorial now 5 steps; pose bar and practice buttons have a 5th row; compact pose bar on narrow phones.
+
+
 2026-12-11 | Claude | Ninja Move Party (games/lab/move-party) | v3.7 | Spell Battle only: storybook-style spell art made with Gemini (assets/spell-fire|lightning|wind|shield.jpg, black background drawn additively): art on the flying fireball and its hit, lightning burst on every enemy, tornado on every enemy and at the caster on Wind, rotating glowing shield bubble; spell sounds given extra layers (crackle, thunder rumble, leaf swirl, chime arpeggio). Party mode untouched. Gemini cannot make audio files, so sounds stay synthesized | headless 3 sizes (Mac, phone upright, phone sideways) no scroll, no page errors, screenshots of all four spells; real camera/TV/audio on a real device NOT tested
 
 2026-12-11 | Claude | Ninja Move Party (games/lab/move-party) | v3.6 | Lightning pose looser (wrist clearly above nose, or elbow above nose when the wrist is out of frame, each arm roughly above its own shoulder); P1/P2 identity after crossing now uses shoulder width as well as position (size only when the two are close); stand phase uses a dashed centre line with P1/P2 side labels instead of boxes; new 'Step back / Step closer' banner + voice (stand, tutorial, wave intros) when hips/hands/head are out of frame or the person is too big/small, and the stand countdown waits while it shows | headless fake-landmark tests (Lightning with wrists on/off frame, one hand up, crossing, framing cases), 4 sizes no scroll, no page errors; real camera and TV cast NOT tested; 'back'/'closer' mp3 clips not yet recorded (falls back to device voice)
