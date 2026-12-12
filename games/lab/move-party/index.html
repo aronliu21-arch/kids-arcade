@@ -98,7 +98,7 @@ h1{margin:0;font-size:clamp(26px,8vh,64px);display:flex;gap:.08em;align-items:ce
   </div>
 </div>
 
-<div id="kaVer" data-v="3.3" data-d="2026-12-11">v3.3 · 2026-12-11</div>
+<div id="kaVer" data-v="3.4" data-d="2026-12-11">v3.4 · 2026-12-11</div>
 <script>(function(){var e=document.getElementById('kaVer');function go(){setTimeout(function(){if(e)e.style.display='none';},400);removeEventListener('pointerdown',go,true);}addEventListener('pointerdown',go,true);})();</script>
 <script src="../../../kit.js"></script>
 <script src="../../../voice.js"></script>
@@ -196,7 +196,7 @@ function sfx(n){if(!S.muted)try{KAKit.sfx(n);}catch(e){}}
 // ---------- camera + pose + body mask ----------
 async function startCamera(kind){
   status("Loading camera… 載入攝影機…");
-  var stream=await navigator.mediaDevices.getUserMedia({video:{facingMode:"user",width:{ideal:640},height:{ideal:360}},audio:false});
+  var stream=await navigator.mediaDevices.getUserMedia({video:{facingMode:"user",width:{ideal:640},height:{ideal:480}},audio:false});
   vid.srcObject=stream;await vid.play();T.camRes=vid.videoWidth+"x"+vid.videoHeight;try{var tk=stream.getVideoTracks()[0],cp=tk.getCapabilities?tk.getCapabilities():{},st=tk.getSettings?tk.getSettings():{};T.camInfo=(tk.label||"cam").slice(0,30)+" "+(st.width||"?")+"x"+(st.height||"?")+(cp.zoom?" zoom"+cp.zoom.min+"-"+cp.zoom.max+" now"+st.zoom:" nozoomctl");T.camRz=0;vid.addEventListener("resize",function(){T.camRz++;});if(cp.zoom&&st.zoom>cp.zoom.min)tk.applyConstraints({advanced:[{zoom:cp.zoom.min}]}).catch(function(){});}catch(e){}var tm0=performance.now();
   status("Loading pose model… 載入動作偵測…");
   var mod=await import(MP_URL+"/vision_bundle.mjs");
