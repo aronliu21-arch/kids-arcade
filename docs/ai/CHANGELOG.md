@@ -3,6 +3,11 @@
 Format: `YYYY-MM-DD | AI | game (folder) | version | what changed | tested how`
 Entries before 2026-12-08 are a rough reconstruction from Claude chat summaries; the current versions are in GAMES.md and the exact history is in `git log`.
 
+## 2026-12-12 · Spell Battle v5.6 · Codex
+
+- Replaced the boss warning with arena wards, a rumble and gradual Hornflame King reveal, a bilingual name card, a filling health bar, and a roar into the existing boss theme. Reduced-motion mode uses a still reveal. Combat begins at full HP with the existing attack timing and spell rules.
+- Checked the sequence and canvas bounds at all four target sizes in normal and reduced-motion modes. No playable round reports were available.
+
 ## 2026-12-11 · Spell Battle v5.5 · Codex
 - MacBook battle cards show large pose diagrams above bilingual names. Each player has a high-contrast three-heart bar with a numeric count.
 - Summon animals each have a distinct 3–5 second attack animation and their existing animal sound. Each attack still does damage once, at contact.

@@ -84,3 +84,4 @@ Append one line per request: `date | AI | game | request | outcome/version`. Dat
 | 2026-12-11 | Claude | All games | For all future games make the version ("revision") text on the bottom left bigger | Spell Battle v4.9, kit.js, RULES.md |
 | 2026-12-11 | Claude | Spell Battle | Show all spell poses on the opening screen; zhuyin tones must be right of the zhuyin | v5.0 |
 | 2026-12-11 | Claude | Spell Battle | Make the start-screen pose pics bigger | v5.1 |
+2026-12-12 | Codex | Spell Battle | Improve the boss introduction using the linked reel | v5.6

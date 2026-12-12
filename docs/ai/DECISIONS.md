@@ -85,6 +85,8 @@ Add a dated line under the right game when the user decides something. Do not fi
 - 2026-12-11: Parent approved focusing the next Shrimp Life release on live shrimp movement and fishing interaction.
 
 ## Ninja Move Party (games/lab/move-party)
+
+- Spell Battle (2026-12-12): parent asked to use the [boss entrance reel](https://www.instagram.com/reel/DeozoT-xXrP/) as the reference for the Spell Battle intro.
 - Spell Battle (2026-12-11, v5.5): parent wants large stacked pose cards, clearer life bars, distinct 3–5 second animal attacks with sounds, and automatic round reports. When asked for game updates, analyze all available uploaded rounds and present a proposed plan and rationale first. See [round reports](SPELL_BATTLE_REPORTS.md).
 - Spell Battle (2026-12-11, v5.2): parent said this game is played on MacBook only and asked for opening-screen pose diagrams twice as big.
 - 2026-12-11: Parent wants a YouTube-style "brain break party" game that tracks kids' body movement with a camera; runs on the MacBook, shown on the TV by Chromecast; all three kids play together; ninja theme.
