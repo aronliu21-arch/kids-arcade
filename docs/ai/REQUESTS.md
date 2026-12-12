@@ -91,3 +91,4 @@ Append one line per request: `date | AI | game | request | outcome/version`. Dat
 2026-12-12 | Codex | Spell Battle | Give summons stronger boss-like attack animations | v5.10
 2026-12-12 | Codex | Spell Battle | Open all individual spells to Milo and make Solo Level 1 a guided pose tutorial | v5.11
 2026-12-12 | Codex | Spell Battle | Fix navigation, enlarge Milo’s tutorial pose and route all game voice through the tab for TV casting | v5.12
+2026-12-12 | Codex | Spell Battle | Check the latest round and fix Heal’s pose circle failing to finish | v5.13

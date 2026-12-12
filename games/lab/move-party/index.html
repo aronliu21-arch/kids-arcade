@@ -171,7 +171,7 @@ h1{margin:0;font-size:clamp(26px,8vh,64px);display:flex;gap:.08em;align-items:ce
   </div>
 </div>
 
-<div id="kaVer" data-v="5.12" data-d="2026-12-12">v5.12 · 2026-12-12</div>
+<div id="kaVer" data-v="5.13" data-d="2026-12-12">v5.13 · 2026-12-12</div>
 <script>(function(){var e=document.getElementById('kaVer');function go(){setTimeout(function(){if(e)e.style.display='none';},400);removeEventListener('pointerdown',go,true);}addEventListener('pointerdown',go,true);})();</script>
 <script src="../../../kit.js"></script>
 <script src="../../../voice.js"></script>
@@ -667,7 +667,7 @@ function startTut(){var B=S.bt;B.ph="tut";B.step=0;B.pt=25;B.stepOk=0;B.tut={don
 function soloLesson(){
   var B=S.bt,k=SOLO_KEYS[B.step],r=Math.min(W,H)*.052,slot=B.sl[0];
   slot.hp=k==="leaf"?2:3;
-  slot.soloHold=0;slot.soloPrevious="";
+  slot.soloHold=0;slot.soloPrevious="";slot.hh=0;slot.healLatched=false;slot.healGap=0;
   B.en=[{type:"imp",practice:true,hp:10,hpMax:10,x:W*.5,y:H*.62,r:r,vx:0,vy:0,flash:0,ph:0}];
   if(k==="shield"||k==="leaf")B.en=[];
   $("says").innerHTML=tutHTML();
@@ -754,7 +754,7 @@ function trackSoloSpell(B,slot,pose,dt){
     if(slot.shield&&B.ph==="tut")B.tut.done[0].shield=1;
   }else{
     slot.shield=B.t<(slot.soloShieldUntil||0);
-    if(pose&&slot.soloHold>=.28)castSolo(pose);
+    if(pose&&pose!=="leaf"&&slot.soloHold>=.28)castSolo(pose);
   }
 }
 function sideArmPose(left,right,ls,rs,center,sw,torso){
@@ -767,6 +767,36 @@ function sideArmPose(left,right,ls,rs,center,sw,torso){
   if((leftHigh&&rightDown)||(rightHigh&&leftDown))return "ice";
   if(leftHigh&&rightHigh&&Math.abs(leftY-rightY)<.42)return "wind";
   return "";
+}
+var HEAL_HOLD=.8,HEAL_GRACE=.22;
+function healPose(p,center,shY,hipY,sw,torso){
+  function atHip(w,shoulder){
+    var hand=p[w],side=p[shoulder].x<center?-1:1;
+    if(!hand||hand.v<=.3)return false;
+    var x=(hand.x-center)*side,y=hand.y;
+    return x>=sw*.2&&x<=sw*1.25&&y>shY+torso*.45&&Math.abs(y-hipY)<torso*.58;
+  }
+  function elbowOut(e,w,shoulder){
+    var elbow=p[e],side=p[shoulder].x<center?-1:1;
+    return elbow&&elbow.v>.3&&(elbow.x-p[w].x)*side>sw*.18;
+  }
+  return atHip(15,11)&&atHip(16,12)&&(elbowOut(13,15,11)||elbowOut(14,16,12));
+}
+function trackHeal(B,slot,si,pose,dt){
+  if(pose!=="leaf"){
+    slot.healGap=(slot.healGap||0)+dt;
+    if(slot.healGap>=HEAL_GRACE||(pose&&pose!=="leaf")){slot.hh=0;slot.healLatched=false;slot.healHint=false;}
+    return;
+  }
+  slot.healGap=0;
+  if(slot.ko||slot.sup>0||slot.healLatched||(B.solo&&!soloSpellAvailable(B,"leaf"))){slot.hh=0;return;}
+  if(slot.cdH>0){
+    if(!slot.healHint){slot.healHint=true;say("治療冷卻 · Heal ready in "+Math.ceil(slot.cdH)+"s");}
+    slot.hh=0;return;
+  }
+  slot.healHint=false;
+  slot.hh=Math.min(HEAL_HOLD,slot.hh+dt);
+  if(slot.hh>=HEAL_HOLD){slot.healLatched=true;castLeaf(si);}
 }
 function spells(pi,p,dt){
   var si=S.slotMap[pi];if(si==null||si<0||!S.bt)return;
@@ -789,21 +819,22 @@ function spells(pi,p,dt){
         sp=!lp&&wd<1.0*sw&&wy>noseY-.4*torso&&wy<shY+.25*torso,
         fp=wd<.8*sw&&wy>shY+.3*torso&&wy<shY+2*torso,
         hd=!lp&&wd>=1.0*sw&&wd<=1.7*sw&&p[15].y>noseY-.2*torso&&p[15].y<noseY+.35*torso&&p[16].y>noseY-.2*torso&&p[16].y<noseY+.35*torso;
-    if(!lp)pose=arms|| (sp?"shield":fp?"fire":(hd&&pk>=0)?"rescue":"");}
+    if(!lp)pose=healPose(p,s.x,shY,hipY,sw,torso)?"leaf":arms|| (sp?"shield":fp?"fire":(hd&&pk>=0)?"rescue":"");}
   // Remaining poses: Meteor = one arm straight up, other down. Quake = both arms out low (a wide upside-down V). Heal = hands on hips with elbows out.
   if(!pose){var wl=okw(15)?p[15]:null,wr=okw(16)?p[16]:null,cxm=s.x,
     dnL=function(w){return !w||(w.y>shY+.65*torso&&Math.abs(w.x-cxm)<1.0*sw);},
     upw=function(w,sh){return !!w&&w.y<noseY-.25*torso&&Math.abs(w.x-p[sh].x)<1.1*sw;};
     if((upw(wl,11)&&dnL(wr))||(upw(wr,12)&&dnL(wl)))pose="meteor";
     else if(wl&&wr&&Math.abs(wl.x-wr.x)>1.9*sw&&wl.y>shY+.5*torso&&wl.y<shY+1.7*torso&&wr.y>shY+.5*torso&&wr.y<shY+1.7*torso&&Math.abs(wl.x-cxm)>.8*sw&&Math.abs(wr.x-cxm)>.8*sw)pose="quake";
-    else if(wl&&wr&&okw(13)&&okw(14)&&Math.abs(p[13].x-cxm)>Math.abs(p[11].x-cxm)+.4*sw&&Math.abs(p[14].x-cxm)>Math.abs(p[12].x-cxm)+.4*sw&&Math.abs(wl.y-hipY)<.45*torso&&Math.abs(wr.y-hipY)<.45*torso&&Math.abs(wl.x-wr.x)<2*sw)pose="leaf";}
+  }
   if(S.bt.solo&&S.bt.ph!=="tut"&&!pose&&[s.wl,s.wr].some(function(w){return w&&w.y<shY-torso*.18;}))pose="light";
   s.pose=pose;if(T.bt.nf[pose]!==undefined)T.bt.nf[pose][si]++;
   if(pose==="fire")T.bt.fireF[si]++;else if(pose==="shield")T.bt.shF[si]++;else if(pose==="light")T.bt.lightF[si]++;else if(pose==="wind")T.bt.windF[si]++;else if(pose==="summon")T.bt.sumF[si]++;
+  trackHeal(S.bt,s,si,pose,dt);
   if(S.bt.solo){trackSoloSpell(S.bt,s,pose,dt);return;}
   var live=!s.ko;
   // hold = charge: release the pose to cast, or hold 1.5 s for a charged cast (+25%). The same spell can't be cast twice in a row.
-  if(s.sup>0){s.fh=s.lh=s.wh=s.ih=s.mp=s.qh=s.hh=0;}else [["fire","fh","cd",.4,castFire],["light","lh","cdL",.5,castLight],["wind","wh","cdW",.5,castWind],["ice","ih","cdI",.5,castIce],["meteor","mp","cdM",.5,castMeteor],["quake","qh","cdQ",.5,castQuake],["leaf","hh","cdH",.6,castLeaf]].forEach(function(h){var k=h[0],f=h[1],c=h[2],th=h[3],fn=h[4];
+  if(s.sup>0){s.fh=s.lh=s.wh=s.ih=s.mp=s.qh=s.hh=0;}else [["fire","fh","cd",.4,castFire],["light","lh","cdL",.5,castLight],["wind","wh","cdW",.5,castWind],["ice","ih","cdI",.5,castIce],["meteor","mp","cdM",.5,castMeteor],["quake","qh","cdQ",.5,castQuake]].forEach(function(h){var k=h[0],f=h[1],c=h[2],th=h[3],fn=h[4];
     if(pose===k&&live){s[f]=Math.min(1.5,s[f]+dt);
       if(s[f]>=th&&!okc(s,k)&&!s.hintd){s.hintd=1;S.calls.push({txt:"🔁 Switch spell!",x:s.x,y:s.y-s.tor*1.1,t:1,c:"#ffd43b"});}
       if(s[f]>=1.5&&s[c]<=0&&okc(s,k))fn(si,true);}
@@ -983,7 +1014,7 @@ function castQuake(si,ch){var B=S.bt;if(!B||B.ph==="over")return;var s=B.sl[si];
     else{e.stun=2;e.y=Math.max(H*.2,e.y-H*.12);hitEnemy(e,si,"quake",ch?1.25:1);}
     fxp(e.x,e.y+e.r,"#c08457",14,350,8,.7,200);});
   S.calls.push({txt:"🌍 QUAKE!",x:s.x||W/2,y:(s.y||H*.7)-70,t:1,c:"#e8c39e"});}
-function castLeaf(si){var B=S.bt;if(!B||B.ph==="over")return;var s=B.sl[si];if(s.ko||s.cdH>0||!okc(s,"leaf"))return;
+function castLeaf(si){var B=S.bt;if(!B||B.ph==="over")return;var s=B.sl[si];if(s.ko||s.cdH>0)return;
   var o=B.sl[1-si],who=s;if(s.hp>=3&&o&&!o.ko&&o.hp<3)who=o;
   s.hh=0;if(who.hp>=3){T.bt.healFull[si]++;s.cdH=3;S.calls.push({txt:"🌿 Hearts are full!",x:s.x||W/2,y:(s.y||H*.7)-60,t:.9,c:"#8ce99a"});return;}
   s.cdH=12;s.lc="leaf";T.bt.nc.leaf[si]++;if(B.ph==="tut")B.tut.done[si].leaf=1;who.hp=Math.min(3,who.hp+1);
@@ -1113,7 +1144,7 @@ function updBT(dt){
     if(B.solo&&si===1)return;
     s.cd=Math.max(0,s.cd-dt);s.cdL=Math.max(0,s.cdL-dt);s.cdW=Math.max(0,s.cdW-dt);s.cdS=Math.max(0,s.cdS-dt);s.sup=Math.max(0,(s.sup||0)-dt);s.cdI=Math.max(0,s.cdI-dt);s.cdM=Math.max(0,s.cdM-dt);s.cdQ=Math.max(0,s.cdQ-dt);s.cdH=Math.max(0,s.cdH-dt);s.inv=Math.max(0,s.inv-dt);
     if(!S.camOK){s.act=true;s.x=W*(B.solo?.5:si?.7:.3);s.y=H*.74;s.hx=s.x;s.hy=s.y+H*.05;s.sw=Math.max(40,Math.min(W,H)*.14);s.tor=s.sw*1.2;s.shield=(B.solo?B.t<(s.soloShieldUntil||0):!!s.mouseSh)&&!s.ko;s.sh=s.shield?s.sh+dt:0;}
-    else if(!isPres(s)){s.shield=B.solo&&B.t<(s.soloShieldUntil||0);s.fh=s.lh=s.wh=0;s.sh=0;s.pose="";s.soloHold=0;s.soloPrevious="";}
+    else if(!isPres(s)){s.shield=B.solo&&B.t<(s.soloShieldUntil||0);s.fh=s.lh=s.wh=0;s.sh=0;s.pose="";s.soloHold=0;s.soloPrevious="";trackHeal(B,s,si,"",dt);}
     if(s.shield)T.bt.shS[si]+=dt;
     if(S.mv)KEYS.forEach(function(k,ki){S.mv[ki][si].style.opacity=(s.pose===k||(k==="shield"&&s.shield))?1:.18;});});
   if(!B.solo&&(B.ph==="wave"||B.ph==="boss"||B.ph==="tut"))teamSum(dt);
@@ -1385,7 +1416,7 @@ function drawBT(t){
       cx.beginPath();cx.arc(s.hx,s.hy,12+s.fh*30,0,6.283);cx.fillStyle="rgba(255,146,43,.7)";cx.fill();}
     if(s.lh>0&&!s.ko){cx.beginPath();cx.arc(s.x,s.y-s.tor*.9,40,-1.5708,-1.5708+6.283*Math.min(1,s.lh/1.5));cx.lineWidth=9;cx.strokeStyle=s.lh>=1.5?"#fff3bf":"#ffd43b";cx.stroke();}
     if(s.wh>0&&!s.ko){cx.beginPath();cx.arc(s.x,s.y,Math.max(60,s.sw*1.3),-1.5708,-1.5708+6.283*Math.min(1,s.wh/1.5));cx.lineWidth=9;cx.strokeStyle=s.wh>=1.5?"#d0ebff":"#74c0fc";cx.stroke();}
-    [["ih","#74c0fc"],["mp","#ff922b"],["qh","#c08457"],["hh","#51cf66"]].forEach(function(r){if(s[r[0]]>0&&!s.ko){cx.beginPath();cx.arc(s.x,s.y,Math.max(50,s.sw*1.1),-1.5708,-1.5708+6.283*Math.min(1,s[r[0]]/1.5));cx.lineWidth=9;cx.strokeStyle=r[1];cx.stroke();}});
+    [["ih","#74c0fc"],["mp","#ff922b"],["qh","#c08457"],["hh","#51cf66"]].forEach(function(r){if(s[r[0]]>0&&!s.ko){cx.beginPath();cx.arc(s.x,s.y,Math.max(50,s.sw*1.1),-1.5708,-1.5708+6.283*Math.min(1,s[r[0]]/(r[0]==="hh"?HEAL_HOLD:1.5)));cx.lineWidth=9;cx.strokeStyle=r[1];cx.stroke();}});
     if(s.ko){cx.font=(fs*1.6)+"px system-ui";cx.textAlign="center";cx.textBaseline="middle";cx.fillStyle="#fff";cx.fillText("💤",s.x,s.y-s.tor*.9);}});
   B.sl.forEach(function(q,qi){if(q.rh>0){var o=B.sl[1-qi];cx.beginPath();cx.arc(o.x,o.y-o.tor*.9,46,-1.5708,-1.5708+6.283*Math.min(1,q.rh/2.5));cx.lineWidth=10;cx.strokeStyle="#ff8fab";cx.stroke();}});
   if(B.tm>0&&S.camOK){var ta=B.sl[0],tb=B.sl[1];cx.beginPath();cx.arc((ta.x+tb.x)/2,(ta.y+tb.y)/2-ta.tor*.3,50,-1.5708,-1.5708+6.283*Math.min(1,B.tm/.6));cx.lineWidth=10;cx.strokeStyle="#ffd43b";cx.stroke();}
