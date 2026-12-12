@@ -135,7 +135,7 @@ h1{margin:0;font-size:clamp(26px,8vh,64px);display:flex;gap:.08em;align-items:ce
   </div>
 </div>
 
-<div id="kaVer" data-v="5.3" data-d="2026-12-11">v5.3 · 2026-12-11</div>
+<div id="kaVer" data-v="5.4" data-d="2026-12-11">v5.4 · 2026-12-11</div>
 <script>(function(){var e=document.getElementById('kaVer');function go(){setTimeout(function(){if(e)e.style.display='none';},400);removeEventListener('pointerdown',go,true);}addEventListener('pointerdown',go,true);})();</script>
 <script src="../../../kit.js"></script>
 <script src="../../../voice.js"></script>
@@ -193,12 +193,16 @@ function pct(a,b){return b?Math.round(100*a/b)+"%":"-";}
 function buildReport(){
   var d=new Date(),pad=function(n){return(n<10?"0":"")+n;},ts=d.getFullYear()+"-"+pad(d.getMonth()+1)+"-"+pad(d.getDate())+" "+pad(d.getHours())+":"+pad(d.getMinutes());
   var L=["MovePartyTest v"+$("kaVer").dataset.v+" "+ts,"Device: "+devShort(),
-   "Mode: "+T.mode+(T.mode==="camera"?" "+T.camRes+" "+T.delegate+" model "+T.modelS+" | body mask "+(S.seg?"on "+(T.segN?Math.round(T.segMs/T.segN):"-")+"ms":"OFF"):""),
-   "Round: "+(T.stopped?"stopped early | ":"")+"score "+S.score+" | pops hand "+T.pops.hand+" head "+T.pops.head+" knee "+T.pops.knee+" | bombs "+T.bombs];
-  if(T.kind==="battle"){var b=T.bt;L.push("Battle: "+b.res+" | reached "+b.reach+" | kills "+b.kills+" | fireball "+b.casts.join("/")+" lightning "+b.castsL.join("/")+" wind "+b.castsW.join("/")+" summon "+b.castsS.join("/")+" charged "+b.chg.join("/")+" revives "+b.rev+" (P1/P2) | crits "+b.crits+" | tutorial "+b.tut+" | hits taken "+b.hits.join("/")+" blocks "+b.blocks+" | shield secs "+b.shS.map(function(x){return Math.round(x);}).join("/")+(S.bt&&S.bt.boss?" | boss hp left "+S.bt.boss.hp:""));
-    if(T.mode==="camera")L.push("Pose frames P1/P2 fire "+b.fireF.join("/")+" shield "+b.shF.join("/")+" light "+b.lightF.join("/")+" wind "+b.windF.join("/")+" summon "+b.sumF.join("/")+" of "+T.frames);L.push("New spells casts ice "+b.nc.ice.join("/")+" meteor "+b.nc.meteor.join("/")+" quake "+b.nc.quake.join("/")+" heal "+b.nc.leaf.join("/")+" | pose frames ice "+b.nf.ice+" meteor "+b.nf.meteor+" quake "+b.nf.quake+" heal "+b.nf.leaf);}
-  if(T.mode==="camera"){L.push("Tracking: fps avg "+(T.fpsN?Math.round(T.fpsSum/T.fpsN):"-")+" min "+(T.fpsMin===999?"-":T.fpsMin)+" | detect "+(T.detN?Math.round(T.detMs/T.detN):"-")+"ms | players avg "+(T.frames?(T.plSum/T.frames).toFixed(1):"-")+" max "+T.maxPl+" | someone seen "+pct(T.withP,T.frames)+" | player1 hands/head/knees seen "+pct(T.body.hand,T.frames)+"/"+pct(T.body.head,T.frames)+"/"+pct(T.body.knee,T.frames));
-    L.push("Actions seen: slash "+T.act.slash+" jump "+T.act.jump+" kick "+T.act.kick+" up "+T.act.up+" duck "+T.act.duck+" | Ninja Says hit/asked "+T.says.hit+"/"+T.says.asked);}
+   "Mode: "+T.mode+(T.mode==="camera"?" "+T.camRes+" "+T.delegate+" model "+T.modelS+" | body mask "+(S.seg?(T.segN?"on "+Math.round(T.segMs/T.segN)+"ms":"on (no samples)"):"OFF"):""),
+   "Round: "+(T.stopped?"stopped early | ":"")+"score "+S.score];
+  if(T.kind==="battle"){
+    var b=T.bt, boss=S.bt&&S.bt.boss;
+    L.push("Battle: "+b.res+" | reached "+b.reach+" | kills "+b.kills+" | crits "+b.crits+" | tutorial "+b.tut+(boss?" | boss HP "+Math.max(0,boss.hp)+"/"+boss.hpMax:""));
+    L.push("Casts P1/P2: fire "+b.casts.join("/")+" | lightning "+b.castsL.join("/")+" | wind "+b.castsW.join("/")+" | summon "+b.castsS.join("/")+" | ice "+b.nc.ice.join("/")+" | meteor "+b.nc.meteor.join("/")+" | quake "+b.nc.quake.join("/")+" | heal "+b.nc.leaf.join("/")+" | Santa "+b.santas+" team");
+    L.push("Defense P1/P2: hits "+b.hits.join("/")+" | blocks "+b.blocksByPlayer.join("/")+" | shield seconds "+b.shS.map(function(x){return Math.round(x);}).join("/")+" | heal at full hearts "+b.healFull.join("/")+" | revives "+b.rev+" team | charged "+b.chg.join("/"));
+    if(T.mode==="camera")L.push("Pose frames P1/P2: fire "+b.fireF.join("/")+" | shield "+b.shF.join("/")+" | lightning "+b.lightF.join("/")+" | wind "+b.windF.join("/")+" | summon "+b.sumF.join("/")+" | ice "+b.nf.ice.join("/")+" | meteor "+b.nf.meteor.join("/")+" | quake "+b.nf.quake.join("/")+" | heal "+b.nf.leaf.join("/")+" ("+T.frames+" tracked frames)");
+  }
+  if(T.mode==="camera")L.push("Tracking: fps avg "+(T.fpsN?Math.round(T.fpsSum/T.fpsN):"-")+" min "+(T.fpsMin===999?"-":T.fpsMin)+" | detect "+(T.detN?Math.round(T.detMs/T.detN):"-")+"ms | players avg "+(T.frames?(T.plSum/T.frames).toFixed(1):"-")+" max "+T.maxPl+" | someone seen "+pct(T.withP,T.frames)+" | player1 hands/head/knees seen "+pct(T.body.hand,T.frames)+"/"+pct(T.body.head,T.frames)+"/"+pct(T.body.knee,T.frames));
   L.push("Camera: "+(T.camInfo||"?")+" | stream size changes "+(T.camRz||0)+" (now "+(vid.videoWidth||0)+"x"+(vid.videoHeight||0)+")");L.push("Errors: "+(T.errs.length?T.errs.join("; "):"none"));return L.join("\n");
 }
 function saveReport(r){try{var a=JSON.parse(localStorage.getItem("mp.reports")||"[]");a.push(r);localStorage.setItem("mp.reports",JSON.stringify(a.slice(-10)));}catch(e){}}
@@ -410,7 +414,7 @@ function drawEnv(t,dt,sc){
 
 // ---------- game ----------
 function newGame(kind){T.errs=[];kind="battle";S.kind=kind;S.hold=0;
-  T.frames=T.withP=T.detMs=T.detN=T.fpsSum=T.fpsN=T.maxPl=T.plSum=T.bombs=T.segMs=T.segN=T.stopped=0;T.fpsMin=999;T.pops={hand:0,head:0,knee:0};T.body={hand:0,head:0,knee:0};T.act={slash:0,jump:0,kick:0,up:0,duck:0};T.says={asked:0,hit:0};T.mode=S.camOK?"camera":"mouse";
+  T.frames=T.withP=T.detMs=T.detN=T.fpsSum=T.fpsN=T.maxPl=T.plSum=T.bombs=T.segMs=T.segN=T.stopped=0;T.fpsMin=999;fps=0;fpsN=0;fpsT=performance.now();T.pops={hand:0,head:0,knee:0};T.body={hand:0,head:0,knee:0};T.act={slash:0,jump:0,kick:0,up:0,duck:0};T.says={asked:0,hit:0};T.mode=S.camOK?"camera":"mouse";
   S.score=0;S.left=ROUND;S.bubbles=[];S.parts=[];S.rings=[];S.tint=null;S.calls=[];S.pops=0;S.spawnT=0;S.scene=0;S.base=[];S.says={state:"idle",act:"",t:0,next:7,done:{},last:""};$("says").style.display="none";
   $("sc").textContent=0;if($("tm"))$("tm").textContent=ROUND;S.mode="play";initKind(kind);
   $("start").classList.remove("on");$("end").classList.remove("on");$("hud").classList.add("on");say("🥷 Go! 開始！");vclip("go","開始！");}
@@ -509,7 +513,7 @@ function tutLabel(){$("tutb").textContent=tutOn()?"📖 Tutorial: ON":"📖 Tuto
 function initKind(kind){
   S.bt=null;S.slotMap=[];$("cb").classList.remove("on");$("mv").classList.remove("on");$("skipT").style.display="none";
   $("tmp").innerHTML='⏱ <span id="tm">'+ROUND+'</span>';$("endT").textContent="太棒了！ Great!";
-  T.kind=kind;T.bt={res:"-",reach:"w1",kills:0,casts:[0,0],castsL:[0,0],castsW:[0,0],hits:[0,0],blocks:0,shS:[0,0],fireF:[0,0],shF:[0,0],lightF:[0,0],windF:[0,0],sumF:[0,0],castsS:[0,0],nc:{ice:[0,0],meteor:[0,0],quake:[0,0],leaf:[0,0]},nf:{ice:0,meteor:0,quake:0,leaf:0},chg:[0,0],rev:0,tut:"off",crits:0};
+  T.kind=kind;T.bt={res:"-",reach:"w1",kills:0,casts:[0,0],castsL:[0,0],castsW:[0,0],hits:[0,0],blocks:0,blocksByPlayer:[0,0],healFull:[0,0],santas:0,shS:[0,0],fireF:[0,0],shF:[0,0],lightF:[0,0],windF:[0,0],sumF:[0,0],castsS:[0,0],nc:{ice:[0,0],meteor:[0,0],quake:[0,0],leaf:[0,0]},nf:{ice:[0,0],meteor:[0,0],quake:[0,0],leaf:[0,0]},chg:[0,0],rev:0,tut:"off",crits:0};
   var np=(kind==="battle"||matchMedia("(pointer:coarse)").matches)?2:3;try{if(landmarker)landmarker.setOptions({numPoses:np});}catch(e){}
   if(kind==="battle"){S.bt=newBT();S.mv=KEYS.map(function(k){var r=document.querySelector('#mv .mr[data-k="'+k+'"]');return [r.querySelector(".d0"),r.querySelector(".d1")];});
     $("mv").classList.add("on");if(!S.camOK)$("cb").classList.add("on");vload();if(S.camOK)startStand();else if(tutOn())startTut();else startIntro(1);}
@@ -629,7 +633,7 @@ function spells(pi,p,dt){
     else if((upw(wl,11)&&dnL(wr))||(upw(wr,12)&&dnL(wl)))pose="meteor";
     else if(wl&&wr&&Math.abs(wl.x-wr.x)>1.9*sw&&wl.y>shY+.5*torso&&wl.y<shY+1.7*torso&&wr.y>shY+.5*torso&&wr.y<shY+1.7*torso&&Math.abs(wl.x-cxm)>.8*sw&&Math.abs(wr.x-cxm)>.8*sw)pose="quake";
     else if(wl&&wr&&okw(13)&&okw(14)&&Math.abs(p[13].x-cxm)>Math.abs(p[11].x-cxm)+.4*sw&&Math.abs(p[14].x-cxm)>Math.abs(p[12].x-cxm)+.4*sw&&Math.abs(wl.y-hipY)<.45*torso&&Math.abs(wr.y-hipY)<.45*torso&&Math.abs(wl.x-wr.x)<2*sw)pose="leaf";}
-  s.pose=pose;if(T.bt.nf[pose]!==undefined)T.bt.nf[pose]++;
+  s.pose=pose;if(T.bt.nf[pose]!==undefined)T.bt.nf[pose][si]++;
   if(pose==="fire")T.bt.fireF[si]++;else if(pose==="shield")T.bt.shF[si]++;else if(pose==="light")T.bt.lightF[si]++;else if(pose==="wind")T.bt.windF[si]++;else if(pose==="summon")T.bt.sumF[si]++;
   var live=!s.ko;
   // hold = charge: release the pose to cast, or hold 1.5 s for a charged cast (+25%). The same spell can't be cast twice in a row.
@@ -693,7 +697,7 @@ function teamSum(dt){var B=S.bt,a=B.sl[0],b=B.sl[1],det=false,sant=false;
     else if(B.tm>=.5&&!B.sumHint&&(!okc(a,"summon")||!okc(b,"summon"))){B.sumHint=1;S.calls.push({txt:"🔁 Cast another spell first!",x:W/2,y:H*.45,t:1.2,c:"#ffd43b"});}}
   else{B.tm=Math.max(0,B.tm-dt*3);if(B.tm<=0)B.sumHint=0;}}
 function castSanta(si){var B=S.bt;if(!B||B.ph==="over"||B.santa||B.santaCd>0)return;
-  B.santaCd=40;B.sat=0;B.santa={t:0,T:3,x:W+140,y:Math.max(110,H*.2),dropped:false};T.bt.santas=(T.bt.santas||0)+1;
+  B.santaCd=40;B.sat=0;B.santa={t:0,T:3,x:W+140,y:Math.max(110,H*.2),dropped:false};T.bt.santas++;
   spSnd("santa");tint("255,80,80",.18);S.calls.push({txt:"🎅 HO HO HO! 聖誕老人來了",x:W/2,y:H*.4,t:1.8,c:"#ff8787"});}
 function castFire(si,ch){var B=S.bt;if(!B||B.ph==="over")return;var s=B.sl[si];if(s.ko||s.cd>0||!okc(s,"fire"))return;
   s.cd=1.5;s.fh=0;s.lc="fire";T.bt.casts[si]++;if(B.ph==="tut")B.tut.done[si].fire=1;
@@ -747,12 +751,12 @@ function castQuake(si,ch){var B=S.bt;if(!B||B.ph==="over")return;var s=B.sl[si];
   S.calls.push({txt:"🌍 QUAKE!",x:s.x||W/2,y:(s.y||H*.7)-70,t:1,c:"#e8c39e"});}
 function castLeaf(si){var B=S.bt;if(!B||B.ph==="over")return;var s=B.sl[si];if(s.ko||s.cdH>0||!okc(s,"leaf"))return;
   var o=B.sl[1-si],who=s;if(s.hp>=3&&o&&!o.ko&&o.hp<3)who=o;
-  s.hh=0;if(who.hp>=3){s.cdH=3;S.calls.push({txt:"🌿 Hearts are full!",x:s.x||W/2,y:(s.y||H*.7)-60,t:.9,c:"#8ce99a"});return;}
+  s.hh=0;if(who.hp>=3){T.bt.healFull[si]++;s.cdH=3;S.calls.push({txt:"🌿 Hearts are full!",x:s.x||W/2,y:(s.y||H*.7)-60,t:.9,c:"#8ce99a"});return;}
   s.cdH=12;s.lc="leaf";T.bt.nc.leaf[si]++;if(B.ph==="tut")B.tut.done[si].leaf=1;who.hp=Math.min(3,who.hp+1);
   var hx=who.x||W/2,hy=who.y||H*.7;fxp(hx,hy,"#8ce99a",26,500,8,.8,-60);ring(hx,hy,"81,207,102",170,.6,14);tint("81,207,102",.2);spSnd("leaf");
   S.calls.push({txt:"🌿 +1 ❤️ P"+(B.sl.indexOf(who)+1),x:hx,y:hy-70,t:1.2,c:"#8ce99a"});}
 function hurt(si,x,y){var B=S.bt,s=B&&B.sl[si];if(!s||s.ko||s.inv>0)return;
-  if(s.shield){T.bt.blocks++;S.calls.push({txt:"🛡️ BLOCK!",x:s.x||x,y:(s.y||y)-40,t:1,c:"#38d9a9"});burst(s.x||x,s.y||y,"#38d9a9",18);spSnd("block");ring(s.x||x,s.y||y,"56,217,169",160,.4,12);fxp(s.x||x,s.y||y,"#c3fae8",18,500,7,.5,0);tint("56,217,169",.2);s.inv=.4;return;}
+  if(s.shield){T.bt.blocks++;T.bt.blocksByPlayer[si]++;S.calls.push({txt:"🛡️ BLOCK!",x:s.x||x,y:(s.y||y)-40,t:1,c:"#38d9a9"});burst(s.x||x,s.y||y,"#38d9a9",18);spSnd("block");ring(s.x||x,s.y||y,"56,217,169",160,.4,12);fxp(s.x||x,s.y||y,"#c3fae8",18,500,7,.5,0);tint("56,217,169",.2);s.inv=.4;return;}
   s.hp--;s.inv=1.3;T.bt.hits[si]++;S.shake=.3;sfx("buzz");burst(s.x||x,s.y||y,"#ff6b6b",16);
   S.calls.push({txt:"💔 P"+(si+1),x:s.x||x,y:(s.y||y)-40,t:1,c:"#ff6b6b"});
   if(s.hp<=0){s.ko=true;s.shield=false;s.fh=s.lh=s.wh=0;say("💤 P"+(si+1)+" down! Partner: 🙆 hands on head 2.5 s or shoot ❤️");}}

@@ -3,6 +3,10 @@
 Format: `YYYY-MM-DD | AI | game (folder) | version | what changed | tested how`
 Entries before 2026-12-08 are a rough reconstruction from Claude chat summaries; the current versions are in GAMES.md and the exact history is in `git log`.
 
+## 2026-12-11 · Spell Battle v5.4 · Codex
+- Camera playtest reports now show team Santa casts, per-player blocks and pose frames, full-heart Heal attempts, and remaining boss HP as a fraction. Dropped retired Ninja-mode metrics and reset the FPS sample window at the start of play.
+- Tested camera and mouse report formatting with simulated results. Camera follow-up remains open.
+
 ## 2026-12-11 · Spell Battle v5.3 · Codex
 - Kept the opening-screen title on one line and tightened the controls column to fit shorter MacBook windows with double-height pose diagrams.
 
