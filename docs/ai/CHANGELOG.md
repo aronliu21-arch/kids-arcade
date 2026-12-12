@@ -3,6 +3,12 @@
 Format: `YYYY-MM-DD | AI | game (folder) | version | what changed | tested how`
 Entries before 2026-12-08 are a rough reconstruction from Claude chat summaries; the current versions are in GAMES.md and the exact history is in `git log`.
 
+## 2026-12-12 · Spell Battle v5.15 · Codex
+
+- Improved hand-menu dwell and added a separate hand-selectable Next Stage button after a Level 1 win. Replay remains available.
+- Mirrored the Ice diagram, shortened and showed solo spell cooldowns, and added eight side pose cards and direct monster taps or camera jabs in Milo Solo.
+- Standardized Shield timing for taps and camera poses. Show the Revive pose when one co-op player is down.
+
 ## 2026-12-12 · TV Party v1.0 · Claude
 
 - New webcam living-room arcade at games/lab/tv-party/ (Tester profile): 5 mini-games (Monster Kitchen, Shadow Sculptor, Dragon Flight School, Bubble Paint Wall, Jungle Rhythm Vines), 1P and 2P, ?kid= tiers, hands-free calibration and hub, 2-second top-corner exit. Art is 5 Gemini sprite sheets and 5 backgrounds, auto-keyed to WebP by tools/tv-party-atlas.py (frame rects in js/atlas.js). Arcade menu v1.51.
