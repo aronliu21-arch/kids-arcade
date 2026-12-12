@@ -33,3 +33,4 @@ If a game is claimed by another AI today, do something else or ask the user. Two
 
 - Spell Battle v4.7: v4.6 bugs fixed (synergy, wave 2 goal, layout). Still open: Santa pose, Ice/Meteor/Quake/Heal poses need a real two-person camera test (parent); new art is listed in the Master Game Asset Catalog (rows for all 28 files, status "In repo, not yet in Drive") but the ZIP still has to be put in the Drive library folder by the parent (the Drive connector cannot see that folder). Boss music A is built but not heard on a real device yet. Real 2-person + TV cast still open.
 - Spell Battle Level 2 v5.7 preview: playtest enemy and two-form boss pacing with two camera players on the MacBook and TV. Crystal effects currently use the existing sprite library.
+- Spell Battle Milo Solo: verify one-hand recognition and camera framing with a real solo camera round.

@@ -3,6 +3,10 @@
 Format: `YYYY-MM-DD | AI | game (folder) | version | what changed | tested how`
 Entries before 2026-12-08 are a rough reconstruction from Claude chat summaries; the current versions are in GAMES.md and the exact history is in `git log`.
 
+## 2026-12-12 · Spell Battle v5.8 · Codex
+
+- Added Milo Solo with single-person camera tracking and a tap-only option. Raise either hand or press Zap to beat three slow minions and a short boss. The solo round has a one-heart floor and each defeated enemy restores hearts.
+
 ## 2026-12-12 · Spell Battle v5.7 · Codex
 
 - Added a one-heart warning and a bilingual warm-up with a voiced 3–2–1 start. Level 1 victory opens a Level 2 preview.
