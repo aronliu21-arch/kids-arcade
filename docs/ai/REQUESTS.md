@@ -62,3 +62,4 @@ Append one line per request: `date | AI | game | request | outcome/version`. Dat
 | 2026-12-11 | Claude | Ninja Move Party | 2 players only, cast spells with certain moves; both co-op and duel modes; Milo out for now; level 1 with minions then a boss | v3.0 (thin: co-op, Fireball + Shield) |
 
 | 2026-12-11 | Claude | Ninja Move Party | Tutorial, real body instead of ninja, 4-move side bar, fix Play Again, one enemy at a time, life bars and random critical spell, lock P1/P2 | v3.1 |
+| 2026-12-11 | Claude | Ninja Move Party | Camera must not zoom in; better spell effects (sound and graphics); instructions too small | v3.2 |
