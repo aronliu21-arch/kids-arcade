@@ -3,6 +3,11 @@
 Format: `YYYY-MM-DD | AI | game (folder) | version | what changed | tested how`
 Entries before 2026-12-08 are a rough reconstruction from Claude chat summaries; the current versions are in GAMES.md and the exact history is in `git log`.
 
+## 2026-12-11 · Spell Battle v4.8 · Claude
+- Spell bar split to avoid clutter: Fireball, Shield, Lightning, Wind, Summon on the left; Santa, Ice, Meteor, Quake, Heal on the right (same cards, same highlight and dots).
+- STOP is now the flat button at the top right (the big round STOP circle in the middle right is gone). Camera and pointer can still hold it for 2 s; a yellow progress bar shows under the button.
+- Tested: headless layout check at 1280x690, 1280x800, 1180x820, 393x660, 750x340 on start, tutorial, wave, victory (no scroll, no overlap, no page errors); hold-to-stop on the top button ends the round after 2 s, and not when the pointer is elsewhere. Not tested: real camera hand/leg hold on the top button, real touch.
+
 ## 2026-12-11 · Spell Battle v4.7 · Claude
 - Fix: team synergy (+15) fired for a single player (one Lightning hitting 3 enemies paid it twice; one player casting two spells within 0.9 s also paid it). Now it needs a hit from each player within 0.9 s, and pays at most once per 1.5 s.
 - Fix: wave 2 goal ("break 2 armors or use Wind") double counted: one Wind on one knight completed it, and one Wind hitting 2 enemies completed it. Now a Wind cast counts once (a Wind that breaks an armor counts as that armor only).
