@@ -3,6 +3,8 @@
 Format: `YYYY-MM-DD | AI | game (folder) | version | what changed | tested how`
 Entries before 2026-12-08 are a rough reconstruction from Claude chat summaries; the current versions are in GAMES.md and the exact history is in `git log`.
 
+2026-12-11 | Claude | Ninja Move Party (games/lab/move-party) | v2.0 | Whole-body ninja: MediaPipe body mask turns the real person into a black ninja silhouette (skeleton fallback if mask fails); animated ninja world (3 scenes: moonlit dojo, bamboo forest, snow mountain; lanterns flash on pops, torches, petals/fireflies/snow); action recognition with on-screen callouts (jump, kick, slash, hands up, duck) and a "Ninja Says" challenge (+5); camera-background toggle; test report now includes mask ms and actions seen | Headless Chromium 4 sizes, fake skeleton + fake mask screenshots of all 3 scenes, Ninja Says flow via __test; real camera, mask output format and action thresholds NOT tested
+
 2026-12-11 | Claude | Ninja Move Party (games/lab/move-party) | v1.3 | Ninja costume drawn over each tracked player (black suit, hood with eye slit, headband in player color, red sash); hands-free STOP: hold a knee on the STOP circle 1.2 s (also a tap button and Esc) | Headless Chromium 4 sizes + fake-skeleton screenshot and knee-stop test; real camera not tested
 
 2026-12-11 | Claude | Ninja Move Party (games/lab/move-party) | v1.2 | Phone-friendly (2 players, bigger targets, fps readout, upright-phone layout) and a test report (device, camera, model, fps, detect ms, players seen, pops, errors) shown on the end screen with a Copy button; last 10 reports kept in localStorage key mp.reports | Headless Chromium at 4 sizes incl. camera-error path; real camera not tested

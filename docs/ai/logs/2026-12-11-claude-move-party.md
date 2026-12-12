@@ -16,3 +16,7 @@
 
 ## Update v1.3
 - Added knee-hold STOP circle and ninja costume overlay. Tested with a fake skeleton injected into S.players.
+
+## Update v2.0
+- Body mask silhouette, 3 scenes, action recognition + Ninja Says. Thresholds (jump .30 torso, duck .40 torso, slash 5 shoulder-widths/s) are guesses to tune from real test reports.
+- Trap: MediaPipe masks must be read inside the detectForVideo callback (they are closed afterwards).
