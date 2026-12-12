@@ -1,5 +1,7 @@
 # Request history (what the parent asked for, oldest first)
 
+- 2026-12-11 · Spell Battle: upload round diagnostics automatically and use all uploads to explain future improvement plans. Put big pose art above the names, make life bars clearer, and give each summon its own 3–5 second attack and sound.
+
 - 2026-12-11 · Spell Battle: improve the game based on the two-player MacBook camera report.
 
 - 2026-12-11 · Spell Battle: fix enemies stuck on the right, use side space for clearer poses and names, and double opening-screen pose size. Target MacBook.

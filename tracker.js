@@ -74,6 +74,63 @@
       .catch(function () { sending = false; });
   });
 
+  /* Anonymous Spell Battle rounds use the existing Progress receiver. */
+  var REPORT_PREFIX = "ka-spell-round-v1.", reportQueue = new Map(), reportSending = false;
+  function restoreSpellReports() {
+    try {
+      for (var i = 0; i < localStorage.length; i++) {
+        var key = localStorage.key(i);
+        if (!key || !key.startsWith(REPORT_PREFIX) || reportQueue.has(key)) continue;
+        var rows = JSON.parse(store(key));
+        if (Array.isArray(rows) && rows.length) reportQueue.set(key, rows);
+      }
+    } catch (e) {}
+  }
+  async function flushSpellReports() {
+    if (game !== "move-party" || reportSending || navigator.onLine === false) return;
+    restoreSpellReports();
+    if (!reportQueue.size) return;
+    reportSending = true;
+    try {
+      for (var entry of reportQueue) {
+        var response = await fetch(ENDPOINT, {
+          method: "POST", headers: { "Content-Type": "text/plain;charset=utf-8" },
+          body: JSON.stringify({ token: TOKEN, rows: entry[1] }), keepalive: true,
+          signal: AbortSignal.timeout(20000)
+        });
+        if (!response.ok || (await response.text()).trim() !== "ok") break;
+        try { localStorage.removeItem(entry[0]); } catch (e) {}
+        reportQueue.delete(entry[0]);
+      }
+    } catch (e) {
+      // Keep queued rounds for the next retry.
+    } finally {
+      reportSending = false;
+    }
+  }
+  var queueSpellReport = safe(function (report) {
+    if (game !== "move-party" || !report || report.schema !== 1) return;
+    var json = JSON.stringify(report);
+    var id = "spell-report-v1-" + crypto.randomUUID();
+    // Apps Script caps text cells at 300 characters. Prefix every part to preserve cell text.
+    var parts = json.match(/[\s\S]{1,240}/g);
+    var ts = new Date().toISOString();
+    var rows = parts.map(function (part, i) {
+      return { type: "progress", id: id + "." + (i + 1), session: id,
+        ts: ts, kid: "spell-report", game: "move-party",
+        detail: "v1:" + (i + 1) + "/" + parts.length + ":" + part };
+    });
+    var key = REPORT_PREFIX + id;
+    reportQueue.set(key, rows);
+    store(key, JSON.stringify(rows));
+    flushSpellReports();
+  });
+  if (game === "move-party") {
+    window.addEventListener("online", flushSpellReports);
+    setInterval(flushSpellReports, SEND_EVERY_MS);
+    setTimeout(flushSpellReports, 3000);
+  }
+
   /* ---- active play time ---- */
   var lastInput = Date.now(), lastTick = Date.now(), pendingSecs = 0, lastSent = Date.now();
   function visible() { return document.visibilityState !== "hidden"; }
@@ -189,6 +246,7 @@
       last[k] = sig; store(lk, JSON.stringify(last));
       var r = base("progress"); r.where = where; r.pct = pct; r.detail = detail; push(r); flush();
     }),
+    spellBattleReport: queueSpellReport,
     flush: function () { flush(); },
     _queue: readQ
   };

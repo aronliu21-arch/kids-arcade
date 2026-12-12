@@ -3,6 +3,11 @@
 Format: `YYYY-MM-DD | AI | game (folder) | version | what changed | tested how`
 Entries before 2026-12-08 are a rough reconstruction from Claude chat summaries; the current versions are in GAMES.md and the exact history is in `git log`.
 
+## 2026-12-11 · Spell Battle v5.5 · Codex
+- MacBook battle cards show large pose diagrams above bilingual names. Each player has a high-contrast three-heart bar with a numeric count.
+- Summon animals each have a distinct 3–5 second attack animation and their existing animal sound. Each attack still does damage once, at contact.
+- Finished and explicitly stopped rounds send anonymous diagnostic metrics to the existing arcade collector, with local retry until acknowledged.
+
 ## 2026-12-11 · Spell Battle v5.4 · Codex
 - Camera playtest reports now show team Santa casts, per-player blocks and pose frames, full-heart Heal attempts, and remaining boss HP as a fraction. Dropped retired Ninja-mode metrics and reset the FPS sample window at the start of play.
 - Tested camera and mouse report formatting with simulated results. Camera follow-up remains open.
