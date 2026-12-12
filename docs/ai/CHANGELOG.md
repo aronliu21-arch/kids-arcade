@@ -3,6 +3,10 @@
 Format: `YYYY-MM-DD | AI | game (folder) | version | what changed | tested how`
 Entries before 2026-12-08 are a rough reconstruction from Claude chat summaries; the current versions are in GAMES.md and the exact history is in `git log`.
 
+## 2026-12-12 · Spell Battle v5.16 · Codex
+
+- Replaced the eight individual pose lessons with one natural Mandarin voice, using Traditional Chinese scripts. Reused the same lines in the co-op tutorial where applicable. The audio plays in the game tab and is included offline.
+
 ## 2026-12-12 · Spell Battle v5.15 · Codex
 
 - Improved hand-menu dwell and added a separate hand-selectable Next Stage button after a Level 1 win. Replay remains available.

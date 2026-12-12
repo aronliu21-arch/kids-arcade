@@ -193,7 +193,7 @@ button.handTarget{outline:4px solid #ffe066;outline-offset:3px}
 <button class="alt" id="handToggle" type="button" hidden>✋ 手勢選單 · Hand controls</button>
 <div id="handHint" hidden>先放下手，再舉手停住選擇<br>Lower your hand, then raise and hold to select.</div>
 <div id="handCursor" aria-hidden="true" hidden>✋</div>
-<div id="kaVer" data-v="5.15" data-d="2026-12-12">v5.15 · 2026-12-12</div>
+<div id="kaVer" data-v="5.16" data-d="2026-12-12">v5.16 · 2026-12-12</div>
 <script>(function(){var e=document.getElementById('kaVer');function go(){setTimeout(function(){if(e)e.style.display='none';},400);removeEventListener('pointerdown',go,true);}addEventListener('pointerdown',go,true);})();</script>
 <script src="../../../kit.js"></script>
 <script src="../../../voice.js"></script>
@@ -366,7 +366,7 @@ function aart(k,x,y,T,r0,r1,dy){if(!S.bt)return;(S.bt.art=S.bt.art||[]).push({k:
 var TAB_VOICE={wave1:"wave1.mp3",wave2:"wave2.mp3",wave3:"wave3.wav",
   c3:"c3.mp3",c2:"c2.mp3",c1:"c1.mp3",go:"go.mp3",back:"back.wav",closer:"closer.wav",
   warmCamera:"solo-warm-camera.wav",warmTap:"solo-warm-tap.wav"};
-["fire","shield","light","wind","ice","meteor","quake","leaf"].forEach(function(k){TAB_VOICE["lesson-"+k]="solo-lesson-"+k+".wav";});
+["fire","shield","light","wind","ice","meteor","quake","leaf"].forEach(function(k){TAB_VOICE[k]=TAB_VOICE["lesson-"+k]="mandarin-"+k+".mp3";});
 var VC={},VKEYS=["fire","shield","light","wind","wave1","wave2","win","boss","shieldb","ns_slash","ns_jump","ns_kick","ns_up","ns_duck","stand","back","closer","locked","c3","c2","c1","go"];
 function vstop(){for(var k in VC){try{VC[k].pause();}catch(e){}}}
 function vload(){VKEYS.concat(Object.keys(TAB_VOICE)).forEach(function(k){if(!VC[k]){try{var a=new Audio("voice/"+(TAB_VOICE[k]||k+".mp3"));a.preload="auto";VC[k]=a;}catch(e){}}});}
