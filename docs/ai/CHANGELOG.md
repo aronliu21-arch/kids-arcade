@@ -3,6 +3,13 @@
 Format: `YYYY-MM-DD | AI | game (folder) | version | what changed | tested how`
 Entries before 2026-12-08 are a rough reconstruction from Claude chat summaries; the current versions are in GAMES.md and the exact history is in `git log`.
 
+## 2026-12-11 · Spell Battle v4.7 · Claude
+- Fix: team synergy (+15) fired for a single player (one Lightning hitting 3 enemies paid it twice; one player casting two spells within 0.9 s also paid it). Now it needs a hit from each player within 0.9 s, and pays at most once per 1.5 s.
+- Fix: wave 2 goal ("break 2 armors or use Wind") double counted: one Wind on one knight completed it, and one Wind hitting 2 enemies completed it. Now a Wind cast counts once (a Wind that breaks an armor counts as that armor only).
+- Fix: victory line showed the goal badge only if the LAST wave's goal was done; it now shows "Goals n/3".
+- Layout fixes (no scrolling): left pose bar was cut off at 1280x690 (scaled down at heights up to 740 px); Skip tutorial button covered the mouse practice buttons on the upright phone (raised); start screen buttons were 6 px off screen at 750x340 (tighter spacing); mouse practice buttons stayed on screen over the victory buttons (now hidden when the round ends).
+- Tested: headless mouse practice (combo build/decay, synergy true and false cases, 3 goals, no double award, victory text, replay resets state), 1280x690, 1280x800, 1180x820, 393x660, 750x340 on start, tutorial, wave, victory: no scroll, no offscreen or overlapping buttons, no page errors. Not tested: real two-person camera (Ice, Meteor, Quake, Heal, Santa poses), real device audio/touch.
+
 ## 2026-12-11 · Spell Battle v4.6 · Grok
 - Juice + addiction pass: floating damage numbers, stronger hierarchical screen shake/flash, kill flash + expand ring, bigger charged-cast particles and text.
 - Combo / streak system (switch spells to build COMBO xN, score multiplier, floating COMBO text, decays if idle).

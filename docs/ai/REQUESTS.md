@@ -73,3 +73,4 @@ Append one line per request: `date | AI | game | request | outcome/version`. Dat
 | 2026-12-11 | Claude | Spell Battle | Combo (team Summon) spell doesn't work (test report: 0 summon frames, tried at the start); Summon pose image doesn't match its description | v4.2 |
 | 2026-12-11 | Claude | Spell Battle | Summon = 1 animal at a time that runs to the enemy and makes its sound (2x damage kept); 4 more spells shown on the left; another combo that calls Santa to give heal potions; more enemy types and interactions | v4.3 (summon + 4 spells), v4.4 (Santa + enemies) |
 | 2026-12-11 | Claude | Spell Battle | Ask ChatGPT for any new art assets needed (animals, new enemies, Santa, potion) | v4.5 |
+| 2026-12-11 | Claude | Spell Battle | Playtest v4.6 and fix reproducible bugs (combo, synergy, wave goals, victory, replay, 4 viewport sizes) without changing art, balance or pose definitions | v4.7 |
