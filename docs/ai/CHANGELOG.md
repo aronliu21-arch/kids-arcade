@@ -3,6 +3,10 @@
 Format: `YYYY-MM-DD | AI | game (folder) | version | what changed | tested how`
 Entries before 2026-12-08 are a rough reconstruction from Claude chat summaries; the current versions are in GAMES.md and the exact history is in `git log`.
 
+## 2026-12-12 · Spell Battle v5.10 · Codex
+
+- Made summoned animals larger at impact and added stronger first and second strike beats, with colored slash, dive, fire and shockwave effects matched to the animal. Each summon still registers one combat hit.
+
 ## 2026-12-12 · Spell Battle v5.9 · Codex
 
 - Distinguished Ice and Wind using each wrist’s position relative to its own shoulder. Moving directly between the two cancels the previous partial charge.

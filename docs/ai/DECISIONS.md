@@ -86,6 +86,8 @@ Add a dated line under the right game when the user decides something. Do not fi
 
 ## Ninja Move Party (games/lab/move-party)
 
+- Spell Battle (2026-12-12): parent asked to make summons feel more like bosses with stronger attack animations.
+
 - Spell Battle (2026-12-12): parent reported that Ice can cast Wind and asked for a longer, harder Milo Solo round.
 
 - Spell Battle (2026-12-12): parent requested a separate, easier mode Milo can play alone.
