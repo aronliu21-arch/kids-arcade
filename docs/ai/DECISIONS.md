@@ -85,6 +85,7 @@ Add a dated line under the right game when the user decides something. Do not fi
 - 2026-12-11: Parent approved focusing the next Shrimp Life release on live shrimp movement and fishing interaction.
 
 ## Ninja Move Party (games/lab/move-party)
+- Spell Battle (2026-12-11, v5.2): parent said this game is played on MacBook only and asked for opening-screen pose diagrams twice as big.
 - 2026-12-11: Parent wants a YouTube-style "brain break party" game that tracks kids' body movement with a camera; runs on the MacBook, shown on the TV by Chromecast; all three kids play together; ninja theme.
 - 2026-12-11: Parent wants the whole tracked person replaced by a ninja (not stick figures), a richer environment, and actions called out on screen.
 

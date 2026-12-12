@@ -3,6 +3,11 @@
 Format: `YYYY-MM-DD | AI | game (folder) | version | what changed | tested how`
 Entries before 2026-12-08 are a rough reconstruction from Claude chat summaries; the current versions are in GAMES.md and the exact history is in `git log`.
 
+## 2026-12-11 · Spell Battle v5.2 · Codex
+- Fixed enemies getting pinned to the right by using the edges of both pose panels as the arena bounds.
+- Made battle diagrams and bilingual labels clearer. On MacBook, the opening screen puts the ten pose cards beside the controls and doubles the diagram height.
+- Tested JavaScript syntax and enemy movement at both arena edges. MacBook is the target device.
+
 ## 2026-12-11 · Spell Battle v5.1 · Claude
 - Start-screen pose pictures bigger (about 1.5x: clamp(40px,10vh,88px); 50 px phone, 48 px sideways phone). No-scroll re-checked at all four sizes.
 

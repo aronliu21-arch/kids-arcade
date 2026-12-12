@@ -1,5 +1,7 @@
 # Request history (what the parent asked for, oldest first)
 
+- 2026-12-11 · Spell Battle: fix enemies stuck on the right, use side space for clearer poses and names, and double opening-screen pose size. Target MacBook.
+
 Append one line per request: `date | AI | game | request | outcome/version`. Dates before 2026-12-08 were reconstructed from Claude chat summaries (the date is when that chat last changed, so it can be off by a day or two). For exact history use `git log`.
 
 | Date | AI | Game | Request | Outcome |
