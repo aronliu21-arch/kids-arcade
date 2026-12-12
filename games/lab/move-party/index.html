@@ -38,11 +38,11 @@ h1{margin:0;font-size:clamp(26px,8vh,64px);display:flex;gap:.08em;align-items:ce
 #posegrid{display:grid;grid-template-columns:repeat(5,1fr);gap:clamp(3px,.8vh,8px);width:min(760px,100%)}
 .pg{background:rgba(0,0,0,.5);border:2px solid rgba(255,255,255,.18);border-radius:12px;padding:3px 2px;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;gap:1px;min-width:0}
 .pg.team{border-color:#ffd43b}
-.pg svg{height:clamp(30px,6.5vh,54px);width:auto}
+.pg svg{height:clamp(40px,10vh,88px);width:auto}
 .pg b{font-size:clamp(10px,1.9vh,14px);white-space:nowrap}
 .pg small{font-size:clamp(9px,1.6vh,12px);color:#cfd8ff;line-height:1.12}
-@media (max-width:500px){.pg small{display:none}.pg b{font-size:10px}.pg svg{height:36px}#posegrid{gap:4px}}
-@media (max-height:420px) and (min-width:501px){#start{display:grid;grid-template-columns:1fr 1.3fr;column-gap:10px;align-content:center;justify-items:center}#start>*{grid-column:1}#start #posegrid{grid-column:2;grid-row:1/9;align-self:center}#start .tips small{display:none}.pg small{display:none}.pg svg{height:34px}.pg b{font-size:11px}}
+@media (max-width:500px){.pg small{display:none}.pg b{font-size:10px}.pg svg{height:50px}#posegrid{gap:4px}}
+@media (max-height:420px) and (min-width:501px){#start{display:grid;grid-template-columns:1fr 1.3fr;column-gap:10px;align-content:center;justify-items:center}#start>*{grid-column:1}#start #posegrid{grid-column:2;grid-row:1/9;align-self:center}#start .tips small{display:none}.pg small{display:none}.pg svg{height:48px}.pg b{font-size:11px}}
 @media (max-height:420px) and (min-width:501px){#start{gap:3px;padding:4px}#start .tips{font-size:11px;line-height:1.2}#start .go,#start .alt{min-height:44px}}
 @media (max-width:500px){.mr.team svg{width:38px;height:37px}}
 @media (max-height:420px){.mr.team{padding:2px 6px}.mr.team svg{width:34px;height:33px}}
@@ -113,7 +113,7 @@ h1{margin:0;font-size:clamp(26px,8vh,64px);display:flex;gap:.08em;align-items:ce
   </div>
 </div>
 
-<div id="kaVer" data-v="5.0" data-d="2026-12-11">v5.0 · 2026-12-11</div>
+<div id="kaVer" data-v="5.1" data-d="2026-12-11">v5.1 · 2026-12-11</div>
 <script>(function(){var e=document.getElementById('kaVer');function go(){setTimeout(function(){if(e)e.style.display='none';},400);removeEventListener('pointerdown',go,true);}addEventListener('pointerdown',go,true);})();</script>
 <script src="../../../kit.js"></script>
 <script src="../../../voice.js"></script>

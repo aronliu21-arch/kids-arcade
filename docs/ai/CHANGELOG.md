@@ -3,6 +3,9 @@
 Format: `YYYY-MM-DD | AI | game (folder) | version | what changed | tested how`
 Entries before 2026-12-08 are a rough reconstruction from Claude chat summaries; the current versions are in GAMES.md and the exact history is in `git log`.
 
+## 2026-12-11 · Spell Battle v5.1 · Claude
+- Start-screen pose pictures bigger (about 1.5x: clamp(40px,10vh,88px); 50 px phone, 48 px sideways phone). No-scroll re-checked at all four sizes.
+
 ## 2026-12-11 · Spell Battle v5.0 · Claude
 - Start screen now shows all 10 spell poses as a picture grid (stick figure + name, TEAM poses gold-outlined; how-to text on wide screens). Landscape phone uses two columns.
 - Zhuyin tone marks now sit to the right of the zhuyin letters (was under them): `.zy` = `.zl` letters + `.zt` tone, built by `zyIn()`.
