@@ -3,6 +3,12 @@
 Format: `YYYY-MM-DD | AI | game (folder) | version | what changed | tested how`
 Entries before 2026-12-08 are a rough reconstruction from Claude chat summaries; the current versions are in GAMES.md and the exact history is in `git log`.
 
+## 2026-12-13 · Spell Battle v5.21 · Codex
+
+- Simplified the opening menu to 1 Player, 2 Players, 3 Players, and Milo. Modes start with camera controls or fall back to click/tap when camera control is off or unavailable.
+- Standard 1 Player scales boss health and draws only usable critical spells. Experimental 3 Player adds three camera lanes, individual hearts, and any-pair teamwork for Summon and Santa. Heal, Revive, and round reports include P3.
+- Muted simulation covered all four modes and three-player identity, Summon, Heal, Revive, and 1P repeat-cast rules. Physical three-person camera play remains open.
+
 ## 2026-12-13 · TV Party v1.7 · Claude
 
 - Avatars: the no-camera avatar is now a compact cartoon kid (head, scarf, Santa hat with player band, shirt with player-colour belt, bell bracelets, shoes) instead of long coloured limbs that read as stick figure or pants. Also drawn on the hub and calibration screens, not only in games. With a camera, the kid cut-out (v1.5) is used.

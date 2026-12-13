@@ -86,6 +86,7 @@ Add a dated line under the right game when the user decides something. Do not fi
 
 ## Ninja Move Party (games/lab/move-party)
 
+- Spell Battle (2026-12-13): replace the main mode choices with 1 Player, 2 Players, Milo, and an experimental 3 Players option.
 - Spell Battle (2026-12-13): give Level 2 completely unique enemies and give enemies in both levels real fight animations, moves, and interactions.
 - Spell Battle (2026-12-13): use Fire Dragon for critical Fire, continue the other spell animations, keep all ten summon animals available, and randomize the critical bonus across all damage spells.
 - Spell Battle and TV Party (2026-12-12): hand selection should be the default, with mouse clicks still available at the same time.
