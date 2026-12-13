@@ -1,12 +1,12 @@
 /* TV Party — screen flow: boot -> calibration -> hub -> (mode) -> game -> result */
 (function () {
   var TV = window.TV, $ = function (id) { return document.getElementById(id); };
-  var ORDER = ['kitchen', 'shadow', 'dragon', 'bubbles', 'sports'], cur = null, curMode = null, left = 0, total = 60, over = 0, calT = 0, calOK = 0;
+  var ORDER = ['kitchen', 'shadow', 'dragon', 'bubbles', 'sports'], cur = null, curMode = null, left = 0, total = 60, over = 0;
   function zyIn(z) { var m = /^(.*?)([ˊˇˋ˙])$/.exec(z); return m ? '<span class="zl">' + m[1] + '</span><span class="zt">' + m[2] + '</span>' : '<span class="zl">' + z + '</span>'; }
   function zhHTML(a) { return a.map(function (c) { return '<span class="zh">' + c[0] + '<span class="zy">' + zyIn(c[1]) + '</span></span>'; }).join(''); }
   var TITLE = [['電', 'ㄉㄧㄢˋ'], ['視', 'ㄕˋ'], ['派', 'ㄆㄞˋ'], ['對', 'ㄉㄨㄟˋ']];
   $('hubTitle').innerHTML = '📺 ' + zhHTML(TITLE); $('calTitle').innerHTML = '📺 ' + zhHTML(TITLE);
-  function show(id) { var kv = document.getElementById('kaVer'); if (kv) kv.style.display = id === 'calib' ? '' : 'none'; TV.state = id === 'game' ? 'game' : id === 'result' ? 'result' : id; ['calib', 'hub', 'mode', 'result'].forEach(function (s) { $('scr-' + s).classList.toggle('on', s === id); }); }
+  function show(id) { var kv = document.getElementById('kaVer'); if (kv) kv.style.display = id === 'calib' ? '' : 'none'; TV.resetDwell(); TV.state = id === 'game' ? 'game' : id === 'result' ? 'result' : id; ['calib', 'hub', 'mode', 'result'].forEach(function (s) { $('scr-' + s).classList.toggle('on', s === id); }); }
 
   /* ---------- hub ---------- */
   var thumbs = [];
@@ -31,20 +31,19 @@
   Array.prototype.forEach.call($('kBadges').children, function (b) { b.addEventListener('click', function () { TV.audio.unlock(); TV.setTier(b.dataset.t); TV.audio.sfx('pop'); refreshHub(); }); });
   $('hubSnd').addEventListener('click', function () { TV.audio.muted = !TV.audio.muted; $('hubSnd').textContent = TV.audio.muted ? '🔇' : '🔊'; });
   $('hubVoice').addEventListener('click', function () { if (window.KAVoice && KAVoice.picker) KAVoice.picker(); else TV.say('你好！', { force: true }); });
-  $('hubCal').addEventListener('click', function () { goCalib(); });
+  $('hubCal').addEventListener('click', function () { TV.forceSim = false; goCalib(); TV.startCamera(); });
 
   /* ---------- calibration (hands-free) ---------- */
-  function goCalib() { calT = 0; calOK = 0; show('calib'); TV.onFrame = frameCalib; TV.say('請站到畫面中間，讓全身入鏡', { force: true }); }
+  function goCalib() { show('calib'); TV.onFrame = frameCalib; TV.say('請站到畫面中間，讓全身入鏡', { force: true }); }
   function startPlay() { TV.audio.unlock(); goHub(); }
   $('calGo').addEventListener('click', startPlay);
-  $('calSkip').addEventListener('click', function () { TV.forceSim = true; TV.camOK = false; startPlay(); });
+  $('calSkip').addEventListener('click', function () { TV.forceSim = true; TV.stopCamera(); startPlay(); });
   function frameCalib(dt, c) {
-    var W = TV.W, H = TV.H; calT += dt; TV.drawBG(c, 'bg-hub');
+    var W = TV.W, H = TV.H; TV.drawBG(c, 'bg-hub');
     if (TV.camOK && !TV.forceSim) TV.drawCam(c, .9);
     var n = TV.players.filter(function (p) { return p.present; }).length, full = TV.players.some(function (p) { return p.present && p.lm && p.lm[0].y > H * .05 && p.lm[27].y < H * .98 && p.lm[28].y < H * .98; });
     $('calChk').innerHTML = '<span class="' + (TV.camOK ? 'ok' : '') + '">📷 ' + (TV.camState === 'loading' ? '載入中…' : TV.camOK ? '攝影機 OK' : '沒有攝影機') + '</span><span class="' + (n ? 'ok' : '') + '">🧍 ' + n + '</span><span class="' + (full ? 'ok' : '') + '">📏 全身</span>';
-    $('calMsg').textContent = TV.camOK ? (n ? '舉起手來揮一揮就開始！ · Wave to start!' : '站到中間… · Step into view') : (TV.camState === "fail" ? '❌ ' + (TV.camMsg || '') : '允許攝影機，或按「滑鼠」· Allow camera, or use mouse');
-    if (TV.camOK && n && TV.players.some(function (p) { return p.present && p.wave; })) { calOK += dt; if (calOK > .8) { startPlay(); return; } } else calOK = Math.max(0, calOK - dt);
+    $('calMsg').textContent = TV.camOK ? (n ? '舉手停住或點選 · Raise and hold, or click' : '站到中間… · Step into view') : '允許攝影機，或直接點選 · Allow camera, or click to continue';
     if (TV.camOK) TV.drawAura(c); if (n) TV.handSparkles(0);
   }
 
@@ -64,7 +63,7 @@
   }
   var t0 = 0;
   function record(id, how, stars) { /* auto play record for the next update: sent to the tracker sheet (Progress tab) after each game */
-    try { var g = TV.games[id], cfg = TV.cfg(), o = { v: '1.1', how: how, tier: cfg.name, p: TV.store.mode, sc: g.score, st: stars || 0, sec: Math.round((performance.now() - t0) / 1000), cam: TV.camOK ? 1 : 0, ac: TV.audio.running() ? 1 : 0 }; if (g.stats) { var x = g.stats(), y = {}; for (var k in x) if (k.charAt(0) !== '_') y[k] = x[k]; o.g = y; }
+    try { var g = TV.games[id], cfg = TV.cfg(), o = { v: '1.2', how: how, tier: cfg.name, p: TV.store.mode, sc: g.score, st: stars || 0, sec: Math.round((performance.now() - t0) / 1000), cam: TV.camOK ? 1 : 0, ac: TV.audio.running() ? 1 : 0 }; if (g.stats) { var x = g.stats(), y = {}; for (var k in x) if (k.charAt(0) !== '_') y[k] = x[k]; o.g = y; }
       var d = JSON.stringify(o); if (d.length > 480) d = d.slice(0, 480); if (window.KA && KA.progress) KA.progress({ where: 'tv-party/' + id, pct: (stars || 0) * 33, detail: d }); } catch (e) { }
   }
   TV.record = record;

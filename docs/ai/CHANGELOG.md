@@ -3,6 +3,11 @@
 Format: `YYYY-MM-DD | AI | game (folder) | version | what changed | tested how`
 Entries before 2026-12-08 are a rough reconstruction from Claude chat summaries; the current versions are in GAMES.md and the exact history is in `git log`.
 
+## 2026-12-12 · Spell Battle v5.17 and TV Party v1.2 · Dot
+
+- Hand selection is the default for the game menus and results. Mouse clicks and touch still work without changing settings. The browser may ask for camera permission; mouse-only play still works.
+- Spell Battle starts the menu camera automatically and shares one camera startup with the camera battle. TV Party shows a single reachable hand cursor and a hold ring, without triggering clicks from mouse hover. Lowering your hand rearms selection.
+
 ## 2026-12-12 · Spell Battle v5.16 · Codex
 
 - Replaced the eight individual pose lessons with one natural Mandarin voice, using Traditional Chinese scripts. Reused the same lines in the co-op tutorial where applicable. The audio plays in the game tab and is included offline.

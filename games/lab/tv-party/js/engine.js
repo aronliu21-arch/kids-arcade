@@ -356,20 +356,37 @@
   var MP_VER = '0.10.14', MP_URL = 'https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@' + MP_VER;
   var MODEL = 'https://storage.googleapis.com/mediapipe-models/pose_landmarker/pose_landmarker_lite/float16/1/pose_landmarker_lite.task';
   TV.camState = 'off'; TV.camMsg = '';
+  var camGeneration = 0;
   TV.startCamera = async function () {
-    if (TV.camState === 'loading' || TV.camState === 'ok') return;
+    if (TV.forceSim || TV.camState === 'loading' || TV.camState === 'ok') return;
+    var generation = ++camGeneration;
     TV.camState = 'loading';
     try {
       var stream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: 'user', width: { ideal: 640 }, height: { ideal: 480 } }, audio: false });
+      if (generation !== camGeneration) { stream.getTracks().forEach(function (t) { t.stop(); }); return; }
       vid.srcObject = stream; await vid.play();
-      TV.camMsg = 'pose';
       var mod = await import(MP_URL + '/vision_bundle.mjs'), fs = await mod.FilesetResolver.forVisionTasks(MP_URL + '/wasm');
-      var opts = { baseOptions: { modelAssetPath: MODEL, delegate: 'GPU' }, runningMode: 'VIDEO', numPoses: 2, minPoseDetectionConfidence: .4, minPosePresenceConfidence: .4, minTrackingConfidence: .4, outputSegmentationMasks: false };
-      try { landmarker = await mod.PoseLandmarker.createFromOptions(fs, opts); } catch (e) { opts.baseOptions.delegate = 'CPU'; landmarker = await mod.PoseLandmarker.createFromOptions(fs, opts); }
+      if (generation !== camGeneration) return;
+      var opts = { baseOptions: { modelAssetPath: MODEL, delegate: 'GPU' }, runningMode: 'VIDEO', numPoses: 2, minPoseDetectionConfidence: .4, minPosePresenceConfidence: .4, minTrackingConfidence: .4, outputSegmentationMasks: !!TV.wantMask };
+      var model;
+      try { model = await mod.PoseLandmarker.createFromOptions(fs, opts); } catch (e) { if (generation !== camGeneration) return; opts.baseOptions.delegate = 'CPU'; model = await mod.PoseLandmarker.createFromOptions(fs, opts); }
+      if (generation !== camGeneration) { model.close(); return; }
+      landmarker = model;
+      TV.players.forEach(function (p) { p.present = false; p.mask = null; p.lm = null; });
       TV.camState = 'ok'; TV.camOK = true;
-    } catch (e) { TV.camState = 'fail'; TV.camMsg = String(e && e.message || e).slice(0, 80); TV.camOK = false; }
+    } catch (e) {
+      if (generation !== camGeneration) return;
+      TV.stopCamera(); TV.camState = 'fail'; TV.camMsg = String(e && e.message || e).slice(0, 80);
+    }
   };
-  TV.stopCamera = function () { try { vid.srcObject && vid.srcObject.getTracks().forEach(function (t) { t.stop(); }); } catch (e) { } };
+  TV.stopCamera = function () {
+    camGeneration++;
+    if (vid.srcObject) { vid.srcObject.getTracks().forEach(function (t) { t.stop(); }); vid.srcObject = null; }
+    if (landmarker) { try { landmarker.close(); } catch (e) { } landmarker = null; }
+    TV.camOK = false; TV.camState = 'off'; lastVT = -1; TV.resetDwell();
+  };
+  addEventListener('pagehide', TV.stopCamera);
+  addEventListener('pageshow', function (event) { if (event.persisted && !TV.forceSim) TV.startCamera(); });
   TV.setMask = function (on) { try { if (landmarker) landmarker.setOptions({ outputSegmentationMasks: !!on }); } catch (e) { } TV.wantMask = !!on; };
   function maskToCanvas(m, idx) {
     var w = m.width, h = m.height, arr, f32 = true;
@@ -417,28 +434,49 @@
   };
 
   /* ---------- hub dwell + corner exit gesture ---------- */
-  var dwell = { el: null, t: 0, cool: 0 };
+  var dwell = { el: null, t: 0, lock: false, skip: 0, cursor: null };
+  function clearTarget() {
+    if (dwell.el) { dwell.el.style.setProperty('--p', 0); dwell.el.classList.remove('hot'); }
+    dwell.el = null; dwell.t = 0;
+  }
+  TV.resetDwell = function () { clearTarget(); dwell.lock = true; dwell.cursor = null; TV.cursorsNow = []; };
+  // A real click wins if it overlaps a hand selection. Mouse hover never clicks.
+  addEventListener('pointerdown', function () { TV.resetDwell(); dwell.skip = TV.t + .25; }, true);
   TV.cursors = function () {
-    var cs = []; TV.players.forEach(function (p, i) {
-      if (!p.present || !p.lm) return;
-      [15, 16].forEach(function (k) { var w = p.lm[k]; if (TV.camOK && !p.dummy && w.y > (p.hip.y || TV.H)) return; cs.push({ x: w.x, y: w.y, p: i }); });
-    }); return cs;
+    if (!TV.camOK || TV.forceSim) return [];
+    var best = null, W = TV.W, H = TV.H;
+    TV.players.forEach(function (p, i) {
+      if (!p.present || p.dummy || !p.lm || TV.t - p.seen > .18) return;
+      var l = p.lm[11], r = p.lm[12], sh = Math.abs(l.x - r.x);
+      if (Math.min(l.v, r.v) < .5) return;
+      [15, 16].forEach(function (k) {
+        var hand = p.lm[k], shoulder = p.lm[k - 4], reach = (shoulder.y - hand.y) / H;
+        if (hand.v < .55 || reach <= 0 || (best && reach <= best.reach)) return;
+        best = { x: clamp(W * .5 + (hand.x - (l.x + r.x) / 2) * W / (2 * Math.max(.19 * W, sh * 1.62)), 0, W - 1),
+          y: clamp(H + (hand.y - (l.y + r.y) / 2 + .036 * H) * H / Math.max(.22 * H, sh / W * H * 1.82), 0, H - 1), p: i, k: k, reach: reach };
+      });
+    });
+    return best ? [best] : [];
   };
   function updateDwell(dt) {
-    if (TV.state === 'game') return;
-    var els = Array.prototype.slice.call(document.querySelectorAll('.scr.on .dw')), cs = TV.cursors(), hot = null;
-    dwell.cool -= dt;
-    els.forEach(function (el) { el.style.setProperty('--p', 0); el.classList.remove('hot'); });
-    if (dwell.cool <= 0) for (var i = 0; i < els.length && !hot; i++) { var r = els[i].getBoundingClientRect(); for (var j = 0; j < cs.length; j++) if (cs[j].x > r.left && cs[j].x < r.right && cs[j].y > r.top && cs[j].y < r.bottom) { hot = els[i]; break; } }
-    if (hot) { if (dwell.el !== hot) { dwell.el = hot; dwell.t = 0; } dwell.t += dt; var pct = clamp(dwell.t / 1.1, 0, 1); hot.style.setProperty('--p', pct); hot.classList.add('hot'); if (pct >= 1) { dwell.t = 0; dwell.cool = .9; dwell.el = null; AU.sfx('tick'); hot.click(); } }
-    else { dwell.el = null; dwell.t = 0; }
-    TV.cursorsNow = cs;
+    if (TV.state === 'game' || !TV.camOK || TV.forceSim) { TV.resetDwell(); return; }
+    var hand = TV.cursors()[0], prev = dwell.cursor;
+    if (!hand) { clearTarget(); dwell.cursor = null; dwell.lock = false; TV.cursorsNow = []; return; }
+    if (prev && prev.p === hand.p && prev.k === hand.k) { hand.x = lerp(prev.x, hand.x, .45); hand.y = lerp(prev.y, hand.y, .45); } else clearTarget();
+    dwell.cursor = hand; TV.cursorsNow = [hand];
+    if (dwell.lock || TV.t < dwell.skip) return;
+    var node = document.elementFromPoint(hand.x, hand.y), hot = node && node.closest('.scr.on button.dw:not(:disabled)');
+    if (dwell.el !== hot) { clearTarget(); dwell.el = hot; }
+    if (!hot) return;
+    dwell.t += dt; var pct = clamp(dwell.t / 1.05, 0, 1);
+    hot.style.setProperty('--p', pct); hot.classList.add('hot'); hand.pct = pct;
+    if (pct >= 1) { TV.resetDwell(); AU.sfx('tick'); hot.click(); }
   }
   var ex = { p: 0 };
   TV.exitCb = null;
   function updateExit(dt) {
     var inC = false, W = TV.W, H = TV.H;
-    if (TV.state === 'game' || TV.state === 'result') TV.hands().concat(sim.down && !TV.camOK ? [{ x: sim.px, y: sim.py }] : []).forEach(function (h) { if (h.y < H * .17 && (h.x < W * .13 || h.x > W * .87)) inC = true; });
+    if (TV.state === 'game' || TV.state === 'result') (TV.camOK ? TV.hands() : []).concat(sim.down ? [{ x: sim.px, y: sim.py }] : []).forEach(function (h) { if (h.y < H * .17 && (h.x < W * .13 || h.x > W * .87)) inC = true; });
     ex.p = clamp(ex.p + (inC ? dt / 2 : -dt * 2), 0, 1);
     if (ex.p >= 1) { ex.p = 0; if (TV.exitCb) TV.exitCb(); }
   }
@@ -461,7 +499,8 @@
     }
     (TV.cursorsNow || []).forEach(function (c) {
       fx.save(); fx.translate(c.x, c.y); fx.fillStyle = c.p ? 'rgba(255,120,190,.85)' : 'rgba(90,220,255,.85)'; fx.beginPath(); fx.arc(0, 0, 18 + Math.sin(TV.t * 8) * 2, 0, 7); fx.fill();
-      fx.strokeStyle = '#fff'; fx.lineWidth = 3; fx.stroke(); fx.restore();
+      fx.strokeStyle = '#fff'; fx.lineWidth = 3; fx.stroke();
+      if (c.pct) { fx.strokeStyle = '#ffd43b'; fx.lineWidth = 5; fx.beginPath(); fx.arc(0, 0, 24, -Math.PI / 2, -Math.PI / 2 + 2 * Math.PI * c.pct); fx.stroke(); } fx.restore();
     });
     if (TV.state !== 'game') TV.cursorsNow = TV.cursorsNow || [];
   };

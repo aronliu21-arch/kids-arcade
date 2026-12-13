@@ -86,6 +86,8 @@ Add a dated line under the right game when the user decides something. Do not fi
 
 ## Ninja Move Party (games/lab/move-party)
 
+- Spell Battle and TV Party (2026-12-12): hand selection should be the default, with mouse clicks still available at the same time.
+
 - Spell Battle (2026-12-12): parent requested hands-free button selection on the results and game menu.
 
 - Spell Battle (2026-12-12): parent requested large Milo tutorial pose illustrations and all voice cues through the TV when tab casting.
