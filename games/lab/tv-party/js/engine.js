@@ -523,6 +523,9 @@
       if (!done) TV.drawKid(c, p, i);
       TV.drawCostume(c, p, i);
     });
+    /* v1.9: too close to the camera (or arms lost) -> tell them to step back */
+    var close = TV.camOK && !TV.forceSim && TV.players.some(function (p) { return p.present && !p.dummy && p.lm && Math.abs(p.lm[11].x - p.lm[12].x) > TV.W * .45; });
+    if (close) { var W = TV.W, H = TV.H, bw = Math.min(W * .8, 760), bh = H * .13, bx = (W - bw) / 2, by = H * .42 + Math.sin(TV.t * 6) * 4; c.save(); c.globalAlpha = .93; c.fillStyle = '#e8590c'; TV.rr(c, bx, by, bw, bh, bh / 2); c.fill(); c.strokeStyle = '#fff'; c.lineWidth = 5; c.stroke(); c.globalAlpha = 1; c.fillStyle = '#fff'; c.textAlign = 'center'; c.textBaseline = 'middle'; c.font = '900 ' + Math.round(bh * .42) + 'px ' + TV.FONT; c.fillText('👣 往後站一點！Step back!', W / 2, by + bh * .5); c.restore(); }
   };
   /* sparkles trailing moving hands */
   TV.handSparkles = function (dt) {
