@@ -3,6 +3,10 @@
 Format: `YYYY-MM-DD | AI | game (folder) | version | what changed | tested how`
 Entries before 2026-12-08 are a rough reconstruction from Claude chat summaries; the current versions are in GAMES.md and the exact history is in `git log`.
 
+## 2026-12-13 · TV Party v2.1 · Claude
+
+- With a real camera the kid is shown on their own: no cartoon face/body, no costume on top (parent: looked weird). Cut-out in games, camera picture on hub. Cartoon kid + costume remain only for no-camera play.
+
 ## 2026-12-13 · TV Party v2.0 · Claude
 
 - New: an orange "往後站一點！Step back!" banner appears (all screens that draw the kids, with a real camera) when a player's shoulders are wider than 45% of the screen, i.e. too close to the camera. Pixel test: banner drawn when close, not when normal. Not tested with a real camera.

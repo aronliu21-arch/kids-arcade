@@ -520,6 +520,8 @@
         c.save(); c.translate(TV.W, 0); c.scale(-1, 1); c.shadowColor = col; c.shadowBlur = 26; c.globalAlpha = .7; c.drawImage(p.mask, 0, 0, TV.W, TV.H); c.restore();
         var k = cutout(p, i); if (k) { c.save(); c.translate(TV.W, 0); c.scale(-1, 1); c.drawImage(k, 0, 0, TV.W, TV.H); c.restore(); done = true; }
       }
+      /* v2.1: with a real camera show only the kid (cut-out or the camera picture), nothing drawn on top; the cartoon kid + costume is only for no-camera play */
+      if (TV.camOK && !TV.forceSim) return;
       if (!done) TV.drawKid(c, p, i);
       TV.drawCostume(c, p, i);
     });
