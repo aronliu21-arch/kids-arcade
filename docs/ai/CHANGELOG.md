@@ -10,6 +10,12 @@ Entries before 2026-12-08 are a rough reconstruction from Claude chat summaries;
 ## 2026-12-13 · Arcade menu v1.54 · Claude
 
 - Tester game cards now show each game's version (e.g. v3.1) next to the last-updated time. New `versions.json` is written by `tools/stamp-updated.py` (bot workflow updated) from each game's version badge.
+## 2026-12-13 · TV Party v3.3 · Claude
+
+- Live camera picture now shows in the menu and in every game whenever the cut-out is missing (even if nobody is detected yet).
+- Shadow Sculptor: a see-through copy of the real kids is drawn in front of the wall, so they can see where to stand.
+- A small camera status badge (bottom right) shows camera on/off, how many people are seen, and video size, for debugging.
+
 ## 2026-12-13 · TV Party v3.2 · Claude
 
 - Menu: if the kid cut-out is missing or blank, the live camera picture now shows over the menu too (before: nothing).

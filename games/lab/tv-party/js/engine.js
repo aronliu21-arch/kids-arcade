@@ -533,10 +533,16 @@
       TV.drawCostume(c, p, i);
     });
     /* v2.5: if no kid cut-out is available (mask missing), show the live camera picture so the kids always see themselves */
-    if (hasP && !cutAny) { c.save(); c.translate(TV.W, 0); c.scale(-1, 1); c.globalAlpha = .6; if (vid.readyState >= 2) c.drawImage(vid, 0, 0, TV.W, TV.H); c.restore(); }
+    if (TV.camOK && !TV.forceSim && !cutAny) { c.save(); c.translate(TV.W, 0); c.scale(-1, 1); c.globalAlpha = .6; if (vid.readyState >= 2) c.drawImage(vid, 0, 0, TV.W, TV.H); c.restore(); }
     /* v1.9: too close to the camera (or arms lost) -> tell them to step back */
     var close = TV.camOK && !TV.forceSim && TV.players.some(function (p) { return p.present && !p.dummy && p.lm && Math.abs(p.lm[11].x - p.lm[12].x) > TV.W * .45; });
     if (close) { var W = TV.W, H = TV.H, bw = Math.min(W * .8, 760), bh = H * .13, bx = (W - bw) / 2, by = H * .42 + Math.sin(TV.t * 6) * 4; c.save(); c.globalAlpha = .93; c.fillStyle = '#e8590c'; TV.rr(c, bx, by, bw, bh, bh / 2); c.fill(); c.strokeStyle = '#fff'; c.lineWidth = 5; c.stroke(); c.globalAlpha = 1; c.fillStyle = '#fff'; c.textAlign = 'center'; c.textBaseline = 'middle'; c.font = '900 ' + Math.round(bh * .42) + 'px ' + TV.FONT; c.fillText('👣 往後站一點！Step back!', W / 2, by + bh * .5); c.restore(); }
+  };
+  /* v3.2: a see-through copy of the real kids drawn in FRONT of a wall/scene (Shadow Sculptor), so they can always see where they stand */
+  TV.drawKidsOver = function (c, alpha) {
+    if (!TV.camOK || TV.forceSim) return; var any = false;
+    TV.players.forEach(function (p, i) { if (!p.present || p.dummy || !p.mask) return; var k = cutout(p, i); if (!k) return; any = true; c.save(); c.globalAlpha = alpha; c.translate(TV.W, 0); c.scale(-1, 1); c.drawImage(k, 0, 0, TV.W, TV.H); c.restore(); });
+    if (!any && TV.players.some(function (p) { return p.present && !p.dummy; }) && vid.readyState >= 2) { c.save(); c.globalAlpha = alpha * .6; c.translate(TV.W, 0); c.scale(-1, 1); c.drawImage(vid, 0, 0, TV.W, TV.H); c.restore(); }
   };
   /* sparkles trailing moving hands */
   TV.handSparkles = function (dt) {
@@ -617,7 +623,7 @@
         fx.save(); fx.globalAlpha = .8; fx.translate(W, 0); fx.scale(-1, 1); fx.drawImage(k, 0, 0, W, H); fx.restore();
       });
       /* v3.1: no usable cut-out -> show the live camera picture over the menu so the kids always see themselves */
-      if (anyP && !anyCut && vid.readyState >= 2) { fx.save(); fx.globalAlpha = .45; fx.translate(W, 0); fx.scale(-1, 1); fx.drawImage(vid, 0, 0, W, H); fx.restore(); }
+      if (!anyCut && vid.readyState >= 2) { fx.save(); fx.globalAlpha = .45; fx.translate(W, 0); fx.scale(-1, 1); fx.drawImage(vid, 0, 0, W, H); fx.restore(); }
     }
     if (TV.state === 'game' || TV.state === 'result') {
       [[W * .06, H * .08], [W * .94, H * .08]].forEach(function (c) {
@@ -627,6 +633,10 @@
         fx.restore();
       });
     }
+    /* v3.2: camera status so it is obvious whether the camera and the body tracking work */
+    if (TV.state) { var np = TV.players.filter(function (p) { return p.present && !p.dummy; }).length, ok = TV.camOK && !TV.forceSim, ready = ok && vid.readyState >= 2;
+      var txt = !ok ? '📷 沒有相機 No camera (模擬 simulated)' : !ready ? '📷 相機啟動中… starting' : !landmarker ? '📷 相機OK · 偵測載入中… loading tracker' : '📷 相機OK · 看到 ' + np + ' 人 sees ' + np + ' · ' + vid.videoWidth + 'x' + vid.videoHeight + (vid.paused ? ' PAUSED' : '');
+      fx.save(); fx.font = '800 ' + Math.round(H * .026) + 'px ' + FONT; fx.textAlign = 'right'; fx.textBaseline = 'middle'; var tw = fx.measureText(txt).width + 24; fx.fillStyle = 'rgba(0,0,0,.55)'; rr(fx, W - tw - 10, H - H * .05 - 8, tw, H * .045, H * .022); fx.fill(); fx.fillStyle = np ? '#8ce99a' : '#ffd43b'; fx.fillText(txt, W - 22, H - H * .05 - 8 + H * .0225); fx.restore(); }
     if (TV.state && !AU.running() && !AU.muted) {
       var pulse = .8 + .2 * Math.sin(TV.t * 5), big = TV.state !== 'game' && TV.state !== 'result', bw = Math.min(W * .86, 1100), bh = big ? H * .13 : H * .065, bx = (W - bw) / 2, by = big ? H * .8 : H * .93;
       fx.save(); fx.globalAlpha = pulse * (big ? 1 : .9); fx.fillStyle = '#e03131'; rr(fx, bx, by, bw, bh, bh / 2); fx.fill(); fx.strokeStyle = '#fff'; fx.lineWidth = big ? 6 : 4; fx.stroke(); fx.globalAlpha = 1; fx.textAlign = 'center'; fx.textBaseline = 'middle'; fx.fillStyle = '#fff';

@@ -81,6 +81,7 @@
       } else if (w.spr) { w.spr.draw(c, 0, 0, b.h, { flip: w.flip }); }
       else c.drawImage(procWall(w.pose, 360, 560), -b.w / 2, -b.h / 2, b.w, b.h);
       c.restore();
+      TV.drawKidsOver(c, .5);
       // match feedback, whose-hole tint, and what-kind-of-wall label
       var need = I.cfg.poseNeed, mm = I.match, okNow = mm >= need;
       if (!w.done) {
