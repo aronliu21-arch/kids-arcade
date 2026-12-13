@@ -6,6 +6,9 @@ Entries before 2026-12-08 are a rough reconstruction from Claude chat summaries;
 ## 2026-12-13 · Arcade menu v1.54 · Claude
 
 - Tester game cards now show each game's version (e.g. v3.1) next to the last-updated time. New `versions.json` is written by `tools/stamp-updated.py` (bot workflow updated) from each game's version badge.
+## 2026-12-13 · TV Party v3.2 · Claude
+
+- Menu: if the kid cut-out is missing or blank, the live camera picture now shows over the menu too (before: nothing).
 
 ## 2026-12-13 · TV Party v3.1 · Claude
 

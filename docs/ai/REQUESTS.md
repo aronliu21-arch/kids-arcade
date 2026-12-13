@@ -146,3 +146,4 @@ Append one line per request: `date | AI | game | request | outcome/version`. Dat
 - 2026-12-13 · TV Party: players not visible in Dragon game, cannot see where hands are, home button does not work with a mouse click.
 
 - 2026-12-13 · Arcade menu: show each game's version on its game tab (card).
+- 2026-12-13 · TV Party: cannot see players from the menu to any games.

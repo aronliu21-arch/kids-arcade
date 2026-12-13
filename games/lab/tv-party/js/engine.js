@@ -610,10 +610,15 @@
   TV.drawOverlay = function () {
     var W = TV.W, H = TV.H; fx.clearRect(0, 0, W, H);
     /* v2.4: on the menu the real kid is drawn in FRONT of the buttons (this layer sits above the HTML menu) so they can see themselves reach for a game */
-    if (TV.state !== 'game' && TV.camOK && !TV.forceSim) TV.players.forEach(function (p, i) {
-      if (!p.present || !p.mask) return; var k = cutout(p, i); if (!k) return;
-      fx.save(); fx.globalAlpha = .8; fx.translate(W, 0); fx.scale(-1, 1); fx.drawImage(k, 0, 0, W, H); fx.restore();
-    });
+    if (TV.state !== 'game' && TV.camOK && !TV.forceSim) {
+      var anyCut = false, anyP = false;
+      TV.players.forEach(function (p, i) {
+        if (!p.present || p.dummy) return; anyP = true; var k = p.mask ? cutout(p, i) : null; if (!k) return; anyCut = true;
+        fx.save(); fx.globalAlpha = .8; fx.translate(W, 0); fx.scale(-1, 1); fx.drawImage(k, 0, 0, W, H); fx.restore();
+      });
+      /* v3.1: no usable cut-out -> show the live camera picture over the menu so the kids always see themselves */
+      if (anyP && !anyCut && vid.readyState >= 2) { fx.save(); fx.globalAlpha = .45; fx.translate(W, 0); fx.scale(-1, 1); fx.drawImage(vid, 0, 0, W, H); fx.restore(); }
+    }
     if (TV.state === 'game' || TV.state === 'result') {
       [[W * .06, H * .08], [W * .94, H * .08]].forEach(function (c) {
         fx.save(); fx.translate(c[0], c[1]); fx.globalAlpha = .55 + ex.p * .45; fx.fillStyle = 'rgba(0,0,0,.35)'; fx.beginPath(); fx.arc(0, 0, 44, 0, 7); fx.fill();
