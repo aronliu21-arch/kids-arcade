@@ -18,14 +18,14 @@
   /* step = [zh, en, move, fx emoji] */
   var PACK = ['裝禮盒', 'Gift box', 'jump', '📦'];
   var TOYS = {
-    teddy: { zh: '泰迪熊', en: 'Teddy', steps: [['塞棉花', 'Stuff', 'pump', '☁️'], ['縫一縫', 'Sew', 'wave', '🧵'], ['綁蝴蝶結', 'Bow', 'clap', '🎀']] },
-    train: { zh: '小火車', en: 'Train', steps: [['抓零件', 'Grab', 'reach', '⚙️'], ['敲一敲', 'Hammer', 'hammer', '✨'], ['上油漆', 'Paint', 'wave', '🎨'], ['拉汽笛', 'Whistle', 'jump', '🎵']] },
-    robot: { zh: '機器人', en: 'Robot', steps: [['抓零件', 'Grab', 'reach', '⚙️'], ['敲一敲', 'Hammer', 'hammer', '✨'], ['裝電池', 'Battery', 'pump', '⚡'], ['裝眼睛', 'Eyes', 'clap', '👀']] },
-    doll: { zh: '娃娃', en: 'Doll / Ball', steps: [['做形狀', 'Shape', 'pump', '✨'], ['裝飾', 'Decorate', 'wave', '⭐'], ['包裝', 'Wrap', 'clap', '🎁']] },
-    dino: { zh: '積木恐龍', en: 'Brick Dino', steps: [['抓積木', 'Grab', 'reach', '🧱'], ['組起來', 'Snap', 'clap', '🧱'], ['上色', 'Paint', 'wave', '🎨']] }
+    teddy: { zh: '泰迪熊', en: 'Teddy', steps: [['塞棉花', 'Stuff', 'pump', '☁️'], ['縫一縫', 'Sew', 'wave', '🧵'], ['綁蝴蝶結', 'Bow', 'clap', '🎀'], ['戴帽子', 'Hat', 'reach', '🎩']], alt: [['抓棉花', 'Grab fluff', 'reach', '☁️'], ['塞棉花', 'Stuff', 'pump', '🧸'], ['縫起來', 'Sew', 'wave', '🧵'], ['綁蝴蝶結', 'Bow', 'clap', '🎀']] },
+    train: { zh: '小火車', en: 'Train', steps: [['抓零件', 'Grab', 'reach', '⚙️'], ['敲一敲', 'Hammer', 'hammer', '✨'], ['上油漆', 'Paint', 'wave', '🎨'], ['拉汽笛', 'Whistle', 'jump', '🎵']], alt: [['抓輪子', 'Grab wheel', 'reach', '🛞'], ['敲上去', 'Hammer on', 'hammer', '🔩'], ['拍緊', 'Clap tight', 'clap', '👏'], ['拉汽笛', 'Whistle', 'jump', '🎵']] },
+    robot: { zh: '機器人', en: 'Robot', steps: [['抓零件', 'Grab', 'reach', '⚙️'], ['敲一敲', 'Hammer', 'hammer', '✨'], ['裝電池', 'Battery', 'pump', '⚡'], ['裝眼睛', 'Eyes', 'clap', '👀']], alt: [['抓電路', 'Grab chip', 'reach', '💾'], ['敲一敲', 'Hammer', 'hammer', '✨'], ['打招呼', 'Say hi', 'wave', '👋'], ['跳起來充電', 'Jump to charge', 'jump', '⚡']] },
+    doll: { zh: '娃娃', en: 'Doll / Ball', steps: [['吹大', 'Blow up', 'pump', '🎈'], ['裝飾', 'Decorate', 'wave', '⭐'], ['拍亮片', 'Sparkle', 'clap', '✨'], ['抓禮盒', 'Grab box', 'reach', '🎁']], alt: [['抓布', 'Grab cloth', 'reach', '🧵'], ['吹大', 'Blow up', 'pump', '🎈'], ['裝飾', 'Decorate', 'wave', '⭐'], ['包裝', 'Wrap', 'clap', '🎁']] },
+    dino: { zh: '積木恐龍', en: 'Brick Dino', steps: [['抓積木', 'Grab', 'reach', '🧱'], ['組起來', 'Snap', 'clap', '🧱'], ['上色', 'Paint', 'wave', '🎨'], ['敲穩', 'Tap firm', 'hammer', '🔨']], alt: [['抓積木', 'Grab', 'reach', '🧱'], ['敲上去', 'Hammer on', 'hammer', '🔨'], ['上色', 'Paint', 'wave', '🎨'], ['跳一跳吼吼', 'Jump & roar', 'jump', '🦖']] }
   };
   var KINDS = Object.keys(TOYS);
-  function recipe(kind, n) { var s = TOYS[kind].steps.slice(0, n); while (s.length < n) s.push(PACK); return s; }
+  function recipe(kind, n) { var T = TOYS[kind], s = (T.alt && Math.random() < .5 ? T.alt : T.steps).slice(0, n); while (s.length < n) s.push(PACK); return s; }
   function shuffle(a) { a = a.slice(); for (var i = a.length - 1; i > 0; i--) { var j = Math.floor(Math.random() * (i + 1)), t = a[i]; a[i] = a[j]; a[j] = t; } return a; }
 
   /* ---------- layout ---------- */
@@ -47,7 +47,7 @@
   g.stars = function (score, cfg) { var T = g.target[cfg.id] * (I.mode === 2 ? 1.6 : 1); return score >= T ? 3 : score >= T * .6 ? 2 : 1; };
 
   g.init = function (cfg, mode) {
-    var n = STEPS[cfg.id] || 3;
+    var n = mode === 2 ? 4 : (STEPS[cfg.id] || 3); /* v2.8: 2P = 2 steps each per toy */
     I = { cfg: cfg, mode: mode, n: n, R: REPS[cfg.id] || 4, K: KF[cfg.id] || 1, toys: [], parts: [], tid: 0, deck: [], spT: .2, made: 0, reps: [0, 0], D: [dState(), dState()], elf: [{ x: null, hop: 0 }, { x: null, hop: 0 }], sleigh: { n: 0, bounce: 0 }, flash: [0, 0], hint: 8, intro: 2.8, t: 0, alive: 0,
       st: { toys: 0, steps: 0, lost: 0, near: 0, bonus: 0, reps: 0 }, ttlMax: cfg.timed ? 44 : 0 };
     g.score = 0; TV.setMask(false); TV.audio.sfx('chime');
@@ -228,7 +228,7 @@
   }
 
   /* Gemini art (assets/workshop/*.webp); every use falls back to the drawn stand-ins when a file is missing */
-  var ART = {}; ['bg', 'elf', 'elf2', 'sleigh', 'teddy', 'train', 'robot', 'doll', 'ball', 'dino'].forEach(function (n) { var im = new Image(); im.onload = function () { ART[n] = im; }; im.src = 'assets/workshop/' + n + '.webp?v=2.7'; });
+  var ART = {}; ['bg', 'elf', 'elf2', 'sleigh', 'teddy', 'train', 'robot', 'doll', 'ball', 'dino'].forEach(function (n) { var im = new Image(); im.onload = function () { ART[n] = im; }; im.src = 'assets/workshop/' + n + '.webp?v=2.8'; });
   function art(n) { return ART[n] && ART[n].naturalWidth ? ART[n] : null; }
   function elf(c, x, y, S, col, hop, time, work) {
     var im = art(hop > .3 ? 'elf2' : 'elf'); if (im) { var h = S * 1.2, w = h * im.naturalWidth / im.naturalHeight, up = Math.sin(clamp(hop, 0, 1) * Math.PI) * S * .25; c.save(); c.translate(x, y); c.globalAlpha = .55; ell(c, 0, 0, S * .3, S * .07, col, 0); c.globalAlpha = 1; c.translate(0, -up); c.rotate(work ? Math.sin(time * 16) * .05 : Math.sin(time * 3) * .02); c.drawImage(im, -w / 2, -h, w, h); c.restore(); return; }

@@ -3,6 +3,11 @@
 Format: `YYYY-MM-DD | AI | game (folder) | version | what changed | tested how`
 Entries before 2026-12-08 are a rough reconstruction from Claude chat summaries; the current versions are in GAMES.md and the exact history is in `git log`.
 
+## 2026-12-13 · TV Party v2.8 · Claude
+
+- Santa's Workshop: every toy now has two different recipes (random per toy) with 4 steps, mixing grab / hammer / pump / wave / clap / jump and clearer step names (e.g. 做形狀 became 吹大 Blow up).
+- 2P: each player does exactly 2 steps per toy (4 steps total) at every difficulty.
+
 ## 2026-12-13 · TV Party v2.7 · Claude
 
 - Result screen now offers the other 5 games as buttons; if nobody picks within 15 s a random other game starts. Again and Hub stay.

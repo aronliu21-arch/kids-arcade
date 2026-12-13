@@ -136,3 +136,5 @@ Append one line per request: `date | AI | game | request | outcome/version`. Dat
 - 2026-12-13 · TV Party Sports: cuter graphics, visible balls to kick/pick up, shark chase for swim, obstacles for jump, improve bike.
 
 - 2026-12-13 · TV Party: Workshop confusing (where am I, what to do, grab step); after a game show other games, auto-pick random after 15 s.
+
+- 2026-12-13 · TV Party Workshop: more variety in what players do; 2 steps per person per toy in 2P; 做形狀 confusing.
