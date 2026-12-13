@@ -8,6 +8,10 @@ Entries before 2026-12-08 are a rough reconstruction from Claude chat summaries;
 - Simplified the opening menu to 1 Player, 2 Players, 3 Players, and Milo. Modes start with camera controls or fall back to click/tap when camera control is off or unavailable.
 - Standard 1 Player scales boss health and draws only usable critical spells. Experimental 3 Player adds three camera lanes, individual hearts, and any-pair teamwork for Summon and Santa. Heal, Revive, and round reports include P3.
 - Muted simulation covered all four modes and three-player identity, Summon, Heal, Revive, and 1P repeat-cast rules. Physical three-person camera play remains open.
+## 2026-12-13 · TV Party v1.8 · Claude
+
+- Fix: hand clicking on the hub menu stopped working after v1.5. Cause (most likely): v1.5 turned the segmentation masks on all the time, which slows pose tracking, and the hand cursor needs fresh tracking (p.seen within .18 s). Masks are now on only while a game runs (setMask(true) after g.init in launch) and off on the hub and calibration screens, as before v1.5.
+- Not tested: real camera. Parent to confirm hand dwell-click works on the hub, and to watch game frame rate with the kid cut-out.
 
 ## 2026-12-13 · TV Party v1.7 · Claude
 

@@ -403,7 +403,7 @@
       vid.srcObject = stream; await vid.play();
       var mod = await import(MP_URL + '/vision_bundle.mjs'), fs = await mod.FilesetResolver.forVisionTasks(MP_URL + '/wasm');
       if (generation !== camGeneration) return;
-      var opts = { baseOptions: { modelAssetPath: MODEL, delegate: 'GPU' }, runningMode: 'VIDEO', numPoses: 2, minPoseDetectionConfidence: .4, minPosePresenceConfidence: .4, minTrackingConfidence: .4, outputSegmentationMasks: true };
+      var opts = { baseOptions: { modelAssetPath: MODEL, delegate: 'GPU' }, runningMode: 'VIDEO', numPoses: 2, minPoseDetectionConfidence: .4, minPosePresenceConfidence: .4, minTrackingConfidence: .4, outputSegmentationMasks: !!TV.wantMask };
       var model;
       try { model = await mod.PoseLandmarker.createFromOptions(fs, opts); } catch (e) { if (generation !== camGeneration) return; opts.baseOptions.delegate = 'CPU'; model = await mod.PoseLandmarker.createFromOptions(fs, opts); }
       if (generation !== camGeneration) { model.close(); return; }
@@ -423,7 +423,7 @@
   };
   addEventListener('pagehide', TV.stopCamera);
   addEventListener('pageshow', function (event) { if (event.persisted && !TV.forceSim) TV.startCamera(); });
-  TV.setMask = function (on) { /* v1.5: masks are always on now (the kid cut-out needs them), so games' setMask(false) is a no-op */ try { if (landmarker) landmarker.setOptions({ outputSegmentationMasks: true }); } catch (e) { } TV.wantMask = true; };
+  TV.setMask = function (on) { /* v1.8: masks (kid cut-out) only while a game runs; off on hub and calibration so hand tracking stays fast */ try { if (landmarker) landmarker.setOptions({ outputSegmentationMasks: !!on }); } catch (e) { } TV.wantMask = !!on; };
   function maskToCanvas(m, idx) {
     var w = m.width, h = m.height, arr, f32 = true;
     try { arr = m.getAsFloat32Array(); } catch (e) { arr = m.getAsUint8Array(); f32 = false; }
