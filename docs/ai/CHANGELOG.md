@@ -3,6 +3,12 @@
 Format: `YYYY-MM-DD | AI | game (folder) | version | what changed | tested how`
 Entries before 2026-12-08 are a rough reconstruction from Claude chat summaries; the current versions are in GAMES.md and the exact history is in `git log`.
 
+## 2026-12-13 · Spell Battle v5.20 · Codex
+
+- Replaced the Crystal Sanctum roster with Prism Moth, Geode Crab, Aurora Seed, Crystal Golem and Aurora Dragon. Added prism shots, claw strikes, barriers, a targeted slam, and dragon volleys.
+- Added articulated wings, claws, fists, staffs and trailing bodies across both levels, plus new attack tells, recoil and healer tethers. Added the five sprites to offline caching.
+- Muted simulation passed the exclusive roster, both boss forms, spell counters, prior spell rotations, and articulated canvas drawing.
+
 ## 2026-12-13 · TV Party v1.5 · Claude
 
 - Kids are shown as themselves on the TV, not a stick figure: `TV.drawAura` now cuts the kid out of the camera video through the pose segmentation mask (masks are always on now), and draws a costume on top (Santa hat with a player-colour band, scarf, jingle-bell bracelets, shoulder sparkles). With no camera (mouse/keys) a cartoon kid is drawn instead. Shared by all 6 games that call drawAura.
