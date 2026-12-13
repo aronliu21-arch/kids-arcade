@@ -101,3 +101,5 @@ Append one line per request: `date | AI | game | request | outcome/version`. Dat
 | 2026-12-12 | Claude | TV Party | Fix after real-camera test: 2P pots, clearer Shadow walls, slower dragon, all sound through TV, auto play record, replace Jungle with a sports game | v1.1 |
 
 | 2026-12-12 | Dot | Spell Battle and TV Party | Make hand controls the default and allow mouse selection alongside them | v5.17 and v1.2 |
+
+- 2026-12-12 Guess Together: Add to tester profile.

@@ -18,6 +18,7 @@ Regenerate with `python3 tools/gen-game-registry.py`. Profiles: nora, lucas, mil
 | Dino Chinese | `games/lab/dino-chinese/` | tester | v1.1 (2026-12-03) | single file |
 | Milo's Dino World | `games/lab/dino-world/` | milo | v2.4 (2026-11-30) | src/ + build.py (edit src/, then rebuild) |
 | Doodle Studio | `games/lab/doodle-studio/` | tester | v1.2 (2026-11-25) | single file |
+| Guess Together | `games/lab/guess-together/` | tester | v1.0 (2026-12-12) | single file |
 | Idea Studio | `games/lab/idea-studio/` | tester | v1.6 (2026-11-26) | single file |
 | Lumi Journey | `games/lab/lumi-chatgpt/` | nora, lucas | v0.12 (2026-12-05) | src/ + build.py (edit src/, then rebuild) |
 | Mini 4WD Racers | `games/lab/mini4wd/` | tester | v3.8 (2026-11-29) | src/ + build.py (edit src/, then rebuild) |
@@ -44,4 +45,4 @@ Regenerate with `python3 tools/gen-game-registry.py`. Profiles: nora, lucas, mil
 | Doodle Dash | external: https://aronliu21-arch.github.io/drawing-game-/ | nora, lucas | - | separate repo |
 | Math Quest | external: https://aronliu21-arch.github.io/math-quest/ | nora, lucas, milo | - | separate repo |
 
-Arcade menu version: v1.52 (2026-12-12)
+Arcade menu version: v1.53 (2026-12-12)

@@ -3,6 +3,8 @@
 Format: `YYYY-MM-DD | AI | game (folder) | version | what changed | tested how`
 Entries before 2026-12-08 are a rough reconstruction from Claude chat summaries; the current versions are in GAMES.md and the exact history is in `git log`.
 
+2026-12-12 | ChatGPT | Guess Together (games/lab/guess-together/) | v1.0 | Tester Phase 1 only, 60 illustrated cards and shared stars. Menu v1.53. | Node 60-turn test
+
 ## 2026-12-12 · Spell Battle v5.17 and TV Party v1.2 · Dot
 
 - Hand selection is the default for the game menus and results. Mouse clicks and touch still work without changing settings. The browser may ask for camera permission; mouse-only play still works.
