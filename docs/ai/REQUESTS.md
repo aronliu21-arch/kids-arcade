@@ -153,3 +153,5 @@ Append one line per request: `date | AI | game | request | outcome/version`. Dat
 - 2026-12-13 · TV Party Sports Party: jump obstacles too tall to jump over.
 
 - 2026-12-13 · TV Party: players must see themselves in game; the menu cursor should trace the palm.
+
+- 2026-12-13 · TV Party: show players like the Spell Battle game (live camera picture visible).

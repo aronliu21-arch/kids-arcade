@@ -221,7 +221,7 @@
     }
   }
   g.draw = function (c) {
-    var W = TV.W, H = TV.H, sp = I.sport; TV.drawBG(c, 'bg-hub', .25); if (I.phase === 'play') backdrop(c, sp); c.save(); c.fillStyle = I.phase === 'play' ? 'rgba(20,30,70,.12)' : 'rgba(20,30,70,.35)'; c.fillRect(0, 0, W, H); c.restore();
+    var W = TV.W, H = TV.H, sp = I.sport; TV.drawBG(c, 'bg-hub', .25); if (I.phase === 'play') backdrop(c, sp); TV.drawCam(c, .1); c.save(); c.fillStyle = I.phase === 'play' ? 'rgba(20,30,70,.12)' : 'rgba(20,30,70,.35)'; c.fillRect(0, 0, W, H); c.restore();
     if (I.phase === 'play') sceneBack(c, sp); TV.drawAura(c); if (I.phase === 'play') sceneFront(c, sp);
     if (I.phase === 'intro') {
       c.save(); c.fillStyle = 'rgba(10,15,50,.55)'; c.fillRect(0, 0, W, H); c.restore();

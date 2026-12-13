@@ -451,7 +451,9 @@
   /* mirrored camera ghost + aura */
   TV.drawCam = function (c, alpha) {
     if (!TV.camOK || vid.readyState < 2) return;
-    if (alpha == null || alpha < .8) return; /* v2.5: no faint full-room video behind the game (it overlapped the art); the kids are cut out instead */
+    if (TV.forceSim) return;
+    /* v3.5: like Spell Battle, the live camera picture is the layer behind the game objects (the user asked to see themselves); the calibration screen keeps its own alpha */
+    if (alpha == null || alpha < .8) alpha = .62;
     c.save(); c.globalAlpha = alpha; c.translate(TV.W, 0); c.scale(-1, 1); c.drawImage(vid, 0, 0, TV.W, TV.H); c.restore();
   };
   /* v1.5: the kids themselves (camera cut-out through the segmentation mask, or a cartoon kid when there is no camera) wearing a costume, never a stick figure */
@@ -533,7 +535,7 @@
       TV.drawCostume(c, p, i);
     });
     /* v2.5: if no kid cut-out is available (mask missing), show the live camera picture so the kids always see themselves */
-    if (TV.camOK && !TV.forceSim && !cutAny) { c.save(); c.translate(TV.W, 0); c.scale(-1, 1); c.globalAlpha = .6; if (vid.readyState >= 2) c.drawImage(vid, 0, 0, TV.W, TV.H); c.restore(); }
+    if (false && TV.camOK && !TV.forceSim && !cutAny) { c.save(); c.translate(TV.W, 0); c.scale(-1, 1); c.globalAlpha = .6; if (vid.readyState >= 2) c.drawImage(vid, 0, 0, TV.W, TV.H); c.restore(); }
     /* v1.9: too close to the camera (or arms lost) -> tell them to step back */
     var close = TV.camOK && !TV.forceSim && TV.players.some(function (p) { return p.present && !p.dummy && p.lm && Math.abs(p.lm[11].x - p.lm[12].x) > TV.W * .45; });
     if (close) { var W = TV.W, H = TV.H, bw = Math.min(W * .8, 760), bh = H * .13, bx = (W - bw) / 2, by = H * .42 + Math.sin(TV.t * 6) * 4; c.save(); c.globalAlpha = .93; c.fillStyle = '#e8590c'; TV.rr(c, bx, by, bw, bh, bh / 2); c.fill(); c.strokeStyle = '#fff'; c.lineWidth = 5; c.stroke(); c.globalAlpha = 1; c.fillStyle = '#fff'; c.textAlign = 'center'; c.textBaseline = 'middle'; c.font = '900 ' + Math.round(bh * .42) + 'px ' + TV.FONT; c.fillText('👣 往後站一點！Step back!', W / 2, by + bh * .5); c.restore(); }
@@ -619,13 +621,12 @@
     var W = TV.W, H = TV.H; fx.clearRect(0, 0, W, H);
     /* v2.4: on the menu the real kid is drawn in FRONT of the buttons (this layer sits above the HTML menu) so they can see themselves reach for a game */
     if (TV.state !== 'game' && TV.camOK && !TV.forceSim) {
-      var anyCut = false, anyP = false;
+      /* v3.5: like Spell Battle: the live camera picture over the menu, with the glowing kid cut-out on top */
+      if (vid.readyState >= 2) { fx.save(); fx.globalAlpha = .4; fx.translate(W, 0); fx.scale(-1, 1); fx.drawImage(vid, 0, 0, W, H); fx.restore(); }
       TV.players.forEach(function (p, i) {
-        if (!p.present || p.dummy) return; anyP = true; var k = p.mask ? cutout(p, i) : null; if (!k) return; anyCut = true;
-        fx.save(); fx.globalAlpha = .8; fx.translate(W, 0); fx.scale(-1, 1); fx.drawImage(k, 0, 0, W, H); fx.restore();
+        if (!p.present || p.dummy || !p.mask) return; var k = cutout(p, i); if (!k) return;
+        fx.save(); fx.globalAlpha = .85; fx.translate(W, 0); fx.scale(-1, 1); fx.drawImage(k, 0, 0, W, H); fx.restore();
       });
-      /* v3.1: no usable cut-out -> show the live camera picture over the menu so the kids always see themselves */
-      if (!anyCut && vid.readyState >= 2) { fx.save(); fx.globalAlpha = .45; fx.translate(W, 0); fx.scale(-1, 1); fx.drawImage(vid, 0, 0, W, H); fx.restore(); }
     }
     if (TV.state === 'game' || TV.state === 'result') {
       [[W * .06, H * .08], [W * .94, H * .08]].forEach(function (c) {
