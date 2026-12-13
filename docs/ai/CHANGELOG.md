@@ -8,6 +8,11 @@ Entries before 2026-12-08 are a rough reconstruction from Claude chat summaries;
 - Replaced the Crystal Sanctum roster with Prism Moth, Geode Crab, Aurora Seed, Crystal Golem and Aurora Dragon. Added prism shots, claw strikes, barriers, a targeted slam, and dragon volleys.
 - Added articulated wings, claws, fists, staffs and trailing bodies across both levels, plus new attack tells, recoil and healer tethers. Added the five sprites to offline caching.
 - Muted simulation passed the exclusive roster, both boss forms, spell counters, prior spell rotations, and articulated canvas drawing.
+## 2026-12-13 · TV Party v1.6 · Claude
+
+- Santa's Workshop: toys now grow from small to big while they are built (scale pumps up with progress), and every rep flies a part (icon) from the elf into the toy with a bigger pump. Parts still appear step by step (stuff, sew, bow...).
+- Gemini art added in games/lab/tv-party/assets/workshop/ (workshop background, elf waving and cheering, red sleigh, teddy, train, robot, doll, ball, brick dino). Finished toys pop into the Gemini sprite; the drawn stand-ins stay as fallback and while building.
+- Tested: headless playtest and screenshots. Not tested: real camera and TV.
 
 ## 2026-12-13 · TV Party v1.5 · Claude
 

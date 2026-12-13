@@ -114,3 +114,4 @@ Append one line per request: `date | AI | game | request | outcome/version`. Dat
 - 2026-12-13 · TV Party: don't show the stick person on the TV; show the kids with costumes or decorations on them. Also: get beautiful, fun art assets from Gemini (for Santa's Workshop).
 
 - 2026-12-13 · Spell Battle: replace the Level 2 roster with unique foes and animate moving body parts, attacks, and reactions across both levels.
+- 2026-12-13 · TV Party Workshop: toys must assemble part by part / pump small to big while being processed, not just show up.

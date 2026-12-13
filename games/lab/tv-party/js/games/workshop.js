@@ -48,7 +48,7 @@
 
   g.init = function (cfg, mode) {
     var n = STEPS[cfg.id] || 3;
-    I = { cfg: cfg, mode: mode, n: n, R: REPS[cfg.id] || 4, K: KF[cfg.id] || 1, toys: [], tid: 0, deck: [], spT: .2, made: 0, reps: [0, 0], D: [dState(), dState()], elf: [{ x: null, hop: 0 }, { x: null, hop: 0 }], sleigh: { n: 0, bounce: 0 }, flash: [0, 0], hint: 8, intro: 2.8, t: 0, alive: 0,
+    I = { cfg: cfg, mode: mode, n: n, R: REPS[cfg.id] || 4, K: KF[cfg.id] || 1, toys: [], parts: [], tid: 0, deck: [], spT: .2, made: 0, reps: [0, 0], D: [dState(), dState()], elf: [{ x: null, hop: 0 }, { x: null, hop: 0 }], sleigh: { n: 0, bounce: 0 }, flash: [0, 0], hint: 8, intro: 2.8, t: 0, alive: 0,
       st: { toys: 0, steps: 0, lost: 0, near: 0, bonus: 0, reps: 0 }, ttlMax: cfg.timed ? 44 : 0 };
     g.score = 0; TV.setMask(false); TV.audio.sfx('chime');
   };
@@ -104,8 +104,8 @@
 
   function credit(i, t) {
     var L0 = L(), st = t.steps[t.s], p = TV.players[i], y = L0.belt - L0.U * .2, n = I.n;
-    t.reps++; I.reps[i]++; I.st.reps++; g.score += 1; t.sq.hit(1.22, .8); I.elf[i].hop = 1; I.flash[i] = .25;
-    TV.hit(i, t.x, y, {}); TV.burst(t.x, y, 4, { shape: 'note', txt: st[3], size: 9, speed: 260, life: .9, g: 80 });
+    t.reps++; I.reps[i]++; I.st.reps++; g.score += 1; t.sq.hit(1.3, .75); I.elf[i].hop = 1; I.flash[i] = .25;
+    I.parts.push({ t: 0, x0: I.elf[i].x == null ? t.x : I.elf[i].x, y0: L0.belt - L0.U * .55, tx: t.x, ty: y, ic: st[3], k: (t.s + t.reps / I.R) / t.steps.length, big: t.reps >= I.R }); TV.hit(i, t.x, y, {}); TV.burst(t.x, y, 4, { shape: 'note', txt: st[3], size: 9, speed: 260, life: .9, g: 80 });
     if (st[2] === 'hammer') { TV.burst(t.x, y, 8, { speed: 360, size: 5, life: .5, colors: ['#ffd43b', '#fff', '#ff922b'] }); TV.audio.sfx('boom'); }
     if (t.reps >= I.R) {
       t.reps = 0; t.s++; I.st.steps++; g.score += 1; TV.audio.sfx('star'); TV.text(t.x, y - L0.U * .1, '✓ ' + st[0], '#8ce99a', Math.round(L0.U * .07));
@@ -143,6 +143,7 @@
       else if (t.state === 'fly' && t.t > .85) { t.state = 'gone'; I.sleigh.n++; I.sleigh.bounce = 1; TV.audio.sfx('chime'); TV.burst(L0.sx, L0.sy - U * .1, 12, { shape: 'star', size: 8, speed: 260, life: .9 }); }
       else if (t.state === 'lost' && t.t > 1) t.state = 'gone';
     });
+    I.parts.forEach(function (q) { q.t += dt; }); I.parts = I.parts.filter(function (q) { return q.t < .4; });
     I.toys = I.toys.filter(function (t) { return t.state !== 'gone'; });
     // players
     for (var i = 0; i < I.mode; i++) {
@@ -226,7 +227,11 @@
     c.restore();
   }
 
+  /* Gemini art (assets/workshop/*.webp); every use falls back to the drawn stand-ins when a file is missing */
+  var ART = {}; ['bg', 'elf', 'elf2', 'sleigh', 'teddy', 'train', 'robot', 'doll', 'ball', 'dino'].forEach(function (n) { var im = new Image(); im.onload = function () { ART[n] = im; }; im.src = 'assets/workshop/' + n + '.webp?v=1.6'; });
+  function art(n) { return ART[n] && ART[n].naturalWidth ? ART[n] : null; }
   function elf(c, x, y, S, col, hop, time, work) {
+    var im = art(hop > .3 ? 'elf2' : 'elf'); if (im) { var h = S * 1.2, w = h * im.naturalWidth / im.naturalHeight, up = Math.sin(clamp(hop, 0, 1) * Math.PI) * S * .25; c.save(); c.translate(x, y); c.globalAlpha = .55; ell(c, 0, 0, S * .3, S * .07, col, 0); c.globalAlpha = 1; c.translate(0, -up); c.rotate(work ? Math.sin(time * 16) * .05 : Math.sin(time * 3) * .02); c.drawImage(im, -w / 2, -h, w, h); c.restore(); return; }
     var sw = work ? Math.sin(time * 16) : Math.sin(time * 3) * .3; c.save(); c.translate(x, y - Math.sin(clamp(hop, 0, 1) * Math.PI) * S * .25);
     ell(c, -S * .1, 0, S * .09, S * .045, '#6b3f1d', 2); ell(c, S * .1, 0, S * .09, S * .045, '#6b3f1d', 2);
     c.beginPath(); c.moveTo(-S * .2, -S * .06); c.lineTo(S * .2, -S * .06); c.lineTo(S * .13, -S * .5); c.lineTo(-S * .13, -S * .5); c.closePath(); c.fillStyle = '#2f9e44'; c.fill(); ln(c, 2.5); c.stroke();
@@ -243,6 +248,7 @@
   g.thumbElf = elf;
 
   function decor(c, W, H, U, time) {
+    var bi = art('bg'); if (bi) { c.drawImage(bi, 0, 0, W, H); c.fillStyle = 'rgba(0,0,0,.18)'; c.fillRect(0, 0, W, H); return; }
     var gr = c.createLinearGradient(0, 0, 0, H); gr.addColorStop(0, '#3a2260'); gr.addColorStop(.62, '#7a3b52'); gr.addColorStop(.62, '#4a2f1e'); gr.addColorStop(1, '#33200f'); c.fillStyle = gr; c.fillRect(0, 0, W, H);
     c.fillStyle = 'rgba(0,0,0,.18)'; for (var pl = 0; pl < 8; pl++) c.fillRect(0, H * .66 + pl * H * .045, W, 2);
     // windows with snow
@@ -263,6 +269,7 @@
 
   function sleigh(c, x, y, S, sl, time) {
     var s = 1 + .12 * Math.sin(sl.bounce * Math.PI * 3) * sl.bounce; c.save(); c.translate(x, y); c.scale(s, s);
+    var si = art('sleigh'); if (si) { var sw = S * 1.7, sh = sw * si.naturalHeight / si.naturalWidth; c.drawImage(si, -sw * .55, S * .12 - sh, sw, sh); var N2 = Math.min(sl.n, 7); for (var k2 = 0; k2 < N2; k2++) { var gx = -S * .12 + (k2 % 4) * S * .22, gy = -S * .5 - Math.floor(k2 / 4) * S * .2; rect(c, gx - S * .09, gy - S * .09, S * .18, S * .18, 3, ['#1c7ed6', '#2f9e44', '#f08c00', '#ae3ec9'][k2 % 4], 2); c.fillStyle = '#fff'; c.fillRect(gx - S * .012, gy - S * .09, S * .024, S * .18); } c.restore(); return; }
     var N = Math.min(sl.n, 7); for (var k = 0; k < N; k++) { var bx = -S * .3 + (k % 4) * S * .2, by = -S * .35 - Math.floor(k / 4) * S * .2, cc = ['#1c7ed6', '#2f9e44', '#f08c00', '#ae3ec9'][k % 4]; rect(c, bx - S * .08, by - S * .1, S * .17, S * .17, 3, cc, 2); c.fillStyle = '#fff'; c.fillRect(bx - 2, by - S * .1, 4, S * .17); }
     c.beginPath(); c.moveTo(-S * .5, -S * .3); c.quadraticCurveTo(-S * .5, 0, -S * .3, 0); c.lineTo(S * .35, 0); c.quadraticCurveTo(S * .55, -S * .05, S * .55, -S * .38); c.lineTo(S * .4, -S * .3); c.lineTo(S * .3, -S * .12); c.lineTo(-S * .3, -S * .12); c.lineTo(-S * .38, -S * .3); c.closePath(); c.fillStyle = '#c92a2a'; c.fill(); ln(c, 3); c.stroke();
     ln(c, 5); c.strokeStyle = '#ffd43b'; c.beginPath(); c.moveTo(-S * .55, S * .08); c.lineTo(S * .5, S * .08); c.quadraticCurveTo(S * .68, S * .08, S * .64, -S * .1); c.stroke(); c.beginPath(); c.moveTo(-S * .3, 0); c.lineTo(-S * .3, S * .08); c.moveTo(S * .3, 0); c.lineTo(S * .3, S * .08); c.stroke();
@@ -317,14 +324,15 @@
       var lt = laneToy(e); if (lt && lt.state === 'build') { c.save(); c.font = Math.round(U * .09) + 'px "Apple Color Emoji","Noto Color Emoji",sans-serif'; c.textAlign = 'center'; c.fillText(MV[lt.steps[lt.s][2]].icon, ex, belt - U * .42 + Math.sin(time * 5) * 4); c.restore(); } }
     // toys
     I.toys.forEach(function (t) {
-      var S = U * .27, f = (t.s + t.reps / I.R) / t.steps.length, x = t.x, y = belt + H * .004, sc = 1, rot = 0, al = 1;
+      var S = U * .27, f = (t.s + t.reps / I.R) / t.steps.length, grow = .5 + .5 * Math.min(1, f * 1.15), x = t.x, y = belt + H * .004, sc = 1, rot = 0, al = 1;
       if (t.state === 'done') { var k = Math.min(1, t.t / .4); sc = 1 + .4 * Math.sin(k * Math.PI) + (t.t > .4 ? .03 * Math.sin(t.t * 20) : 0); f = 1; }
       else if (t.state === 'fly') { var k2 = Math.min(1, t.t / .85), mx = (t.fx + L0.sx) / 2, my = Math.min(t.fy, L0.sy) - U * .55; x = (1 - k2) * (1 - k2) * t.fx + 2 * (1 - k2) * k2 * mx + k2 * k2 * L0.sx; y = (1 - k2) * (1 - k2) * t.fy + 2 * (1 - k2) * k2 * my + k2 * k2 * (L0.sy - U * .1); sc = 1 - .65 * k2; rot = k2 * 6; f = 1; }
       else if (t.state === 'lost') { var k3 = Math.min(1, t.t / 1); y += k3 * k3 * H * .3; rot = k3 * 1.4; al = 1 - k3; f = Math.max(f, .2); }
-      c.save(); c.translate(x, y); c.rotate(rot); c.globalAlpha = al; var q = t.sq; c.scale(sc * q.sx, sc * q.sy); drawToy(c, t, f, S, time);
-      if (t.state === 'done' || t.state === 'fly') { c.strokeStyle = 'rgba(224,49,49,.85)'; c.lineWidth = S * .1; c.globalAlpha = al * Math.min(1, t.t * 4 + (t.state === 'fly' ? 1 : 0)); c.beginPath(); c.moveTo(-S * .5, -S * .45); c.lineTo(S * .5, -S * .45); c.moveTo(0, -S * .9); c.lineTo(0, 0); c.stroke(); var bs = Math.min(1, t.t * 3 + (t.state === 'fly' ? 1 : 0)); bow(c, 0, -S * .92, (1 + .15 * Math.sin(time * 12)) * bs * S / 40, '#e03131'); }
+      c.save(); c.translate(x, y); c.rotate(rot); c.globalAlpha = al; var q = t.sq; var kindImg = art(t.kind === 'doll' ? t.v : t.kind), fin = kindImg && (t.state === 'done' || t.state === 'fly'), gs = (t.state === 'build' || t.state === 'in') ? grow : 1; c.scale(sc * q.sx * gs, sc * q.sy * gs); if (fin) { var ih = S * 1.5, iw = ih * kindImg.naturalWidth / kindImg.naturalHeight; c.drawImage(kindImg, -iw / 2, -ih, iw, ih); } else drawToy(c, t, f, S, time);
+      if (!fin && (t.state === 'done' || t.state === 'fly')) { c.strokeStyle = 'rgba(224,49,49,.85)'; c.lineWidth = S * .1; c.globalAlpha = al * Math.min(1, t.t * 4 + (t.state === 'fly' ? 1 : 0)); c.beginPath(); c.moveTo(-S * .5, -S * .45); c.lineTo(S * .5, -S * .45); c.moveTo(0, -S * .9); c.lineTo(0, 0); c.stroke(); var bs = Math.min(1, t.t * 3 + (t.state === 'fly' ? 1 : 0)); bow(c, 0, -S * .92, (1 + .15 * Math.sin(time * 12)) * bs * S / 40, '#e03131'); }
       c.restore();
     });
+    I.parts.forEach(function (q) { var k = Math.min(1, q.t / .4), e = k * k, x = q.x0 + (q.tx - q.x0) * e, y = q.y0 + (q.ty - q.y0) * e - Math.sin(k * Math.PI) * U * .25; c.save(); c.globalAlpha = 1 - k * .3; c.font = Math.round(U * (.12 - .05 * k)) + 'px "Apple Color Emoji","Noto Color Emoji",sans-serif'; c.textAlign = 'center'; c.fillText(q.ic, x, y); c.restore(); });
     // tickets + move panels
     var two = I.mode === 2, tw = two ? Math.min(W * .46, U * 1.35) : Math.min(W * .84, U * 1.3), th = tw * (W < H ? .27 : .17), ty = H * .2 + th / 2 + 6, pw = two ? Math.min(W * .46, U * 1.35) : Math.min(W * .84, U * 1.5), ph = U * .24, py = H * .86;
     for (var i = 0; i < I.mode; i++) { var cxp = two ? W * (i ? .75 : .25) : W / 2, lt2 = laneToy(i); ticket(c, cxp, ty, tw, th, lt2, i, U); panel(c, cxp, py, pw, ph, i, workToy(i)); }
