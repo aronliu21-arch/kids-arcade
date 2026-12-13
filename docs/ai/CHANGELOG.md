@@ -3,6 +3,11 @@
 Format: `YYYY-MM-DD | AI | game (folder) | version | what changed | tested how`
 Entries before 2026-12-08 are a rough reconstruction from Claude chat summaries; the current versions are in GAMES.md and the exact history is in `git log`.
 
+## 2026-12-13 · TV Party v1.5 · Claude
+
+- Kids are shown as themselves on the TV, not a stick figure: `TV.drawAura` now cuts the kid out of the camera video through the pose segmentation mask (masks are always on now), and draws a costume on top (Santa hat with a player-colour band, scarf, jingle-bell bracelets, shoulder sparkles). With no camera (mouse/keys) a cartoon kid is drawn instead. Shared by all 6 games that call drawAura.
+- Tested: headless playtest (no errors), fake-camera cut-out + sim screenshots. Not tested: real webcam, real framerate with masks on.
+
 2026-12-12 | ChatGPT | Guess Together (games/lab/guess-together/) | v1.0 | Tester Phase 1 only, 60 illustrated cards and shared stars. Menu v1.53. | Node 60-turn test
 
 ## 2026-12-13 · TV Party v1.4 · Claude

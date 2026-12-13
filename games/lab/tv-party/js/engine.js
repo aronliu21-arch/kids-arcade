@@ -403,7 +403,7 @@
       vid.srcObject = stream; await vid.play();
       var mod = await import(MP_URL + '/vision_bundle.mjs'), fs = await mod.FilesetResolver.forVisionTasks(MP_URL + '/wasm');
       if (generation !== camGeneration) return;
-      var opts = { baseOptions: { modelAssetPath: MODEL, delegate: 'GPU' }, runningMode: 'VIDEO', numPoses: 2, minPoseDetectionConfidence: .4, minPosePresenceConfidence: .4, minTrackingConfidence: .4, outputSegmentationMasks: !!TV.wantMask };
+      var opts = { baseOptions: { modelAssetPath: MODEL, delegate: 'GPU' }, runningMode: 'VIDEO', numPoses: 2, minPoseDetectionConfidence: .4, minPosePresenceConfidence: .4, minTrackingConfidence: .4, outputSegmentationMasks: true };
       var model;
       try { model = await mod.PoseLandmarker.createFromOptions(fs, opts); } catch (e) { if (generation !== camGeneration) return; opts.baseOptions.delegate = 'CPU'; model = await mod.PoseLandmarker.createFromOptions(fs, opts); }
       if (generation !== camGeneration) { model.close(); return; }
@@ -423,7 +423,7 @@
   };
   addEventListener('pagehide', TV.stopCamera);
   addEventListener('pageshow', function (event) { if (event.persisted && !TV.forceSim) TV.startCamera(); });
-  TV.setMask = function (on) { try { if (landmarker) landmarker.setOptions({ outputSegmentationMasks: !!on }); } catch (e) { } TV.wantMask = !!on; };
+  TV.setMask = function (on) { /* v1.5: masks are always on now (the kid cut-out needs them), so games' setMask(false) is a no-op */ try { if (landmarker) landmarker.setOptions({ outputSegmentationMasks: true }); } catch (e) { } TV.wantMask = true; };
   function maskToCanvas(m, idx) {
     var w = m.width, h = m.height, arr, f32 = true;
     try { arr = m.getAsFloat32Array(); } catch (e) { arr = m.getAsUint8Array(); f32 = false; }
@@ -449,11 +449,57 @@
     if (!TV.camOK || vid.readyState < 2) return;
     c.save(); c.globalAlpha = alpha == null ? .5 : alpha; c.translate(TV.W, 0); c.scale(-1, 1); c.drawImage(vid, 0, 0, TV.W, TV.H); c.restore();
   };
+  /* v1.5: the kids themselves (camera cut-out through the segmentation mask, or a cartoon kid when there is no camera) wearing a costume, never a stick figure */
+  var cutC = [null, null];
+  function cutout(p, i) {
+    var m = p.mask, w = 480, h = 360, k = cutC[i];
+    if (!k) { k = cutC[i] = document.createElement('canvas'); k.width = w; k.height = h; k._x = k.getContext('2d'); }
+    var x = k._x; x.globalCompositeOperation = 'source-over'; x.clearRect(0, 0, w, h);
+    if (vid.readyState < 2) return null;
+    x.drawImage(vid, 0, 0, w, h); x.globalCompositeOperation = 'destination-in'; x.drawImage(m, 0, 0, w, h); x.globalCompositeOperation = 'source-over'; return k;
+  }
+  function star4(c, x, y, r, rot) { c.save(); c.translate(x, y); c.rotate(rot); c.beginPath(); for (var j = 0; j < 8; j++) { var rr = j % 2 ? r * .3 : r, a = j * Math.PI / 4; c.lineTo(Math.cos(a) * rr, Math.sin(a) * rr); } c.closePath(); c.fill(); c.restore(); }
+  TV.drawCostume = function (c, p, i) {
+    var lm = p.lm; if (!lm) return; var sh = Math.max(40, p.sh), col = i ? '#ff78be' : '#5adcff', t = TV.t, hx = lm[0].x, hy = lm[0].y, a = lm[7], b = lm[8], tilt = 0;
+    if (a && b && a.v > .4 && b.v > .4 && Math.abs(a.x - b.x) > 2) { if (a.x > b.x) { var q = a; a = b; b = q; } tilt = clamp(Math.atan2(b.y - a.y, b.x - a.x), -.5, .5); }
+    c.save(); c.lineJoin = 'round'; c.lineCap = 'round';
+    // scarf (neck) with a swinging tail
+    var nx = p.cx, ny = p.shy - sh * .06; c.fillStyle = '#e03131'; c.strokeStyle = 'rgba(60,20,20,.8)'; c.lineWidth = Math.max(2, sh * .02);
+    c.beginPath(); c.ellipse(nx, ny, sh * .36, sh * .1, 0, 0, 7); c.fill(); c.stroke();
+    c.fillStyle = '#fff'; for (var k = -2; k <= 2; k++) { c.beginPath(); c.ellipse(nx + k * sh * .13, ny, sh * .03, sh * .09, 0, 0, 7); c.fill(); }
+    c.save(); c.translate(nx + sh * .22, ny + sh * .05); c.rotate(.15 + Math.sin(t * 3 + i) * .12); c.fillStyle = '#e03131'; c.beginPath(); c.rect(-sh * .06, 0, sh * .12, sh * .3); c.fill(); c.stroke(); c.fillStyle = col; c.fillRect(-sh * .06, sh * .2, sh * .12, sh * .05); c.restore();
+    // Santa hat
+    c.save(); c.translate(hx, hy); c.rotate(tilt); var bob = Math.sin(t * 4 + i) * sh * .03;
+    c.fillStyle = '#e03131'; c.beginPath(); c.moveTo(-sh * .36, -sh * .3); c.quadraticCurveTo(-sh * .3, -sh * .85, sh * .28 + bob, -sh * .78); c.quadraticCurveTo(sh * .24, -sh * .5, sh * .36, -sh * .3); c.closePath(); c.fill(); c.stroke();
+    c.fillStyle = '#fff'; TV.rr(c, -sh * .4, -sh * .38, sh * .8, sh * .15, sh * .07); c.fill(); c.stroke(); c.fillStyle = col; c.fillRect(-sh * .34, -sh * .33, sh * .68, sh * .035);
+    c.fillStyle = '#fff'; c.beginPath(); c.arc(sh * .28 + bob, -sh * .78, sh * .1, 0, 7); c.fill(); c.stroke();
+    c.fillStyle = '#ffd43b'; star4(c, -sh * .1, -sh * .55, sh * .06, t * 2); c.restore();
+    // jingle-bell bracelets on both wrists + twinkles on the shoulders
+    [15, 16].forEach(function (k, j) { var w = lm[k]; if (!w || w.v < .3) return; var wob = Math.sin(t * 14 + j) * sh * .02 * Math.min(1, p.spd[j] / 600 + .3); c.fillStyle = '#ffd43b'; c.beginPath(); c.arc(w.x + wob, w.y, sh * .09, 0, 7); c.fill(); c.stroke(); c.fillStyle = 'rgba(255,255,255,.8)'; c.beginPath(); c.arc(w.x + wob - sh * .03, w.y - sh * .03, sh * .025, 0, 7); c.fill(); c.strokeStyle = '#a61e1e'; c.beginPath(); c.moveTo(w.x + wob - sh * .07, w.y); c.lineTo(w.x + wob + sh * .07, w.y); c.stroke(); c.strokeStyle = 'rgba(60,20,20,.8)'; });
+    c.fillStyle = '#fff8c4'; [11, 12].forEach(function (k, j) { var w = lm[k]; star4(c, w.x + (j ? 1 : -1) * sh * .12, w.y - sh * .12, sh * (.06 + .03 * Math.sin(t * 5 + j * 2)), t + j); });
+    c.restore();
+  };
+  /* cartoon kid used when there is no camera cut-out (mouse/keys mode, or before the first mask arrives) */
+  TV.drawKid = function (c, p, i) {
+    var lm = p.lm, sh = Math.max(40, p.sh), shirt = i ? '#e64980' : '#1c7ed6', skin = '#ffd8a8'; c.save();
+    TV.drawFigure(c, lm, sh * .3, shirt, .01);
+    c.fillStyle = skin; [15, 16].forEach(function (k) { c.beginPath(); c.arc(lm[k].x, lm[k].y, sh * .15, 0, 7); c.fill(); });
+    c.fillStyle = '#343a40'; [27, 28].forEach(function (k) { c.beginPath(); c.ellipse(lm[k].x, lm[k].y + sh * .05, sh * .2, sh * .1, 0, 0, 7); c.fill(); });
+    var hx = lm[0].x, hy = lm[0].y; c.fillStyle = '#2b2118'; c.beginPath(); c.arc(hx, hy - sh * .02, sh * .34, Math.PI, 0); c.lineTo(hx + sh * .34, hy + sh * .05); c.lineTo(hx - sh * .34, hy + sh * .05); c.closePath(); c.fill();
+    c.fillStyle = skin; c.beginPath(); c.ellipse(hx, hy + sh * .06, sh * .3, sh * .32, 0, 0, 7); c.fill();
+    c.fillStyle = '#2d1a10'; c.beginPath(); c.arc(hx - sh * .1, hy + sh * .03, sh * .035, 0, 7); c.arc(hx + sh * .1, hy + sh * .03, sh * .035, 0, 7); c.fill();
+    c.fillStyle = 'rgba(255,100,100,.45)'; c.beginPath(); c.arc(hx - sh * .18, hy + sh * .12, sh * .05, 0, 7); c.arc(hx + sh * .18, hy + sh * .12, sh * .05, 0, 7); c.fill();
+    c.strokeStyle = '#2d1a10'; c.lineWidth = Math.max(2, sh * .025); c.beginPath(); c.arc(hx, hy + sh * .1, sh * .09, .15, Math.PI - .15); c.stroke(); c.restore();
+  };
   TV.drawAura = function (c) {
     TV.players.forEach(function (p, i) {
-      if (!p.present) return; var col = i ? '#ff78be' : '#5adcff';
-      if (p.mask && TV.camOK) { c.save(); c.translate(TV.W, 0); c.scale(-1, 1); c.shadowColor = col; c.shadowBlur = 26; c.globalAlpha = .78; c.drawImage(p.mask, 0, 0, TV.W, TV.H); c.restore(); }
-      else if (p.lm) { c.save(); c.globalAlpha = .5; c.shadowColor = col; c.shadowBlur = 24; TV.drawFigure(c, p.lm, p.sh * .28, col, p.sh * .34); c.restore(); }
+      if (!p.present || !p.lm) return; var col = i ? '#ff78be' : '#5adcff', done = false;
+      if (p.mask && TV.camOK) {
+        c.save(); c.translate(TV.W, 0); c.scale(-1, 1); c.shadowColor = col; c.shadowBlur = 26; c.globalAlpha = .7; c.drawImage(p.mask, 0, 0, TV.W, TV.H); c.restore();
+        var k = cutout(p, i); if (k) { c.save(); c.translate(TV.W, 0); c.scale(-1, 1); c.drawImage(k, 0, 0, TV.W, TV.H); c.restore(); done = true; }
+      }
+      if (!done) TV.drawKid(c, p, i);
+      TV.drawCostume(c, p, i);
     });
   };
   /* sparkles trailing moving hands */

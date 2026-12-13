@@ -110,3 +110,5 @@ Append one line per request: `date | AI | game | request | outcome/version`. Dat
 
 - 2026-12-13 · Spell Battle: follow up on QA reporting unexplained early Practice heart loss, hard-to-read hit feedback, and a short Milo lesson success beat.
 | 2026-12-13 | Claude | TV Party | Add 6th game Santa's Workshop (toy assembly line, 6 moves, 1P/2P belt handoff, 3 tiers, pop/ribbon/sleigh), thin v1.0 with drawn stand-ins | v1.4 |
+
+- 2026-12-13 · TV Party: don't show the stick person on the TV; show the kids with costumes or decorations on them. Also: get beautiful, fun art assets from Gemini (for Santa's Workshop).

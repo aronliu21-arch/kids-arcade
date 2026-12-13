@@ -134,3 +134,5 @@ Add a dated line under the right game when the user decides something. Do not fi
 
 ## Guess Together
 - 2026-12-12: Tester only. Use illustrated or real pictures, no emoji. One guesser faces the group with their back to the TV.
+
+- TV Party (2026-12-13): the TV shows the kids themselves (camera cut-out) wearing costumes, never a stick figure; cartoon kid fallback when no camera.
