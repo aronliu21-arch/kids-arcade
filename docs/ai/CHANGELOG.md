@@ -10,6 +10,10 @@ Entries before 2026-12-08 are a rough reconstruction from Claude chat summaries;
 ## 2026-12-13 · Arcade menu v1.54 · Claude
 
 - Tester game cards now show each game's version (e.g. v3.1) next to the last-updated time. New `versions.json` is written by `tools/stamp-updated.py` (bot workflow updated) from each game's version badge.
+## 2026-12-13 · TV Party v3.4 · Claude
+
+- Sports Party jump: obstacles are capped to a low height (they grew as tall as the screen when a player stood close to the camera).
+
 ## 2026-12-13 · TV Party v3.3 · Claude
 
 - Live camera picture now shows in the menu and in every game whenever the cut-out is missing (even if nobody is detected yet).

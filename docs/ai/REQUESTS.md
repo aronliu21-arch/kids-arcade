@@ -149,3 +149,5 @@ Append one line per request: `date | AI | game | request | outcome/version`. Dat
 - 2026-12-13 · TV Party: cannot see players from the menu to any games.
 
 - 2026-12-13 · TV Party: still cannot see the players in the menu, Shadow Sculptor or Sports Party.
+
+- 2026-12-13 · TV Party Sports Party: jump obstacles too tall to jump over.

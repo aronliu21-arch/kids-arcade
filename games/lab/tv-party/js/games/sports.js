@@ -193,8 +193,8 @@
       }
       if (id === 'jump') {
         I.obs.forEach(function (o) {
-          if (o.i !== i) return; var s0 = Math.max(34, sh * .5), ox = o.x, oy = g0, lift = o.done === 1 ? Math.sin(Math.max(0, Math.min(1, (px(i) + sh * .5 - o.x) / (sh * 1.4) + .5)) * Math.PI) * 0 : 0, wob = o.bump > 0 ? Math.sin(o.bump * 30) * 8 : 0;
-          var on = ['obs_log', 'obs_rock', 'obs_cone'][o.t]; if (SPR[on]) { spr(c, on, ox + wob, oy + 4, s0 * 2.3, Math.floor(TV.t * 4 + o.x * .01), false, o.bump > 0 ? .85 : 1); } else {
+          if (o.i !== i) return; var s0 = Math.min(TV.H * .06, Math.max(34, sh * .5)), ox = o.x, oy = g0, lift = o.done === 1 ? Math.sin(Math.max(0, Math.min(1, (px(i) + sh * .5 - o.x) / (sh * 1.4) + .5)) * Math.PI) * 0 : 0, wob = o.bump > 0 ? Math.sin(o.bump * 30) * 8 : 0;
+          var on = ['obs_log', 'obs_rock', 'obs_cone'][o.t]; if (SPR[on]) { spr(c, on, ox + wob, oy + 4, s0 * 2.1, Math.floor(TV.t * 4 + o.x * .01), false, o.bump > 0 ? .85 : 1); } else {
           c.save(); c.translate(ox + wob, oy - lift); c.lineWidth = 5; c.strokeStyle = '#222';
           if (o.t === 0) { c.fillStyle = '#b5773a'; TV.rr(c, -s0 * 1.1, -s0 * .9, s0 * 2.2, s0 * .9, s0 * .4); c.fill(); c.stroke(); c.fillStyle = '#d99a58'; c.beginPath(); c.ellipse(s0 * .85, -s0 * .45, s0 * .28, s0 * .4, 0, 0, 7); c.fill(); c.stroke(); }
           else if (o.t === 1) { c.fillStyle = '#9aa5b1'; c.beginPath(); c.moveTo(-s0, 0); c.quadraticCurveTo(-s0 * .9, -s0 * 1.3, 0, -s0 * 1.2); c.quadraticCurveTo(s0 * .9, -s0 * 1.3, s0, 0); c.closePath(); c.fill(); c.stroke(); }
