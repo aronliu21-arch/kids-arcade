@@ -461,6 +461,10 @@
     if (!k) { k = cutC[i] = document.createElement('canvas'); k.width = w; k.height = h; k._x = k.getContext('2d'); }
     var x = k._x; x.globalCompositeOperation = 'source-over'; x.clearRect(0, 0, w, h);
     if (vid.readyState < 2) return null;
+    /* v3.1: measure how much of the mask is filled (twice a second); an empty mask means no cut-out, so the caller shows the live picture instead */
+    if (!k._s) { k._s = document.createElement('canvas'); k._s.width = 48; k._s.height = 36; k._sx = k._s.getContext('2d', { willReadFrequently: true }); k._n = 0; k._cov = 1; }
+    if (TV.t - (k._n || 0) > .5) { k._n = TV.t; try { k._sx.clearRect(0, 0, 48, 36); k._sx.drawImage(m, 0, 0, 48, 36); var d = k._sx.getImageData(0, 0, 48, 36).data, a = 0; for (var q = 3; q < d.length; q += 4) if (d[q] > 40) a++; k._cov = a / (48 * 36); } catch (e) { k._cov = 1; } }
+    if (k._cov < .015) return null;
     x.drawImage(vid, 0, 0, w, h); x.globalCompositeOperation = 'destination-in'; x.drawImage(m, 0, 0, w, h); x.globalCompositeOperation = 'source-over'; return k;
   }
   function star4(c, x, y, r, rot) { c.save(); c.translate(x, y); c.rotate(rot); c.beginPath(); for (var j = 0; j < 8; j++) { var rr = j % 2 ? r * .3 : r, a = j * Math.PI / 4; c.lineTo(Math.cos(a) * rr, Math.sin(a) * rr); } c.closePath(); c.fill(); c.restore(); }
@@ -529,7 +533,7 @@
       TV.drawCostume(c, p, i);
     });
     /* v2.5: if no kid cut-out is available (mask missing), show the live camera picture so the kids always see themselves */
-    if (hasP && !cutAny) { c.save(); c.translate(TV.W, 0); c.scale(-1, 1); c.globalAlpha = .85; if (vid.readyState >= 2) c.drawImage(vid, 0, 0, TV.W, TV.H); c.restore(); }
+    if (hasP && !cutAny) { c.save(); c.translate(TV.W, 0); c.scale(-1, 1); c.globalAlpha = .6; if (vid.readyState >= 2) c.drawImage(vid, 0, 0, TV.W, TV.H); c.restore(); }
     /* v1.9: too close to the camera (or arms lost) -> tell them to step back */
     var close = TV.camOK && !TV.forceSim && TV.players.some(function (p) { return p.present && !p.dummy && p.lm && Math.abs(p.lm[11].x - p.lm[12].x) > TV.W * .45; });
     if (close) { var W = TV.W, H = TV.H, bw = Math.min(W * .8, 760), bh = H * .13, bx = (W - bw) / 2, by = H * .42 + Math.sin(TV.t * 6) * 4; c.save(); c.globalAlpha = .93; c.fillStyle = '#e8590c'; TV.rr(c, bx, by, bw, bh, bh / 2); c.fill(); c.strokeStyle = '#fff'; c.lineWidth = 5; c.stroke(); c.globalAlpha = 1; c.fillStyle = '#fff'; c.textAlign = 'center'; c.textBaseline = 'middle'; c.font = '900 ' + Math.round(bh * .42) + 'px ' + TV.FONT; c.fillText('👣 往後站一點！Step back!', W / 2, by + bh * .5); c.restore(); }
@@ -596,6 +600,13 @@
     ex.p = clamp(ex.p + (inC ? dt / 2 : -dt * 2), 0, 1);
     if (ex.p >= 1) { ex.p = 0; if (TV.exitCb) TV.exitCb(); }
   }
+  /* v3.1: the two home buttons also work with a mouse click or a touch (they used to need the hold-your-hand-in-the-corner gesture) */
+  addEventListener('pointerdown', function (e) {
+    if (TV.state !== 'game' && TV.state !== 'result') return; var r = fx.canvas.getBoundingClientRect(), W = TV.W, H = TV.H;
+    var x = (e.clientX - r.left) * W / r.width, y = (e.clientY - r.top) * H / r.height, hit = false;
+    [[W * .06, H * .08], [W * .94, H * .08]].forEach(function (c) { if (Math.hypot(x - c[0], y - c[1]) < 56) hit = true; });
+    if (hit && TV.exitCb) { e.preventDefault(); TV.exitCb(); }
+  }, true);
   TV.drawOverlay = function () {
     var W = TV.W, H = TV.H; fx.clearRect(0, 0, W, H);
     /* v2.4: on the menu the real kid is drawn in FRONT of the buttons (this layer sits above the HTML menu) so they can see themselves reach for a game */
@@ -605,8 +616,8 @@
     });
     if (TV.state === 'game' || TV.state === 'result') {
       [[W * .06, H * .08], [W * .94, H * .08]].forEach(function (c) {
-        fx.save(); fx.translate(c[0], c[1]); fx.globalAlpha = .55 + ex.p * .45; fx.fillStyle = 'rgba(0,0,0,.35)'; fx.beginPath(); fx.arc(0, 0, 34, 0, 7); fx.fill();
-        fx.font = '30px ' + FONT; fx.textAlign = 'center'; fx.textBaseline = 'middle'; fx.fillStyle = '#fff'; fx.fillText('🏠', 0, 2);
+        fx.save(); fx.translate(c[0], c[1]); fx.globalAlpha = .55 + ex.p * .45; fx.fillStyle = 'rgba(0,0,0,.35)'; fx.beginPath(); fx.arc(0, 0, 44, 0, 7); fx.fill();
+        fx.font = '36px ' + FONT; fx.textAlign = 'center'; fx.textBaseline = 'middle'; fx.fillStyle = '#fff'; fx.fillText('🏠', 0, 2);
         if (ex.p > 0) { fx.strokeStyle = '#ffd43b'; fx.lineWidth = 7; fx.beginPath(); fx.arc(0, 0, 40, -Math.PI / 2, -Math.PI / 2 + ex.p * 6.283); fx.stroke(); }
         fx.restore();
       });
@@ -618,6 +629,11 @@
       else { fx.font = '900 ' + Math.round(H * .034) + 'px ' + FONT; fx.fillText('🔇 沒有聲音！按空白鍵或點一下 · Press SPACE for sound', W / 2, by + bh / 2 + 1); }
       fx.restore();
     }
+    /* v3.1: in a game, show where each player's hands are (a glowing ball on each wrist) so they can see what the game reads */
+    if (TV.state === 'game' && TV.camOK && !TV.forceSim) TV.players.forEach(function (p, i) {
+      if (!p.present || p.dummy || !p.lm) return; var col = i ? '#ff78be' : '#5adcff';
+      [15, 16].forEach(function (k) { var h = p.lm[k]; if (!h || h.v < .4) return; fx.save(); fx.globalAlpha = .9; fx.fillStyle = col; fx.strokeStyle = '#fff'; fx.lineWidth = 5; fx.shadowColor = col; fx.shadowBlur = 22; fx.beginPath(); fx.arc(h.x, h.y, 22, 0, 7); fx.fill(); fx.stroke(); fx.restore(); });
+    });
     (TV.cursorsNow || []).forEach(function (c) {
       /* v2.5: ONE cursor, always gold: a big gold ball with a white rim; the white ring fills while you hold still on a button */
       fx.save(); fx.translate(c.x, c.y); var pr = 30 + Math.sin(TV.t * 8) * 2;

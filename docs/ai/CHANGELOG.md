@@ -3,6 +3,12 @@
 Format: `YYYY-MM-DD | AI | game (folder) | version | what changed | tested how`
 Entries before 2026-12-08 are a rough reconstruction from Claude chat summaries; the current versions are in GAMES.md and the exact history is in `git log`.
 
+## 2026-12-13 · TV Party v3.1 · Claude
+
+- Players now always show: if the person cut-out comes out empty, the game shows the live camera picture instead of nothing.
+- The two home buttons in games and on the result screen now work with a mouse click or touch (before: only the hold-hand-in-corner gesture); they are bigger.
+- In games, a glowing ball marks each player's hands so they can see what the game reads.
+
 ## 2026-12-13 · TV Party v3.0 · Claude
 
 - Sports Party: the stick-figure coach and emoji are replaced by Gemini frame-by-frame animated art (Coach Sunny for all 6 sports, shark swim and chomp, log/rock/cone obstacles that wobble, rolling soccer ball). 12 sprite strips (4 frames each) in assets/sports/. Drawn versions stay as fallback if an image fails to load.
