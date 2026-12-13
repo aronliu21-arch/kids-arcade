@@ -228,7 +228,7 @@
   }
 
   /* Gemini art (assets/workshop/*.webp); every use falls back to the drawn stand-ins when a file is missing */
-  var ART = {}; ['bg', 'elf', 'elf2', 'sleigh', 'teddy', 'train', 'robot', 'doll', 'ball', 'dino'].forEach(function (n) { var im = new Image(); im.onload = function () { ART[n] = im; }; im.src = 'assets/workshop/' + n + '.webp?v=2.8'; });
+  var ART = {}; ['bg', 'elf', 'elf2', 'sleigh', 'teddy', 'train', 'robot', 'doll', 'ball', 'dino'].forEach(function (n) { var im = new Image(); im.onload = function () { ART[n] = im; }; im.src = 'assets/workshop/' + n + '.webp?v=2.9'; });
   function art(n) { return ART[n] && ART[n].naturalWidth ? ART[n] : null; }
   function elf(c, x, y, S, col, hop, time, work) {
     var im = art(hop > .3 ? 'elf2' : 'elf'); if (im) { var h = S * 1.2, w = h * im.naturalWidth / im.naturalHeight, up = Math.sin(clamp(hop, 0, 1) * Math.PI) * S * .25; c.save(); c.translate(x, y); c.globalAlpha = .55; ell(c, 0, 0, S * .3, S * .07, col, 0); c.globalAlpha = 1; c.translate(0, -up); c.rotate(work ? Math.sin(time * 16) * .05 : Math.sin(time * 3) * .02); c.drawImage(im, -w / 2, -h, w, h); c.restore(); return; }
@@ -276,6 +276,36 @@
     c.restore();
   }
 
+
+  /* v2.9: pose pictures (a cartoon kid doing the move) instead of emoji, so kids see what their body should do */
+  function time2() { return TV.t; }
+  function poseIcon(c, mv, x, y, S, t, shirt) {
+    var a = Math.sin(t * 6), u = (a + 1) / 2, lw = S * .1, sk = '#ffd8a8', k = S;
+    c.save(); c.translate(x, y); c.lineCap = 'round'; c.lineJoin = 'round';
+    var oy = mv === 'jump' ? -Math.abs(a) * k * .14 : 0;
+    if (mv === 'jump') { c.fillStyle = 'rgba(0,0,0,.2)'; c.beginPath(); c.ellipse(0, k * .5, k * .2 * (1 - Math.abs(a) * .3), k * .04, 0, 0, 7); c.fill(); }
+    c.translate(0, oy);
+    function limb(x1, y1, x2, y2, col, w) { c.strokeStyle = col; c.lineWidth = w; c.beginPath(); c.moveTo(x1, y1); c.lineTo(x2, y2); c.stroke(); }
+    function hand(hx, hy) { c.fillStyle = sk; c.beginPath(); c.arc(hx, hy, k * .06, 0, 7); c.fill(); }
+    var bend = mv === 'jump' ? Math.abs(a) * k * .06 : 0;
+    limb(-k * .07, k * .2, -k * .1 - bend, k * .46, '#3b4a6b', lw); limb(k * .07, k * .2, k * .1 + bend, k * .46, '#3b4a6b', lw);
+    c.fillStyle = shirt; c.beginPath(); c.moveTo(-k * .13, -k * .1); c.lineTo(k * .13, -k * .1); c.lineTo(k * .11, k * .22); c.lineTo(-k * .11, k * .22); c.closePath(); c.fill();
+    var L = [-k * .13, -k * .06], R = [k * .13, -k * .06], hl, hr;
+    if (mv === 'pump') { var hy = k * .12 - u * k * .42; hl = [-k * .2, hy]; hr = [k * .2, hy]; }
+    else if (mv === 'wave') { hl = [-k * .17, k * .14]; hr = [k * .22 + a * k * .1, -k * .3]; }
+    else if (mv === 'clap') { var g = k * .03 + u * k * .2; hl = [-g, -k * .02]; hr = [g, -k * .02]; }
+    else if (mv === 'hammer') { hl = [-k * .17, k * .12]; hr = [k * .2 + (1 - u) * k * .02, -k * .36 + u * k * .42]; }
+    else if (mv === 'reach') { hl = [-k * .17, k * .14]; hr = [k * .2 + u * k * .22, -k * .08]; }
+    else { hl = [-k * .24, -k * .38]; hr = [k * .24, -k * .38]; }
+    limb(L[0], L[1], hl[0], hl[1], shirt, lw); limb(R[0], R[1], hr[0], hr[1], shirt, lw); hand(hl[0], hl[1]); hand(hr[0], hr[1]);
+    if (mv === 'hammer') { c.save(); c.translate(hr[0], hr[1]); c.rotate(-.5 + u * .9); limb(0, 0, 0, -k * .2, '#8a5a2b', lw * .6); c.fillStyle = '#868e96'; c.fillRect(-k * .09, -k * .3, k * .18, k * .1); c.restore(); }
+    if (mv === 'reach') { c.fillStyle = '#ffd43b'; c.beginPath(); c.arc(k * .46, -k * .08, k * .06, 0, 7); c.fill(); c.strokeStyle = '#ffd43b'; c.lineWidth = 3; c.setLineDash([4, 4]); c.beginPath(); c.moveTo(k * .26, -k * .08); c.lineTo(k * .4, -k * .08); c.stroke(); c.setLineDash([]); }
+    if (mv === 'clap' && u < .25) { c.fillStyle = '#ffd43b'; for (var q = 0; q < 4; q++) { c.beginPath(); c.arc(Math.cos(q * 1.57) * k * .1, -k * .02 + Math.sin(q * 1.57) * k * .1, k * .02, 0, 7); c.fill(); } }
+    if (mv === 'pump' || mv === 'jump') { c.strokeStyle = '#ffd43b'; c.lineWidth = 3; var ay = -k * .46; c.beginPath(); c.moveTo(0, ay + k * .1); c.lineTo(0, ay); c.moveTo(-k * .04, ay + k * .04); c.lineTo(0, ay); c.lineTo(k * .04, ay + k * .04); c.stroke(); }
+    c.fillStyle = sk; c.beginPath(); c.arc(0, -k * .24, k * .13, 0, 7); c.fill(); c.fillStyle = '#2b2b2b'; c.beginPath(); c.arc(0, -k * .27, k * .13, Math.PI, 0); c.fill();
+    c.fillStyle = '#222'; c.beginPath(); c.arc(-k * .045, -k * .23, k * .016, 0, 7); c.arc(k * .045, -k * .23, k * .016, 0, 7); c.fill(); c.strokeStyle = '#c0392b'; c.lineWidth = 2; c.beginPath(); c.arc(0, -k * .2, k * .035, .2, Math.PI - .2); c.stroke();
+    c.restore();
+  }
   function ticket(c, cx, y, w, h, t, i, U) {
     var two = I.mode === 2; c.save(); c.translate(cx, y); c.fillStyle = '#fff6dd'; rect(c, -w / 2, -h / 2, w, h, h * .18, '#fff6dd', 4); c.strokeStyle = two ? PCOL[i] : '#c28a4f'; c.lineWidth = 5; c.stroke();
     c.beginPath(); c.arc(-w / 2, 0, h * .09, 0, 7); c.arc(w / 2, 0, h * .09, 0, 7); c.fillStyle = 'rgba(40,20,70,.9)'; c.fill();
@@ -288,7 +318,7 @@
     for (var k = 0; k < n; k++) {
       var sx = -w / 2 + lw + cw * (k + .5), sy = h * .17, done = k < t.s, cur = k === t.s, oc = two ? PCOL[owner(k)] : '#c28a4f', pulse = cur ? 1 + .1 * Math.sin(TV.t * 7) : 1;
       c.save(); c.translate(sx, sy); c.scale(pulse, pulse); ell(c, 0, 0, r, r, done ? '#69db7c' : cur ? '#ffe066' : '#f1ead5', 3); c.strokeStyle = cur ? '#e8590c' : oc; c.lineWidth = cur ? 5 : 3; c.stroke();
-      c.font = Math.round(r * 1.15) + 'px "Apple Color Emoji","Noto Color Emoji",sans-serif'; c.textAlign = 'center'; c.textBaseline = 'middle'; c.globalAlpha = done || cur ? 1 : .55; c.fillText(MV[t.steps[k][2]].icon, 0, 0); c.globalAlpha = 1;
+      c.font = Math.round(r * 1.15) + 'px "Apple Color Emoji","Noto Color Emoji",sans-serif'; c.textAlign = 'center'; c.textBaseline = 'middle'; c.globalAlpha = done || cur ? 1 : .55; poseIcon(c, t.steps[k][2], 0, 0, r * 2.1, cur ? time2() : .4, PCOL[i] || '#1c7ed6'); c.globalAlpha = 1;
       if (done) { c.fillStyle = '#2b8a3e'; c.font = '900 ' + Math.round(r * 1.2) + 'px ' + TV.FONT; c.strokeStyle = '#fff'; c.lineWidth = 4; c.strokeText('✓', r * .5, -r * .5); c.fillText('✓', r * .5, -r * .5); }
       c.restore();
     }
@@ -302,7 +332,7 @@
     if (!pl.present) { c.textAlign = 'center'; c.fillStyle = '#fff'; var m1 = '❓ ' + (two ? 'P' + (i + 1) : '你') + ' 站進畫面'; fit(c, m1, '900', h * .3, w * .9); c.fillText(m1, 0, 0); c.restore(); return; }
     if (!t) { c.textAlign = 'center'; c.fillStyle = '#e7f5ff'; fit(c, '⏳ 等玩具… Waiting', '800', h * .3, w * .9); c.fillText('⏳ 等玩具… Waiting', 0, 0); c.restore(); return; }
     var st = t.steps[t.s], m = MV[st[2]], bump = 1 + I.flash[i] * 1.4;
-    c.save(); c.translate(-w / 2 + h * .62, 0); c.scale(bump, bump); c.font = Math.round(h * .62) + 'px "Apple Color Emoji","Noto Color Emoji",sans-serif'; c.textAlign = 'center'; c.fillText(m.icon, 0, 0); c.restore();
+    c.save(); c.translate(-w / 2 + h * .62, 0); c.scale(bump, bump); poseIcon(c, st[2], 0, 0, h * .95, TV.t, two ? PCOL[i] : '#1c7ed6'); c.restore();
     c.textAlign = 'left'; c.fillStyle = '#fff'; var x0 = -w / 2 + h * 1.15, tm = (two ? 'P' + (i + 1) + ' ' : '') + st[0] + ' · ' + m.zh + ' ' + m.en; fit(c, tm, '900', h * .26, w - h * 1.3); c.fillText(tm, x0, -h * .22);
     var pw = w - h * 1.3, pr = Math.min(h * .12, pw / I.R / 2.4); for (var k = 0; k < I.R; k++) ell(c, x0 + pr + k * (pr * 2.5), h * .02 + pr * .2, pr, pr, k < t.reps ? '#ffd43b' : 'rgba(255,255,255,.25)', 0);
     if (I.hint > 0 || t.s === 0 && t.reps === 0) { c.fillStyle = '#d0ebff'; fit(c, m.how, '700', h * .16, w - h * 1.3); c.fillText(m.how, x0, h * .33); }
@@ -321,7 +351,7 @@
     sleigh(c, L0.sx, L0.sy, U * .3, I.sleigh, time);
     // elves
     for (var e = 0; e < I.mode; e++) { var E = I.elf[e], wt = workToy(e); if (E.x == null) continue; var ex = E.x - U * .13; elf(c, ex, belt - U * .03, U * .28, PCOL[e], E.hop, time + e, !!wt && E.hop > 0);
-      var lt = laneToy(e); if (lt && lt.state === 'build') { c.save(); c.font = Math.round(U * .09) + 'px "Apple Color Emoji","Noto Color Emoji",sans-serif'; c.textAlign = 'center'; c.fillText(MV[lt.steps[lt.s][2]].icon, ex, belt - U * .42 + Math.sin(time * 5) * 4); c.restore(); } }
+      var lt = laneToy(e); if (lt && lt.state === 'build') { } }
     // toys
     I.toys.forEach(function (t) {
       var S = U * .27, f = (t.s + t.reps / I.R) / t.steps.length, grow = .5 + .5 * Math.min(1, f * 1.15), x = t.x, y = belt + H * .004, sc = 1, rot = 0, al = 1;
@@ -344,7 +374,7 @@
       var fx2 = Math.max(U * .16, ex2); rect(c, fx2 - U * .15, belt - U * .36, U * .3, U * .07, U * .035, col, 3); c.save(); c.fillStyle = '#222'; c.textAlign = 'center'; c.textBaseline = 'middle'; c.font = '900 ' + Math.round(U * .045) + 'px ' + TV.FONT; c.fillText(nm + ' 小精靈', fx2, belt - U * .325); c.restore();
       /* what to do, right above the toy being built: tool -> move, with the reps */
       var bx = Math.max(U * .2, Math.min(W - U * .2, wt2.x + U * .3)), by = belt - U * .2; c.save(); c.translate(bx, by); c.scale(pulse * .68, pulse * .68); rect(c, -U * .26, -U * .16, U * .52, U * .32, U * .07, 'rgba(20,16,60,.9)', 5); c.strokeStyle = col; c.lineWidth = 5; c.stroke();
-      c.textAlign = 'center'; c.textBaseline = 'middle'; c.font = Math.round(U * .13) + 'px "Apple Color Emoji","Noto Color Emoji",sans-serif'; c.fillText(stp[3], -U * .14, -U * .05); c.fillText(mv.icon, U * .14, -U * .05); c.fillStyle = '#ffd43b'; c.font = '900 ' + Math.round(U * .06) + 'px ' + TV.FONT; c.fillText('→', 0, -U * .05);
+      c.textAlign = 'center'; c.textBaseline = 'middle'; c.font = Math.round(U * .13) + 'px "Apple Color Emoji","Noto Color Emoji",sans-serif'; c.fillText(stp[3], -U * .14, -U * .05); poseIcon(c, stp[2], U * .14, -U * .03, U * .22, time, col); c.fillStyle = '#ffd43b'; c.font = '900 ' + Math.round(U * .06) + 'px ' + TV.FONT; c.fillText('→', 0, -U * .05);
       c.fillStyle = '#fff'; c.font = '900 ' + Math.round(U * .05) + 'px ' + TV.FONT; c.fillText(mv.zh + ' ' + mv.en, 0, U * .065); for (var rq = 0; rq < I.R; rq++) ell(c, (rq - (I.R - 1) / 2) * U * .06, U * .125, U * .02, U * .02, rq < wt2.reps ? '#ffd43b' : 'rgba(255,255,255,.3)', 0); c.restore();
     }
     // tickets + move panels
