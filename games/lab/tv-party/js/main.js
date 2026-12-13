@@ -63,7 +63,7 @@
   }
   var t0 = 0;
   function record(id, how, stars) { /* auto play record for the next update: sent to the tracker sheet (Progress tab) after each game */
-    try { var g = TV.games[id], cfg = TV.cfg(), o = { v: '2.6', how: how, tier: cfg.name, p: TV.store.mode, sc: g.score, st: stars || 0, sec: Math.round((performance.now() - t0) / 1000), cam: TV.camOK ? 1 : 0, ac: TV.audio.running() ? 1 : 0 }; if (g.stats) { var x = g.stats(), y = {}; for (var k in x) if (k.charAt(0) !== '_') y[k] = x[k]; o.g = y; }
+    try { var g = TV.games[id], cfg = TV.cfg(), o = { v: '2.7', how: how, tier: cfg.name, p: TV.store.mode, sc: g.score, st: stars || 0, sec: Math.round((performance.now() - t0) / 1000), cam: TV.camOK ? 1 : 0, ac: TV.audio.running() ? 1 : 0 }; if (g.stats) { var x = g.stats(), y = {}; for (var k in x) if (k.charAt(0) !== '_') y[k] = x[k]; o.g = y; }
       var d = JSON.stringify(o); if (d.length > 480) d = d.slice(0, 480); if (window.KA && KA.progress) KA.progress({ where: 'tv-party/' + id, pct: (stars || 0) * 33, detail: d }); } catch (e) { }
   }
   TV.record = record;
@@ -88,12 +88,20 @@
     var g = TV.games[cur], cfg = TV.cfg(), s = g.stars(g.score, cfg); setBest(cur, s);
     TV.audio.sfx('win'); TV.cheer(); TV.burst(TV.W / 2, TV.H / 2, 80, { shape: 'star', size: 14, speed: 650, life: 1.6 });
     $('resTitle').innerHTML = zhHTML(g.zh); $('resStars').innerHTML = [0, 1, 2].map(function (i) { return '<i class="' + (i < s ? '' : 'off') + '">⭐</i>'; }).join('');
-    $('resScore').textContent = '⭐ ' + g.score; $('resSplit').innerHTML = splitHTML(g); show('result'); TV.state = 'result'; TV.exitCb = goHub;
+    $('resScore').textContent = '⭐ ' + g.score; $('resSplit').innerHTML = splitHTML(g); show('result'); TV.state = 'result'; TV.exitCb = goHub; buildMore();
     record(cur, 'done', s);
     TV.onFrame = function (dt, c) { g.draw(c); };
   }
-  $('resAgain').addEventListener('click', function () { launch(cur, curMode); });
-  $('resHub').addEventListener('click', goHub);
+  /* v2.7: after a game offer the other games; if nobody picks within 15 s a random other game starts */
+  var NAMES = { kitchen: '🍳 廚房', shadow: '🪞 影子', dragon: '🐲 小龍', bubbles: '🫧 泡泡', sports: '🏅 運動', workshop: '🎄 工坊' }, nextT = 0, nextOn = false;
+  function playOther(id) { nextOn = false; var g = TV.games[id]; cur = id; if (g.modes && g.modes[0]) { curMode = g.modes[0].id; launch(id, curMode); } else launch(id); }
+  function buildMore() {
+    var bx = $('resMore'); bx.innerHTML = ''; ORDER.forEach(function (id) { if (id === cur || !TV.games[id]) return; var b = document.createElement('button'); b.className = 'alt dw'; b.style.minHeight = '56px'; b.style.fontWeight = '900'; b.textContent = NAMES[id] || id; b.onclick = function () { playOther(id); }; bx.appendChild(b); });
+    nextT = 15; nextOn = true; $('resNextT').textContent = '';
+  }
+  setInterval(function () { if (!nextOn) return; if (TV.state !== 'result') { nextOn = false; return; } nextT -= .25; var n = Math.max(0, Math.ceil(nextT)); $('resNextT').textContent = '👇 選別的遊戲，或 ' + n + ' 秒後自動換一個 · Pick another, or a random one starts in ' + n + 's'; if (nextT <= 0) { nextOn = false; var o = ORDER.filter(function (id) { return id !== cur && TV.games[id]; }); playOther(o[Math.floor(Math.random() * o.length)]); } }, 250);
+  $('resAgain').addEventListener('click', function () { nextOn = false; launch(cur, curMode); });
+  $('resHub').addEventListener('click', function () { nextOn = false; goHub(); });
 
   /* ---------- boot ---------- */
   function boot() {

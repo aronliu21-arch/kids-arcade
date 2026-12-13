@@ -53,3 +53,5 @@ h1{margin:0;font-size:clamp(26px,8vh,76px);display:flex;gap:.08em;align-items:ce
 #resAgain.pri{font-size:clamp(24px,6.6vh,52px);min-height:clamp(64px,15vh,112px);padding:0 clamp(26px,6vw,72px);animation:agn 1.2s ease-in-out infinite}
 #resHub.sm{font-size:clamp(14px,3.2vh,26px);min-height:clamp(44px,8vh,64px)}
 @keyframes agn{50%{transform:scale(1.05)}}
+
+#scr-result .row button{min-height:48px}

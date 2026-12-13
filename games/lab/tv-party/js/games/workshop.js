@@ -12,17 +12,17 @@
     wave: { zh: '揮手', en: 'Wave', icon: '👋', how: '舉手左右揮一揮！ Wave side to side!' },
     clap: { zh: '拍手', en: 'Clap', icon: '👏', how: '兩手用力拍一拍！ Clap!' },
     hammer: { zh: '敲敲', en: 'Hammer', icon: '🔨', how: '單手舉高，用力往下敲！ Swing down!' },
-    reach: { zh: '伸手', en: 'Reach', icon: '🧤', how: '手往旁邊用力伸出去！ Reach out!' },
+    reach: { zh: '抓一抓', en: 'Grab', icon: '✋', how: '一隻手臂往旁邊伸長，抓零件！ Stretch one arm out to grab!' },
     jump: { zh: '跳', en: 'Jump', icon: '🦘', how: '用力往上跳！ Jump!' }
   };
   /* step = [zh, en, move, fx emoji] */
   var PACK = ['裝禮盒', 'Gift box', 'jump', '📦'];
   var TOYS = {
     teddy: { zh: '泰迪熊', en: 'Teddy', steps: [['塞棉花', 'Stuff', 'pump', '☁️'], ['縫一縫', 'Sew', 'wave', '🧵'], ['綁蝴蝶結', 'Bow', 'clap', '🎀']] },
-    train: { zh: '小火車', en: 'Train', steps: [['拿零件', 'Grab', 'reach', '⚙️'], ['敲一敲', 'Hammer', 'hammer', '✨'], ['上油漆', 'Paint', 'wave', '🎨'], ['拉汽笛', 'Whistle', 'jump', '🎵']] },
-    robot: { zh: '機器人', en: 'Robot', steps: [['拿零件', 'Grab', 'reach', '⚙️'], ['敲一敲', 'Hammer', 'hammer', '✨'], ['裝電池', 'Battery', 'pump', '⚡'], ['裝眼睛', 'Eyes', 'clap', '👀']] },
+    train: { zh: '小火車', en: 'Train', steps: [['抓零件', 'Grab', 'reach', '⚙️'], ['敲一敲', 'Hammer', 'hammer', '✨'], ['上油漆', 'Paint', 'wave', '🎨'], ['拉汽笛', 'Whistle', 'jump', '🎵']] },
+    robot: { zh: '機器人', en: 'Robot', steps: [['抓零件', 'Grab', 'reach', '⚙️'], ['敲一敲', 'Hammer', 'hammer', '✨'], ['裝電池', 'Battery', 'pump', '⚡'], ['裝眼睛', 'Eyes', 'clap', '👀']] },
     doll: { zh: '娃娃', en: 'Doll / Ball', steps: [['做形狀', 'Shape', 'pump', '✨'], ['裝飾', 'Decorate', 'wave', '⭐'], ['包裝', 'Wrap', 'clap', '🎁']] },
-    dino: { zh: '積木恐龍', en: 'Brick Dino', steps: [['拿積木', 'Grab', 'reach', '🧱'], ['組起來', 'Snap', 'clap', '🧱'], ['上色', 'Paint', 'wave', '🎨']] }
+    dino: { zh: '積木恐龍', en: 'Brick Dino', steps: [['抓積木', 'Grab', 'reach', '🧱'], ['組起來', 'Snap', 'clap', '🧱'], ['上色', 'Paint', 'wave', '🎨']] }
   };
   var KINDS = Object.keys(TOYS);
   function recipe(kind, n) { var s = TOYS[kind].steps.slice(0, n); while (s.length < n) s.push(PACK); return s; }
@@ -228,7 +228,7 @@
   }
 
   /* Gemini art (assets/workshop/*.webp); every use falls back to the drawn stand-ins when a file is missing */
-  var ART = {}; ['bg', 'elf', 'elf2', 'sleigh', 'teddy', 'train', 'robot', 'doll', 'ball', 'dino'].forEach(function (n) { var im = new Image(); im.onload = function () { ART[n] = im; }; im.src = 'assets/workshop/' + n + '.webp?v=2.6'; });
+  var ART = {}; ['bg', 'elf', 'elf2', 'sleigh', 'teddy', 'train', 'robot', 'doll', 'ball', 'dino'].forEach(function (n) { var im = new Image(); im.onload = function () { ART[n] = im; }; im.src = 'assets/workshop/' + n + '.webp?v=2.7'; });
   function art(n) { return ART[n] && ART[n].naturalWidth ? ART[n] : null; }
   function elf(c, x, y, S, col, hop, time, work) {
     var im = art(hop > .3 ? 'elf2' : 'elf'); if (im) { var h = S * 1.2, w = h * im.naturalWidth / im.naturalHeight, up = Math.sin(clamp(hop, 0, 1) * Math.PI) * S * .25; c.save(); c.translate(x, y); c.globalAlpha = .55; ell(c, 0, 0, S * .3, S * .07, col, 0); c.globalAlpha = 1; c.translate(0, -up); c.rotate(work ? Math.sin(time * 16) * .05 : Math.sin(time * 3) * .02); c.drawImage(im, -w / 2, -h, w, h); c.restore(); return; }
@@ -333,8 +333,22 @@
       c.restore();
     });
     I.parts.forEach(function (q) { var k = Math.min(1, q.t / .4), e = k * k, x = q.x0 + (q.tx - q.x0) * e, y = q.y0 + (q.ty - q.y0) * e - Math.sin(k * Math.PI) * U * .25; c.save(); c.globalAlpha = 1 - k * .3; c.font = Math.round(U * (.12 - .05 * k)) + 'px "Apple Color Emoji","Noto Color Emoji",sans-serif'; c.textAlign = 'center'; c.fillText(q.ic, x, y); c.restore(); });
+    // v2.7: who am I + what do I do + where does it happen (tag over each player, big action bubble beside them, arrow to the toy)
+    for (var m = 0; m < I.mode; m++) {
+      var pl = TV.players[m], wt2 = workToy(m); if (!pl.present || !pl.lm) continue; var col = I.mode === 2 ? PCOL[m] : '#ffd43b', pcx = pl.hip ? pl.hip.x : pl.cx, head = pl.lm[0], hy = H * .475, nm = I.mode === 2 ? 'P' + (m + 1) : '你', bob = Math.sin(time * 5) * 5;
+      c.save(); c.translate(pcx, hy + bob); rect(c, -U * .1, -U * .05, U * .2, U * .08, U * .04, col, 3); c.fillStyle = '#222'; c.textAlign = 'center'; c.textBaseline = 'middle'; c.font = '900 ' + Math.round(U * .055) + 'px ' + TV.FONT; c.fillText(nm + ' 👇', 0, -U * .008); c.restore();
+      if (!wt2 || wt2.state !== 'build') continue;
+      var stp = wt2.steps[wt2.s], mv = MV[stp[2]], E2 = I.elf[m], ex2 = (E2 && E2.x != null ? E2.x : wt2.x) - U * .13, pulse = 1 + Math.sin(time * 6) * .05 + I.flash[m] * .2;
+      /* line: this player -> the elf they control */
+      c.save(); c.strokeStyle = col; c.lineWidth = 6; c.setLineDash([12, 10]); c.lineDashOffset = -time * 40; c.beginPath(); c.moveTo(pcx, hy + 30); c.quadraticCurveTo((pcx + ex2) / 2, H * .5, ex2, belt - U * .3); c.stroke(); c.setLineDash([]); c.restore();
+      var fx2 = Math.max(U * .16, ex2); rect(c, fx2 - U * .15, belt - U * .36, U * .3, U * .07, U * .035, col, 3); c.save(); c.fillStyle = '#222'; c.textAlign = 'center'; c.textBaseline = 'middle'; c.font = '900 ' + Math.round(U * .045) + 'px ' + TV.FONT; c.fillText(nm + ' 小精靈', fx2, belt - U * .325); c.restore();
+      /* what to do, right above the toy being built: tool -> move, with the reps */
+      var bx = Math.max(U * .2, Math.min(W - U * .2, wt2.x + U * .3)), by = belt - U * .2; c.save(); c.translate(bx, by); c.scale(pulse * .68, pulse * .68); rect(c, -U * .26, -U * .16, U * .52, U * .32, U * .07, 'rgba(20,16,60,.9)', 5); c.strokeStyle = col; c.lineWidth = 5; c.stroke();
+      c.textAlign = 'center'; c.textBaseline = 'middle'; c.font = Math.round(U * .13) + 'px "Apple Color Emoji","Noto Color Emoji",sans-serif'; c.fillText(stp[3], -U * .14, -U * .05); c.fillText(mv.icon, U * .14, -U * .05); c.fillStyle = '#ffd43b'; c.font = '900 ' + Math.round(U * .06) + 'px ' + TV.FONT; c.fillText('→', 0, -U * .05);
+      c.fillStyle = '#fff'; c.font = '900 ' + Math.round(U * .05) + 'px ' + TV.FONT; c.fillText(mv.zh + ' ' + mv.en, 0, U * .065); for (var rq = 0; rq < I.R; rq++) ell(c, (rq - (I.R - 1) / 2) * U * .06, U * .125, U * .02, U * .02, rq < wt2.reps ? '#ffd43b' : 'rgba(255,255,255,.3)', 0); c.restore();
+    }
     // tickets + move panels
-    var two = I.mode === 2, tw = two ? Math.min(W * .46, U * 1.35) : Math.min(W * .84, U * 1.3), th = tw * (W < H ? .27 : .17), ty = H * .2 + th / 2 + 6, pw = two ? Math.min(W * .46, U * 1.35) : Math.min(W * .84, U * 1.5), ph = U * .24, py = H * .86;
+    var two = I.mode === 2, tw = two ? Math.min(W * .46, U * 1.35) : Math.min(W * .84, U * 1.3), th = tw * (W < H ? .27 : .17) * .85, ty = H * .13 + th / 2 + 6, pw = two ? Math.min(W * .46, U * 1.35) : Math.min(W * .84, U * 1.5), ph = U * .24, py = H * .86;
     for (var i = 0; i < I.mode; i++) { var cxp = two ? W * (i ? .75 : .25) : W / 2, lt2 = laneToy(i); ticket(c, cxp, ty, tw, th, lt2, i, U); panel(c, cxp, py, pw, ph, i, workToy(i)); }
     if (I.intro > 0) {
       c.save(); c.fillStyle = 'rgba(10,15,50,.6)'; c.fillRect(0, 0, W, H); c.textAlign = 'center'; c.textBaseline = 'middle'; c.lineJoin = 'round'; c.strokeStyle = 'rgba(0,0,0,.6)'; c.lineWidth = 10;

@@ -3,6 +3,11 @@
 Format: `YYYY-MM-DD | AI | game (folder) | version | what changed | tested how`
 Entries before 2026-12-08 are a rough reconstruction from Claude chat summaries; the current versions are in GAMES.md and the exact history is in `git log`.
 
+## 2026-12-13 · TV Party v2.7 · Claude
+
+- Result screen now offers the other 5 games as buttons; if nobody picks within 15 s a random other game starts. Again and Hub stay.
+- Santa's Workshop clarity: each player gets a coloured P1/P2 tag on their body, a dashed line to the elf they control (tagged 小精靈), and a bubble beside the toy showing tool -> move with reps. Smaller order ticket so heads show. 'Reach' renamed 'Grab' (抓一抓 ✋, 抓零件/抓積木).
+
 ## 2026-12-13 · TV Party v2.6 · Claude
 
 - Sports Party: cute drawn balls. Kick: a glowing soccer ball on the ground with 'kick me'. Shoot/throw: a ball crate beside you and a ball in your hands.
