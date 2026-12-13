@@ -451,7 +451,8 @@
   /* mirrored camera ghost + aura */
   TV.drawCam = function (c, alpha) {
     if (!TV.camOK || vid.readyState < 2) return;
-    c.save(); c.globalAlpha = alpha == null ? .5 : alpha; c.translate(TV.W, 0); c.scale(-1, 1); c.drawImage(vid, 0, 0, TV.W, TV.H); c.restore();
+    if (alpha == null || alpha < .8) return; /* v2.5: no faint full-room video behind the game (it overlapped the art); the kids are cut out instead */
+    c.save(); c.globalAlpha = alpha; c.translate(TV.W, 0); c.scale(-1, 1); c.drawImage(vid, 0, 0, TV.W, TV.H); c.restore();
   };
   /* v1.5: the kids themselves (camera cut-out through the segmentation mask, or a cartoon kid when there is no camera) wearing a costume, never a stick figure */
   var cutC = [null, null];
@@ -515,6 +516,7 @@
     c.restore();
   };
   TV.drawAura = function (c) {
+    var cutAny = false, hasP = false;
     TV.players.forEach(function (p, i) {
       if (!p.present || !p.lm) return; var col = i ? '#ff78be' : '#5adcff', done = false;
       if (p.mask && TV.camOK) {
@@ -522,10 +524,12 @@
         var k = cutout(p, i); if (k) { c.save(); c.translate(TV.W, 0); c.scale(-1, 1); c.drawImage(k, 0, 0, TV.W, TV.H); c.restore(); done = true; }
       }
       /* v2.1: with a real camera show only the kid (cut-out or the camera picture), nothing drawn on top; the cartoon kid + costume is only for no-camera play */
-      if (TV.camOK && !TV.forceSim) return;
+      if (TV.camOK && !TV.forceSim) { hasP = true; if (done) cutAny = true; return; }
       if (!done) TV.drawKid(c, p, i);
       TV.drawCostume(c, p, i);
     });
+    /* v2.5: if no kid cut-out is available (mask missing), show the live camera picture so the kids always see themselves */
+    if (hasP && !cutAny) { c.save(); c.translate(TV.W, 0); c.scale(-1, 1); c.globalAlpha = .85; if (vid.readyState >= 2) c.drawImage(vid, 0, 0, TV.W, TV.H); c.restore(); }
     /* v1.9: too close to the camera (or arms lost) -> tell them to step back */
     var close = TV.camOK && !TV.forceSim && TV.players.some(function (p) { return p.present && !p.dummy && p.lm && Math.abs(p.lm[11].x - p.lm[12].x) > TV.W * .45; });
     if (close) { var W = TV.W, H = TV.H, bw = Math.min(W * .8, 760), bh = H * .13, bx = (W - bw) / 2, by = H * .42 + Math.sin(TV.t * 6) * 4; c.save(); c.globalAlpha = .93; c.fillStyle = '#e8590c'; TV.rr(c, bx, by, bw, bh, bh / 2); c.fill(); c.strokeStyle = '#fff'; c.lineWidth = 5; c.stroke(); c.globalAlpha = 1; c.fillStyle = '#fff'; c.textAlign = 'center'; c.textBaseline = 'middle'; c.font = '900 ' + Math.round(bh * .42) + 'px ' + TV.FONT; c.fillText('👣 往後站一點！Step back!', W / 2, by + bh * .5); c.restore(); }
@@ -615,9 +619,11 @@
       fx.restore();
     }
     (TV.cursorsNow || []).forEach(function (c) {
-      fx.save(); fx.translate(c.x, c.y); fx.fillStyle = c.p ? 'rgba(255,120,190,.85)' : 'rgba(90,220,255,.85)'; fx.beginPath(); fx.arc(0, 0, 18 + Math.sin(TV.t * 8) * 2, 0, 7); fx.fill();
-      fx.strokeStyle = '#fff'; fx.lineWidth = 3; fx.stroke();
-      if (c.pct) { fx.strokeStyle = '#ffd43b'; fx.lineWidth = 5; fx.beginPath(); fx.arc(0, 0, 24, -Math.PI / 2, -Math.PI / 2 + 2 * Math.PI * c.pct); fx.stroke(); } fx.restore();
+      /* v2.5: ONE cursor, always gold: a big gold ball with a white rim; the white ring fills while you hold still on a button */
+      fx.save(); fx.translate(c.x, c.y); var pr = 30 + Math.sin(TV.t * 8) * 2;
+      fx.fillStyle = 'rgba(255,196,0,.95)'; fx.beginPath(); fx.arc(0, 0, pr, 0, 7); fx.fill();
+      fx.strokeStyle = '#fff'; fx.lineWidth = 6; fx.stroke(); fx.fillStyle = '#fff'; fx.beginPath(); fx.arc(0, 0, 7, 0, 7); fx.fill();
+      if (c.pct) { fx.strokeStyle = '#fff'; fx.lineWidth = 9; fx.beginPath(); fx.arc(0, 0, pr + 12, -Math.PI / 2, -Math.PI / 2 + 2 * Math.PI * c.pct); fx.stroke(); } fx.restore();
     });
     if (TV.state !== 'game') TV.cursorsNow = TV.cursorsNow || [];
   };

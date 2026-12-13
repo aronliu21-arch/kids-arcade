@@ -228,7 +228,7 @@
   }
 
   /* Gemini art (assets/workshop/*.webp); every use falls back to the drawn stand-ins when a file is missing */
-  var ART = {}; ['bg', 'elf', 'elf2', 'sleigh', 'teddy', 'train', 'robot', 'doll', 'ball', 'dino'].forEach(function (n) { var im = new Image(); im.onload = function () { ART[n] = im; }; im.src = 'assets/workshop/' + n + '.webp?v=2.4'; });
+  var ART = {}; ['bg', 'elf', 'elf2', 'sleigh', 'teddy', 'train', 'robot', 'doll', 'ball', 'dino'].forEach(function (n) { var im = new Image(); im.onload = function () { ART[n] = im; }; im.src = 'assets/workshop/' + n + '.webp?v=2.5'; });
   function art(n) { return ART[n] && ART[n].naturalWidth ? ART[n] : null; }
   function elf(c, x, y, S, col, hop, time, work) {
     var im = art(hop > .3 ? 'elf2' : 'elf'); if (im) { var h = S * 1.2, w = h * im.naturalWidth / im.naturalHeight, up = Math.sin(clamp(hop, 0, 1) * Math.PI) * S * .25; c.save(); c.translate(x, y); c.globalAlpha = .55; ell(c, 0, 0, S * .3, S * .07, col, 0); c.globalAlpha = 1; c.translate(0, -up); c.rotate(work ? Math.sin(time * 16) * .05 : Math.sin(time * 3) * .02); c.drawImage(im, -w / 2, -h, w, h); c.restore(); return; }

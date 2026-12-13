@@ -3,6 +3,12 @@
 Format: `YYYY-MM-DD | AI | game (folder) | version | what changed | tested how`
 Entries before 2026-12-08 are a rough reconstruction from Claude chat summaries; the current versions are in GAMES.md and the exact history is in `git log`.
 
+## 2026-12-13 · TV Party v2.5 · Claude
+
+- Removed the faint full-room camera layer behind the games and menu (it overlapped the art). Only the kids are shown.
+- If no kid cut-out is available, the live camera picture is shown instead so the kids always see themselves in games.
+- One hand cursor, always gold, bigger, with a white fill ring.
+
 ## 2026-12-13 · TV Party v2.4 · Claude
 
 - The real kid (camera cut-out through the segmentation mask) is now shown in front of the menu (hub, calibration, result): drawn on the overlay layer above the buttons at 80% opacity, so they can see themselves reach for a game. In games the cut-out was already used (v1.5).
