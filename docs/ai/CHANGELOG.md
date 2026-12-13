@@ -3,6 +3,12 @@
 Format: `YYYY-MM-DD | AI | game (folder) | version | what changed | tested how`
 Entries before 2026-12-08 are a rough reconstruction from Claude chat summaries; the current versions are in GAMES.md and the exact history is in `git log`.
 
+## 2026-12-13 · Spell Battle v5.22 · Codex
+
+- Revive checks for one wrist on each side of the face before the Shield check when a partner is down. Brief tracking gaps preserve the 2.5-second hold, the progress ring appears by the rescuer, and copied reports count pose revives.
+- In 3P, health bars follow the tracked players' head positions with spacing if players stand close. On mouse or tap, bars use the three player positions.
+- Simulated Revive, Shield and Lightning, 3P rescue, and bar placement at the four target sizes and the reported 1600×851 browser size.
+
 ## 2026-12-13 · TV Party v2.2 · Claude
 
 - Fix: hub/calibration hand selection. A 15 s log recorded in the parent's real Chrome and webcam showed the hand cursor jumping across the whole screen (886,850 → 974,435 → 488,717 → 1303,707 → 0,293 in about 4 s) and only appearing in 6 of 72 samples, so it could never rest on a button for the 1.05 s dwell. Changes: about 1.6x lower cursor gain (x and y), stronger smoothing (.45 → .28), buttons within 36 px of the cursor count as hit, and a 0.4 s grace when tracking drops. Unit check: cursor rises evenly with hand height at close and far distance.

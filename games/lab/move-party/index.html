@@ -59,12 +59,14 @@ h1{margin:0;font-size:clamp(26px,8vh,64px);display:flex;gap:.08em;align-items:ce
 .mode-choices{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px;width:min(550px,100%)}
 #start .mode-choices button{white-space:nowrap;min-height:48px;font-size:clamp(13px,2.2vw,23px);padding:0 8px}
 #mv[data-count="1"] #life1,#mv:not([data-count="3"]) #life2,#mv:not([data-count="3"]) .d2,#mv[data-count="1"] .d1{display:none}
-#mv #life2{position:absolute;--player:#8be49c;width:clamp(88px,14vw,210px);left:50%;transform:translateX(-50%);top:-39px}
+#mv[data-count="3"] .mvc{grid-template-rows:repeat(5,minmax(0,1fr))}
+#mv[data-count="3"] .life{position:fixed;transform:translateX(-50%);width:clamp(88px,12vw,172px);z-index:1}
+#mv #life2{--player:#8be49c}
 #mv[data-count="1"] .mr.team{visibility:hidden}
 #mv[data-count="1"] .mvc.r{grid-template-rows:repeat(5,minmax(0,1fr))}
 #cb[data-count="1"] .cbr:nth-child(n+2),#cb[data-count="2"] .cbr:nth-child(3),#cb[data-count="1"] [data-a="summon"],#cb[data-count="1"] [data-a="santa"]{display:none}
 #cb.on[data-count="3"] ~ #skipT{bottom:180px}
-@media(max-width:500px),(max-height:420px){#cb.on[data-count="3"] ~ #skipT{bottom:124px}#mv #life2{top:-27px}}
+@media(max-width:500px),(max-height:420px){#cb.on[data-count="3"] ~ #skipT{bottom:124px}}
 .d2{background:#51cf66}
 
 #cb .gap{width:14px}
@@ -169,7 +171,7 @@ button.handTarget{outline:4px solid #ffe066;outline-offset:3px}
 <div class="scr on" id="start">
   <h1><span class="zh">法<span class="zy">ㄈㄚˇ</span></span><span class="zh">術<span class="zy">ㄕㄨˋ</span></span><span class="zh">大<span class="zy">ㄉㄚˋ</span></span><span class="zh">戰<span class="zy">ㄓㄢˋ</span></span></h1>
   <div class="sub">⚔️ Spell Battle</div>
-  <div class="tips" id="battleTips">站遠一點，讓全身都在畫面裡！擺姿勢放法術，打敗小妖怪和魔王！<br>Step back so the camera sees your whole body. Strike poses to cast spells and beat the boss!<br><small>🙆 Revive = hands on head 2.5 s (or shoot the ❤️) · Hold a pose longer = charged +25%<br>Chromecast: Chrome menu → Cast → Cast tab</small></div>
+  <div class="tips" id="battleTips">站遠一點，讓全身都在畫面裡！擺姿勢放法術，打敗小妖怪和魔王！<br>Step back so the camera sees your whole body. Strike poses to cast spells and beat the boss!<br><small>🙆 Revive = hands beside ears 2.5 s (or shoot the ❤️) · Hold a pose longer = charged +25%<br>Chromecast: Chrome menu → Cast → Cast tab</small></div>
   <div id="posegrid" aria-label="Spell poses"></div>
   <div class="phonetip">📱 Phone: lean it against something at kid height, step back about 6 ft, whole body in view. 手機靠穩，退後約兩公尺。</div>
   <div id="status"></div>
@@ -199,7 +201,7 @@ button.handTarget{outline:4px solid #ffe066;outline-offset:3px}
 <button class="alt" id="handToggle" type="button" hidden>✋ 手勢選單 · Hand controls</button>
 <div id="handHint" hidden>放下手，再舉手停住選擇；也可點滑鼠<br>Lower, raise and hold to select, or click.</div>
 <div id="handCursor" aria-hidden="true" hidden>✋</div>
-<div id="kaVer" data-v="5.21" data-d="2026-12-13">v5.21 · 2026-12-13</div>
+<div id="kaVer" data-v="5.22" data-d="2026-12-13">v5.22 · 2026-12-13</div>
 <script>(function(){var e=document.getElementById('kaVer');function go(){setTimeout(function(){if(e)e.style.display='none';},400);removeEventListener('pointerdown',go,true);}addEventListener('pointerdown',go,true);})();</script>
 <script src="../../../kit.js"></script>
 <script src="../../../voice.js"></script>
@@ -263,7 +265,7 @@ function buildReport(){
     var b=T.bt, boss=S.bt&&S.bt.boss;
     L.push((S.bt.solo?"Milo Solo":S.bt.sl.length+"P Level "+S.bt.level)+" | Battle: "+b.res+" | reached "+b.reach+" | kills "+b.kills+" | crits "+b.crits+" | tutorial "+b.tut+(boss?" | boss HP "+Math.max(0,boss.hp)+"/"+boss.hpMax:""));
     L.push("Casts Players: fire "+b.casts.join("/")+" | lightning "+b.castsL.join("/")+" | wind "+b.castsW.join("/")+" | summon "+b.castsS.join("/")+" | ice "+b.nc.ice.join("/")+" | meteor "+b.nc.meteor.join("/")+" | quake "+b.nc.quake.join("/")+" | heal "+b.nc.leaf.join("/")+" | Santa "+b.santas+" team");
-    L.push("Defense Players: hits "+b.hits.join("/")+" | blocks "+b.blocksByPlayer.join("/")+" | shield seconds "+b.shS.map(function(x){return Math.round(x);}).join("/")+" | heal at full hearts "+b.healFull.join("/")+" | revives "+b.rev+" team | charged "+b.chg.join("/"));
+    L.push("Defense Players: hits "+b.hits.join("/")+" | blocks "+b.blocksByPlayer.join("/")+" | shield seconds "+b.shS.map(function(x){return Math.round(x);}).join("/")+" | heal at full hearts "+b.healFull.join("/")+" | revives "+b.rev+" team ("+(b.revPose||0)+" pose) | charged "+b.chg.join("/"));
     if(T.mode==="camera")L.push("Pose frames Players: fire "+b.fireF.join("/")+" | shield "+b.shF.join("/")+" | lightning "+b.lightF.join("/")+" | wind "+b.windF.join("/")+" | summon "+b.sumF.join("/")+" | ice "+b.nf.ice.join("/")+" | meteor "+b.nf.meteor.join("/")+" | quake "+b.nf.quake.join("/")+" | heal "+b.nf.leaf.join("/")+" ("+T.frames+" tracked frames)");
   }
   if(T.bt&&T.bt.impacts&&T.bt.impacts.length)L.push("Recent damage: "+T.bt.impacts.join(", "));
@@ -665,7 +667,7 @@ var SVGI={
   wind:SVG0+'<circle cx="30" cy="22" r="7"/><path d="M30 30v26M30 56l-9 20M30 56l9 20M30 36h-24M30 36h24"/><path d="M3 50q4 -4 8 0t8 0M41 50q4 -4 8 0t8 0M3 62q4 -4 8 0t8 0M41 62q4 -4 8 0t8 0" stroke="#4dabf7" stroke-width="2.5"/></svg>',
   summon:'<svg width="52" height="44" viewBox="0 0 90 88" fill="none" stroke="#fff" stroke-width="4" stroke-linecap="round" style="vertical-align:middle"><circle cx="24" cy="22" r="7"/><circle cx="66" cy="22" r="7"/><path d="M24 29v26M66 29v26M24 55l-7 19M24 55l7 19M66 55l-7 19M66 55l7 19"/><path d="M24 36h17M66 36h-17"/><path d="M24 36L12 12M66 36L78 12"/><circle cx="12" cy="10" r="3.2" fill="#fff" stroke="none"/><circle cx="78" cy="10" r="3.2" fill="#fff" stroke="none"/><circle cx="45" cy="36" r="5" fill="#ffd43b" stroke="#f08c00" stroke-width="3"/><path d="M45 24v-5M37 27l-3-3M53 27l3-3" stroke="#ffd43b" stroke-width="3"/><g fill="#fff" stroke="none" font-size="11" font-weight="700" text-anchor="middle" font-family="sans-serif"><text x="24" y="87">P1</text><text x="66" y="87">P2</text></g></svg>'};
 SVGI.rescue=SVG0+'<circle cx="30" cy="23" r="7"/><path d="M30 32v24m0 0-10 19m10-19 10 19M29 36 10 42 19 24m12 12 19 6-9-18"/><circle cx="19" cy="24" r="3" fill="#ff9acb" stroke="#ff9acb"/><circle cx="41" cy="24" r="3" fill="#ff9acb" stroke="#ff9acb"/></svg>';
-$("reviveCue").innerHTML=SVGI.rescue+'雙手放臉旁 · Hands beside your face<br>維持 2.5 秒 · Hold 2.5s';
+$("reviveCue").innerHTML=SVGI.rescue+'雙手放耳旁 · One hand beside each ear<br>維持 2.5 秒 · Hold 2.5s';
 SVGI.santa='<svg width="52" height="44" viewBox="0 0 90 88" fill="none" stroke="#fff" stroke-width="4" stroke-linecap="round" style="vertical-align:middle"><circle cx="24" cy="30" r="7"/><circle cx="66" cy="30" r="7"/><path d="M24 37v26M66 37v26M24 63l-7 18M24 63l7 18M66 63l-7 18M66 63l7 18"/><path d="M24 44L45 20M66 44L45 20"/><path d="M24 44l-10 18M66 44l10 18"/><path d="M38 14l7-12 7 12z" fill="#e03131" stroke="#e03131" stroke-width="2"/><circle cx="45" cy="3" r="3" fill="#fff" stroke="none"/><g fill="#fff" stroke="none" font-size="11" font-weight="700" text-anchor="middle" font-family="sans-serif"><text x="24" y="87">P1</text><text x="66" y="87">P2</text></g></svg>';
 SVGI.ice=SVG0+'<circle cx="30" cy="22" r="7"/><path d="M30 30v26M30 56l-9 20M30 56l9 20M30 36h-20M30 36l9 22"/><path d="M10 28v16M3 36h14M5 30l10 12M15 30l-10 12" stroke="#74c0fc" stroke-width="2.5"/></svg>';
 SVGI.meteor=SVG0+'<circle cx="30" cy="30" r="7"/><path d="M30 38v22M30 60l-9 18M30 60l9 18M30 44l-9 18M30 44l14-20"/><circle cx="50" cy="10" r="6" fill="#ff922b" stroke="#e8590c" stroke-width="2.5"/><path d="M45 14l-6 8" stroke="#ffd43b" stroke-width="2.5"/></svg>';
@@ -715,6 +717,7 @@ function initKind(kind){
   T.kind="battle";T.bt={res:"-",reach:"w1",kills:0,casts:perPlayer(),castsL:perPlayer(),castsW:perPlayer(),hits:perPlayer(),blocks:0,blocksByPlayer:perPlayer(),healFull:perPlayer(),santas:0,shS:perPlayer(),fireF:perPlayer(),shF:perPlayer(),lightF:perPlayer(),windF:perPlayer(),sumF:perPlayer(),castsS:perPlayer(),nc:{ice:perPlayer(),meteor:perPlayer(),quake:perPlayer(),leaf:perPlayer()},nf:{ice:perPlayer(),meteor:perPlayer(),quake:perPlayer(),leaf:perPlayer()},chg:perPlayer(),rev:0,tracked:perPlayer(),phaseSecs:[0,0,0,0],bossBlastHits:perPlayer(),bossBlastBlocks:perPlayer(),synergies:0,tut:"off",crits:0};
   {S.bt=newBT(count);S.bt.solo=kind==="solo";if(S.bt.solo)S.bt.level=1;
     $("mv").dataset.count=count;$("cb").dataset.count=count;
+    if(count!==3)[0,1].forEach(function(si){var el=$("life"+si);el.style.left="";el.style.top="";});
     $("mv").classList.toggle("solo",S.bt.solo);$("soloTap").classList.toggle("on",S.bt.solo);
     $("life0").firstElementChild.textContent=S.bt.solo?"Milo":"P1";
     S.mv=KEYS.map(function(k){var r=document.querySelector('#mv .mr[data-k="'+k+'"]');return Array.from({length:count},function(_,i){return r.querySelector(".d"+i);});});
@@ -977,6 +980,17 @@ function trackHeal(B,slot,si,pose,dt){
   slot.hh=Math.min(HEAL_HOLD,slot.hh+dt);
   if(slot.hh>=HEAL_HOLD){slot.healLatched=true;castLeaf(si);}
 }
+var REVIVE_HOLD=2.5, REVIVE_GAP=.22;
+function revivePose(left,right,faceX,faceY,shoulders,torso){
+  if(!left||!right)return false;
+  var minX=shoulders*.22,maxX=shoulders*1.12;
+  var high=faceY-torso*.43,low=faceY+torso*.42;
+  var outerLeft=left.x<right.x?left:right;
+  var outerRight=outerLeft===left?right:left;
+  return outerLeft.x>=faceX-maxX&&outerLeft.x<=faceX-minX&&
+    outerRight.x>=faceX+minX&&outerRight.x<=faceX+maxX&&
+    [outerLeft,outerRight].every(function(w){return w.y>=high&&w.y<=low;});
+}
 function spells(pi,p,dt){
   var si=S.slotMap[pi];if(si==null||si<0||!S.bt)return;
   var s=S.bt.sl[si],ok=function(i){return p[i]&&p[i].v>.5;},okw=function(i){return p[i]&&p[i].v>.3;};
@@ -985,20 +999,23 @@ function spells(pi,p,dt){
   s.act=true;s.last=performance.now();
   var sw=Math.max(20,dist(p[11],p[12])),shY=(p[11].y+p[12].y)/2,hipY=(ok(23)&&ok(24))?(p[23].y+p[24].y)/2:shY+sw*1.3,torso=Math.max(20,hipY-shY);
   var noseY=okw(0)?p[0].y:shY-torso*.4,pose="";
-  s.x=(p[11].x+p[12].x)/2;s.y=shY+torso*.3;s.sw=sw;s.tor=torso;s.wl=okw(15)?p[15]:null;s.wr=okw(16)?p[16]:null;s.ny=noseY;
+  s.x=(p[11].x+p[12].x)/2;s.y=shY+torso*.3;s.sw=sw;s.tor=torso;s.wl=okw(15)?p[15]:null;s.wr=okw(16)?p[16]:null;s.ny=noseY;s.headX=okw(0)?p[0].x:s.x;
   if(S.bt.ph==="bossintro"||S.bt.ph==="warmup")return;
-  var pk=S.bt.sl.findIndex(function(o,oi){return oi!==si&&o.ko;});if(pk!==s.reviveTarget){s.rh=0;s.reviveTarget=pk;}
+  var pk=S.bt.sl.findIndex(function(o,oi){return oi!==si&&o.ko;});
+  if(pk!==s.reviveTarget){s.rh=0;s.reviveGap=0;s.reviveTarget=pk;}
+  var rescue=pk>=0&&!s.ko&&revivePose(s.wl,s.wr,s.headX,noseY,sw,torso);
   // Lightning: each arm up (wrist clearly above the nose, or, if the wrist is out of frame, the elbow above the nose) and roughly above its own shoulder
   var up=function(w,e,sh){if(okw(w)&&p[w].y<noseY-.25*torso&&Math.abs(p[w].x-p[sh].x)<1.1*sw)return true;
     if(!okw(w)&&okw(e)&&p[e].y<noseY-.1*torso&&Math.abs(p[e].x-p[sh].x)<1.1*sw)return true;return false;};
-  var lp=up(15,13,11)&&up(16,14,12);
+  var lp=!rescue&&up(15,13,11)&&up(16,14,12);
   if(lp){pose="light";if(!(okw(15)&&okw(16))){s.hx=s.x;s.hy=noseY-.6*torso;}}
   if(okw(15)&&okw(16)){var wy=(p[15].y+p[16].y)/2,wd=dist(p[15],p[16]);s.hx=(p[15].x+p[16].x)/2;s.hy=wy;
     var arms=sideArmPose(p[15],p[16],p[11],p[12],s.x,sw,torso),
         sp=!lp&&wd<1.18*sw&&wy>noseY-.48*torso&&wy<shY+.32*torso&&Math.abs(s.hx-s.x)<.6*sw&&Math.abs(p[15].y-p[16].y)<.75*torso,
-        fp=wd<.8*sw&&wy>shY+.3*torso&&wy<shY+2*torso,
-        hd=!lp&&wd>=1.0*sw&&wd<=1.7*sw&&p[15].y>noseY-.2*torso&&p[15].y<noseY+.35*torso&&p[16].y>noseY-.2*torso&&p[16].y<noseY+.35*torso;
-    if(!lp)pose=healPose(p,s.x,shY,hipY,sw,torso)?"leaf":arms|| (sp?"shield":fp?"fire":(hd&&pk>=0)?"rescue":"");}
+        fp=wd<.8*sw&&wy>shY+.3*torso&&wy<shY+2*torso;
+    if(!lp&&!rescue)pose=healPose(p,s.x,shY,hipY,sw,torso)?"leaf":arms||(sp?"shield":fp?"fire":"");
+  }
+  if(rescue)pose="rescue";
   // Remaining poses: Meteor = one arm straight up, other down. Quake = both arms out low (a wide upside-down V). Heal = hands on hips with elbows out.
   if(!pose){var wl=okw(15)?p[15]:null,wr=okw(16)?p[16]:null,cxm=s.x,
     dnL=function(w){return !w||(w.y>shY+.65*torso&&Math.abs(w.x-cxm)<1.0*sw);},
@@ -1019,7 +1036,13 @@ function spells(pi,p,dt){
       if(s[f]>=1.5&&s[c]<=0&&okc(s,k))fn(si,true);}
     else{var switchedSides=(k==="wind"&&pose==="ice")||(k==="ice"&&pose==="wind");
       if(!switchedSides&&s.pp===k&&live&&s[f]>=th&&s[c]<=0&&okc(s,k))fn(si,false);s[f]=0;}});
-  if(pose==="rescue"&&live&&pk>=0){s.rh+=dt;if(s.rh>=2.5){s.rh=0;revive(pk,1,si);}}else s.rh=Math.max(0,s.rh-dt*2);
+  if(rescue){
+    s.reviveGap=0;s.rh+=dt;
+    if(s.rh>=REVIVE_HOLD){s.rh=0;T.bt.revPose=(T.bt.revPose||0)+1;revive(pk,1,si);}
+  }else{
+    s.reviveGap=(s.reviveGap||0)+dt;
+    if(s.reviveGap>=REVIVE_GAP)s.rh=0;
+  }
   if(pose!==s.pp)s.hintd=0;
   s.pp=pose;
   trackShieldPose(S.bt,s,pose==="shield",dt);
@@ -1253,7 +1276,7 @@ function hurt(si,x,y,source){
   impacts.push("P"+(si+1)+" "+(source||"test")+" "+Math.round(B.t)+"s");
   if(impacts.length>8)impacts.shift();
   S.calls.push({txt:"P"+(si+1)+" −♥  "+reason,x:s.x||x,y:(s.y||y)-40,t:1.65,c:"#ffaaaa",big:1});
-  if(s.hp<=0){s.ko=true;s.shield=false;s.shieldUntil=0;s.fh=s.lh=s.wh=0;say("💤 P"+(si+1)+" down! Partner: 🙆 hands on head 2.5 s or shoot ❤️");}}
+  if(s.hp<=0){s.ko=true;s.shield=false;s.shieldUntil=0;s.fh=s.lh=s.wh=0;say("💤 P"+(si+1)+" down! Partner: 🙆 hands beside ears 2.5 s or shoot ❤️");}}
 function targetSlot(x){var B=S.bt,best=-1,bd=1e9;B.sl.forEach(function(s,si){if(s.ko||!isPres(s))return;var d=Math.abs(s.x-x);if(d<bd){bd=d;best=si;}});return best;}
 function shootOrb(e,si,kind){
   var B=S.bt;
@@ -1431,7 +1454,7 @@ function updBT(dt){
   B.sl.forEach(function(s,si){
     s.cd=Math.max(0,s.cd-dt);s.cdL=Math.max(0,s.cdL-dt);s.cdW=Math.max(0,s.cdW-dt);s.cdS=Math.max(0,s.cdS-dt);s.sup=Math.max(0,(s.sup||0)-dt);s.cdI=Math.max(0,s.cdI-dt);s.cdM=Math.max(0,s.cdM-dt);s.cdQ=Math.max(0,s.cdQ-dt);s.cdH=Math.max(0,s.cdH-dt);s.inv=Math.max(0,s.inv-dt);
     if(!S.camOK){s.act=true;s.x=W*(.5+(si-(B.sl.length-1)/2)*.40);s.y=H*.74;s.hx=s.x;s.hy=s.y+H*.05;s.sw=Math.max(40,Math.min(W,H)*.14);s.tor=s.sw*1.2;if(s.mouseSh){activateShield(B,s);s.sh+=dt;}else s.sh=0;}
-    else if(!isPres(s)){s.fh=s.lh=s.wh=0;s.sh=0;s.pose="";s.soloHold=0;s.soloPrevious="";trackHeal(B,s,si,"",dt);}
+    else if(!isPres(s)){s.fh=s.lh=s.wh=s.rh=0;s.sh=0;s.pose="";s.soloHold=0;s.soloPrevious="";trackHeal(B,s,si,"",dt);}
     s.shield=!s.ko&&B.t<(s.shieldUntil||0);
     if(s.shield)T.bt.shS[si]+=dt;
     if(S.mv)KEYS.forEach(function(k,ki){S.mv[ki][si].style.opacity=(s.pose===k||(k==="shield"&&s.shield))?1:.18;});});
@@ -1955,7 +1978,8 @@ function drawBT(t){
     if(bs){cx.beginPath();cx.arc(bs.x,bs.y,bs.r*(1.1+bk*3.2),0,6.283);cx.lineWidth=8;cx.strokeStyle="rgba(255,80,80,"+(1-bk*.6)+")";cx.stroke();}}
   // player badges above the head: P1/P2 plus the pose the camera sees right now
   S.players.forEach(function(p,pi){var si=S.slotMap[pi];if(si==null||si<0||!p[0]||p[0].v<.3)return;var s=B.sl[si],sw=s.sw||80,bx=p[0].x,by=Math.max(70,p[0].y-sw*.7);
-    var txt=(B.solo?"Milo":"P"+(si+1))+(s.pose?" "+PEMO[s.pose]:"");cx.font="800 "+fs+"px system-ui";var tw=cx.measureText(txt).width+22;
+    if(B.sl.length===3&&!s.pose)return;
+    var txt=B.sl.length===3?PEMO[s.pose]:(B.solo?"Milo":"P"+(si+1))+(s.pose?" "+PEMO[s.pose]:"");cx.font="800 "+fs+"px system-ui";var tw=cx.measureText(txt).width+22;
     cx.fillStyle=COLORS[si];cx.beginPath();cx.roundRect(bx-tw/2,by-fs*.8,tw,fs*1.6,fs*.8);cx.fill();cx.fillStyle="#fff";cx.textAlign="center";cx.textBaseline="middle";cx.fillText(txt,bx,by);});
   B.sl.forEach(function(s,si){if(!s.act&&S.camOK)return;if(!isPres(s))return;
     if(s.shield)sart("shield",s.x,s.y,Math.max(80,s.sw*1.9),.8,t*.25);
@@ -1980,13 +2004,13 @@ function drawBT(t){
   B.sl.forEach(function(q,qi){
     var o=B.sl[q.reviveTarget];
     if(!(q.rh>0&&o&&o.ko))return;
-    var ey=o.y-o.tor*.9,qy=q.y-q.tor*.7,progress=Math.min(1,q.rh/2.5);
+    var ey=o.y-o.tor*.9,qy=q.y-q.tor*.7,progress=Math.min(1,q.rh/REVIVE_HOLD);
     cx.save();cx.lineCap="round";cx.lineWidth=5;
     cx.strokeStyle="rgba(255,216,126,"+(.35+progress*.55)+")";
     cx.beginPath();cx.moveTo(q.x,qy);
     cx.quadraticCurveTo((q.x+o.x)/2,Math.min(qy,ey)-Math.min(H*.12,60),o.x,ey);cx.stroke();
     cx.restore();
-    spellArc(o.x,ey,46,progress,"#ffe4a1");
+    spellArc(q.headX||q.x,q.ny||qy,Math.max(34,Math.min(65,q.sw*.7)),progress,"#ffe4a1");
   });
   if(B.tm>0&&S.camOK&&B.teamPair){var ta=B.sl[B.teamPair[0]],tb=B.sl[B.teamPair[1]];cx.beginPath();cx.arc((ta.x+tb.x)/2,(ta.y+tb.y)/2-ta.tor*.3,50,-1.5708,-1.5708+6.283*Math.min(1,B.tm/.6));cx.lineWidth=10;cx.strokeStyle="#ffd43b";cx.stroke();}
   B.hearts.forEach(function(h){var bob=Math.sin(t*4)*8;cx.save();cx.shadowColor="#ff6b9d";cx.shadowBlur=30;cx.font=(fs*2.6)+"px system-ui";cx.textAlign="center";cx.textBaseline="middle";cx.fillText("❤️",h.x,h.y+bob);cx.restore();cx.font="800 "+(fs*.8)+"px system-ui";cx.fillStyle="#fff";cx.textAlign="center";cx.textBaseline="middle";cx.fillText("🔥 shoot!",h.x,h.y+bob+fs*1.8);});
@@ -2074,7 +2098,23 @@ function drawBT(t){
 }
 function mvCard(k){return '<div class="mr'+(k==="summon"||k==="santa"?" team":"")+'" data-k="'+k+'">'+SVGI[k]+'<div class="mt"><b>'+SPELLS[k].nm+'</b> <span class="mn" lang="zh-Hant">'+SPELLS[k].zh.map(function(z){return z[0];}).join("")+'</span></div><span class="dd"><i class="d0"></i><i class="d1"></i><i class="d2"></i></span></div>';}
 function lifeCard(si){return '<div class="life" id="life'+si+'" role="meter" aria-label="Player '+(si+1)+' health" aria-valuemin="0" aria-valuemax="3"><span>P'+(si+1)+'</span><span class="life-track" aria-hidden="true"><i>♥</i><i>♥</i><i>♥</i></span><span class="life-count"></span></div>';}
+function positionThreeLives(B){
+  var width=Math.max(88,Math.min(172,W*.12)),half=width/2,edge=10;
+  var cards=B.sl.map(function(slot,si){
+    var hasHead=S.camOK&&Number.isFinite(slot.ny)&&Number.isFinite(slot.headX);
+    var x=hasHead?slot.headX:!S.camOK&&slot.x?slot.x:W*(si+1)/4;
+    var top=hasHead?slot.ny-slot.sw*.7-51:Math.min(H*.23,112);
+    return {el:$("life"+si),x:Math.max(half+edge,Math.min(W-half-edge,x)),top:Math.max(50,top)};
+  }).sort(function(a,b){return a.x-b.x;});
+  var spacing=Math.min(width+7,(W-width-2*edge)/2);
+  for(var i=1;i<cards.length;i++)cards[i].x=Math.max(cards[i].x,cards[i-1].x+spacing);
+  cards[2].x=Math.min(cards[2].x,W-half-edge);
+  for(var i=1;i>=0;i--)cards[i].x=Math.min(cards[i].x,cards[i+1].x-spacing);
+  cards.forEach(function(c){c.el.style.left=c.x+"px";c.el.style.top=c.top+"px";});
+}
 function renderLife(){
+  if(S.bt.sl.length===3)positionThreeLives(S.bt);
+
   S.bt.sl.forEach(function(slot,si){
     var card=$("life"+si),hp=Math.max(0,Math.min(3,slot.hp));
     if(card.dataset.hp===String(hp))return;
