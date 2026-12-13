@@ -3,6 +3,11 @@
 Format: `YYYY-MM-DD | AI | game (folder) | version | what changed | tested how`
 Entries before 2026-12-08 are a rough reconstruction from Claude chat summaries; the current versions are in GAMES.md and the exact history is in `git log`.
 
+## 2026-12-13 · TV Party v2.2 · Claude
+
+- Fix: hub/calibration hand selection. A 15 s log recorded in the parent's real Chrome and webcam showed the hand cursor jumping across the whole screen (886,850 → 974,435 → 488,717 → 1303,707 → 0,293 in about 4 s) and only appearing in 6 of 72 samples, so it could never rest on a button for the 1.05 s dwell. Changes: about 1.6x lower cursor gain (x and y), stronger smoothing (.45 → .28), buttons within 36 px of the cursor count as hit, and a 0.4 s grace when tracking drops. Unit check: cursor rises evenly with hand height at close and far distance.
+- Not tested: parent's hand on the hub after the fix.
+
 ## 2026-12-13 · TV Party v2.1 · Claude
 
 - With a real camera the kid is shown on their own: no cartoon face/body, no costume on top (parent: looked weird). Cut-out in games, camera picture on hub. Cartoon kid + costume remain only for no-camera play.

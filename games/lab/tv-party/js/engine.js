@@ -561,8 +561,8 @@
       [15, 16].forEach(function (k) {
         var hand = p.lm[k], shoulder = p.lm[k - 4], reach = (shoulder.y - hand.y) / H;
         if (hand.v < .55 || reach <= 0 || (best && reach <= best.reach)) return;
-        best = { x: clamp(W * .5 + (hand.x - (l.x + r.x) / 2) * W / (2 * Math.max(.19 * W, sh * 1.62)), 0, W - 1),
-          y: clamp(H + (hand.y - (l.y + r.y) / 2 + .036 * H) * H / Math.max(.22 * H, sh / W * H * 1.82), 0, H - 1), p: i, k: k, reach: reach };
+        best = { x: clamp(W * .5 + (hand.x - (l.x + r.x) / 2) * W / (2 * Math.max(.3 * W, sh * 2.6)), 0, W - 1),
+          y: clamp(H + (hand.y - (l.y + r.y) / 2 + .036 * H) * H / Math.max(.4 * H, sh / W * H * 3.2), 0, H - 1), p: i, k: k, reach: reach };
       });
     });
     return best ? [best] : [];
@@ -570,11 +570,13 @@
   function updateDwell(dt) {
     if (TV.state === 'game' || !TV.camOK || TV.forceSim) { TV.resetDwell(); return; }
     var hand = TV.cursors()[0], prev = dwell.cursor;
-    if (!hand) { clearTarget(); dwell.cursor = null; dwell.lock = false; TV.cursorsNow = []; return; }
-    if (prev && prev.p === hand.p && prev.k === hand.k) { hand.x = lerp(prev.x, hand.x, .45); hand.y = lerp(prev.y, hand.y, .45); } else clearTarget();
+    if (!hand) { dwell.miss = (dwell.miss || 0) + dt; if (dwell.el && dwell.miss < .4) return; clearTarget(); dwell.cursor = null; dwell.lock = false; TV.cursorsNow = []; return; }
+    dwell.miss = 0;
+    if (prev && prev.p === hand.p && prev.k === hand.k) { hand.x = lerp(prev.x, hand.x, .28); hand.y = lerp(prev.y, hand.y, .28); } else clearTarget();
     dwell.cursor = hand; TV.cursorsNow = [hand];
     if (dwell.lock || TV.t < dwell.skip) return;
     var node = document.elementFromPoint(hand.x, hand.y), hot = node && node.closest('.scr.on button.dw:not(:disabled)');
+    if (!hot) { var bd = 1e9; document.querySelectorAll('.scr.on button.dw:not(:disabled)').forEach(function (b) { var rc = b.getBoundingClientRect(), dx = Math.max(rc.left - hand.x, 0, hand.x - rc.right), dy = Math.max(rc.top - hand.y, 0, hand.y - rc.bottom), d = Math.hypot(dx, dy); if (d < 36 && d < bd) { bd = d; hot = b; } }); }
     if (dwell.el !== hot) { clearTarget(); dwell.el = hot; }
     if (!hot) return;
     dwell.t += dt; var pct = clamp(dwell.t / 1.05, 0, 1);
