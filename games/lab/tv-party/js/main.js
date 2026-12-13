@@ -1,7 +1,7 @@
 /* TV Party — screen flow: boot -> calibration -> hub -> (mode) -> game -> result */
 (function () {
   var TV = window.TV, $ = function (id) { return document.getElementById(id); };
-  var ORDER = ['kitchen', 'shadow', 'dragon', 'bubbles', 'sports'], cur = null, curMode = null, left = 0, total = 60, over = 0;
+  var ORDER = ['kitchen', 'shadow', 'dragon', 'bubbles', 'sports', 'workshop'], cur = null, curMode = null, left = 0, total = 60, over = 0;
   function zyIn(z) { var m = /^(.*?)([ˊˇˋ˙])$/.exec(z); return m ? '<span class="zl">' + m[1] + '</span><span class="zt">' + m[2] + '</span>' : '<span class="zl">' + z + '</span>'; }
   function zhHTML(a) { return a.map(function (c) { return '<span class="zh">' + c[0] + '<span class="zy">' + zyIn(c[1]) + '</span></span>'; }).join(''); }
   var TITLE = [['電', 'ㄉㄧㄢˋ'], ['視', 'ㄕˋ'], ['派', 'ㄆㄞˋ'], ['對', 'ㄉㄨㄟˋ']];
@@ -63,7 +63,7 @@
   }
   var t0 = 0;
   function record(id, how, stars) { /* auto play record for the next update: sent to the tracker sheet (Progress tab) after each game */
-    try { var g = TV.games[id], cfg = TV.cfg(), o = { v: '1.3', how: how, tier: cfg.name, p: TV.store.mode, sc: g.score, st: stars || 0, sec: Math.round((performance.now() - t0) / 1000), cam: TV.camOK ? 1 : 0, ac: TV.audio.running() ? 1 : 0 }; if (g.stats) { var x = g.stats(), y = {}; for (var k in x) if (k.charAt(0) !== '_') y[k] = x[k]; o.g = y; }
+    try { var g = TV.games[id], cfg = TV.cfg(), o = { v: '1.4', how: how, tier: cfg.name, p: TV.store.mode, sc: g.score, st: stars || 0, sec: Math.round((performance.now() - t0) / 1000), cam: TV.camOK ? 1 : 0, ac: TV.audio.running() ? 1 : 0 }; if (g.stats) { var x = g.stats(), y = {}; for (var k in x) if (k.charAt(0) !== '_') y[k] = x[k]; o.g = y; }
       var d = JSON.stringify(o); if (d.length > 480) d = d.slice(0, 480); if (window.KA && KA.progress) KA.progress({ where: 'tv-party/' + id, pct: (stars || 0) * 33, detail: d }); } catch (e) { }
   }
   TV.record = record;

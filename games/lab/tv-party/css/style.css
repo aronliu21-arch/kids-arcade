@@ -22,7 +22,7 @@ h1{margin:0;font-size:clamp(26px,8vh,76px);display:flex;gap:.08em;align-items:ce
 .badge small{font-size:.32em;font-weight:700;opacity:.9}
 .badge.on{background:#fcc419;color:#3b2a00;border-color:#fff;box-shadow:0 0 0 5px rgba(252,196,25,.4),0 6px 0 rgba(0,0,0,.3)}
 .hubtop{display:flex;gap:clamp(10px,3vw,40px);align-items:center;justify-content:center;flex-wrap:wrap}
-.cards{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:clamp(8px,1.6vw,22px);width:min(98vw,1500px)}
+.cards{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:clamp(8px,1.6vw,22px);width:min(98vw,1500px)}
 .card{background:linear-gradient(#fff8e1,#ffe3a3);color:#4a2c00;border-radius:26px;border:5px solid #c28a4f;box-shadow:0 8px 0 rgba(0,0,0,.35),inset 0 0 0 3px #fff3;display:flex;flex-direction:column;align-items:center;justify-content:space-between;padding:clamp(6px,1.4vh,14px) 6px;gap:4px;font-weight:900;min-height:clamp(150px,36vh,330px)}
 .card canvas{width:min(100%,clamp(70px,20vh,200px));aspect-ratio:1;pointer-events:none}
 .card .t{font-size:clamp(15px,3.6vh,34px);display:flex;gap:.04em;flex-wrap:wrap;justify-content:center}

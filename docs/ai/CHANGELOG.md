@@ -5,6 +5,15 @@ Entries before 2026-12-08 are a rough reconstruction from Claude chat summaries;
 
 2026-12-12 | ChatGPT | Guess Together (games/lab/guess-together/) | v1.0 | Tester Phase 1 only, 60 illustrated cards and shared stars. Menu v1.53. | Node 60-turn test
 
+## 2026-12-13 · TV Party v1.4 · Claude
+
+- New 6th mini-game 聖誕工坊 Santa's Workshop (games/lab/tv-party/js/games/workshop.js), thin v1.0 with procedural drawn stand-ins (Gemini art later): elves build toys on a conveyor belt, an order ticket shows a check per step, each step needs one body move (pump, wave, clap, hammer, reach, jump).
+- Toys: teddy (stuff, sew, bow), train (grab, hammer, paint, whistle), robot (grab, hammer, battery, eyes), doll or ball (shape, decorate, wrap), Brick Dino (grab, snap, paint). Tiers: Milo 2 steps and 3 reps, Lucas 3 steps and 4 reps, Nora 4 steps and 5 reps with 44 s timed orders ("來不及了！" and the toy falls off the belt). Toys with fewer steps than the tier get a final "裝禮盒 Gift box" jump step.
+- 1P does every station; 2P: P1 left half, P2 right half, the toy is handed across the belt (new toy enters as soon as P1's lane is empty, so the two work in parallel). Done toy: pop + ribbon + bow, then flies into the sleigh (sleigh fills with gifts).
+- Reuses engine.js TV.hit / TV.miss combo (every rep is a hit, a finished toy is a big hit, near-misses for jump, pump, hammer and reach, expiry breaks the combo) and g.split for the P1/P2 result chips. Move detectors reuse the Sports Party logic: jump, shoot (pump), throw speed (hammer), plus new wave-flip, clap-close and reach-extend.
+- Hub now has 6 cards (grid 6 columns); version badge, offline list and play-record version bumped to 1.4. Mouse/keys fallback without camera: F or click = P1 rep, J = P2 rep.
+- Tested headless only: every tier in 1P and 2P, six detectors fed synthetic landmarks at all three tiers, timed-order loss, hub/result no-scroll check and play screenshots at 1280x800, 1180x820, 393x660 and 750x340. Not tested with the real camera, real TV cast audio or real motion.
+
 ## 2026-12-13 · Spell Battle v5.19 · Codex
 
 - Practice Level 1 opens with 12 seconds of protection. Co-op enemies now show a charge countdown and target line before a breach can damage a player. Heart-loss callouts and copied reports identify the damage source.

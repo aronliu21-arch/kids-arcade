@@ -15,6 +15,7 @@
   fb('dragon-egg', '🥚'); fb('dragon-baby', '🐲'); fb('dragon-crystal', '⭐'); fb('dragon-cloud', '☁️', { emojis: ['☁️', '⛈️'] }); fb('dragon-ring', '⭕');
   fb('bubble-pop', '🫧'); fb('bubble-splat', '💦'); fb('bubble-puff', '☁️');
   fb('jungle-animals', '🐸', { emojis: ['🦜', '🐸', '🐒', '🦥'] }); fb('jungle-notes', '🎵');
+  fb('workshop-elf', '🧝');
   bg('bg-hub', 'bg-hub.webp', '#2b2f6b', '#7a3fa8');
   bg('bg-kitchen', 'bg-kitchen.webp', '#ffd8a8', '#f08c5b');
   bg('bg-temple', 'bg-temple.webp', '#1b3a3a', '#0c1f2b');
