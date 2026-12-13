@@ -144,6 +144,7 @@ main{max-width:1200px;margin:0 auto;padding:28px 18px 40px}
 }
 .slot{position:relative;display:flex;flex-direction:column}
 .slot>.cart{flex:1}
+.gver{color:inherit;background:rgba(128,128,128,.25);border-radius:999px;padding:1px 7px}
 .upd{display:block;text-align:center;font-size:.75rem;font-weight:700;color:var(--muted);margin-top:6px}
 .fav{
   position:absolute;top:8px;right:8px;z-index:2;
@@ -459,10 +460,21 @@ let UPD = {}; try { UPD = JSON.parse(localStorage.getItem("ka.updated") || "{}")
       if (location.hash.slice(1) === "tester") renderGrid("tester"); return; } catch (e) {}
   }
 })();
+let VER = {}; try { VER = JSON.parse(localStorage.getItem("ka.versions") || "{}"); } catch (e) {}
+(async () => {
+  for (const u of ["https://raw.githubusercontent.com/aronliu21-arch/kids-arcade/main/versions.json?t=" + Date.now(), "versions.json?t=" + Date.now()]) {
+    try { const r = await fetch(u, {cache: "no-store"}); if (!r.ok) continue; VER = await r.json();
+      try { localStorage.setItem("ka.versions", JSON.stringify(VER)); } catch (e) {}
+      if (location.hash.slice(1) === "tester") renderGrid("tester"); return; } catch (e) {}
+  }
+})();
 const updTime = g => Date.parse(UPD[g.url] || "") || 0;
-function updLabel(g){ const t = updTime(g); if (!t) return ""; const d = new Date(t), now = new Date();
-  const day = d.toDateString() === now.toDateString() ? "Today 今天" : d.toLocaleDateString([], {month:"short", day:"numeric"});
-  return `<span class="upd">🕒 ${day} ${d.toLocaleTimeString([], {hour:"numeric", minute:"2-digit"})}</span>`; }
+function updLabel(g){ const t = updTime(g), v = VER[g.url]; if (!t && !v) return ""; let s = "";
+  if (t) { const d = new Date(t), now = new Date();
+    const day = d.toDateString() === now.toDateString() ? "Today 今天" : d.toLocaleDateString([], {month:"short", day:"numeric"});
+    s = `🕒 ${day} ${d.toLocaleTimeString([], {hour:"numeric", minute:"2-digit"})}`; }
+  if (v) s += (s ? " · " : "") + `<b class="gver">v${String(v).replace(/[<>&]/g, "")}</b>`;
+  return `<span class="upd">${s}</span>`; }
 function renderGrid(kid){
   const favs = new Set(loadFavs(kid));
   const games = new Map(GAMES.filter(g => g.kids.includes(kid)).reverse().map(g => [g.url, g]));
@@ -519,7 +531,7 @@ setTimeout(check,1500);})();
 </html>
 
 <!-- version badge: bump data-v on every update -->
-<div id="kaVer" data-v="1.53" data-d="2026-12-12" style="position:fixed;left:8px;bottom:6px;z-index:2147483000;pointer-events:none;font:700 11px/1.2 system-ui,sans-serif;color:#000;opacity:.7;background:#fffc;padding:3px 8px;font-size:12px;border-radius:999px">v1.53 · 2026-12-12</div>
+<div id="kaVer" data-v="1.54" data-d="2026-12-13" style="position:fixed;left:8px;bottom:6px;z-index:2147483000;pointer-events:none;font:700 11px/1.2 system-ui,sans-serif;color:#000;opacity:.7;background:#fffc;padding:3px 8px;font-size:12px;border-radius:999px">v1.54 · 2026-12-13</div>
 <!-- update check: the Home Screen app has no reload button, so look for a newer menu and offer it -->
 <button id="kaRefresh" type="button" aria-label="Check for updates" style="position:fixed;right:10px;bottom:8px;z-index:2147483000;width:44px;height:44px;border-radius:50%;border:2px solid #1b1f3b;background:#fff;font-size:22px;line-height:1;box-shadow:0 2px 0 #1b1f3b;cursor:pointer">↻</button>
 <div id="kaNew" hidden style="position:fixed;left:50%;transform:translateX(-50%);bottom:12px;z-index:2147483001;background:#2b8a3e;color:#fff;font:800 15px/1.3 system-ui,sans-serif;padding:12px 18px;border-radius:999px;box-shadow:0 4px 0 #1b1f3b;cursor:pointer">新版本!點這裡更新 · New version — tap to update</div>

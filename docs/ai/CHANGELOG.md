@@ -3,6 +3,10 @@
 Format: `YYYY-MM-DD | AI | game (folder) | version | what changed | tested how`
 Entries before 2026-12-08 are a rough reconstruction from Claude chat summaries; the current versions are in GAMES.md and the exact history is in `git log`.
 
+## 2026-12-13 · Arcade menu v1.54 · Claude
+
+- Tester game cards now show each game's version (e.g. v3.1) next to the last-updated time. New `versions.json` is written by `tools/stamp-updated.py` (bot workflow updated) from each game's version badge.
+
 ## 2026-12-13 · TV Party v3.1 · Claude
 
 - Players now always show: if the person cut-out comes out empty, the game shows the live camera picture instead of nothing.

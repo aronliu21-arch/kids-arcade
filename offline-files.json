@@ -1190,6 +1190,7 @@
 "sw.js",
 "tracker.js",
 "updated.json",
+"versions.json",
 "voice.js",
 "https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js",
 "https://fonts.googleapis.com/css2?family=Bangers&display=swap",

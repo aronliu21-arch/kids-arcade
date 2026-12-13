@@ -144,3 +144,5 @@ Append one line per request: `date | AI | game | request | outcome/version`. Dat
 - 2026-12-13 · TV Party Sports Party: replace stick-figure coach and emoji; build the whole game with Gemini art, fully frame-animated, not pictures floating around.
 
 - 2026-12-13 · TV Party: players not visible in Dragon game, cannot see where hands are, home button does not work with a mouse click.
+
+- 2026-12-13 · Arcade menu: show each game's version on its game tab (card).
