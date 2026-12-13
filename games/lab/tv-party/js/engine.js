@@ -574,10 +574,12 @@
       var l = p.lm[11], r = p.lm[12], sh = Math.abs(l.x - r.x);
       if (Math.min(l.v, r.v) < .5) return;
       [15, 16].forEach(function (k) {
-        var hand = p.lm[k], shoulder = p.lm[k - 4], reach = (shoulder.y - hand.y) / H;
-        if (hand.v < .55 || reach <= 0 || (best && reach <= best.reach)) return;
-        best = { x: clamp(W * .5 + (hand.x - (l.x + r.x) / 2) * W / (2 * Math.max(.24 * W, sh * 2.1)), 0, W - 1),
-          y: clamp(H + (hand.y - (l.y + r.y) / 2 + .036 * H) * H / Math.max(.28 * H, sh / W * H * 2.2), 0, H - 1), p: i, k: k, reach: reach };
+        var hand = p.lm[k], hip = p.lm[k + 8], reach = (hip.y - hand.y) / H;
+        if (hand.v < .55 || reach <= .03 || (best && reach <= best.reach)) return;
+        /* v3.5: the cursor sits ON the palm (wrist + fingertips averaged), exactly where the kid sees their own hand on the screen */
+        var f1 = p.lm[k + 4], f2 = p.lm[k + 2], px = hand.x, py = hand.y, n = 1;
+        if (f1 && f1.v > .3) { px += f1.x; py += f1.y; n++; } if (f2 && f2.v > .3) { px += f2.x; py += f2.y; n++; }
+        best = { x: clamp(px / n, 0, W - 1), y: clamp(py / n, 0, H - 1), p: i, k: k, reach: reach };
       });
     });
     return best ? [best] : [];
@@ -587,7 +589,7 @@
     var hand = TV.cursors()[0], prev = dwell.cursor;
     if (!hand) { dwell.miss = (dwell.miss || 0) + dt; if (dwell.el && dwell.miss < .4) return; clearTarget(); dwell.cursor = null; dwell.lock = false; TV.cursorsNow = []; return; }
     dwell.miss = 0;
-    if (prev && prev.p === hand.p && prev.k === hand.k) { hand.x = lerp(prev.x, hand.x, .28); hand.y = lerp(prev.y, hand.y, .28); } else clearTarget();
+    if (prev && prev.p === hand.p && prev.k === hand.k) { hand.x = lerp(prev.x, hand.x, .55); hand.y = lerp(prev.y, hand.y, .55); } else clearTarget();
     dwell.cursor = hand; TV.cursorsNow = [hand];
     if (dwell.lock || TV.t < dwell.skip) return;
     var node = document.elementFromPoint(hand.x, hand.y), hot = node && node.closest('.scr.on button.dw:not(:disabled)');
