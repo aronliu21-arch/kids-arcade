@@ -3,6 +3,12 @@
 Format: `YYYY-MM-DD | AI | game (folder) | version | what changed | tested how`
 Entries before 2026-12-08 are a rough reconstruction from Claude chat summaries; the current versions are in GAMES.md and the exact history is in `git log`.
 
+## 2026-12-13 · TV Party v2.4 · Claude
+
+- The real kid (camera cut-out through the segmentation mask) is now shown in front of the menu (hub, calibration, result): drawn on the overlay layer above the buttons at 80% opacity, so they can see themselves reach for a game. In games the cut-out was already used (v1.5).
+- Segmentation masks are on all the time again. The v1.8 theory (masks slow tracking) was wrong: the v2.0 recording showed fresh tracking with masks on; the cursor problem was gain.
+- Tested with a fake camera in a headless browser. Not tested: real camera frame rate.
+
 ## 2026-12-13 · Spell Battle v5.22 · Codex
 
 - Revive checks for one wrist on each side of the face before the Shield check when a partner is down. Brief tracking gaps preserve the 2.5-second hold, the progress ring appears by the rescuer, and copied reports count pose revives.

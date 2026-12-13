@@ -426,7 +426,8 @@
   };
   addEventListener('pagehide', TV.stopCamera);
   addEventListener('pageshow', function (event) { if (event.persisted && !TV.forceSim) TV.startCamera(); });
-  TV.setMask = function (on) { /* v1.8: masks (kid cut-out) only while a game runs; off on hub and calibration so hand tracking stays fast */ try { if (landmarker) landmarker.setOptions({ outputSegmentationMasks: !!on }); } catch (e) { } TV.wantMask = !!on; };
+  TV.wantMask = true; /* v2.4: masks always on (the v1.8 theory that masks slow tracking was wrong: the cursor problem was gain). Kid cut-out is used in games and in front of the menu. */
+  TV.setMask = function (on) { TV.wantMask = true; try { if (landmarker) landmarker.setOptions({ outputSegmentationMasks: true }); } catch (e) { } };
   function maskToCanvas(m, idx) {
     var w = m.width, h = m.height, arr, f32 = true;
     try { arr = m.getAsFloat32Array(); } catch (e) { arr = m.getAsUint8Array(); f32 = false; }
@@ -593,6 +594,11 @@
   }
   TV.drawOverlay = function () {
     var W = TV.W, H = TV.H; fx.clearRect(0, 0, W, H);
+    /* v2.4: on the menu the real kid is drawn in FRONT of the buttons (this layer sits above the HTML menu) so they can see themselves reach for a game */
+    if (TV.state !== 'game' && TV.camOK && !TV.forceSim) TV.players.forEach(function (p, i) {
+      if (!p.present || !p.mask) return; var k = cutout(p, i); if (!k) return;
+      fx.save(); fx.globalAlpha = .8; fx.translate(W, 0); fx.scale(-1, 1); fx.drawImage(k, 0, 0, W, H); fx.restore();
+    });
     if (TV.state === 'game' || TV.state === 'result') {
       [[W * .06, H * .08], [W * .94, H * .08]].forEach(function (c) {
         fx.save(); fx.translate(c[0], c[1]); fx.globalAlpha = .55 + ex.p * .45; fx.fillStyle = 'rgba(0,0,0,.35)'; fx.beginPath(); fx.arc(0, 0, 34, 0, 7); fx.fill();

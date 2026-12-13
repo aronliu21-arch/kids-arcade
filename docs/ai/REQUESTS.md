@@ -128,3 +128,5 @@ Append one line per request: `date | AI | game | request | outcome/version`. Dat
 - 2026-12-13 · TV Party: hide the stick/face in front of the kids, just show the kid. Hand selection on the hub menu still does not work (v1.8); asked to record 15 s of the start for debugging.
 
 - 2026-12-13 · Spell Battle: hands beside the face did not revive reliably in the 3P camera playtest, and P2 was in the center while their hearts were on the right.
+
+- 2026-12-13 · TV Party: add the real person live image to the game; show the person in front of the menu to select a game.
