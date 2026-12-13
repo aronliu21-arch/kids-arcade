@@ -3,6 +3,12 @@
 Format: `YYYY-MM-DD | AI | game (folder) | version | what changed | tested how`
 Entries before 2026-12-08 are a rough reconstruction from Claude chat summaries; the current versions are in GAMES.md and the exact history is in `git log`.
 
+## 2026-12-13 · TV Party v2.6 · Claude
+
+- Sports Party: cute drawn balls. Kick: a glowing soccer ball on the ground with 'kick me'. Shoot/throw: a ball crate beside you and a ball in your hands.
+- Swim: ocean scene with a shark chasing you; swim strokes push it back, it never hurts.
+- Jump: logs, rocks and cones slide in to jump over. Bike: a real bike with spinning wheels on a scrolling road.
+
 ## 2026-12-13 · TV Party v2.5 · Claude
 
 - Removed the faint full-room camera layer behind the games and menu (it overlapped the art). Only the kids are shown.

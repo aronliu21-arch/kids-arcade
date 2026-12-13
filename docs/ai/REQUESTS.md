@@ -132,3 +132,5 @@ Append one line per request: `date | AI | game | request | outcome/version`. Dat
 - 2026-12-13 · TV Party: add the real person live image to the game; show the person in front of the menu to select a game.
 
 - 2026-12-13 · TV Party: images overlap, separate them; gold cursor is the one to select with; real person not visible during games.
+
+- 2026-12-13 · TV Party Sports: cuter graphics, visible balls to kick/pick up, shark chase for swim, obstacles for jump, improve bike.
