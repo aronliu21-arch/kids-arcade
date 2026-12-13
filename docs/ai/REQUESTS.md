@@ -107,3 +107,5 @@ Append one line per request: `date | AI | game | request | outcome/version`. Dat
 - 2026-12-13 · Spell Battle: carry forward all spell animation upgrades discussed, make ten summons possible, and let each damaging spell be drawn for the critical bonus.
 
 | 2026-12-13 | Claude | TV Party | Thin update: combo SFX and meter, stronger hit juice and "almost" near-miss, result screen P1/P2 split with bigger Again, looser sports thresholds for Milo and Lucas | v1.3 (v1.2 was already used by Dot) |
+
+- 2026-12-13 · Spell Battle: follow up on QA reporting unexplained early Practice heart loss, hard-to-read hit feedback, and a short Milo lesson success beat.

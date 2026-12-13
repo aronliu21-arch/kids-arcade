@@ -5,6 +5,12 @@ Entries before 2026-12-08 are a rough reconstruction from Claude chat summaries;
 
 2026-12-12 | ChatGPT | Guess Together (games/lab/guess-together/) | v1.0 | Tester Phase 1 only, 60 illustrated cards and shared stars. Menu v1.53. | Node 60-turn test
 
+## 2026-12-13 · Spell Battle v5.19 · Codex
+
+- Practice Level 1 opens with 12 seconds of protection. Co-op enemies now show a charge countdown and target line before a breach can damage a player. Heart-loss callouts and copied reports identify the damage source.
+- Increased damage and block readability, added Solo punch feedback, and held successful Solo pose cards for two seconds.
+- Muted simulation verified the opening Fireball, grace timer, charge timing, Shield, freeze, kill cancellation, and the existing summon and critical pools. Real camera and TV play remain untested.
+
 ## 2026-12-13 · Spell Battle v5.18 · Codex
 
 - Added a critical Fire Dragon animation, hand-origin Lightning, a Summon seal and lunge, Meteor target and ember rings, traveling Quake cracks, Heal charge and pulses, and a golden Revive link and restoration effect.
