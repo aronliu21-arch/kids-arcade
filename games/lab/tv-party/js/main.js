@@ -44,14 +44,14 @@
     var n = TV.players.filter(function (p) { return p.present; }).length, full = TV.players.some(function (p) { return p.present && p.lm && p.lm[0].y > H * .05 && p.lm[27].y < H * .98 && p.lm[28].y < H * .98; });
     $('calChk').innerHTML = '<span class="' + (TV.camOK ? 'ok' : '') + '">📷 ' + (TV.camState === 'loading' ? '載入中…' : TV.camOK ? '攝影機 OK' : '沒有攝影機') + '</span><span class="' + (n ? 'ok' : '') + '">🧍 ' + n + '</span><span class="' + (full ? 'ok' : '') + '">📏 全身</span>';
     $('calMsg').textContent = TV.camOK ? (n ? '舉手停住或點選 · Raise and hold, or click' : '站到中間… · Step into view') : '允許攝影機，或直接點選 · Allow camera, or click to continue';
-    if (TV.camOK) TV.drawAura(c); if (n) TV.handSparkles(0);
+    TV.drawAura(c); if (n) TV.handSparkles(0);
   }
 
   /* ---------- hub frame ---------- */
   function frameHub(dt, c) {
     TV.drawBG(c, 'bg-hub'); if (TV.camOK) TV.drawCam(c, .35);
     thumbs.forEach(function (t) { t.sp.update(dt); var x = t.cv.getContext('2d'); x.clearRect(0, 0, 200, 200); t.sp.draw(x, 100, 190, 170, { bottom: true }); });
-    if (TV.camOK) TV.drawAura(c);
+    TV.drawAura(c);
   }
   function goHub() { if (cur && TV.state === 'game' && !over) record(cur, 'quit', 0); cur = null; show('hub'); TV.setMask(false); buildHub(); TV.onFrame = frameHub; TV.exitCb = null; if (!goHub.said) { goHub.said = 1; TV.say('選一個遊戲，用手指一指！', { force: true }); } }
 
@@ -63,7 +63,7 @@
   }
   var t0 = 0;
   function record(id, how, stars) { /* auto play record for the next update: sent to the tracker sheet (Progress tab) after each game */
-    try { var g = TV.games[id], cfg = TV.cfg(), o = { v: '1.6', how: how, tier: cfg.name, p: TV.store.mode, sc: g.score, st: stars || 0, sec: Math.round((performance.now() - t0) / 1000), cam: TV.camOK ? 1 : 0, ac: TV.audio.running() ? 1 : 0 }; if (g.stats) { var x = g.stats(), y = {}; for (var k in x) if (k.charAt(0) !== '_') y[k] = x[k]; o.g = y; }
+    try { var g = TV.games[id], cfg = TV.cfg(), o = { v: '1.7', how: how, tier: cfg.name, p: TV.store.mode, sc: g.score, st: stars || 0, sec: Math.round((performance.now() - t0) / 1000), cam: TV.camOK ? 1 : 0, ac: TV.audio.running() ? 1 : 0 }; if (g.stats) { var x = g.stats(), y = {}; for (var k in x) if (k.charAt(0) !== '_') y[k] = x[k]; o.g = y; }
       var d = JSON.stringify(o); if (d.length > 480) d = d.slice(0, 480); if (window.KA && KA.progress) KA.progress({ where: 'tv-party/' + id, pct: (stars || 0) * 33, detail: d }); } catch (e) { }
   }
   TV.record = record;

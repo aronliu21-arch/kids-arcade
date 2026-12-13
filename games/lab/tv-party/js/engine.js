@@ -481,15 +481,34 @@
   };
   /* cartoon kid used when there is no camera cut-out (mouse/keys mode, or before the first mask arrives) */
   TV.drawKid = function (c, p, i) {
-    var lm = p.lm, sh = Math.max(40, p.sh), shirt = i ? '#e64980' : '#1c7ed6', skin = '#ffd8a8'; c.save();
-    TV.drawFigure(c, lm, sh * .3, shirt, .01);
-    c.fillStyle = skin; [15, 16].forEach(function (k) { c.beginPath(); c.arc(lm[k].x, lm[k].y, sh * .15, 0, 7); c.fill(); });
-    c.fillStyle = '#343a40'; [27, 28].forEach(function (k) { c.beginPath(); c.ellipse(lm[k].x, lm[k].y + sh * .05, sh * .2, sh * .1, 0, 0, 7); c.fill(); });
-    var hx = lm[0].x, hy = lm[0].y; c.fillStyle = '#2b2118'; c.beginPath(); c.arc(hx, hy - sh * .02, sh * .34, Math.PI, 0); c.lineTo(hx + sh * .34, hy + sh * .05); c.lineTo(hx - sh * .34, hy + sh * .05); c.closePath(); c.fill();
-    c.fillStyle = skin; c.beginPath(); c.ellipse(hx, hy + sh * .06, sh * .3, sh * .32, 0, 0, 7); c.fill();
-    c.fillStyle = '#2d1a10'; c.beginPath(); c.arc(hx - sh * .1, hy + sh * .03, sh * .035, 0, 7); c.arc(hx + sh * .1, hy + sh * .03, sh * .035, 0, 7); c.fill();
-    c.fillStyle = 'rgba(255,100,100,.45)'; c.beginPath(); c.arc(hx - sh * .18, hy + sh * .12, sh * .05, 0, 7); c.arc(hx + sh * .18, hy + sh * .12, sh * .05, 0, 7); c.fill();
-    c.strokeStyle = '#2d1a10'; c.lineWidth = Math.max(2, sh * .025); c.beginPath(); c.arc(hx, hy + sh * .1, sh * .09, .15, Math.PI - .15); c.stroke(); c.restore();
+    var lm0 = p.lm, sh = Math.max(40, p.sh), col = i ? '#ff78be' : '#5adcff', shirt = i ? '#e64980' : '#1c7ed6', pants = '#3b4a6b', skin = '#ffd8a8', t = TV.t;
+    /* chibi proportions: keep head, shoulders and hands where the player is, but compact torso and legs so it reads as a kid, not a tall stick */
+    var lm = lm0.slice(), mx = (lm0[11].x + lm0[12].x) / 2, sy = (lm0[11].y + lm0[12].y) / 2, hw = Math.abs(lm0[11].x - lm0[12].x) / 2 || sh * .4, by = sy + sh * 1.15;
+    lm[23] = { x: mx - hw * .55, y: by, v: 1 }; lm[24] = { x: mx + hw * .55, y: by, v: 1 };
+    lm[25] = { x: mx - hw * .6, y: by + sh * .55, v: 1 }; lm[26] = { x: mx + hw * .6, y: by + sh * .55, v: 1 };
+    lm[27] = { x: mx - hw * .65, y: by + sh * 1.05, v: 1 }; lm[28] = { x: mx + hw * .65, y: by + sh * 1.05, v: 1 };
+    function L(a, b, w, cl) { if (!lm[a] || !lm[b]) return; c.strokeStyle = cl; c.lineWidth = w; c.beginPath(); c.moveTo(lm[a].x, lm[a].y); c.lineTo(lm[b].x, lm[b].y); c.stroke(); }
+    c.save(); c.lineCap = 'round'; c.lineJoin = 'round'; c.shadowColor = col; c.shadowBlur = sh * .18;
+    // legs, shoes
+    L(23, 25, sh * .19, pants); L(25, 27, sh * .17, pants); L(24, 26, sh * .19, pants); L(26, 28, sh * .17, pants);
+    c.shadowBlur = 0; c.fillStyle = '#f1f3f5'; [27, 28].forEach(function (k) { if (!lm[k]) return; c.beginPath(); c.ellipse(lm[k].x, lm[k].y + sh * .04, sh * .17, sh * .09, 0, 0, 7); c.fill(); c.strokeStyle = col; c.lineWidth = sh * .02; c.stroke(); });
+    // torso (rounded shirt) with player-colour belt
+    var s1 = lm[11], s2 = lm[12], h1 = lm[23], h2 = lm[24];
+    c.fillStyle = shirt; c.strokeStyle = col; c.lineWidth = sh * .03; c.beginPath(); c.moveTo(s1.x, s1.y); c.lineTo(s2.x, s2.y); c.lineTo(h2.x + sh * .06, h2.y); c.lineTo(h1.x - sh * .06, h1.y); c.closePath(); c.fill(); c.stroke();
+    c.strokeStyle = col; c.lineWidth = sh * .05; c.beginPath(); c.moveTo(h1.x - sh * .05, h1.y - sh * .03); c.lineTo(h2.x + sh * .05, h2.y - sh * .03); c.stroke();
+    c.fillStyle = '#fff'; for (var k = 0; k < 3; k++) { c.beginPath(); c.arc((s1.x + s2.x + h1.x + h2.x) / 4, (s1.y + h1.y) / 2 - sh * .1 + k * sh * .12, sh * .025, 0, 7); c.fill(); }
+    // arms (sleeves) and mitten hands
+    L(11, 13, sh * .15, shirt); L(13, 15, sh * .13, shirt); L(12, 14, sh * .15, shirt); L(14, 16, sh * .13, shirt);
+    c.fillStyle = skin; [15, 16].forEach(function (k) { if (!lm[k]) return; c.beginPath(); c.arc(lm[k].x, lm[k].y, sh * .11, 0, 7); c.fill(); });
+    // head: hair, face, eyes, cheeks, smile (blinks now and then)
+    var hx = lm[0].x, hy = lm[0].y, hr = sh * .42, bl = (t * .9 + i * .4) % 3 < .12;
+    c.fillStyle = '#2b2118'; c.beginPath(); c.arc(hx, hy - hr * .1, hr * 1.02, Math.PI * .95, Math.PI * 2.05); c.fill();
+    c.fillStyle = skin; c.beginPath(); c.ellipse(hx, hy + hr * .12, hr * .9, hr, 0, 0, 7); c.fill();
+    c.fillStyle = '#2b2118'; c.beginPath(); c.moveTo(hx - hr * .92, hy - hr * .1); c.quadraticCurveTo(hx, hy - hr * 1.0, hx + hr * .92, hy - hr * .1); c.quadraticCurveTo(hx, hy - hr * .5, hx - hr * .92, hy - hr * .1); c.fill();
+    c.fillStyle = '#2d1a10'; if (bl) { c.fillRect(hx - hr * .42, hy + hr * .05, hr * .26, hr * .05); c.fillRect(hx + hr * .16, hy + hr * .05, hr * .26, hr * .05); } else { c.beginPath(); c.ellipse(hx - hr * .3, hy + hr * .08, hr * .09, hr * .13, 0, 0, 7); c.ellipse(hx + hr * .3, hy + hr * .08, hr * .09, hr * .13, 0, 0, 7); c.fill(); }
+    c.fillStyle = 'rgba(255,100,100,.45)'; c.beginPath(); c.arc(hx - hr * .55, hy + hr * .32, hr * .16, 0, 7); c.arc(hx + hr * .55, hy + hr * .32, hr * .16, 0, 7); c.fill();
+    c.strokeStyle = '#2d1a10'; c.lineWidth = Math.max(2, sh * .025); c.beginPath(); c.arc(hx, hy + hr * .32, hr * .28, .2, Math.PI - .2); c.stroke();
+    c.restore();
   };
   TV.drawAura = function (c) {
     TV.players.forEach(function (p, i) {

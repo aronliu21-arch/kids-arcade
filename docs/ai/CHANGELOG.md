@@ -3,6 +3,11 @@
 Format: `YYYY-MM-DD | AI | game (folder) | version | what changed | tested how`
 Entries before 2026-12-08 are a rough reconstruction from Claude chat summaries; the current versions are in GAMES.md and the exact history is in `git log`.
 
+## 2026-12-13 · TV Party v1.7 · Claude
+
+- Avatars: the no-camera avatar is now a compact cartoon kid (head, scarf, Santa hat with player band, shirt with player-colour belt, bell bracelets, shoes) instead of long coloured limbs that read as stick figure or pants. Also drawn on the hub and calibration screens, not only in games. With a camera, the kid cut-out (v1.5) is used.
+- Tested: headless playtest, all 6 games rendered, no-scroll at 4 sizes (hub and result screens), timed-order test. Not tested: real webcam.
+
 ## 2026-12-13 · Spell Battle v5.20 · Codex
 
 - Replaced the Crystal Sanctum roster with Prism Moth, Geode Crab, Aurora Seed, Crystal Golem and Aurora Dragon. Added prism shots, claw strikes, barriers, a targeted slam, and dragon volleys.

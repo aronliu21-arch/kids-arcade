@@ -115,3 +115,5 @@ Append one line per request: `date | AI | game | request | outcome/version`. Dat
 
 - 2026-12-13 · Spell Battle: replace the Level 2 roster with unique foes and animate moving body parts, attacks, and reactions across both levels.
 - 2026-12-13 · TV Party Workshop: toys must assemble part by part / pump small to big while being processed, not just show up.
+
+- 2026-12-13 · TV Party v1.6 playtest feedback (from another AI): avatars must be full cartoon kids with Santa hat, scarf, bells, sparkles, P1 cyan and P2 pink, in hub and every game; no stick or pants silhouettes.
