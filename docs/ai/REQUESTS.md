@@ -140,3 +140,5 @@ Append one line per request: `date | AI | game | request | outcome/version`. Dat
 - 2026-12-13 · TV Party Workshop: more variety in what players do; 2 steps per person per toy in 2P; 做形狀 confusing.
 
 - 2026-12-13 · TV Party: add pose images instead of emoji so kids understand what to do.
+
+- 2026-12-13 · TV Party Sports Party: replace stick-figure coach and emoji; build the whole game with Gemini art, fully frame-animated, not pictures floating around.
