@@ -3,6 +3,11 @@
 Format: `YYYY-MM-DD | AI | game (folder) | version | what changed | tested how`
 Entries before 2026-12-08 are a rough reconstruction from Claude chat summaries; the current versions are in GAMES.md and the exact history is in `git log`.
 
+## 2026-12-13 · TV Party v1.9 · Claude
+
+- Fix: Shadow Sculptor said "對了" when the player did nothing (parent screenshot, huge hat = person very close to the camera). TV.poseScore now needs shoulder and wrist landmarks with visibility >= .5 and rejects a body wider than 60% of the screen, so junk tracking cannot match by luck. Costume size is capped at 16% of screen height so the hat can never cover the screen.
+- Tested: poseScore unit check (stand vs plane = 0, plane = 1, low-visibility = 0, too-close = 0), playtests. Not tested: real camera.
+
 ## 2026-12-13 · Spell Battle v5.21 · Codex
 
 - Simplified the opening menu to 1 Player, 2 Players, 3 Players, and Milo. Modes start with camera controls or fall back to click/tap when camera control is off or unavailable.

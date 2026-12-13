@@ -312,8 +312,11 @@
   /* 0..1 how well live landmarks match a named pose */
   TV.poseScore = function (pts, name, tol) {
     var pz = POSES[name]; if (!pts || !pz) return 0; var ok = 0, n = 2;
-    if (Math.abs(armAngle(pts, -1) - pz.l) <= tol) ok++;
-    if (Math.abs(armAngle(pts, 1) - pz.r) <= tol) ok++;
+    /* v1.9: a pose only counts when the shoulders and wrists are really seen, and the person is not so close that the body fills the frame (junk tracking used to match by luck) */
+    function seen(a, b) { return pts[a] && pts[b] && pts[a].v >= .5 && pts[b].v >= .5; }
+    if (Math.abs(pts[11].x - pts[12].x) > TV.W * .6) return 0;
+    if (seen(11, 15) && Math.abs(armAngle(pts, -1) - pz.l) <= tol) ok++;
+    if (seen(12, 16) && Math.abs(armAngle(pts, 1) - pz.r) <= tol) ok++;
     if (pz.leg > 1.8 || pz.leg < 1.0 && false) { n++; var sh = Math.max(30, Math.abs(pts[12].x - pts[11].x)), sp = Math.abs(pts[28].x - pts[27].x) / sh; if (sp > 1.0 + (pz.leg - 1) * .45) ok++; }
     return ok / n;
   };
@@ -460,7 +463,7 @@
   }
   function star4(c, x, y, r, rot) { c.save(); c.translate(x, y); c.rotate(rot); c.beginPath(); for (var j = 0; j < 8; j++) { var rr = j % 2 ? r * .3 : r, a = j * Math.PI / 4; c.lineTo(Math.cos(a) * rr, Math.sin(a) * rr); } c.closePath(); c.fill(); c.restore(); }
   TV.drawCostume = function (c, p, i) {
-    var lm = p.lm; if (!lm) return; var sh = Math.max(40, p.sh), col = i ? '#ff78be' : '#5adcff', t = TV.t, hx = lm[0].x, hy = lm[0].y, a = lm[7], b = lm[8], tilt = 0;
+    var lm = p.lm; if (!lm) return; var sh = Math.min(Math.max(40, p.sh), TV.H * .16), col = i ? '#ff78be' : '#5adcff', t = TV.t, hx = lm[0].x, hy = lm[0].y, a = lm[7], b = lm[8], tilt = 0;
     if (a && b && a.v > .4 && b.v > .4 && Math.abs(a.x - b.x) > 2) { if (a.x > b.x) { var q = a; a = b; b = q; } tilt = clamp(Math.atan2(b.y - a.y, b.x - a.x), -.5, .5); }
     c.save(); c.lineJoin = 'round'; c.lineCap = 'round';
     // scarf (neck) with a swinging tail
@@ -481,7 +484,7 @@
   };
   /* cartoon kid used when there is no camera cut-out (mouse/keys mode, or before the first mask arrives) */
   TV.drawKid = function (c, p, i) {
-    var lm0 = p.lm, sh = Math.max(40, p.sh), col = i ? '#ff78be' : '#5adcff', shirt = i ? '#e64980' : '#1c7ed6', pants = '#3b4a6b', skin = '#ffd8a8', t = TV.t;
+    var lm0 = p.lm, sh = Math.min(Math.max(40, p.sh), TV.H * .16), col = i ? '#ff78be' : '#5adcff', shirt = i ? '#e64980' : '#1c7ed6', pants = '#3b4a6b', skin = '#ffd8a8', t = TV.t;
     /* chibi proportions: keep head, shoulders and hands where the player is, but compact torso and legs so it reads as a kid, not a tall stick */
     var lm = lm0.slice(), mx = (lm0[11].x + lm0[12].x) / 2, sy = (lm0[11].y + lm0[12].y) / 2, hw = Math.abs(lm0[11].x - lm0[12].x) / 2 || sh * .4, by = sy + sh * 1.15;
     lm[23] = { x: mx - hw * .55, y: by, v: 1 }; lm[24] = { x: mx + hw * .55, y: by, v: 1 };

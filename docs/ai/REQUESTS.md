@@ -120,3 +120,5 @@ Append one line per request: `date | AI | game | request | outcome/version`. Dat
 
 - 2026-12-13 · Spell Battle: show only 1 Player, 2 Players, Milo, and a new 3 Players option on the mode picker.
 - 2026-12-13 · TV Party: hand clicking on the hub menu does not work; the person and hand stay behind the game cards.
+
+- 2026-12-13 · TV Party Shadow Sculptor: it says the pose is right when the player did nothing (hat looked huge).
