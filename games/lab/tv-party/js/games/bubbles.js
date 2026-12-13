@@ -9,6 +9,7 @@
     I.mask = mk(480, 270); I.mx = I.mask.getContext('2d'); I.dec = mk(TV.W, TV.H); I.dx = I.dec.getContext('2d'); I.rev = mk(TV.W, TV.H); I.rx = I.rev.getContext('2d');
     I.cells = new Uint8Array(GX * GY); I.cov = 0; I.complete = 0;
   }
+  g.split = function () { return I.pops; }; g.splitU = '顆';
   g.init = function (cfg, mode) {
     I = { cfg: cfg, mode: mode, scene: 0, bubbles: [], puffs: [], spawnT: .3, puffT: 8, pops: [0, 0], said: {} }; newScene();
     g.score = 0; TV.setMask(false); TV.say('戳破泡泡，畫出秘密的圖畫！', { force: true });
@@ -34,14 +35,14 @@
       if (popper >= 0) {
         b.pop = .001; b.spr.setAnim('pop'); I.pops[popper]++; g.score += 1; var col = I.mode === 2 ? (popper ? 0 : 4) : b.col;
         paint(b.x, b.y, H * (cfg.id === '3' ? .24 : cfg.id === '6' ? .2 : .17), col); TV.audio.sfx('pop'); TV.audio.sfx('splash');
-        TV.burst(b.x, b.y, 14, { colors: ['#ff6b6b', '#ffa94d', '#ffe066', '#69db7c', '#4dabf7', '#da77f2'], size: 9, speed: 340 }); TV.doHit(.02); TV.text(b.x, b.y - b.r, '+1', '#fff', 34);
+        TV.burst(b.x, b.y, 14, { colors: ['#ff6b6b', '#ffa94d', '#ffe066', '#69db7c', '#4dabf7', '#da77f2'], size: 9, speed: 340 }); TV.doHit(.02); TV.hit(popper, b.x, b.y); TV.text(b.x, b.y - b.r, '+1', '#fff', 34);
       } else if (b.y < -b.r * 2) I.bubbles.splice(i, 1);
     }
     for (var k = I.puffs.length - 1; k >= 0; k--) {
       var p = I.puffs[k]; p.spr.update(dt); p.x += p.vx * dt;
       if (p.hit) { p.hit += dt; p.y -= H * .35 * dt; if (p.hit > .7) I.puffs.splice(k, 1); continue; }
       if (cfg.fail && !I.complete) { p.blow += dt; var ms = I.mx; ms.save(); ms.globalCompositeOperation = 'destination-out'; ms.fillStyle = 'rgba(0,0,0,.12)'; ms.beginPath(); ms.arc(p.x / W * 480, p.y / H * 270, H * .13 / H * 270, 0, 7); ms.fill(); ms.restore(); }
-      for (var h2 = 0; h2 < hands.length; h2++) if (Math.hypot(hands[h2].x - p.x, hands[h2].y - p.y) < H * .13 * cfg.hit) { p.hit = .001; p.spr.setAnim('poof'); g.score += 2; TV.text(p.x, p.y - 60, '+2 趕走了！', '#fff', 40); TV.audio.sfx('boom'); TV.burst(p.x, p.y, 30, { colors: ['#fff', '#dee2e6', '#a5d8ff'], speed: 380, size: 14 }); TV.doShake(5); break; }
+      for (var h2 = 0; h2 < hands.length; h2++) if (Math.hypot(hands[h2].x - p.x, hands[h2].y - p.y) < H * .13 * cfg.hit) { p.hit = .001; p.spr.setAnim('poof'); g.score += 2; TV.text(p.x, p.y - 60, '+2 趕走了！', '#fff', 40); TV.audio.sfx('boom'); TV.burst(p.x, p.y, 30, { colors: ['#fff', '#dee2e6', '#a5d8ff'], speed: 380, size: 14 }); TV.doShake(5); TV.hit(hands[h2].p, p.x, p.y, { big: 1 }); break; }
       if (p.x < -300 || p.x > W + 300) I.puffs.splice(k, 1);
     }
     if (!I.complete && I.cov / (GX * GY) >= (cfg.id === '3' ? .7 : .84)) { I.complete = .001; g.score += 10; TV.audio.sfx('win'); TV.cheer(); TV.burst(W / 2, H / 2, 90, { shape: 'star', size: 13, speed: 700, life: 1.6 }); TV.text(W / 2, H * .35, '🎨 完成！+10', '#ffd43b', 64); I.mx.clearRect(0, 0, 480, 270); I.mx.fillStyle = '#000'; I.mx.fillRect(0, 0, 480, 270); }

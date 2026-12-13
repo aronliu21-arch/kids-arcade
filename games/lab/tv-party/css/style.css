@@ -43,3 +43,13 @@ h1{margin:0;font-size:clamp(26px,8vh,76px);display:flex;gap:.08em;align-items:ce
 @media (max-height:420px){h1{font-size:clamp(20px,9vh,40px)}.card{min-height:clamp(96px,38vh,200px)}.card .e{display:none}}
 
 #kaVer{font-size:clamp(28px,4.6vmin,48px)!important;padding:6px 22px!important;left:14px!important;bottom:12px!important}
+
+/* v1.3 result screen: P1/P2 split + bigger Again */
+.rsplit{display:flex;gap:clamp(6px,1.4vw,16px);justify-content:center;flex-wrap:wrap;margin-top:clamp(2px,.8vh,8px)}
+.rsplit:empty{display:none}
+.rsplit .sp{font-size:clamp(14px,3.4vh,30px);font-weight:800;color:#fff;background:rgba(0,0,0,.35);border-radius:999px;padding:.15em .7em;border:3px solid #ffd43b}
+.rsplit .sp.p1{border-color:#5adcff}.rsplit .sp.p2{border-color:#ff78be}
+.rstars{font-size:clamp(34px,12vh,110px)!important}
+#resAgain.pri{font-size:clamp(24px,6.6vh,52px);min-height:clamp(64px,15vh,112px);padding:0 clamp(26px,6vw,72px);animation:agn 1.2s ease-in-out infinite}
+#resHub.sm{font-size:clamp(14px,3.2vh,26px);min-height:clamp(44px,8vh,64px)}
+@keyframes agn{50%{transform:scale(1.05)}}

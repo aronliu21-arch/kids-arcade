@@ -12,7 +12,8 @@
     { id: 'kick', zh: '踢足球', en: 'Kick', icon: '⚽', how: '抬腳大力踢！ Kick high!', say: '接下來，踢足球！', ball: '⚽' },
     { id: 'swim', zh: '游泳', en: 'Swim', icon: '🏊', how: '兩手輪流划水！ Swim with your arms!', say: '接下來，游泳！' }
   ];
-  var KF = { '3': .72, '6': 1, '9': 1.2 };
+  var KF = { '3': .55, '6': .82, '9': 1.2 }; /* v1.3: Milo and Lucas windows loosened, Nora kept tight */
+  g.split = function () { return I.sc; }; g.splitU = '分';
   g.tag = function () { return I.mode === 2 ? '👥 團隊合計 Team' : ''; };
   g.stats = function () { return I.st; };
   g.cur = function () { return I.sport && I.sport.id; };
@@ -34,33 +35,40 @@
     if (d.streak >= 5 && d.streak % 5 === 0) { pts += 2; I.st.bonus++; TV.text(p.hip.x, p.hip.y - 160, '🔥 連續 ' + d.streak + ' 次 +2', '#ff922b', 46); TV.audio.sfx('star'); }
     I.sc[i] += pts; g.score += pts; I.reps[i]++; rec[i * 2]++; if (goal) { rec[i * 2 + 1]++; I.st.goals++; }
     TV.text(p.hip.x, p.hip.y - 110, goal ? (label || '得分！') + ' +' + (goal ? 3 : 1) : '+1', goal ? '#ffd43b' : '#fff', goal ? 54 : 42); TV.audio.sfx(goal ? 'win' : 'pop');
-    TV.burst(p.hip.x, p.hip.y - 60, goal ? 26 : 10, { shape: 'star', size: 9, speed: 380 }); I.popT[i] = .35;
+    TV.burst(p.hip.x, p.hip.y - 60, goal ? 26 : 10, { shape: 'star', size: 9, speed: 380 }); I.popT[i] = .35; d.pk = 0; TV.hit(i, p.hip.x, p.hip.y - 60, { big: goal, win: 3.2 });
   }
   function shootBall(i, made) {
     var p = TV.players[i], sp = I.sport; if (!sp.ball) { if (made) award(i, true); else award(i, false); return; }
     var tx = TV.W / 2 + (I.mode === 2 ? (i ? 1 : -1) * TV.W * .02 : 0), ty = TV.H * (sp.id === 'kick' ? .36 : .3);
     I.balls.push({ i: i, x: p.lm[16].x, y: p.lm[16].y, sx: p.lm[16].x, sy: p.lm[16].y, tx: made ? tx : tx + (Math.random() < .5 ? -1 : 1) * TV.W * .12, ty: made ? ty : ty + TV.H * .08, t: 0, made: made, e: sp.ball });
   }
+  function near(i, d, r) { /* near-miss: reached 65%+ of the threshold, then went back to rest without scoring */
+    if (r >= 1) { d.pk = 0; return; } if (r > (d.pk || 0)) d.pk = r;
+    else if (r < .3 && d.pk >= .65) { d.pk = 0; var p = TV.players[i]; TV.miss(i, p.hip.x, p.hip.y - 110, { keep: true }); }
+    else if (r < .3) d.pk = 0;
+  }
   function detect(i, dt) {
     var p = TV.players[i], d = I.D[i]; if (!p.present || !p.lm) return; var lm = p.lm, sh = Math.max(50, p.sh), K = I.K, H = TV.H, id = I.sport.id; d.cool -= dt;
     if (id === 'jump') {
-      if (d.base == null) d.base = p.hip.y; d.base += (p.hip.y - d.base) * Math.min(1, dt * .8); var dy = d.base - p.hip.y;
-      if (dy > sh * .38 * K && d.arm) { d.arm = false; award(i, false); } if (dy < sh * .12) d.arm = true;
+      if (d.base == null) d.base = p.hip.y; d.base += (p.hip.y - d.base) * Math.min(1, dt * .8); var dy = d.base - p.hip.y, th = sh * .38 * K;
+      if (dy > th && d.arm) { d.arm = false; award(i, false); } else if (d.arm) near(i, d, dy / th); if (dy < sh * .12) d.arm = true;
     } else if (id === 'throw') {
       var sp = Math.max(p.spd[0], p.spd[1]) / H, hi = Math.min(lm[15].y, lm[16].y) < p.hip.y;
-      if (sp > .85 * K && hi && d.cool <= 0) { d.cool = .7; shootBall(i, sp > 1.1 * (K > 1 ? 1.1 : .9)); }
+      if (sp > .85 * K && hi && d.cool <= 0) { d.cool = .7; shootBall(i, sp > 1.1 * (K > 1 ? 1.1 : .9)); } else if (d.cool <= 0) near(i, d, hi ? sp / (.85 * K) : 0);
     } else if (id === 'shoot') {
+      var rt = K < 1 ? .5 + .22 * K : .72;
       if (p.raised < .25) d.arm = true;
-      if (p.raised > .72 && d.arm && d.cool <= 0) { d.arm = false; d.cool = .5; shootBall(i, p.raised > .86 * Math.min(1, K)); }
+      if (p.raised > rt && d.arm && d.cool <= 0) { d.arm = false; d.cool = .5; shootBall(i, p.raised > .86 * Math.min(1, K)); } else if (d.arm) near(i, d, p.raised / rt);
     } else if (id === 'bike') {
       var df = lm[25].y - lm[26].y, s = Math.abs(df) > sh * .28 * K ? (df > 0 ? 1 : -1) : 0;
       if (s && s !== d.sign) { d.sign = s; d.flips++; TV.audio.sfx('tick'); if (d.flips % 2 === 0) award(i, false); }
     } else if (id === 'kick') {
       if (d.base == null) d.base = Math.max(lm[27].y, lm[28].y); d.base += (Math.max(lm[27].y, lm[28].y) - d.base) * Math.min(1, dt * .8);
-      var rise = d.base - Math.min(lm[27].y, lm[28].y);
-      if (rise > sh * .6 * K && d.arm && d.cool <= 0) { d.arm = false; d.cool = .6; shootBall(i, rise > sh * 1.0 * K); } if (rise < sh * .2) d.arm = true;
+      var rise = d.base - Math.min(lm[27].y, lm[28].y), kt = sh * .6 * K;
+      if (rise > kt && d.arm && d.cool <= 0) { d.arm = false; d.cool = .6; shootBall(i, rise > sh * 1.0 * K); } else if (d.arm) near(i, d, rise / kt); if (rise < sh * .2) d.arm = true;
     } else if (id === 'swim') {
-      for (var k = 0; k < 2; k++) { var a = TV.armAngle(lm, k ? 1 : -1); if (a > 110 && d.sw[k] === 0) d.sw[k] = 1; else if (a < 45 && d.sw[k] === 1) { d.sw[k] = 0; if (d.cool <= 0) { d.cool = .22; award(i, false); } } }
+      var hiA = K < 1 ? 110 - (1 - K) * 45 : 110, loA = K < 1 ? 45 + (1 - K) * 35 : 45;
+      for (var k = 0; k < 2; k++) { var a = TV.armAngle(lm, k ? 1 : -1); if (a > hiA && d.sw[k] === 0) d.sw[k] = 1; else if (a < loA && d.sw[k] === 1) { d.sw[k] = 0; if (d.cool <= 0) { d.cool = .22; award(i, false); } } }
     }
   }
   g.update = function (dt) {

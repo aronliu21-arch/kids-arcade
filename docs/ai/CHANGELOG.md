@@ -11,6 +11,14 @@ Entries before 2026-12-08 are a rough reconstruction from Claude chat summaries;
 - Co-op critical bonuses cycle every 30 active seconds through a shuffled pool of all seven damage spells. Summon uses a shuffled pool of all ten animals, with the sprites listed for offline caching.
 - Verified all ten sprites exist and exercised the critical rotation, summon pool, and canvas drawing with audio muted in a JavaScript simulation at the four target sizes. Physical camera and TV play were not tested.
 
+## 2026-12-13 · TV Party v1.3 · Claude
+
+- Combo: rising-pitch success sound and a "連擊 ×n" meter with a timer bar per player (team combo in Shadow Sculptor); milestone text at x3, x5, x10; stronger shake, hit-stop and star burst on every hit (engine.js TV.hit / TV.miss / TV.breakCombo; hooked into all 5 games).
+- "差一點！" near-miss text and a soft fail sound: Sports Party when a move reached 65% of its threshold, Shadow Sculptor when the pose match was 75%+ at the wall. A near-miss keeps the Sports streak; a real miss resets the combo.
+- Result screen: P1 / P2 split with best combo plus team total in 2P (points in Sports, bubbles in Bubble Paint, hits elsewhere), best combo in 1P, bigger pulsing "再玩一次 Again", smaller Hub button.
+- Sports thresholds: Milo window x.55 (was .72), Lucas x.82 (was 1.0), Nora unchanged (1.2); shoot raise and swim angles also loosened for the two lower tiers.
+- Numbered v1.3 because Dot already shipped v1.2 (hand cursor) the same morning. Tested headless only (simulated skeleton, hand-set poses for the near-miss tests, result screens at 3 sizes, no scrolling); not tested with the real camera, real TV cast audio or real motion.
+
 ## 2026-12-12 · Spell Battle v5.17 and TV Party v1.2 · Dot
 
 - Hand selection is the default for the game menus and results. Mouse clicks and touch still work without changing settings. The browser may ask for camera permission; mouse-only play still works.

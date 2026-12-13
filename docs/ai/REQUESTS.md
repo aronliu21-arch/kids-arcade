@@ -103,5 +103,9 @@ Append one line per request: `date | AI | game | request | outcome/version`. Dat
 | 2026-12-12 | Dot | Spell Battle and TV Party | Make hand controls the default and allow mouse selection alongside them | v5.17 and v1.2 |
 
 - 2026-12-12 Guess Together: Add to tester profile.
+<<<<<<< HEAD
 
 - 2026-12-13 · Spell Battle: carry forward all spell animation upgrades discussed, make ten summons possible, and let each damaging spell be drawn for the critical bonus.
+=======
+| 2026-12-13 | Claude | TV Party | Thin update: combo SFX and meter, stronger hit juice and "almost" near-miss, result screen P1/P2 split with bigger Again, looser sports thresholds for Milo and Lucas | v1.3 (v1.2 was already used by Dot) |
+>>>>>>> 245f9f5 (TV Party v1.3: combo meter + rising SFX, hit juice and near-miss, result P1/P2 split, looser Sports thresholds)

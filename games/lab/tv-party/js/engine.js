@@ -216,8 +216,44 @@
   TV.text = function (x, y, txt, col, size) { P.push({ x: x, y: y, vx: 0, vy: -70, life: 0, max: 1.1, size: size || 40, col: col || '#fff', g: 0, shape: 'txt', txt: txt, rot: 0, vr: 0 }); };
   TV.doShake = function (m) { TV.shake = Math.max(TV.shake, m); };
   TV.doHit = function (sec) { TV.hitstop = Math.max(TV.hitstop, sec || .06); };
+  /* v1.3 combo + hit juice. slot 0/1 = P1/P2; TV.hit(-1, ...) = team combo (shown in slot 0). */
+  var CMBW = 2.6, CMB = TV.cmb = [{ n: 0, t: 0, pop: 0, team: 0, hits: 0, best: 0, nm: -9 }, { n: 0, t: 0, pop: 0, team: 0, hits: 0, best: 0, nm: -9 }];
+  TV.cmbReset = function () { CMB.forEach(function (c) { c.n = 0; c.t = 0; c.pop = 0; c.team = 0; c.hits = 0; c.best = 0; c.nm = -9; }); };
+  var LAD = [0, 2, 4, 7, 9, 12, 14, 16, 19, 21, 24];
+  AU.comboSfx = function (n) { var f = 523 * Math.pow(2, LAD[Math.min(n, LAD.length) - 1] / 12); AU.tone(f, .16, 'triangle', .2); AU.tone(f * 1.5, .22, 'sine', .1, 0, .05); if (n >= 5) AU.tone(f * 2, .3, 'sine', .08, 0, .1); };
+  AU.softFail = function () { AU.tone(392, .22, 'sine', .1, .72); AU.tone(330, .25, 'sine', .08, .8, .12); };
+  TV.hit = function (i, x, y, o) {
+    o = o || {}; var team = i == null || i < 0, c = CMB[team || i > 1 ? 0 : i]; if (team) c.team = 1;
+    c.n = (c.t > 0 ? c.n : 0) + 1; c.t = c.w = o.win || CMBW; c.pop = 1; c.hits++; if (c.n > c.best) c.best = c.n;
+    AU.comboSfx(c.n);
+    var big = !!o.big, ms = c.n >= 3 && (c.n === 3 || c.n % 5 === 0);
+    TV.doShake(big ? 7 : ms ? 5 : 1.4 + Math.min(c.n, 8) * .2); TV.doHit(big ? .07 : .035);
+    TV.burst(x, y, (big ? 34 : 14) + Math.min(c.n, 10) * 2, { shape: 'star', size: big ? 13 : 10, speed: big ? 560 : 420, life: 1.1, colors: ['#ffd43b', '#ff922b', '#ff6b9d', '#74c0fc', '#fff'] });
+    if (ms) TV.text(x, Math.max(y - 90, TV.H * .22), (c.n >= 5 ? '🔥 ' : '') + '連擊 ×' + c.n + '！', c.n >= 10 ? '#ff6b9d' : c.n >= 5 ? '#ff922b' : '#ffd43b', Math.min(44 + c.n * 2, 72));
+    return c.n;
+  };
+  TV.breakCombo = function (i) { var c = CMB[i === 1 ? 1 : 0]; c.n = 0; c.t = 0; };
+  TV.miss = function (i, x, y, o) { /* near-miss: soft "almost" text + soft sound; o.keep leaves the combo alone */
+    o = o || {}; var c = CMB[i === 1 ? 1 : 0]; if (!o.keep) { c.n = 0; c.t = 0; }
+    if (TV.t - c.nm < .9) return; c.nm = TV.t;
+    TV.text(x, y, o.txt || '差一點！', '#ffa94d', 52); AU.softFail(); TV.burst(x, y + 20, 8, { colors: ['#ffd8a8', '#fff'], g: -40, speed: 120, size: 7, life: .8 });
+  };
+  function drawCombo(c) {
+    var W = TV.W, H = TV.H, two = TV.store && TV.store.mode === 2;
+    CMB.forEach(function (m, k) {
+      if (m.n < 2 || m.t <= 0) return;
+      var col = m.n >= 10 ? '#ff6b9d' : m.n >= 5 ? '#ff922b' : '#ffd43b', pc = m.team || !two ? col : (k ? '#ff78be' : '#5adcff'), w = W * .17, h = H * .1;
+      c.save(); c.translate(k ? W * .81 : W * .19, H * .085); var s = 1 + .35 * m.pop; c.scale(s, s);
+      c.fillStyle = 'rgba(20,20,60,.6)'; rr(c, -w / 2, -h / 2, w, h, h * .3); c.fill(); c.lineWidth = 4; c.strokeStyle = pc; c.stroke();
+      c.font = '900 ' + Math.round(H * .04) + 'px ' + FONT; c.textAlign = 'center'; c.textBaseline = 'middle'; c.fillStyle = '#fff';
+      c.fillText((m.team && two ? '團隊 ' : '') + '連擊 ×' + m.n, 0, -h * .12);
+      c.fillStyle = 'rgba(255,255,255,.25)'; rr(c, -w * .4, h * .2, w * .8, h * .14, h * .07); c.fill();
+      c.fillStyle = col; rr(c, -w * .4, h * .2, Math.max(h * .14, w * .8 * clamp(m.t / (m.w || CMBW), 0, 1)), h * .14, h * .07); c.fill(); c.restore();
+    });
+  }
   function starPath(c, r) { c.beginPath(); for (var i = 0; i < 10; i++) { var a = i * Math.PI / 5 - Math.PI / 2, rr = i % 2 ? r * .45 : r; c.lineTo(Math.cos(a) * rr, Math.sin(a) * rr); } c.closePath(); }
   TV.updateParts = function (dt) {
+    CMB.forEach(function (m) { if (m.t > 0) { m.t -= dt; if (m.t <= 0) m.n = 0; } m.pop = Math.max(0, m.pop - dt * 4); });
     for (var i = P.length - 1; i >= 0; i--) { var p = P[i]; p.life += dt; if (p.life >= p.max) { P.splice(i, 1); continue; } p.vy += p.g * dt; p.x += p.vx * dt; p.y += p.vy * dt; p.rot += p.vr * dt; }
   };
   TV.drawParts = function (c) {
@@ -491,7 +527,7 @@
       });
     }
     if (TV.state && !AU.running() && !AU.muted) {
-      var pulse = .8 + .2 * Math.sin(TV.t * 5), big = TV.state !== 'game', bw = Math.min(W * .86, 1100), bh = big ? H * .13 : H * .065, bx = (W - bw) / 2, by = big ? H * .8 : H * .93;
+      var pulse = .8 + .2 * Math.sin(TV.t * 5), big = TV.state !== 'game' && TV.state !== 'result', bw = Math.min(W * .86, 1100), bh = big ? H * .13 : H * .065, bx = (W - bw) / 2, by = big ? H * .8 : H * .93;
       fx.save(); fx.globalAlpha = pulse * (big ? 1 : .9); fx.fillStyle = '#e03131'; rr(fx, bx, by, bw, bh, bh / 2); fx.fill(); fx.strokeStyle = '#fff'; fx.lineWidth = big ? 6 : 4; fx.stroke(); fx.globalAlpha = 1; fx.textAlign = 'center'; fx.textBaseline = 'middle'; fx.fillStyle = '#fff';
       if (big) { fx.font = '900 ' + Math.round(H * .055) + 'px ' + FONT; fx.fillText('🔇 電視沒有聲音！按空白鍵或點一下滑鼠', W / 2, by + bh * .38); fx.font = '800 ' + Math.round(H * .035) + 'px ' + FONT; fx.fillText('Press SPACE or click once to turn the sound on', W / 2, by + bh * .75); }
       else { fx.font = '900 ' + Math.round(H * .034) + 'px ' + FONT; fx.fillText('🔇 沒有聲音！按空白鍵或點一下 · Press SPACE for sound', W / 2, by + bh / 2 + 1); }
@@ -514,7 +550,7 @@
     c.font = '900 ' + Math.round(H * .075) + 'px ' + FONT; c.textAlign = 'center'; c.textBaseline = 'top'; c.lineWidth = 8; c.strokeStyle = 'rgba(0,0,0,.5)'; c.fillStyle = '#fff';
     var s = '⭐ ' + score; c.strokeText(s, W / 2, by + 30); c.fillText(s, W / 2, by + 30);
     if (tag) { c.font = '800 ' + Math.round(H * .04) + 'px ' + FONT; c.fillStyle = '#e7f5ff'; c.strokeText(tag, W / 2, by + 30 + H * .08); c.fillText(tag, W / 2, by + 30 + H * .08); }
-    c.restore();
+    c.restore(); drawCombo(c);
   };
   function rr(c, x, y, w, h, r) { c.beginPath(); c.moveTo(x + r, y); c.arcTo(x + w, y, x + w, y + h, r); c.arcTo(x + w, y + h, x, y + h, r); c.arcTo(x, y + h, x, y, r); c.arcTo(x, y, x + w, y, r); c.closePath(); }
   TV.rr = rr;

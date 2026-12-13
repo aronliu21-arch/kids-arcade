@@ -62,10 +62,10 @@
       var rad = H * (it.t === 'star' ? .11 : it.t === 'ring' ? .1 : .1) * cfg.hit;
       for (var j = 0; j < I.dr.length; j++) {
         var d = I.dr[j]; if (d.dizzy > 0 || it.taken) continue; if (Math.hypot(d.x - it.x, d.y - it.y) > rad + H * .05) continue;
-        if (it.t === 'star') { it.taken = true; g.score += 1; I.st.crystals++; TV.audio.sfx('star'); TV.burst(it.x, it.y, 14, { shape: 'star', size: 9, speed: 320 }); TV.text(it.x, it.y - 30, '+1', '#ffd43b'); d.spr.sq.hit(1.15, .85);
+        if (it.t === 'star') { it.taken = true; g.score += 1; I.st.crystals++; TV.audio.sfx('star'); TV.burst(it.x, it.y, 14, { shape: 'star', size: 9, speed: 320 }); TV.text(it.x, it.y - 30, '+1', '#ffd43b'); d.spr.sq.hit(1.15, .85); TV.hit(j, it.x, it.y);
           if (it.pair) { var mate = I.items.filter(function (o) { return o.pair === it.pair && o !== it; })[0]; if (mate && mate.taken) { g.score += 4; I.st.coop++; TV.burst(W * .5, H * .5, 50, { shape: 'star', size: 12, speed: 600, colors: ['#ff6b6b', '#ffa94d', '#ffe066', '#69db7c', '#4dabf7', '#da77f2'] }); TV.text(W * .5, H * .45, '🌈 +4 合作！', '#fff', 60); TV.audio.sfx('win'); TV.cheer(); } } I.items.splice(i, 1); break; }
-        else if (it.t === 'ring') { it.taken = true; g.score += 3; I.st.rings++; TV.audio.sfx('win'); TV.burst(it.x, it.y, 30, { shape: 'ring', size: 14, speed: 300 }); TV.text(it.x, it.y, '+3', '#74c0fc'); I.items.splice(i, 1); break; }
-        else if (it.t === 'cloud' && !it.hit) { it.hit = true; I.st.zaps++; it.spr.setAnim('zap'); d.dizzy = cfg.fail ? 1.2 : .7; TV.audio.sfx('bad'); TV.doShake(cfg.fail ? 12 : 4); TV.burst(d.x, d.y, 12, { colors: ['#fff59d', '#fff'], speed: 300 }); if (cfg.fail) { g.score = Math.max(0, g.score - (cfg.id === '9' ? 3 : 2)); TV.text(d.x, d.y - 60, cfg.id === '9' ? '-3' : '-2', '#ff6b6b'); } else TV.text(d.x, d.y - 60, '噗！', '#ffd43b'); }
+        else if (it.t === 'ring') { it.taken = true; g.score += 3; I.st.rings++; TV.audio.sfx('win'); TV.burst(it.x, it.y, 30, { shape: 'ring', size: 14, speed: 300 }); TV.text(it.x, it.y, '+3', '#74c0fc'); TV.hit(j, it.x, it.y, { big: 1 }); I.items.splice(i, 1); break; }
+        else if (it.t === 'cloud' && !it.hit) { it.hit = true; I.st.zaps++; TV.breakCombo(j); it.spr.setAnim('zap'); d.dizzy = cfg.fail ? 1.2 : .7; TV.audio.sfx('bad'); TV.doShake(cfg.fail ? 12 : 4); TV.burst(d.x, d.y, 12, { colors: ['#fff59d', '#fff'], speed: 300 }); if (cfg.fail) { g.score = Math.max(0, g.score - (cfg.id === '9' ? 3 : 2)); TV.text(d.x, d.y - 60, cfg.id === '9' ? '-3' : '-2', '#ff6b6b'); } else TV.text(d.x, d.y - 60, '噗！', '#ffd43b'); }
       }
       if (it && I.items[i] === it && it.x < -200) I.items.splice(i, 1);
     }

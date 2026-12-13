@@ -41,19 +41,19 @@
       // swat hazards
       if (it.hz && !it.gone) for (var h = 0; h < hands.length; h++) {
         var hd = hands[h], p = TV.players[hd.p], fast = cfg.id === '3' || p.spd[hd.k === 15 || hd.k === 19 ? 0 : 1] > H * .3;
-        if (fast && Math.hypot(hd.x - it.x, hd.y - it.y) < H * .13 * cfg.hit) { it.gone = true; it.vx = (it.x < hd.x ? -1 : 1) * W * .9; it.vy = -H * .5; TV.burst(it.x, it.y, 14, { colors: ['#fff', '#ffd43b', '#adb5bd'], shape: 'star', size: 9 }); TV.audio.sfx('whoosh'); g.score += 1; I.st.swat++; TV.text(it.x, it.y, '+1', '#ffd43b'); I.chef.setAnim('dance'); I.chefT = .5; TV.doHit(.04); break; }
+        if (fast && Math.hypot(hd.x - it.x, hd.y - it.y) < H * .13 * cfg.hit) { it.gone = true; it.vx = (it.x < hd.x ? -1 : 1) * W * .9; it.vy = -H * .5; TV.burst(it.x, it.y, 14, { colors: ['#fff', '#ffd43b', '#adb5bd'], shape: 'star', size: 9 }); TV.audio.sfx('whoosh'); g.score += 1; I.st.swat++; TV.text(it.x, it.y, '+1', '#ffd43b'); I.chef.setAnim('dance'); I.chefT = .5; TV.doHit(.04); TV.hit(hd.p, it.x, it.y); break; }
       }
       // catch (any player's pot)
       var pi = -1; if (!it.gone && it.y > mouthY - 20 && it.y < mouthY + 50) for (var q = 0; q < I.pots.length; q++) if (Math.abs(it.x - I.pots[q].x) < potW() / 2) { pi = q; break; }
       if (pi >= 0) {
         var pot = I.pots[pi]; I.items.splice(i, 1); pot.sq.hit(1.18, .8); I.st.caught++;
         if (it.hz) {
-          I.st.burnt++; TV.burst(it.x, it.y, 12, { colors: ['#555', '#888', '#ff8787'], g: -80, size: 10 }); TV.doShake(cfg.fail ? 10 : 4); I.chef.setAnim('dizzy'); I.chefT = 1; TV.audio.sfx('bad');
+          I.st.burnt++; TV.burst(it.x, it.y, 12, { colors: ['#555', '#888', '#ff8787'], g: -80, size: 10 }); TV.doShake(cfg.fail ? 10 : 4); I.chef.setAnim('dizzy'); I.chefT = 1; TV.audio.sfx('bad'); TV.breakCombo(pi);
           if (cfg.fail) { g.score = Math.max(0, g.score - 1); TV.text(it.x, mouthY - 30, '-1', '#ff6b6b'); } else TV.text(it.x, mouthY - 30, '噗！', '#ffd43b');
         } else {
           var good = I.need.indexOf(it.type) >= 0 && I.ing.indexOf(it.type) < 0; if (good) I.st.good++; if (!I.stirReady) { if (cfg.id === '3' || good) I.ing.push(it.type); }
           g.score += good ? 2 : 1; TV.burst(it.x, mouthY - 20, good ? 22 : 12, { colors: ['#ffd43b', '#ff8787', '#8ce99a', '#74c0fc'], shape: 'star', size: 9, dir: -1.57, spread: .9, speed: 380 });
-          TV.text(it.x, mouthY - 50, good ? '+2' : '+1', good ? '#ffd43b' : '#fff'); TV.audio.sfx('munch'); TV.audio.sfx('star'); I.chef.setAnim('chomp'); I.chefT = .55; TV.doHit(.03);
+          TV.text(it.x, mouthY - 50, good ? '+2' : '+1', good ? '#ffd43b' : '#fff'); TV.audio.sfx('munch'); TV.audio.sfx('star'); I.chef.setAnim('chomp'); I.chefT = .55; TV.doHit(.03); TV.hit(pi, it.x, mouthY - 20, { big: good });
           if (!I.stirReady && recipeDone()) { I.stirReady = true; I.stir = [0, 0]; I.flash = 1.2; TV.say(I.mode === 2 ? '每個人都舉高雙手，一起攪一攪！' : '湯料夠了！舉高雙手，攪一攪！', { force: true }); }
         }
         continue;

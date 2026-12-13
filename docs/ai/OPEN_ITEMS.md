@@ -36,4 +36,4 @@ If a game is claimed by another AI today, do something else or ask the user. Two
 - Spell Battle Milo Solo: verify one-hand recognition and camera framing with a real solo camera round.
 
 - TV Party v1.1: needs a real-camera, real-cast test by the parent: sound (banner should disappear after one key press or click, clips and effects should come from the TV), the six sports detectors (jump, throw, shoot, bike, kick, swim; thresholds are guesses scaled by tier), 2P pots and stir, Dragon pace. Read the Progress tab rows "tv-party/<game>" for the play records. Sports Party art is procedural; Gemini sprite art not made yet. js/games/jungle.js and jungle assets are unused (kept).
-
+- TV Party v1.3: parent to test with the real camera: do the looser Milo/Lucas Sports windows count reps without false counts, do the "差一點！" near-misses feel right (they fire at 65% of a threshold), is the combo meter readable on the TV, and the combo window (2.6 s, 14 s in Shadow Sculptor, 3.2 s in Sports) feels fair. Not done yet: sprite art for Sports Party, richer effects and music from the other-AI review.

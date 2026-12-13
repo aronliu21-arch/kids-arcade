@@ -63,12 +63,12 @@
   }
   var t0 = 0;
   function record(id, how, stars) { /* auto play record for the next update: sent to the tracker sheet (Progress tab) after each game */
-    try { var g = TV.games[id], cfg = TV.cfg(), o = { v: '1.2', how: how, tier: cfg.name, p: TV.store.mode, sc: g.score, st: stars || 0, sec: Math.round((performance.now() - t0) / 1000), cam: TV.camOK ? 1 : 0, ac: TV.audio.running() ? 1 : 0 }; if (g.stats) { var x = g.stats(), y = {}; for (var k in x) if (k.charAt(0) !== '_') y[k] = x[k]; o.g = y; }
+    try { var g = TV.games[id], cfg = TV.cfg(), o = { v: '1.3', how: how, tier: cfg.name, p: TV.store.mode, sc: g.score, st: stars || 0, sec: Math.round((performance.now() - t0) / 1000), cam: TV.camOK ? 1 : 0, ac: TV.audio.running() ? 1 : 0 }; if (g.stats) { var x = g.stats(), y = {}; for (var k in x) if (k.charAt(0) !== '_') y[k] = x[k]; o.g = y; }
       var d = JSON.stringify(o); if (d.length > 480) d = d.slice(0, 480); if (window.KA && KA.progress) KA.progress({ where: 'tv-party/' + id, pct: (stars || 0) * 33, detail: d }); } catch (e) { }
   }
   TV.record = record;
   function launch(id, mid) {
-    var g = TV.games[id], cfg = TV.cfg(); cur = id; curMode = mid; TV.parts && (TV.parts.length = 0);
+    var g = TV.games[id], cfg = TV.cfg(); cur = id; curMode = mid; TV.parts && (TV.parts.length = 0); TV.cmbReset();
     t0 = performance.now(); total = cfg.round; left = total; over = 0; g.init(cfg, TV.store.mode, mid); TV.state = 'game'; show('game'); TV.exitCb = goHub; TV.onFrame = frameGame;
   }
   function frameGame(dt, c) {
@@ -77,11 +77,18 @@
     g.update(dt); g.draw(c); TV.hud(c, g.score, left, total, g.tag ? g.tag() : '');
     if (left <= 0 && !over) { over = 1; finish(); }
   }
+  function splitHTML(g) { /* v1.3: who scored what */
+    var cm = TV.cmb, two = TV.store.mode === 2, u = g.splitU || '次', v = g.split ? g.split() : [cm[0].hits, cm[1].hits], bst = Math.max(cm[0].best, cm[1].best);
+    var chip = function (cls, name, n, b) { return '<span class="sp ' + cls + '"><b>' + name + '</b> ' + n + ' ' + u + (b > 1 ? ' · 🔥×' + b : '') + '</span>'; };
+    if (!two) return bst > 1 ? '<span class="sp t">🔥 最高連擊 ×' + bst + '</span>' : '';
+    if (cm[0].team && !g.split) return '<span class="sp t"><b>👥 團隊 Team</b> ' + cm[0].hits + ' 次' + (bst > 1 ? ' · 🔥×' + bst : '') + '</span>';
+    return chip('p1', 'P1', v[0], cm[0].best) + chip('p2', 'P2', v[1], cm[1].best) + '<span class="sp t"><b>👥 團隊 Team</b> ⭐ ' + g.score + '</span>';
+  }
   function finish() {
     var g = TV.games[cur], cfg = TV.cfg(), s = g.stars(g.score, cfg); setBest(cur, s);
     TV.audio.sfx('win'); TV.cheer(); TV.burst(TV.W / 2, TV.H / 2, 80, { shape: 'star', size: 14, speed: 650, life: 1.6 });
     $('resTitle').innerHTML = zhHTML(g.zh); $('resStars').innerHTML = [0, 1, 2].map(function (i) { return '<i class="' + (i < s ? '' : 'off') + '">⭐</i>'; }).join('');
-    $('resScore').textContent = '⭐ ' + g.score; show('result'); TV.state = 'result'; TV.exitCb = goHub;
+    $('resScore').textContent = '⭐ ' + g.score; $('resSplit').innerHTML = splitHTML(g); show('result'); TV.state = 'result'; TV.exitCb = goHub;
     record(cur, 'done', s);
     TV.onFrame = function (dt, c) { g.draw(c); };
   }

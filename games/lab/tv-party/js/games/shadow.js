@@ -57,8 +57,9 @@
       if (w.z >= 1) {
         w.done = true; w.ok = w.best >= cfg.poseNeed || (!cfg.fail && anyone()); if (w.ok) { I.st.ok++; if (w.best >= .99) I.st.perfect++; } I.st._n++; I.st.bestAvg = Math.round(((I.st.bestAvg * (I.st._n - 1)) + w.best * 100) / I.st._n);
         var cxs = TV.W * .5, cys = TV.H * .5;
-        if (w.ok) { var perfect = w.best >= .99; g.score += perfect ? 5 : 3; var si = Math.floor(Math.random() * 3); I.spirits.push({ t: 0, s: TV.sprite('shadow-spirits', { anim: 's' + si, row: si }), x: cxs, y: cys }); TV.burst(cxs, cys, 60, { shape: 'star', size: 12, speed: 650, life: 1.4, g: 200 }); TV.text(cxs, cys - 120, perfect ? '+5 完美！' : '+3', '#ffd43b', 60); TV.audio.sfx('win'); TV.cheer(); TV.doHit(.08); I.chefPulse = 1; }
-        else { TV.burst(cxs, cys, 30, { colors: ['#adb5bd', '#868e96', '#5c5f66'], size: 14, speed: 500 }); TV.doShake(14); TV.audio.sfx('boom'); TV.say('差一點，再試試看！'); }
+        if (w.ok) { var perfect = w.best >= .99; g.score += perfect ? 5 : 3; var si = Math.floor(Math.random() * 3); I.spirits.push({ t: 0, s: TV.sprite('shadow-spirits', { anim: 's' + si, row: si }), x: cxs, y: cys }); TV.burst(cxs, cys, 60, { shape: 'star', size: 12, speed: 650, life: 1.4, g: 200 }); TV.text(cxs, cys - 120, perfect ? '+5 完美！' : '+3', '#ffd43b', 60); TV.audio.sfx('win'); TV.cheer(); TV.doHit(.08); I.chefPulse = 1; TV.hit(-1, cxs, cys, { big: 1, win: 14 }); }
+        else if (w.best >= .75) { TV.burst(cxs, cys, 20, { colors: ['#ffd8a8', '#fff', '#adb5bd'], size: 12, speed: 380 }); TV.doShake(4); TV.miss(-1, cxs, cys - 100, { txt: '差一點！' }); TV.say('差一點，再試試看！'); }
+        else { TV.burst(cxs, cys, 30, { colors: ['#adb5bd', '#868e96', '#5c5f66'], size: 14, speed: 500 }); TV.doShake(14); TV.audio.sfx('boom'); TV.breakCombo(-1); TV.say('差一點，再試試看！'); }
       }
     } else { w.out += dt; if (w.out > 1.2) { I.wall = null; I.gap = 1; } }
     for (var i = I.spirits.length - 1; i >= 0; i--) { var s = I.spirits[i]; s.t += dt; s.s.update(dt); if (s.t > 2.2) I.spirits.splice(i, 1); }
