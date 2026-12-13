@@ -561,8 +561,8 @@
       [15, 16].forEach(function (k) {
         var hand = p.lm[k], shoulder = p.lm[k - 4], reach = (shoulder.y - hand.y) / H;
         if (hand.v < .55 || reach <= 0 || (best && reach <= best.reach)) return;
-        best = { x: clamp(W * .5 + (hand.x - (l.x + r.x) / 2) * W / (2 * Math.max(.3 * W, sh * 2.6)), 0, W - 1),
-          y: clamp(H + (hand.y - (l.y + r.y) / 2 + .036 * H) * H / Math.max(.4 * H, sh / W * H * 3.2), 0, H - 1), p: i, k: k, reach: reach };
+        best = { x: clamp(W * .5 + (hand.x - (l.x + r.x) / 2) * W / (2 * Math.max(.24 * W, sh * 2.1)), 0, W - 1),
+          y: clamp(H + (hand.y - (l.y + r.y) / 2 + .036 * H) * H / Math.max(.28 * H, sh / W * H * 2.2), 0, H - 1), p: i, k: k, reach: reach };
       });
     });
     return best ? [best] : [];
@@ -576,7 +576,7 @@
     dwell.cursor = hand; TV.cursorsNow = [hand];
     if (dwell.lock || TV.t < dwell.skip) return;
     var node = document.elementFromPoint(hand.x, hand.y), hot = node && node.closest('.scr.on button.dw:not(:disabled)');
-    if (!hot) { var bd = 1e9; document.querySelectorAll('.scr.on button.dw:not(:disabled)').forEach(function (b) { var rc = b.getBoundingClientRect(), dx = Math.max(rc.left - hand.x, 0, hand.x - rc.right), dy = Math.max(rc.top - hand.y, 0, hand.y - rc.bottom), d = Math.hypot(dx, dy); if (d < 36 && d < bd) { bd = d; hot = b; } }); }
+    if (!hot) { var bd = 1e9, bl = document.querySelectorAll('.scr.on button.dw:not(:disabled)'), rad = bl.length <= 3 ? 150 : 50; bl.forEach(function (b) { var rc = b.getBoundingClientRect(), dx = Math.max(rc.left - hand.x, 0, hand.x - rc.right), dy = Math.max(rc.top - hand.y, 0, hand.y - rc.bottom), d = Math.hypot(dx, dy); if (d < rad && d < bd) { bd = d; hot = b; } }); }
     if (dwell.el !== hot) { clearTarget(); dwell.el = hot; }
     if (!hot) return;
     dwell.t += dt; var pct = clamp(dwell.t / 1.05, 0, 1);

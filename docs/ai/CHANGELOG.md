@@ -8,6 +8,10 @@ Entries before 2026-12-08 are a rough reconstruction from Claude chat summaries;
 - Revive checks for one wrist on each side of the face before the Shield check when a partner is down. Brief tracking gaps preserve the 2.5-second hold, the progress ring appears by the rescuer, and copied reports count pose revives.
 - In 3P, health bars follow the tracked players' head positions with spacing if players stand close. On mouse or tap, bars use the three player positions.
 - Simulated Revive, Shield and Lightning, 3P rescue, and bar placement at the four target sizes and the reported 1600×851 browser size.
+## 2026-12-13 · TV Party v2.3 · Claude
+
+- Hand selection, second recording (parent's Chrome, v2.2): the hand was raised only ~100 px above the shoulder (reach .12 to .17), and the v2.2 lower gain left the cursor at y 575 to 680, below the Start button (y 450 to 525). v2.3: medium gain (y divisor .28H / 2.2 sh, x .24W / 2.1 sh) and a snap radius of 150 px on screens with 3 or fewer dwell buttons (calibration), 50 px elsewhere, so a normal hand raise reaches the button.
+- Not tested with the parent's hand after this change.
 
 ## 2026-12-13 · TV Party v2.2 · Claude
 
