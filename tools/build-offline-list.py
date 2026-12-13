@@ -15,7 +15,7 @@ for p in sorted((root / "games").rglob("*.html")):
     s = p.read_text(encoding="utf-8", errors="ignore")
     ext.update(re.findall(r'<script[^>]+src="(https://[^"]+)"', s))
     ext.update(re.findall(r'<link[^>]+href="(https://fonts\.googleapis\.com/css2[^"]+)"', s))
-for p in sorted(set((root / "games").rglob("art/*")) | set((root / "games/lab/move-party/voice").glob("*")) | set((root / "games/lab/mini4wd/assets").rglob("*")) | set((root / "games/lab/mini4wd/art/crew").glob("*.webp"))):
+for p in sorted(set((root / "games").rglob("art/*")) | set((root / "games/lab/move-party/voice").glob("*")) | set((root / "games/lab/move-party/assets").glob("animal-*.webp")) | set((root / "games/lab/mini4wd/assets").rglob("*")) | set((root / "games/lab/mini4wd/art/crew").glob("*.webp"))):
     if p.suffix.lower() in (".webp", ".jpg", ".jpeg", ".png", ".mp3", ".wav"):
         files.append(p.relative_to(root).as_posix())
 for p in sorted((root / "games/lab/tv-party").rglob("*")):

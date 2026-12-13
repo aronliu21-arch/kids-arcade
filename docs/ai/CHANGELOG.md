@@ -5,6 +5,12 @@ Entries before 2026-12-08 are a rough reconstruction from Claude chat summaries;
 
 2026-12-12 | ChatGPT | Guess Together (games/lab/guess-together/) | v1.0 | Tester Phase 1 only, 60 illustrated cards and shared stars. Menu v1.53. | Node 60-turn test
 
+## 2026-12-13 · Spell Battle v5.18 · Codex
+
+- Added a critical Fire Dragon animation, hand-origin Lightning, a Summon seal and lunge, Meteor target and ember rings, traveling Quake cracks, Heal charge and pulses, and a golden Revive link and restoration effect.
+- Co-op critical bonuses cycle every 30 active seconds through a shuffled pool of all seven damage spells. Summon uses a shuffled pool of all ten animals, with the sprites listed for offline caching.
+- Verified all ten sprites exist and exercised the critical rotation, summon pool, and canvas drawing with audio muted in a JavaScript simulation at the four target sizes. Physical camera and TV play were not tested.
+
 ## 2026-12-12 · Spell Battle v5.17 and TV Party v1.2 · Dot
 
 - Hand selection is the default for the game menus and results. Mouse clicks and touch still work without changing settings. The browser may ask for camera permission; mouse-only play still works.

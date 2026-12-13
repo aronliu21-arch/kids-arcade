@@ -103,3 +103,5 @@ Append one line per request: `date | AI | game | request | outcome/version`. Dat
 | 2026-12-12 | Dot | Spell Battle and TV Party | Make hand controls the default and allow mouse selection alongside them | v5.17 and v1.2 |
 
 - 2026-12-12 Guess Together: Add to tester profile.
+
+- 2026-12-13 · Spell Battle: carry forward all spell animation upgrades discussed, make ten summons possible, and let each damaging spell be drawn for the critical bonus.
