@@ -203,7 +203,7 @@ button.handTarget{outline:4px solid #ffe066;outline-offset:3px}
 <button class="alt" id="handToggle" type="button" hidden>✋ 手勢選單 · Hand controls</button>
 <div id="handHint" hidden>放下手，再舉手停住選擇；也可點滑鼠<br>Lower, raise and hold to select, or click.</div>
 <div id="handCursor" aria-hidden="true" hidden>✋</div>
-<div id="kaVer" data-v="5.26" data-d="2026-12-13">v5.26 · 2026-12-13</div>
+<div id="kaVer" data-v="5.27" data-d="2026-12-13">v5.27 · 2026-12-13</div>
 <script>(function(){var e=document.getElementById('kaVer');function go(){setTimeout(function(){if(e)e.style.display='none';},400);removeEventListener('pointerdown',go,true);}addEventListener('pointerdown',go,true);})();</script>
 <script src="../../../kit.js"></script>
 <script src="../../../voice.js"></script>
@@ -1302,7 +1302,7 @@ function shootOrb(e,si,kind){
   }
   if(B.sl[si].ko||!isPres(B.sl[si]))return;
   B.orbs.push({sx:e.x,sy:e.y,x:e.x,y:e.y,si:si,t:0,
-    T:kind==="prism"?1.75:e.boss?1.6:e.type==="bomber"?2.6:1.9,bomb:e.type==="bomber",kind:kind});
+    T:kind==="prism"?1.75:kind==="boss-orb"?1.9:e.boss?1.6:e.type==="bomber"?2.6:1.9,bomb:e.type==="bomber",kind:kind});
 }
 function updateSeedBarrier(B,e,dt){
   e.hT-=dt;
@@ -1313,6 +1313,28 @@ function updateSeedBarrier(B,e,dt){
   ally.barrierUntil=B.t+2.15;
   e.link={ally:ally,until:B.t+.65};
   ring(ally.x,ally.y,"105,255,204",ally.r*2.5,.5,9);
+}
+var ENRAGED_BLAST_WINDUP=2.5, ENRAGED_RECOVERY=4.8, ENRAGED_ORB_DELAY=2.1;
+function updateLevelOneBoss(B,e,dt){
+  if(B.blast){
+    B.blast.t+=dt;
+    if(B.blast.t<B.blast.T)return;
+    B.sl.forEach(function(s,si){if(!s.ko&&isPres(s))hurt(si,s.x,s.y,"boss");});
+    B.blast=null;B.bossT=e.angry?ENRAGED_RECOVERY:4.6;B.aimT=ENRAGED_ORB_DELAY;
+    S.shake=.5;e.st="atk";e.stT=.55;
+    ring(e.x,e.y,"255,80,60",Math.max(W,H)*.7,.6,18);
+    return;
+  }
+  B.bossT-=dt;
+  if(B.bossT<=0){
+    B.blast={t:0,T:e.angry?ENRAGED_BLAST_WINDUP:1.7};
+    e.st="wind";say("🛡️ SHIELD!");sfx("buzz");tabVoice("shieldb");
+  }else if(e.angry&&B.aimT>0){
+    B.aimT-=dt;
+    if(B.aimT<=0&&B.bossT>2.15){
+      shootOrb(e,null,"boss-orb");e.st="atk";e.stT=.4;
+    }
+  }
 }
 function updateCrystalBoss(B,e,dt){
   if(!B.blast){
@@ -1555,7 +1577,11 @@ function updBT(dt){
   if(B.ph==="over")return;
   // enemies
   for(i=B.en.length-1;i>=0;i--){e=B.en[i];if(!e)continue;e.flash=Math.max(0,e.flash-dt);
-    if(e.boss){e.t+=dt;var bh=(e.frozen>0||e.stun>0);if(bh){e.frozen=Math.max(0,(e.frozen||0)-dt);e.stun=Math.max(0,(e.stun||0)-dt);}if(!e.angry&&e.hp<e.hpMax*.5&&e.hp>0){e.angry=true;S.shake=.6;S.flash=.6;say("😡 ANGRY BOSS!");sfx("buzz");try{bmGong(ctxA(),ctxA().currentTime+.02);}catch(e){}}e.y+=(B.bossY-e.y)*Math.min(1,dt*2);e.x=W/2;if(e.stT>0){e.stT-=dt;if(e.stT<=0)e.st="idle";}if(!B.blast&&e.st==="wind")e.st="idle";
+    if(e.boss){e.t+=dt;var bh=(e.frozen>0||e.stun>0);if(bh){e.frozen=Math.max(0,(e.frozen||0)-dt);e.stun=Math.max(0,(e.stun||0)-dt);}if(!e.angry&&e.hp<e.hpMax*.5&&e.hp>0){e.angry=true;
+      if(!e.crystalBoss&&!B.solo){
+        B.blast=null;B.bossT=ENRAGED_RECOVERY;B.aimT=ENRAGED_ORB_DELAY;e.st="idle";e.stT=0;
+      }
+      S.shake=.6;S.flash=.6;say("😡 ANGRY BOSS!");sfx("buzz");try{bmGong(ctxA(),ctxA().currentTime+.02);}catch(e){}}e.y+=(B.bossY-e.y)*Math.min(1,dt*2);e.x=W/2;if(e.stT>0){e.stT-=dt;if(e.stT<=0)e.st="idle";}if(!B.blast&&e.st==="wind")e.st="idle";
       if(B.ph==="boss"&&B.solo){
         B.soloGuard=Math.max(0,(B.soloGuard||0)-dt);
         if(e.hp<=e.hpMax*.5&&!B.soloGuardShown){
@@ -1563,10 +1589,7 @@ function updBT(dt){
         }
       }
       if(B.ph==="boss"&&!bh&&!B.solo&&e.crystalBoss)updateCrystalBoss(B,e,dt);
-      else if(B.ph==="boss"&&!bh&&!B.solo){
-        if(!B.blast){B.bossT-=dt;if(B.bossT<=0){B.blast={t:0,T:1.7};e.st="wind";say("🛡️ SHIELD!");sfx("buzz");tabVoice("shieldb");}}
-        else{B.blast.t+=dt;if(B.blast.t>=B.blast.T){B.sl.forEach(function(s,si){if(!s.ko&&isPres(s))hurt(si,s.x,s.y,"boss");});B.blast=null;B.bossT=e.crystalBoss===2?2.35:e.angry?2.8:4.6;S.shake=.5;e.st="atk";e.stT=.55;ring(e.x,e.y,"255,80,60",Math.max(W,H)*.7,.6,18);}}
-        if(e.angry&&!B.blast){B.aimT-=dt;if(B.aimT<=0){B.aimT=e.crystalBoss===2?1.5:1.8;shootOrb(e);e.st="atk";e.stT=.4;}}}
+      else if(B.ph==="boss"&&!bh&&!B.solo)updateLevelOneBoss(B,e,dt);
       continue;}
     if(e.frozen>0||e.stun>0){e.frozen=Math.max(0,(e.frozen||0)-dt);e.stun=Math.max(0,(e.stun||0)-dt);continue;}
     if(e.type==="seed")updateSeedBarrier(B,e,dt);

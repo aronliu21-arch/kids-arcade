@@ -3,6 +3,10 @@
 Format: `YYYY-MM-DD | AI | game (folder) | version | what changed | tested how`
 Entries before 2026-12-08 are a rough reconstruction from Claude chat summaries; the current versions are in GAMES.md and the exact history is in `git log`.
 
+## 2026-12-13 · Spell Battle v5.27 · Codex
+
+- Eased the Level 1 boss's second half with a halfway pause, a 2.5-second blast tell, 4.8 seconds of recovery, and at most one slower orb between blasts.
+
 ## 2026-12-13 · Spell Battle v5.26 · Codex
 
 - Applied health-bar option B with five slim segments and a numerical count. Muted simulation passed the HUD and combat checks.
