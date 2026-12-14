@@ -155,3 +155,5 @@ Append one line per request: `date | AI | game | request | outcome/version`. Dat
 - 2026-12-13 · TV Party: players must see themselves in game; the menu cursor should trace the palm.
 
 - 2026-12-13 · TV Party: show players like the Spell Battle game (live camera picture visible).
+
+- 2026-12-13 · Spell Battle: fix Revive registering as Heal in a 3P camera round.

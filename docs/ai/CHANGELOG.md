@@ -3,6 +3,11 @@
 Format: `YYYY-MM-DD | AI | game (folder) | version | what changed | tested how`
 Entries before 2026-12-08 are a rough reconstruction from Claude chat summaries; the current versions are in GAMES.md and the exact history is in `git log`.
 
+## 2026-12-13 · Spell Battle v5.23 · Codex
+
+- Use forearm direction to distinguish Revive from Heal. Revive accepts a wider face-side range with elbows below wrists, and Heal rejects raised forearms. Reports now count recognized Revive frames.
+- Simulated a low, wide revive, a brief tracking dip, and a successful hands-on-hips Heal.
+
 ## 2026-12-13 · Arcade menu v1.55 · Claude
 
 - Fixed the bottom-right refresh button (↻) showing as a blank white circle in dark mode: it now has a dark icon color.

@@ -201,7 +201,7 @@ button.handTarget{outline:4px solid #ffe066;outline-offset:3px}
 <button class="alt" id="handToggle" type="button" hidden>✋ 手勢選單 · Hand controls</button>
 <div id="handHint" hidden>放下手，再舉手停住選擇；也可點滑鼠<br>Lower, raise and hold to select, or click.</div>
 <div id="handCursor" aria-hidden="true" hidden>✋</div>
-<div id="kaVer" data-v="5.22" data-d="2026-12-13">v5.22 · 2026-12-13</div>
+<div id="kaVer" data-v="5.23" data-d="2026-12-13">v5.23 · 2026-12-13</div>
 <script>(function(){var e=document.getElementById('kaVer');function go(){setTimeout(function(){if(e)e.style.display='none';},400);removeEventListener('pointerdown',go,true);}addEventListener('pointerdown',go,true);})();</script>
 <script src="../../../kit.js"></script>
 <script src="../../../voice.js"></script>
@@ -266,7 +266,7 @@ function buildReport(){
     L.push((S.bt.solo?"Milo Solo":S.bt.sl.length+"P Level "+S.bt.level)+" | Battle: "+b.res+" | reached "+b.reach+" | kills "+b.kills+" | crits "+b.crits+" | tutorial "+b.tut+(boss?" | boss HP "+Math.max(0,boss.hp)+"/"+boss.hpMax:""));
     L.push("Casts Players: fire "+b.casts.join("/")+" | lightning "+b.castsL.join("/")+" | wind "+b.castsW.join("/")+" | summon "+b.castsS.join("/")+" | ice "+b.nc.ice.join("/")+" | meteor "+b.nc.meteor.join("/")+" | quake "+b.nc.quake.join("/")+" | heal "+b.nc.leaf.join("/")+" | Santa "+b.santas+" team");
     L.push("Defense Players: hits "+b.hits.join("/")+" | blocks "+b.blocksByPlayer.join("/")+" | shield seconds "+b.shS.map(function(x){return Math.round(x);}).join("/")+" | heal at full hearts "+b.healFull.join("/")+" | revives "+b.rev+" team ("+(b.revPose||0)+" pose) | charged "+b.chg.join("/"));
-    if(T.mode==="camera")L.push("Pose frames Players: fire "+b.fireF.join("/")+" | shield "+b.shF.join("/")+" | lightning "+b.lightF.join("/")+" | wind "+b.windF.join("/")+" | summon "+b.sumF.join("/")+" | ice "+b.nf.ice.join("/")+" | meteor "+b.nf.meteor.join("/")+" | quake "+b.nf.quake.join("/")+" | heal "+b.nf.leaf.join("/")+" ("+T.frames+" tracked frames)");
+    if(T.mode==="camera")L.push("Pose frames Players: fire "+b.fireF.join("/")+" | shield "+b.shF.join("/")+" | lightning "+b.lightF.join("/")+" | wind "+b.windF.join("/")+" | summon "+b.sumF.join("/")+" | ice "+b.nf.ice.join("/")+" | meteor "+b.nf.meteor.join("/")+" | quake "+b.nf.quake.join("/")+" | heal "+b.nf.leaf.join("/")+" | revive "+(b.revFrames||0)+" ("+T.frames+" tracked frames)");
   }
   if(T.bt&&T.bt.impacts&&T.bt.impacts.length)L.push("Recent damage: "+T.bt.impacts.join(", "));
   if(T.kind==="battle")L.push("Boss blast Players: hits "+T.bt.bossBlastHits.join("/")+" | blocks "+T.bt.bossBlastBlocks.join("/")+" | wave and boss seconds "+T.bt.phaseSecs.map(Math.round).join("/"));
@@ -954,7 +954,10 @@ var HEAL_HOLD=.8,HEAL_GRACE=.22;
 function healPose(p,center,shY,hipY,sw,torso){
   function atHip(w,shoulder){
     var hand=p[w],side=p[shoulder].x<center?-1:1;
+    var elbow=p[w-2];
     if(!hand||hand.v<=.3)return false;
+    // An upward forearm is never a hand resting on a hip.
+    if(elbow&&elbow.v>.3&&elbow.y>hand.y+torso*.12)return false;
     var x=(hand.x-center)*side,y=hand.y;
     return x>=sw*.2&&x<=sw*1.25&&y>shY+torso*.45&&Math.abs(y-hipY)<torso*.58;
   }
@@ -981,10 +984,16 @@ function trackHeal(B,slot,si,pose,dt){
   if(slot.hh>=HEAL_HOLD){slot.healLatched=true;castLeaf(si);}
 }
 var REVIVE_HOLD=2.5, REVIVE_GAP=.22;
-function revivePose(left,right,faceX,faceY,shoulders,torso){
+function revivePose(left,right,leftElbow,rightElbow,faceX,faceY,shoulderY,shoulders,torso){
   if(!left||!right)return false;
   var minX=shoulders*.22,maxX=shoulders*1.12;
   var high=faceY-torso*.43,low=faceY+torso*.42;
+  var bent=leftElbow&&rightElbow&&leftElbow.v>.3&&rightElbow.v>.3&&
+    leftElbow.y-left.y>torso*.24&&rightElbow.y-right.y>torso*.24;
+  if(bent){
+    minX=shoulders*.15;maxX=shoulders*1.35;
+    low=Math.max(low,shoulderY+torso*.12);
+  }
   var outerLeft=left.x<right.x?left:right;
   var outerRight=outerLeft===left?right:left;
   return outerLeft.x>=faceX-maxX&&outerLeft.x<=faceX-minX&&
@@ -1003,7 +1012,7 @@ function spells(pi,p,dt){
   if(S.bt.ph==="bossintro"||S.bt.ph==="warmup")return;
   var pk=S.bt.sl.findIndex(function(o,oi){return oi!==si&&o.ko;});
   if(pk!==s.reviveTarget){s.rh=0;s.reviveGap=0;s.reviveTarget=pk;}
-  var rescue=pk>=0&&!s.ko&&revivePose(s.wl,s.wr,s.headX,noseY,sw,torso);
+  var rescue=pk>=0&&!s.ko&&revivePose(s.wl,s.wr,p[13],p[14],s.headX,noseY,shY,sw,torso);
   // Lightning: each arm up (wrist clearly above the nose, or, if the wrist is out of frame, the elbow above the nose) and roughly above its own shoulder
   var up=function(w,e,sh){if(okw(w)&&p[w].y<noseY-.25*torso&&Math.abs(p[w].x-p[sh].x)<1.1*sw)return true;
     if(!okw(w)&&okw(e)&&p[e].y<noseY-.1*torso&&Math.abs(p[e].x-p[sh].x)<1.1*sw)return true;return false;};
@@ -1013,7 +1022,7 @@ function spells(pi,p,dt){
     var arms=sideArmPose(p[15],p[16],p[11],p[12],s.x,sw,torso),
         sp=!lp&&wd<1.18*sw&&wy>noseY-.48*torso&&wy<shY+.32*torso&&Math.abs(s.hx-s.x)<.6*sw&&Math.abs(p[15].y-p[16].y)<.75*torso,
         fp=wd<.8*sw&&wy>shY+.3*torso&&wy<shY+2*torso;
-    if(!lp&&!rescue)pose=healPose(p,s.x,shY,hipY,sw,torso)?"leaf":arms||(sp?"shield":fp?"fire":"");
+    if(!lp&&!rescue)pose=!(pk>=0&&s.rh>0&&s.reviveGap<REVIVE_GAP)&&healPose(p,s.x,shY,hipY,sw,torso)?"leaf":arms||(sp?"shield":fp?"fire":"");
   }
   if(rescue)pose="rescue";
   // Remaining poses: Meteor = one arm straight up, other down. Quake = both arms out low (a wide upside-down V). Heal = hands on hips with elbows out.
@@ -1037,7 +1046,7 @@ function spells(pi,p,dt){
     else{var switchedSides=(k==="wind"&&pose==="ice")||(k==="ice"&&pose==="wind");
       if(!switchedSides&&s.pp===k&&live&&s[f]>=th&&s[c]<=0&&okc(s,k))fn(si,false);s[f]=0;}});
   if(rescue){
-    s.reviveGap=0;s.rh+=dt;
+    s.reviveGap=0;s.rh+=dt;T.bt.revFrames=(T.bt.revFrames||0)+1;
     if(s.rh>=REVIVE_HOLD){s.rh=0;T.bt.revPose=(T.bt.revPose||0)+1;revive(pk,1,si);}
   }else{
     s.reviveGap=(s.reviveGap||0)+dt;
