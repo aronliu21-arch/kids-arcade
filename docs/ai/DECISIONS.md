@@ -149,3 +149,8 @@ Add a dated line under the right game when the user decides something. Do not fi
 - 2026-12-13 TV Party: no kid/difficulty buttons in the hub; player count is auto-detected at each game start.
 
 - 2026-12-13 TV Party Sports: scoring is goal-based (N reps per sport, +1 each, +5 for the goal) with a visible power meter.
+
+## TV Party
+
+- 2026-12-13: Sports Party play should be smooth and easy for kids to understand, with scenery and props matching the movements and play locations.
+- 2026-12-13: Adapt the layout during play based on the detected player count.

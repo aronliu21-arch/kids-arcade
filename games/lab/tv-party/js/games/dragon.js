@@ -10,15 +10,16 @@
   g.setMode = function (n) {
     I.mode = n; var xs = [[.5], [.27, .73], [.2, .5, .8]][n - 1], W = TV.W, H = TV.H;
     while (I.eggs.length < n) I.eggs.push({ x: 0, prog: I.phase === 'fly' ? 1 : 0, spr: TV.sprite('dragon-egg', { anim: 'wobble' }), burst: 0, done: I.phase === 'fly', hatchT: 9 }); I.eggs.length = n; I.eggs.forEach(function (e, i) { e.x = W * xs[i]; });
-    if (I.phase === 'fly') { while (I.dr.length < n) I.dr.push({ i: I.dr.length, x: 0, y: H * .55, tx: 0, vy: 0, spr: TV.sprite('dragon-baby', { anim: 'flap' }), dizzy: 0, spin: 0 }); I.dr.length = n; I.dr.forEach(function (r, i) { r.x = W * xs[i]; r.i = i; }); }
+    if (I.phase === 'fly') { while (I.dr.length < n) I.dr.push({ i: I.dr.length, x: 0, y: H * .55, tx: 0, vy: 0, spr: TV.sprite('dragon-baby', { anim: 'flap' }), dizzy: 0, spin: 0 }); I.dr.length = n; I.dr.forEach(function (r, i) { r.tx = W * flightLane(n, i); if (!r.x) r.x = r.tx; r.i = i; }); }
   };
   g.init = function (cfg, mode) {
     I = { st: { crystals: 0, rings: 0, zaps: 0, coop: 0, sec: 0 }, ready: 0, cfg: cfg, mode: mode, phase: 'hatch', eggs: [], dr: [], items: [], spawnT: 1, cloudT: 4, scroll: 0, speed: 0, pairs: 0, ringT: 9, said: {}, hatchedT: 0 };
     for (var i = 0; i < mode; i++) I.eggs.push({ x: TV.W * [[.5], [.27, .73], [.2, .5, .8]][mode - 1][i], prog: 0, spr: TV.sprite('dragon-egg', { anim: 'wobble' }), burst: 0, done: false });
     g.score = 0; TV.setMask(false); TV.say('揮揮手，把小龍蛋孵出來！', { force: true });
   };
+  function flightLane(mode, i) { return mode === 3 ? .15 + .11 * i : mode === 2 ? .2 + .14 * i : .24; }
   function startFly() {
-    I.phase = 'fly'; I.dr = I.eggs.map(function (e, i) { return { i: i, x: e.x, y: TV.H * .55, tx: TV.W * (I.mode === 3 ? .15 + .11 * i : I.mode >= 2 ? .2 + .14 * i : .24), vy: 0, spr: TV.sprite('dragon-baby', { anim: 'flap' }), dizzy: 0, spin: 0 }; });
+    I.phase = 'fly'; I.dr = I.eggs.map(function (e, i) { return { i: i, x: e.x, y: TV.H * .55, tx: TV.W * flightLane(I.mode, i), vy: 0, spr: TV.sprite('dragon-baby', { anim: 'flap' }), dizzy: 0, spin: 0 }; });
     I.ready = 4; TV.say('張開翅膀，飛起來！手舉高飛高，手放低飛低！', { force: true });
   }
   g.update = function (dt) {
@@ -26,7 +27,7 @@
     if (I.phase === 'hatch') {
       var allDone = true;
       I.eggs.forEach(function (e, i) {
-        var p = TV.players[i]; e.spr.update(dt);
+        var p = TV.players[i]; e.x = W * [[.5], [.27, .73], [.2, .5, .8]][I.mode - 1][i]; e.spr.update(dt);
         if (!e.done) {
           var act = p.present ? p.act : 0.06; e.prog += Math.min(1.5, act) * cfg.hatch * dt * .42 + dt * .01;
           e.spr.t += dt * e.prog * 2;
@@ -42,6 +43,8 @@
     I.hatchedT += dt; var bonus = 0;
     I.dr.forEach(function (d) {
       var p = TV.players[d.i], present = p.present, ty;
+      d.tx = W * flightLane(I.mode, d.i);
+      d.x += (d.tx - d.x) * Math.min(1, dt * 4);
       if (present) ty = H * (.52 - .34 * TV.clamp(p.raised / .8, -1, 1)); else ty = H * .5 + Math.sin(TV.t) * 30;
       d.vy += ((ty - d.y) * 90 - d.vy * 19) * dt; d.y += d.vy * dt; d.y = TV.clamp(d.y, H * .1, H * .9);
       d.dizzy = Math.max(0, d.dizzy - dt); d.spin += d.dizzy > 0 ? dt * 14 : -d.spin * .2;
@@ -79,8 +82,9 @@
     var W = TV.W, H = TV.H;
     if (I.phase === 'hatch') {
       TV.drawBG(c, 'bg-dragon'); TV.drawCam(c, .12);
-      I.eggs.forEach(function (e) { var shake = e.done ? 0 : Math.sin(TV.t * 25) * e.prog * .16; e.spr.draw(c, e.x, H * .7, H * .42, { bottom: true, rot: shake }); if (!e.done) { c.save(); c.fillStyle = 'rgba(0,0,0,.4)'; TV.rr(c, e.x - 110, H * .78, 220, 16, 8); c.fill(); c.fillStyle = '#ffd43b'; TV.rr(c, e.x - 110, H * .78, Math.max(10, 220 * Math.min(1, e.prog)), 16, 8); c.fill(); c.restore(); } });
-      TV.prompt(c, '👋 揮揮手，孵出小龍！', H * .18); TV.drawAura(c); return;
+      I.eggs.forEach(function (e) { var shake = e.done ? 0 : Math.sin(TV.t * 25) * e.prog * .16; var eggH = Math.min(H * .42, W * .72 / I.mode / e.spr.ratio()), meter = Math.min(220, W * .77 / I.mode);
+      e.spr.draw(c, e.x, H * .7, eggH, { bottom: true, rot: shake }); if (!e.done) { c.save(); c.fillStyle = 'rgba(0,0,0,.4)'; TV.rr(c, e.x - meter / 2, H * .78, meter, 16, 8); c.fill(); c.fillStyle = '#ffd43b'; TV.rr(c, e.x - meter / 2, H * .78, Math.max(10, meter * Math.min(1, e.prog)), 16, 8); c.fill(); c.restore(); } });
+      TV.prompt(c, '👋 揮手孵小龍！ · Wave to hatch!', H * .18); TV.drawAura(c); return;
     }
     // parallax: sky image drifting, procedural cliffs front
     var E = TVAssets.get('bg-dragon');
@@ -99,7 +103,7 @@
       c.restore();
     });
     if (I.ready > 0) { var cd = Math.ceil(I.ready); TV.prompt(c, '準備起飛！ ' + cd, H * .12); }
-    if (I.hatchedT < 8) { TV.prompt(c, '🙌 手舉高飛高 ・ 🤲 手放低飛低 ・ 👐 拍翅膀加速', H * .2); }
+    if (I.hatchedT < 8) { TV.prompt(c, '舉手飛高，放手飛低 · Arms up to rise, down to glide', H * .2); }
     TV.drawAura(c);
   };
   g.stars = function (score, cfg) { if (!cfg.fail) return 3; var T = g.target[cfg.id]; return score >= T ? 3 : score >= T * .6 ? 2 : 1; };

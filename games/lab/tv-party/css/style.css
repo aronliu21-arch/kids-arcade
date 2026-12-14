@@ -55,3 +55,12 @@ h1{margin:0;font-size:clamp(26px,8vh,76px);display:flex;gap:.08em;align-items:ce
 @keyframes agn{50%{transform:scale(1.05)}}
 
 #scr-result .row button{min-height:48px}
+
+/* Fit the five replay choices and the score together on short displays. */
+@media (max-height:420px) {
+  #scr-result { gap: 6px; }
+  #scr-result .panel { padding: 4px 10px; }
+  #scr-result .rstars { font-size: 42px; line-height: 1; }
+  #scr-result .big, #scr-result #resMore button { min-height: 48px; }
+  #resNextT { margin-top: 0; }
+}

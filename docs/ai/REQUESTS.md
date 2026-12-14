@@ -190,3 +190,5 @@ Append one line per request: `date | AI | game | request | outcome/version`. Dat
 - 2026-12-13 TV Party v4.8: revamp Sports Party art in a chunky 3D cartoon style (style A) using Gemini art.
 
 - 2026-12-13 TV Party v4.9: redo the Sports Party coach, shark and ball art in the new 3D cartoon style (user said yes).
+- 2026-12-13 · TV Party: review Grok's Sports Party playtest and implement the applicable fixes. Prioritize motion clarity for kids and align the art with the movement and locations in play.
+- 2026-12-13 · TV Party: review all six games, ask Grok to playtest, and adapt the in-game layout when the detected player count changes.

@@ -16,7 +16,7 @@
   fb('bubble-pop', '🫧'); fb('bubble-splat', '💦'); fb('bubble-puff', '☁️');
   fb('jungle-animals', '🐸', { emojis: ['🦜', '🐸', '🐒', '🦥'] }); fb('jungle-notes', '🎵');
   fb('workshop-elf', '🧝');
-  bg('bg-hub', 'bg-hub.webp', '#2b2f6b', '#7a3fa8');
+  bg('bg-hub', null, '#2b2f6b', '#7a3fa8');
   bg('bg-kitchen', 'bg-kitchen.webp', '#ffd8a8', '#f08c5b');
   bg('bg-temple', 'bg-temple.webp', '#1b3a3a', '#0c1f2b');
   bg('bg-dragon', 'bg-dragon.webp', '#8fd3ff', '#e8f7ff');
@@ -33,7 +33,7 @@
       var jobs = [], done = false, left = 0;
       function fin() { if (done) return; done = true; T.ready = true; resolve(T.missing()); }
       setTimeout(fin, timeoutMs || 4000);
-      Object.keys(M).forEach(function (k) { if (M[k].kind === 'bg') jobs.push({ file: M[k].file, keys: [k] }); });
+      Object.keys(M).forEach(function (k) { if (M[k].kind === 'bg' && M[k].file) jobs.push({ file: M[k].file, keys: [k] }); });
       var AT = T.ATLAS || {};
       Object.keys(AT).forEach(function (f) { jobs.push({ file: f, keys: Object.keys(AT[f]), atlas: AT[f] }); });
       left = jobs.length; if (!left) return fin();

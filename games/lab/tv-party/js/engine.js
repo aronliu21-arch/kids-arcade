@@ -339,7 +339,7 @@
     p.raised = clamp((shy - (wl.y + wr.y) / 2) / (p.sh * 1.5) + .0, -1.2, 1.2);
     p.handsUp = wl.y < lm[0].y && wr.y < lm[0].y; p.oneUp = wl.y < lm[0].y || wr.y < lm[0].y;
   }
-  TV.camOK = false; TV.simOn = true; TV.forceSim = false;
+  TV.camOK = false; TV.simOn = true; TV.demo = new URLSearchParams(location.search).get('sim') === '1'; TV.forceSim = TV.demo;
   var sim = TV.sim = { px: TV.W / 2, py: TV.H / 2, down: false, keys: {}, pose: [null, null, null], x: [.3, .7, .5], tx: [.3, .7, .5] };
   addEventListener('pointermove', function (e) { sim.px = e.clientX; sim.py = e.clientY; });
   addEventListener('pointerdown', function (e) { sim.px = e.clientX; sim.py = e.clientY; sim.down = true; });
@@ -378,9 +378,13 @@
     p.present = true; p.seen = TV.t; derive(p, Math.max(.008, dt));
   }
   TV.setLandmarks = setLandmarks;
+  TV.resetPlayerMotion = function (p) {
+    p.lm = null; p.prevW = null; p.prevHipX = null; p.spd = [0, 0]; p.act = 0;
+    p.present = false; p.mask = null;
+  };
   /* real camera: list of 33-pt arrays in screen px; assign to zones */
   function assign(list, masks, dt) {
-    var n = TV.store.mode, seenIds = [];
+    var n = TV.store.mode;
     var items = list.map(function (pts, k) { return { pts: pts, m: masks ? masks[k] : null, x: (pts[11].x + pts[12].x) / 2, w: Math.abs(pts[11].x - pts[12].x) }; });
     var slots;
     if (n === 1 && TV.state !== 'game') { items.sort(function (a, b) { return a.x - b.x; }); slots = items[0] ? [[0, items[0]]] : []; } /* v4.1: in the menu the person on the left is the controller */
@@ -396,7 +400,7 @@
       if (items.length >= 2) { slots.push([0, items[0]]); slots.push([1, items[items.length - 1]]); }
       else if (items.length === 1) slots.push([items[0].x < TV.W / 2 ? 0 : 1, items[0]]);
     }
-    slots.forEach(function (s) { var p = TV.players[s[0]]; p.dummy = false; p.mask = s[1].m; setLandmarks(p, s[1].pts, dt); seenIds.push(s[0]); });
+    slots.forEach(function (s) { var p = TV.players[s[0]]; p.dummy = false; p.mask = s[1].m; setLandmarks(p, s[1].pts, dt); });
   }
 
   /* ---------- camera + MediaPipe (same CDN/model as move-party) ---------- */
@@ -406,7 +410,7 @@
   TV.camState = 'off'; TV.camMsg = '';
   var camGeneration = 0;
   TV.startCamera = async function () {
-    if (TV.forceSim || TV.camState === 'loading' || TV.camState === 'ok') return;
+    if (TV.demo || TV.forceSim || TV.camState === 'loading' || TV.camState === 'ok') return;
     var generation = ++camGeneration;
     TV.camState = 'loading';
     try {
@@ -415,7 +419,7 @@
       vid.srcObject = stream; await vid.play();
       var mod = await import(MP_URL + '/vision_bundle.mjs'), fs = await mod.FilesetResolver.forVisionTasks(MP_URL + '/wasm');
       if (generation !== camGeneration) return;
-      var opts = { baseOptions: { modelAssetPath: MODEL, delegate: 'GPU' }, runningMode: 'VIDEO', numPoses: Math.min(3, Math.max(2, TV.store.mode + 1)), minPoseDetectionConfidence: .4, minPosePresenceConfidence: .4, minTrackingConfidence: .4, outputSegmentationMasks: !!TV.wantMask };
+      var opts = { baseOptions: { modelAssetPath: MODEL, delegate: 'GPU' }, runningMode: 'VIDEO', numPoses: 3, minPoseDetectionConfidence: .4, minPosePresenceConfidence: .4, minTrackingConfidence: .4, outputSegmentationMasks: !!TV.wantMask };
       var model;
       try { model = await mod.PoseLandmarker.createFromOptions(fs, opts); } catch (e) { if (generation !== camGeneration) return; opts.baseOptions.delegate = 'CPU'; model = await mod.PoseLandmarker.createFromOptions(fs, opts); }
       if (generation !== camGeneration) { model.close(); return; }
@@ -431,12 +435,12 @@
     camGeneration++;
     if (vid.srcObject) { vid.srcObject.getTracks().forEach(function (t) { t.stop(); }); vid.srcObject = null; }
     if (landmarker) { try { landmarker.close(); } catch (e) { } landmarker = null; }
-    TV.camOK = false; TV.camState = 'off'; lastVT = -1; TV.resetDwell();
+    TV.camOK = false; TV.camState = 'off'; lastVT = -1; TV.rawCount = 0; TV.resetDwell();
   };
   addEventListener('pagehide', TV.stopCamera);
   addEventListener('pageshow', function (event) { if (event.persisted && !TV.forceSim) TV.startCamera(); });
   TV.wantMask = true; /* v2.4: masks always on (the v1.8 theory that masks slow tracking was wrong: the cursor problem was gain). Kid cut-out is used in games and in front of the menu. */
-  TV.setMask = function (on) { TV.wantMask = true; try { if (landmarker) landmarker.setOptions({ outputSegmentationMasks: true, numPoses: Math.min(3, Math.max(2, TV.store.mode + 1)) }); } catch (e) { } };
+  TV.setMask = function () { TV.wantMask = true; };
   function maskToCanvas(m, idx) {
     var w = m.width, h = m.height, arr, f32 = true;
     try { arr = m.getAsFloat32Array(); } catch (e) { arr = m.getAsUint8Array(); f32 = false; }
@@ -446,6 +450,8 @@
     for (var y = 0; y < mh; y++) { var row = y * st * w; for (var x = 0; x < mw; x++) { var v = arr[row + x * st], a = f32 ? clamp((v - .3) * 3.3, 0, 1) : (v > 0 ? 1 : 0), o = (y * mw + x) * 4; d[o] = col[0]; d[o + 1] = col[1]; d[o + 2] = col[2]; d[o + 3] = a * 255; } }
     c.getContext('2d').putImageData(c._d, 0, 0); return c;
   }
+  var lastDetection = -Infinity;
+  TV.detectedCount = function () { return TV.camOK && TV.t - lastDetection < .65 ? Math.min(3, TV.rawCount || 0) : 0; };
   function detect(dt) {
     if (!landmarker || !TV.camOK || vid.readyState < 2 || vid.currentTime === lastVT) return; lastVT = vid.currentTime;
     try {
@@ -453,7 +459,7 @@
         var W = TV.W, H = TV.H, list = (r.landmarks || []).map(function (p) { return p.map(function (l) { return { x: (1 - l.x) * W, y: l.y * H, v: l.visibility == null ? 1 : l.visibility }; }); });
         var masks = null;
         if (r.segmentationMasks && r.segmentationMasks.length) { masks = r.segmentationMasks.map(function (m, k) { var c = maskToCanvas(m, k); try { m.close(); } catch (e) { } return c; }); }
-        TV.rawCount = list.length; assign(list, masks, dt);
+        lastDetection = TV.t; TV.rawCount = list.length; assign(list, masks, dt);
       });
     } catch (e) { }
   }
@@ -547,7 +553,7 @@
     if (false && TV.camOK && !TV.forceSim && !cutAny) { c.save(); c.translate(TV.W, 0); c.scale(-1, 1); c.globalAlpha = .6; if (vid.readyState >= 2) c.drawImage(vid, 0, 0, TV.W, TV.H); c.restore(); }
     /* v1.9: too close to the camera (or arms lost) -> tell them to step back */
     var close = TV.camOK && !TV.forceSim && TV.players.some(function (p) { return p.present && !p.dummy && p.lm && Math.abs(p.lm[11].x - p.lm[12].x) > TV.W * .45; });
-    if (close) { var W = TV.W, H = TV.H, bw = Math.min(W * .8, 760), bh = H * .13, bx = (W - bw) / 2, by = H * .42 + Math.sin(TV.t * 6) * 4; c.save(); c.globalAlpha = .93; c.fillStyle = '#e8590c'; TV.rr(c, bx, by, bw, bh, bh / 2); c.fill(); c.strokeStyle = '#fff'; c.lineWidth = 5; c.stroke(); c.globalAlpha = 1; c.fillStyle = '#fff'; c.textAlign = 'center'; c.textBaseline = 'middle'; c.font = '900 ' + Math.round(bh * .42) + 'px ' + TV.FONT; c.fillText('👣 往後站一點！Step back!', W / 2, by + bh * .5); c.restore(); }
+    if (close && TV.state === 'game') { var W = TV.W, H = TV.H, bw = Math.min(W * .53, 440), bh = H * .045, bx = (W - bw) / 2, by = H * .14; c.save(); c.globalAlpha = .93; c.fillStyle = '#e8590c'; TV.rr(c, bx, by, bw, bh, bh / 2); c.fill(); c.strokeStyle = '#fff'; c.lineWidth = 2; c.stroke(); c.globalAlpha = 1; c.fillStyle = '#fff'; c.textAlign = 'center'; c.textBaseline = 'middle'; c.font = '900 ' + Math.max(12, Math.round(bh * .55)) + 'px ' + TV.FONT; c.fillText('👣 往後站一點！Step back!', W / 2, by + bh * .5, bw - 16); c.restore(); }
   };
   /* v3.2: a see-through copy of the real kids drawn in FRONT of a wall/scene (Shadow Sculptor), so they can always see where they stand */
   TV.drawKidsOver = function (c, alpha) {
@@ -565,7 +571,7 @@
     });
   };
   TV.hands = function () { // all hand points of present players (wrists + fingertips)
-    var out = []; TV.players.forEach(function (p, i) { if (p.present && p.lm) [15, 16, 19, 20].forEach(function (k) { out.push({ x: p.lm[k].x, y: p.lm[k].y, p: i, k: k }); }); }); return out;
+    var out = []; TV.players.forEach(function (p, i) { if (p.present && p.lm) [15, 16, 19, 20].forEach(function (k) { var hand = p.lm[k]; if (hand && hand.v >= .4) out.push({ x: hand.x, y: hand.y, p: i, k: k }); }); }); return out;
   };
 
   /* ---------- hub dwell + corner exit gesture ---------- */
@@ -631,7 +637,7 @@
   TV.drawOverlay = function () {
     var W = TV.W, H = TV.H; fx.clearRect(0, 0, W, H);
     /* v2.4: on the menu the real kid is drawn in FRONT of the buttons (this layer sits above the HTML menu) so they can see themselves reach for a game */
-    if (TV.state !== 'game' && TV.camOK && !TV.forceSim) {
+    if (TV.state !== 'game' && TV.state !== 'result' && TV.camOK && !TV.forceSim) {
       /* v3.5: like Spell Battle: the live camera picture over the menu, with the glowing kid cut-out on top */
       if (vid.readyState >= 2) { fx.save(); fx.globalAlpha = .4; fx.translate(W, 0); fx.scale(-1, 1); fx.drawImage(vid, 0, 0, W, H); fx.restore(); }
       TV.players.forEach(function (p, i) {
@@ -648,7 +654,7 @@
       });
     }
     /* v3.2: camera status so it is obvious whether the camera and the body tracking work */
-    if (TV.state) { var np = TV.players.filter(function (p) { return p.present && !p.dummy; }).length, ok = TV.camOK && !TV.forceSim, ready = ok && vid.readyState >= 2;
+    if (TV.state && TV.state !== 'game' && TV.state !== 'result') { var np = TV.players.filter(function (p) { return p.present && !p.dummy; }).length, ok = TV.camOK && !TV.forceSim, ready = ok && vid.readyState >= 2;
       var txt = !ok ? '📷 沒有相機 No camera (模擬 simulated)' : !ready ? '📷 相機啟動中… starting' : !landmarker ? '📷 相機OK · 偵測載入中… loading tracker' : '📷 相機OK · 看到 ' + np + ' 人 sees ' + np + ' · ' + vid.videoWidth + 'x' + vid.videoHeight + (vid.paused ? ' PAUSED' : '');
       fx.save(); fx.font = '800 ' + Math.round(H * .026) + 'px ' + FONT; fx.textAlign = 'right'; fx.textBaseline = 'middle'; var tw = fx.measureText(txt).width + 24; fx.fillStyle = 'rgba(0,0,0,.55)'; rr(fx, W - tw - 10, H - H * .05 - 8, tw, H * .045, H * .022); fx.fill(); fx.fillStyle = np ? '#8ce99a' : '#ffd43b'; fx.fillText(txt, W - 22, H - H * .05 - 8 + H * .0225); fx.restore(); }
     if (TV.state && !AU.running() && !AU.muted) {
@@ -686,10 +692,10 @@
   };
   function rr(c, x, y, w, h, r) { c.beginPath(); c.moveTo(x + r, y); c.arcTo(x + w, y, x + w, y + h, r); c.arcTo(x + w, y + h, x, y + h, r); c.arcTo(x, y + h, x, y, r); c.arcTo(x, y, x + w, y, r); c.closePath(); }
   TV.rr = rr;
-  TV.prompt = function (c, txt, y) { // big readable prompt banner
-    var H = TV.H, W = TV.W; c.save(); c.font = '900 ' + Math.round(H * .06) + 'px ' + FONT; c.textAlign = 'center'; c.textBaseline = 'middle';
-    var w = c.measureText(txt).width + 50, h = H * .1, x = W / 2 - w / 2, yy = y == null ? H * .86 : y;
-    c.fillStyle = 'rgba(20,20,60,.55)'; rr(c, x, yy - h / 2, w, h, h / 2); c.fill(); c.fillStyle = '#fff'; c.fillText(txt, W / 2, yy + 2); c.restore();
+  TV.prompt = function (c, txt, y, scale) { // big readable prompt banner
+    var H = TV.H, W = TV.W; c.save(); c.font = '900 ' + Math.max(12, Math.round(H * (scale || .06))) + 'px ' + FONT; c.textAlign = 'center'; c.textBaseline = 'middle';
+    var w = Math.min(W * .94, c.measureText(txt).width + 28), h = H * (scale ? scale * 1.35 : .1), x = W / 2 - w / 2, yy = y == null ? H * .86 : y;
+    c.fillStyle = 'rgba(20,20,60,.55)'; rr(c, x, yy - h / 2, w, h, h / 2); c.fill(); c.fillStyle = '#fff'; c.fillText(txt, W / 2, yy + 2, w - 20); c.restore();
   };
 
   /* ---------- main loop ---------- */
@@ -708,7 +714,7 @@
     TV.shake = Math.max(0, TV.shake - dt * 40);
     cx.setTransform(TV.DPR, 0, 0, TV.DPR, 0, 0); cx.save();
     if (TV.shake > .3) cx.translate(rnd(-TV.shake, TV.shake), rnd(-TV.shake, TV.shake));
-    if (TV.onFrame) TV.onFrame(gdt, cx);
+    if (TV.onFrame) TV.onFrame(gdt, cx, dt);
     TV.drawParts(cx); cx.restore();
     TV.drawOverlay();
   };

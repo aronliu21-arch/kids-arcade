@@ -49,7 +49,7 @@
   g.stars = function (score, cfg) { var T = g.target[cfg.id] * [1, 1.6, 2.2][I.mode - 1]; return score >= T ? 3 : score >= T * .6 ? 2 : 1; };
 
   function stepsFor(mode, cfg) { return mode === 2 ? 4 : mode === 3 ? 3 : (STEPS[cfg.id] || 3); }
-  g.setMode = function (m) { I.mode = m; I.n = stepsFor(m, I.cfg); I.toys = I.toys.filter(function (t) { return !active(t); }); I.elf.forEach(function (e) { e.x = null; }); I.spT = .3; I.hint = 6; };
+  g.setMode = function (m) { I.mode = m; I.n = I.toys.reduce(function (n, toy) { return active(toy) ? Math.max(n, toy.steps.length) : n; }, stepsFor(m, I.cfg)); I.D = [dState(), dState(), dState()]; I.hint = 6; };
   g.init = function (cfg, mode) {
     var n = stepsFor(mode, cfg); /* v2.8: 2P = 2 steps each per toy */
     I = { cfg: cfg, mode: mode, n: n, R: REPS[cfg.id] || 4, K: KF[cfg.id] || 1, toys: [], parts: [], tid: 0, deck: [], spT: .2, made: 0, reps: [0, 0, 0], D: [dState(), dState(), dState()], elf: [{ x: null, hop: 0 }, { x: null, hop: 0 }, { x: null, hop: 0 }], sleigh: { n: 0, bounce: 0 }, flash: [0, 0, 0], hint: 8, intro: 2.8, t: 0, alive: 0,
@@ -60,7 +60,7 @@
 
   function nextKind() { if (!I.deck.length) I.deck = shuffle(KINDS); return I.deck.pop(); }
   function spawn() {
-    var kind = nextKind(), t = { id: ++I.tid, kind: kind, v: kind === 'doll' && Math.random() < .5 ? 'ball' : 'doll', steps: recipe(kind, I.n), s: 0, reps: 0, x: -TV.W * .08, state: 'in', t: 0, ttl: I.ttlMax, sq: new TV.Squash(), glow: 0 };
+    var kind = nextKind(), t = { id: ++I.tid, kind: kind, v: kind === 'doll' && Math.random() < .5 ? 'ball' : 'doll', steps: recipe(kind, stepsFor(I.mode, I.cfg)), s: 0, reps: 0, x: -TV.W * .08, state: 'in', t: 0, ttl: I.ttlMax, sq: new TV.Squash(), glow: 0 };
     I.toys.push(t); I.spT = .5; return t;
   }
   function active(t) { return t.state === 'in' || t.state === 'build'; }
@@ -107,14 +107,14 @@
   function workToy(i) { var b = laneToy(i); return b && b.state === 'build' ? b : null; }
 
   function credit(i, t) {
-    var L0 = L(), st = t.steps[t.s], p = TV.players[i], y = L0.belt - L0.U * .2, n = I.n;
+    var L0 = L(), st = t.steps[t.s], p = TV.players[i], y = L0.belt - L0.U * .2;
     t.reps++; I.reps[i]++; I.st.reps++; g.score += 1; t.sq.hit(1.3, .75); I.elf[i].hop = 1; I.flash[i] = .25;
     I.parts.push({ t: 0, x0: I.elf[i].x == null ? t.x : I.elf[i].x, y0: L0.belt - L0.U * .55, tx: t.x, ty: y, ic: st[3], k: (t.s + t.reps / I.R) / t.steps.length, big: t.reps >= I.R }); TV.hit(i, t.x, y, {}); TV.burst(t.x, y, 4, { shape: 'note', txt: st[3], size: 9, speed: 260, life: .9, g: 80 });
     if (st[2] === 'hammer') { TV.burst(t.x, y, 8, { speed: 360, size: 5, life: .5, colors: ['#ffd43b', '#fff', '#ff922b'] }); TV.audio.sfx('boom'); }
     if (t.reps >= I.R) {
       t.reps = 0; t.s++; I.st.steps++; g.score += 1; TV.audio.sfx('star'); TV.text(t.x, y - L0.U * .1, '✓ ' + st[0], '#8ce99a', Math.round(L0.U * .07));
       TV.burst(t.x, y, 14, { shape: 'star', size: 9, speed: 380, life: 1 });
-      if (t.s >= n) finish(t, i); else t.state = 'build', t.sq.hit(1.35, .7);
+      if (t.s >= t.steps.length) finish(t, i); else t.state = 'build', t.sq.hit(1.35, .7);
     }
   }
   function finish(t, i) {

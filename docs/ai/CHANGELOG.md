@@ -3,6 +3,12 @@
 Format: `YYYY-MM-DD | AI | game (folder) | version | what changed | tested how`
 Entries before 2026-12-08 are a rough reconstruction from Claude chat summaries; the current versions are in GAMES.md and the exact history is in `git log`.
 
+## 2026-12-13 · TV Party v4.10 · Codex
+
+- Sports countdown uses the same scenery as play. Added bilingual goals, kept the bike HUD out of the countdown, and aligned ball launch and landing with the player and the painted targets.
+- All six games follow the detected player count after it stabilizes, preserve the round, and pause after everyone leaves frame. Workshop keeps active recipes during the change, and player prompts and panels fit narrower screens.
+- Made the camera positioning cue smaller. Fixed simulator camera access and pinned forced sports for stable visual checks.
+
 ## 2026-12-13 · Spell Battle v5.27 · Codex
 
 - Eased the Level 1 boss's second half with a halfway pause, a 2.5-second blast tell, 4.8 seconds of recovery, and at most one slower orb between blasts.
