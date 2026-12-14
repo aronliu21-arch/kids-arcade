@@ -3,6 +3,10 @@
 Format: `YYYY-MM-DD | AI | game (folder) | version | what changed | tested how`
 Entries before 2026-12-08 are a rough reconstruction from Claude chat summaries; the current versions are in GAMES.md and the exact history is in `git log`.
 
+## 2026-12-13 · Spell Battle v5.26 · Codex
+
+- Applied health-bar option B with five slim segments and a numerical count. Muted simulation passed the HUD and combat checks.
+
 ## 2026-12-13 · Spell Battle v5.25 · Codex
 
 - Give each player five maximum hearts in all modes. Update the HUD, healing cap, Milo Heal lesson, and Santa refill. Simulated all four modes, Heal, the HUD, and Santa.

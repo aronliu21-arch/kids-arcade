@@ -173,3 +173,5 @@ Append one line per request: `date | AI | game | request | outcome/version`. Dat
 - 2026-12-13 TV Party v4.1: "When selecting menu the player on the left will be the controller".
 
 - 2026-12-13 TV Party v4.2: "Remove Lucas Milo Nora. Let the tv detect how many players in the beginning of each game".
+
+- 2026-12-13 · Spell Battle: apply option B from the in-game health bar preview.

@@ -75,9 +75,11 @@ h1{margin:0;font-size:clamp(26px,8vh,64px);display:flex;gap:.08em;align-items:ce
 .mvc{display:grid;grid-template-rows:auto repeat(5,minmax(0,1fr));gap:5px;width:clamp(106px,14vw,210px);min-height:0}
 .life{--player:#a88cff;display:grid;grid-template-columns:auto 1fr auto;align-items:center;gap:6px;min-width:0;padding:7px 8px;border:2px solid var(--player);border-radius:13px;background:#15102e;color:#fff;font-size:clamp(14px,1.8vw,24px);font-weight:850;line-height:1}
 .mvc.r .life{--player:#ffaf63}
-.life-track{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);gap:2px;height:clamp(17px,3.8vh,32px)}
-.life-track i{display:grid;place-items:center;overflow:hidden;font-size:clamp(7px,1.1vw,16px);background:#392b49;border:1px solid #796984;border-radius:5px;color:#b5a6bf;font-style:normal}
-.life-track i.on{background:#df3051;border-color:#ffaabd;color:#fff}
+.life-track{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);gap:clamp(2px,.35vw,5px);height:clamp(9px,2.1vh,17px)}
+.life-track i{background:#3a344d;border-radius:3px;min-width:0}
+.life-track i.on{background:#ff9b8b}
+.life[data-hp="1"] .life-track i.on{background:#ff687b}
+.life-count{font-variant-numeric:tabular-nums}
 .life[data-hp="1"]{border-color:#ff647d;background:#4c1629}
 .life[data-hp="0"]{border-color:#aba1b9;background:#292435}
 .life[data-hp="0"] .life-count,.life[data-hp="1"] .life-count{color:#ffd7df}
@@ -114,12 +116,12 @@ h1{margin:0;font-size:clamp(26px,8vh,64px);display:flex;gap:.08em;align-items:ce
 @media (max-height:420px) and (min-width:501px){#start{gap:3px;padding:4px}#start .tips{font-size:11px;line-height:1.2}#start .go,#start .alt{min-height:44px}}
 @media (max-width:500px){
   #mv{inset:93px 4px 12px}.mvc{width:75px;gap:4px}
-  .life{padding:4px 2px;gap:2px;font-size:10px}.life-track{height:15px;gap:1px}.life-track i{font-size:7px}
+  .life{padding:4px 2px;gap:2px;font-size:10px}.life-track{height:9px;gap:2px}
   .mt{white-space:normal;font-size:10px}.dd{right:3px}.dd i{width:4px;height:4px}#cb .gap{width:6px!important}
 }
 @media (max-height:420px) and (min-width:501px){
   #mv{inset:55px 5px 6px}.mvc{width:clamp(93px,14vw,124px);gap:3px}
-  .life{padding:4px;gap:3px;font-size:12px}.life-track{height:16px}
+  .life{padding:4px;gap:3px;font-size:12px}.life-track{height:10px}
   .mt{font-size:11px}.dd i{width:5px;height:5px}
 }
 @media (max-width:500px), (max-height:420px){
@@ -201,7 +203,7 @@ button.handTarget{outline:4px solid #ffe066;outline-offset:3px}
 <button class="alt" id="handToggle" type="button" hidden>✋ 手勢選單 · Hand controls</button>
 <div id="handHint" hidden>放下手，再舉手停住選擇；也可點滑鼠<br>Lower, raise and hold to select, or click.</div>
 <div id="handCursor" aria-hidden="true" hidden>✋</div>
-<div id="kaVer" data-v="5.25" data-d="2026-12-13">v5.25 · 2026-12-13</div>
+<div id="kaVer" data-v="5.26" data-d="2026-12-13">v5.26 · 2026-12-13</div>
 <script>(function(){var e=document.getElementById('kaVer');function go(){setTimeout(function(){if(e)e.style.display='none';},400);removeEventListener('pointerdown',go,true);}addEventListener('pointerdown',go,true);})();</script>
 <script src="../../../kit.js"></script>
 <script src="../../../voice.js"></script>
@@ -2110,7 +2112,7 @@ function drawBT(t){
   if(B.boss&&B.boss.hp>0)drawBossBar(B.boss.hp/B.boss.hpMax,Math.max(56,H*.09),Math.min(W*.6,420));
 }
 function mvCard(k){return '<div class="mr'+(k==="summon"||k==="santa"?" team":"")+'" data-k="'+k+'">'+SVGI[k]+'<div class="mt"><b>'+SPELLS[k].nm+'</b> <span class="mn" lang="zh-Hant">'+SPELLS[k].zh.map(function(z){return z[0];}).join("")+'</span></div><span class="dd"><i class="d0"></i><i class="d1"></i><i class="d2"></i></span></div>';}
-function lifeCard(si){return '<div class="life" id="life'+si+'" role="meter" aria-label="Player '+(si+1)+' health" aria-valuemin="0" aria-valuemax="'+PLAYER_MAX_HP+'"><span>P'+(si+1)+'</span><span class="life-track" aria-hidden="true">'+'<i>♥</i>'.repeat(PLAYER_MAX_HP)+'</span><span class="life-count"></span></div>';}
+function lifeCard(si){return '<div class="life" id="life'+si+'" role="meter" aria-label="Player '+(si+1)+' health" aria-valuemin="0" aria-valuemax="'+PLAYER_MAX_HP+'"><span>P'+(si+1)+'</span><span class="life-track" aria-hidden="true">'+'<i></i>'.repeat(PLAYER_MAX_HP)+'</span><span class="life-count"></span></div>';}
 function positionThreeLives(B){
   var width=Math.max(88,Math.min(172,W*.12)),half=width/2,edge=10;
   var cards=B.sl.map(function(slot,si){
