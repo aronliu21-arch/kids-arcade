@@ -31,6 +31,10 @@ Entries before 2026-12-08 are a rough reconstruction from Claude chat summaries;
 ## 2026-12-13 · Arcade menu v1.54 · Claude
 
 - Tester game cards now show each game's version (e.g. v3.1) next to the last-updated time. New `versions.json` is written by `tools/stamp-updated.py` (bot workflow updated) from each game's version badge.
+## 2026-12-13 · TV Party v4.5
+- Sports Party revamp: every sport has a clear goal shown on the intro (5.5 s) and during play ("目標：跳 6 次"). Each move = +1 and fills a progress bar on the player's card; finishing the goal gives +5 (first finisher +8) and the round ends once everyone is done. A "力量" meter next to each player shows how close the move is to counting; Jump shows a dashed line the hips must clear. Obstacles removed; ball sports always score. Bike keeps the race (2 laps).
+- Fix: games quitting by themselves. The hold-hand-in-corner exit now only triggers on the home button circle and needs 3 s (waving or popping bubbles in the top corners used to exit after 2 s).
+
 ## 2026-12-13 · TV Party v4.4
 - Bubble Paint Wall: bubbles now appear anywhere on the screen (grow in, drift gently, vanish after ~14 s) instead of only rising from the bottom, so the whole wall can be painted.
 

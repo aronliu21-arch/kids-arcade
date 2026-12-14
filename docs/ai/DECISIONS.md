@@ -147,3 +147,5 @@ Add a dated line under the right game when the user decides something. Do not fi
 - 2026-12-13 · TV Party: the user wants to see themselves as in Spell Battle: live camera picture behind game objects (about 60%) plus glowing cut-out; overrides the v2.5 'no faint full-room camera' choice.
 
 - 2026-12-13 TV Party: no kid/difficulty buttons in the hub; player count is auto-detected at each game start.
+
+- 2026-12-13 TV Party Sports: scoring is goal-based (N reps per sport, +1 each, +5 for the goal) with a visible power meter.

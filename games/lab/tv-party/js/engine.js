@@ -617,8 +617,8 @@
   TV.exitCb = null;
   function updateExit(dt) {
     var inC = false, W = TV.W, H = TV.H;
-    if (TV.state === 'game' || TV.state === 'result') (TV.camOK ? TV.hands() : []).concat(sim.down ? [{ x: sim.px, y: sim.py }] : []).forEach(function (h) { if (h.y < H * .17 && (h.x < W * .13 || h.x > W * .87)) inC = true; });
-    ex.p = clamp(ex.p + (inC ? dt / 2 : -dt * 2), 0, 1);
+    if (TV.state === 'game' || TV.state === 'result') (TV.camOK ? TV.hands() : []).concat(sim.down ? [{ x: sim.px, y: sim.py }] : []).forEach(function (h) { if (Math.hypot(h.x - W * .06, h.y - H * .08) < 70 || Math.hypot(h.x - W * .94, h.y - H * .08) < 70) inC = true; /* v4.5: only right on a home button, held longer, so waving in the corner no longer quits */ });
+    ex.p = clamp(ex.p + (inC ? dt / 3 : -dt * 3), 0, 1);
     if (ex.p >= 1) { ex.p = 0; if (TV.exitCb) TV.exitCb(); }
   }
   /* v3.1: the two home buttons also work with a mouse click or a touch (they used to need the hold-your-hand-in-the-corner gesture) */
