@@ -86,6 +86,7 @@ Add a dated line under the right game when the user decides something. Do not fi
 
 ## Ninja Move Party (games/lab/move-party)
 
+- Spell Battle (2026-12-13): each player gets five maximum hearts.
 - Spell Battle (2026-12-13): make the hands-beside-face revive work and put each 3P health bar close to its player.
 - Spell Battle (2026-12-13): replace the main mode choices with 1 Player, 2 Players, Milo, and an experimental 3 Players option.
 - Spell Battle (2026-12-13): give Level 2 completely unique enemies and give enemies in both levels real fight animations, moves, and interactions.

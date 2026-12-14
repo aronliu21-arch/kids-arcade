@@ -3,6 +3,10 @@
 Format: `YYYY-MM-DD | AI | game (folder) | version | what changed | tested how`
 Entries before 2026-12-08 are a rough reconstruction from Claude chat summaries; the current versions are in GAMES.md and the exact history is in `git log`.
 
+## 2026-12-13 · Spell Battle v5.25 · Codex
+
+- Give each player five maximum hearts in all modes. Update the HUD, healing cap, Milo Heal lesson, and Santa refill. Simulated all four modes, Heal, the HUD, and Santa.
+
 ## 2026-12-13 · Spell Battle v5.24 · Codex
 
 - Separate crossed-arm Shield from Revive with one wrist beside each ear. Allow a narrower uncrossed Revive and keep brief wrist drift from starting Shield mid-hold.
