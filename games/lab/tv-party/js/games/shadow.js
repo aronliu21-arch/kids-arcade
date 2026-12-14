@@ -1,11 +1,11 @@
 /* 影子變變變 Shadow Sculptor: match the cutout wall with your body. 1P solo poses, 2P twin walls + hand-bridge walls. */
 (function () {
   var TV = window.TV, g = { id: 'shadow', score: 0 }, I = {};
-  g.maxP = 2; g.zh = [['影', 'ㄧㄥˇ'], ['子', 'ㄗˇ'], ['變', 'ㄅㄧㄢˋ'], ['變', 'ㄅㄧㄢˋ'], ['變', 'ㄅㄧㄢˋ']]; g.en = 'Shadow Sculptor';
+  g.zh = [['影', 'ㄧㄥˇ'], ['子', 'ㄗˇ'], ['變', 'ㄅㄧㄢˋ'], ['變', 'ㄅㄧㄢˋ'], ['變', 'ㄅㄧㄢˋ']]; g.en = 'Shadow Sculptor';
   g.thumb = { key: 'ui-mascot', anim: 'cheer' }; g.target = { 3: 15, 6: 24, 9: 36 };
   var ART = { star: 'w0', rightup: 'w2', tpose: 'w3', bridge: 'w4' };
   var SAY = { star: '像大字一樣！', tpose: '張開手臂，變飛機！', leftup: '舉起左手！', rightup: '舉起右手！', yay: '雙手高高，歡呼！', tree: '雙手舉高，變大樹！', wide: '雙腳張開！', bridge: '兩個人，手牽手搭橋！' };
-  var PCOL = ['#5adcff', '#ff78be'];
+  var PCOL = TV.PCOL;
   var SAY2 = { star: '兩個人一起，像大字一樣！', tpose: '兩個人一起，張開手臂，變飛機！', tree: '兩個人一起，雙手舉高，變大樹！' };
   g.stats = function () { return I.st; };
   var cache = {};
@@ -21,8 +21,9 @@
   }
   function pool(cfg, mode) {
     var p = ['star', 'tpose', 'rightup']; if (cfg.id !== '3') p = p.concat(['leftup', 'tree', 'yay']); if (cfg.id === '9') p.push('wide');
-    var r = p.slice(); if (mode === 2) { r = r.concat(['twin:star', 'twin:tpose', 'bridge', 'bridge']); if (cfg.id !== '3') r.push('twin:tree'); } return r;
+    var r = p.slice(); if (mode >= 2) { r = r.concat(mode === 2 ? ['twin:star', 'twin:tpose', 'bridge', 'bridge'] : ['twin:star', 'twin:tpose', 'twin:star']); if (cfg.id !== '3') r.push('twin:tree'); } return r;
   }
+  g.setMode = function (n) { I.mode = n; I.seq = pool(I.cfg, n); if (I.wall && !I.wall.done && (I.wall.kind === 'bridge' || I.wall.who >= n || I.wall.kind === 'twin')) { I.wall = null; I.gap = .6; } };
   g.init = function (cfg, mode) {
     I = { st: { walls: 0, ok: 0, perfect: 0, solo: 0, twin: 0, bridge: 0, bestAvg: 0, _n: 0 }, cfg: cfg, mode: mode, wall: null, gap: 1.2, seq: pool(cfg, mode), n: 0, spirits: [], match: 0, torch: TV.sprite('shadow-fx', { anim: 'torch' }), tl: 0 };
     g.score = 0; TV.setMask(true); TV.say('擺出和牆上一樣的姿勢！', { force: true });
@@ -31,8 +32,8 @@
     var id = I.seq[Math.floor(Math.random() * I.seq.length)], kind = 'solo', pose = id;
     if (id.indexOf('twin:') === 0) { kind = 'twin'; pose = id.slice(5); } else if (id === 'bridge') { kind = 'bridge'; }
     var T = I.cfg.id === '3' ? 9 : I.cfg.id === '6' ? 7 : 5;
-    var who = I.mode === 2 && kind === 'solo' ? Math.floor(Math.random() * 2) : 0;
-    I.wall = { who: who, m: [0, 0], kind: kind, pose: pose, z: 0, T: T, best: 0, done: false, out: 0, ok: false, sp: pose === 'rightup' && Math.random() < .5 ? 'leftup' : pose, flip: false };
+    var who = I.mode >= 2 && kind === 'solo' ? Math.floor(Math.random() * I.mode) : 0;
+    I.wall = { who: who, m: [0, 0, 0], kind: kind, pose: pose, z: 0, T: T, best: 0, done: false, out: 0, ok: false, sp: pose === 'rightup' && Math.random() < .5 ? 'leftup' : pose, flip: false };
     if (pose === 'rightup' && I.wall.sp === 'leftup') { I.wall.pose = 'leftup'; I.wall.flip = true; }
     I.wall.spr = ART[pose] || (kind === 'bridge' ? ART.bridge : null) ? TV.sprite('shadow-wall', { anim: ART[kind === 'bridge' ? 'bridge' : pose] || 'w0' }) : null;
     if (kind === 'bridge') I.wall.spr = TV.sprite('shadow-wall', { anim: 'w4' });
@@ -44,10 +45,10 @@
   function matchNow(w) {
     var H = TV.H, W = TV.W, P = TV.players, cfg = I.cfg;
     if (w.kind === 'bridge') { if (!P[0].present || !P[1].present) return 0; var a = P[0].lm[16], b = P[1].lm[15], d = Math.hypot(a.x - b.x, a.y - b.y); return (d < W * .13 * cfg.hit && a.y < H * .62) ? 1 : Math.max(0, .5 - d / W); }
-    if (w.kind === 'twin') { w.m[0] = P[0].present ? TV.poseScore(P[0].lm, w.pose, cfg.tol) : 0; w.m[1] = P[1].present ? TV.poseScore(P[1].lm, w.pose, cfg.tol) : 0; if (!P[0].present || !P[1].present) return 0; return Math.min(w.m[0], w.m[1]); }
+    if (w.kind === 'twin') { var mn = 1, allp = true; for (var q = 0; q < I.mode; q++) { w.m[q] = P[q].present ? TV.poseScore(P[q].lm, w.pose, cfg.tol) : 0; if (!P[q].present) allp = false; mn = Math.min(mn, w.m[q]); } return allp ? mn : 0; }
     var p = P[w.who]; if (!p.present) return 0; var s = TV.poseScore(p.lm, w.pose, cfg.tol); w.m[w.who] = s; return s;
   }
-  function anyone() { var w = I.wall; if (w && w.kind === 'solo') return TV.players[w.who].present; return TV.players.some(function (p, i) { return p.present && (I.mode === 2 || i === 0); }); }
+  function anyone() { var w = I.wall; if (w && w.kind === 'solo') return TV.players[w.who].present; return TV.players.some(function (p, i) { return p.present && (I.mode >= 2 || i === 0); }); }
   g.update = function (dt) {
     var cfg = I.cfg, w = I.wall; I.torch.update(dt);
     if (!w) { I.gap -= dt; if (I.gap <= 0) spawn(); }
@@ -66,7 +67,7 @@
   };
   function wallBox(w) { // draw rect for current scale
     var H = TV.H, W = TV.W, sc = .3 + .7 * Math.min(w.z, 1), hh = H * (w.kind === 'bridge' ? .62 : .86) * sc, ratio = w.spr ? w.spr.ratio() : (w.kind === 'solo' ? .62 : w.kind === 'bridge' ? 1.5 : 1.25);
-    if (w.kind === 'twin') ratio = 1.1; return { h: hh, w: hh * ratio, cx: W / 2, cy: H * (.55 - .05 * (1 - sc)) };
+    if (w.kind === 'twin') ratio = I.mode === 3 ? 1.5 : 1.1; return { h: hh, w: hh * ratio, cx: W / 2, cy: H * (.55 - .05 * (1 - sc)) };
   }
   g.draw = function (c) {
     var W = TV.W, H = TV.H, w = I.wall; TV.drawBG(c, 'bg-temple'); TV.drawCam(c, .55); TV.drawAura(c);
@@ -77,7 +78,7 @@
       var b = wallBox(w), a = w.done ? Math.max(0, 1 - w.out / 1.1) : 1, sc = w.done ? 1 + w.out * (w.ok ? .5 : -.2) : 1; c.save(); c.globalAlpha = a; c.translate(b.cx, b.cy); c.scale(sc, sc);
       var good = !w.done && I.match >= I.cfg.poseNeed;
       if (w.kind === 'twin') {
-        [-1, 1].forEach(function (sd) { var ww = b.w * .5; c.save(); c.translate(sd * ww * .52, 0); if (w.spr) { var sp = TV.sprite('shadow-wall', { anim: ART[w.pose] || 'w0' }); sp.draw(c, 0, 0, b.h, { flip: w.flip }); } else c.drawImage(procWall(w.pose, 260, 520), -ww / 2, -b.h / 2, ww, b.h); c.restore(); });
+        (I.mode === 3 ? [-1, 0, 1] : [-1, 1]).forEach(function (sd) { var ww = b.w / I.mode; c.save(); c.translate(I.mode === 3 ? sd * b.w * .33 : sd * ww * .52, 0); if (w.spr) { var sp = TV.sprite('shadow-wall', { anim: ART[w.pose] || 'w0' }); sp.draw(c, 0, 0, b.h, { flip: w.flip }); } else c.drawImage(procWall(w.pose, 260, 520), -ww / 2, -b.h / 2, ww, b.h); c.restore(); });
       } else if (w.spr) { w.spr.draw(c, 0, 0, b.h, { flip: w.flip }); }
       else c.drawImage(procWall(w.pose, 360, 560), -b.w / 2, -b.h / 2, b.w, b.h);
       c.restore();
@@ -87,17 +88,17 @@
       if (!w.done) {
         var bx0 = b.cx - b.w / 2, by0 = b.cy - b.h / 2;
         c.save(); c.lineWidth = 10; c.strokeStyle = okNow ? '#69db7c' : 'rgba(255,212,59,' + (.35 + .3 * Math.sin(TV.t * 6)) + ')'; c.shadowColor = c.strokeStyle; c.shadowBlur = okNow ? 36 : 14; TV.rr(c, bx0 - 8, by0 - 8, b.w + 16, b.h + 16, 26); c.stroke(); c.restore();
-        var tags = w.kind === 'twin' ? [[0, b.cx - b.w * .26], [1, b.cx + b.w * .26]] : w.kind === 'solo' ? [[w.who, b.cx]] : [[0, b.cx - b.w * .3], [1, b.cx + b.w * .3]];
+        var tags = w.kind === 'twin' ? (I.mode === 3 ? [[0, b.cx - b.w * .33], [1, b.cx], [2, b.cx + b.w * .33]] : [[0, b.cx - b.w * .26], [1, b.cx + b.w * .26]]) : w.kind === 'solo' ? [[w.who, b.cx]] : [[0, b.cx - b.w * .3], [1, b.cx + b.w * .3]];
         tags.forEach(function (t) {
           var pi = t[0], ok1 = w.kind === 'bridge' ? okNow : w.m[pi] >= need, col = PCOL[pi], ty = by0 - H * .03; if (ty < H * .36) ty = H * .36;
           c.save(); c.fillStyle = col; c.strokeStyle = ok1 ? '#69db7c' : '#fff'; c.lineWidth = ok1 ? 8 : 4; c.beginPath(); c.arc(t[1], ty, H * .036, 0, 7); c.fill(); c.stroke();
-          c.fillStyle = '#123'; c.font = '900 ' + Math.round(H * .04) + 'px ' + TV.FONT; c.textAlign = 'center'; c.textBaseline = 'middle'; c.fillText(I.mode === 2 ? 'P' + (pi + 1) : '你', t[1], ty + 2);
+          c.fillStyle = '#123'; c.font = '900 ' + Math.round(H * .04) + 'px ' + TV.FONT; c.textAlign = 'center'; c.textBaseline = 'middle'; c.fillText(I.mode >= 2 ? 'P' + (pi + 1) : '你', t[1], ty + 2);
           if (w.z > .3) { c.font = '900 ' + Math.round(H * .045) + 'px ' + TV.FONT; c.fillStyle = ok1 ? '#69db7c' : '#fff'; c.lineWidth = 6; c.strokeStyle = 'rgba(0,0,0,.6)'; var m1 = ok1 ? '✔ 對了！' : '調整姿勢'; c.strokeText(m1, t[1], ty + H * .075); c.fillText(m1, t[1], ty + H * .075); }
           c.restore();
         });
         if (w.z > .35) { var mw = W * .3; c.save(); c.fillStyle = 'rgba(0,0,0,.45)'; TV.rr(c, W / 2 - mw / 2, H * .92, mw, 18, 9); c.fill(); c.fillStyle = okNow ? '#69db7c' : '#ffd43b'; TV.rr(c, W / 2 - mw / 2, H * .92, Math.max(10, mw * mm), 18, 9); c.fill(); c.restore(); }
         var pn = TV.POSES[w.pose] ? TV.POSES[w.pose].zh : '擺姿勢';
-        var lab = w.kind === 'bridge' ? '🤝 兩個人手牽手，搭一座橋！' : w.kind === 'twin' ? '👥 兩個人一起，擺出：' + pn : (I.mode === 2 ? '👤 P' + (w.who + 1) + ' 擺出：' : '👤 你擺出：') + pn;
+        var lab = w.kind === 'bridge' ? '🤝 兩個人手牽手，搭一座橋！' : w.kind === 'twin' ? '👥 兩個人一起，擺出：' + pn : (I.mode >= 2 ? '👤 P' + (w.who + 1) + ' 擺出：' : '👤 你擺出：') + pn;
         TV.prompt(c, lab, H * .235);
         c.save(); c.font = '800 ' + Math.round(H * .034) + 'px ' + TV.FONT; c.textAlign = 'center'; c.fillStyle = '#fff'; c.lineWidth = 6; c.strokeStyle = 'rgba(0,0,0,.6)';
         var how = w.kind === 'bridge' ? '兩隻手碰在一起 · Touch hands' : '身體對準牆上的洞 · Fit your body in the hole'; c.strokeText(how, W / 2, H * .3); c.fillText(how, W / 2, H * .3); c.restore();

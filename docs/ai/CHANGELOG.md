@@ -31,6 +31,9 @@ Entries before 2026-12-08 are a rough reconstruction from Claude chat summaries;
 ## 2026-12-13 · Arcade menu v1.54 · Claude
 
 - Tester game cards now show each game's version (e.g. v3.1) next to the last-updated time. New `versions.json` is written by `tools/stamp-updated.py` (bot workflow updated) from each game's version badge.
+## 2026-12-13 · TV Party v4.7
+- Santa's Workshop and Shadow Sculptor now support 3 players and live player-count changes like the other four games (no more 2P cap or restart). Workshop 3P: one step per player per toy; Shadow 3P: team walls with three holes, solo walls pick any of the three.
+
 ## 2026-12-13 · TV Party v4.6
 - Bubble Paint Wall: bubbles now enter from all four edges at random and float across the screen in random directions.
 

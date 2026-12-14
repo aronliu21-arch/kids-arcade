@@ -3,9 +3,9 @@
    Tiers: Milo 2 steps, Lucas 3, Nora 4 + timed orders. All art is procedural stand-ins (Gemini art later). Move detectors reuse the Sports Party ones. */
 (function () {
   var TV = window.TV, clamp = TV.clamp, lerp = TV.lerp, g = { id: 'workshop', score: 0 }, I = null;
-  g.maxP = 2; g.zh = [['聖', 'ㄕㄥˋ'], ['誕', 'ㄉㄢˋ'], ['工', 'ㄍㄨㄥ'], ['坊', 'ㄈㄤ']]; g.en = "Santa's Workshop";
+  g.zh = [['聖', 'ㄕㄥˋ'], ['誕', 'ㄉㄢˋ'], ['工', 'ㄍㄨㄥ'], ['坊', 'ㄈㄤ']]; g.en = "Santa's Workshop";
   g.thumb = { key: 'workshop-elf', anim: 'dance' }; g.target = { 3: 36, 6: 40, 9: 48 };
-  var PCOL = ['#5adcff', '#ff78be'], KF = { '3': .55, '6': .82, '9': 1.2 }, STEPS = { '3': 2, '6': 3, '9': 4 }, REPS = { '3': 3, '6': 4, '9': 5 };
+  var PCOL = TV.PCOL, KF = { '3': .55, '6': .82, '9': 1.2 }, STEPS = { '3': 2, '6': 3, '9': 4 }, REPS = { '3': 3, '6': 4, '9': 5 };
 
   var MV = {
     pump: { zh: '打氣', en: 'Pump', icon: '💪', how: '雙手從下往上用力打氣！ Pump up!' },
@@ -30,25 +30,29 @@
 
   /* ---------- layout ---------- */
   function L() {
-    var W = TV.W, H = TV.H, U = Math.min(H, W * .56), two = I.mode === 2, n = I.n, k = Math.ceil(n / 2), m = n - k, st = [];
-    for (var s = 0; s < n; s++) {
-      if (!two) st.push(W * (.16 + .58 * (n > 1 ? s / (n - 1) : .5)));
-      else if (s < k) st.push(W * (k === 1 ? .27 : .12 + .30 * s / (k - 1)));
-      else st.push(W * (m === 1 ? .68 : .6 + .18 * (s - k) / (m - 1)));
+    var W = TV.W, H = TV.H, U = Math.min(H, W * .56), n = I.n, mo = I.mode, st = [], first = [-1, -1, -1], cnt = [0, 0, 0], idx = [];
+    for (var s = 0; s < n; s++) { var o = owner(s); idx.push(cnt[o]); cnt[o]++; if (first[o] < 0) first[o] = s; }
+    for (var s2 = 0; s2 < n; s2++) {
+      var o2 = owner(s2);
+      if (mo === 1) st.push(W * (.16 + .58 * (n > 1 ? s2 / (n - 1) : .5)));
+      else if (mo === 2) st.push(W * (o2 === 0 ? (cnt[0] === 1 ? .27 : .12 + .30 * idx[s2] / (cnt[0] - 1)) : (cnt[1] === 1 ? .68 : .6 + .18 * idx[s2] / (cnt[1] - 1))));
+      else st.push(W * [.17, .5, .83][o2] + (cnt[o2] > 1 ? (idx[s2] / (cnt[o2] - 1) - .5) * W * .1 : 0));
     }
-    return { W: W, H: H, U: U, belt: H * .68, st: st, k: k, sx: W * .88, sy: H * .68 - U * .12 };
+    return { W: W, H: H, U: U, belt: H * .68, st: st, first: first, sx: W * .88, sy: H * .68 - U * .12 };
   }
-  function owner(s) { return I.mode === 2 && s >= Math.ceil(I.n / 2) ? 1 : 0; }
+  function owner(s) { return I.mode >= 2 ? Math.min(I.mode - 1, Math.floor(s * I.mode / I.n)) : 0; }
 
   g.hold = function () { return !!(I && I.intro > 0); };
   g.stats = function () { return I.st; };
   g.split = function () { return I.reps; }; g.splitU = '下';
-  g.tag = function () { return (I.mode === 2 ? '👥 ' : '') + '🎁 ' + I.made + ' 個玩具 Toys'; };
-  g.stars = function (score, cfg) { var T = g.target[cfg.id] * (I.mode === 2 ? 1.6 : 1); return score >= T ? 3 : score >= T * .6 ? 2 : 1; };
+  g.tag = function () { return (I.mode >= 2 ? '👥 ' : '') + '🎁 ' + I.made + ' 個玩具 Toys'; };
+  g.stars = function (score, cfg) { var T = g.target[cfg.id] * [1, 1.6, 2.2][I.mode - 1]; return score >= T ? 3 : score >= T * .6 ? 2 : 1; };
 
+  function stepsFor(mode, cfg) { return mode === 2 ? 4 : mode === 3 ? 3 : (STEPS[cfg.id] || 3); }
+  g.setMode = function (m) { I.mode = m; I.n = stepsFor(m, I.cfg); I.toys = I.toys.filter(function (t) { return !active(t); }); I.elf.forEach(function (e) { e.x = null; }); I.spT = .3; I.hint = 6; };
   g.init = function (cfg, mode) {
-    var n = mode === 2 ? 4 : (STEPS[cfg.id] || 3); /* v2.8: 2P = 2 steps each per toy */
-    I = { cfg: cfg, mode: mode, n: n, R: REPS[cfg.id] || 4, K: KF[cfg.id] || 1, toys: [], parts: [], tid: 0, deck: [], spT: .2, made: 0, reps: [0, 0], D: [dState(), dState()], elf: [{ x: null, hop: 0 }, { x: null, hop: 0 }], sleigh: { n: 0, bounce: 0 }, flash: [0, 0], hint: 8, intro: 2.8, t: 0, alive: 0,
+    var n = stepsFor(mode, cfg); /* v2.8: 2P = 2 steps each per toy */
+    I = { cfg: cfg, mode: mode, n: n, R: REPS[cfg.id] || 4, K: KF[cfg.id] || 1, toys: [], parts: [], tid: 0, deck: [], spT: .2, made: 0, reps: [0, 0, 0], D: [dState(), dState(), dState()], elf: [{ x: null, hop: 0 }, { x: null, hop: 0 }, { x: null, hop: 0 }], sleigh: { n: 0, bounce: 0 }, flash: [0, 0, 0], hint: 8, intro: 2.8, t: 0, alive: 0,
       st: { toys: 0, steps: 0, lost: 0, near: 0, bonus: 0, reps: 0 }, ttlMax: cfg.timed ? 44 : 0 };
     g.score = 0; TV.setMask(false); TV.audio.sfx('chime');
   };
@@ -128,7 +132,7 @@
     var L0 = L(), U = L0.U; I.alive = TV.t; I.t += dt;
     if (I.intro > 0) { I.intro -= dt; return; }
     I.hint -= dt; I.sleigh.bounce = Math.max(0, I.sleigh.bounce - dt * 2.2);
-    for (var q = 0; q < 2; q++) { I.flash[q] = Math.max(0, I.flash[q] - dt); I.elf[q].hop = Math.max(0, I.elf[q].hop - dt * 3.5); }
+    for (var q = 0; q < 3; q++) { I.flash[q] = Math.max(0, I.flash[q] - dt); I.elf[q].hop = Math.max(0, I.elf[q].hop - dt * 3.5); }
     // spawn
     I.spT -= dt;
     if (I.spT <= 0) { var act = I.toys.filter(active), lane0 = act.filter(function (t) { return owner(t.s) === 0; }).length; if (I.mode === 1 ? act.length === 0 : (lane0 === 0 && act.length < 4)) spawn(); }
@@ -153,7 +157,7 @@
       if (DET[mv](i, d, p, dt)) credit(i, w);
     }
     // elves follow their station
-    for (var e = 0; e < I.mode; e++) { var wt = laneToy(e), ex = wt ? L0.st[wt.s] : L0.st[e === 1 ? L0.k : 0], E = I.elf[e]; E.x = E.x == null ? ex : E.x + (ex - E.x) * Math.min(1, dt * 5); }
+    for (var e = 0; e < I.mode; e++) { var wt = laneToy(e), ex = wt ? L0.st[wt.s] : L0.st[Math.max(0, L0.first[e])], E = I.elf[e]; E.x = E.x == null ? ex : E.x + (ex - E.x) * Math.min(1, dt * 5); }
   };
   /* manual credit for mouse/keys when no camera: P1 = F / click, P2 = J */
   function manual(i) { if (!I || TV.t - I.alive > .3 || I.intro > 0 || i >= I.mode) return; var w = workToy(i); if (w) credit(i, w); }
@@ -307,7 +311,7 @@
     c.restore();
   }
   function ticket(c, cx, y, w, h, t, i, U) {
-    var two = I.mode === 2; c.save(); c.translate(cx, y); c.fillStyle = '#fff6dd'; rect(c, -w / 2, -h / 2, w, h, h * .18, '#fff6dd', 4); c.strokeStyle = two ? PCOL[i] : '#c28a4f'; c.lineWidth = 5; c.stroke();
+    var two = I.mode >= 2; c.save(); c.translate(cx, y); c.fillStyle = '#fff6dd'; rect(c, -w / 2, -h / 2, w, h, h * .18, '#fff6dd', 4); c.strokeStyle = two ? PCOL[i] : '#c28a4f'; c.lineWidth = 5; c.stroke();
     c.beginPath(); c.arc(-w / 2, 0, h * .09, 0, 7); c.arc(w / 2, 0, h * .09, 0, 7); c.fillStyle = 'rgba(40,20,70,.9)'; c.fill();
     c.textAlign = 'center'; c.textBaseline = 'middle';
     if (!t) { c.fillStyle = '#7a5a2b'; fit(c, '等下一個訂單… Next order', '800', h * .26, w * .9); c.fillText('等下一個訂單… Next order', 0, 0); c.restore(); return; }
@@ -327,7 +331,7 @@
   }
 
   function panel(c, cx, y, w, h, i, t) {
-    var two = I.mode === 2, col = two ? PCOL[i] : '#ffd43b', pl = TV.players[i]; c.save(); c.translate(cx, y);
+    var two = I.mode >= 2, col = two ? PCOL[i] : '#ffd43b', pl = TV.players[i]; c.save(); c.translate(cx, y);
     rect(c, -w / 2, -h / 2, w, h, h * .25, 'rgba(20,16,60,.72)', 4); c.strokeStyle = col; c.lineWidth = 5; c.stroke(); c.textBaseline = 'middle';
     if (!pl.present) { c.textAlign = 'center'; c.fillStyle = '#fff'; var m1 = '❓ ' + (two ? 'P' + (i + 1) : '你') + ' 站進畫面'; fit(c, m1, '900', h * .3, w * .9); c.fillText(m1, 0, 0); c.restore(); return; }
     if (!t) { c.textAlign = 'center'; c.fillStyle = '#e7f5ff'; fit(c, '⏳ 等玩具… Waiting', '800', h * .3, w * .9); c.fillText('⏳ 等玩具… Waiting', 0, 0); c.restore(); return; }
@@ -345,7 +349,7 @@
     // conveyor belt
     c.save(); c.fillStyle = '#3b3f4a'; c.fillRect(0, belt, W, H * .05); c.fillStyle = '#23262e'; c.fillRect(0, belt + H * .05, W, H * .012); c.strokeStyle = 'rgba(255,255,255,.18)'; c.lineWidth = 3;
     for (var bx = -((time * 60) % 40); bx < W; bx += 40) { c.beginPath(); c.moveTo(bx, belt + 3); c.lineTo(bx - 10, belt + H * .05 - 3); c.stroke(); } c.restore();
-    if (I.mode === 2) { c.save(); c.strokeStyle = 'rgba(255,255,255,.35)'; c.setLineDash([10, 10]); c.lineWidth = 4; c.beginPath(); c.moveTo(W / 2, H * .2); c.lineTo(W / 2, belt + H * .06); c.stroke(); c.restore(); }
+    if (I.mode >= 2) { c.save(); c.strokeStyle = 'rgba(255,255,255,.35)'; c.setLineDash([10, 10]); c.lineWidth = 4; (I.mode === 3 ? [W * .335, W * .665] : [W / 2]).forEach(function (dx) { c.beginPath(); c.moveTo(dx, H * .2); c.lineTo(dx, belt + H * .06); c.stroke(); }); c.restore(); }
     // stations
     L0.st.forEach(function (x, s) { var busy = I.toys.some(function (t) { return active(t) && t.s === s && t.state === 'build'; }); c.save(); c.globalAlpha = busy ? 1 : .55; rect(c, x - U * .1, belt - U * .035, U * .2, U * .05, 8, busy ? '#69db7c' : '#868e96', 3); c.restore(); });
     sleigh(c, L0.sx, L0.sy, U * .3, I.sleigh, time);
@@ -365,7 +369,7 @@
     I.parts.forEach(function (q) { var k = Math.min(1, q.t / .4), e = k * k, x = q.x0 + (q.tx - q.x0) * e, y = q.y0 + (q.ty - q.y0) * e - Math.sin(k * Math.PI) * U * .25; c.save(); c.globalAlpha = 1 - k * .3; c.font = Math.round(U * (.12 - .05 * k)) + 'px "Apple Color Emoji","Noto Color Emoji",sans-serif'; c.textAlign = 'center'; c.fillText(q.ic, x, y); c.restore(); });
     // v2.7: who am I + what do I do + where does it happen (tag over each player, big action bubble beside them, arrow to the toy)
     for (var m = 0; m < I.mode; m++) {
-      var pl = TV.players[m], wt2 = workToy(m); if (!pl.present || !pl.lm) continue; var col = I.mode === 2 ? PCOL[m] : '#ffd43b', pcx = pl.hip ? pl.hip.x : pl.cx, head = pl.lm[0], hy = H * .475, nm = I.mode === 2 ? 'P' + (m + 1) : '你', bob = Math.sin(time * 5) * 5;
+      var pl = TV.players[m], wt2 = workToy(m); if (!pl.present || !pl.lm) continue; var col = I.mode >= 2 ? PCOL[m] : '#ffd43b', pcx = pl.hip ? pl.hip.x : pl.cx, head = pl.lm[0], hy = H * .475, nm = I.mode >= 2 ? 'P' + (m + 1) : '你', bob = Math.sin(time * 5) * 5;
       c.save(); c.translate(pcx, hy + bob); rect(c, -U * .1, -U * .05, U * .2, U * .08, U * .04, col, 3); c.fillStyle = '#222'; c.textAlign = 'center'; c.textBaseline = 'middle'; c.font = '900 ' + Math.round(U * .055) + 'px ' + TV.FONT; c.fillText(nm + ' 👇', 0, -U * .008); c.restore();
       if (!wt2 || wt2.state !== 'build') continue;
       var stp = wt2.steps[wt2.s], mv = MV[stp[2]], E2 = I.elf[m], ex2 = (E2 && E2.x != null ? E2.x : wt2.x) - U * .13, pulse = 1 + Math.sin(time * 6) * .05 + I.flash[m] * .2;
@@ -374,8 +378,8 @@
       var fx2 = Math.max(U * .16, ex2); rect(c, fx2 - U * .15, belt - U * .36, U * .3, U * .07, U * .035, col, 3); c.save(); c.fillStyle = '#222'; c.textAlign = 'center'; c.textBaseline = 'middle'; c.font = '900 ' + Math.round(U * .045) + 'px ' + TV.FONT; c.fillText(nm + ' 小精靈', fx2, belt - U * .325); c.restore();
     }
     // tickets + move panels
-    var two = I.mode === 2, tw = two ? Math.min(W * .46, U * 1.35) : Math.min(W * .84, U * 1.3), th = tw * (W < H ? .27 : .17) * .85, ty = H * .13 + th / 2 + 6, pw = two ? Math.min(W * .46, U * 1.35) : Math.min(W * .84, U * 1.5), ph = U * .24, py = H * .86;
-    for (var i = 0; i < I.mode; i++) { var cxp = two ? W * (i ? .75 : .25) : W / 2, lt2 = laneToy(i); ticket(c, cxp, ty, tw, th, lt2, i, U); panel(c, cxp, py, pw, ph, i, workToy(i)); }
+    var two = I.mode >= 2, tw = I.mode === 3 ? Math.min(W * .31, U * .95) : two ? Math.min(W * .46, U * 1.35) : Math.min(W * .84, U * 1.3), th = tw * (W < H ? .27 : .17) * .85, ty = H * .13 + th / 2 + 6, pw = I.mode === 3 ? Math.min(W * .31, U * .95) : two ? Math.min(W * .46, U * 1.35) : Math.min(W * .84, U * 1.5), ph = U * .24, py = H * .86;
+    for (var i = 0; i < I.mode; i++) { var cxp = I.mode === 3 ? W * [.17, .5, .83][i] : two ? W * (i ? .75 : .25) : W / 2, lt2 = laneToy(i); ticket(c, cxp, ty, tw, th, lt2, i, U); panel(c, cxp, py, pw, ph, i, workToy(i)); }
     if (I.intro > 0) {
       c.save(); c.fillStyle = 'rgba(10,15,50,.6)'; c.fillRect(0, 0, W, H); c.textAlign = 'center'; c.textBaseline = 'middle'; c.lineJoin = 'round'; c.strokeStyle = 'rgba(0,0,0,.6)'; c.lineWidth = 10;
       c.font = '900 ' + Math.round(U * .1) + 'px ' + TV.FONT; c.fillStyle = '#ffd43b'; c.strokeText('🎄 聖誕工坊 Santa\'s Workshop', W / 2, H * .36); c.fillText('🎄 聖誕工坊 Santa\'s Workshop', W / 2, H * .36);
