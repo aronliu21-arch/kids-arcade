@@ -94,7 +94,7 @@
 
   /* v3.0: Gemini sprite-sheet animations (4 frames each); the drawn versions stay as fallback */
   var SPR = {};
-  ['coach_jump', 'coach_throw', 'coach_shoot', 'coach_bike', 'coach_kick', 'coach_swim', 'shark_swim', 'shark_chomp', 'obs_log', 'obs_rock', 'obs_cone', 'ball_soccer', 'bg_jump', 'bg_throw', 'bg_shoot', 'bg_bike', 'bg_kick', 'bg_swim'].forEach(function (n) { var im = new Image(); im.onload = function () { SPR[n] = im; }; im.src = 'assets/sports/' + n + '.webp?v=4.8'; });
+  ['coach_jump', 'coach_throw', 'coach_shoot', 'coach_bike', 'coach_kick', 'coach_swim', 'shark_swim', 'shark_chomp', 'obs_log', 'obs_rock', 'obs_cone', 'ball_soccer', 'ball_basket', 'ball_throw', 'bg_jump', 'bg_throw', 'bg_shoot', 'bg_bike', 'bg_kick', 'bg_swim'].forEach(function (n) { var im = new Image(); im.onload = function () { SPR[n] = im; }; im.src = 'assets/sports/' + n + '.webp?v=4.9'; });
   function spr(c, n, x, y, h, fr, flip, sy) { var im = SPR[n]; if (!im) return false; var cw = im.width / 4, dw = cw * h / im.height; c.save(); c.translate(x, y); if (flip) c.scale(-1, 1); if (sy) c.scale(1, sy); c.drawImage(im, (((fr % 4) + 4) % 4) * cw, 0, cw, im.height, -dw / 2, -h, dw, h); c.restore(); return true; }
   function iconTitle(c, sp, x, y, fs) {
     var w = c.measureText(sp.zh).width, tx = x + fs * .7; spr(c, 'coach_' + sp.id, tx - w / 2 - fs * .75, y + fs * .75, fs * 1.6, Math.floor(TV.t * 5), false);
@@ -126,6 +126,7 @@
   /* ---------- v2.6 cute scenes: visible balls, shark chase, obstacles to jump, real bike ---------- */
   var PL = ['#5adcff', '#ff78be'];
   function ball(c, x, y, r, kind, rot) {
+    var bn = { '🏀': 'ball_basket', '⚾': 'ball_throw', '⚽': 'ball_soccer' }[kind]; if (bn && SPR[bn]) { spr(c, bn, x, y + r, r * 2.1, Math.floor((rot || 0) * .8), false); return; }
     c.save(); c.translate(x, y); c.rotate(rot || 0); c.lineJoin = 'round'; c.lineWidth = Math.max(2, r * .09); c.strokeStyle = '#222';
     c.fillStyle = kind === '🏀' ? '#ff922b' : '#fff'; c.beginPath(); c.arc(0, 0, r, 0, 7); c.fill(); c.stroke();
     if (kind === '🏀') { c.strokeStyle = '#7a3b00'; c.beginPath(); c.moveTo(-r, 0); c.lineTo(r, 0); c.moveTo(0, -r); c.lineTo(0, r); c.stroke(); c.beginPath(); c.arc(-r * 1.25, 0, r * .8, -.9, .9); c.stroke(); c.beginPath(); c.arc(r * 1.25, 0, r * .8, Math.PI - .9, Math.PI + .9); c.stroke(); }
