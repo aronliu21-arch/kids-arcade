@@ -63,7 +63,7 @@
   }
   var t0 = 0;
   function record(id, how, stars) { /* auto play record for the next update: sent to the tracker sheet (Progress tab) after each game */
-    try { var g = TV.games[id], cfg = TV.cfg(), o = { v: '4.2', how: how, tier: cfg.name, p: TV.store.mode, sc: g.score, st: stars || 0, sec: Math.round((performance.now() - t0) / 1000), cam: TV.camOK ? 1 : 0, ac: TV.audio.running() ? 1 : 0 }; if (g.stats) { var x = g.stats(), y = {}; for (var k in x) if (k.charAt(0) !== '_') y[k] = x[k]; o.g = y; }
+    try { var g = TV.games[id], cfg = TV.cfg(), o = { v: '4.3', how: how, tier: cfg.name, p: TV.store.mode, sc: g.score, st: stars || 0, sec: Math.round((performance.now() - t0) / 1000), cam: TV.camOK ? 1 : 0, ac: TV.audio.running() ? 1 : 0 }; if (g.stats) { var x = g.stats(), y = {}; for (var k in x) if (k.charAt(0) !== '_') y[k] = x[k]; o.g = y; }
       var d = JSON.stringify(o); if (d.length > 480) d = d.slice(0, 480); if (window.KA && KA.progress) KA.progress({ where: 'tv-party/' + id, pct: (stars || 0) * 33, detail: d }); } catch (e) { }
   }
   TV.record = record;
@@ -90,8 +90,16 @@
     TV.say && TV.camOK && !TV.forceSim && setTimeout(function () { TV.say('這次有 ' + TV.store.mode + ' 個人玩！'); }, 300);
     t0 = performance.now(); total = cfg.round; left = total; over = 0; g.init(cfg, TV.store.mode, mid); TV.setMask(true); TV.state = 'game'; show('game'); TV.exitCb = goHub; TV.onFrame = frameGame;
   }
+  /* v4.3: the number of players follows the people in front of the TV during the game */
+  var lc = { n: -1, t: 0 };
+  function liveCount(dt, g) {
+    if (!TV.camOK || TV.forceSim || over) return; var rc = Math.max(0, Math.min(3, TV.rawCount || 0)); if (!rc) { lc.t = 0; return; }
+    var want = Math.min(rc, g.maxP || 3); if (want === TV.store.mode) { lc.t = 0; lc.n = -1; return; }
+    if (rc !== lc.n) { lc.n = rc; lc.t = 0; } lc.t += dt;
+    if (lc.t > 3) { lc.t = 0; lc.n = -1; TV.store.mode = want; TV.setMask(true); TV.say('現在有 ' + want + ' 個人玩！', { force: true }); if (g.setMode) g.setMode(want); else startGame(cur, curMode); }
+  }
   function frameGame(dt, c) {
-    var g = TV.games[cur], cfg = TV.cfg();
+    var g = TV.games[cur], cfg = TV.cfg(); liveCount(dt, g);
     if (!(g.hold && g.hold())) left -= dt;
     g.update(dt); g.draw(c); TV.hud(c, g.score, left, total, g.tag ? g.tag() : '');
     if (left <= 0 && !over) { over = 1; finish(); }

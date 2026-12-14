@@ -10,6 +10,7 @@
     I.cells = new Uint8Array(GX * GY); I.cov = 0; I.complete = 0;
   }
   g.split = function () { return I.pops; }; g.splitU = '顆';
+  g.setMode = function (n) { I.mode = n; };
   g.init = function (cfg, mode) {
     I = { cfg: cfg, mode: mode, scene: 0, bubbles: [], puffs: [], spawnT: .3, puffT: 8, pops: [0, 0, 0], said: {} }; newScene();
     g.score = 0; TV.setMask(false); TV.say('戳破泡泡，畫出秘密的圖畫！', { force: true });

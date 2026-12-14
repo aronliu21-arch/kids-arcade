@@ -31,6 +31,9 @@ Entries before 2026-12-08 are a rough reconstruction from Claude chat summaries;
 ## 2026-12-13 · Arcade menu v1.54 · Claude
 
 - Tester game cards now show each game's version (e.g. v3.1) next to the last-updated time. New `versions.json` is written by `tools/stamp-updated.py` (bot workflow updated) from each game's version badge.
+## 2026-12-13 · TV Party v4.3
+- Live player count: if the TV sees a different number of people for 3 s during a game, the game switches to that many players (Kitchen, Bubbles, Dragon, Sports adjust in place and keep the score; Shadow and Workshop restart; both cap at 2P). Tracker looks for one more person than are playing so a new arrival is noticed.
+
 ## 2026-12-13 · TV Party v4.2
 - Removed the Milo/Lucas/Nora and 1P/2P/3P buttons from the hub (difficulty stays at the middle level).
 - Each game starts with a short "counting players" screen (live camera, up to 3 people); the number seen decides 1P/2P/3P. Falls back to 1 player after 7 s; no camera = unchanged.

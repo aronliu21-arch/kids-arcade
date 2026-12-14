@@ -415,7 +415,7 @@
       vid.srcObject = stream; await vid.play();
       var mod = await import(MP_URL + '/vision_bundle.mjs'), fs = await mod.FilesetResolver.forVisionTasks(MP_URL + '/wasm');
       if (generation !== camGeneration) return;
-      var opts = { baseOptions: { modelAssetPath: MODEL, delegate: 'GPU' }, runningMode: 'VIDEO', numPoses: TV.store.mode === 3 ? 3 : 2, minPoseDetectionConfidence: .4, minPosePresenceConfidence: .4, minTrackingConfidence: .4, outputSegmentationMasks: !!TV.wantMask };
+      var opts = { baseOptions: { modelAssetPath: MODEL, delegate: 'GPU' }, runningMode: 'VIDEO', numPoses: Math.min(3, Math.max(2, TV.store.mode + 1)), minPoseDetectionConfidence: .4, minPosePresenceConfidence: .4, minTrackingConfidence: .4, outputSegmentationMasks: !!TV.wantMask };
       var model;
       try { model = await mod.PoseLandmarker.createFromOptions(fs, opts); } catch (e) { if (generation !== camGeneration) return; opts.baseOptions.delegate = 'CPU'; model = await mod.PoseLandmarker.createFromOptions(fs, opts); }
       if (generation !== camGeneration) { model.close(); return; }
@@ -436,7 +436,7 @@
   addEventListener('pagehide', TV.stopCamera);
   addEventListener('pageshow', function (event) { if (event.persisted && !TV.forceSim) TV.startCamera(); });
   TV.wantMask = true; /* v2.4: masks always on (the v1.8 theory that masks slow tracking was wrong: the cursor problem was gain). Kid cut-out is used in games and in front of the menu. */
-  TV.setMask = function (on) { TV.wantMask = true; try { if (landmarker) landmarker.setOptions({ outputSegmentationMasks: true, numPoses: TV.store.mode === 3 ? 3 : 2 }); } catch (e) { } };
+  TV.setMask = function (on) { TV.wantMask = true; try { if (landmarker) landmarker.setOptions({ outputSegmentationMasks: true, numPoses: Math.min(3, Math.max(2, TV.store.mode + 1)) }); } catch (e) { } };
   function maskToCanvas(m, idx) {
     var w = m.width, h = m.height, arr, f32 = true;
     try { arr = m.getAsFloat32Array(); } catch (e) { arr = m.getAsUint8Array(); f32 = false; }
@@ -453,7 +453,7 @@
         var W = TV.W, H = TV.H, list = (r.landmarks || []).map(function (p) { return p.map(function (l) { return { x: (1 - l.x) * W, y: l.y * H, v: l.visibility == null ? 1 : l.visibility }; }); });
         var masks = null;
         if (r.segmentationMasks && r.segmentationMasks.length) { masks = r.segmentationMasks.map(function (m, k) { var c = maskToCanvas(m, k); try { m.close(); } catch (e) { } return c; }); }
-        assign(list, masks, dt);
+        TV.rawCount = list.length; assign(list, masks, dt);
       });
     } catch (e) { }
   }

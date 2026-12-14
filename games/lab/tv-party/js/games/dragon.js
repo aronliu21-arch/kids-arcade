@@ -7,6 +7,11 @@
   var SLOW = .62; // global pace reduction (v1.1): playtest said Lucas tier was too fast
   g.stats = function () { return I.st; };
   g.hold = function () { return I.phase === 'hatch'; };
+  g.setMode = function (n) {
+    I.mode = n; var xs = [[.5], [.27, .73], [.2, .5, .8]][n - 1], W = TV.W, H = TV.H;
+    while (I.eggs.length < n) I.eggs.push({ x: 0, prog: I.phase === 'fly' ? 1 : 0, spr: TV.sprite('dragon-egg', { anim: 'wobble' }), burst: 0, done: I.phase === 'fly', hatchT: 9 }); I.eggs.length = n; I.eggs.forEach(function (e, i) { e.x = W * xs[i]; });
+    if (I.phase === 'fly') { while (I.dr.length < n) I.dr.push({ i: I.dr.length, x: 0, y: H * .55, tx: 0, vy: 0, spr: TV.sprite('dragon-baby', { anim: 'flap' }), dizzy: 0, spin: 0 }); I.dr.length = n; I.dr.forEach(function (r, i) { r.x = W * xs[i]; r.i = i; }); }
+  };
   g.init = function (cfg, mode) {
     I = { st: { crystals: 0, rings: 0, zaps: 0, coop: 0, sec: 0 }, ready: 0, cfg: cfg, mode: mode, phase: 'hatch', eggs: [], dr: [], items: [], spawnT: 1, cloudT: 4, scroll: 0, speed: 0, pairs: 0, ringT: 9, said: {}, hatchedT: 0 };
     for (var i = 0; i < mode; i++) I.eggs.push({ x: TV.W * [[.5], [.27, .73], [.2, .5, .8]][mode - 1][i], prog: 0, spr: TV.sprite('dragon-egg', { anim: 'wobble' }), burst: 0, done: false });

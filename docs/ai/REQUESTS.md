@@ -177,3 +177,4 @@ Append one line per request: `date | AI | game | request | outcome/version`. Dat
 - 2026-12-13 · Spell Battle: apply option B from the in-game health bar preview.
 
 - 2026-12-13 · Spell Battle: make the second half of the Level 1 boss easier.
+- 2026-12-13 TV Party v4.3: "Can the game adjust in game depending on how many players" -> live switch.

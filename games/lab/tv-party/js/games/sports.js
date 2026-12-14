@@ -19,6 +19,7 @@
   g.cur = function () { return I.sport && I.sport.id; };
   g.hold = function () { return !I || I.phase !== 'play'; };
   function shuffle(a) { a = a.slice(); for (var i = a.length - 1; i > 0; i--) { var j = Math.floor(Math.random() * (i + 1)), t = a[i]; a[i] = a[j]; a[j] = t; } return a; }
+  g.setMode = function (n) { I.mode = n; };
   g.init = function (cfg, mode) {
     var n = Math.max(3, Math.floor(cfg.round / 12));
     I = { cfg: cfg, mode: mode, K: KF[cfg.id] || 1, order: shuffle(SPORTS), idx: -1, sport: null, phase: 'intro', t: 0, dur: cfg.round / n, sc: [0, 0, 0], reps: [0, 0, 0], balls: [], D: [{}, {}, {}], popT: [0, 0, 0], act: [0, 0, 0], jt: [-9, -9, -9], scroll: 0, obs: [], spawn: 1, shark: [{ d: .75, n: 0 }, { d: .75, n: 0 }, { d: .75, n: 0 }], bang: [0, 0, 0], st: { r: {}, goals: 0, bonus: 0 }, said: false, hint: 5 };

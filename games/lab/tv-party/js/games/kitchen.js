@@ -5,6 +5,7 @@
   g.thumb = { key: 'kitchen-chef', anim: 'dance' }; g.target = { 3: 12, 6: 20, 9: 32 };
   var FOODS = 8, NAMES = ['紅蘿蔔', '番茄', '蘑菇', '青菜', '起司', '小魚', '麵包', '胡椒'];
   var PCOL = TV.PCOL;
+  g.setMode = function (n) { I.mode = n; var xs = [[.5], [.3, .7], [.2, .5, .8]][n - 1]; while (I.pots.length < n) I.pots.push({ x: 0, caul: TV.sprite('kitchen-cauldron', { anim: 'bubble' }), sq: new TV.Squash() }); I.pots.length = n; I.pots.forEach(function (p, i) { p.x = TV.W * xs[i]; }); I.stir = [0, 0, 0]; };
   g.init = function (cfg, mode) {
     I = { cfg: cfg, mode: mode, items: [], spawnT: 1, pots: [], ing: [], need: [], stir: [0, 0, 0], stirReady: false, chefT: 0, chef: TV.sprite('kitchen-chef', { anim: 'idle' }), said: {}, soups: 0, hint: 7, flash: 0, st: { caught: 0, good: 0, burnt: 0, swat: 0, soups: 0, stirSec: 0 } };
     for (var i = 0; i < mode; i++) I.pots.push({ x: TV.W * [[.5], [.3, .7], [.2, .5, .8]][mode - 1][i], caul: TV.sprite('kitchen-cauldron', { anim: 'bubble' }), sq: new TV.Squash() });
