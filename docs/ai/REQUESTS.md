@@ -171,3 +171,5 @@ Append one line per request: `date | AI | game | request | outcome/version`. Dat
 - 2026-12-13 TV Party v4.0: "Obstacles don't make sense, hard to say where/when to jump"; "Make bicycle a speed race between the players".
 
 - 2026-12-13 TV Party v4.1: "When selecting menu the player on the left will be the controller".
+
+- 2026-12-13 TV Party v4.2: "Remove Lucas Milo Nora. Let the tv detect how many players in the beginning of each game".

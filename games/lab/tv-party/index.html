@@ -23,16 +23,17 @@
 <div class="scr" id="scr-hub">
   <h1 id="hubTitle"></h1>
   <div class="hubtop">
-    <div class="row" id="pBadges">
+    <div class="row" id="pBadges" style="display:none">
       <button class="badge dw" data-p="1">1P<small>一個人 Solo</small></button>
       <button class="badge dw" data-p="2">2P<small>兩個人 Co-op</small></button>
       <button class="badge dw" data-p="3">3P<small>三個人 Trio</small></button>
     </div>
-    <div class="row" id="kBadges">
+    <div class="row" id="kBadges" style="display:none">
       <button class="badge dw" data-t="3">Milo<small>⭐</small></button>
       <button class="badge dw" data-t="6">Lucas<small>⭐⭐</small></button>
       <button class="badge dw" data-t="9">Nora<small>⭐⭐⭐</small></button>
     </div>
+    <div class="row" style="font-weight:800;opacity:.9">👥 遊戲開始時，電視會自動數人數 The TV counts players at game start</div>
   </div>
   <div class="cards" id="cards"></div>
   <div class="hubfoot"><button class="alt dw" id="hubCal">📷 重新校準 Recalibrate</button><button class="alt dw" id="hubSnd">🔊</button><button class="alt dw" id="hubVoice">🗣 聲音 Voice</button></div>
@@ -49,7 +50,7 @@
   <div class="row" id="resMore"></div>
 </div>
 
-<div id="kaVer" data-v="4.1" data-d="2026-12-13">v4.1 · 2026-12-13</div>
+<div id="kaVer" data-v="4.2" data-d="2026-12-13">v4.2 · 2026-12-13</div>
 <script>(function(){var e=document.getElementById('kaVer');function go(){setTimeout(function(){if(e)e.style.display='none';},400);removeEventListener('pointerdown',go,true);}addEventListener('pointerdown',go,true);})();</script>
 <canvas id="fx"></canvas>
 <script src="../../../kit.js"></script>
@@ -57,14 +58,14 @@
 <script src="../../../tracker.js" data-game="tv-party"></script>
 <script src="js/assets.js"></script>
 <script src="js/atlas.js"></script>
-<script src="js/engine.js?v=4.1"></script>
+<script src="js/engine.js?v=4.2"></script>
 <script src="js/voice-map.js"></script>
 <script src="js/games/kitchen.js"></script>
 <script src="js/games/shadow.js"></script>
 <script src="js/games/dragon.js"></script>
 <script src="js/games/bubbles.js"></script>
 <script src="js/games/sports.js"></script>
-<script src="js/games/workshop.js?v=4.1"></script>
-<script src="js/main.js?v=4.1"></script>
+<script src="js/games/workshop.js?v=4.2"></script>
+<script src="js/main.js?v=4.2"></script>
 </body>
 </html>

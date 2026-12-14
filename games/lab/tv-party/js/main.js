@@ -63,14 +63,31 @@
   }
   var t0 = 0;
   function record(id, how, stars) { /* auto play record for the next update: sent to the tracker sheet (Progress tab) after each game */
-    try { var g = TV.games[id], cfg = TV.cfg(), o = { v: '4.1', how: how, tier: cfg.name, p: TV.store.mode, sc: g.score, st: stars || 0, sec: Math.round((performance.now() - t0) / 1000), cam: TV.camOK ? 1 : 0, ac: TV.audio.running() ? 1 : 0 }; if (g.stats) { var x = g.stats(), y = {}; for (var k in x) if (k.charAt(0) !== '_') y[k] = x[k]; o.g = y; }
+    try { var g = TV.games[id], cfg = TV.cfg(), o = { v: '4.2', how: how, tier: cfg.name, p: TV.store.mode, sc: g.score, st: stars || 0, sec: Math.round((performance.now() - t0) / 1000), cam: TV.camOK ? 1 : 0, ac: TV.audio.running() ? 1 : 0 }; if (g.stats) { var x = g.stats(), y = {}; for (var k in x) if (k.charAt(0) !== '_') y[k] = x[k]; o.g = y; }
       var d = JSON.stringify(o); if (d.length > 480) d = d.slice(0, 480); if (window.KA && KA.progress) KA.progress({ where: 'tv-party/' + id, pct: (stars || 0) * 33, detail: d }); } catch (e) { }
   }
   TV.record = record;
   function launch(id, mid) {
-    var g = TV.games[id], cfg = TV.cfg(); cur = id; curMode = mid; TV.parts && (TV.parts.length = 0); TV.cmbReset();
+    var g = TV.games[id]; cur = id; curMode = mid; TV.userMode = TV.userMode || TV.store.mode;
+    if (!TV.camOK || TV.forceSim) { startGame(id, mid); return; }
+    /* v4.2: count the people in front of the TV before the game starts */
+    TV.parts && (TV.parts.length = 0); TV.store.mode = 3; TV.setMask(true); TV.state = 'game'; show('game'); TV.exitCb = goHub;
+    var dt0 = 0, stable = 0, lastN = 0, said = 0;
+    TV.onFrame = function (dt, c) {
+      dt0 += dt; var n = TV.players.filter(function (p) { return p.present && !p.dummy; }).length;
+      if (n === lastN && n > 0) stable += dt; else { stable = 0; lastN = n; }
+      c.fillStyle = '#10163a'; c.fillRect(0, 0, TV.W, TV.H); TV.drawCam(c, 1); TV.drawAura && TV.drawAura(c);
+      TV.prompt(c, '👥 站好位置，正在數人數… 看到 ' + n + ' 人 Counting players: ' + n, TV.H * .14);
+      TV.prompt(c, '一起揮揮手！ Wave hello!', TV.H * .86);
+      if (!said) { said = 1; TV.say('大家站好，我來數數有幾個人！', { force: true }); }
+      if ((stable > 1.2 && dt0 > 2.2) || dt0 > 7) { var cnt = Math.max(1, Math.min(3, lastN || 1)); TV.store.mode = cnt; startGame(id, mid); }
+    };
+  }
+  function startGame(id, mid) {
+    var g = TV.games[id], cfg = TV.cfg(); TV.parts && (TV.parts.length = 0); TV.cmbReset(); var want = TV.store.mode;
     /* v3.8: a game that does not support 3 players yet plays as 2P, then the chosen mode comes back at the hub */
-    TV.userMode = TV.userMode || TV.store.mode; TV.store.mode = Math.min(TV.userMode, g.maxP || 3); if (TV.store.mode < TV.userMode) setTimeout(function () { TV.say('這個遊戲先讓兩個人玩！'); }, 2500);
+    TV.store.mode = Math.min(want, g.maxP || 3); if (TV.store.mode < want) setTimeout(function () { TV.say('這個遊戲先讓兩個人玩！'); }, 2500);
+    TV.say && TV.camOK && !TV.forceSim && setTimeout(function () { TV.say('這次有 ' + TV.store.mode + ' 個人玩！'); }, 300);
     t0 = performance.now(); total = cfg.round; left = total; over = 0; g.init(cfg, TV.store.mode, mid); TV.setMask(true); TV.state = 'game'; show('game'); TV.exitCb = goHub; TV.onFrame = frameGame;
   }
   function frameGame(dt, c) {

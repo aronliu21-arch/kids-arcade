@@ -144,3 +144,5 @@ Add a dated line under the right game when the user decides something. Do not fi
 - TV Party Workshop (2026-12-13): a toy visibly builds during play (grows small to big, parts fly in per rep); Gemini sprites replace the drawn stand-ins for finished toys, elves, sleigh and background.
 
 - 2026-12-13 · TV Party: the user wants to see themselves as in Spell Battle: live camera picture behind game objects (about 60%) plus glowing cut-out; overrides the v2.5 'no faint full-room camera' choice.
+
+- 2026-12-13 TV Party: no kid/difficulty buttons in the hub; player count is auto-detected at each game start.

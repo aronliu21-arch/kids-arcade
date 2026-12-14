@@ -23,6 +23,10 @@ Entries before 2026-12-08 are a rough reconstruction from Claude chat summaries;
 ## 2026-12-13 · Arcade menu v1.54 · Claude
 
 - Tester game cards now show each game's version (e.g. v3.1) next to the last-updated time. New `versions.json` is written by `tools/stamp-updated.py` (bot workflow updated) from each game's version badge.
+## 2026-12-13 · TV Party v4.2
+- Removed the Milo/Lucas/Nora and 1P/2P/3P buttons from the hub (difficulty stays at the middle level).
+- Each game starts with a short "counting players" screen (live camera, up to 3 people); the number seen decides 1P/2P/3P. Falls back to 1 player after 7 s; no camera = unchanged.
+
 ## 2026-12-13 · TV Party v4.1
 - Menu control: only the person standing on the left controls the hub cursor and buttons (1P menu tracking also picks the leftmost person; games unchanged).
 
