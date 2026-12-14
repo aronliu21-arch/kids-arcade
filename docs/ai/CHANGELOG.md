@@ -31,6 +31,10 @@ Entries before 2026-12-08 are a rough reconstruction from Claude chat summaries;
 ## 2026-12-13 · Arcade menu v1.54 · Claude
 
 - Tester game cards now show each game's version (e.g. v3.1) next to the last-updated time. New `versions.json` is written by `tools/stamp-updated.py` (bot workflow updated) from each game's version badge.
+## 2026-12-13 · TV Party v4.8 · Claude
+
+- Sports Party art revamp (style A, chunky glossy 3D cartoon): six new Gemini scene backdrops (`assets/sports/bg_*.webp`) for kick (stadium goal), shoot (arcade court and hoop), throw (carnival target), jump (hurdle track), bike (city street) and swim (pool with lanes). Old drawn goal, hoop, target and ground fills are skipped when the art loads. Ball flight lands on the art's goal, hoop and bullseye. Gameplay, goals and cues unchanged.
+
 ## 2026-12-13 · TV Party v4.7
 - Santa's Workshop and Shadow Sculptor now support 3 players and live player-count changes like the other four games (no more 2P cap or restart). Workshop 3P: one step per player per toy; Shadow 3P: team walls with three holes, solo walls pick any of the three.
 

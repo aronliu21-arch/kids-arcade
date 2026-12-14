@@ -186,3 +186,5 @@ Append one line per request: `date | AI | game | request | outcome/version`. Dat
 - 2026-12-13 TV Party v4.6: bubbles must appear and flow randomly from all directions.
 
 - 2026-12-13 TV Party v4.7: Workshop (and all games) change layout live with player count; 3P for Workshop and Shadow.
+
+- 2026-12-13 TV Party v4.8: revamp Sports Party art in a chunky 3D cartoon style (style A) using Gemini art.
