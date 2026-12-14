@@ -23,6 +23,10 @@ Entries before 2026-12-08 are a rough reconstruction from Claude chat summaries;
 ## 2026-12-13 · Arcade menu v1.54 · Claude
 
 - Tester game cards now show each game's version (e.g. v3.1) next to the last-updated time. New `versions.json` is written by `tools/stamp-updated.py` (bot workflow updated) from each game's version badge.
+## 2026-12-13 · TV Party v4.0
+- Sports Bike is now a speed race: faster leg pumping = faster bike along a race track bar (P1/P2/P3; in 1P you race the coach). Crossing the line scores 3 (first place gets the label).
+- Sports Jump: obstacles slower, a dashed jump line at each player, and a big flashing "跳！JUMP!" when the obstacle is about 1 s away.
+
 ## 2026-12-13 · TV Party v3.9
 - Sports: clear pickup cues. Throw/Shoot show a dashed glowing ring and bouncing label "手伸過來拿球 Grab here" at the ball crate; Kick shows a bigger ball with "腳踢這裡 Kick here".
 

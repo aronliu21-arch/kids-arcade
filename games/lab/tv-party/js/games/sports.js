@@ -8,7 +8,7 @@
     { id: 'jump', zh: '跳一跳', en: 'Jump', icon: '🦘', how: '用力往上跳！ Jump up!', say: '接下來，跳一跳！' },
     { id: 'throw', zh: '丟球', en: 'Throw', icon: '⚾', how: '手臂用力往前丟！ Throw hard!', say: '接下來，丟球！', ball: '⚾' },
     { id: 'shoot', zh: '投籃', en: 'Shoot', icon: '🏀', how: '雙手從胸前往上投！ Hands up to shoot!', say: '接下來，投籃！', ball: '🏀' },
-    { id: 'bike', zh: '騎腳踏車', en: 'Bike', icon: '🚴', how: '膝蓋輪流抬高！ Pump your knees!', say: '接下來，騎腳踏車！' },
+    { id: 'bike', zh: '騎腳踏車', en: 'Bike', icon: '🚴', how: '兩腳輪流抬高，騎越快、車越快！ Pump fast to win the race!', say: '接下來，騎腳踏車！' },
     { id: 'kick', zh: '踢足球', en: 'Kick', icon: '⚽', how: '抬腳大力踢！ Kick high!', say: '接下來，踢足球！', ball: '⚽' },
     { id: 'swim', zh: '游泳', en: 'Swim', icon: '🏊', how: '兩手輪流划水！ Swim with your arms!', say: '接下來，游泳！' }
   ];
@@ -26,7 +26,7 @@
   };
   function next() {
     I.idx++; if (I.idx >= I.order.length) { I.order = shuffle(SPORTS); I.idx = 0; }
-    I.sport = I.order[I.idx]; I.phase = 'intro'; I.t = 0; I.D = [{ arm: true, sw: [0, 0], flips: 0, sign: 0, streak: 0, last: -9, base: null, cool: 0 }, { arm: true, sw: [0, 0], flips: 0, sign: 0, streak: 0, last: -9, base: null, cool: 0 }, { arm: true, sw: [0, 0], flips: 0, sign: 0, streak: 0, last: -9, base: null, cool: 0 }]; I.said = false; I.obs = []; I.spawn = 1; I.shark = [{ d: .75, n: 0 }, { d: .75, n: 0 }, { d: .75, n: 0 }]; I.act = [0, 0, 0];
+    I.sport = I.order[I.idx]; I.phase = 'intro'; I.t = 0; I.D = [{ arm: true, sw: [0, 0], flips: 0, sign: 0, streak: 0, last: -9, base: null, cool: 0 }, { arm: true, sw: [0, 0], flips: 0, sign: 0, streak: 0, last: -9, base: null, cool: 0 }, { arm: true, sw: [0, 0], flips: 0, sign: 0, streak: 0, last: -9, base: null, cool: 0 }]; I.said = false; I.obs = []; I.spawn = 1; I.shark = [{ d: .75, n: 0 }, { d: .75, n: 0 }, { d: .75, n: 0 }]; I.act = [0, 0, 0]; I.race = [0, 0, 0]; I.pace = [0, 0, 0]; I.bot = 0; I.botN = 0; I.fin = [0, 0, 0];
     if (!I.st.r[I.sport.id]) I.st.r[I.sport.id] = [0, 0, 0, 0, 0, 0];
   }
   function award(i, goal, label) {
@@ -62,7 +62,7 @@
       if (p.raised > rt && d.arm && d.cool <= 0) { d.arm = false; d.cool = .5; shootBall(i, p.raised > .86 * Math.min(1, K)); } else if (d.arm) near(i, d, p.raised / rt);
     } else if (id === 'bike') {
       var df = lm[25].y - lm[26].y, s = Math.abs(df) > sh * .28 * K ? (df > 0 ? 1 : -1) : 0;
-      if (s && s !== d.sign) { d.sign = s; d.flips++; TV.audio.sfx('tick'); if (d.flips % 2 === 0) award(i, false); }
+      if (s && s !== d.sign) { d.sign = s; d.flips++; TV.audio.sfx('tick'); I.pace[i] = Math.min(.55, I.pace[i] + .12); I.act[i] = Math.min(1, I.act[i] + .25); }
     } else if (id === 'kick') {
       if (d.base == null) d.base = Math.max(lm[27].y, lm[28].y); d.base += (Math.max(lm[27].y, lm[28].y) - d.base) * Math.min(1, dt * .8);
       var rise = d.base - Math.min(lm[27].y, lm[28].y), kt = sh * .6 * K;
@@ -135,10 +135,17 @@
       I.act[i] = Math.max(0, I.act[i] - dt * .55); var p = TV.players[i]; if (!p.present || !p.hip) continue;
       if (id === 'swim') { var S = I.shark[i]; S.d = Math.max(0, S.d - dt * .085); S.n = Math.max(0, S.n - dt); if (S.d < .08 && S.n <= 0) { S.n = 1.1; S.d = .7; TV.text(px(i), TV.H * .45, '哇！快游！', '#fff', 46); TV.audio.sfx('bad'); } }
     }
+    if (id === 'bike') {
+      for (var bi = 0; bi < I.mode; bi++) {
+        I.pace[bi] -= I.pace[bi] * dt * 1.2; I.race[bi] += I.pace[bi] * dt * .35; I.fin[bi] = Math.max(0, I.fin[bi] - dt);
+        if (I.race[bi] >= 1) { var lead = I.race.every(function (r2, k2) { return k2 === bi || r2 < .8; }) && (I.mode > 1 || I.bot < .8); I.race[bi] = 0; I.fin[bi] = 1.6; award(bi, true, lead ? '第一名！' : '衝線！'); }
+      }
+      if (I.mode === 1) { I.bot += (.2 + .1 * I.K) * dt * .35 * (1 + Math.sin(TV.t * .8) * .25); if (I.bot >= 1) { I.bot = 0; I.botN++; TV.text(TV.W * .5, TV.H * .45, '教練先到了！加油！', '#fff', 40); } }
+    }
     if (id === 'jump') {
       I.spawn -= dt; if (I.spawn <= 0) { I.spawn = 1.5 + Math.random() * .7; for (var q = 0; q < I.mode; q++) I.obs.push({ i: q, x: W + 80, t: Math.floor(Math.random() * 3), done: 0, bump: 0 }); }
       I.obs.forEach(function (o) {
-        var p = TV.players[o.i], x0 = px(o.i); o.x -= dt * W * .3; var sh = Math.max(50, p.sh || 80);
+        var p = TV.players[o.i], x0 = px(o.i); o.x -= dt * W * .22; var sh = Math.max(50, p.sh || 80);
         if (!o.done && o.x < x0 + sh * .5) { o.done = TV.t - I.jt[o.i] < 1.1 ? 1 : 2; if (o.done === 1) { TV.text(x0, TV.H * .4, '跳過去了！', '#ffd43b', 44); TV.burst(x0, gy(o.i) - 30, 12, { shape: 'star', size: 8, speed: 300 }); } else o.bump = .6; }
         o.bump = Math.max(0, o.bump - dt);
       }); I.obs = I.obs.filter(function (o) { return o.x > -120; });
@@ -204,6 +211,10 @@
           c.fillStyle = '#222'; c.beginPath(); c.arc(-s0 * .25, -s0 * .55, 5, 0, 7); c.arc(s0 * .25, -s0 * .55, 5, 0, 7); c.fill(); c.lineWidth = 3; c.beginPath(); c.arc(0, -s0 * .42, s0 * .16, .2, 2.9); c.stroke(); c.restore();
           }
         });
+        var hx2 = x + sh * .5, near2 = null; I.obs.forEach(function (o) { if (o.i === i && !o.done && o.x > hx2 && (!near2 || o.x < near2.x)) near2 = o; });
+        var ttl = near2 ? (near2.x - hx2) / (W * .22) : 9, go = ttl < 1.1; c.save(); c.setLineDash([12, 10]); c.lineWidth = 6; c.strokeStyle = go ? 'rgba(255,90,90,' + (.6 + .4 * Math.sin(TV.t * 18)) + ')' : 'rgba(255,255,255,.55)'; c.beginPath(); c.moveTo(hx2, g0 - sh * 2.2); c.lineTo(hx2, g0 + 6); c.stroke(); c.setLineDash([]);
+        if (near2) { c.strokeStyle = 'rgba(255,230,90,.7)'; c.lineWidth = 5; c.beginPath(); c.moveTo(near2.x, g0 + 12); c.lineTo(hx2, g0 + 12); c.stroke(); }
+        if (go) { c.font = '900 ' + Math.round(H * .09) + 'px ' + TV.FONT; c.textAlign = 'center'; c.lineJoin = 'round'; c.lineWidth = 10; c.strokeStyle = '#7a1010'; c.fillStyle = '#ffeb3b'; var jy = g0 - sh * 2.5 - Math.sin(TV.t * 16) * 8; c.strokeText('跳！JUMP!', x, jy); c.fillText('跳！JUMP!', x, jy); } c.restore();
         if (!I.obs.some(function (o) { return o.i === i && o.x > px(i) && o.x < W * .98; })) { c.save(); c.font = '900 ' + Math.round(H * .04) + 'px ' + TV.FONT; c.textAlign = 'center'; c.fillStyle = 'rgba(255,255,255,.9)'; c.fillText('跳過障礙！', x, g0 - sh * 2.8); c.restore(); }
       }
       if (id === 'swim') {
@@ -239,6 +250,20 @@
     }
     // balls
     I.balls.forEach(function (b) { var k = b.t, x = b.sx + (b.tx - b.sx) * k, y = b.sy + (b.ty - b.sy) * k - Math.sin(k * Math.PI) * H * .18; var br = H * .045 * (1 - .4 * k); if (b.e === '⚽' && SPR.ball_soccer) spr(c, 'ball_soccer', x, y + br, br * 2.1, Math.floor(k * 14), false); else ball(c, x, y, br, b.e, k * 8); });
+    if (sp.id === 'bike' && I.race) {
+      var tx0 = W * .3, tx1 = W * .7, lh = Math.max(30, H * .052), ty0 = H * .2, lanes = I.mode + (I.mode === 1 ? 1 : 0), th = lanes * lh + 12;
+      c.save(); c.fillStyle = 'rgba(20,16,60,.78)'; TV.rr(c, tx0 - 60, ty0 - 8, tx1 - tx0 + 120, th + 4, 18); c.fill();
+      for (var li = 0; li < lanes; li++) {
+        var bot = li >= I.mode, ly = ty0 + 6 + li * lh + lh / 2, col2 = bot ? '#ffd43b' : TV.PCOL[li], pr = bot ? I.bot : I.race[li];
+        c.fillStyle = 'rgba(255,255,255,.18)'; TV.rr(c, tx0, ly - lh * .16, tx1 - tx0, lh * .32, lh * .16); c.fill();
+        c.fillStyle = col2; TV.rr(c, tx0, ly - lh * .16, Math.max(lh * .32, (tx1 - tx0) * pr), lh * .32, lh * .16); c.fill();
+        var bx3 = tx0 + (tx1 - tx0) * pr, wr = lh * .28; c.strokeStyle = '#fff'; c.lineWidth = 4; c.fillStyle = col2; c.beginPath(); c.arc(bx3, ly, lh * .38, 0, 7); c.fill(); c.stroke();
+        c.fillStyle = '#123'; c.font = '900 ' + Math.round(lh * .4) + 'px ' + TV.FONT; c.textAlign = 'center'; c.textBaseline = 'middle'; c.fillText(bot ? '教' : (I.mode >= 2 ? 'P' + (li + 1) : '你'), bx3, ly + 1);
+        if (!bot && I.fin[li] > 0) { c.fillStyle = '#ffd43b'; c.fillText('★', bx3 + lh * .75, ly - lh * .3); }
+      }
+      c.fillStyle = '#fff'; c.fillRect(tx1 + 6, ty0 + 2, 8, th - 8); c.fillStyle = '#222'; for (var ck = 0; ck < 5; ck++) c.fillRect(tx1 + 6 + (ck % 2) * 4, ty0 + 2 + ck * (th - 8) / 5, 4, (th - 8) / 5);
+      c.fillStyle = '#fff'; c.font = '900 ' + Math.round(lh * .38) + 'px ' + TV.FONT; c.textAlign = 'center'; c.fillText('🏁 腳踢越快，車越快！ Faster legs = faster bike', (tx0 + tx1) / 2, ty0 + th + 18); c.restore();
+    }
     // per-player score chips (side of each player's zone)
     var U = Math.min(H, W * .56); for (var i = 0; i < I.mode; i++) {
       var cxp = I.mode === 3 ? W * [.09, .74, .91][i] : I.mode === 2 ? W * (i ? .84 : .16) : W * .12, col = PCOL[i]; c.save(); c.fillStyle = 'rgba(0,0,0,.45)'; TV.rr(c, cxp - U * .14, H * .12, U * .28, H * .2, 22); c.fill(); c.strokeStyle = col; c.lineWidth = 6; TV.rr(c, cxp - U * .14, H * .12, U * .28, H * .2, 22); c.stroke();
