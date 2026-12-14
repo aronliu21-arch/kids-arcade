@@ -23,6 +23,10 @@ Entries before 2026-12-08 are a rough reconstruction from Claude chat summaries;
 ## 2026-12-13 · Arcade menu v1.54 · Claude
 
 - Tester game cards now show each game's version (e.g. v3.1) next to the last-updated time. New `versions.json` is written by `tools/stamp-updated.py` (bot workflow updated) from each game's version badge.
+## 2026-12-13 · TV Party v3.7 · Claude
+
+- Game backgrounds are clear again: the live camera layer behind the game is lighter (30%, was 62%); the glowing kid cut-out stays crisp on top.
+
 ## 2026-12-13 · TV Party v3.6 · Claude
 
 - Players are shown like Spell Battle: the live mirrored camera picture is a layer behind the game objects in every game (Sports included) and over the menu, with the glowing kid cut-out on top.

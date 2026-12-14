@@ -453,7 +453,7 @@
     if (!TV.camOK || vid.readyState < 2) return;
     if (TV.forceSim) return;
     /* v3.5: like Spell Battle, the live camera picture is the layer behind the game objects (the user asked to see themselves); the calibration screen keeps its own alpha */
-    if (alpha == null || alpha < .8) alpha = .62;
+    if (alpha == null || alpha < .8) alpha = .3;
     c.save(); c.globalAlpha = alpha; c.translate(TV.W, 0); c.scale(-1, 1); c.drawImage(vid, 0, 0, TV.W, TV.H); c.restore();
   };
   /* v1.5: the kids themselves (camera cut-out through the segmentation mask, or a cartoon kid when there is no camera) wearing a costume, never a stick figure */

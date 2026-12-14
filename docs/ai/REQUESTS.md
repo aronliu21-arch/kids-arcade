@@ -161,3 +161,5 @@ Append one line per request: `date | AI | game | request | outcome/version`. Dat
 - 2026-12-13 · Spell Battle: corrected report says Revive registers as Shield.
 
 - 2026-12-13 · Spell Battle: give every player five health.
+
+- 2026-12-13 · TV Party: make the game background clearer, it is too transparent/washed out.
