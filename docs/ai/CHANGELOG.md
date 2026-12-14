@@ -23,6 +23,11 @@ Entries before 2026-12-08 are a rough reconstruction from Claude chat summaries;
 ## 2026-12-13 · Arcade menu v1.54 · Claude
 
 - Tester game cards now show each game's version (e.g. v3.1) next to the last-updated time. New `versions.json` is written by `tools/stamp-updated.py` (bot workflow updated) from each game's version badge.
+## 2026-12-13 · TV Party v3.8
+- 3 players: new 3P button on the hub, P3 (green) slot, 3 columns/pots/lanes/scorecards in Kitchen, Bubbles, Dragon and Sports; result screen shows a P3 chip.
+- Shadow Sculptor and Workshop still play as 2P (g.maxP = 2); the game says so and the chosen mode returns at the hub.
+- Workshop: removed the middle tool→move box that covered the scene (the bottom bars already show the move).
+
 ## 2026-12-13 · TV Party v3.7 · Claude
 
 - Game backgrounds are clear again: the live camera layer behind the game is lighter (30%, was 62%); the glowing kid cut-out stays crisp on top.

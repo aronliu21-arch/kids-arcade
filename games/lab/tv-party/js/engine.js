@@ -217,13 +217,13 @@
   TV.doShake = function (m) { TV.shake = Math.max(TV.shake, m); };
   TV.doHit = function (sec) { TV.hitstop = Math.max(TV.hitstop, sec || .06); };
   /* v1.3 combo + hit juice. slot 0/1 = P1/P2; TV.hit(-1, ...) = team combo (shown in slot 0). */
-  var CMBW = 2.6, CMB = TV.cmb = [{ n: 0, t: 0, pop: 0, team: 0, hits: 0, best: 0, nm: -9 }, { n: 0, t: 0, pop: 0, team: 0, hits: 0, best: 0, nm: -9 }];
+  var CMBW = 2.6, CMB = TV.cmb = [{ n: 0, t: 0, pop: 0, team: 0, hits: 0, best: 0, nm: -9 }, { n: 0, t: 0, pop: 0, team: 0, hits: 0, best: 0, nm: -9 }, { n: 0, t: 0, pop: 0, team: 0, hits: 0, best: 0, nm: -9 }];
   TV.cmbReset = function () { CMB.forEach(function (c) { c.n = 0; c.t = 0; c.pop = 0; c.team = 0; c.hits = 0; c.best = 0; c.nm = -9; }); };
   var LAD = [0, 2, 4, 7, 9, 12, 14, 16, 19, 21, 24];
   AU.comboSfx = function (n) { var f = 523 * Math.pow(2, LAD[Math.min(n, LAD.length) - 1] / 12); AU.tone(f, .16, 'triangle', .2); AU.tone(f * 1.5, .22, 'sine', .1, 0, .05); if (n >= 5) AU.tone(f * 2, .3, 'sine', .08, 0, .1); };
   AU.softFail = function () { AU.tone(392, .22, 'sine', .1, .72); AU.tone(330, .25, 'sine', .08, .8, .12); };
   TV.hit = function (i, x, y, o) {
-    o = o || {}; var team = i == null || i < 0, c = CMB[team || i > 1 ? 0 : i]; if (team) c.team = 1;
+    o = o || {}; var team = i == null || i < 0, c = CMB[team || i > 2 ? 0 : i]; if (team) c.team = 1;
     c.n = (c.t > 0 ? c.n : 0) + 1; c.t = c.w = o.win || CMBW; c.pop = 1; c.hits++; if (c.n > c.best) c.best = c.n;
     AU.comboSfx(c.n);
     var big = !!o.big, ms = c.n >= 3 && (c.n === 3 || c.n % 5 === 0);
@@ -232,18 +232,18 @@
     if (ms) TV.text(x, Math.max(y - 90, TV.H * .22), (c.n >= 5 ? '🔥 ' : '') + '連擊 ×' + c.n + '！', c.n >= 10 ? '#ff6b9d' : c.n >= 5 ? '#ff922b' : '#ffd43b', Math.min(44 + c.n * 2, 72));
     return c.n;
   };
-  TV.breakCombo = function (i) { var c = CMB[i === 1 ? 1 : 0]; c.n = 0; c.t = 0; };
+  TV.breakCombo = function (i) { var c = CMB[i === 1 || i === 2 ? i : 0]; c.n = 0; c.t = 0; };
   TV.miss = function (i, x, y, o) { /* near-miss: soft "almost" text + soft sound; o.keep leaves the combo alone */
-    o = o || {}; var c = CMB[i === 1 ? 1 : 0]; if (!o.keep) { c.n = 0; c.t = 0; }
+    o = o || {}; var c = CMB[i === 1 || i === 2 ? i : 0]; if (!o.keep) { c.n = 0; c.t = 0; }
     if (TV.t - c.nm < .9) return; c.nm = TV.t;
     TV.text(x, y, o.txt || '差一點！', '#ffa94d', 52); AU.softFail(); TV.burst(x, y + 20, 8, { colors: ['#ffd8a8', '#fff'], g: -40, speed: 120, size: 7, life: .8 });
   };
   function drawCombo(c) {
-    var W = TV.W, H = TV.H, two = TV.store && TV.store.mode === 2;
+    var W = TV.W, H = TV.H, two = TV.store && TV.store.mode >= 2;
     CMB.forEach(function (m, k) {
       if (m.n < 2 || m.t <= 0) return;
-      var col = m.n >= 10 ? '#ff6b9d' : m.n >= 5 ? '#ff922b' : '#ffd43b', pc = m.team || !two ? col : (k ? '#ff78be' : '#5adcff'), w = W * .17, h = H * .1;
-      c.save(); c.translate(k ? W * .81 : W * .19, H * .085); var s = 1 + .35 * m.pop; c.scale(s, s);
+      var col = m.n >= 10 ? '#ff6b9d' : m.n >= 5 ? '#ff922b' : '#ffd43b', pc = m.team || !two ? col : TV.PCOL[k], w = W * .17, h = H * .1;
+      c.save(); c.translate(W * [.19, .81, .5][k], H * (k === 2 ? .2 : .085)); var s = 1 + .35 * m.pop; c.scale(s, s);
       c.fillStyle = 'rgba(20,20,60,.6)'; rr(c, -w / 2, -h / 2, w, h, h * .3); c.fill(); c.lineWidth = 4; c.strokeStyle = pc; c.stroke();
       c.font = '900 ' + Math.round(H * .04) + 'px ' + FONT; c.textAlign = 'center'; c.textBaseline = 'middle'; c.fillStyle = '#fff';
       c.fillText((m.team && two ? '團隊 ' : '') + '連擊 ×' + m.n, 0, -h * .12);
@@ -322,7 +322,8 @@
   };
 
   /* ---------- players ---------- */
-  TV.players = [0, 1].map(function (i) { return { id: i, present: false, lm: null, seen: -9, cx: TV.W * (i ? .75 : .25), sh: 80, act: 0, wave: 0, raised: 0, handsUp: false, oneUp: false, spd: [0, 0], hip: { x: 0, y: 0 }, head: { x: 0, y: 0 }, mask: null, dummy: false }; });
+  TV.PCOL = ['#5adcff', '#ff78be', '#8ce99a']; /* v3.8: P1 blue, P2 pink, P3 green */
+  TV.players = [0, 1, 2].map(function (i) { return { id: i, present: false, lm: null, seen: -9, cx: TV.W * [.25, .75, .5][i], sh: 80, act: 0, wave: 0, raised: 0, handsUp: false, oneUp: false, spd: [0, 0], hip: { x: 0, y: 0 }, head: { x: 0, y: 0 }, mask: null, dummy: false }; });
   function derive(p, dt) {
     var lm = p.lm; if (!lm) return;
     var sh = Math.max(40, Math.hypot(lm[11].x - lm[12].x, lm[11].y - lm[12].y)); p.sh = lerp(p.sh, sh, .3);
@@ -339,7 +340,7 @@
     p.handsUp = wl.y < lm[0].y && wr.y < lm[0].y; p.oneUp = wl.y < lm[0].y || wr.y < lm[0].y;
   }
   TV.camOK = false; TV.simOn = true; TV.forceSim = false;
-  var sim = TV.sim = { px: TV.W / 2, py: TV.H / 2, down: false, keys: {}, pose: [null, null], x: [.3, .7], tx: [.3, .7] };
+  var sim = TV.sim = { px: TV.W / 2, py: TV.H / 2, down: false, keys: {}, pose: [null, null, null], x: [.3, .7, .5], tx: [.3, .7, .5] };
   addEventListener('pointermove', function (e) { sim.px = e.clientX; sim.py = e.clientY; });
   addEventListener('pointerdown', function (e) { sim.px = e.clientX; sim.py = e.clientY; sim.down = true; });
   addEventListener('pointerup', function () { sim.down = false; });
@@ -351,15 +352,16 @@
   addEventListener('keyup', function (e) { sim.keys[e.key] = false; });
   function simPlayers(dt) {
     var n = TV.store.mode, H = TV.H, W = TV.W;
-    for (var i = 0; i < 2; i++) {
+    for (var i = 0; i < 3; i++) {
       var p = TV.players[i];
       if (i >= n) { p.present = false; continue; }
       var h = H * .62, top = H * .16, targetX;
       if (i === 0) {
         if (sim.keys.a || sim.keys.A) sim.x[0] -= dt * .6; if (sim.keys.d || sim.keys.D) sim.x[0] += dt * .6;
-        sim.x[0] = lerp(sim.x[0], clamp(sim.px / W, .06, .94), n === 2 ? 0 : .12);
-        if (n === 2) sim.x[0] = clamp(sim.x[0], .06, .46);
+        sim.x[0] = lerp(sim.x[0], clamp(sim.px / W, .06, .94), n >= 2 ? 0 : .12);
+        if (n === 2) sim.x[0] = clamp(sim.x[0], .06, .46); if (n === 3) sim.x[0] = clamp(sim.x[0], .06, .3);
         targetX = sim.x[0];
+      } else if (n === 3) { targetX = i === 1 ? .5 : (sim.x[2] = clamp(sim.x[2] + ((sim.keys.ArrowRight ? 1 : 0) - (sim.keys.ArrowLeft ? 1 : 0)) * dt * .6, .7, .94)); /* v3.8: 3P without a camera: P2 stays in the middle */
       } else {
         if (sim.keys.ArrowLeft) sim.x[1] -= dt * .6; if (sim.keys.ArrowRight) sim.x[1] += dt * .6; sim.x[1] = clamp(sim.x[1], .54, .94); targetX = sim.x[1];
       }
@@ -382,6 +384,12 @@
     var items = list.map(function (pts, k) { return { pts: pts, m: masks ? masks[k] : null, x: (pts[11].x + pts[12].x) / 2, w: Math.abs(pts[11].x - pts[12].x) }; });
     var slots;
     if (n === 1) { items.sort(function (a, b) { return Math.abs(a.x - TV.W / 2) - Math.abs(b.x - TV.W / 2) - (b.w - a.w) * .5; }); slots = items[0] ? [[0, items[0]]] : []; }
+    else if (n === 3) {
+      /* v3.8: three players, left to right: P1 leftmost, P3 rightmost, P2 between; with fewer people, the screen thirds decide */
+      items.sort(function (a, b) { return a.x - b.x; }); slots = [];
+      if (items.length >= 3) { slots.push([0, items[0]]); slots.push([1, items[Math.floor(items.length / 2)]]); slots.push([2, items[items.length - 1]]); }
+      else { var used = {}; items.forEach(function (it) { var z = it.x < TV.W / 3 ? 0 : it.x < TV.W * 2 / 3 ? 1 : 2; while (used[z] && z < 2) z++; if (used[z]) { z = 0; while (used[z]) z++; } used[z] = 1; slots.push([z, it]); }); }
+    }
     else {
       items.sort(function (a, b) { return a.x - b.x; }); slots = [];
       if (items.length >= 2) { slots.push([0, items[0]]); slots.push([1, items[items.length - 1]]); }
@@ -406,7 +414,7 @@
       vid.srcObject = stream; await vid.play();
       var mod = await import(MP_URL + '/vision_bundle.mjs'), fs = await mod.FilesetResolver.forVisionTasks(MP_URL + '/wasm');
       if (generation !== camGeneration) return;
-      var opts = { baseOptions: { modelAssetPath: MODEL, delegate: 'GPU' }, runningMode: 'VIDEO', numPoses: 2, minPoseDetectionConfidence: .4, minPosePresenceConfidence: .4, minTrackingConfidence: .4, outputSegmentationMasks: !!TV.wantMask };
+      var opts = { baseOptions: { modelAssetPath: MODEL, delegate: 'GPU' }, runningMode: 'VIDEO', numPoses: TV.store.mode === 3 ? 3 : 2, minPoseDetectionConfidence: .4, minPosePresenceConfidence: .4, minTrackingConfidence: .4, outputSegmentationMasks: !!TV.wantMask };
       var model;
       try { model = await mod.PoseLandmarker.createFromOptions(fs, opts); } catch (e) { if (generation !== camGeneration) return; opts.baseOptions.delegate = 'CPU'; model = await mod.PoseLandmarker.createFromOptions(fs, opts); }
       if (generation !== camGeneration) { model.close(); return; }
@@ -427,7 +435,7 @@
   addEventListener('pagehide', TV.stopCamera);
   addEventListener('pageshow', function (event) { if (event.persisted && !TV.forceSim) TV.startCamera(); });
   TV.wantMask = true; /* v2.4: masks always on (the v1.8 theory that masks slow tracking was wrong: the cursor problem was gain). Kid cut-out is used in games and in front of the menu. */
-  TV.setMask = function (on) { TV.wantMask = true; try { if (landmarker) landmarker.setOptions({ outputSegmentationMasks: true }); } catch (e) { } };
+  TV.setMask = function (on) { TV.wantMask = true; try { if (landmarker) landmarker.setOptions({ outputSegmentationMasks: true, numPoses: TV.store.mode === 3 ? 3 : 2 }); } catch (e) { } };
   function maskToCanvas(m, idx) {
     var w = m.width, h = m.height, arr, f32 = true;
     try { arr = m.getAsFloat32Array(); } catch (e) { arr = m.getAsUint8Array(); f32 = false; }
@@ -471,7 +479,7 @@
   }
   function star4(c, x, y, r, rot) { c.save(); c.translate(x, y); c.rotate(rot); c.beginPath(); for (var j = 0; j < 8; j++) { var rr = j % 2 ? r * .3 : r, a = j * Math.PI / 4; c.lineTo(Math.cos(a) * rr, Math.sin(a) * rr); } c.closePath(); c.fill(); c.restore(); }
   TV.drawCostume = function (c, p, i) {
-    var lm = p.lm; if (!lm) return; var sh = Math.min(Math.max(40, p.sh), TV.H * .16), col = i ? '#ff78be' : '#5adcff', t = TV.t, hx = lm[0].x, hy = lm[0].y, a = lm[7], b = lm[8], tilt = 0;
+    var lm = p.lm; if (!lm) return; var sh = Math.min(Math.max(40, p.sh), TV.H * .16), col = TV.PCOL[i], t = TV.t, hx = lm[0].x, hy = lm[0].y, a = lm[7], b = lm[8], tilt = 0;
     if (a && b && a.v > .4 && b.v > .4 && Math.abs(a.x - b.x) > 2) { if (a.x > b.x) { var q = a; a = b; b = q; } tilt = clamp(Math.atan2(b.y - a.y, b.x - a.x), -.5, .5); }
     c.save(); c.lineJoin = 'round'; c.lineCap = 'round';
     // scarf (neck) with a swinging tail
@@ -492,7 +500,7 @@
   };
   /* cartoon kid used when there is no camera cut-out (mouse/keys mode, or before the first mask arrives) */
   TV.drawKid = function (c, p, i) {
-    var lm0 = p.lm, sh = Math.min(Math.max(40, p.sh), TV.H * .16), col = i ? '#ff78be' : '#5adcff', shirt = i ? '#e64980' : '#1c7ed6', pants = '#3b4a6b', skin = '#ffd8a8', t = TV.t;
+    var lm0 = p.lm, sh = Math.min(Math.max(40, p.sh), TV.H * .16), col = TV.PCOL[i], shirt = i ? '#e64980' : '#1c7ed6', pants = '#3b4a6b', skin = '#ffd8a8', t = TV.t;
     /* chibi proportions: keep head, shoulders and hands where the player is, but compact torso and legs so it reads as a kid, not a tall stick */
     var lm = lm0.slice(), mx = (lm0[11].x + lm0[12].x) / 2, sy = (lm0[11].y + lm0[12].y) / 2, hw = Math.abs(lm0[11].x - lm0[12].x) / 2 || sh * .4, by = sy + sh * 1.15;
     lm[23] = { x: mx - hw * .55, y: by, v: 1 }; lm[24] = { x: mx + hw * .55, y: by, v: 1 };
@@ -524,7 +532,7 @@
   TV.drawAura = function (c) {
     var cutAny = false, hasP = false;
     TV.players.forEach(function (p, i) {
-      if (!p.present || !p.lm) return; var col = i ? '#ff78be' : '#5adcff', done = false;
+      if (!p.present || !p.lm) return; var col = TV.PCOL[i], done = false;
       if (p.mask && TV.camOK) {
         c.save(); c.translate(TV.W, 0); c.scale(-1, 1); c.shadowColor = col; c.shadowBlur = 26; c.globalAlpha = .7; c.drawImage(p.mask, 0, 0, TV.W, TV.H); c.restore();
         var k = cutout(p, i); if (k) { c.save(); c.translate(TV.W, 0); c.scale(-1, 1); c.drawImage(k, 0, 0, TV.W, TV.H); c.restore(); done = true; }
@@ -649,7 +657,7 @@
     }
     /* v3.1: in a game, show where each player's hands are (a glowing ball on each wrist) so they can see what the game reads */
     if (TV.state === 'game' && TV.camOK && !TV.forceSim) TV.players.forEach(function (p, i) {
-      if (!p.present || p.dummy || !p.lm) return; var col = i ? '#ff78be' : '#5adcff';
+      if (!p.present || p.dummy || !p.lm) return; var col = TV.PCOL[i];
       [15, 16].forEach(function (k) { var h = p.lm[k]; if (!h || h.v < .4) return; fx.save(); fx.globalAlpha = .9; fx.fillStyle = col; fx.strokeStyle = '#fff'; fx.lineWidth = 5; fx.shadowColor = col; fx.shadowBlur = 22; fx.beginPath(); fx.arc(h.x, h.y, 22, 0, 7); fx.fill(); fx.stroke(); fx.restore(); });
     });
     (TV.cursorsNow || []).forEach(function (c) {

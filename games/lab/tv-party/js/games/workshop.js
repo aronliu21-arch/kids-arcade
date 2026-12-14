@@ -3,7 +3,7 @@
    Tiers: Milo 2 steps, Lucas 3, Nora 4 + timed orders. All art is procedural stand-ins (Gemini art later). Move detectors reuse the Sports Party ones. */
 (function () {
   var TV = window.TV, clamp = TV.clamp, lerp = TV.lerp, g = { id: 'workshop', score: 0 }, I = null;
-  g.zh = [['聖', 'ㄕㄥˋ'], ['誕', 'ㄉㄢˋ'], ['工', 'ㄍㄨㄥ'], ['坊', 'ㄈㄤ']]; g.en = "Santa's Workshop";
+  g.maxP = 2; g.zh = [['聖', 'ㄕㄥˋ'], ['誕', 'ㄉㄢˋ'], ['工', 'ㄍㄨㄥ'], ['坊', 'ㄈㄤ']]; g.en = "Santa's Workshop";
   g.thumb = { key: 'workshop-elf', anim: 'dance' }; g.target = { 3: 36, 6: 40, 9: 48 };
   var PCOL = ['#5adcff', '#ff78be'], KF = { '3': .55, '6': .82, '9': 1.2 }, STEPS = { '3': 2, '6': 3, '9': 4 }, REPS = { '3': 3, '6': 4, '9': 5 };
 
@@ -372,10 +372,6 @@
       /* line: this player -> the elf they control */
       c.save(); c.strokeStyle = col; c.lineWidth = 6; c.setLineDash([12, 10]); c.lineDashOffset = -time * 40; c.beginPath(); c.moveTo(pcx, hy + 30); c.quadraticCurveTo((pcx + ex2) / 2, H * .5, ex2, belt - U * .3); c.stroke(); c.setLineDash([]); c.restore();
       var fx2 = Math.max(U * .16, ex2); rect(c, fx2 - U * .15, belt - U * .36, U * .3, U * .07, U * .035, col, 3); c.save(); c.fillStyle = '#222'; c.textAlign = 'center'; c.textBaseline = 'middle'; c.font = '900 ' + Math.round(U * .045) + 'px ' + TV.FONT; c.fillText(nm + ' 小精靈', fx2, belt - U * .325); c.restore();
-      /* what to do, right above the toy being built: tool -> move, with the reps */
-      var bx = Math.max(U * .2, Math.min(W - U * .2, wt2.x + U * .3)), by = belt - U * .2; c.save(); c.translate(bx, by); c.scale(pulse * .68, pulse * .68); rect(c, -U * .26, -U * .16, U * .52, U * .32, U * .07, 'rgba(20,16,60,.9)', 5); c.strokeStyle = col; c.lineWidth = 5; c.stroke();
-      c.textAlign = 'center'; c.textBaseline = 'middle'; c.font = Math.round(U * .13) + 'px "Apple Color Emoji","Noto Color Emoji",sans-serif'; c.fillText(stp[3], -U * .14, -U * .05); poseIcon(c, stp[2], U * .14, -U * .03, U * .22, time, col); c.fillStyle = '#ffd43b'; c.font = '900 ' + Math.round(U * .06) + 'px ' + TV.FONT; c.fillText('→', 0, -U * .05);
-      c.fillStyle = '#fff'; c.font = '900 ' + Math.round(U * .05) + 'px ' + TV.FONT; c.fillText(mv.zh + ' ' + mv.en, 0, U * .065); for (var rq = 0; rq < I.R; rq++) ell(c, (rq - (I.R - 1) / 2) * U * .06, U * .125, U * .02, U * .02, rq < wt2.reps ? '#ffd43b' : 'rgba(255,255,255,.3)', 0); c.restore();
     }
     // tickets + move panels
     var two = I.mode === 2, tw = two ? Math.min(W * .46, U * 1.35) : Math.min(W * .84, U * 1.3), th = tw * (W < H ? .27 : .17) * .85, ty = H * .13 + th / 2 + 6, pw = two ? Math.min(W * .46, U * 1.35) : Math.min(W * .84, U * 1.5), ph = U * .24, py = H * .86;

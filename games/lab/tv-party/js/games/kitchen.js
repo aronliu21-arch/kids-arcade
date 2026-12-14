@@ -4,21 +4,21 @@
   g.zh = [['怪', 'ㄍㄨㄞˋ'], ['獸', 'ㄕㄡˋ'], ['大', 'ㄉㄚˋ'], ['廚', 'ㄔㄨˊ'], ['房', 'ㄈㄤˊ']]; g.en = 'Monster Kitchen';
   g.thumb = { key: 'kitchen-chef', anim: 'dance' }; g.target = { 3: 12, 6: 20, 9: 32 };
   var FOODS = 8, NAMES = ['紅蘿蔔', '番茄', '蘑菇', '青菜', '起司', '小魚', '麵包', '胡椒'];
-  var PCOL = ['#5adcff', '#ff78be'];
+  var PCOL = TV.PCOL;
   g.init = function (cfg, mode) {
-    I = { cfg: cfg, mode: mode, items: [], spawnT: 1, pots: [], ing: [], need: [], stir: [0, 0], stirReady: false, chefT: 0, chef: TV.sprite('kitchen-chef', { anim: 'idle' }), said: {}, soups: 0, hint: 7, flash: 0, st: { caught: 0, good: 0, burnt: 0, swat: 0, soups: 0, stirSec: 0 } };
-    for (var i = 0; i < mode; i++) I.pots.push({ x: TV.W * (mode === 2 ? (i ? .7 : .3) : .5), caul: TV.sprite('kitchen-cauldron', { anim: 'bubble' }), sq: new TV.Squash() });
+    I = { cfg: cfg, mode: mode, items: [], spawnT: 1, pots: [], ing: [], need: [], stir: [0, 0, 0], stirReady: false, chefT: 0, chef: TV.sprite('kitchen-chef', { anim: 'idle' }), said: {}, soups: 0, hint: 7, flash: 0, st: { caught: 0, good: 0, burnt: 0, swat: 0, soups: 0, stirSec: 0 } };
+    for (var i = 0; i < mode; i++) I.pots.push({ x: TV.W * [[.5], [.3, .7], [.2, .5, .8]][mode - 1][i], caul: TV.sprite('kitchen-cauldron', { anim: 'bubble' }), sq: new TV.Squash() });
     g.score = 0; newRecipe(); TV.say('左右移動，接住掉下來的食物！', { force: true }); TV.setMask(false);
   };
   g.stats = function () { return I.st; };
   function newRecipe() {
-    var c = I.cfg; I.ing = []; I.stirReady = false; I.stir = [0, 0];
+    var c = I.cfg; I.ing = []; I.stirReady = false; I.stir = [0, 0, 0];
     if (c.id === '3') I.need = []; else { var a = []; while (a.length < (c.id === '6' ? 2 : 3)) { var t = Math.floor(Math.random() * 7); if (a.indexOf(t) < 0) a.push(t); } I.need = a; }
   }
   function recipeDone() { return I.cfg.id === '3' ? I.ing.length >= 3 : I.need.every(function (t) { return I.ing.indexOf(t) >= 0; }); }
-  function potH() { return TV.H * .26 * (I.mode === 2 ? 1.1 : 1) * (1 + (I.cfg.hit - 1) * .35); }
+  function potH() { return TV.H * .26 * (I.mode >= 2 ? 1.1 : 1) * (1 + (I.cfg.hit - 1) * .35); }
   function potW() { return potH() * .95 * I.cfg.hit; }
-  function who() { return TV.players.filter(function (p, i) { return p.present && (I.mode === 2 || i === 0); }); }
+  function who() { return TV.players.filter(function (p, i) { return p.present && (I.mode >= 2 || i === 0); }); }
   g.update = function (dt) {
     var W = TV.W, H = TV.H, cfg = I.cfg, ps = who();
     I.pots.forEach(function (pt, i) { var p = TV.players[i]; if (p.present) pt.x += (p.hip.x - pt.x) * Math.min(1, dt * 9); pt.caul.update(dt); pt.sq.update(dt); });
@@ -27,7 +27,7 @@
     // spawn
     I.spawnT -= dt;
     if (I.spawnT <= 0) {
-      I.spawnT = cfg.spawn * (I.mode === 2 ? .75 : 1) * TV.rnd(.8, 1.2);
+      I.spawnT = cfg.spawn * [1, .75, .6][I.mode - 1] * TV.rnd(.8, 1.2);
       var hz = Math.random() < (cfg.id === '3' ? .12 : cfg.id === '6' ? .18 : .26), type;
       if (hz) type = Math.random() < .5 ? 'toast' : 'bug';
       else { type = (I.need.length && Math.random() < .55) ? I.need[Math.floor(Math.random() * I.need.length)] : Math.floor(Math.random() * FOODS); }
@@ -54,7 +54,7 @@
           var good = I.need.indexOf(it.type) >= 0 && I.ing.indexOf(it.type) < 0; if (good) I.st.good++; if (!I.stirReady) { if (cfg.id === '3' || good) I.ing.push(it.type); }
           g.score += good ? 2 : 1; TV.burst(it.x, mouthY - 20, good ? 22 : 12, { colors: ['#ffd43b', '#ff8787', '#8ce99a', '#74c0fc'], shape: 'star', size: 9, dir: -1.57, spread: .9, speed: 380 });
           TV.text(it.x, mouthY - 50, good ? '+2' : '+1', good ? '#ffd43b' : '#fff'); TV.audio.sfx('munch'); TV.audio.sfx('star'); I.chef.setAnim('chomp'); I.chefT = .55; TV.doHit(.03); TV.hit(pi, it.x, mouthY - 20, { big: good });
-          if (!I.stirReady && recipeDone()) { I.stirReady = true; I.stir = [0, 0]; I.flash = 1.2; TV.say(I.mode === 2 ? '每個人都舉高雙手，一起攪一攪！' : '湯料夠了！舉高雙手，攪一攪！', { force: true }); }
+          if (!I.stirReady && recipeDone()) { I.stirReady = true; I.stir = [0, 0, 0]; I.flash = 1.2; TV.say(I.mode >= 2 ? '每個人都舉高雙手，一起攪一攪！' : '湯料夠了！舉高雙手，攪一攪！', { force: true }); }
         }
         continue;
       }
@@ -80,7 +80,7 @@
     I.pots.forEach(function (pt, i) {
       pt.caul.draw(c, pt.x, H * .98, ph, { bottom: true, sx: pt.sq.sx, sy: pt.sq.sy });
       var col = PCOL[i], ty = H * .98 - ph - H * .035;
-      c.save(); c.fillStyle = col; c.strokeStyle = '#fff'; c.lineWidth = 4; c.beginPath(); c.arc(pt.x, ty, H * .032, 0, 7); c.fill(); c.stroke(); c.fillStyle = '#123'; c.font = '900 ' + Math.round(H * .036) + 'px ' + TV.FONT; c.textAlign = 'center'; c.textBaseline = 'middle'; c.fillText(I.mode === 2 ? 'P' + (i + 1) : '你', pt.x, ty + 2); c.restore();
+      c.save(); c.fillStyle = col; c.strokeStyle = '#fff'; c.lineWidth = 4; c.beginPath(); c.arc(pt.x, ty, H * .032, 0, 7); c.fill(); c.stroke(); c.fillStyle = '#123'; c.font = '900 ' + Math.round(H * .036) + 'px ' + TV.FONT; c.textAlign = 'center'; c.textBaseline = 'middle'; c.fillText(I.mode >= 2 ? 'P' + (i + 1) : '你', pt.x, ty + 2); c.restore();
       if (I.stirReady) {
         var pr = I.stir[i] / cfg.stirT, p = TV.players[i], by = mouthY - H * .2, done = pr >= 1;
         c.save(); c.fillStyle = 'rgba(0,0,0,.45)'; TV.rr(c, pt.x - pw / 2, by, pw, 20, 10); c.fill(); c.fillStyle = done ? '#69db7c' : col; TV.rr(c, pt.x - pw / 2, by, Math.max(14, pw * pr), 20, 10); c.fill();
@@ -100,7 +100,7 @@
     c.save(); c.font = '900 ' + Math.round(H * .027) + 'px ' + TV.FONT; c.textBaseline = 'middle'; c.textAlign = 'center';
     steps.forEach(function (t, k) { var x = W * .03 + k * W * .075, w = W * .072, y = H * .135; c.fillStyle = k < cs ? '#69db7c' : k === cs ? '#ffd43b' : 'rgba(0,0,0,.4)'; TV.rr(c, x, y, w, H * .06, 14); c.fill(); c.fillStyle = k === cs ? '#3b2a00' : '#fff'; c.fillText(t, x + w / 2, y + H * .03); });
     c.restore();
-    if (I.stirReady) TV.prompt(c, I.mode === 2 ? '🙌 兩個人都舉高雙手，一起攪！' : '🙌 舉高雙手，攪一攪！', H * .22);
+    if (I.stirReady) TV.prompt(c, I.mode >= 2 ? '🙌 每個人都舉高雙手，一起攪！' : '🙌 舉高雙手，攪一攪！', H * .22);
     else if (I.hint > 0) TV.prompt(c, '↔ 左右移動，接菜單上的食物！', H * .22);
     if (I.flash > 0) { c.save(); c.globalAlpha = Math.min(1, I.flash) * .25; c.fillStyle = '#fff'; c.fillRect(0, 0, W, H); c.restore(); }
     TV.drawAura(c);

@@ -53,7 +53,7 @@
     thumbs.forEach(function (t) { t.sp.update(dt); var x = t.cv.getContext('2d'); x.clearRect(0, 0, 200, 200); t.sp.draw(x, 100, 190, 170, { bottom: true }); });
     TV.drawAura(c);
   }
-  function goHub() { if (cur && TV.state === 'game' && !over) record(cur, 'quit', 0); cur = null; show('hub'); TV.setMask(false); buildHub(); TV.onFrame = frameHub; TV.exitCb = null; if (!goHub.said) { goHub.said = 1; TV.say('選一個遊戲，用手指一指！', { force: true }); } }
+  function goHub() { if (cur && TV.state === 'game' && !over) record(cur, 'quit', 0); cur = null; if (TV.userMode) { TV.store.mode = TV.userMode; TV.userMode = 0; } show('hub'); TV.setMask(false); buildHub(); TV.onFrame = frameHub; TV.exitCb = null; if (!goHub.said) { goHub.said = 1; TV.say('選一個遊戲，用手指一指！', { force: true }); } }
 
   /* ---------- game ---------- */
   function pick(id) {
@@ -63,12 +63,14 @@
   }
   var t0 = 0;
   function record(id, how, stars) { /* auto play record for the next update: sent to the tracker sheet (Progress tab) after each game */
-    try { var g = TV.games[id], cfg = TV.cfg(), o = { v: '3.7', how: how, tier: cfg.name, p: TV.store.mode, sc: g.score, st: stars || 0, sec: Math.round((performance.now() - t0) / 1000), cam: TV.camOK ? 1 : 0, ac: TV.audio.running() ? 1 : 0 }; if (g.stats) { var x = g.stats(), y = {}; for (var k in x) if (k.charAt(0) !== '_') y[k] = x[k]; o.g = y; }
+    try { var g = TV.games[id], cfg = TV.cfg(), o = { v: '3.8', how: how, tier: cfg.name, p: TV.store.mode, sc: g.score, st: stars || 0, sec: Math.round((performance.now() - t0) / 1000), cam: TV.camOK ? 1 : 0, ac: TV.audio.running() ? 1 : 0 }; if (g.stats) { var x = g.stats(), y = {}; for (var k in x) if (k.charAt(0) !== '_') y[k] = x[k]; o.g = y; }
       var d = JSON.stringify(o); if (d.length > 480) d = d.slice(0, 480); if (window.KA && KA.progress) KA.progress({ where: 'tv-party/' + id, pct: (stars || 0) * 33, detail: d }); } catch (e) { }
   }
   TV.record = record;
   function launch(id, mid) {
     var g = TV.games[id], cfg = TV.cfg(); cur = id; curMode = mid; TV.parts && (TV.parts.length = 0); TV.cmbReset();
+    /* v3.8: a game that does not support 3 players yet plays as 2P, then the chosen mode comes back at the hub */
+    TV.userMode = TV.userMode || TV.store.mode; TV.store.mode = Math.min(TV.userMode, g.maxP || 3); if (TV.store.mode < TV.userMode) setTimeout(function () { TV.say('這個遊戲先讓兩個人玩！'); }, 2500);
     t0 = performance.now(); total = cfg.round; left = total; over = 0; g.init(cfg, TV.store.mode, mid); TV.setMask(true); TV.state = 'game'; show('game'); TV.exitCb = goHub; TV.onFrame = frameGame;
   }
   function frameGame(dt, c) {
@@ -78,11 +80,11 @@
     if (left <= 0 && !over) { over = 1; finish(); }
   }
   function splitHTML(g) { /* v1.3: who scored what */
-    var cm = TV.cmb, two = TV.store.mode === 2, u = g.splitU || '次', v = g.split ? g.split() : [cm[0].hits, cm[1].hits], bst = Math.max(cm[0].best, cm[1].best);
+    var cm = TV.cmb, nP = TV.store.mode, two = nP >= 2, u = g.splitU || '次', v = g.split ? g.split() : [cm[0].hits, cm[1].hits, cm[2].hits], bst = Math.max(cm[0].best, cm[1].best, cm[2].best);
     var chip = function (cls, name, n, b) { return '<span class="sp ' + cls + '"><b>' + name + '</b> ' + n + ' ' + u + (b > 1 ? ' · 🔥×' + b : '') + '</span>'; };
     if (!two) return bst > 1 ? '<span class="sp t">🔥 最高連擊 ×' + bst + '</span>' : '';
     if (cm[0].team && !g.split) return '<span class="sp t"><b>👥 團隊 Team</b> ' + cm[0].hits + ' 次' + (bst > 1 ? ' · 🔥×' + bst : '') + '</span>';
-    return chip('p1', 'P1', v[0], cm[0].best) + chip('p2', 'P2', v[1], cm[1].best) + '<span class="sp t"><b>👥 團隊 Team</b> ⭐ ' + g.score + '</span>';
+    return chip('p1', 'P1', v[0], cm[0].best) + chip('p2', 'P2', v[1], cm[1].best) + (nP === 3 ? chip('p3', 'P3', v[2] || 0, cm[2].best) : '') + '<span class="sp t"><b>👥 團隊 Team</b> ⭐ ' + g.score + '</span>';
   }
   function finish() {
     var g = TV.games[cur], cfg = TV.cfg(), s = g.stars(g.score, cfg); setBest(cur, s);

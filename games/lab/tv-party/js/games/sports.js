@@ -3,7 +3,7 @@
   var TV = window.TV, g = { id: 'sports', score: 0 }, I = {};
   g.zh = [['運', 'ㄩㄣˋ'], ['動', 'ㄉㄨㄥˋ'], ['派', 'ㄆㄞˋ'], ['對', 'ㄉㄨㄟˋ']]; g.en = 'Sports Party';
   g.thumb = { key: 'ui-mascot', anim: 'cheer' }; g.target = { 3: 20, 6: 40, 9: 65 };
-  var PCOL = ['#5adcff', '#ff78be'];
+  var PCOL = TV.PCOL;
   var SPORTS = [
     { id: 'jump', zh: '跳一跳', en: 'Jump', icon: '🦘', how: '用力往上跳！ Jump up!', say: '接下來，跳一跳！' },
     { id: 'throw', zh: '丟球', en: 'Throw', icon: '⚾', how: '手臂用力往前丟！ Throw hard!', say: '接下來，丟球！', ball: '⚾' },
@@ -14,20 +14,20 @@
   ];
   var KF = { '3': .55, '6': .82, '9': 1.2 }; /* v1.3: Milo and Lucas windows loosened, Nora kept tight */
   g.split = function () { return I.sc; }; g.splitU = '分';
-  g.tag = function () { return I.mode === 2 ? '👥 團隊合計 Team' : ''; };
+  g.tag = function () { return I.mode >= 2 ? '👥 團隊合計 Team' : ''; };
   g.stats = function () { return I.st; };
   g.cur = function () { return I.sport && I.sport.id; };
   g.hold = function () { return !I || I.phase !== 'play'; };
   function shuffle(a) { a = a.slice(); for (var i = a.length - 1; i > 0; i--) { var j = Math.floor(Math.random() * (i + 1)), t = a[i]; a[i] = a[j]; a[j] = t; } return a; }
   g.init = function (cfg, mode) {
     var n = Math.max(3, Math.floor(cfg.round / 12));
-    I = { cfg: cfg, mode: mode, K: KF[cfg.id] || 1, order: shuffle(SPORTS), idx: -1, sport: null, phase: 'intro', t: 0, dur: cfg.round / n, sc: [0, 0], reps: [0, 0], balls: [], D: [{}, {}], popT: [0, 0], act: [0, 0], jt: [-9, -9], scroll: 0, obs: [], spawn: 1, shark: [{ d: .75, n: 0 }, { d: .75, n: 0 }], bang: [0, 0], st: { r: {}, goals: 0, bonus: 0 }, said: false, hint: 5 };
+    I = { cfg: cfg, mode: mode, K: KF[cfg.id] || 1, order: shuffle(SPORTS), idx: -1, sport: null, phase: 'intro', t: 0, dur: cfg.round / n, sc: [0, 0, 0], reps: [0, 0, 0], balls: [], D: [{}, {}, {}], popT: [0, 0, 0], act: [0, 0, 0], jt: [-9, -9, -9], scroll: 0, obs: [], spawn: 1, shark: [{ d: .75, n: 0 }, { d: .75, n: 0 }, { d: .75, n: 0 }], bang: [0, 0, 0], st: { r: {}, goals: 0, bonus: 0 }, said: false, hint: 5 };
     g.score = 0; TV.setMask(false); TV.say('運動派對開始，跟著教練動一動！', { force: true }); next();
   };
   function next() {
     I.idx++; if (I.idx >= I.order.length) { I.order = shuffle(SPORTS); I.idx = 0; }
-    I.sport = I.order[I.idx]; I.phase = 'intro'; I.t = 0; I.D = [{ arm: true, sw: [0, 0], flips: 0, sign: 0, streak: 0, last: -9, base: null, cool: 0 }, { arm: true, sw: [0, 0], flips: 0, sign: 0, streak: 0, last: -9, base: null, cool: 0 }]; I.said = false; I.obs = []; I.spawn = 1; I.shark = [{ d: .75, n: 0 }, { d: .75, n: 0 }]; I.act = [0, 0];
-    if (!I.st.r[I.sport.id]) I.st.r[I.sport.id] = [0, 0, 0, 0];
+    I.sport = I.order[I.idx]; I.phase = 'intro'; I.t = 0; I.D = [{ arm: true, sw: [0, 0], flips: 0, sign: 0, streak: 0, last: -9, base: null, cool: 0 }, { arm: true, sw: [0, 0], flips: 0, sign: 0, streak: 0, last: -9, base: null, cool: 0 }, { arm: true, sw: [0, 0], flips: 0, sign: 0, streak: 0, last: -9, base: null, cool: 0 }]; I.said = false; I.obs = []; I.spawn = 1; I.shark = [{ d: .75, n: 0 }, { d: .75, n: 0 }, { d: .75, n: 0 }]; I.act = [0, 0, 0];
+    if (!I.st.r[I.sport.id]) I.st.r[I.sport.id] = [0, 0, 0, 0, 0, 0];
   }
   function award(i, goal, label) {
     var d = I.D[i], pts = goal ? 3 : 1, p = TV.players[i], sid = I.sport.id, rec = I.st.r[sid];
@@ -40,7 +40,7 @@
   }
   function shootBall(i, made) {
     var p = TV.players[i], sp = I.sport; if (!sp.ball) { if (made) award(i, true); else award(i, false); return; }
-    var tx = TV.W / 2 + (I.mode === 2 ? (i ? 1 : -1) * TV.W * .02 : 0), ty = TV.H * (sp.id === 'kick' ? .36 : .3);
+    var tx = TV.W / 2 + (I.mode >= 2 ? (i - (I.mode - 1) / 2) * TV.W * .02 : 0), ty = TV.H * (sp.id === 'kick' ? .36 : .3);
     I.balls.push({ i: i, x: p.lm[16].x, y: p.lm[16].y, sx: p.lm[16].x, sy: p.lm[16].y, tx: made ? tx : tx + (Math.random() < .5 ? -1 : 1) * TV.W * .12, ty: made ? ty : ty + TV.H * .08, t: 0, made: made, e: sp.ball });
   }
   function near(i, d, r) { /* near-miss: reached 65%+ of the threshold, then went back to rest without scoring */
@@ -130,7 +130,7 @@
   function gy(i) { var p = TV.players[i], lm = p.lm; if (lm && lm[27] && lm[28] && Math.min(lm[27].v, lm[28].v) > .4) return Math.min(TV.H * .96, Math.max(lm[27].y, lm[28].y)); return Math.min(TV.H * .94, (p.hip ? p.hip.y : TV.H * .6) + Math.max(50, p.sh) * 1.9); }
   function px(i) { var p = TV.players[i]; return p.hip ? p.hip.x : p.cx; }
   function scene(dt) {
-    var W = TV.W, id = I.sport.id; I.scroll += dt * (60 + I.act[0] * 420 + I.act[1] * 420);
+    var W = TV.W, id = I.sport.id; I.scroll += dt * (60 + (I.act[0] + I.act[1] + I.act[2]) * 420);
     for (var i = 0; i < I.mode; i++) {
       I.act[i] = Math.max(0, I.act[i] - dt * .55); var p = TV.players[i]; if (!p.present || !p.hip) continue;
       if (id === 'swim') { var S = I.shark[i]; S.d = Math.max(0, S.d - dt * .085); S.n = Math.max(0, S.n - dt); if (S.d < .08 && S.n <= 0) { S.n = 1.1; S.d = .7; TV.text(px(i), TV.H * .45, '哇！快游！', '#fff', 46); TV.audio.sfx('bad'); } }
@@ -205,7 +205,7 @@
         if (!I.obs.some(function (o) { return o.i === i && o.x > px(i) && o.x < W * .98; })) { c.save(); c.font = '900 ' + Math.round(H * .04) + 'px ' + TV.FONT; c.textAlign = 'center'; c.fillStyle = 'rgba(255,255,255,.9)'; c.fillText('跳過障礙！', x, g0 - sh * 2.8); c.restore(); }
       }
       if (id === 'swim') {
-        var S = I.shark[i], sx = x - (W * (i && I.mode === 2 ? .3 : .55)) * S.d - sh * .4, sy = g0 - sh * 1.2, sz = Math.max(60, sh * 1.1), open = S.d < .3 ? Math.sin(TV.t * 14) * .5 + .5 : 0;
+        var S = I.shark[i], sx = x - (W * (i && I.mode >= 2 ? .3 : .55)) * S.d - sh * .4, sy = g0 - sh * 1.2, sz = Math.max(60, sh * 1.1), open = S.d < .3 ? Math.sin(TV.t * 14) * .5 + .5 : 0;
         if (SPR.shark_swim && SPR.shark_chomp) { var nr = S.d < .3; spr(c, nr ? 'shark_chomp' : 'shark_swim', sx, sy + sz * 1.0 + Math.sin(TV.t * 4) * 6, sz * 2.3, Math.floor(TV.t * (nr ? 10 : 7)), false); } else {
         c.save(); c.translate(sx, sy + Math.sin(TV.t * 4) * 6); c.lineWidth = 5; c.strokeStyle = '#223';
         c.fillStyle = '#6c8ca8'; c.beginPath(); c.moveTo(-sz * 1.4, -sz * .1); c.lineTo(-sz * 1.9, -sz * .6); c.lineTo(-sz * 1.8, sz * .35); c.closePath(); c.fill(); c.stroke();
@@ -239,10 +239,10 @@
     I.balls.forEach(function (b) { var k = b.t, x = b.sx + (b.tx - b.sx) * k, y = b.sy + (b.ty - b.sy) * k - Math.sin(k * Math.PI) * H * .18; var br = H * .045 * (1 - .4 * k); if (b.e === '⚽' && SPR.ball_soccer) spr(c, 'ball_soccer', x, y + br, br * 2.1, Math.floor(k * 14), false); else ball(c, x, y, br, b.e, k * 8); });
     // per-player score chips (side of each player's zone)
     var U = Math.min(H, W * .56); for (var i = 0; i < I.mode; i++) {
-      var cxp = I.mode === 2 ? W * (i ? .84 : .16) : W * .12, col = PCOL[i]; c.save(); c.fillStyle = 'rgba(0,0,0,.45)'; TV.rr(c, cxp - U * .14, H * .12, U * .28, H * .2, 22); c.fill(); c.strokeStyle = col; c.lineWidth = 6; TV.rr(c, cxp - U * .14, H * .12, U * .28, H * .2, 22); c.stroke();
-      c.textAlign = 'center'; c.textBaseline = 'middle'; c.fillStyle = col; c.font = '900 ' + Math.round(U * .045) + 'px ' + TV.FONT; c.fillText(I.mode === 2 ? 'P' + (i + 1) : '你', cxp, H * .15);
+      var cxp = I.mode === 3 ? W * [.09, .74, .91][i] : I.mode === 2 ? W * (i ? .84 : .16) : W * .12, col = PCOL[i]; c.save(); c.fillStyle = 'rgba(0,0,0,.45)'; TV.rr(c, cxp - U * .14, H * .12, U * .28, H * .2, 22); c.fill(); c.strokeStyle = col; c.lineWidth = 6; TV.rr(c, cxp - U * .14, H * .12, U * .28, H * .2, 22); c.stroke();
+      c.textAlign = 'center'; c.textBaseline = 'middle'; c.fillStyle = col; c.font = '900 ' + Math.round(U * .045) + 'px ' + TV.FONT; c.fillText(I.mode >= 2 ? 'P' + (i + 1) : '你', cxp, H * .15);
       var sc = 1 + I.popT[i] * .6; c.fillStyle = '#fff'; c.font = '900 ' + Math.round(U * .09 * sc) + 'px ' + TV.FONT; c.fillText('⭐ ' + I.sc[i], cxp, H * .23); c.font = '800 ' + Math.round(U * .032) + 'px ' + TV.FONT; c.fillStyle = '#e7f5ff'; c.fillText(I.reps[i] + ' 次', cxp, H * .295); c.restore();
-      if (!TV.players[i].present) TV.prompt(c, '❓ ' + (I.mode === 2 ? 'P' + (i + 1) : '你') + ' 站進畫面', H * .93);
+      if (!TV.players[i].present) TV.prompt(c, '❓ ' + (I.mode >= 2 ? 'P' + (i + 1) : '你') + ' 站進畫面', H * .93);
     }
   };
   g.force = function (id) { I.order.forEach(function (s, k) { if (s.id === id) I.idx = k - 1; }); next(); };

@@ -1,7 +1,7 @@
 /* 影子變變變 Shadow Sculptor: match the cutout wall with your body. 1P solo poses, 2P twin walls + hand-bridge walls. */
 (function () {
   var TV = window.TV, g = { id: 'shadow', score: 0 }, I = {};
-  g.zh = [['影', 'ㄧㄥˇ'], ['子', 'ㄗˇ'], ['變', 'ㄅㄧㄢˋ'], ['變', 'ㄅㄧㄢˋ'], ['變', 'ㄅㄧㄢˋ']]; g.en = 'Shadow Sculptor';
+  g.maxP = 2; g.zh = [['影', 'ㄧㄥˇ'], ['子', 'ㄗˇ'], ['變', 'ㄅㄧㄢˋ'], ['變', 'ㄅㄧㄢˋ'], ['變', 'ㄅㄧㄢˋ']]; g.en = 'Shadow Sculptor';
   g.thumb = { key: 'ui-mascot', anim: 'cheer' }; g.target = { 3: 15, 6: 24, 9: 36 };
   var ART = { star: 'w0', rightup: 'w2', tpose: 'w3', bridge: 'w4' };
   var SAY = { star: '像大字一樣！', tpose: '張開手臂，變飛機！', leftup: '舉起左手！', rightup: '舉起右手！', yay: '雙手高高，歡呼！', tree: '雙手舉高，變大樹！', wide: '雙腳張開！', bridge: '兩個人，手牽手搭橋！' };
