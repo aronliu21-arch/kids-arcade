@@ -383,7 +383,8 @@
     var n = TV.store.mode, seenIds = [];
     var items = list.map(function (pts, k) { return { pts: pts, m: masks ? masks[k] : null, x: (pts[11].x + pts[12].x) / 2, w: Math.abs(pts[11].x - pts[12].x) }; });
     var slots;
-    if (n === 1) { items.sort(function (a, b) { return Math.abs(a.x - TV.W / 2) - Math.abs(b.x - TV.W / 2) - (b.w - a.w) * .5; }); slots = items[0] ? [[0, items[0]]] : []; }
+    if (n === 1 && TV.state !== 'game') { items.sort(function (a, b) { return a.x - b.x; }); slots = items[0] ? [[0, items[0]]] : []; } /* v4.1: in the menu the person on the left is the controller */
+    else if (n === 1) { items.sort(function (a, b) { return Math.abs(a.x - TV.W / 2) - Math.abs(b.x - TV.W / 2) - (b.w - a.w) * .5; }); slots = items[0] ? [[0, items[0]]] : []; }
     else if (n === 3) {
       /* v3.8: three players, left to right: P1 leftmost, P3 rightmost, P2 between; with fewer people, the screen thirds decide */
       items.sort(function (a, b) { return a.x - b.x; }); slots = [];
@@ -579,8 +580,10 @@
   TV.cursors = function () {
     if (!TV.camOK || TV.forceSim) return [];
     var best = null, W = TV.W, H = TV.H;
+    var leftI = -1, leftX = 1e9; if (TV.state !== 'game') TV.players.forEach(function (p, i) { if (p.present && !p.dummy && p.lm && TV.t - p.seen <= .18) { var x0 = (p.lm[11].x + p.lm[12].x) / 2; if (x0 < leftX) { leftX = x0; leftI = i; } } });
     TV.players.forEach(function (p, i) {
       if (!p.present || p.dummy || !p.lm || TV.t - p.seen > .18) return;
+      if (leftI >= 0 && i !== leftI) return; /* v4.1: menu = leftmost player only */
       var l = p.lm[11], r = p.lm[12], sh = Math.abs(l.x - r.x);
       if (Math.min(l.v, r.v) < .5) return;
       [15, 16].forEach(function (k) {
