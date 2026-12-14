@@ -157,3 +157,5 @@ Append one line per request: `date | AI | game | request | outcome/version`. Dat
 - 2026-12-13 · TV Party: show players like the Spell Battle game (live camera picture visible).
 
 - 2026-12-13 · Spell Battle: fix Revive registering as Heal in a 3P camera round.
+
+- 2026-12-13 · Spell Battle: corrected report says Revive registers as Shield.

@@ -3,6 +3,10 @@
 Format: `YYYY-MM-DD | AI | game (folder) | version | what changed | tested how`
 Entries before 2026-12-08 are a rough reconstruction from Claude chat summaries; the current versions are in GAMES.md and the exact history is in `git log`.
 
+## 2026-12-13 · Spell Battle v5.24 · Codex
+
+- Separate crossed-arm Shield from Revive with one wrist beside each ear. Allow a narrower uncrossed Revive and keep brief wrist drift from starting Shield mid-hold.
+
 ## 2026-12-13 · Spell Battle v5.23 · Codex
 
 - Use forearm direction to distinguish Revive from Heal. Revive accepts a wider face-side range with elbows below wrists, and Heal rejects raised forearms. Reports now count recognized Revive frames.
