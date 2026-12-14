@@ -25,19 +25,19 @@
   g.update = function (dt) {
     var W = TV.W, H = TV.H, cfg = I.cfg, hands = TV.hands(), big = cfg.id === '3' ? 1.35 : 1;
     I.spawnT -= dt;
-    if (I.spawnT <= 0 && !I.complete) { I.spawnT = (.55 / cfg.speed) * [1, .7, .55][I.mode - 1] * TV.rnd(.7, 1.3); var r = H * TV.rnd(.06, .1) * big; I.bubbles.push({ x: TV.rnd(r, W - r), y: H + r, r: r, vy: -H * TV.rnd(.12, .2) * cfg.speed, ph: TV.rnd(0, 6), spr: TV.sprite('bubble-pop', { anim: 'float' }), pop: 0, col: Math.floor(Math.random() * 6) }); }
+    if (I.spawnT <= 0 && !I.complete) { I.spawnT = (.55 / cfg.speed) * [1, .7, .55][I.mode - 1] * TV.rnd(.7, 1.3); var r = H * TV.rnd(.06, .1) * big; I.bubbles.push({ x: TV.rnd(r, W - r), y: TV.rnd(r, H - r), r: r, age: 0, vy: H * TV.rnd(-.08, .05) * cfg.speed, ph: TV.rnd(0, 6), spr: TV.sprite('bubble-pop', { anim: 'float' }), pop: 0, col: Math.floor(Math.random() * 6) }); }
     I.puffT -= dt;
     if (I.puffT <= 0 && !I.complete) { I.puffT = TV.rnd(9, 14) / cfg.speed; var dir = Math.random() < .5 ? 1 : -1; I.puffs.push({ x: dir > 0 ? -150 : W + 150, y: TV.rnd(H * .25, H * .6), vx: dir * W * .08 * cfg.speed, spr: TV.sprite('bubble-puff', { anim: 'tease' }), hit: 0, blow: 0 }); if (!I.said.p) { I.said.p = 1; TV.say('搗蛋雲來了，把牠趕走！'); } }
     for (var i = I.bubbles.length - 1; i >= 0; i--) {
       var b = I.bubbles[i]; b.spr.update(dt);
       if (b.pop) { b.pop += dt; if (b.pop > .5) I.bubbles.splice(i, 1); continue; }
-      b.y += b.vy * dt; b.x += Math.sin(TV.t * 1.6 + b.ph) * 22 * dt;
-      var popper = -1; for (var h = 0; h < hands.length; h++) if (Math.hypot(hands[h].x - b.x, hands[h].y - b.y) < b.r * cfg.hit + 18) { popper = hands[h].p; break; }
+      b.age += dt; b.y += b.vy * dt; b.x += Math.sin(TV.t * 1.6 + b.ph) * 22 * dt;
+      var popper = -1; for (var h = 0; h < hands.length && b.age > .45; h++) if (Math.hypot(hands[h].x - b.x, hands[h].y - b.y) < b.r * cfg.hit + 18) { popper = hands[h].p; break; }
       if (popper >= 0) {
         b.pop = .001; b.spr.setAnim('pop'); I.pops[popper]++; g.score += 1; var col = I.mode >= 2 ? [4, 0, 2][popper] : b.col;
         paint(b.x, b.y, H * (cfg.id === '3' ? .24 : cfg.id === '6' ? .2 : .17), col); TV.audio.sfx('pop'); TV.audio.sfx('splash');
         TV.burst(b.x, b.y, 14, { colors: ['#ff6b6b', '#ffa94d', '#ffe066', '#69db7c', '#4dabf7', '#da77f2'], size: 9, speed: 340 }); TV.doHit(.02); TV.hit(popper, b.x, b.y); TV.text(b.x, b.y - b.r, '+1', '#fff', 34);
-      } else if (b.y < -b.r * 2) I.bubbles.splice(i, 1);
+      } else if (b.y < -b.r * 2 || b.y > H + b.r * 2 || b.age > 14) I.bubbles.splice(i, 1);
     }
     for (var k = I.puffs.length - 1; k >= 0; k--) {
       var p = I.puffs[k]; p.spr.update(dt); p.x += p.vx * dt;
@@ -64,7 +64,7 @@
     // coverage bar
     c.save(); c.fillStyle = 'rgba(0,0,0,.3)'; TV.rr(c, W * .03, H * .94, W * .2, 14, 7); c.fill(); c.fillStyle = '#ff8787'; TV.rr(c, W * .03, H * .94, Math.max(10, W * .2 * Math.min(1, I.cov / (GX * GY * .84))), 14, 7); c.fill(); c.restore();
     I.puffs.forEach(function (p) { p.spr.draw(c, p.x, p.y, H * .24, { flip: p.vx < 0 }); });
-    I.bubbles.forEach(function (b) { b.spr.draw(c, b.x, b.y, b.r * 2.2); });
+    I.bubbles.forEach(function (b) { b.spr.draw(c, b.x, b.y, b.r * 2.2 * Math.min(1, .25 + b.age * 1.7)); });
     TV.drawCam(c, .1); TV.drawAura(c);
     if (I.mode >= 2) { c.save(); c.font = '900 ' + (H * .05) + 'px ' + TV.FONT; c.textAlign = 'center'; for (var pi = 0; pi < I.mode; pi++) { c.fillStyle = TV.PCOL[pi]; c.fillText('🫧 ' + I.pops[pi], W * (I.mode === 3 ? [.2, .5, .8][pi] : [.27, .73][pi]), H * .975); } c.restore(); }
     if (TV.t % 20 < 6 && !I.complete) TV.prompt(c, '🫧 戳破泡泡，畫出圖畫！', H * .2);

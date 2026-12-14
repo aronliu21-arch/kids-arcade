@@ -31,6 +31,9 @@ Entries before 2026-12-08 are a rough reconstruction from Claude chat summaries;
 ## 2026-12-13 · Arcade menu v1.54 · Claude
 
 - Tester game cards now show each game's version (e.g. v3.1) next to the last-updated time. New `versions.json` is written by `tools/stamp-updated.py` (bot workflow updated) from each game's version badge.
+## 2026-12-13 · TV Party v4.4
+- Bubble Paint Wall: bubbles now appear anywhere on the screen (grow in, drift gently, vanish after ~14 s) instead of only rising from the bottom, so the whole wall can be painted.
+
 ## 2026-12-13 · TV Party v4.3
 - Live player count: if the TV sees a different number of people for 3 s during a game, the game switches to that many players (Kitchen, Bubbles, Dragon, Sports adjust in place and keep the score; Shadow and Workshop restart; both cap at 2P). Tracker looks for one more person than are playing so a new arrival is noticed.
 
