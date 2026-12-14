@@ -71,6 +71,7 @@
   }
   g.draw = function (c) {
     var W = TV.W, H = TV.H, w = I.wall; TV.drawBG(c, 'bg-temple'); TV.drawCam(c, .55); TV.drawAura(c);
+    if (!w) TV.prompt(c, '跟著牆上的形狀擺姿勢 · Match the shape on the wall', H * .82, .043);
     // torches
     [W * .06, W * .94].forEach(function (x, k) { I.torch.draw(c, x, H * .72, H * .3, { bottom: true, flip: k === 1, sy: 1 + .04 * Math.sin(TV.t * 12 + k) }); if (Math.random() < .3) TV.burst(x, H * .45, 1, { colors: ['#ffd43b', '#ff922b'], g: -200, speed: 40, size: 6, life: .8 }); });
     if (Math.random() < .12) TV.burst(TV.rnd(0, W), TV.rnd(H * .3, H), 1, { colors: ['#fff59d'], g: -20, speed: 20, size: 4, life: 2 });

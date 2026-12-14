@@ -81,17 +81,17 @@
   g.draw = function (c) {
     var W = TV.W, H = TV.H;
     if (I.phase === 'hatch') {
-      TV.drawBG(c, 'bg-dragon'); TV.drawCam(c, .12);
+      TV.drawBG(c, 'bg-dragon'); TV.drawCam(c, .12); TV.drawAura(c);
       I.eggs.forEach(function (e) { var shake = e.done ? 0 : Math.sin(TV.t * 25) * e.prog * .16; var eggH = Math.min(H * .42, W * .72 / I.mode / e.spr.ratio()), meter = Math.min(220, W * .77 / I.mode);
       e.spr.draw(c, e.x, H * .7, eggH, { bottom: true, rot: shake }); if (!e.done) { c.save(); c.fillStyle = 'rgba(0,0,0,.4)'; TV.rr(c, e.x - meter / 2, H * .78, meter, 16, 8); c.fill(); c.fillStyle = '#ffd43b'; TV.rr(c, e.x - meter / 2, H * .78, Math.max(10, meter * Math.min(1, e.prog)), 16, 8); c.fill(); c.restore(); } });
-      TV.prompt(c, '👋 揮手孵小龍！ · Wave to hatch!', H * .18); TV.drawAura(c); return;
+      TV.prompt(c, '👋 揮手孵小龍！ · Wave to hatch!', H * .18, .043); return;
     }
     // parallax: sky image drifting, procedural cliffs front
     var E = TVAssets.get('bg-dragon');
     if (E && E.img) { var s = Math.max(W / E.w, H / E.h) * 1.18, w = E.w * s, h = E.h * s, ox = -((I.scroll * .06) % (w - W)); c.drawImage(E.img, -(w - W) / 2 + Math.sin(I.scroll * .0008) * (w - W) / 2.2, (H - h) / 2, w, h); } else TV.drawBG(c, 'bg-dragon');
     c.save(); c.globalAlpha = .75; c.fillStyle = '#fff'; for (var k = 0; k < 6; k++) { var cxp = ((k * 340 - I.scroll * (.3 + k * .05)) % (W + 400) + (W + 400)) % (W + 400) - 200; c.beginPath(); c.ellipse(cxp, H * (.15 + (k % 3) * .2), 120, 26, 0, 0, 7); c.fill(); } c.restore();
     TV.drawLayer(c, '__x', I.scroll * .9, H * .86, H * .2, 'rgba(120,60,40,.85)');
-    TV.drawCam(c, .1);
+    TV.drawCam(c, .1); TV.drawAura(c);
     I.items.forEach(function (it) { var hh = H * (it.t === 'star' ? .14 : it.t === 'ring' ? .26 : .2); it.spr.draw(c, it.x, it.y, hh, { rot: it.t === 'star' ? Math.sin(TV.t * 3 + it.x) * .15 : 0 }); });
     I.dr.forEach(function (d, i) {
       var hh = H * .22, p = TV.players[i], col = PCOL[i]; c.save(); c.globalAlpha = 1; d.spr.draw(c, d.x, d.y, hh, { rot: d.spin * .3 + d.vy * .0006, flip: false });
@@ -104,7 +104,6 @@
     });
     if (I.ready > 0) { var cd = Math.ceil(I.ready); TV.prompt(c, '準備起飛！ ' + cd, H * .12); }
     if (I.hatchedT < 8) { TV.prompt(c, '舉手飛高，放手飛低 · Arms up to rise, down to glide', H * .2); }
-    TV.drawAura(c);
   };
   g.stars = function (score, cfg) { if (!cfg.fail) return 3; var T = g.target[cfg.id]; return score >= T ? 3 : score >= T * .6 ? 2 : 1; };
   TV.games.dragon = g;

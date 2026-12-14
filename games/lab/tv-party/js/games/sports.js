@@ -263,10 +263,10 @@
     }
   }
   g.draw = function (c) {
-    var W = TV.W, H = TV.H, sp = I.sport; backdrop(c, sp); TV.drawCam(c, .1); c.save(); c.fillStyle = I.phase === 'play' ? 'rgba(20,30,70,.12)' : 'rgba(20,30,70,.35)'; c.fillRect(0, 0, W, H); c.restore();
-    if (I.phase === 'play') sceneBack(c, sp); TV.drawAura(c); if (I.phase === 'play') sceneFront(c, sp);
+    var W = TV.W, H = TV.H, sp = I.sport; backdrop(c, sp); TV.drawCam(c, .1); c.save(); c.fillStyle = I.phase === 'play' ? 'rgba(20,30,70,.12)' : 'rgba(20,30,70,.16)'; c.fillRect(0, 0, W, H); c.restore();
+    if (I.phase === 'play') { sceneBack(c, sp); TV.drawAura(c); sceneFront(c, sp); }
     if (I.phase === 'intro') {
-      c.save(); c.fillStyle = 'rgba(10,15,50,.55)'; c.fillRect(0, 0, W, H); c.restore();
+      c.save(); c.fillStyle = 'rgba(10,15,50,.22)'; c.fillRect(0, 0, W, H); c.restore();
       coach(c, sp, I.t, W * .37, chipY + chipH - 9, Math.min(H * .39, W * .54));
       c.save(); c.textAlign = 'center'; c.textBaseline = 'middle'; c.font = '900 ' + Math.round(H * .12) + 'px ' + TV.FONT; c.lineWidth = 12; c.strokeStyle = 'rgba(0,0,0,.6)'; c.fillStyle = '#ffd43b'; c.strokeText(sp.zh, W / 2, H * .27); c.fillText(sp.zh, W / 2, H * .27);
       c.font = '900 ' + Math.round(H * .075) + 'px ' + TV.FONT; c.fillStyle = '#74f0a0'; c.lineWidth = 9; var gt = '目標：' + goalText(sp); fitText(c, gt, W / 2, H * .72, W * .9);

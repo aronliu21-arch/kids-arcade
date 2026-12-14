@@ -72,7 +72,7 @@
     }
   };
   g.draw = function (c) {
-    var W = TV.W, H = TV.H, cfg = I.cfg; TV.drawBG(c, 'bg-kitchen'); TV.drawCam(c, .14);
+    var W = TV.W, H = TV.H, cfg = I.cfg; TV.drawBG(c, 'bg-kitchen'); TV.drawCam(c, .14); TV.drawAura(c);
     // chef
     I.chef.draw(c, W * .1, H * .985, H * .3, { bottom: true }); 
     // items
@@ -102,10 +102,9 @@
     c.save(); c.font = '900 ' + Math.round(H * .027) + 'px ' + TV.FONT; c.textBaseline = 'middle'; c.textAlign = 'center';
     steps.forEach(function (t, k) { var x = W * .03 + k * W * .075, w = W * .072, y = H * .135; c.fillStyle = k < cs ? '#69db7c' : k === cs ? '#ffd43b' : 'rgba(0,0,0,.4)'; TV.rr(c, x, y, w, H * .06, 14); c.fill(); c.fillStyle = k === cs ? '#3b2a00' : '#fff'; c.fillText(t, x + w / 2, y + H * .03, w - 4); });
     c.restore();
-    if (I.stirReady) TV.prompt(c, I.mode >= 2 ? '🙌 舉高雙手一起攪！ · Stir together!' : '🙌 舉高雙手攪一攪！ · Hands up to stir!', H * .22);
-    else if (I.hint > 0) TV.prompt(c, '↔ 左右移動接食物 · Step sideways to catch!', H * .22);
+    if (I.stirReady) TV.prompt(c, I.mode >= 2 ? '🙌 舉高雙手一起攪！ · Stir together!' : '🙌 舉高雙手攪一攪！ · Hands up to stir!', H * .16, .037);
+    else if (I.hint > 0) TV.prompt(c, '↔ 左右移動接食物 · Step sideways to catch!', H * .16, .037);
     if (I.flash > 0) { c.save(); c.globalAlpha = Math.min(1, I.flash) * .25; c.fillStyle = '#fff'; c.fillRect(0, 0, W, H); c.restore(); }
-    TV.drawAura(c);
   };
   g.stars = function (score, cfg) { if (!cfg.fail) return 3; var T = g.target[cfg.id]; return score >= T ? 3 : score >= T * .6 ? 2 : 1; };
   TV.games.kitchen = g;

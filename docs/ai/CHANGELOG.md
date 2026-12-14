@@ -3,6 +3,11 @@
 Format: `YYYY-MM-DD | AI | game (folder) | version | what changed | tested how`
 Entries before 2026-12-08 are a rough reconstruction from Claude chat summaries; the current versions are in GAMES.md and the exact history is in `git log`.
 
+## 2026-12-13 · TV Party v4.11 · Codex
+
+- After Grok's all-games review and Chrome checks, show Shadow's direction before the first wall and Bubble Paint's cue at the beginning of each round.
+- Draw Kitchen and Dragon instructions in front of player graphics. Clear the Sports coach demo and Workshop introduction of gameplay panels that compete with the instructions.
+
 ## 2026-12-13 · TV Party v4.10 · Codex
 
 - Sports countdown uses the same scenery as play. Added bilingual goals, kept the bike HUD out of the countdown, and aligned ball launch and landing with the player and the painted targets.

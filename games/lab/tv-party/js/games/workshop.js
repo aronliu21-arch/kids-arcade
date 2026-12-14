@@ -379,7 +379,7 @@
     }
     // tickets + move panels
     var two = I.mode >= 2, tw = I.mode === 3 ? Math.min(W * .31, U * .95) : two ? Math.min(W * .46, U * 1.35) : Math.min(W * .84, U * 1.3), th = tw * (W < H ? .27 : .17) * .85, ty = H * .13 + th / 2 + 6, pw = I.mode === 3 ? Math.min(W * .31, U * .95) : two ? Math.min(W * .46, U * 1.35) : Math.min(W * .84, U * 1.5), ph = U * .24, py = H * .86;
-    for (var i = 0; i < I.mode; i++) { var cxp = I.mode === 3 ? W * [.17, .5, .83][i] : two ? W * (i ? .75 : .25) : W / 2, lt2 = laneToy(i); ticket(c, cxp, ty, tw, th, lt2, i, U); panel(c, cxp, py, pw, ph, i, workToy(i)); }
+    for (var i = 0; I.intro <= 0 && i < I.mode; i++) { var cxp = I.mode === 3 ? W * [.17, .5, .83][i] : two ? W * (i ? .75 : .25) : W / 2, lt2 = laneToy(i); ticket(c, cxp, ty, tw, th, lt2, i, U); panel(c, cxp, py, pw, ph, i, workToy(i)); }
     if (I.intro > 0) {
       c.save(); c.fillStyle = 'rgba(10,15,50,.6)'; c.fillRect(0, 0, W, H); c.textAlign = 'center'; c.textBaseline = 'middle'; c.lineJoin = 'round'; c.strokeStyle = 'rgba(0,0,0,.6)'; c.lineWidth = 10;
       c.font = '900 ' + Math.round(U * .1) + 'px ' + TV.FONT; c.fillStyle = '#ffd43b'; c.strokeText('🎄 聖誕工坊 Santa\'s Workshop', W / 2, H * .36); c.fillText('🎄 聖誕工坊 Santa\'s Workshop', W / 2, H * .36);

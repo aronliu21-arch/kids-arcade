@@ -12,7 +12,7 @@
   g.split = function () { return I.pops; }; g.splitU = '顆';
   g.setMode = function (n) { I.mode = n; };
   g.init = function (cfg, mode) {
-    I = { cfg: cfg, mode: mode, scene: 0, bubbles: [], puffs: [], spawnT: .3, puffT: 8, pops: [0, 0, 0], said: {} }; newScene();
+    I = { cfg: cfg, mode: mode, scene: 0, bubbles: [], puffs: [], spawnT: .3, puffT: 8, cueT: 0, pops: [0, 0, 0], said: {} }; newScene();
     g.score = 0; TV.setMask(false); TV.say('戳破泡泡，畫出秘密的圖畫！', { force: true });
   };
   function paint(x, y, r, col) {
@@ -24,7 +24,7 @@
   }
   g.update = function (dt) {
     var W = TV.W, H = TV.H, cfg = I.cfg, hands = TV.hands().filter(function (hand) { return hand.p < I.mode; }), big = cfg.id === '3' ? 1.35 : 1;
-    I.spawnT -= dt;
+    I.cueT += dt; I.spawnT -= dt;
     if (I.spawnT <= 0 && !I.complete) { I.spawnT = (.55 / cfg.speed) * [1, .7, .55][I.mode - 1] * TV.rnd(.7, 1.3); var r = Math.min(H, W * .9) * TV.rnd(.06, .1) * big; var side = Math.floor(Math.random() * 4), sp0 = H * TV.rnd(.1, .2) * cfg.speed, bx0, by0, bvx, bvy, tgx = TV.rnd(W * .2, W * .8), tgy = TV.rnd(H * .2, H * .8);
       if (side === 0) { bx0 = -r; by0 = TV.rnd(r, H - r); } else if (side === 1) { bx0 = W + r; by0 = TV.rnd(r, H - r); } else if (side === 2) { bx0 = TV.rnd(r, W - r); by0 = -r; } else { bx0 = TV.rnd(r, W - r); by0 = H + r; }
       var ddx = tgx - bx0, ddy = tgy - by0, dl = Math.hypot(ddx, ddy) || 1; bvx = ddx / dl * sp0; bvy = ddy / dl * sp0;
@@ -70,7 +70,7 @@
     I.bubbles.forEach(function (b) { b.spr.draw(c, b.x, b.y, b.r * 2.2 * Math.min(1, .25 + b.age * 1.7)); });
     TV.drawCam(c, .1); TV.drawAura(c);
     if (I.mode >= 2) { c.save(); c.font = '900 ' + (H * .05) + 'px ' + TV.FONT; c.textAlign = 'center'; for (var pi = 0; pi < I.mode; pi++) { c.fillStyle = TV.PCOL[pi]; c.fillText('🫧 ' + I.pops[pi], W * (I.mode === 3 ? [.2, .5, .8][pi] : [.27, .73][pi]), H * .975); } c.restore(); }
-    if (TV.t % 20 < 6 && !I.complete) TV.prompt(c, '🫧 伸手戳泡泡 · Reach to pop and paint!', H * .2);
+    if (I.cueT % 20 < 6 && !I.complete) TV.prompt(c, '🫧 伸手戳泡泡 · Reach to pop and paint!', H * .2);
   };
   g.stars = function (score, cfg) { if (!cfg.fail) return 3; var T = g.target[cfg.id]; return score >= T ? 3 : score >= T * .6 ? 2 : 1; };
   TV.games.bubbles = g;
