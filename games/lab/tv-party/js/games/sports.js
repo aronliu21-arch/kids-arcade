@@ -175,19 +175,21 @@
       if (id === 'jump') { c.save(); c.fillStyle = '#7bc96f'; c.fillRect(0, g0, W, H - g0); c.fillStyle = '#5da84f'; for (var t = 0; t < 12; t++) c.fillRect(((t * 140 - I.scroll * 1.0) % (W + 140) + W + 140) % (W + 140) - 140, g0 + 18, 70, 8); c.restore(); }
     }
   }
+  function cue(c, x, y, txt, col, r) { var b = Math.sin(TV.t * 7) * r * .22; c.save(); c.textAlign = 'center'; c.textBaseline = 'middle'; c.lineJoin = 'round'; c.font = '900 ' + Math.round(r * .8) + 'px ' + TV.FONT; var w = c.measureText(txt).width + r * .8; c.fillStyle = 'rgba(20,16,60,.88)'; TV.rr(c, x - w / 2, y - r * .6, w, r * 1.2, r * .6); c.fill(); c.strokeStyle = col; c.lineWidth = 5; c.stroke(); c.fillStyle = '#fff'; c.fillText(txt, x, y); c.fillStyle = col; c.strokeStyle = '#fff'; c.lineWidth = 4; c.beginPath(); c.moveTo(x - r * .5, y + r * .9 + b); c.lineTo(x + r * .5, y + r * .9 + b); c.lineTo(x, y + r * 1.7 + b); c.closePath(); c.fill(); c.stroke(); c.restore(); }
   function sceneFront(c, sp) {
     var W = TV.W, H = TV.H, id = sp.id, pop;
     for (var i = 0; i < I.mode; i++) {
-      var p = TV.players[i]; if (!p.present || !p.hip) continue; var x = px(i), g0 = gy(i), sh = Math.max(50, p.sh), r = Math.max(26, Math.min(H * .07, sh * .42)), bob = Math.sin(TV.t * 5 + i) * 6;
+      var p = TV.players[i]; if (!p.present || !p.hip) continue; var x = px(i), g0 = gy(i), sh = Math.max(50, p.sh), r0 = Math.max(26, Math.min(H * .07, sh * .42)), r = r0, bob = Math.sin(TV.t * 5 + i) * 6;
       if (id === 'kick') {
-        pop = 1 + I.popT[i] * 1.2; var bx = x + (i ? -1 : 1) * sh * 1.5, by = g0 - r + bob * .4;
+        pop = 1 + I.popT[i] * 1.2; var r = r0 * 1.35, bx = x + (i ? -1 : 1) * sh * 1.5, by = g0 - r + bob * .4;
         c.save(); c.strokeStyle = 'rgba(255,230,90,' + (.5 + .4 * Math.sin(TV.t * 6)) + ')'; c.lineWidth = 8; c.beginPath(); c.arc(bx, by, r * 1.5 + Math.sin(TV.t * 6) * 4, 0, 7); c.stroke(); c.restore();
-        if (!spr(c, 'ball_soccer', bx, by + r * pop, r * 2.1 * pop, Math.floor(TV.t * 4), false)) ball(c, bx, by, r * pop, '⚽', TV.t * 1.5); c.save(); c.font = '900 ' + Math.round(r * .9) + 'px ' + TV.FONT; c.textAlign = 'center'; c.fillText('踢我！', bx, by - r * 2 + bob); c.restore();
+        if (!spr(c, 'ball_soccer', bx, by + r * pop, r * 2.1 * pop, Math.floor(TV.t * 4), false)) ball(c, bx, by, r * pop, '⚽', TV.t * 1.5); cue(c, bx, by - r * 3.4 + bob, '👟 腳踢這裡 Kick here', TV.PCOL[i], r * .8);
       }
       if (id === 'shoot' || id === 'throw') {
         var kind = sp.ball, bx2 = x + (i ? -1 : 1) * sh * 1.9, by2 = g0;
         c.save(); c.fillStyle = '#c98a4b'; TV.rr(c, bx2 - r * 1.3, by2 - r * 1.3, r * 2.6, r * 1.3, 10); c.fill(); c.strokeStyle = '#7a4a1e'; c.lineWidth = 5; c.stroke(); c.restore();
         ball(c, bx2 - r * .6, by2 - r * 1.5, r * .75, kind, 0); ball(c, bx2 + r * .6, by2 - r * 1.5, r * .75, kind, 1);
+        c.save(); c.strokeStyle = 'rgba(255,230,90,' + (.5 + .4 * Math.sin(TV.t * 6)) + ')'; c.lineWidth = 8; c.setLineDash([14, 10]); c.beginPath(); c.arc(bx2, by2 - r * 1.1, r * 2.1 + Math.sin(TV.t * 6) * 4, 0, 7); c.stroke(); c.restore(); cue(c, bx2, by2 - r * 4.2 + bob, '✋ 手伸過來拿球 Grab here', TV.PCOL[i], r * .8);
         var a = p.lm && p.lm[15], b = p.lm && p.lm[16], hx = a && b && Math.min(a.v, b.v) > .4 ? (a.x + b.x) / 2 : x, hy = a && b && Math.min(a.v, b.v) > .4 ? (a.y + b.y) / 2 : p.hip.y - sh;
         ball(c, hx, hy - r * .2 + bob * .3, r * (1 + I.popT[i] * .5), kind, TV.t);
       }
