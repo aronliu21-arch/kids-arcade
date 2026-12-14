@@ -182,3 +182,5 @@ Append one line per request: `date | AI | game | request | outcome/version`. Dat
 - 2026-12-13 TV Party v4.4: "bubbles should come out of everywhere".
 
 - 2026-12-13 TV Party v4.5: "entire sports game is very confusing ... clear instructions and how to score"; "The game exits randomly".
+
+- 2026-12-13 TV Party v4.6: bubbles must appear and flow randomly from all directions.
