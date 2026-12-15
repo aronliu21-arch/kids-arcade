@@ -3,6 +3,11 @@
 Format: `YYYY-MM-DD | AI | game (folder) | version | what changed | tested how`
 Entries before 2026-12-08 are a rough reconstruction from Claude chat summaries; the current versions are in GAMES.md and the exact history is in `git log`.
 
+## 2026-12-14 · Spell Battle v5.29 · Codex
+
+- Add Aurora Dragon lane strikes, breakable golem fist and dragon wing, and Aurora Seed barriers that support Geode Crabs. Add a persistent opening-menu Level 2 shortcut after a Level 1 campaign win.
+- Simulated lane damage, blocking, both boss parts, shield/interrupt combos, and the unlock at four viewport sizes.
+
 ## 2026-12-14 · Spell Battle v5.28 · Codex
 
 - Added Block and Counter, a randomly selected active armor-break hero, Frostfire and Storm combos, five animal summon roles, and a timed three-star team bonus.

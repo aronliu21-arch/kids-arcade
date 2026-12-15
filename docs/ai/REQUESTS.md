@@ -197,3 +197,5 @@ Append one line per request: `date | AI | game | request | outcome/version`. Dat
 - 2026-12-14 · Spell Battle: use all five proposed improvements and randomly pick the player for the hero moment.
 
 - 2026-12-14 · TV Party: bike isometric view, swim/jump top-down lanes (no overlap); Workshop: show where to grab and animated move demos (v4.13). User said "Do all" after the phased plan.
+
+- 2026-12-14 · Spell Battle: implement ideas 1, 3, and 5 from the follow-up list, plus unlock Level 2 from the opening menu after a Level 1 win.
