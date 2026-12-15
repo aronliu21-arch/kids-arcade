@@ -195,3 +195,5 @@ Append one line per request: `date | AI | game | request | outcome/version`. Dat
 - 2026-12-14 · TV Party v4.12 (phase 1 of 3): per game, say what to do first and how to score; Kitchen each player cooks their own dish; Shadow Sculptor becomes a goofy dancing character (Gemini options, all four chosen); Dragon hatch with set moves then fly and gather; Bubbles 3 backgrounds and hidden bonus characters; Sports each player their own ball, ball auto in hands for basketball and baseball, isometric 3D bikes, top-down swim (heading up the screen) and jump; Workshop grab spots and animated move demos. Phases 2 (Sports bike/swim/jump, Workshop) and 3 (Kitchen, Dragon, Bubbles) are still open.
 
 - 2026-12-14 · Spell Battle: use all five proposed improvements and randomly pick the player for the hero moment.
+
+- 2026-12-14 · TV Party: bike isometric view, swim/jump top-down lanes (no overlap); Workshop: show where to grab and animated move demos (v4.13). User said "Do all" after the phased plan.

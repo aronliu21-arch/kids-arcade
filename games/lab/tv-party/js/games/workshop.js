@@ -387,5 +387,31 @@
       var row = '💪 👋 👏 🔨 🧤 🦘'; c.font = Math.round(U * .09) + 'px "Apple Color Emoji","Noto Color Emoji",sans-serif'; c.fillText(row, W / 2, H * .64); c.restore();
     }
   };
+
+  /* v4.13: show WHERE to move (glowing target rings) and a big looping demo with a motion trail, beside each player */
+  function ringAt(c, x, y, r, label, col) {
+    var W = TV.W, H = TV.H; x = Math.max(r + 10, Math.min(W - r - 10, x)); y = Math.max(r + 10, Math.min(H - r - 10, y)); var pu = 1 + .12 * Math.sin(TV.t * 7);
+    c.save(); c.strokeStyle = col; c.lineWidth = 9; c.shadowColor = col; c.shadowBlur = 24; c.setLineDash([16, 10]); c.lineDashOffset = -TV.t * 40; c.beginPath(); c.arc(x, y, r * pu, 0, 7); c.stroke(); c.setLineDash([]); c.globalAlpha = .22; c.fillStyle = col; c.beginPath(); c.arc(x, y, r * pu, 0, 7); c.fill(); c.globalAlpha = 1; c.shadowBlur = 0;
+    if (label) { c.font = '900 ' + Math.round(H * .036) + 'px ' + TV.FONT; c.textAlign = 'center'; c.textBaseline = 'middle'; c.lineWidth = 6; c.strokeStyle = 'rgba(0,0,0,.7)'; c.fillStyle = '#fff'; var ly = y + r * pu + H * .035; c.strokeText(label, x, ly); c.fillText(label, x, ly); }
+    c.restore();
+  }
+  function arrowDown(c, x, y1, y2, col) { c.save(); c.strokeStyle = col; c.lineWidth = 8; c.lineCap = 'round'; c.beginPath(); c.moveTo(x, y1); c.lineTo(x, y2); c.moveTo(x - 16, y2 - 18); c.lineTo(x, y2); c.lineTo(x + 16, y2 - 18); c.stroke(); c.restore(); }
+  function guide(c) {
+    var W = TV.W, H = TV.H;
+    for (var i = 0; i < I.mode; i++) {
+      var p = TV.players[i], t = workToy(i); if (!p.present || !t || !p.hip) continue; var st = t.steps[t.s], mv = st[2], k = Math.max(60, p.sh), col = PCOL[i], cx = p.cx, sy = p.shy || p.hip.y - k * 1.6, dir = cx < W / 2 ? 1 : -1, r = Math.min(H * .07, k * .45);
+      if (mv === 'reach') ringAt(c, cx + dir * k * 1.9, sy + k * .2, r, '✋ 手伸到這裡 ' + st[3], col);
+      else if (mv === 'hammer') { ringAt(c, cx + dir * k * .5, sy - k * 1.1, r, '🔨 舉高', col); arrowDown(c, cx + dir * k * .5, sy - k * .5, sy + k * .9, col); }
+      else if (mv === 'wave') ringAt(c, cx + dir * k * 1.0, sy - k * .6, r, '👋 左右揮', col);
+      else if (mv === 'clap') ringAt(c, cx, sy + k * .35, r, '👏 雙手拍這裡', col);
+      else if (mv === 'pump') { ringAt(c, cx, sy - k * 1.1, r, '🙌 手舉高', col); ringAt(c, cx, p.hip.y - k * .2, r * .8, '', col); }
+      else if (mv === 'jump') { c.save(); c.strokeStyle = col; c.lineWidth = 8; c.setLineDash([22, 14]); c.lineDashOffset = -TV.t * 50; c.beginPath(); c.moveTo(cx - k * 1.3, p.hip.y - k * .7); c.lineTo(cx + k * 1.3, p.hip.y - k * .7); c.stroke(); c.setLineDash([]); c.font = '900 ' + Math.round(H * .036) + 'px ' + TV.FONT; c.textAlign = 'center'; c.lineWidth = 6; c.strokeStyle = 'rgba(0,0,0,.7)'; c.fillStyle = '#fff'; c.strokeText('⬆ 跳過這條線', cx, p.hip.y - k * .7 - H * .03); c.fillText('⬆ 跳過這條線', cx, p.hip.y - k * .7 - H * .03); c.restore(); }
+      var S = Math.min(H * .22, W * .16), dx = Math.max(S * .6, Math.min(W - S * .6, cx - dir * Math.max(k * 2.2, S * .9))), dy = H * .47;
+      c.save(); c.fillStyle = 'rgba(10,15,50,.55)'; rect(c, dx - S * .55, dy - S * .62, S * 1.1, S * 1.4, 22, 'rgba(10,15,50,.55)', 0); c.strokeStyle = col; c.lineWidth = 5; c.stroke();
+      for (var gh = 3; gh >= 1; gh--) { c.globalAlpha = .13 * (4 - gh); poseIcon(c, mv, dx, dy, S * .95, TV.t - gh * .06, col); } c.globalAlpha = 1; poseIcon(c, mv, dx, dy, S * .95, TV.t, col);
+      c.font = '900 ' + Math.round(H * .034) + 'px ' + TV.FONT; c.textAlign = 'center'; c.textBaseline = 'middle'; c.lineWidth = 6; c.strokeStyle = 'rgba(0,0,0,.7)'; c.fillStyle = '#ffd43b'; var lb = '▶ 照著做 Copy me'; c.strokeText(lb, dx, dy + S * .66); c.fillText(lb, dx, dy + S * .66); c.restore();
+    }
+  }
+  var draw0 = g.draw; g.draw = function (c) { draw0(c); if (I.intro <= 0) guide(c); };
   TV.games.workshop = g;
 })();

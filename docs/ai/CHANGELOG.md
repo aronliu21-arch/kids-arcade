@@ -8,6 +8,12 @@ Entries before 2026-12-08 are a rough reconstruction from Claude chat summaries;
 - Added Block and Counter, a randomly selected active armor-break hero, Frostfire and Storm combos, five animal summon roles, and a timed three-star team bonus.
 - Simulated hero selection, combo damage, summon roles, bonus hearts, and drawing at four viewport dimensions. Real camera tests remain open.
 
+## 2026-12-14 · TV Party v4.13 · Claude
+
+- Sports: swim and jump scenes are now a top-down view (each player gets their own lane, swimming/running up the screen toward the TV); bike is an isometric track so riders never overlap. Drawn stand-ins until the Gemini art arrives.
+- Santa's Workshop: glowing "where to move" target rings per step (reach, hammer, wave, clap, pump, jump line) and a big looping "Copy me" move demo with a motion trail beside each player.
+- Simulated 3-player runs at 1280x800, 1180x820, 393x660, 750x340: no page errors, no scrolling. Real camera, touch and sound not tested.
+
 ## 2026-12-14 · TV Party v4.12 · Claude
 
 - Phase 1 of the user's six-game feedback list. Intro card before Kitchen, Dance, Dragon, Bubbles and Workshop: what to do first and how to score (Sports keeps its own intro). Tap to skip; skipped in demo mode.
