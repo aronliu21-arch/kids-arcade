@@ -3,6 +3,14 @@
 Format: `YYYY-MM-DD | AI | game (folder) | version | what changed | tested how`
 Entries before 2026-12-08 are a rough reconstruction from Claude chat summaries; the current versions are in GAMES.md and the exact history is in `git log`.
 
+## 2026-12-14 · TV Party v4.17 · Claude
+
+- From the other-AI playtest report: Kitchen cook prompts are now one big icon + one word per player, food spawns below the recipe cards and fades in, the hint bar is lower and shorter, the centre combo badge no longer covers a card, and the jump is easier. New golden-star race (+3, first pot to catch it).
+- Sports: the live body is faded to 30% in swim, jump and bike so only the lane avatar reads; every 3rd sport is a team challenge (everyone finishes the goal together: +5 each).
+- Workshop: the tag over each player shows the current move big ("P1 ✋抓一抓"); every 6th order is Santa's special order (all-different moves, gold ticket, +10).
+- Dragon: egg progress bars and counts use the player's colour. Bubbles: bigger "find them" row; golden bubble every ~15 s (+5, big splash).
+- Tested: headless sim, 4 sizes x all games (no scroll, no page errors), screenshots of Kitchen, Bubbles, Workshop, swim. Not tested: real camera, touch, sound.
+
 ## 2026-12-14 · Spell Battle v5.34 · Codex
 
 - Added held boss windups, sharper landing effects, damped shaking and distinct original music for each arena and boss form. Verified score selection, mute and impact timing in simulation.

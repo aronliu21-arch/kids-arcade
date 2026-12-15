@@ -61,6 +61,7 @@
   function nextKind() { if (!I.deck.length) I.deck = shuffle(KINDS); return I.deck.pop(); }
   function spawn() {
     var kind = nextKind(), t = { id: ++I.tid, kind: kind, v: kind === 'doll' && Math.random() < .5 ? 'ball' : 'doll', steps: recipe(kind, stepsFor(I.mode, I.cfg)), s: 0, reps: 0, x: -TV.W * .08, state: 'in', t: 0, ttl: I.ttlMax, sq: new TV.Squash(), glow: 0 };
+    I.sp6 = (I.sp6 || 0) + 1; if (I.sp6 % 6 === 0) { t.special = true; var mk = shuffle(Object.keys(MV)).slice(0, t.steps.length); t.steps = mk.map(function (m) { return [MV[m].zh, MV[m].en, m, MV[m].icon]; }); TV.say('聖誕老人的特別訂單！', { force: true }); }
     I.toys.push(t); I.spT = .5; return t;
   }
   function active(t) { return t.state === 'in' || t.state === 'build'; }
@@ -118,7 +119,7 @@
     }
   }
   function finish(t, i) {
-    var L0 = L(), bonus = I.ttlMax && t.ttl > I.ttlMax * .5; t.state = 'done'; t.t = 0; t.by = i; I.made++; I.st.toys++; g.score += 5 + (bonus ? 3 : 0); if (bonus) I.st.bonus++;
+    var L0 = L(), bonus = I.ttlMax && t.ttl > I.ttlMax * .5; t.state = 'done'; t.t = 0; t.by = i; I.made++; I.st.toys++; g.score += 5 + (bonus ? 3 : 0) + (t.special ? 10 : 0); if (bonus) I.st.bonus++; if (t.special) { I.st.special = (I.st.special || 0) + 1; TV.text(t.x, L0.belt - L0.U * 1.0, '🎅 特別訂單 +10', '#ffd43b', Math.round(L0.U * .08)); TV.burst(TV.W / 2, TV.H * .4, 60, { shape: 'star', size: 13, speed: 600, life: 1.4, g: 200 }); }
     TV.audio.sfx('win'); TV.cheer(); TV.burst(t.x, L0.belt - L0.U * .2, 30, { shape: 'ring', size: 16, speed: 80, g: 0, life: .9, colors: ['#ffd43b', '#fff'] });
     TV.burst(t.x, L0.belt - L0.U * .2, 40, { speed: 520, size: 8, life: 1.3, colors: ['#e03131', '#2f9e44', '#ffd43b', '#fff'] });
     TV.hit(i, t.x, L0.belt - L0.U * .3, { big: true, win: 3.4 }); if (bonus) TV.text(t.x, L0.belt - L0.U * .75, '⏱ 快手 +3', '#ffd43b', Math.round(L0.U * .07));
@@ -311,17 +312,17 @@
     c.restore();
   }
 
-  /* v4.16: Gemini elf move strips (4 frames each); poseIcon stays as fallback */
-  var EL = {}; ['pump', 'wave', 'clap', 'hammer', 'reach', 'jump'].forEach(function (m) { var im = new Image(); im.onload = function () { EL[m] = im; }; im.src = 'assets/workshop2/' + m + '.webp?v=4.16'; });
+  /* v4.17: Gemini elf move strips (4 frames each); poseIcon stays as fallback */
+  var EL = {}; ['pump', 'wave', 'clap', 'hammer', 'reach', 'jump'].forEach(function (m) { var im = new Image(); im.onload = function () { EL[m] = im; }; im.src = 'assets/workshop2/' + m + '.webp?v=4.17'; });
   function elfDemo(c, mv, x, y, S, t, col) { var im = EL[mv]; if (!im) { poseIcon(c, mv, x, y, S, t, col); return; } var cw = im.width / 4, h = S * 1.15, dw = cw * h / im.height, fr = Math.floor(t * 6) % 4; c.drawImage(im, fr * cw, 0, cw, im.height, x - dw / 2, y + S * .5 - h, dw, h); }
   function ticket(c, cx, y, w, h, t, i, U) {
-    var two = I.mode >= 2; c.save(); c.translate(cx, y); c.fillStyle = '#fff6dd'; rect(c, -w / 2, -h / 2, w, h, h * .18, '#fff6dd', 4); c.strokeStyle = two ? PCOL[i] : '#c28a4f'; c.lineWidth = 5; c.stroke();
+    var two = I.mode >= 2; c.save(); c.translate(cx, y); c.fillStyle = '#fff6dd'; rect(c, -w / 2, -h / 2, w, h, h * .18, '#fff6dd', 4); c.strokeStyle = t && t.special ? '#ffd43b' : two ? PCOL[i] : '#c28a4f'; c.lineWidth = t && t.special ? 9 : 5; c.stroke();
     c.beginPath(); c.arc(-w / 2, 0, h * .09, 0, 7); c.arc(w / 2, 0, h * .09, 0, 7); c.fillStyle = 'rgba(40,20,70,.9)'; c.fill();
     c.textAlign = 'center'; c.textBaseline = 'middle';
     if (!t) { c.fillStyle = '#7a5a2b'; fit(c, '等下一個訂單… Next order', '800', h * .26, w * .9); c.fillText('等下一個訂單… Next order', 0, 0); c.restore(); return; }
     var T = TOYS[t.kind], n = t.steps.length, lw = h * 1.05;
     c.save(); c.translate(-w / 2 + lw * .5, h * .36); c.beginPath(); c.rect(-lw * .5, -h * .9, lw, h * 1.2); c.clip(); drawToy(c, t, 1, h * .5, TV.t); c.restore();
-    c.fillStyle = '#4a2c00'; c.textAlign = 'left'; var tt = (t.kind === 'doll' && t.v === 'ball' ? '皮球' : T.zh) + ' ' + (t.kind === 'doll' ? (t.v === 'ball' ? 'Ball' : 'Doll') : T.en); fit(c, tt, '900', h * .27, w - lw - h * .2); c.fillText(tt, -w / 2 + lw, -h * .26);
+    c.fillStyle = '#4a2c00'; c.textAlign = 'left'; var tt = (t.special ? '🎅 ' : '') + (t.kind === 'doll' && t.v === 'ball' ? '皮球' : T.zh) + ' ' + (t.kind === 'doll' ? (t.v === 'ball' ? 'Ball' : 'Doll') : T.en); fit(c, tt, '900', h * .27, w - lw - h * .2); c.fillText(tt, -w / 2 + lw, -h * .26);
     var cw = (w - lw - h * .2) / n, r = Math.min(cw * .4, h * .22);
     for (var k = 0; k < n; k++) {
       var sx = -w / 2 + lw + cw * (k + .5), sy = h * .17, done = k < t.s, cur = k === t.s, oc = two ? PCOL[owner(k)] : '#c28a4f', pulse = cur ? 1 + .1 * Math.sin(TV.t * 7) : 1;
@@ -375,7 +376,7 @@
     // v2.7: who am I + what do I do + where does it happen (tag over each player, big action bubble beside them, arrow to the toy)
     for (var m = 0; m < I.mode; m++) {
       var pl = TV.players[m], wt2 = workToy(m); if (!pl.present || !pl.lm) continue; var col = I.mode >= 2 ? PCOL[m] : '#ffd43b', pcx = pl.hip ? pl.hip.x : pl.cx, head = pl.lm[0], hy = H * .475, nm = I.mode >= 2 ? 'P' + (m + 1) : '你', bob = Math.sin(time * 5) * 5;
-      c.save(); c.translate(pcx, hy + bob); rect(c, -U * .1, -U * .05, U * .2, U * .08, U * .04, col, 3); c.fillStyle = '#222'; c.textAlign = 'center'; c.textBaseline = 'middle'; c.font = '900 ' + Math.round(U * .055) + 'px ' + TV.FONT; c.fillText(nm + ' 👇', 0, -U * .008); c.restore();
+      c.save(); c.translate(pcx, hy + bob); var mvs = wt2 && wt2.state === 'build' ? MV[wt2.steps[wt2.s][2]] : null, tw2 = mvs ? U * .36 : U * .2; c.translate(Math.max(tw2 / 2 + 8, Math.min(W - tw2 / 2 - 8, pcx)) - pcx, 0); rect(c, -tw2 / 2, -U * .07, tw2, mvs ? U * .12 : U * .08, U * .04, col, 3); c.fillStyle = '#222'; c.textAlign = 'center'; c.textBaseline = 'middle'; if (mvs) { c.font = '900 ' + Math.round(U * .06) + 'px ' + TV.FONT; c.fillText(nm + ' ' + mvs.icon + mvs.zh, 0, -U * .012, tw2 * .96); } else { c.font = '900 ' + Math.round(U * .055) + 'px ' + TV.FONT; c.fillText(nm + ' 👇', 0, -U * .008); } c.restore();
       if (!wt2 || wt2.state !== 'build') continue;
       var stp = wt2.steps[wt2.s], mv = MV[stp[2]], E2 = I.elf[m], ex2 = (E2 && E2.x != null ? E2.x : wt2.x) - U * .13, pulse = 1 + Math.sin(time * 6) * .05 + I.flash[m] * .2;
     }

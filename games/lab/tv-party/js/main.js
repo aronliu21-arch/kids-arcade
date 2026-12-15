@@ -64,7 +64,7 @@
   var t0 = 0;
   function record(id, how, stars) { /* auto play record for the next update: sent to the tracker sheet (Progress tab) after each game */
     if (TV.demo) return;
-    try { var g = TV.games[id], cfg = TV.cfg(), o = { v: '4.16', how: how, tier: cfg.name, p: TV.store.mode, sc: g.score, st: stars || 0, sec: Math.round((performance.now() - t0) / 1000), cam: TV.camOK ? 1 : 0, ac: TV.audio.running() ? 1 : 0 }; if (g.stats) { var x = g.stats(), y = {}; for (var k in x) if (k.charAt(0) !== '_') y[k] = x[k]; o.g = y; }
+    try { var g = TV.games[id], cfg = TV.cfg(), o = { v: '4.17', how: how, tier: cfg.name, p: TV.store.mode, sc: g.score, st: stars || 0, sec: Math.round((performance.now() - t0) / 1000), cam: TV.camOK ? 1 : 0, ac: TV.audio.running() ? 1 : 0 }; if (g.stats) { var x = g.stats(), y = {}; for (var k in x) if (k.charAt(0) !== '_') y[k] = x[k]; o.g = y; }
       var d = JSON.stringify(o); if (d.length > 480) d = d.slice(0, 480); if (window.KA && KA.progress) KA.progress({ where: 'tv-party/' + id, pct: (stars || 0) * 33, detail: d }); } catch (e) { }
   }
   TV.record = record;
@@ -84,7 +84,7 @@
       if ((stable > 1.2 && dt0 > 2.2) || dt0 > 7) { var cnt = Math.max(1, Math.min(3, lastN || 1)); TV.store.mode = cnt; startGame(id, mid); }
     };
   }
-  /* v4.16: every game opens with a "do this first" + "how you score" card (Sports has its own intro scene) */
+  /* v4.17: every game opens with a "do this first" + "how you score" card (Sports has its own intro scene) */
   var INTRO = {
     kitchen: { icon: '🍳', first: '看你的食譜卡，左右移動鍋子接食材！', fe: 'Read YOUR recipe card, move your pot to catch the food', how: '接對食材 +2 · 做菜：湯=舉手轉 披薩=拍手 拉麵=跳 · 完成 +5 · 焦焦的揮手趕走', he: 'Right food +2 · Cook: soup=stir, pizza=clap, noodles=jump · Dish +5 · Wave burnt food away' },
     shadow: { icon: '💃', first: '跟著舞蹈朋友擺一樣的姿勢！', fe: 'Copy the dancer’s pose', how: '圈圈合起來前擺對 +3 · 完美 +5 · 連續三步都對 +3', he: 'Match before the ring closes: +3 · Perfect: +5 · 3 in a row: +3' },
@@ -118,7 +118,7 @@
     TV.store.mode = Math.min(want, g.maxP || 3); if (TV.store.mode < want) setTimeout(function () { TV.say('這個遊戲先讓兩個人玩！'); }, 2500);
     TV.say && TV.camOK && !TV.forceSim && setTimeout(function () { TV.say('這次有 ' + TV.store.mode + ' 個人玩！'); }, 300);
     if (TV.camOK && !TV.forceSim) TV.players.forEach(TV.resetPlayerMotion);
-    t0 = performance.now(); total = cfg.round; left = total; over = 0; maxMode = TV.store.mode; lc = { n: -1, t: 0 }; g.init(cfg, TV.store.mode, mid); TV.setMask(true); TV.state = 'game'; show('game'); TV.exitCb = goHub; TV.onFrame = frameGame;
+    t0 = performance.now(); total = cfg.round; left = total; over = 0; maxMode = TV.store.mode; lc = { n: -1, t: 0 }; TV.comboY2 = null; g.init(cfg, TV.store.mode, mid); TV.setMask(true); TV.state = 'game'; show('game'); TV.exitCb = goHub; TV.onFrame = frameGame;
   }
   // A brief tracking loss must not rebuild the playfield.
   var lc = { n: -1, t: 0 }, maxMode = 1;
@@ -131,7 +131,7 @@
     g.setMode(mode);
     TV.modeVeil = .7; if (TV.camOK) TV.say('現在有 ' + mode + ' 個人玩！', { force: true });
   }
-  function liveCount(dt, g, count) { /* v4.16: add players fast (1 s), drop them slowly (3 s), ignore one-frame flicker */
+  function liveCount(dt, g, count) { /* v4.17: add players fast (1 s), drop them slowly (3 s), ignore one-frame flicker */
     var smp = lc.s = lc.s || []; smp.push({ t: TV.t, n: count }); while (smp.length && TV.t - smp[0].t > .7) smp.shift();
     var hi = 0; smp.forEach(function (q) { hi = Math.max(hi, q.n); });
     var candidate = Math.min(hi, g.maxP || 3), cur = TV.store.mode;

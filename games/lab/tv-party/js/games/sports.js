@@ -47,7 +47,7 @@
   };
   function next() {
     I.idx++; if (I.idx >= I.order.length) { I.order = shuffle(SPORTS); I.idx = 0; }
-    I.sport = I.order[I.idx]; I.phase = 'intro'; I.t = 0; I.D = [detector(), detector(), detector()]; I.said = false; I.hint = 5; I.balls = []; I.obs = []; I.spawn = 1; I.shark = [{ d: .75, n: 0 }, { d: .75, n: 0 }, { d: .75, n: 0 }]; I.act = [0, 0, 0]; I.rr = [0, 0, 0]; I.done = [0, 0, 0]; I.G = goalFor(I.sport); I.endT = 0; I.firstDone = false; I.race = [0, 0, 0]; I.pace = [0, 0, 0]; I.bot = 0; I.botN = 0; I.fin = [0, 0, 0];
+    I.sport = I.order[I.idx]; I.phase = 'intro'; I.t = 0; I.D = [detector(), detector(), detector()]; I.said = false; I.hint = 5; I.teamPaid = false; I.balls = []; I.obs = []; I.spawn = 1; I.shark = [{ d: .75, n: 0 }, { d: .75, n: 0 }, { d: .75, n: 0 }]; I.act = [0, 0, 0]; I.rr = [0, 0, 0]; I.done = [0, 0, 0]; I.G = goalFor(I.sport); I.endT = 0; I.firstDone = false; I.race = [0, 0, 0]; I.pace = [0, 0, 0]; I.bot = 0; I.botN = 0; I.fin = [0, 0, 0];
     if (!I.st.r[I.sport.id]) I.st.r[I.sport.id] = [0, 0, 0, 0, 0, 0];
   }
   function award(i, goal, label) {
@@ -103,7 +103,7 @@
       if (I.t >= INTRO_SECONDS) { I.phase = 'play'; I.t = 0; TV.audio.sfx('chime'); }
     } else {
       if (I.forced || I.t <= I.dur) for (var i = 0; i < I.mode; i++) detect(i, dt);
-      var np = 0, nd = 0; for (var pi = 0; pi < I.mode; pi++) if (TV.players[pi].present) { np++; if (I.done[pi]) nd++; } if (!I.forced && np && nd === np) { I.endT += dt; if (I.endT > 2 && !I.balls.length) { next(); return; } }
+      var np = 0, nd = 0; for (var pi = 0; pi < I.mode; pi++) if (TV.players[pi].present) { np++; if (I.done[pi]) nd++; } if (!I.forced && np && nd === np) { if (!I.teamPaid && I.idx % 3 === 2 && np > 1) { I.teamPaid = true; g.score += 5 * np; TV.text(TV.W / 2, TV.H * .42, '👥 團隊挑戰成功！+' + 5 * np, '#ffd43b', 64); TV.burst(TV.W / 2, TV.H * .45, 70, { shape: 'star', size: 13, speed: 650, life: 1.4, g: 200 }); TV.audio.sfx('win'); TV.cheer(); I.st.team = (I.st.team || 0) + 1; } I.endT += dt; if (I.endT > 2 && !I.balls.length) { next(); return; } }
       if (!I.forced && I.t > I.dur && !I.balls.length) { next(); return; }
       scene(dt);
     }
@@ -112,11 +112,11 @@
 
   /* v3.0: Gemini sprite-sheet animations (4 frames each); the drawn versions stay as fallback */
   var SPR = {};
-  ['bg_kick', 'bg_shoot', 'bg_throw', 'bg_jump', 'bg_bike', 'bg_swim', 'coach_jump', 'coach_throw', 'coach_shoot', 'coach_bike', 'coach_kick', 'coach_swim', 'shark_swim', 'shark_chomp', 'obs_log', 'obs_rock', 'obs_cone', 'ball_soccer', 'ball_basket', 'ball_throw'].forEach(function (n) { var im = new Image(); im.onload = function () { SPR[n] = im; }; im.src = 'assets/sports/' + n + '.webp?v=4.16'; });
+  ['bg_kick', 'bg_shoot', 'bg_throw', 'bg_jump', 'bg_bike', 'bg_swim', 'coach_jump', 'coach_throw', 'coach_shoot', 'coach_bike', 'coach_kick', 'coach_swim', 'shark_swim', 'shark_chomp', 'obs_log', 'obs_rock', 'obs_cone', 'ball_soccer', 'ball_basket', 'ball_throw'].forEach(function (n) { var im = new Image(); im.onload = function () { SPR[n] = im; }; im.src = 'assets/sports/' + n + '.webp?v=4.17'; });
 
-  /* v4.16: Gemini lane art (top-down swim/run, isometric bike) - drawn versions stay as fallback */
+  /* v4.17: Gemini lane art (top-down swim/run, isometric bike) - drawn versions stay as fallback */
   var S2 = {};
-  ['bike_blue', 'bike_pink', 'bike_green', 'swim_blue', 'swim_pink', 'swim_green', 'shark', 'run_blue', 'run_pink', 'run_green', 'hurdles', 'bg_pool', 'bg_track', 'bg_bike'].forEach(function (n) { var im = new Image(); im.onload = function () { S2[n] = im; }; im.src = 'assets/sports2/' + n + '.webp?v=4.16'; });
+  ['bike_blue', 'bike_pink', 'bike_green', 'swim_blue', 'swim_pink', 'swim_green', 'shark', 'run_blue', 'run_pink', 'run_green', 'hurdles', 'bg_pool', 'bg_track', 'bg_bike'].forEach(function (n) { var im = new Image(); im.onload = function () { S2[n] = im; }; im.src = 'assets/sports2/' + n + '.webp?v=4.17'; });
   var CN = ['blue', 'pink', 'green'];
   function spr2(c, n, x, y, h, fr, flip, nf) { var im = S2[n]; if (!im) return false; nf = nf || 4; var cw = im.width / nf, dw = cw * h / im.height; c.save(); c.translate(x, y); if (flip) c.scale(-1, 1); c.drawImage(im, (((fr % nf) + nf) % nf) * cw, 0, cw, im.height, -dw / 2, -h, dw, h); c.restore(); return true; }
   var TILES = {};
@@ -239,7 +239,7 @@
         if (!spr(c, 'ball_soccer', bx, by + r * pop, r * 2.1 * pop, Math.floor(TV.t * 4), false)) ball(c, bx, by, r * pop, '⚽', TV.t * 1.5); cue(c, bx, by - r * 2.9 + bob, I.mode >= 2 ? '👟 P' + (i + 1) + ' 踢！' : '👟 腳踢這裡 Kick here', TV.PCOL[i], r * .6);
       }
       if (id === 'shoot' || id === 'throw') {
-        var kind = sp.ball, d3 = I.D[i], age = TV.t - (d3.shotT == null ? -9 : d3.shotT); /* v4.16: the ball is always in the player's hands, and pops back in after every shot */
+        var kind = sp.ball, d3 = I.D[i], age = TV.t - (d3.shotT == null ? -9 : d3.shotT); /* v4.17: the ball is always in the player's hands, and pops back in after every shot */
         var a = p.lm && p.lm[15], b = p.lm && p.lm[16], hx = a && b && Math.min(a.v, b.v) > .4 ? (a.x + b.x) / 2 : x, hy = a && b && Math.min(a.v, b.v) > .4 ? (a.y + b.y) / 2 : p.hip.y - sh;
         if (age > .45) { var pk = age < .85 ? 1 + .7 * Math.sin((age - .45) / .4 * Math.PI) : 1, rb = r * 1.15 * pk; c.save(); c.strokeStyle = TV.PCOL[i]; c.globalAlpha = .55; c.lineWidth = 6; c.beginPath(); c.arc(hx, hy - r * .2 + bob * .3, rb * 1.45, 0, 7); c.stroke(); c.restore(); ball(c, hx, hy - r * .2 + bob * .3, rb * (1 + I.popT[i] * .4), kind, TV.t); ptag(c, hx, hy - r * .2 - rb * 1.55, i, r * .45); if (age < .9) TV.burst(hx, hy - r * .2, 1, { shape: 'star', size: 7, speed: 160, life: .5 }); }
       }
@@ -272,7 +272,7 @@
       }
     }
   }
-  /* ---------- v4.16: lane views, one lane per player so nobody overlaps: top-down swim + jump (heading up the screen), isometric bike ---------- */
+  /* ---------- v4.17: lane views, one lane per player so nobody overlaps: top-down swim + jump (heading up the screen), isometric bike ---------- */
   var LANE = { swim: 1, jump: 1, bike: 1 };
   function laneX(i) { if (S2.bg_pool && S2.bg_track && (LID === 'swim' || LID === 'jump')) return artLaneX(i); var n = I.mode; return TV.W * (n === 1 ? .5 : n === 2 ? [.34, .66][i] : [.22, .5, .78][i]); }
   function laneWd() { return TV.W * (I.mode === 1 ? .22 : I.mode === 2 ? .2 : .19); }
@@ -367,7 +367,7 @@
   }
   g.draw = function (c) {
     var W = TV.W, H = TV.H, sp = I.sport, LV = I.phase === 'play' && LANE[sp.id]; if (LV) laneBG(c, sp); else backdrop(c, sp); TV.drawCam(c, .1); c.save(); c.fillStyle = I.phase === 'play' ? 'rgba(20,30,70,.12)' : 'rgba(20,30,70,.16)'; c.fillRect(0, 0, W, H); c.restore();
-    if (I.phase === 'play') { if (!LV) sceneBack(c, sp); TV.drawAura(c); if (LV) laneFront(c, sp); else sceneFront(c, sp); }
+    if (I.phase === 'play') { if (!LV) sceneBack(c, sp); TV.auraDim = LV ? .3 : 1; TV.drawAura(c); TV.auraDim = 1; if (LV) laneFront(c, sp); else sceneFront(c, sp); }
     if (I.phase === 'intro') {
       c.save(); c.fillStyle = 'rgba(10,15,50,.22)'; c.fillRect(0, 0, W, H); c.restore();
       coach(c, sp, I.t, W * .37, chipY + chipH - 9, Math.min(H * .39, W * .54));
@@ -380,7 +380,7 @@
       coach(c, sp, I.t, W * .88, H * .22, Math.min(H * .28, W * .29)); if (!SPR['bg_' + sp.id]) prop(c, sp, W / 2, H * ({ kick: .46, shoot: .265, throw: .5 }[sp.id] || .3));
       c.save(); c.textAlign = 'center'; c.textBaseline = 'middle'; c.font = '900 ' + Math.round(H * .06) + 'px ' + TV.FONT; c.lineWidth = 8; c.strokeStyle = 'rgba(0,0,0,.6)'; c.fillStyle = '#fff'; iconTitle(c, sp, W / 2, H * .93, Math.min(H * .055, W * .08));
       var bw = W * .2; c.fillStyle = 'rgba(0,0,0,.4)'; TV.rr(c, W / 2 - bw / 2, H * .975, bw, 12, 6); c.fill(); c.fillStyle = '#74c0fc'; TV.rr(c, W / 2 - bw / 2, H * .975, Math.max(8, bw * (1 - (I.forced ? 0 : I.t / I.dur))), 12, 6); c.fill(); c.restore();
-      TV.prompt(c, '目標：' + goalText(sp), H * .815, .044); TV.prompt(c, goalCue(sp), H * .87, .032); if (I.hint > 0) TV.prompt(c, sp.how, H * .735, .036);
+      if (I.mode > 1 && I.idx % 3 === 2 && !I.teamPaid) TV.prompt(c, '👥 團隊挑戰：大家都完成，一起 +' + 5 * I.mode + ' · Team challenge', H * .66, .034); TV.prompt(c, '目標：' + goalText(sp), H * .815, .044); TV.prompt(c, goalCue(sp), H * .87, .032); if (I.hint > 0) TV.prompt(c, sp.how, H * .735, .036);
     }
     // balls
     I.balls.forEach(function (b) { var k = b.t, x = b.sx + (b.tx - b.sx) * k, y = b.sy + (b.ty - b.sy) * k - Math.sin(k * Math.PI) * H * .18; var br = H * .045 * (1 - .4 * k); if (b.e === '⚽' && SPR.ball_soccer) spr(c, 'ball_soccer', x, y + br, br * 2.1, Math.floor(k * 14), false); else ball(c, x, y, br, b.e, k * 8); });

@@ -213,3 +213,5 @@ Append one line per request: `date | AI | game | request | outcome/version`. Dat
 - 2026-12-14 · Spell Battle: add two Level 2 enemies and make Level 2 boss attacks stronger, clearer, and gated by specific spells or combos.
 
 - 2026-12-14 · Spell Battle: improve attack anticipation, suspension, impact and shake, and give each level and boss different music.
+
+- 2026-12-14 · TV Party v4.17: act on the other-AI playtest report (clarity fixes + golden star/bubble, team challenge, Santa special order).

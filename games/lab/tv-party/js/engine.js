@@ -243,7 +243,7 @@
     CMB.forEach(function (m, k) {
       if (m.n < 2 || m.t <= 0) return;
       var col = m.n >= 10 ? '#ff6b9d' : m.n >= 5 ? '#ff922b' : '#ffd43b', pc = m.team || !two ? col : TV.PCOL[k], w = W * .17, h = H * .1;
-      c.save(); c.translate(W * [.19, .81, .5][k], H * (k === 2 ? .2 : .085)); var s = 1 + .35 * m.pop; c.scale(s, s);
+      c.save(); c.translate(W * [.19, .81, .5][k], H * (k === 2 ? (TV.comboY2 || .2) : .085)); var s = 1 + .35 * m.pop; c.scale(s, s);
       c.fillStyle = 'rgba(20,20,60,.6)'; rr(c, -w / 2, -h / 2, w, h, h * .3); c.fill(); c.lineWidth = 4; c.strokeStyle = pc; c.stroke();
       c.font = '900 ' + Math.round(H * .04) + 'px ' + FONT; c.textAlign = 'center'; c.textBaseline = 'middle'; c.fillStyle = '#fff';
       c.fillText((m.team && two ? '團隊 ' : '') + '連擊 ×' + m.n, 0, -h * .12);
@@ -537,17 +537,17 @@
     c.restore();
   };
   TV.drawAura = function (c) {
-    var cutAny = false, hasP = false;
+    var cutAny = false, hasP = false, AD = TV.auraDim == null ? 1 : TV.auraDim;
     TV.players.forEach(function (p, i) {
       if (!p.present || !p.lm) return; var col = TV.PCOL[i], done = false;
       if (p.mask && TV.camOK) {
-        c.save(); c.translate(TV.W, 0); c.scale(-1, 1); c.shadowColor = col; c.shadowBlur = 26; c.globalAlpha = .7; c.drawImage(p.mask, 0, 0, TV.W, TV.H); c.restore();
-        var k = cutout(p, i); if (k) { c.save(); c.translate(TV.W, 0); c.scale(-1, 1); c.drawImage(k, 0, 0, TV.W, TV.H); c.restore(); done = true; }
+        c.save(); c.translate(TV.W, 0); c.scale(-1, 1); c.shadowColor = col; c.shadowBlur = 26; c.globalAlpha = .7 * AD; c.drawImage(p.mask, 0, 0, TV.W, TV.H); c.restore();
+        var k = cutout(p, i); if (k) { c.save(); c.globalAlpha = AD; c.translate(TV.W, 0); c.scale(-1, 1); c.drawImage(k, 0, 0, TV.W, TV.H); c.restore(); done = true; }
       }
       /* v2.1: with a real camera show only the kid (cut-out or the camera picture), nothing drawn on top; the cartoon kid + costume is only for no-camera play */
       if (TV.camOK && !TV.forceSim) { hasP = true; if (done) cutAny = true; return; }
-      if (!done) TV.drawKid(c, p, i);
-      TV.drawCostume(c, p, i);
+      c.save(); c.globalAlpha = AD; if (!done) TV.drawKid(c, p, i);
+      TV.drawCostume(c, p, i); c.restore();
     });
     /* v2.5: if no kid cut-out is available (mask missing), show the live camera picture so the kids always see themselves */
     if (false && TV.camOK && !TV.forceSim && !cutAny) { c.save(); c.translate(TV.W, 0); c.scale(-1, 1); c.globalAlpha = .6; if (vid.readyState >= 2) c.drawImage(vid, 0, 0, TV.W, TV.H); c.restore(); }

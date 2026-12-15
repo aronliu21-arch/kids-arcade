@@ -18,8 +18,8 @@
     g.score = 0; TV.setMask(false); TV.say('揮揮手，把小龍蛋孵出來！', { force: true });
   };
 
-  /* v4.16: hatch = 3 clear moves per egg (clap, jump, hands up); fly = gather legend; Gemini egg + item art */
-  var DI = {}; ['egg', 'items'].forEach(function (n) { var im = new Image(); im.onload = function () { DI[n] = im; }; im.src = 'assets/dragon2/' + n + '.webp?v=4.16'; });
+  /* v4.17: hatch = 3 clear moves per egg (clap, jump, hands up); fly = gather legend; Gemini egg + item art */
+  var DI = {}; ['egg', 'items'].forEach(function (n) { var im = new Image(); im.onload = function () { DI[n] = im; }; im.src = 'assets/dragon2/' + n + '.webp?v=4.17'; });
   function dfr(n, k, nf, c, x, y, h, rot, bottom) { var im = DI[n]; if (!im) return false; var cw = im.width / nf, dw = cw * h / im.height; c.save(); c.translate(x, bottom ? y - h / 2 : y); if (rot) c.rotate(rot); c.drawImage(im, k * cw, 0, cw, im.height, -dw / 2, -h / 2, dw, h); c.restore(); return true; }
   function IT(k) { return { update: function () {}, draw: function (c, x, y, h, o) { var b = 1 + .06 * Math.sin(TV.t * 4 + x * .01); if (!dfr('items', k, 3, c, x, y, h * (k === 2 ? .8 : .72) * b, o && o.rot)) { c.font = (h * .7) + 'px ' + TV.FONT; c.textAlign = 'center'; c.fillText(['🍓', '💎', '💍'][k], x, y); } } }; }
   function HSTEPS() { var e = I.cfg.id === '3'; return [{ mv: 'clap', n: e ? 3 : 4, zh: '👏 拍手暖蛋', en: 'Clap to warm the egg' }, { mv: 'jump', n: e ? 1 : 2, zh: '⬆ 跳一跳搖蛋', en: 'Jump to shake it' }, { mv: 'up', n: e ? 2 : 3, zh: '🙌 雙手舉高', en: 'Hands up!' }]; }
@@ -100,9 +100,9 @@
         if (!e.done) {
           c.save(); c.fillStyle = 'rgba(20,16,60,.72)'; TV.rr(c, e.x - cw / 2, H * .72, cw, H * .24, 18); c.fill(); c.strokeStyle = col; c.lineWidth = 5; c.stroke();
           c.fillStyle = col; c.beginPath(); c.arc(e.x - cw / 2 + 6, H * .72 + 6, H * .03, 0, 7); c.fill(); c.fillStyle = '#123'; c.font = '900 ' + Math.round(H * .032) + 'px ' + TV.FONT; c.textAlign = 'center'; c.textBaseline = 'middle'; c.fillText(I.mode >= 2 ? 'P' + (i + 1) : '你', e.x - cw / 2 + 6, H * .72 + 8);
-          for (var q = 0; q < 3; q++) { c.fillStyle = q < (e.step || 0) ? '#69db7c' : q === (e.step || 0) ? '#ffd43b' : 'rgba(255,255,255,.25)'; TV.rr(c, e.x - cw * .4 + q * cw * .28, H * .745, cw * .24, 12, 6); c.fill(); }
+          for (var q = 0; q < 3; q++) { c.fillStyle = q < (e.step || 0) ? '#69db7c' : q === (e.step || 0) ? col : 'rgba(255,255,255,.25)'; TV.rr(c, e.x - cw * .4 + q * cw * .28, H * .745, cw * .24, 12, 6); c.fill(); }
           c.fillStyle = '#fff'; c.font = '900 ' + Math.round(H * .042) + 'px ' + TV.FONT; c.fillText(st.zh, e.x, H * .81, cw * .94); c.fillStyle = '#d0ebff'; c.font = '700 ' + Math.round(H * .026) + 'px ' + TV.FONT; c.fillText(st.en, e.x, H * .85, cw * .94);
-          var cnt = st.mv === 'up' ? Math.min(st.n, Math.floor(e.cnt || 0)) : Math.floor(e.cnt || 0); c.fillStyle = '#ffd43b'; c.font = '900 ' + Math.round(H * .045) + 'px ' + TV.FONT; c.fillText(cnt + ' / ' + st.n, e.x, H * .91);
+          var cnt = st.mv === 'up' ? Math.min(st.n, Math.floor(e.cnt || 0)) : Math.floor(e.cnt || 0); c.fillStyle = col; c.strokeStyle = '#fff'; c.lineWidth = 5; c.font = '900 ' + Math.round(H * .055) + 'px ' + TV.FONT; c.strokeText(cnt + ' / ' + st.n, e.x, H * .91); c.fillText(cnt + ' / ' + st.n, e.x, H * .91);
           c.restore();
         }
       });
