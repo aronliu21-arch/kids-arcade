@@ -205,7 +205,7 @@ button.handTarget{outline:4px solid #ffe066;outline-offset:3px}
 <button class="alt" id="handToggle" type="button" hidden>✋ 手勢選單 · Hand controls</button>
 <div id="handHint" hidden>放下手，再舉手停住選擇；也可點滑鼠<br>Lower, raise and hold to select, or click.</div>
 <div id="handCursor" aria-hidden="true" hidden>✋</div>
-<div id="kaVer" data-v="5.30" data-d="2026-12-14">v5.30 · 2026-12-14</div>
+<div id="kaVer" data-v="5.31" data-d="2026-12-14">v5.31 · 2026-12-14</div>
 <script>(function(){var e=document.getElementById('kaVer');function go(){setTimeout(function(){if(e)e.style.display='none';},400);removeEventListener('pointerdown',go,true);}addEventListener('pointerdown',go,true);})();</script>
 <script src="../../../kit.js"></script>
 <script src="../../../voice.js"></script>
@@ -843,7 +843,7 @@ function startIntro(w,ready){var B=S.bt;B.wave=w;B.ph="intro";B.pt=ready?0:2.8;B
   if(!B.solo)setWaveGoal(w);
   $("tmp").textContent=B.solo?"第二關 · "+w+"/"+SOLO_WAVES.length:(B.level===2?"第二關 · ":"🌊 ")+w+"/"+(B.level===2?2:3);var el=$("says");el.style.display=ready?"none":"block";
   var gtxt=B.goal?("<br><span style='color:#ffd43b;font-size:.85em'>🎯 "+B.goal.txt+"</span>"):"";
-  el.innerHTML=(B.solo?SOLO_WAVES[w-1].title+"<br>出拳或點怪獸 · Punch or tap a monster":B.level===2?"第二關 · Crystal Sanctum<br>"+(w===1?"晶翼蛾與晶洞蟹 · Prism Moths and Geode Crabs":"先打極光種靈 · Target the Aurora Seed"):w===1?"🌊 Wave 1<br>"+PEMO.fire+" One minion at a time!":w===2?"🌊 Wave 2<br>They shoot! "+PEMO.shield+" Shield!":"🌊 Wave 3<br>Two at a time! "+PEMO.summon+" Summon!")+gtxt;
+  el.innerHTML=(B.solo?SOLO_WAVES[w-1].title+"<br>輪流放不同法術 · Switch spells between casts":B.level===2?"第二關 · Crystal Sanctum<br>"+(w===1?"晶翼蛾與晶洞蟹 · Prism Moths and Geode Crabs":"先打極光種靈 · Target the Aurora Seed"):w===1?"🌊 Wave 1<br>"+PEMO.fire+" One minion at a time!":w===2?"🌊 Wave 2<br>They shoot! "+PEMO.shield+" Shield!":"🌊 Wave 3<br>Two at a time! "+PEMO.summon+" Summon!")+gtxt;
   if(!ready){say(B.solo?SOLO_WAVES[w-1].title:"🌊 Wave "+w);tabVoice("wave"+w);}}
 function isPres(s){return !S.camOK||(s.act&&performance.now()-s.last<700);}
 // who is who after two people cross: position plus body size (shoulder width), so a taller/closer person keeps their slot
@@ -903,7 +903,7 @@ function soloSpellAvailable(B,k){
   if(!B||!B.solo)return false;
   if(B.ph==="tut")return k===SOLO_KEYS[B.step]&&!B.stepOk&&!B.tut.done[0][k];
   if(B.ph!=="wave"&&B.ph!=="boss")return false;
-  if(SOLO_COOLDOWN[k]&&B.sl[0][SOLO_COOLDOWN[k]]>0)return false;
+  if(B.sl[0].lc===k||SOLO_COOLDOWN[k]&&B.sl[0][SOLO_COOLDOWN[k]]>0)return false;
   return k==="shield"||k==="leaf"||!(B.soloGuard>0);
 }
 function soloHit(enemy){
@@ -934,7 +934,8 @@ function castSolo(k){
   if(!soloSpellAvailable(B,k))return;
   var slot=B.sl[0];
   if(k==="shield"){
-    activateShield(B,slot);
+    if(slot.ko)return;
+    activateShield(B,slot);slot.lc="shield";
     if(B.ph==="tut")B.tut.done[0].shield=1;
     return;
   }
@@ -954,8 +955,8 @@ function trackShieldPose(B,slot,held,dt){
 function trackSoloSpell(B,slot,pose,dt){
   slot.soloHold=pose&&slot.soloPrevious===pose?(slot.soloHold||0)+dt:0;
   slot.soloPrevious=pose;
-  trackShieldPose(B,slot,pose==="shield"&&soloSpellAvailable(B,"shield"),dt);
-  if(slot.sh>=SHIELD_POSE_HOLD&&B.ph==="tut")B.tut.done[0].shield=1;
+  slot.sh=pose==="shield"&&soloSpellAvailable(B,"shield")?slot.sh+dt:0;
+  if(slot.sh>=SHIELD_POSE_HOLD)castSolo("shield");
   if(pose&&pose!=="shield"&&pose!=="leaf"&&slot.soloHold>=.28)castSolo(pose);
 }
 function sideArmPose(left,right,ls,rs,center,sw,torso){

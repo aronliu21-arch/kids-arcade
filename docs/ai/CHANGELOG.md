@@ -3,6 +3,10 @@
 Format: `YYYY-MM-DD | AI | game (folder) | version | what changed | tested how`
 Entries before 2026-12-08 are a rough reconstruction from Claude chat summaries; the current versions are in GAMES.md and the exact history is in `git log`.
 
+## 2026-12-14 · Spell Battle v5.31 · Codex
+
+- Milo must alternate spells in battle. The shared availability check blocks repeat tap and camera casts, including Shield and Heal. The tutorial still accepts its current lesson pose.
+
 ## 2026-12-14 · TV Party v4.16 · Claude
 
 - Sports bike: riders now face the way they ride and sit in separate lanes (lane offset perpendicular to the track, smaller sprites). Kick: each ball sits at its own player's feet with a coloured "P1 踢！" label; throw/shoot balls get a P1/P2/P3 tag; gauges moved so they never sit on a neighbour's ball.

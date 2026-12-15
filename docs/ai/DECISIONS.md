@@ -86,6 +86,7 @@ Add a dated line under the right game when the user decides something. Do not fi
 
 ## Ninja Move Party (games/lab/move-party)
 
+- Spell Battle (2026-12-14): Milo cannot cast the same spell twice in a row.
 - Spell Battle (2026-12-14): approved lane attacks, breakable boss parts, enemy teamwork, and a direct Level 2 option after beating Level 1.
 - Spell Battle (2026-12-14): approved Block and Counter, spell combos, a hero action with a random player, summon roles, and surprise objectives.
 - Spell Battle (2026-12-13): use health-bar option B, five segments with a count.

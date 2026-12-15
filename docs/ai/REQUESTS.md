@@ -205,3 +205,5 @@ Append one line per request: `date | AI | game | request | outcome/version`. Dat
 - 2026-12-14 · Spell Battle: make combo poses easier with a height difference.
 
 - 2026-12-14 · TV Party v4.16: bike direction, confusing balls, Dance variety, Workshop clutter, egg jump too hard, smoother player-count changes (user feedback).
+
+- 2026-12-14 · Spell Battle: set Milo mode so the same spell cannot be cast twice in a row.
