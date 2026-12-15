@@ -64,7 +64,7 @@
   var t0 = 0;
   function record(id, how, stars) { /* auto play record for the next update: sent to the tracker sheet (Progress tab) after each game */
     if (TV.demo) return;
-    try { var g = TV.games[id], cfg = TV.cfg(), o = { v: '4.13', how: how, tier: cfg.name, p: TV.store.mode, sc: g.score, st: stars || 0, sec: Math.round((performance.now() - t0) / 1000), cam: TV.camOK ? 1 : 0, ac: TV.audio.running() ? 1 : 0 }; if (g.stats) { var x = g.stats(), y = {}; for (var k in x) if (k.charAt(0) !== '_') y[k] = x[k]; o.g = y; }
+    try { var g = TV.games[id], cfg = TV.cfg(), o = { v: '4.14', how: how, tier: cfg.name, p: TV.store.mode, sc: g.score, st: stars || 0, sec: Math.round((performance.now() - t0) / 1000), cam: TV.camOK ? 1 : 0, ac: TV.audio.running() ? 1 : 0 }; if (g.stats) { var x = g.stats(), y = {}; for (var k in x) if (k.charAt(0) !== '_') y[k] = x[k]; o.g = y; }
       var d = JSON.stringify(o); if (d.length > 480) d = d.slice(0, 480); if (window.KA && KA.progress) KA.progress({ where: 'tv-party/' + id, pct: (stars || 0) * 33, detail: d }); } catch (e) { }
   }
   TV.record = record;
@@ -84,7 +84,7 @@
       if ((stable > 1.2 && dt0 > 2.2) || dt0 > 7) { var cnt = Math.max(1, Math.min(3, lastN || 1)); TV.store.mode = cnt; startGame(id, mid); }
     };
   }
-  /* v4.13: every game opens with a "do this first" + "how you score" card (Sports has its own intro scene) */
+  /* v4.14: every game opens with a "do this first" + "how you score" card (Sports has its own intro scene) */
   var INTRO = {
     kitchen: { icon: '🍳', first: '左右移動鍋子，接住掉下來的食材！', fe: 'Move your pot to catch the food', how: '接到食材 +1（對的食材 +2）· 煮好 +5 · 焦焦的要揮手趕走', he: 'Catch food +1 (right one +2) · Finish the soup +5 · Wave away burnt food' },
     shadow: { icon: '💃', first: '跟著舞蹈朋友擺一樣的姿勢！', fe: 'Copy the dancer’s pose', how: '圈圈合起來前擺對 +3 · 完美 +5', he: 'Match before the ring closes: +3 · Perfect: +5' },

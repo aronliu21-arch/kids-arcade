@@ -20,7 +20,7 @@
     cache[k] = c; return c;
   }
   var CH = ['banana', 'monster', 'robot', 'llama'], DK = { tree: 'up', tpose: 'leg', wide: 'squat' }, DSAY = { tree: '雙手高高舉起，跟我一起！', tpose: '手張開，像我一樣！', wide: '蹲下來，手放膝蓋！' }, DN = { tree: '雙手舉高', tpose: '手張開', wide: '蹲下，手放膝蓋' }, DIM = {};
-  function dimg(ch, k) { var n = ch + '_' + k; if (!DIM[n]) { var im = new Image(); im.src = 'assets/dance/' + n + '.webp?v=4.13'; DIM[n] = im; } return DIM[n]; }
+  function dimg(ch, k) { var n = ch + '_' + k; if (!DIM[n]) { var im = new Image(); im.src = 'assets/dance/' + n + '.webp?v=4.14'; DIM[n] = im; } return DIM[n]; }
   CH.forEach(function (c) { ['up', 'leg', 'squat'].forEach(function (k) { dimg(c, k); }); });
   function pool(cfg, mode) {
     var r = ['tree', 'tpose']; if (cfg.id !== '3') r.push('wide');

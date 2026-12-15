@@ -310,6 +310,10 @@
     c.fillStyle = '#222'; c.beginPath(); c.arc(-k * .045, -k * .23, k * .016, 0, 7); c.arc(k * .045, -k * .23, k * .016, 0, 7); c.fill(); c.strokeStyle = '#c0392b'; c.lineWidth = 2; c.beginPath(); c.arc(0, -k * .2, k * .035, .2, Math.PI - .2); c.stroke();
     c.restore();
   }
+
+  /* v4.14: Gemini elf move strips (4 frames each); poseIcon stays as fallback */
+  var EL = {}; ['pump', 'wave', 'clap', 'hammer', 'reach', 'jump'].forEach(function (m) { var im = new Image(); im.onload = function () { EL[m] = im; }; im.src = 'assets/workshop2/' + m + '.webp?v=4.14'; });
+  function elfDemo(c, mv, x, y, S, t, col) { var im = EL[mv]; if (!im) { poseIcon(c, mv, x, y, S, t, col); return; } var cw = im.width / 4, h = S * 1.15, dw = cw * h / im.height, fr = Math.floor(t * 6) % 4; c.drawImage(im, fr * cw, 0, cw, im.height, x - dw / 2, y + S * .5 - h, dw, h); }
   function ticket(c, cx, y, w, h, t, i, U) {
     var two = I.mode >= 2; c.save(); c.translate(cx, y); c.fillStyle = '#fff6dd'; rect(c, -w / 2, -h / 2, w, h, h * .18, '#fff6dd', 4); c.strokeStyle = two ? PCOL[i] : '#c28a4f'; c.lineWidth = 5; c.stroke();
     c.beginPath(); c.arc(-w / 2, 0, h * .09, 0, 7); c.arc(w / 2, 0, h * .09, 0, 7); c.fillStyle = 'rgba(40,20,70,.9)'; c.fill();
@@ -336,7 +340,7 @@
     if (!pl.present) { c.textAlign = 'center'; c.fillStyle = '#fff'; var m1 = '❓ ' + (two ? 'P' + (i + 1) : '你') + ' 站進畫面'; fit(c, m1, '900', h * .3, w * .9); c.fillText(m1, 0, 0); c.restore(); return; }
     if (!t) { c.textAlign = 'center'; c.fillStyle = '#e7f5ff'; fit(c, '⏳ 等玩具… Waiting', '800', h * .3, w * .9); c.fillText('⏳ 等玩具… Waiting', 0, 0); c.restore(); return; }
     var st = t.steps[t.s], m = MV[st[2]], bump = 1 + I.flash[i] * 1.4;
-    c.save(); c.translate(-w / 2 + h * .62, 0); c.scale(bump, bump); poseIcon(c, st[2], 0, 0, h * .95, TV.t, two ? PCOL[i] : '#1c7ed6'); c.restore();
+    c.save(); c.translate(-w / 2 + h * .62, 0); c.scale(bump, bump); elfDemo(c, st[2], 0, 0, h * .95, TV.t, two ? PCOL[i] : '#1c7ed6'); c.restore();
     c.textAlign = 'left'; c.fillStyle = '#fff'; var x0 = -w / 2 + h * 1.15, tm = (two ? 'P' + (i + 1) + ' ' : '') + st[0] + ' · ' + m.zh + ' ' + m.en; fit(c, tm, '900', h * .26, w - h * 1.3); c.fillText(tm, x0, -h * .22);
     var pw = w - h * 1.3, pr = Math.min(h * .12, pw / I.R / 2.4); for (var k = 0; k < I.R; k++) ell(c, x0 + pr + k * (pr * 2.5), h * .02 + pr * .2, pr, pr, k < t.reps ? '#ffd43b' : 'rgba(255,255,255,.25)', 0);
     if (I.hint > 0 || t.s === 0 && t.reps === 0) { c.fillStyle = '#d0ebff'; fit(c, m.how, '700', h * .16, w - h * 1.3); c.fillText(m.how, x0, h * .33); }
@@ -408,7 +412,7 @@
       else if (mv === 'jump') { c.save(); c.strokeStyle = col; c.lineWidth = 8; c.setLineDash([22, 14]); c.lineDashOffset = -TV.t * 50; c.beginPath(); c.moveTo(cx - k * 1.3, p.hip.y - k * .7); c.lineTo(cx + k * 1.3, p.hip.y - k * .7); c.stroke(); c.setLineDash([]); c.font = '900 ' + Math.round(H * .036) + 'px ' + TV.FONT; c.textAlign = 'center'; c.lineWidth = 6; c.strokeStyle = 'rgba(0,0,0,.7)'; c.fillStyle = '#fff'; c.strokeText('⬆ 跳過這條線', cx, p.hip.y - k * .7 - H * .03); c.fillText('⬆ 跳過這條線', cx, p.hip.y - k * .7 - H * .03); c.restore(); }
       var S = Math.min(H * .22, W * .16), dx = Math.max(S * .6, Math.min(W - S * .6, cx - dir * Math.max(k * 2.2, S * .9))), dy = H * .47;
       c.save(); c.fillStyle = 'rgba(10,15,50,.55)'; rect(c, dx - S * .55, dy - S * .62, S * 1.1, S * 1.4, 22, 'rgba(10,15,50,.55)', 0); c.strokeStyle = col; c.lineWidth = 5; c.stroke();
-      for (var gh = 3; gh >= 1; gh--) { c.globalAlpha = .13 * (4 - gh); poseIcon(c, mv, dx, dy, S * .95, TV.t - gh * .06, col); } c.globalAlpha = 1; poseIcon(c, mv, dx, dy, S * .95, TV.t, col);
+      elfDemo(c, mv, dx, dy, S * 1.1, TV.t, col);
       c.font = '900 ' + Math.round(H * .034) + 'px ' + TV.FONT; c.textAlign = 'center'; c.textBaseline = 'middle'; c.lineWidth = 6; c.strokeStyle = 'rgba(0,0,0,.7)'; c.fillStyle = '#ffd43b'; var lb = '▶ 照著做 Copy me'; c.strokeText(lb, dx, dy + S * .66); c.fillText(lb, dx, dy + S * .66); c.restore();
     }
   }

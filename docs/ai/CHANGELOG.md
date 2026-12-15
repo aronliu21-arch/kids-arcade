@@ -8,6 +8,12 @@ Entries before 2026-12-08 are a rough reconstruction from Claude chat summaries;
 - Added Block and Counter, a randomly selected active armor-break hero, Frostfire and Storm combos, five animal summon roles, and a timed three-star team bonus.
 - Simulated hero selection, combo damage, summon roles, bonus hearts, and drawing at four viewport dimensions. Real camera tests remain open.
 
+## 2026-12-14 · TV Party v4.14 · Claude
+
+- Gemini art wired in: Sports swimmers, shark, runners, hurdles (log/rock/cone), pool and track backgrounds (scrolling) and 3 bike riders on the isometric bike backdrop; Workshop looping elf move demos (pump, wave, clap, hammer, reach, jump) in the Copy-me box and the player panel.
+- Bike progress panel moved to bottom-left. Drawn versions stay as fallback if an image fails.
+- Simulated 3-player runs (no page errors). Real camera, touch, sound not tested.
+
 ## 2026-12-14 · TV Party v4.13 · Claude
 
 - Sports: swim and jump scenes are now a top-down view (each player gets their own lane, swimming/running up the screen toward the TV); bike is an isometric track so riders never overlap. Drawn stand-ins until the Gemini art arrives.
