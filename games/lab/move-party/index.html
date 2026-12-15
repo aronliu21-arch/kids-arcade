@@ -205,7 +205,7 @@ button.handTarget{outline:4px solid #ffe066;outline-offset:3px}
 <button class="alt" id="handToggle" type="button" hidden>✋ 手勢選單 · Hand controls</button>
 <div id="handHint" hidden>放下手，再舉手停住選擇；也可點滑鼠<br>Lower, raise and hold to select, or click.</div>
 <div id="handCursor" aria-hidden="true" hidden>✋</div>
-<div id="kaVer" data-v="5.29" data-d="2026-12-14">v5.29 · 2026-12-14</div>
+<div id="kaVer" data-v="5.30" data-d="2026-12-14">v5.30 · 2026-12-14</div>
 <script>(function(){var e=document.getElementById('kaVer');function go(){setTimeout(function(){if(e)e.style.display='none';},400);removeEventListener('pointerdown',go,true);}addEventListener('pointerdown',go,true);})();</script>
 <script src="../../../kit.js"></script>
 <script src="../../../voice.js"></script>
@@ -655,8 +655,8 @@ var SPELLS={
   shield:{en:"SHIELD",nm:"Shield",how:"cross arms at face",zh:[["盾","ㄉㄨㄣˋ"],["牌","ㄆㄞˊ"]],icon:"🛡️"},
   light:{en:"LIGHTNING",nm:"Lightning",how:"both arms up high",zh:[["閃","ㄕㄢˇ"],["電","ㄉㄧㄢˋ"]],icon:"⚡"},
   wind:{en:"WIND",nm:"Wind",how:"arms out wide",zh:[["風","ㄈㄥ"]],icon:"🌪️"},
-  summon:{en:"SUMMON",nm:"Summon",how:"TEAM: inner arms out, fingertips touch, outer hand up",zh:[["召","ㄓㄠˋ"],["喚","ㄏㄨㄢˋ"]],icon:"🐯"},
-  santa:{en:"SANTA",nm:"Santa",how:"TEAM: hands joined up high, other arms down",zh:[["聖","ㄕㄥˋ"],["誕","ㄌㄠˇ"],["老","ㄌㄠˇ"],["人","ㄖㄣˊ"]],icon:"🎅"},
+  summon:{en:"SUMMON",nm:"Summon",how:"TEAM: reach toward each other at your own shoulder height, outer hand up",zh:[["召","ㄓㄠˋ"],["喚","ㄏㄨㄢˋ"]],icon:"🐯"},
+  santa:{en:"SANTA",nm:"Santa",how:"TEAM: reach toward each other above your own head, outer arms down",zh:[["聖","ㄕㄥˋ"],["誕","ㄌㄠˇ"],["老","ㄌㄠˇ"],["人","ㄖㄣˊ"]],icon:"🎅"},
   ice:{en:"ICE",nm:"Ice",how:"one arm out, other down",zh:[["冰","ㄅㄧㄥ"],["凍","ㄉㄨㄥˋ"]],icon:"❄️"},
   meteor:{en:"METEOR",nm:"Meteor",how:"one arm up, other down",zh:[["隕","ㄩㄣˇ"],["石","ㄕˊ"]],icon:"☄️"},
   quake:{en:"QUAKE",nm:"Quake",how:"both arms out low (∧)",zh:[["地","ㄉㄧˋ"],["震","ㄓㄣˋ"]],icon:"🌍"},
@@ -1107,20 +1107,28 @@ function revive(pi,hp,by){var B=S.bt,o=B.sl[pi];if(!o||!o.ko)return;o.ko=false;o
 function spawnHeart(){var B=S.bt;if(B.hearts.length||!B.sl.some(function(s){return s.ko;}))return;B.hearts.push({heart:true,hp:1,x:W*(.25+Math.random()*.5),y:-30,r:36,life:14});}
 function hTarget(){var B=S.bt;return B.hearts.filter(function(h){return h.hp>0;})[0]||null;}
 function heartHit(h,si){var B=S.bt;h.hp=0;burst(h.x,h.y,"#ff8fab",24);var k=-1;B.sl.forEach(function(s,i){if(s.ko)k=i;});if(k>=0)revive(k,2,si);}
+function teamHandsNear(a,b,L,R,scale,overhead){
+  var reach=scale*(L.sw+R.sw)/2,dx=a.x-b.x,dy=a.y-b.y;
+  if(Math.hypot(dx,dy)<reach)return true;
+  var leftAnchor=overhead?(L.ny||L.y):L.y-L.tor*.3;
+  var rightAnchor=overhead?(R.ny||R.y):R.y-R.tor*.3;
+  var adjustedY=dy-(leftAnchor-rightAnchor);
+  return Math.abs(dx)<reach&&Math.abs(adjustedY)<.85*(L.tor+R.tor)/2;
+}
 function teamGesture(a,b){
   var det=false,sant=false;
     var L=a.x<b.x?a:b,R=L===a?b:a;
-    // SANTA: inner hands joined high above the heads, outer arms down
+    // SANTA: inner hands reach toward each other above each player’s head.
     var hi=function(q,d){var best=null;[q.wl,q.wr].forEach(function(w){if(w&&w.y<(q.ny||q.y)-.1*q.tor&&d*(w.x-q.x)>.1*q.sw&&(!best||w.y<best.y))best=w;});return best;};
     var down=function(q,w){var o=(q.wl===w)?q.wr:q.wl;return !o||o.y>(q.y-q.tor*.3)+.35*q.tor;};
     var ha=hi(L,1),hb=hi(R,-1);
-    sant=!!(ha&&hb&&dist(ha,hb)<1.5*(L.sw+R.sw)/2&&down(L,ha)&&down(R,hb));
+    sant=!!(ha&&hb&&teamHandsNear(ha,hb,L,R,1.5,true)&&down(L,ha)&&down(R,hb));
     if(!sant){
-    // TEAM Summon: stand side by side, inner arms out so the fingertips meet in the middle, outer hand up. Wrists end up about 1 shoulder-width apart when fingertips touch, so the limits are generous.
+    // Summon: reach inward at each player’s shoulder height, outer hand up.
     var inn=function(q,d){var best=null;[q.wl,q.wr].forEach(function(w){if(w&&Math.abs(w.y-(q.y-q.tor*.3))<.8*q.tor&&d*(w.x-q.x)>.5*q.sw&&(!best||d*w.x>d*best.x))best=w;});return best;};
     var wa=inn(L,1),wb=inn(R,-1);
     var up2=function(q,w){var o=(q.wl===w)?q.wr:q.wl;return !!(o&&o.y<(q.y-q.tor*.3)-.15*q.tor);};
-    det=!!(wa&&wb&&dist(wa,wb)<1.7*(L.sw+R.sw)/2&&up2(L,wa)&&up2(R,wb));}
+    det=!!(wa&&wb&&teamHandsNear(wa,wb,L,R,1.7,false)&&up2(L,wa)&&up2(R,wb));}
   return sant?"santa":det?"summon":"";
 }
 function teamSum(dt){

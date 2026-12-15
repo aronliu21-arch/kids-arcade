@@ -204,3 +204,5 @@ Append one line per request: `date | AI | game | request | outcome/version`. Dat
 =======
 - 2026-12-14 · TV Party v4.15: Kitchen per-player recipes and varied cooking moves; Dragon specific hatch moves and gather legend; Bubbles 3 backgrounds and hidden animals (user feedback list items 1, 3, 4).
 >>>>>>> abfc55b (TV Party v4.15: Kitchen per-player recipes, Dragon hatch moves + legend, Bubbles 3 backgrounds + hidden animals)
+
+- 2026-12-14 · Spell Battle: make combo poses easier with a height difference.

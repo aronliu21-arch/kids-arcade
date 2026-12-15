@@ -3,6 +3,10 @@
 Format: `YYYY-MM-DD | AI | game (folder) | version | what changed | tested how`
 Entries before 2026-12-08 are a rough reconstruction from Claude chat summaries; the current versions are in GAMES.md and the exact history is in `git log`.
 
+## 2026-12-14 · Spell Battle v5.30 · Codex
+
+- Let mixed-height pairs cast Summon and Santa by reaching inward at their own shoulder or head height. Updated the pose instructions and simulated both player orders and out-of-range rejection.
+
 ## 2026-12-14 · Spell Battle v5.29 · Codex
 
 - Add Aurora Dragon lane strikes, breakable golem fist and dragon wing, and Aurora Seed barriers that support Geode Crabs. Add a persistent opening-menu Level 2 shortcut after a Level 1 campaign win.
