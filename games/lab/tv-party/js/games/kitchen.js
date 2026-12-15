@@ -20,8 +20,8 @@
   function potH() { return Math.min(TV.H, TV.W * 1.3 / I.mode) * .26 * (I.mode >= 2 ? 1.1 : 1) * (1 + (I.cfg.hit - 1) * .35); }
   function potW() { return potH() * .95 * I.cfg.hit; }
   function who() { return TV.players.filter(function (p, i) { return p.present && (I.mode >= 2 || i === 0); }); }
-  /* v4.15: every player cooks their OWN dish (own recipe card), with a different cooking move per dish: soup = stir, pizza = clap to chop, noodles = jump to toss */
-  var KI = {}; ['ing1', 'ing2', 'dishes'].forEach(function (n) { var im = new Image(); im.onload = function () { KI[n] = im; }; im.src = 'assets/kitchen2/' + n + '.webp?v=4.15'; });
+  /* v4.16: every player cooks their OWN dish (own recipe card), with a different cooking move per dish: soup = stir, pizza = clap to chop, noodles = jump to toss */
+  var KI = {}; ['ing1', 'ing2', 'dishes'].forEach(function (n) { var im = new Image(); im.onload = function () { KI[n] = im; }; im.src = 'assets/kitchen2/' + n + '.webp?v=4.16'; });
   var DISH = [{ zh: '蔬菜湯', en: 'Soup', mv: 'stir', how: '🙌 雙手舉高轉一轉', he: 'Hands up and stir!', ic: '🙌' }, { zh: '披薩', en: 'Pizza', mv: 'clap', how: '👏 拍手切一切', he: 'Clap to chop!', ic: '👏' }, { zh: '拉麵', en: 'Noodles', mv: 'jump', how: '⬆ 跳起來翻鍋', he: 'Jump to toss!', ic: '⬆' }];
   function frame(n, k, nf) { var im = KI[n]; if (!im) return null; var cw = im.width / nf; return { im: im, sx: k * cw, cw: cw }; }
   function drawIng(c, t, x, y, h, rot) { var f = frame(t < 4 ? 'ing1' : 'ing2', t % 4, 4); if (!f) { c.font = (h * .8) + 'px ' + TV.FONT; c.textAlign = 'center'; c.fillText(['🥕', '🍅', '🍄', '🐟', '🥚', '🌽', '🥔', '🌶'][t], x, y); return; } var dw = f.cw * h / f.im.height; c.save(); c.translate(x, y); c.rotate(rot || 0); c.drawImage(f.im, f.sx, 0, f.cw, f.im.height, -dw / 2, -h / 2, dw, h); c.restore(); }

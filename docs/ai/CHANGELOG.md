@@ -3,6 +3,15 @@
 Format: `YYYY-MM-DD | AI | game (folder) | version | what changed | tested how`
 Entries before 2026-12-08 are a rough reconstruction from Claude chat summaries; the current versions are in GAMES.md and the exact history is in `git log`.
 
+## 2026-12-14 · TV Party v4.16 · Claude
+
+- Sports bike: riders now face the way they ride and sit in separate lanes (lane offset perpendicular to the track, smaller sprites). Kick: each ball sits at its own player's feet with a coloured "P1 踢！" label; throw/shoot balls get a P1/P2/P3 tag; gauges moved so they never sit on a neighbour's ball.
+- Dance Buddies: never the same pose twice in a row, a different dancer every wall, random mirroring, 3-step dance chains with a +3 bonus when all three are matched. (New poses still need new art.)
+- Workshop: removed the dashed lines, "小精靈" tags and the duplicate Copy-me box (the bottom panel already shows the move), smaller elves, toy count moved onto the sleigh, target rings on the outer side.
+- Dragon egg: jump is much easier (about half the height, shoulders count too, fewer jumps needed).
+- Live player count: players join after 1 s, leave after 3 s, one-frame flicker ignored, and a short fade with "N 人一起玩" covers the layout change.
+- Tested: headless sim at 4 sizes (no scroll, no page errors), screenshots of bike/kick/throw/Workshop/Dance, forced-perfect dance run (chain bonus +3). Not tested: real camera, touch, sound.
+
 ## 2026-12-14 · Spell Battle v5.30 · Codex
 
 - Let mixed-height pairs cast Summon and Santa by reaching inward at their own shoulder or head height. Updated the pose instructions and simulated both player orders and out-of-range rejection.

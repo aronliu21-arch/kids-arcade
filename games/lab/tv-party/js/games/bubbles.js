@@ -4,8 +4,8 @@
   g.zh = [['泡', 'ㄆㄠˋ'], ['泡', 'ㄆㄠˋ'], ['彩', 'ㄘㄞˇ'], ['繪', 'ㄏㄨㄟˋ'], ['牆', 'ㄑㄧㄤˊ']]; g.en = 'Bubble Paint Wall';
   g.thumb = { key: 'bubble-puff', anim: 'tease' }; g.target = { 3: 25, 6: 40, 9: 60 };
   var SCENES = ['bg-story-forest', 'bg-dragon', 'bg-jungle'], GX = 32, GY = 18;
-  /* v4.15: 3 Gemini backgrounds (forest, sea, night) + 2 hidden animals per picture, found by popping paint over them (+5, cute jump) */
-  var BI = {}; ['bg_forest', 'bg_sea', 'bg_night', 'idle1', 'idle2', 'jump1', 'jump2'].forEach(function (n) { var im = new Image(); im.onload = function () { BI[n] = im; }; im.src = 'assets/bubbles2/' + n + '.webp?v=4.15'; });
+  /* v4.16: 3 Gemini backgrounds (forest, sea, night) + 2 hidden animals per picture, found by popping paint over them (+5, cute jump) */
+  var BI = {}; ['bg_forest', 'bg_sea', 'bg_night', 'idle1', 'idle2', 'jump1', 'jump2'].forEach(function (n) { var im = new Image(); im.onload = function () { BI[n] = im; }; im.src = 'assets/bubbles2/' + n + '.webp?v=4.16'; });
   var BGS = ['bg_forest', 'bg_sea', 'bg_night'], CH = [[1, 0, '兔兔', 'Bunny'], [1, 1, '狐狸', 'Fox'], [1, 2, '章魚', 'Octopus'], [2, 0, '蜜蜂', 'Bee'], [2, 1, '鯨魚', 'Whale'], [2, 2, '星星', 'Star']], SC_CH = [[0, 1], [2, 4], [5, 3]];
   function chd(c, kind, ci, x, y, h, fr) { var ch = CH[ci], im = BI[kind + ch[0]]; if (!im) return false; var cw = im.width / 3, dw = cw * h / im.height; c.drawImage(im, ch[1] * cw, 0, cw, im.height, x - dw / 2, y - h / 2, dw, h); return true; }
   function hiddenFor(sc) { var W = TV.W, H = TV.H, out = []; SC_CH[sc % 3].forEach(function (ci, k) { var x, y, tries = 0; do { x = TV.rnd(W * .14, W * .86); y = TV.rnd(H * .3, H * .8); tries++; } while (out.length && Math.hypot(out[0].x - x, out[0].y - y) < W * .28 && tries < 30); out.push({ ci: ci, x: x, y: y, found: 0 }); }); return out; }

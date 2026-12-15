@@ -112,11 +112,11 @@
 
   /* v3.0: Gemini sprite-sheet animations (4 frames each); the drawn versions stay as fallback */
   var SPR = {};
-  ['bg_kick', 'bg_shoot', 'bg_throw', 'bg_jump', 'bg_bike', 'bg_swim', 'coach_jump', 'coach_throw', 'coach_shoot', 'coach_bike', 'coach_kick', 'coach_swim', 'shark_swim', 'shark_chomp', 'obs_log', 'obs_rock', 'obs_cone', 'ball_soccer', 'ball_basket', 'ball_throw'].forEach(function (n) { var im = new Image(); im.onload = function () { SPR[n] = im; }; im.src = 'assets/sports/' + n + '.webp?v=4.15'; });
+  ['bg_kick', 'bg_shoot', 'bg_throw', 'bg_jump', 'bg_bike', 'bg_swim', 'coach_jump', 'coach_throw', 'coach_shoot', 'coach_bike', 'coach_kick', 'coach_swim', 'shark_swim', 'shark_chomp', 'obs_log', 'obs_rock', 'obs_cone', 'ball_soccer', 'ball_basket', 'ball_throw'].forEach(function (n) { var im = new Image(); im.onload = function () { SPR[n] = im; }; im.src = 'assets/sports/' + n + '.webp?v=4.16'; });
 
-  /* v4.15: Gemini lane art (top-down swim/run, isometric bike) - drawn versions stay as fallback */
+  /* v4.16: Gemini lane art (top-down swim/run, isometric bike) - drawn versions stay as fallback */
   var S2 = {};
-  ['bike_blue', 'bike_pink', 'bike_green', 'swim_blue', 'swim_pink', 'swim_green', 'shark', 'run_blue', 'run_pink', 'run_green', 'hurdles', 'bg_pool', 'bg_track', 'bg_bike'].forEach(function (n) { var im = new Image(); im.onload = function () { S2[n] = im; }; im.src = 'assets/sports2/' + n + '.webp?v=4.15'; });
+  ['bike_blue', 'bike_pink', 'bike_green', 'swim_blue', 'swim_pink', 'swim_green', 'shark', 'run_blue', 'run_pink', 'run_green', 'hurdles', 'bg_pool', 'bg_track', 'bg_bike'].forEach(function (n) { var im = new Image(); im.onload = function () { S2[n] = im; }; im.src = 'assets/sports2/' + n + '.webp?v=4.16'; });
   var CN = ['blue', 'pink', 'green'];
   function spr2(c, n, x, y, h, fr, flip, nf) { var im = S2[n]; if (!im) return false; nf = nf || 4; var cw = im.width / nf, dw = cw * h / im.height; c.save(); c.translate(x, y); if (flip) c.scale(-1, 1); c.drawImage(im, (((fr % nf) + nf) % nf) * cw, 0, cw, im.height, -dw / 2, -h, dw, h); c.restore(); return true; }
   var TILES = {};
@@ -228,19 +228,20 @@
     }
   }
   function cue(c, x, y, txt, col, r) { var b = Math.sin(TV.t * 7) * r * .22; c.save(); c.textAlign = 'center'; c.textBaseline = 'middle'; c.lineJoin = 'round'; c.font = '900 ' + Math.round(r * .8) + 'px ' + TV.FONT; var w = Math.min(TV.W * .88, c.measureText(txt).width + r * .8); x = Math.max(w / 2 + 6, Math.min(TV.W - w / 2 - 6, x)); c.fillStyle = 'rgba(20,16,60,.88)'; TV.rr(c, x - w / 2, y - r * .6, w, r * 1.2, r * .6); c.fill(); c.strokeStyle = col; c.lineWidth = 5; c.stroke(); c.fillStyle = '#fff'; c.fillText(txt, x, y, w - 14); c.fillStyle = col; c.strokeStyle = '#fff'; c.lineWidth = 4; c.beginPath(); c.moveTo(x - r * .5, y + r * .9 + b); c.lineTo(x + r * .5, y + r * .9 + b); c.lineTo(x, y + r * 1.7 + b); c.closePath(); c.fill(); c.stroke(); c.restore(); }
+  function ptag(c, x, y, i, r) { if (I.mode < 2) return; c.save(); c.fillStyle = TV.PCOL[i]; c.strokeStyle = '#fff'; c.lineWidth = 4; c.beginPath(); c.arc(x, y, r, 0, 7); c.fill(); c.stroke(); c.fillStyle = '#123'; c.font = '900 ' + Math.round(r * 1.1) + 'px ' + TV.FONT; c.textAlign = 'center'; c.textBaseline = 'middle'; c.fillText('P' + (i + 1), x, y + 1); c.restore(); }
   function sceneFront(c, sp) {
     var W = TV.W, H = TV.H, id = sp.id, pop;
     for (var i = 0; i < I.mode; i++) {
       var p = TV.players[i]; if (!p.present || !p.hip) continue; var x = px(i), g0 = gy(i), sh = Math.max(50, p.sh), r0 = Math.max(26, Math.min(H * .07, sh * .42)), r = r0, bob = Math.sin(TV.t * 5 + i) * 6;
       if (id === 'kick') {
-        pop = 1 + I.popT[i] * 1.2; var r = r0 * 1.35, bx = x + (i ? -1 : 1) * sh * 1.5, by = g0 - r + bob * .4;
+        pop = 1 + I.popT[i] * 1.2; var r = r0 * 1.35, bx = x, by = g0 - r * .9 + bob * .4;
         c.save(); c.strokeStyle = 'rgba(255,230,90,' + (.5 + .4 * Math.sin(TV.t * 6)) + ')'; c.lineWidth = 8; c.beginPath(); c.arc(bx, by, r * 1.5 + Math.sin(TV.t * 6) * 4, 0, 7); c.stroke(); c.restore();
-        if (!spr(c, 'ball_soccer', bx, by + r * pop, r * 2.1 * pop, Math.floor(TV.t * 4), false)) ball(c, bx, by, r * pop, '⚽', TV.t * 1.5); cue(c, bx, by - r * 3.4 + bob, '👟 腳踢這裡 Kick here', TV.PCOL[i], r * .8);
+        if (!spr(c, 'ball_soccer', bx, by + r * pop, r * 2.1 * pop, Math.floor(TV.t * 4), false)) ball(c, bx, by, r * pop, '⚽', TV.t * 1.5); cue(c, bx, by - r * 2.9 + bob, I.mode >= 2 ? '👟 P' + (i + 1) + ' 踢！' : '👟 腳踢這裡 Kick here', TV.PCOL[i], r * .6);
       }
       if (id === 'shoot' || id === 'throw') {
-        var kind = sp.ball, d3 = I.D[i], age = TV.t - (d3.shotT == null ? -9 : d3.shotT); /* v4.15: the ball is always in the player's hands, and pops back in after every shot */
+        var kind = sp.ball, d3 = I.D[i], age = TV.t - (d3.shotT == null ? -9 : d3.shotT); /* v4.16: the ball is always in the player's hands, and pops back in after every shot */
         var a = p.lm && p.lm[15], b = p.lm && p.lm[16], hx = a && b && Math.min(a.v, b.v) > .4 ? (a.x + b.x) / 2 : x, hy = a && b && Math.min(a.v, b.v) > .4 ? (a.y + b.y) / 2 : p.hip.y - sh;
-        if (age > .45) { var pk = age < .85 ? 1 + .7 * Math.sin((age - .45) / .4 * Math.PI) : 1, rb = r * 1.15 * pk; c.save(); c.strokeStyle = TV.PCOL[i]; c.globalAlpha = .55; c.lineWidth = 6; c.beginPath(); c.arc(hx, hy - r * .2 + bob * .3, rb * 1.45, 0, 7); c.stroke(); c.restore(); ball(c, hx, hy - r * .2 + bob * .3, rb * (1 + I.popT[i] * .4), kind, TV.t); if (age < .9) TV.burst(hx, hy - r * .2, 1, { shape: 'star', size: 7, speed: 160, life: .5 }); }
+        if (age > .45) { var pk = age < .85 ? 1 + .7 * Math.sin((age - .45) / .4 * Math.PI) : 1, rb = r * 1.15 * pk; c.save(); c.strokeStyle = TV.PCOL[i]; c.globalAlpha = .55; c.lineWidth = 6; c.beginPath(); c.arc(hx, hy - r * .2 + bob * .3, rb * 1.45, 0, 7); c.stroke(); c.restore(); ball(c, hx, hy - r * .2 + bob * .3, rb * (1 + I.popT[i] * .4), kind, TV.t); ptag(c, hx, hy - r * .2 - rb * 1.55, i, r * .45); if (age < .9) TV.burst(hx, hy - r * .2, 1, { shape: 'star', size: 7, speed: 160, life: .5 }); }
       }
       if (id === 'jump') {
         I.obs.forEach(function (o) {
@@ -271,7 +272,7 @@
       }
     }
   }
-  /* ---------- v4.15: lane views, one lane per player so nobody overlaps: top-down swim + jump (heading up the screen), isometric bike ---------- */
+  /* ---------- v4.16: lane views, one lane per player so nobody overlaps: top-down swim + jump (heading up the screen), isometric bike ---------- */
   var LANE = { swim: 1, jump: 1, bike: 1 };
   function laneX(i) { if (S2.bg_pool && S2.bg_track && (LID === 'swim' || LID === 'jump')) return artLaneX(i); var n = I.mode; return TV.W * (n === 1 ? .5 : n === 2 ? [.34, .66][i] : [.22, .5, .78][i]); }
   function laneWd() { return TV.W * (I.mode === 1 ? .22 : I.mode === 2 ? .2 : .19); }
@@ -337,8 +338,8 @@
   function swimmerTD(c, x, y, s, col, ph, act) { if (!spr2(c, 'swim_' + CN[AI], x, y + s * 1.3, s * 3.1, Math.floor(ph / 1.6))) swimmerTD0(c, x, y, s, col, ph, act); }
   function runnerTD(c, x, y, s, col, ph, k) { var im = S2['run_' + CN[AI]]; if (!im) return runnerTD0(c, x, y, s, col, ph, k); c.save(); c.fillStyle = 'rgba(0,0,0,.25)'; c.beginPath(); c.ellipse(s * .1 * k, s * .6 + s * .5 * k, s * (.55 - .1 * k), s * .22, 0, 0, 7); c.fill(); c.translate(x, y + s * 1.2 - s * .6 * k); var z = 1 + .3 * k; c.scale(z, z); spr2(c, 'run_' + CN[AI], 0, 0, s * 2.7, k > 0 ? 1 : Math.floor(ph / 1.1)); c.restore(); }
   function sharkTD(c, x, y, s, open) { if (!S2.shark) return sharkTD0(c, x, y, s, open); c.save(); c.translate(x, y + s * 1.6); c.rotate(Math.PI); c.translate(0, s * 1.6); spr2(c, 'shark', 0, 0, s * 3.4, open ? 2 : 0); c.restore(); }
-  function bikeISO(c, x, y, s, col, ph, ang) { if (!spr2(c, 'bike_' + CN[AI], x, y, s * 3.9, Math.floor(ph / 1.4), true)) bikeISO0(c, x, y, s, col, ph, ang); }
-  function bikeArt(i, u) { var n = I.mode, ln = n === 1 ? 1 : n === 2 ? [0, 2][i] : i, W = TV.W, H = TV.H, xi = 300 + u * 680, yi = [45, 120, 195][ln] + .5 * xi; return { x: xi * W / 1344, y: yi * H / 756 }; }
+  function bikeISO(c, x, y, s, col, ph, ang) { if (!spr2(c, 'bike_' + CN[AI], x, y, s * 3.9, Math.floor(ph / 1.4), false)) bikeISO0(c, x, y, s, col, ph, ang); }
+  function bikeArt(i, u) { var n = I.mode, ln = n === 1 ? 1 : n === 2 ? [0, 2][i] : i, W = TV.W, H = TV.H, xi = 300 + u * 680 - ln * 55, yi = [45, 150, 255][ln] + .5 * xi; return { x: xi * W / 1344, y: yi * H / 756 }; }
   function laneFront(c, sp) {
     var W = TV.W, H = TV.H, id = sp.id, n = I.mode, lw = laneWd(), o = ISO(); LID = id;
     for (var i = 0; i < n; i++) {
@@ -356,7 +357,7 @@
         runnerTD(c, x, ry, s, col, ph, kk);
         c.save(); c.font = '900 ' + Math.round(H * .04) + 'px ' + TV.FONT; c.textAlign = 'center'; c.lineWidth = 6; c.strokeStyle = 'rgba(0,0,0,.6)'; c.fillStyle = '#fff'; c.strokeText('⬆ 跳！', x, ry + s * 1.9); c.fillText('⬆ 跳！', x, ry + s * 1.9); c.restore();
       } else if (id === 'bike' && I.race) {
-        var v = i - (n - 1) / 2, u = .06 + I.race[i] * .86, pp = isoP(o, u, v), sc2 = H * (S2.bg_bike ? .042 : .052) * (1 - u * .15), ang = Math.atan2(o.uy, o.ux); if (S2.bg_bike) pp = bikeArt(i, I.race[i]);
+        var v = i - (n - 1) / 2, u = .06 + I.race[i] * .86, pp = isoP(o, u, v), sc2 = H * (S2.bg_bike ? .036 : .052) * (1 - u * .15), ang = Math.atan2(o.uy, o.ux); if (S2.bg_bike) pp = bikeArt(i, I.race[i]);
         if (I.fin[i] > 0) { c.save(); c.fillStyle = '#ffd43b'; c.font = '900 ' + Math.round(H * .06) + 'px ' + TV.FONT; c.textAlign = 'center'; c.fillText('★', pp.x, pp.y - sc2 * 3.2); c.restore(); }
         bikeISO(c, pp.x, pp.y, sc2, col, TV.t * (4 + act * 14), ang);
         c.save(); c.fillStyle = col; c.strokeStyle = '#fff'; c.lineWidth = 4; var ly = pp.y - sc2 * (S2.bg_bike ? 4.1 : 2.9); c.beginPath(); c.arc(pp.x, ly - 22, H * .03, 0, 7); c.fill(); c.stroke(); c.fillStyle = '#123'; c.font = '900 ' + Math.round(H * .034) + 'px ' + TV.FONT; c.textAlign = 'center'; c.textBaseline = 'middle'; c.fillText(n >= 2 ? 'P' + (i + 1) : '你', pp.x, ly - 21); c.restore();
@@ -403,7 +404,7 @@
       c.textAlign = 'center'; c.textBaseline = 'middle'; c.fillStyle = col; c.font = '900 ' + Math.round(U * .045) + 'px ' + TV.FONT; c.fillText(I.mode >= 2 ? 'P' + (i + 1) : '你', cxp, chipY + chipH * .18);
       var sc = 1 + I.popT[i] * .6; c.fillStyle = '#fff'; c.font = '900 ' + Math.round(U * (I.mode === 3 ? .063 : .09) * sc) + 'px ' + TV.FONT; c.fillText('⭐ ' + I.sc[i], cxp, chipY + chipH * .52); c.font = '800 ' + Math.round(U * .032) + 'px ' + TV.FONT; c.fillStyle = '#e7f5ff'; c.fillText(I.done[i] ? '目標完成！' : I.rr[i] + ' / ' + I.G, cxp, chipY + chipH * .83); var pw2 = U * .22; c.fillStyle = 'rgba(255,255,255,.25)'; TV.rr(c, cxp - pw2 / 2, chipY + chipH - 9, pw2, 9, 4); c.fill(); c.fillStyle = I.done[i] ? '#74f0a0' : col; TV.rr(c, cxp - pw2 / 2, chipY + chipH - 9, Math.max(9, pw2 * Math.min(1, I.rr[i] / I.G)), 9, 4); c.fill(); c.restore();
       var pm = TV.players[i]; if (I.phase === 'play' && pm.present && pm.hip && !I.done[i] && I.sport.id !== 'bike') {
-        var dd = I.D[i], tgt = Math.max(0, Math.min(1.2, dd.m || 0)); dd.mv = (dd.mv || 0) + (tgt - (dd.mv || 0)) * .35; var shm = Math.max(60, pm.sh), mx = Math.min(W - 40, Math.max(40, px(i) + shm * 1.25)), mh = Math.min(H * .34, shm * 1.8), my = Math.max(H * .38, Math.min(H * .86, pm.hip.y + shm * .6) - mh), full = dd.mv >= 1;
+        var dd = I.D[i], tgt = Math.max(0, Math.min(1.2, dd.m || 0)); dd.mv = (dd.mv || 0) + (tgt - (dd.mv || 0)) * .35; var shm = Math.max(60, pm.sh), mx = Math.min(W - 40, Math.max(40, px(i) + (I.mode === 3 && i === 0 ? -1 : 1) * shm * 1.25)), mh = Math.min(H * .34, shm * 1.8), my = Math.max(H * .38, Math.min(H * .86, pm.hip.y + shm * .6) - mh), full = dd.mv >= 1;
         c.save(); c.fillStyle = 'rgba(0,0,0,.5)'; TV.rr(c, mx - 18, my, 36, mh, 18); c.fill(); c.fillStyle = full ? '#74f0a0' : col; var fh = mh * Math.min(1, dd.mv); TV.rr(c, mx - 14, my + mh - fh - 4, 28, Math.max(10, fh), 12); c.fill();
         c.strokeStyle = '#fff'; c.lineWidth = 4; TV.rr(c, mx - 18, my, 36, mh, 18); c.stroke(); c.textAlign = 'center'; c.textBaseline = 'middle'; c.lineJoin = 'round'; c.font = '900 ' + Math.round(H * .034) + 'px ' + TV.FONT; c.strokeStyle = 'rgba(0,0,0,.6)'; c.lineWidth = 6; c.fillStyle = full ? '#74f0a0' : '#fff';
         var ml = full ? '算！' : '力量'; c.strokeText(ml, mx, my + mh + 22); c.fillText(ml, mx, my + mh + 22); c.restore();

@@ -18,11 +18,11 @@
     g.score = 0; TV.setMask(false); TV.say('揮揮手，把小龍蛋孵出來！', { force: true });
   };
 
-  /* v4.15: hatch = 3 clear moves per egg (clap, jump, hands up); fly = gather legend; Gemini egg + item art */
-  var DI = {}; ['egg', 'items'].forEach(function (n) { var im = new Image(); im.onload = function () { DI[n] = im; }; im.src = 'assets/dragon2/' + n + '.webp?v=4.15'; });
+  /* v4.16: hatch = 3 clear moves per egg (clap, jump, hands up); fly = gather legend; Gemini egg + item art */
+  var DI = {}; ['egg', 'items'].forEach(function (n) { var im = new Image(); im.onload = function () { DI[n] = im; }; im.src = 'assets/dragon2/' + n + '.webp?v=4.16'; });
   function dfr(n, k, nf, c, x, y, h, rot, bottom) { var im = DI[n]; if (!im) return false; var cw = im.width / nf, dw = cw * h / im.height; c.save(); c.translate(x, bottom ? y - h / 2 : y); if (rot) c.rotate(rot); c.drawImage(im, k * cw, 0, cw, im.height, -dw / 2, -h / 2, dw, h); c.restore(); return true; }
   function IT(k) { return { update: function () {}, draw: function (c, x, y, h, o) { var b = 1 + .06 * Math.sin(TV.t * 4 + x * .01); if (!dfr('items', k, 3, c, x, y, h * (k === 2 ? .8 : .72) * b, o && o.rot)) { c.font = (h * .7) + 'px ' + TV.FONT; c.textAlign = 'center'; c.fillText(['🍓', '💎', '💍'][k], x, y); } } }; }
-  function HSTEPS() { var e = I.cfg.id === '3'; return [{ mv: 'clap', n: e ? 3 : 4, zh: '👏 拍手暖蛋', en: 'Clap to warm the egg' }, { mv: 'jump', n: e ? 2 : 3, zh: '⬆ 跳一跳搖蛋', en: 'Jump to shake it' }, { mv: 'up', n: e ? 2 : 3, zh: '🙌 雙手舉高', en: 'Hands up!' }]; }
+  function HSTEPS() { var e = I.cfg.id === '3'; return [{ mv: 'clap', n: e ? 3 : 4, zh: '👏 拍手暖蛋', en: 'Clap to warm the egg' }, { mv: 'jump', n: e ? 1 : 2, zh: '⬆ 跳一跳搖蛋', en: 'Jump to shake it' }, { mv: 'up', n: e ? 2 : 3, zh: '🙌 雙手舉高', en: 'Hands up!' }]; }
   function flightLane(mode, i) { return mode === 3 ? .15 + .11 * i : mode === 2 ? .2 + .14 * i : .24; }
   function startFly() {
     I.phase = 'fly'; I.dr = I.eggs.map(function (e, i) { return { i: i, x: e.x, y: TV.H * .55, tx: TV.W * flightLane(I.mode, i), vy: 0, spr: TV.sprite('dragon-baby', { anim: 'flap' }), dizzy: 0, spin: 0 }; });
@@ -38,7 +38,7 @@
           var HS = HSTEPS(), st = HS[Math.min(2, e.step || 0)], lm = p.lm, sh = Math.max(50, p.sh); e.step = e.step || 0; e.cnt = e.cnt || 0;
           if (!p.present || !lm) e.cnt += dt * .22;
           else if (st.mv === 'clap') { var dist = Math.hypot(lm[15].x - lm[16].x, lm[15].y - lm[16].y), lowY = Math.max(lm[15].y, lm[16].y); if (dist > sh * 1.1 && lowY < p.hip.y) e.arm = true; if (e.arm && dist < sh * .55 && lowY < p.hip.y) { e.arm = false; e.cnt++; e.pop = .3; TV.audio.sfx('star'); } }
-          else if (st.mv === 'jump') { if (e.base == null) e.base = p.hip.y; var up = e.base - p.hip.y; if (up < sh * .15) e.base += (p.hip.y - e.base) * Math.min(1, dt * 1.5); if (e.jarm !== false && up > sh * (cfg.id === '3' ? .3 : .42)) { e.jarm = false; e.cnt++; e.pop = .3; TV.audio.sfx('star'); } if (up < sh * .12) e.jarm = true; }
+          else if (st.mv === 'jump') { var sy0 = p.shy != null ? p.shy : p.hip.y - sh * 1.6; if (e.base == null) { e.base = p.hip.y; e.bs = sy0; } var up = Math.max(e.base - p.hip.y, e.bs - sy0); if (up < sh * .1) { e.base += (p.hip.y - e.base) * Math.min(1, dt * 2.5); e.bs += (sy0 - e.bs) * Math.min(1, dt * 2.5); } if (e.jarm !== false && up > sh * (cfg.id === '3' ? .14 : .22)) { e.jarm = false; e.cnt++; e.pop = .3; TV.audio.sfx('star'); } if (up < sh * .07) e.jarm = true; }
           else { if (p.handsUp || p.raised > .45) e.cnt += dt; else e.cnt = Math.max(0, e.cnt - dt * .4); }
           e.pop = Math.max(0, (e.pop || 0) - dt);
           if (e.cnt >= st.n) { e.step++; e.cnt = 0; e.arm = false; e.pop = .5; TV.burst(e.x, H * .5, 14, { shape: 'star', size: 9, speed: 320 }); if (e.step < 3) { TV.audio.sfx('hatch'); TV.doShake(5); e.spr.setAnim(e.step === 1 ? 'wobble' : 'crack'); } }

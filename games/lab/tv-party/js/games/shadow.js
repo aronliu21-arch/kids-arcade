@@ -20,7 +20,7 @@
     cache[k] = c; return c;
   }
   var CH = ['banana', 'monster', 'robot', 'llama'], DK = { tree: 'up', tpose: 'leg', wide: 'squat' }, DSAY = { tree: '雙手高高舉起，跟我一起！', tpose: '手張開，像我一樣！', wide: '蹲下來，手放膝蓋！' }, DN = { tree: '雙手舉高', tpose: '手張開', wide: '蹲下，手放膝蓋' }, DIM = {};
-  function dimg(ch, k) { var n = ch + '_' + k; if (!DIM[n]) { var im = new Image(); im.src = 'assets/dance/' + n + '.webp?v=4.15'; DIM[n] = im; } return DIM[n]; }
+  function dimg(ch, k) { var n = ch + '_' + k; if (!DIM[n]) { var im = new Image(); im.src = 'assets/dance/' + n + '.webp?v=4.16'; DIM[n] = im; } return DIM[n]; }
   CH.forEach(function (c) { ['up', 'leg', 'squat'].forEach(function (k) { dimg(c, k); }); });
   function pool(cfg, mode) {
     var r = ['tree', 'tpose']; if (cfg.id !== '3') r.push('wide');
@@ -32,7 +32,7 @@
     g.score = 0; TV.setMask(true); TV.say('跟著舞蹈朋友，擺一樣的姿勢！', { force: true });
   };
   function spawn() {
-    var id = I.seq[Math.floor(Math.random() * I.seq.length)], kind = 'solo', pose = id;
+    var opts = I.seq.filter(function (q) { return q !== I.lastId; }); if (!opts.length) opts = I.seq; var id = opts[Math.floor(Math.random() * opts.length)], kind = 'solo', pose = id; I.lastId = id;
     if (id.indexOf('twin:') === 0) { kind = 'twin'; pose = id.slice(5); } else if (id === 'bridge') { kind = 'bridge'; }
     var T = I.cfg.id === '3' ? 9 : I.cfg.id === '6' ? 7 : 5;
     var who = I.mode >= 2 && kind === 'solo' ? Math.floor(Math.random() * I.mode) : 0;
@@ -42,7 +42,7 @@
     if (kind === 'bridge') I.wall.spr = TV.sprite('shadow-wall', { anim: 'w4' });
     if (kind === 'solo' && !ART[pose] && !(pose === 'leftup')) I.wall.spr = null;
     if (!TVAssets.ok('shadow-wall')) I.wall.spr = null;
-    I.chi = I.chi || 0; if (I.n % 3 === 0 && I.n) I.chi = (I.chi + 1) % CH.length; I.wall.dance = true; I.wall.ch = CH[I.chi]; I.wall.dimg = DK[pose] || 'up'; I.wall.spr = null; I.wall.flip = false;
+    var nc = Math.floor(Math.random() * CH.length); if (nc === I.chi) nc = (nc + 1 + Math.floor(Math.random() * (CH.length - 1))) % CH.length; I.chi = nc; I.cn = (I.cn || 0) % 3 + 1; I.wall.cn = I.cn; I.wall.fl = Math.random() < .5; I.wall.dance = true; I.wall.ch = CH[I.chi]; I.wall.dimg = DK[pose] || 'up'; I.wall.spr = null; I.wall.flip = false;
     TV.say(DSAY[pose] || '跟著我跳！'); if (0) TV.say(kind === 'bridge' ? SAY.bridge : kind === 'twin' ? (SAY2[pose] || '兩個人一起，擺姿勢！') : SAY[pose] || '擺姿勢！');
     I.n++; I.st.walls++; I.st[kind]++;
   }
@@ -60,13 +60,13 @@
       if (w.z < .82 || anyone()) w.z += dt / w.T;
       I.match = matchNow(w); if (w.z > .72) w.best = Math.max(w.best, I.match);
       if (w.z >= 1) {
-        w.done = true; w.ok = w.best >= cfg.poseNeed || (!cfg.fail && anyone()); if (w.ok) { I.st.ok++; if (w.best >= .99) I.st.perfect++; } I.st._n++; I.st.bestAvg = Math.round(((I.st.bestAvg * (I.st._n - 1)) + w.best * 100) / I.st._n);
+        w.done = true; w.ok = w.best >= cfg.poseNeed || (!cfg.fail && anyone()); if (w.cn === 1) I.cok = 0; if (w.ok) I.cok = (I.cok || 0) + 1; if (w.ok) { I.st.ok++; if (w.best >= .99) I.st.perfect++; } I.st._n++; I.st.bestAvg = Math.round(((I.st.bestAvg * (I.st._n - 1)) + w.best * 100) / I.st._n);
         var cxs = TV.W * .5, cys = TV.H * .5;
         if (w.ok) { var perfect = w.best >= .99; g.score += perfect ? 5 : 3; var si = Math.floor(Math.random() * 3); I.spirits.push({ t: 0, s: TV.sprite('shadow-spirits', { anim: 's' + si, row: si }), x: cxs, y: cys }); TV.burst(cxs, cys, 60, { shape: 'star', size: 12, speed: 650, life: 1.4, g: 200 }); TV.text(cxs, cys - 120, perfect ? '+5 完美！' : '+3', '#ffd43b', 60); TV.audio.sfx('win'); TV.cheer(); TV.doHit(.08); I.chefPulse = 1; TV.hit(-1, cxs, cys, { big: 1, win: 14 }); }
         else if (w.best >= .75) { TV.burst(cxs, cys, 20, { colors: ['#ffd8a8', '#fff', '#adb5bd'], size: 12, speed: 380 }); TV.doShake(4); TV.miss(-1, cxs, cys - 100, { txt: '差一點！' }); TV.say('差一點，再試試看！'); }
         else { TV.burst(cxs, cys, 30, { colors: ['#adb5bd', '#868e96', '#5c5f66'], size: 14, speed: 500 }); TV.doShake(14); TV.audio.sfx('boom'); TV.breakCombo(-1); TV.say('差一點，再試試看！'); }
       }
-    } else { w.out += dt; if (w.out > 1.2) { I.wall = null; I.gap = 1; } }
+    } else { w.out += dt; if (w.out > (w.cn < 3 ? .9 : 1.2)) { I.wall = null; I.gap = w.cn < 3 ? .15 : 1; if (w.cn === 3 && I.cok === 3) { g.score += 3; TV.text(TV.W / 2, TV.H * .4, '💃 三步舞完成！+3', '#ffd43b', 56); TV.burst(TV.W / 2, TV.H * .45, 50, { shape: 'star', size: 12, speed: 600, life: 1.3, g: 200 }); I.st.combo = (I.st.combo || 0) + 1; } } }
     for (var i = I.spirits.length - 1; i >= 0; i--) { var s = I.spirits[i]; s.t += dt; s.s.update(dt); if (s.t > 2.2) I.spirits.splice(i, 1); }
   };
   function wallBox(w) { // draw rect for current scale
@@ -85,7 +85,7 @@
       var good = !w.done && I.match >= I.cfg.poseNeed;
       if (w.dance) {
         var im = dimg(w.ch, w.dimg), hh = b.h, pk = 1 + .12 * Math.sin(Math.min(1, w.z * 12) * Math.PI), bobd = Math.sin(TV.t * 7) * hh * .012;
-        if (im.complete && im.naturalWidth) { var dw = hh * im.naturalWidth / im.naturalHeight; c.save(); c.fillStyle = 'rgba(0,0,0,.28)'; c.beginPath(); c.ellipse(0, hh * .5, dw * .42, hh * .035, 0, 0, 7); c.fill(); c.scale(pk, pk); c.drawImage(im, -dw / 2, -hh / 2 + bobd, dw, hh); c.restore(); }
+        if (im.complete && im.naturalWidth) { var dw = hh * im.naturalWidth / im.naturalHeight; c.save(); c.fillStyle = 'rgba(0,0,0,.28)'; c.beginPath(); c.ellipse(0, hh * .5, dw * .42, hh * .035, 0, 0, 7); c.fill(); c.scale(w.fl ? -pk : pk, pk); c.drawImage(im, -dw / 2, -hh / 2 + bobd, dw, hh); c.restore(); }
         c.save(); c.lineWidth = 12; c.lineCap = 'round'; c.strokeStyle = 'rgba(255,212,59,.9)'; c.shadowColor = '#ffd43b'; c.shadowBlur = 16; c.beginPath(); c.arc(0, 0, hh * .66, -Math.PI / 2, -Math.PI / 2 + Math.PI * 2 * (1 - Math.min(w.z, 1))); c.stroke(); c.restore();
       } else if (w.kind === 'twin') {
         (I.mode === 3 ? [-1, 0, 1] : [-1, 1]).forEach(function (sd) { var ww = b.w / I.mode; c.save(); c.translate(I.mode === 3 ? sd * b.w * .33 : sd * ww * .52, 0); if (w.spr) { c.scale(Math.min(1, ww / (b.h * w.spr.ratio())), 1); w.spr.draw(c, 0, 0, b.h, { flip: w.flip }); } else c.drawImage(procWall(w.pose, 260, 520), -ww / 2, -b.h / 2, ww, b.h); c.restore(); });
@@ -108,7 +108,7 @@
         });
         if (w.z > .35) { var mw = W * .3; c.save(); c.fillStyle = 'rgba(0,0,0,.45)'; TV.rr(c, W / 2 - mw / 2, H * .92, mw, 18, 9); c.fill(); c.fillStyle = okNow ? '#69db7c' : '#ffd43b'; TV.rr(c, W / 2 - mw / 2, H * .92, Math.max(10, mw * mm), 18, 9); c.fill(); c.restore(); }
         var pn = DN[w.pose] || (TV.POSES[w.pose] ? TV.POSES[w.pose].zh : '擺姿勢');
-        var lab = w.kind === 'bridge' ? '🤝 兩個人手牽手，搭一座橋！' : w.kind === 'twin' ? '👥 一起擺出：' + pn : (I.mode >= 2 ? '👤 P' + (w.who + 1) + ' 擺出：' : '👤 你擺出：') + pn;
+        var stp = w.dance ? '舞步 ' + w.cn + '/3 · ' : ''; var lab = stp + (w.kind === 'bridge' ? '🤝 兩個人手牽手，搭一座橋！' : w.kind === 'twin' ? '👥 一起擺出：' + pn : (I.mode >= 2 ? '👤 P' + (w.who + 1) + ' 擺出：' : '👤 你擺出：') + pn);
         TV.prompt(c, lab, H * .235);
         c.save(); c.font = '800 ' + Math.round(H * .034) + 'px ' + TV.FONT; c.textAlign = 'center'; c.fillStyle = '#fff'; c.lineWidth = 6; c.strokeStyle = 'rgba(0,0,0,.6)';
         var how = '跟著舞蹈朋友擺一樣的姿勢，在圈圈合起來前！ Copy the dancer before the ring closes!'; c.strokeText(how, W / 2, H * .3, W * .92); c.fillText(how, W / 2, H * .3, W * .92); c.restore();

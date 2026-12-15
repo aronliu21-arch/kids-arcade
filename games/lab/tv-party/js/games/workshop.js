@@ -45,7 +45,7 @@
   g.hold = function () { return !!(I && I.intro > 0); };
   g.stats = function () { return I.st; };
   g.split = function () { return I.reps; }; g.splitU = '下';
-  g.tag = function () { return (I.mode >= 2 ? '👥 ' : '') + '🎁 ' + I.made + ' 個玩具 Toys'; };
+  g.tag = function () { return ''; };
   g.stars = function (score, cfg) { var T = g.target[cfg.id] * [1, 1.6, 2.2][I.mode - 1]; return score >= T ? 3 : score >= T * .6 ? 2 : 1; };
 
   function stepsFor(mode, cfg) { return mode === 2 ? 4 : mode === 3 ? 3 : (STEPS[cfg.id] || 3); }
@@ -311,8 +311,8 @@
     c.restore();
   }
 
-  /* v4.15: Gemini elf move strips (4 frames each); poseIcon stays as fallback */
-  var EL = {}; ['pump', 'wave', 'clap', 'hammer', 'reach', 'jump'].forEach(function (m) { var im = new Image(); im.onload = function () { EL[m] = im; }; im.src = 'assets/workshop2/' + m + '.webp?v=4.15'; });
+  /* v4.16: Gemini elf move strips (4 frames each); poseIcon stays as fallback */
+  var EL = {}; ['pump', 'wave', 'clap', 'hammer', 'reach', 'jump'].forEach(function (m) { var im = new Image(); im.onload = function () { EL[m] = im; }; im.src = 'assets/workshop2/' + m + '.webp?v=4.16'; });
   function elfDemo(c, mv, x, y, S, t, col) { var im = EL[mv]; if (!im) { poseIcon(c, mv, x, y, S, t, col); return; } var cw = im.width / 4, h = S * 1.15, dw = cw * h / im.height, fr = Math.floor(t * 6) % 4; c.drawImage(im, fr * cw, 0, cw, im.height, x - dw / 2, y + S * .5 - h, dw, h); }
   function ticket(c, cx, y, w, h, t, i, U) {
     var two = I.mode >= 2; c.save(); c.translate(cx, y); c.fillStyle = '#fff6dd'; rect(c, -w / 2, -h / 2, w, h, h * .18, '#fff6dd', 4); c.strokeStyle = two ? PCOL[i] : '#c28a4f'; c.lineWidth = 5; c.stroke();
@@ -357,8 +357,9 @@
     // stations
     L0.st.forEach(function (x, s) { var busy = I.toys.some(function (t) { return active(t) && t.s === s && t.state === 'build'; }); c.save(); c.globalAlpha = busy ? 1 : .55; rect(c, x - U * .1, belt - U * .035, U * .2, U * .05, 8, busy ? '#69db7c' : '#868e96', 3); c.restore(); });
     sleigh(c, L0.sx, L0.sy, U * .3, I.sleigh, time);
+    c.save(); c.font = '900 ' + Math.round(U * .06) + 'px ' + TV.FONT; c.textAlign = 'center'; c.textBaseline = 'middle'; c.lineJoin = 'round'; c.lineWidth = 7; c.strokeStyle = 'rgba(0,0,0,.7)'; c.fillStyle = '#ffd43b'; var tt = '🎁 ' + I.made; c.strokeText(tt, L0.sx, L0.sy - U * .3); c.fillText(tt, L0.sx, L0.sy - U * .3); c.restore();
     // elves
-    for (var e = 0; e < I.mode; e++) { var E = I.elf[e], wt = workToy(e); if (E.x == null) continue; var ex = E.x - U * .13; elf(c, ex, belt - U * .03, U * .28, PCOL[e], E.hop, time + e, !!wt && E.hop > 0);
+    for (var e = 0; e < I.mode; e++) { var E = I.elf[e], wt = workToy(e); if (E.x == null) continue; var ex = E.x - U * .13; elf(c, ex, belt - U * .03, U * .21, PCOL[e], E.hop, time + e, !!wt && E.hop > 0);
       var lt = laneToy(e); if (lt && lt.state === 'build') { } }
     // toys
     I.toys.forEach(function (t) {
@@ -377,9 +378,6 @@
       c.save(); c.translate(pcx, hy + bob); rect(c, -U * .1, -U * .05, U * .2, U * .08, U * .04, col, 3); c.fillStyle = '#222'; c.textAlign = 'center'; c.textBaseline = 'middle'; c.font = '900 ' + Math.round(U * .055) + 'px ' + TV.FONT; c.fillText(nm + ' 👇', 0, -U * .008); c.restore();
       if (!wt2 || wt2.state !== 'build') continue;
       var stp = wt2.steps[wt2.s], mv = MV[stp[2]], E2 = I.elf[m], ex2 = (E2 && E2.x != null ? E2.x : wt2.x) - U * .13, pulse = 1 + Math.sin(time * 6) * .05 + I.flash[m] * .2;
-      /* line: this player -> the elf they control */
-      c.save(); c.strokeStyle = col; c.lineWidth = 6; c.setLineDash([12, 10]); c.lineDashOffset = -time * 40; c.beginPath(); c.moveTo(pcx, hy + 30); c.quadraticCurveTo((pcx + ex2) / 2, H * .5, ex2, belt - U * .3); c.stroke(); c.setLineDash([]); c.restore();
-      var fx2 = Math.max(U * .16, ex2); rect(c, fx2 - U * .15, belt - U * .36, U * .3, U * .07, U * .035, col, 3); c.save(); c.fillStyle = '#222'; c.textAlign = 'center'; c.textBaseline = 'middle'; c.font = '900 ' + Math.round(U * .045) + 'px ' + TV.FONT; c.fillText(nm + ' 小精靈', fx2, belt - U * .325); c.restore();
     }
     // tickets + move panels
     var two = I.mode >= 2, tw = I.mode === 3 ? Math.min(W * .31, U * .95) : two ? Math.min(W * .46, U * 1.35) : Math.min(W * .84, U * 1.3), th = tw * (W < H ? .27 : .17) * .85, ty = H * .13 + th / 2 + 6, pw = I.mode === 3 ? Math.min(W * .31, U * .95) : two ? Math.min(W * .46, U * 1.35) : Math.min(W * .84, U * 1.5), ph = U * .24, py = H * .86;
@@ -403,17 +401,13 @@
   function guide(c) {
     var W = TV.W, H = TV.H;
     for (var i = 0; i < I.mode; i++) {
-      var p = TV.players[i], t = workToy(i); if (!p.present || !t || !p.hip) continue; var st = t.steps[t.s], mv = st[2], k = Math.max(60, p.sh), col = PCOL[i], cx = p.cx, sy = p.shy || p.hip.y - k * 1.6, dir = cx < W / 2 ? 1 : -1, r = Math.min(H * .07, k * .45);
+      var p = TV.players[i], t = workToy(i); if (!p.present || !t || !p.hip) continue; var st = t.steps[t.s], mv = st[2], k = Math.max(60, p.sh), col = PCOL[i], cx = p.cx, sy = p.shy || p.hip.y - k * 1.6, dir = I.mode > 1 && i === 0 ? -1 : I.mode > 1 && i === I.mode - 1 ? 1 : cx < W / 2 ? 1 : -1, r = Math.min(H * .07, k * .45);
       if (mv === 'reach') ringAt(c, cx + dir * k * 1.9, sy + k * .2, r, '✋ 手伸到這裡 ' + st[3], col);
       else if (mv === 'hammer') { ringAt(c, cx + dir * k * .5, sy - k * 1.1, r, '🔨 舉高', col); arrowDown(c, cx + dir * k * .5, sy - k * .5, sy + k * .9, col); }
       else if (mv === 'wave') ringAt(c, cx + dir * k * 1.0, sy - k * .6, r, '👋 左右揮', col);
       else if (mv === 'clap') ringAt(c, cx, sy + k * .35, r, '👏 雙手拍這裡', col);
       else if (mv === 'pump') { ringAt(c, cx, sy - k * 1.1, r, '🙌 手舉高', col); ringAt(c, cx, p.hip.y - k * .2, r * .8, '', col); }
       else if (mv === 'jump') { c.save(); c.strokeStyle = col; c.lineWidth = 8; c.setLineDash([22, 14]); c.lineDashOffset = -TV.t * 50; c.beginPath(); c.moveTo(cx - k * 1.3, p.hip.y - k * .7); c.lineTo(cx + k * 1.3, p.hip.y - k * .7); c.stroke(); c.setLineDash([]); c.font = '900 ' + Math.round(H * .036) + 'px ' + TV.FONT; c.textAlign = 'center'; c.lineWidth = 6; c.strokeStyle = 'rgba(0,0,0,.7)'; c.fillStyle = '#fff'; c.strokeText('⬆ 跳過這條線', cx, p.hip.y - k * .7 - H * .03); c.fillText('⬆ 跳過這條線', cx, p.hip.y - k * .7 - H * .03); c.restore(); }
-      var S = Math.min(H * .22, W * .16), dx = Math.max(S * .6, Math.min(W - S * .6, cx - dir * Math.max(k * 2.2, S * .9))), dy = H * .47;
-      c.save(); c.fillStyle = 'rgba(10,15,50,.55)'; rect(c, dx - S * .55, dy - S * .62, S * 1.1, S * 1.4, 22, 'rgba(10,15,50,.55)', 0); c.strokeStyle = col; c.lineWidth = 5; c.stroke();
-      elfDemo(c, mv, dx, dy, S * 1.1, TV.t, col);
-      c.font = '900 ' + Math.round(H * .034) + 'px ' + TV.FONT; c.textAlign = 'center'; c.textBaseline = 'middle'; c.lineWidth = 6; c.strokeStyle = 'rgba(0,0,0,.7)'; c.fillStyle = '#ffd43b'; var lb = '▶ 照著做 Copy me'; c.strokeText(lb, dx, dy + S * .66); c.fillText(lb, dx, dy + S * .66); c.restore();
     }
   }
   var draw0 = g.draw; g.draw = function (c) { draw0(c); if (I.intro <= 0) guide(c); };
