@@ -203,9 +203,9 @@ button.handTarget{outline:4px solid #ffe066;outline-offset:3px}
 </div>
 
 <button class="alt" id="handToggle" type="button" hidden>✋ 手勢選單 · Hand controls</button>
-<div id="handHint" hidden>放下手，再舉手停住選擇；也可點滑鼠<br>Lower, raise and hold to select, or click.</div>
+<div id="handHint" hidden>舉一隻手，停在按鈕上；選完放下手<br>Raise one hand and hold over a button. Lower it after selecting.</div>
 <div id="handCursor" aria-hidden="true" hidden>✋</div>
-<div id="kaVer" data-v="5.31" data-d="2026-12-14">v5.31 · 2026-12-14</div>
+<div id="kaVer" data-v="5.32" data-d="2026-12-14">v5.32 · 2026-12-14</div>
 <script>(function(){var e=document.getElementById('kaVer');function go(){setTimeout(function(){if(e)e.style.display='none';},400);removeEventListener('pointerdown',go,true);}addEventListener('pointerdown',go,true);})();</script>
 <script src="../../../kit.js"></script>
 <script src="../../../voice.js"></script>
@@ -404,12 +404,18 @@ function tabVoice(k){
 function sfx(n){if(!S.muted)try{KAKit.sfx(n);}catch(e){}}
 
 
-var handMenu={arm:0,last:0,id:"",at:0,x:null,y:null,screen:"",busy:false,roundCamera:false,auto:true,request:0,loading:null,generation:0};
-var MENU_HOLD=1050;
+var handMenu={last:0,id:"",dwell:0,x:null,y:null,screen:"",owner:null,side:-1,locked:false,lowered:0,busy:false,roundCamera:false,auto:true,request:0,loading:null,generation:0};
+var MENU_HOLD=800, MENU_GRACE=260;
 function handReset(){
-  if(handMenu.id){var old=$(handMenu.id);if(old)old.classList.remove("handTarget");}
-  handMenu.arm=0;handMenu.last=0;handMenu.id="";handMenu.at=0;handMenu.x=null;handMenu.y=null;
+  setHandTarget("");
+  handMenu.last=0;handMenu.x=null;handMenu.y=null;handMenu.owner=null;handMenu.side=-1;
   $("handCursor").hidden=true;
+}
+function setHandTarget(id){
+  if(handMenu.id===id)return;
+  if(handMenu.id)$(handMenu.id).classList.remove("handTarget");
+  handMenu.id=id;handMenu.dwell=0;
+  if(id)$(id).classList.add("handTarget");
 }
 function handUI(){
   var menu=S.mode==="idle"||S.mode==="end", on=menu&&S.camOK;
@@ -418,47 +424,84 @@ function handUI(){
   var label=handMenu.busy?"取消攝影機 · Cancel camera":on?"關攝影機 · Camera off":"✋ 手勢選單 · Hand controls";
   if($("handToggle").textContent!==label)$("handToggle").textContent=label;
   $("handHint").hidden=!on;
-  if(!on||(handMenu.last&&performance.now()-handMenu.last>230))handReset();
+  if(!on||(handMenu.last&&performance.now()-handMenu.last>MENU_GRACE))handReset();
+}
+function menuPeople(raw){
+  function seen(q,confidence){return q&&(q.visibility??1)>=confidence&&Number.isFinite(q.x)&&Number.isFinite(q.y);}
+  return raw.flatMap(function(p){
+    var l=p[11],r=p[12];
+    if(!seen(l,.40)||!seen(r,.40))return [];
+    var x=(l.x+r.x)/2,y=(l.y+r.y)/2,sw=Math.max(.045,Math.abs(l.x-r.x));
+    var hips=[p[23],p[24]].filter(function(q){return seen(q,.45);});
+    var torso=hips.length?hips.reduce(function(sum,q){return sum+q.y;},0)/hips.length-y:sw*1.55;
+    torso=Math.max(.10,sw*.9,torso);
+    return [{x:x,y:y,sw:sw,torso:torso,hands:[p[15],p[16]].map(function(q){
+      return seen(q,.44)&&q.x>=0&&q.x<=1&&q.y>=0&&q.y<=1?q:null;
+    })}];
+  });
+}
+function menuButton(x,y){
+  var allowed=S.mode==="end"?["again","nextStage","gameMenu","home","handToggle"]:["goOne","goBat","goThree","goSolo","handToggle","levelJump"];
+  var best=null,nearest=Infinity;
+  allowed.forEach(function(id){
+    var b=$(id);
+    if(!b||b.hidden||b.disabled)return;
+    var r=b.getBoundingClientRect();
+    if(!r.width||!r.height)return;
+    var dx=Math.max(r.left-x,0,x-r.right),dy=Math.max(r.top-y,0,y-r.bottom),d=Math.hypot(dx,dy);
+    var margin=Math.min(22,Math.max(12,Math.min(W,H)*.033));
+    if(id===handMenu.id&&d<=margin+10){best=b;nearest=-1;return;}
+    if(d<=margin&&d<nearest){best=b;nearest=d;}
+  });
+  return best;
 }
 function handMenuFrame(raw,now){
   if(!S.camOK||handMenu.busy){handReset();return;}
   if(S.mode!==handMenu.screen){handReset();handMenu.screen=S.mode;}
-  var p=raw[0], wrist=null, reach=-Infinity, low=false;
-  if(p)for(var i=0;i<2;i++){
-    var w=p[15+i],s=p[11+i];
-    if(w&&s&&(w.visibility??1)>.55&&(s.visibility??1)>.5&&w.x>=0&&w.x<=1&&w.y>=0&&w.y<=1){
-      var dy=s.y+.025-w.y;if(dy>.025&&dy>reach){reach=dy;wrist=w;}else if(dy<-.035)low=true;
-    }
+  var people=menuPeople(raw),owner=handMenu.owner,person=null;
+  if(owner){
+    var best=.22;
+    people.forEach(function(p){
+      var d=Math.hypot(p.x-owner.x,p.y-owner.y)+Math.abs(p.sw-owner.sw);
+      if(d<best){person=p;best=d;}
+    });
+    if(!person&&now-handMenu.last<=MENU_GRACE)return;
+    if(!person)handReset();
   }
-  if(!wrist){if(handMenu.last)handReset();if(low){if(!handMenu.arm)handMenu.arm=now;}else handMenu.arm=0;return;}
-  if(!handMenu.arm||now-handMenu.arm<180)return;
-  handMenu.last=now;
-  var sl=p[11],sr=p[12], both=sl&&sr&&(sl.visibility??1)>.5&&(sr.visibility??1)>.5;
-  var spread=both?Math.abs(sl.x-sr.x):.13;
-  var middle=both?(sl.x+sr.x)/2:.5;
-  var shoulder=both?(sl.y+sr.y)/2:(p[11]||p[12]).y;
-  var width=Math.max(.19,spread*1.62),height=Math.max(.22,spread*1.82);
-  var x=Math.max(0,Math.min(W-1,(.5+(middle-wrist.x)/(2*width))*W));
-  var y=Math.max(0,Math.min(H-1,((wrist.y-shoulder+.036)/height+1)*H));
-  handMenu.x=handMenu.x===null?x:handMenu.x+(x-handMenu.x)*.45;
-  handMenu.y=handMenu.y===null?y:handMenu.y+(y-handMenu.y)*.45;
-  var cur=$("handCursor"), node=document.elementFromPoint(handMenu.x,handMenu.y);
-  var b=node&&node.closest("button"), allowed=S.mode==="end"?["again","nextStage","gameMenu","home","handToggle"]:["goOne","goBat","goThree","goSolo","handToggle","levelJump"];
-  var candidate=b&&!b.hidden&&!b.disabled&&allowed.includes(b.id)?b:null;
-  var held=handMenu.id?$(handMenu.id):null;
-  if(!candidate&&held&&!held.hidden&&!held.disabled){var r=held.getBoundingClientRect();if(handMenu.x>=r.left-10&&handMenu.x<=r.right+10&&handMenu.y>=r.top-10&&handMenu.y<=r.bottom+10)candidate=held;}
-  b=candidate;
-  var id=b?b.id:"";
-  if(id!==handMenu.id){
-    var old=$(handMenu.id);if(old)old.classList.remove("handTarget");
-    handMenu.id=id;handMenu.at=now;if(id)b.classList.add("handTarget");
+  if(!person)person=people.find(function(p){return p.hands.some(function(w){return w&&w.y<=p.y+p.torso*.12;});})||people[0];
+  if(!person)return;
+  if(handMenu.locked){
+    var lower=person.hands.some(Boolean)&&person.hands.every(function(w){return !w||w.y>person.y+person.torso*.22;});
+    if(!lower){handMenu.lowered=0;return;}
+    if(!handMenu.lowered)handMenu.lowered=now;
+    if(now-handMenu.lowered>=140){handMenu.locked=false;handMenu.lowered=0;}
+    return;
   }
-  var pct=id?Math.min(1,(now-handMenu.at)/MENU_HOLD):0;
+  var side=handMenu.side;
+  if(side<0){
+    side=person.hands[0]&&(!person.hands[1]||person.hands[0].y<=person.hands[1].y)?0:1;
+  }
+  var wrist=person.hands[side];
+  if(!wrist||wrist.y>person.y+person.torso*.12){
+    if(handMenu.last&&now-handMenu.last>MENU_GRACE)handReset();
+    return;
+  }
+  var delta=handMenu.last?Math.min(75,now-handMenu.last):0;
+  if(handMenu.last&&now-handMenu.last>120)delta=0;
+  handMenu.owner=person;handMenu.side=side;handMenu.last=now;
+  var x=Math.max(0,Math.min(W-1,(.5+(person.x-wrist.x)/Math.max(.18,person.sw*2.6))*W));
+  var y=Math.max(0,Math.min(H-1,(.83+(wrist.y-person.y)/(person.torso*.94))*H));
+  handMenu.x=handMenu.x===null?x:handMenu.x+(x-handMenu.x)*.33;
+  handMenu.y=handMenu.y===null?y:handMenu.y+(y-handMenu.y)*.33;
+  var b=menuButton(handMenu.x,handMenu.y),id=b?b.id:"",same=id===handMenu.id;
+  setHandTarget(id);
+  if(id&&same)handMenu.dwell+=delta;
+  var pct=id?Math.min(1,handMenu.dwell/MENU_HOLD):0;
+  var cur=$("handCursor");
   cur.hidden=false;cur.style.left=handMenu.x+"px";cur.style.top=handMenu.y+"px";
   cur.style.setProperty("--fill",pct*360+"deg");
-  if(pct>=1){handReset();b.click();}
+  if(pct>=1){handReset();handMenu.locked=true;b.click();}
 }
-
 // ---------- camera + pose + body mask ----------
 async function startCamera(generation){
   status("Loading camera… 載入攝影機…");
