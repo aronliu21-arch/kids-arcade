@@ -86,6 +86,7 @@ Add a dated line under the right game when the user decides something. Do not fi
 
 ## Ninja Move Party (games/lab/move-party)
 
+- Spell Battle (2026-12-14): approved Block and Counter, spell combos, a hero action with a random player, summon roles, and surprise objectives.
 - Spell Battle (2026-12-13): use health-bar option B, five segments with a count.
 - Spell Battle (2026-12-13): each player gets five maximum hearts.
 - Spell Battle (2026-12-13): make the hands-beside-face revive work and put each 3P health bar close to its player.

@@ -3,6 +3,11 @@
 Format: `YYYY-MM-DD | AI | game (folder) | version | what changed | tested how`
 Entries before 2026-12-08 are a rough reconstruction from Claude chat summaries; the current versions are in GAMES.md and the exact history is in `git log`.
 
+## 2026-12-14 · Spell Battle v5.28 · Codex
+
+- Added Block and Counter, a randomly selected active armor-break hero, Frostfire and Storm combos, five animal summon roles, and a timed three-star team bonus.
+- Simulated hero selection, combo damage, summon roles, bonus hearts, and drawing at four viewport dimensions. Real camera tests remain open.
+
 ## 2026-12-14 · TV Party v4.12 · Claude
 
 - Phase 1 of the user's six-game feedback list. Intro card before Kitchen, Dance, Dragon, Bubbles and Workshop: what to do first and how to score (Sports keeps its own intro). Tap to skip; skipped in demo mode.
