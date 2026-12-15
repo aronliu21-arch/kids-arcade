@@ -3,6 +3,10 @@
 Format: `YYYY-MM-DD | AI | game (folder) | version | what changed | tested how`
 Entries before 2026-12-08 are a rough reconstruction from Claude chat summaries; the current versions are in GAMES.md and the exact history is in `git log`.
 
+## 2026-12-14 · Spell Battle v5.34 · Codex
+
+- Added held boss windups, sharper landing effects, damped shaking and distinct original music for each arena and boss form. Verified score selection, mute and impact timing in simulation.
+
 ## 2026-12-14 · Spell Battle v5.33 · Codex
 
 - Added Quartz Ram and Frost Lantern to the Crystal Sanctum roster. Upgraded the boss attacks with a descending fist, lane beams, crystal eruptions, and two-heart impacts. Added typed wards with visible spell and combo counters.

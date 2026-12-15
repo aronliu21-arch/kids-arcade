@@ -211,3 +211,5 @@ Append one line per request: `date | AI | game | request | outcome/version`. Dat
 - 2026-12-14 · Spell Battle: improve hand tracking and selection on the menu.
 
 - 2026-12-14 · Spell Battle: add two Level 2 enemies and make Level 2 boss attacks stronger, clearer, and gated by specific spells or combos.
+
+- 2026-12-14 · Spell Battle: improve attack anticipation, suspension, impact and shake, and give each level and boss different music.

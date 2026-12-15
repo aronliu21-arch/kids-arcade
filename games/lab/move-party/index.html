@@ -205,7 +205,7 @@ button.handTarget{outline:4px solid #ffe066;outline-offset:3px}
 <button class="alt" id="handToggle" type="button" hidden>✋ 手勢選單 · Hand controls</button>
 <div id="handHint" hidden>舉一隻手，停在按鈕上；選完放下手<br>Raise one hand and hold over a button. Lower it after selecting.</div>
 <div id="handCursor" aria-hidden="true" hidden>✋</div>
-<div id="kaVer" data-v="5.33" data-d="2026-12-14">v5.33 · 2026-12-14</div>
+<div id="kaVer" data-v="5.34" data-d="2026-12-14">v5.34 · 2026-12-14</div>
 <script>(function(){var e=document.getElementById('kaVer');function go(){setTimeout(function(){if(e)e.style.display='none';},400);removeEventListener('pointerdown',go,true);}addEventListener('pointerdown',go,true);})();</script>
 <script src="../../../kit.js"></script>
 <script src="../../../voice.js"></script>
@@ -304,37 +304,64 @@ function copyReport(btn,txt){
 }
 
 // ---------- music (tiny synth loop, starts on the first tap) ----------
-var mus={on:false,step:0,tm:null};
 function ctxA(){try{return KAKit.ac();}catch(e){return null;}}
 function tone(f,d,type,v){var a=ctxA();if(!a||S.muted)return;var o=a.createOscillator(),g=a.createGain(),t=a.currentTime;o.type=type;o.frequency.value=f;g.gain.setValueAtTime(v,t);g.gain.exponentialRampToValueAtTime(.001,t+d);o.connect(g);g.connect(a.destination);o.start(t);o.stop(t+d);}
-var BASS=[110,110,147,147,131,131,98,98],LEAD=[440,0,523,0,587,523,0,440];
-function musicStart(){if(mus.on)return;mus.on=true;mus.tm=setInterval(function(){if(S.mode!=="play")return;var i=mus.step++%8;tone(BASS[i],.22,"triangle",.12);if(LEAD[i])tone(LEAD[i],.14,"square",.04);},240);}
+function musicStart(){if(!bm.tm)bm.tm=setInterval(bmTick,35);}
 // ----- v3.2 spell sounds + effects -----
 function nz(a,d){var n=Math.floor(a.sampleRate*d),b=a.createBuffer(1,n,a.sampleRate),o=b.getChannelData(0);for(var i=0;i<n;i++)o[i]=Math.random()*2-1;return b;}
 function snNoise(d,f0,f1,v,type,q,dl){var a=ctxA();if(!a||S.muted)return;var t=a.currentTime+(dl||0),src=a.createBufferSource();src.buffer=nz(a,d);var f=a.createBiquadFilter();f.type=type;f.Q.value=q||1;f.frequency.setValueAtTime(f0,t);f.frequency.exponentialRampToValueAtTime(Math.max(20,f1),t+d);var g=a.createGain();g.gain.setValueAtTime(0.0001,t);g.gain.exponentialRampToValueAtTime(v,t+Math.min(.04,d/3));g.gain.exponentialRampToValueAtTime(0.0001,t+d);src.connect(f);f.connect(g);g.connect(a.destination);src.start(t);}
 function snTone(f0,f1,d,type,v,dl){var a=ctxA();if(!a||S.muted)return;var t=a.currentTime+(dl||0),o=a.createOscillator(),g=a.createGain();o.type=type;o.frequency.setValueAtTime(f0,t);o.frequency.exponentialRampToValueAtTime(Math.max(20,f1),t+d);g.gain.setValueAtTime(v,t);g.gain.exponentialRampToValueAtTime(0.0001,t+d);o.connect(g);g.connect(a.destination);o.start(t);o.stop(t+d+.02);}
 // ---------- boss music A: taiko + minor-pentatonic flute (Web Audio, no files) ----------
-var bm={tm:null,next:0,step:0,g:null};
+var bm={tm:null,next:0,step:0,g:null,theme:""};
 function bmOut(a){if(!bm.g||bm.g.context!==a){bm.g=a.createGain();bm.g.gain.value=.55;bm.g.connect(a.destination);}return bm.g;}
 function bmDrum(a,t,f,v,len){len=len||.36;var o=a.createOscillator(),g=a.createGain();o.type="sine";o.frequency.setValueAtTime(f*2.3,t);o.frequency.exponentialRampToValueAtTime(f,t+.09);g.gain.setValueAtTime(v,t);g.gain.exponentialRampToValueAtTime(.001,t+len);o.connect(g);g.connect(bmOut(a));o.start(t);o.stop(t+len+.02);
   var n=a.createBufferSource();n.buffer=nz(a,.08);var fl=a.createBiquadFilter();fl.type="lowpass";fl.frequency.value=1000;var g2=a.createGain();g2.gain.setValueAtTime(v*.45,t);g2.gain.exponentialRampToValueAtTime(.001,t+.07);n.connect(fl);fl.connect(g2);g2.connect(bmOut(a));n.start(t);}
 function bmKa(a,t,v){var n=a.createBufferSource();n.buffer=nz(a,.06);var fl=a.createBiquadFilter();fl.type="bandpass";fl.frequency.value=2200;fl.Q.value=1.2;var g=a.createGain();g.gain.setValueAtTime(v,t);g.gain.exponentialRampToValueAtTime(.001,t+.05);n.connect(fl);fl.connect(g);g.connect(bmOut(a));n.start(t);}
 function bmShake(a,t,v){var n=a.createBufferSource();n.buffer=nz(a,.04);var fl=a.createBiquadFilter();fl.type="highpass";fl.frequency.value=6000;var g=a.createGain();g.gain.setValueAtTime(v,t);g.gain.exponentialRampToValueAtTime(.001,t+.035);n.connect(fl);fl.connect(g);g.connect(bmOut(a));n.start(t);}
 function bmGong(a,t){[[98,.22],[147,.14],[196.8,.12],[261,.08],[392.5,.05]].forEach(function(p){var o=a.createOscillator(),g=a.createGain();o.type="sine";o.frequency.value=p[0];g.gain.setValueAtTime(0.001,t);g.gain.linearRampToValueAtTime(p[1],t+.02);g.gain.exponentialRampToValueAtTime(.001,t+2.4);o.connect(g);g.connect(bmOut(a));o.start(t);o.stop(t+2.5);});bmDrum(a,t,50,.7,.6);}
-function bmFlute(a,t,f,d,v,wave){var o=a.createOscillator(),l=a.createOscillator(),lg=a.createGain(),g=a.createGain();o.type=wave||"sine";o.frequency.value=f;l.frequency.value=5.4;lg.gain.value=f*.007;l.connect(lg);lg.connect(o.frequency);g.gain.setValueAtTime(0.001,t);g.gain.linearRampToValueAtTime(v,t+.05);g.gain.setValueAtTime(v,t+Math.max(.06,d-.12));g.gain.exponentialRampToValueAtTime(.001,t+d);o.connect(g);g.connect(bmOut(a));o.start(t);l.start(t);o.stop(t+d+.02);l.stop(t+d+.02);
-  var n=a.createBufferSource();n.buffer=nz(a,.12);var fl=a.createBiquadFilter();fl.type="bandpass";fl.frequency.value=f*2;fl.Q.value=3;var g2=a.createGain();g2.gain.setValueAtTime(v*.5,t);g2.gain.exponentialRampToValueAtTime(.001,t+.1);n.connect(fl);fl.connect(g2);g2.connect(bmOut(a));n.start(t);}
-var BM_R=[[0,440,3],[4,523.25,2],[6,587.33,2],[8,659.25,4],[12,587.33,2],[14,523.25,2],[16,440,3],[20,523.25,2],[22,587.33,2],[24,783.99,4],[28,659.25,2],[30,587.33,2]];
-function bmTick(){var B=S.bt,a=ctxA();if(!B||B.ph!=="boss"||!a){clearInterval(bm.tm);bm.tm=null;return;}
-  if(S.muted){bm.next=Math.max(bm.next,a.currentTime+.05);return;}
-  var ang=!!(B.boss&&B.boss.angry),sd=60/(ang?126:100)/4;
-  while(bm.next<a.currentTime+.18){var t=bm.next,s32=bm.step%32,s16=bm.step%16;
-    if(s16===0)bmDrum(a,t,55,.95);else if(s16===6||s16===8||s16===12)bmDrum(a,t,72,.65);
-    if(s16===3||s16===10||s16===14)bmKa(a,t,.34);
-    if(ang){if(s16===2||s16===4||s16===10)bmDrum(a,t,80,.45,.25);if(s16%2===0)bmShake(a,t,.12);}
-    if(s32===0){var dr=a.createOscillator(),dg=a.createGain(),df=a.createBiquadFilter();dr.type="sawtooth";dr.frequency.value=ang?123.5:110;df.type="lowpass";df.frequency.value=260;dg.gain.setValueAtTime(0.001,t);dg.gain.linearRampToValueAtTime(.07,t+.4);dg.gain.setValueAtTime(.07,t+32*sd-.3);dg.gain.linearRampToValueAtTime(.001,t+32*sd);dr.connect(df);df.connect(dg);dg.connect(bmOut(a));dr.start(t);dr.stop(t+32*sd+.05);}
-    BM_R.forEach(function(n){if(n[0]===s32){bmFlute(a,t,n[1],n[2]*sd*.95,.2,"sine");if(ang)bmFlute(a,t,n[1]*2,n[2]*sd*.9,.09,"triangle");}});
-    bm.next+=sd;bm.step++;}}
-function musBoss(){try{var a=ctxA();if(!a)return;if(a.resume)a.resume();bm.next=a.currentTime+.08;bm.step=0;if(bm.tm)clearInterval(bm.tm);bm.tm=setInterval(bmTick,30);}catch(e){}}
+// Original short scores, in MIDI pitches. Zero denotes a rest.
+var BATTLE_MUSIC={
+  dojo:{tempo:96,bass:[45,45,48,48,43,43,40,40],lead:[69,0,72,74,0,72,67,0,64,0,67,69,72,0,67,0],voice:"triangle",drums:[0,8],kick:53},
+  sanctum:{tempo:112,bass:[50,57,53,60,46,53,48,55],lead:[74,81,77,84,79,0,77,72,70,77,74,84,72,79,76,0],voice:"sine",drums:[0,10],kick:62,bells:true},
+  hornflame:{tempo:112,bass:[33,33,36,31,33,36,38,40],lead:[69,0,0,72,74,0,76,0,72,0,0,74,79,0,76,74],voice:"sine",drums:[0,6,8,12],kick:52},
+  golem:{tempo:84,bass:[31,31,30,31,27,27,29,30],lead:[55,0,62,0,58,0,0,54,55,0,63,0,62,0,54,0],voice:"triangle",drums:[0,3,8,11,14],kick:43},
+  aurora:{tempo:142,bass:[38,38,41,36,34,34,36,37],lead:[74,77,81,84,82,79,77,73,74,77,81,86,84,82,77,73],voice:"triangle",drums:[0,4,6,8,12,14],kick:58,bells:true},
+  thunder:{tempo:116,bass:[36,36,41,41,38,38,43,43],lead:[72,76,79,0,81,79,76,0,74,77,81,84,79,0,77,0],voice:"sine",drums:[0,8,12],kick:65}
+};
+function battleTheme(B,mode){
+  if(!B||mode!=="play")return "";
+  if(B.ph==="boss"&&B.boss){
+    return B.solo?"thunder":B.boss.crystalBoss===1?"golem":B.boss.crystalBoss===2?"aurora":"hornflame";
+  }
+  return B.ph==="wave"||B.ph==="intro"?(B.level===2?"sanctum":"dojo"):"";
+}
+function bmNote(a,t,pitch,length,volume,type){
+  var o=a.createOscillator(),g=a.createGain();
+  o.type=type;o.frequency.value=440*Math.pow(2,(pitch-69)/12);
+  g.gain.setValueAtTime(.001,t);g.gain.linearRampToValueAtTime(volume,t+.012);
+  g.gain.exponentialRampToValueAtTime(.001,t+length);
+  o.connect(g);g.connect(bmOut(a));o.start(t);o.stop(t+length+.02);
+}
+function bmTick(){
+  var B=S.bt,theme=battleTheme(B,S.mode),a=theme&&!S.muted?ctxA():null;
+  if(!a||a.state==="suspended"||a.state==="closed"){bm.theme="";return;}
+  var score=BATTLE_MUSIC[theme];
+  if(bm.theme!==theme||bm.next<a.currentTime-.15){
+    bm.theme=theme;bm.next=a.currentTime+.03;bm.step=0;
+  }
+  var boss=B.ph==="boss",sd=30/(score.tempo+(boss&&B.boss.angry?10:0));
+  while(bm.next<a.currentTime+.10){
+    var t=bm.next,i=bm.step%16,lead=score.lead[i],duck=B.blast?.48:1;
+    if(i%2===0)bmNote(a,t,score.bass[i/2],sd*1.65,.12*duck,boss?"triangle":"sine");
+    if(lead)bmNote(a,t,lead,sd*(score.bells?1.5:.75),.10*duck,score.voice);
+    if(score.bells&&lead&&i%4===0)bmNote(a,t,lead+12,sd*.68,.032*duck,"sine");
+    if(score.drums.includes(i))bmDrum(a,t,score.kick,(boss?.55:.20)*duck,.28);
+    if(boss&&i%4===2)bmKa(a,t,.19*duck);
+    if(theme==="aurora"&&i%2)bmShake(a,t,.09*duck);
+    bm.step++;bm.next+=sd;
+  }
+}
+function musBoss(){musicStart();}
 function spSnd(k){if(S.muted)return;try{
   if(k==="fire"){snNoise(.45,300,2200,.35,"bandpass",2);snTone(140,45,.35,"sine",.5);snTone(500,200,.2,"sawtooth",.08);snTone(220,880,.3,"sawtooth",.07,.02);[.08,.15,.22,.3].forEach(function(d){snNoise(.05,4000,1500,.18,"highpass",1,d);});snTone(70,30,.55,"sine",.5,.05);}
   else if(k==="fireHit"){snNoise(.4,1800,150,.5,"lowpass",1);snTone(110,35,.4,"sine",.6);snTone(900,300,.12,"square",.07);}
@@ -1438,6 +1465,26 @@ function heroPunch(B,si){
   return true;
 }
 var ENRAGED_BLAST_WINDUP=2.5, ENRAGED_RECOVERY=4.8, ENRAGED_ORB_DELAY=2.1;
+var BOSS_REDUCED_MOTION=matchMedia("(prefers-reduced-motion: reduce)").matches;
+function bossWindup(progress){
+  var p=Math.max(0,Math.min(1,progress));
+  var lift=1-Math.pow(1-Math.min(1,p/.52),3);
+  var drop=Math.pow(Math.max(0,(p-.78)/(1-.78)),2);
+  return {lift:lift,drop:drop,hover:lift*(1-drop)};
+}
+function bossImpact(x,y,power,kind){
+  S.bossShake=Math.max(S.bossShake||0,BOSS_REDUCED_MOTION?.10:power);
+  S.flash=Math.max(S.flash,BOSS_REDUCED_MOTION?.12:.31);
+  var size=Math.min(W,H);
+  ring(x,y,kind==="aurora"?"232,165,255":"178,227,255",size*(.28+power*.17),.46,12);
+  try{
+    var a=ctxA();
+    if(a&&!S.muted){
+      bmDrum(a,a.currentTime+.012,kind==="golem"?44:kind==="aurora"?56:51,.68,.34);
+      if(kind==="aurora")bmKa(a,a.currentTime+.04,.24);
+    }
+  }catch(err){}
+}
 function updateLevelOneBoss(B,e,dt){
   if(B.blast){
     B.blast.t+=dt;
@@ -1446,7 +1493,7 @@ function updateLevelOneBoss(B,e,dt){
     var blocked=targets.length&&targets.every(function(s){return s.shield;});
     B.sl.forEach(function(s,si){if(!s.ko&&isPres(s))hurt(si,s.x,s.y,"boss");});
     B.blast=null;B.bossT=e.angry?ENRAGED_RECOVERY:4.6;B.aimT=ENRAGED_ORB_DELAY;
-    S.shake=.5;e.st="atk";e.stT=.55;
+    bossImpact(e.x,H*.79,.7,"hornflame");e.st="atk";e.stT=.55;
     ring(e.x,e.y,"255,80,60",Math.max(W,H)*.7,.6,18);
     if(blocked)startCounter(B,3.5);
     return;
@@ -1510,7 +1557,7 @@ function updateCrystalBoss(B,e,dt){
     });
     var impactX=grid.x+grid.width*(attack.lane+.5);
     spellEffect("crystalStrike",impactX,H*.83,.75,{radius:grid.width*.42,dragon:true});
-    fxp(impactX,H*.78,"#e5b0ff",30,630,10,.8,220);S.shake=.65;
+    fxp(impactX,H*.78,"#e5b0ff",30,630,10,.8,220);bossImpact(impactX,H*.83,.86,"aurora");
     if(attack.follow!=null){
       B.blast={t:0,T:1.85,kind:"lane",lane:attack.follow,follow:null,clean:attack.clean,blocked:blocked};
       e.st="wind";say("下一道裂地 · Second lane!");tabVoice("shieldb");
@@ -1524,7 +1571,7 @@ function updateCrystalBoss(B,e,dt){
       fxp(slot.x,slot.y,"#b9f3ff",18,410,8,.56,160);
       var blocked=slot.shield;
       hurt(si,slot.x,slot.y,"boss",e.partHP>0?2:1);
-    spellEffect("crystalStrike",slot.x,slot.y,.72,{radius:Math.min(W,H)*.19,dragon:false});S.shake=.68;
+    spellEffect("crystalStrike",slot.x,slot.y,.72,{radius:Math.min(W,H)*.19,dragon:false});bossImpact(slot.x,slot.y,.92,"golem");
     if(blocked)startCounter(B,3);
   });
 }
@@ -1569,7 +1616,7 @@ function startBossIntro(form){
   B.orbs=[];
   S.calls=[];
   B.sl.forEach(function(slot){slot.fh=slot.lh=slot.wh=slot.ih=slot.mp=slot.qh=slot.hh=0;slot.pose="";});
-  S.flash=S.shake=0;
+  S.flash=S.shake=S.bossShake=0;
   $("msg").style.opacity=0;
 }
 function bossEntrySound(kind){
@@ -2006,7 +2053,12 @@ function oddE(e,t){var r=e.r,fl=e.flash>0,ty=e.type,bob=Math.sin(t*3+(e.ph||0))*
 function oni(e,t){if(e.type&&e.type!=="imp"){oddE(e,t);return;}var r=e.r,b=e.boss,fl=e.flash>0,bob=Math.sin(t*3+(e.ph||0))*r*.06;
   var spr=e.crystalBoss?EN[e.crystalBoss===1?"sanctum-golem":"sanctum-dragon"]:b?((e.st==="wind"&&aok(EN.bossW))?EN.bossW:(e.st==="atk"&&aok(EN.bossK))?EN.bossK:(e.angry?EN.bossA:EN.boss)):(e.shoot?EN.shooter:EN.minion);
   if(aok(spr)){var h=r*(b?3.5:2.5),w=h*spr.naturalWidth/spr.naturalHeight,sx=1,sy=1,ox=0,oy=0,ov=0,B=S.bt;
-    if(b){if(e.st==="wind"&&B.blast){var k=Math.min(1,B.blast.t/B.blast.T);sx=sy=1+k*.1;oy=-r*.08*k;ox=Math.sin(t*50)*r*.025*k;ov=k*.4;}
+    if(b){if(e.st==="wind"&&B.blast){
+      var k=Math.min(1,B.blast.t/B.blast.T),motion=bossWindup(k);
+      sx=1+motion.lift*.10+motion.drop*.09;sy=1+motion.hover*.12-motion.drop*.15;
+      oy=BOSS_REDUCED_MOTION?0:r*(-.21*motion.hover+.18*motion.drop);
+      ov=.12+k*.25;
+    }
       else if(e.st==="atk"){var k2=Math.max(0,e.stT)/.55;sx=1+.12*k2;sy=1-.08*k2;oy=r*.14*k2;}
       else sy=1+Math.sin(t*2)*.015;}
     if(b&&B.counterUntil>B.t){sy*=.84;sx*=1.08;oy+=r*.23;}
@@ -2305,7 +2357,8 @@ function drawBT(t){
       var progress=B.blast.t/B.blast.T;
       spellArc(slot.x,slot.y,Math.max(28,Math.min(H*.14,slot.sw*.85)),progress,color);
       if(B.blast.kind==="slam"){
-        var fist=Math.min(W,H)*(.033+.045*progress),fy=Math.max(46,slot.y-H*(.34-.21*progress));
+        var motion=bossWindup(progress),fist=Math.min(W,H)*(.037+.043*motion.lift);
+        var fy=Math.max(46,slot.y-H*(BOSS_REDUCED_MOTION?.22:.23+.17*motion.hover-.23*motion.drop));
         cx.save();cx.translate(slot.x,fy);cx.shadowColor="#6ae6ff";cx.shadowBlur=22;
         cx.fillStyle="#69beee";cx.strokeStyle="#e1faff";cx.lineWidth=3;cx.lineJoin="round";
         cx.beginPath();cx.moveTo(-fist*.7,fist*.52);cx.lineTo(-fist,-fist*.30);
@@ -2503,7 +2556,10 @@ function frame(now){
   var dt=Math.min(.05,(now-last)/1000),t=now/1000;last=now;DT=dt;
   handUI();detect();
   S.flash=Math.max(0,S.flash-dt*2);S.shake=Math.max(0,S.shake-dt);
-  cx.save();if(S.shake>0)cx.translate((Math.random()-.5)*40*S.shake,(Math.random()-.5)*40*S.shake);
+  S.bossShake=Math.max(0,(S.bossShake||0)-dt*2.7);
+  var recoil=S.bossShake*S.bossShake, rumble=S.shake*(BOSS_REDUCED_MOTION?2:9);
+  cx.save();
+  if(recoil||rumble)cx.translate(Math.sin(t*92)*(rumble+recoil*17),Math.cos(t*117)*(rumble*.62+recoil*23));
   if((S.bgCam||S.bt)&&S.camOK&&vid.readyState>=2){var d=vdim();cx.save();cx.translate(W,0);cx.scale(-1,1);cx.drawImage(vid,d.ox,d.oy,d.dw,d.dh);cx.restore();cx.fillStyle=S.bt?"rgba(10,12,30,.12)":"rgba(18,22,58,.35)";cx.fillRect(0,0,W,H);}
   else drawEnv(t,dt,S.mode==="play"?S.scene:0);
   if(S.mode==="play"){
@@ -2665,7 +2721,7 @@ function showGameMenu(){
   if(S.mode==="play"){T.stopped=1;endGame();}
   battleLevel=directLevel?2:1;refreshLevelChoice();
   S.mode="idle";S.bt=null;S.slotMap=[];S.ptr=null;S.hold=0;S.scene=0;
-  S.calls=[];S.parts=[];S.rings=[];S.tint=null;S.shake=S.flash=0;
+  S.calls=[];S.parts=[];S.rings=[];S.tint=null;S.shake=S.flash=S.bossShake=0;
   vstop();try{KAVoice.stop();}catch(e){}
   if(bm.tm){clearInterval(bm.tm);bm.tm=null;}
   $("says").classList.remove("solo-lesson");
