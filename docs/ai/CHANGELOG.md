@@ -3,6 +3,10 @@
 Format: `YYYY-MM-DD | AI | game (folder) | version | what changed | tested how`
 Entries before 2026-12-08 are a rough reconstruction from Claude chat summaries; the current versions are in GAMES.md and the exact history is in `git log`.
 
+## 2026-12-14 · Spell Battle v5.33 · Codex
+
+- Added Quartz Ram and Frost Lantern to the Crystal Sanctum roster. Upgraded the boss attacks with a descending fist, lane beams, crystal eruptions, and two-heart impacts. Added typed wards with visible spell and combo counters.
+
 ## 2026-12-14 · Spell Battle v5.32 · Codex
 
 - Calibrate the menu cursor to the active player's body. Keep one controlling hand during a hold, tolerate brief tracking gaps, add larger capture zones, and shorten selection to 0.8 seconds. Require lowering the hand only after selection.

@@ -209,3 +209,5 @@ Append one line per request: `date | AI | game | request | outcome/version`. Dat
 - 2026-12-14 · Spell Battle: set Milo mode so the same spell cannot be cast twice in a row.
 
 - 2026-12-14 · Spell Battle: improve hand tracking and selection on the menu.
+
+- 2026-12-14 · Spell Battle: add two Level 2 enemies and make Level 2 boss attacks stronger, clearer, and gated by specific spells or combos.
