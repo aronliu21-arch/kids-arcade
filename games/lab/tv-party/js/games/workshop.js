@@ -311,8 +311,8 @@
     c.restore();
   }
 
-  /* v4.14: Gemini elf move strips (4 frames each); poseIcon stays as fallback */
-  var EL = {}; ['pump', 'wave', 'clap', 'hammer', 'reach', 'jump'].forEach(function (m) { var im = new Image(); im.onload = function () { EL[m] = im; }; im.src = 'assets/workshop2/' + m + '.webp?v=4.14'; });
+  /* v4.15: Gemini elf move strips (4 frames each); poseIcon stays as fallback */
+  var EL = {}; ['pump', 'wave', 'clap', 'hammer', 'reach', 'jump'].forEach(function (m) { var im = new Image(); im.onload = function () { EL[m] = im; }; im.src = 'assets/workshop2/' + m + '.webp?v=4.15'; });
   function elfDemo(c, mv, x, y, S, t, col) { var im = EL[mv]; if (!im) { poseIcon(c, mv, x, y, S, t, col); return; } var cw = im.width / 4, h = S * 1.15, dw = cw * h / im.height, fr = Math.floor(t * 6) % 4; c.drawImage(im, fr * cw, 0, cw, im.height, x - dw / 2, y + S * .5 - h, dw, h); }
   function ticket(c, cx, y, w, h, t, i, U) {
     var two = I.mode >= 2; c.save(); c.translate(cx, y); c.fillStyle = '#fff6dd'; rect(c, -w / 2, -h / 2, w, h, h * .18, '#fff6dd', 4); c.strokeStyle = two ? PCOL[i] : '#c28a4f'; c.lineWidth = 5; c.stroke();

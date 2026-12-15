@@ -4,15 +4,20 @@
   g.zh = [['泡', 'ㄆㄠˋ'], ['泡', 'ㄆㄠˋ'], ['彩', 'ㄘㄞˇ'], ['繪', 'ㄏㄨㄟˋ'], ['牆', 'ㄑㄧㄤˊ']]; g.en = 'Bubble Paint Wall';
   g.thumb = { key: 'bubble-puff', anim: 'tease' }; g.target = { 3: 25, 6: 40, 9: 60 };
   var SCENES = ['bg-story-forest', 'bg-dragon', 'bg-jungle'], GX = 32, GY = 18;
+  /* v4.15: 3 Gemini backgrounds (forest, sea, night) + 2 hidden animals per picture, found by popping paint over them (+5, cute jump) */
+  var BI = {}; ['bg_forest', 'bg_sea', 'bg_night', 'idle1', 'idle2', 'jump1', 'jump2'].forEach(function (n) { var im = new Image(); im.onload = function () { BI[n] = im; }; im.src = 'assets/bubbles2/' + n + '.webp?v=4.15'; });
+  var BGS = ['bg_forest', 'bg_sea', 'bg_night'], CH = [[1, 0, '兔兔', 'Bunny'], [1, 1, '狐狸', 'Fox'], [1, 2, '章魚', 'Octopus'], [2, 0, '蜜蜂', 'Bee'], [2, 1, '鯨魚', 'Whale'], [2, 2, '星星', 'Star']], SC_CH = [[0, 1], [2, 4], [5, 3]];
+  function chd(c, kind, ci, x, y, h, fr) { var ch = CH[ci], im = BI[kind + ch[0]]; if (!im) return false; var cw = im.width / 3, dw = cw * h / im.height; c.drawImage(im, ch[1] * cw, 0, cw, im.height, x - dw / 2, y - h / 2, dw, h); return true; }
+  function hiddenFor(sc) { var W = TV.W, H = TV.H, out = []; SC_CH[sc % 3].forEach(function (ci, k) { var x, y, tries = 0; do { x = TV.rnd(W * .14, W * .86); y = TV.rnd(H * .3, H * .8); tries++; } while (out.length && Math.hypot(out[0].x - x, out[0].y - y) < W * .28 && tries < 30); out.push({ ci: ci, x: x, y: y, found: 0 }); }); return out; }
   function mk(w, h) { var c = document.createElement('canvas'); c.width = w; c.height = h; return c; }
   function newScene() {
     I.mask = mk(480, 270); I.mx = I.mask.getContext('2d'); I.dec = mk(TV.W, TV.H); I.dx = I.dec.getContext('2d'); I.rev = mk(TV.W, TV.H); I.rx = I.rev.getContext('2d');
-    I.cells = new Uint8Array(GX * GY); I.cov = 0; I.complete = 0;
+    I.cells = new Uint8Array(GX * GY); I.cov = 0; I.complete = 0; I.hid = hiddenFor(I.scene);
   }
   g.split = function () { return I.pops; }; g.splitU = '顆';
   g.setMode = function (n) { I.mode = n; };
   g.init = function (cfg, mode) {
-    I = { cfg: cfg, mode: mode, scene: 0, bubbles: [], puffs: [], spawnT: .3, puffT: 8, cueT: 0, pops: [0, 0, 0], said: {} }; newScene();
+    I = { cfg: cfg, mode: mode, scene: Math.floor(Math.random() * 3), bubbles: [], puffs: [], spawnT: .3, puffT: 8, cueT: 0, pops: [0, 0, 0], said: {} }; newScene();
     g.score = 0; TV.setMask(false); TV.say('戳破泡泡，畫出秘密的圖畫！', { force: true });
   };
   function paint(x, y, r, col) {
@@ -49,6 +54,8 @@
       for (var h2 = 0; h2 < hands.length; h2++) if (Math.hypot(hands[h2].x - p.x, hands[h2].y - p.y) < H * .13 * cfg.hit) { p.hit = .001; p.spr.setAnim('poof'); g.score += 2; TV.text(p.x, p.y - 60, '+2 趕走了！', '#fff', 40); TV.audio.sfx('boom'); TV.burst(p.x, p.y, 30, { colors: ['#fff', '#dee2e6', '#a5d8ff'], speed: 380, size: 14 }); TV.doShake(5); TV.hit(hands[h2].p, p.x, p.y, { big: 1 }); break; }
       if (p.x < -300 || p.x > W + 300) I.puffs.splice(k, 1);
     }
+    I.hid.forEach(function (hd) { if (hd.found) { hd.found += dt; return; } var gi = Math.floor(hd.x / W * GX), gj = Math.floor(hd.y / H * GY), n = 0; for (var dj = -1; dj <= 1; dj++) for (var di = -1; di <= 1; di++) { var ii = gi + di, jj = gj + dj; if (ii >= 0 && ii < GX && jj >= 0 && jj < GY && I.cells[jj * GX + ii]) n++; }
+      if (n >= 6) { hd.found = .001; g.score += 5; I.finds = (I.finds || 0) + 1; TV.audio.sfx('win'); TV.cheer(); TV.burst(hd.x, hd.y, 40, { shape: 'star', size: 12, speed: 460, life: 1.2 }); TV.text(hd.x, hd.y - H * .14, '🎉 找到' + CH[hd.ci][2] + '！+5', '#ffd43b', 46); TV.doHit(.05); } });
     if (!I.complete && I.cov / (GX * GY) >= (cfg.id === '3' ? .7 : .84)) { I.complete = .001; g.score += 10; TV.audio.sfx('win'); TV.cheer(); TV.burst(W / 2, H / 2, 90, { shape: 'star', size: 13, speed: 700, life: 1.6 }); TV.text(W / 2, H * .35, '🎨 完成！+10', '#ffd43b', 64); I.mx.clearRect(0, 0, 480, 270); I.mx.fillStyle = '#000'; I.mx.fillRect(0, 0, 480, 270); }
     if (I.complete) { I.complete += dt; if (I.complete > 3.2) { I.scene = (I.scene + 1) % SCENES.length; I.bubbles = []; newScene(); TV.say('下一張圖畫！'); } }
   };
@@ -60,17 +67,20 @@
     c.drawImage(I.dec, 0, 0);
     // reveal
     var rx = I.rx; rx.globalCompositeOperation = 'source-over'; rx.clearRect(0, 0, W, H);
-    var E = TVAssets.get(SCENES[I.scene]);
-    if (E && E.img) { var s = Math.max(W / E.w, H / E.h); rx.drawImage(E.img, (W - E.w * s) / 2, (H - E.h * s) / 2, E.w * s, E.h * s); }
+    var E = TVAssets.get(SCENES[I.scene]), BG = BI[BGS[I.scene % 3]];
+    if (BG) { var sb = Math.max(W / BG.width, H / BG.height); rx.drawImage(BG, (W - BG.width * sb) / 2, (H - BG.height * sb) / 2, BG.width * sb, BG.height * sb); I.hid.forEach(function (hd) { if (!hd.found) chd(rx, 'idle', hd.ci, hd.x, hd.y, H * .22); }); }
+    else if (E && E.img) { var s = Math.max(W / E.w, H / E.h); rx.drawImage(E.img, (W - E.w * s) / 2, (H - E.h * s) / 2, E.w * s, E.h * s); }
     else { var g2 = rx.createLinearGradient(0, 0, 0, H); g2.addColorStop(0, E ? E.c1 : '#7bd'); g2.addColorStop(1, E ? E.c2 : '#385'); rx.fillStyle = g2; rx.fillRect(0, 0, W, H); }
     rx.globalCompositeOperation = 'destination-in'; rx.drawImage(I.mask, 0, 0, W, H); c.drawImage(I.rev, 0, 0);
+    I.hid.forEach(function (hd) { if (!hd.found && !I.complete) return; var t = hd.found || 9, jump = t < 3.2, pop = 1 + Math.max(0, .6 - t) * .8, by = hd.y - (jump ? Math.abs(Math.sin(t * 6)) * H * .06 : Math.sin(TV.t * 2 + hd.x) * H * .006); chd(c, jump ? 'jump' : 'idle', hd.ci, hd.x, by, H * .22 * pop); });
+    c.save(); c.font = '900 ' + Math.round(H * .028) + 'px ' + TV.FONT; c.textAlign = 'left'; c.textBaseline = 'middle'; c.fillStyle = '#fff'; c.strokeStyle = 'rgba(0,0,0,.55)'; c.lineWidth = 5; var hx = W * .05; I.hid.forEach(function (hd, k) { c.globalAlpha = hd.found || I.complete ? 1 : .4; chd(c, 'idle', hd.ci, hx + k * W * .1, H * .895, H * .06); var tx = (hd.found || I.complete) ? '✔' : '?'; c.strokeText(tx, hx + k * W * .1 + H * .035, H * .895); c.fillText(tx, hx + k * W * .1 + H * .035, H * .895); }); c.globalAlpha = 1; c.strokeText('藏著小動物 Find them!', hx + W * .2, H * .895); c.fillText('藏著小動物 Find them!', hx + W * .2, H * .895); c.restore();
     // coverage bar
     c.save(); c.fillStyle = 'rgba(0,0,0,.3)'; TV.rr(c, W * .03, H * .94, W * .2, 14, 7); c.fill(); c.fillStyle = '#ff8787'; TV.rr(c, W * .03, H * .94, Math.max(10, W * .2 * Math.min(1, I.cov / (GX * GY * .84))), 14, 7); c.fill(); c.restore();
     I.puffs.forEach(function (p) { p.spr.draw(c, p.x, p.y, H * .24, { flip: p.vx < 0 }); });
     I.bubbles.forEach(function (b) { b.spr.draw(c, b.x, b.y, b.r * 2.2 * Math.min(1, .25 + b.age * 1.7)); });
     TV.drawCam(c, .1); TV.drawAura(c);
     if (I.mode >= 2) { c.save(); c.font = '900 ' + (H * .05) + 'px ' + TV.FONT; c.textAlign = 'center'; for (var pi = 0; pi < I.mode; pi++) { c.fillStyle = TV.PCOL[pi]; c.fillText('🫧 ' + I.pops[pi], W * (I.mode === 3 ? [.2, .5, .8][pi] : [.27, .73][pi]), H * .975); } c.restore(); }
-    if (I.cueT % 20 < 6 && !I.complete) TV.prompt(c, '🫧 伸手戳泡泡 · Reach to pop and paint!', H * .2);
+    if (I.cueT % 20 < 6 && !I.complete) TV.prompt(c, '🫧 戳泡泡畫出圖畫，找出藏起來的小動物！ · Pop to reveal hidden animals!', H * .2);
   };
   g.stars = function (score, cfg) { if (!cfg.fail) return 3; var T = g.target[cfg.id]; return score >= T ? 3 : score >= T * .6 ? 2 : 1; };
   TV.games.bubbles = g;

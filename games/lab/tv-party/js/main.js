@@ -64,7 +64,7 @@
   var t0 = 0;
   function record(id, how, stars) { /* auto play record for the next update: sent to the tracker sheet (Progress tab) after each game */
     if (TV.demo) return;
-    try { var g = TV.games[id], cfg = TV.cfg(), o = { v: '4.14', how: how, tier: cfg.name, p: TV.store.mode, sc: g.score, st: stars || 0, sec: Math.round((performance.now() - t0) / 1000), cam: TV.camOK ? 1 : 0, ac: TV.audio.running() ? 1 : 0 }; if (g.stats) { var x = g.stats(), y = {}; for (var k in x) if (k.charAt(0) !== '_') y[k] = x[k]; o.g = y; }
+    try { var g = TV.games[id], cfg = TV.cfg(), o = { v: '4.15', how: how, tier: cfg.name, p: TV.store.mode, sc: g.score, st: stars || 0, sec: Math.round((performance.now() - t0) / 1000), cam: TV.camOK ? 1 : 0, ac: TV.audio.running() ? 1 : 0 }; if (g.stats) { var x = g.stats(), y = {}; for (var k in x) if (k.charAt(0) !== '_') y[k] = x[k]; o.g = y; }
       var d = JSON.stringify(o); if (d.length > 480) d = d.slice(0, 480); if (window.KA && KA.progress) KA.progress({ where: 'tv-party/' + id, pct: (stars || 0) * 33, detail: d }); } catch (e) { }
   }
   TV.record = record;
@@ -84,12 +84,12 @@
       if ((stable > 1.2 && dt0 > 2.2) || dt0 > 7) { var cnt = Math.max(1, Math.min(3, lastN || 1)); TV.store.mode = cnt; startGame(id, mid); }
     };
   }
-  /* v4.14: every game opens with a "do this first" + "how you score" card (Sports has its own intro scene) */
+  /* v4.15: every game opens with a "do this first" + "how you score" card (Sports has its own intro scene) */
   var INTRO = {
-    kitchen: { icon: '🍳', first: '左右移動鍋子，接住掉下來的食材！', fe: 'Move your pot to catch the food', how: '接到食材 +1（對的食材 +2）· 煮好 +5 · 焦焦的要揮手趕走', he: 'Catch food +1 (right one +2) · Finish the soup +5 · Wave away burnt food' },
+    kitchen: { icon: '🍳', first: '看你的食譜卡，左右移動鍋子接食材！', fe: 'Read YOUR recipe card, move your pot to catch the food', how: '接對食材 +2 · 做菜：湯=舉手轉 披薩=拍手 拉麵=跳 · 完成 +5 · 焦焦的揮手趕走', he: 'Right food +2 · Cook: soup=stir, pizza=clap, noodles=jump · Dish +5 · Wave burnt food away' },
     shadow: { icon: '💃', first: '跟著舞蹈朋友擺一樣的姿勢！', fe: 'Copy the dancer’s pose', how: '圈圈合起來前擺對 +3 · 完美 +5', he: 'Match before the ring closes: +3 · Perfect: +5' },
-    dragon: { icon: '🐲', first: '先揮手孵蛋，再張開手臂飛起來！', fe: 'Wave to hatch the egg, then spread your arms to fly', how: '手舉高飛高、放低飛低 · 星星 +1 · 圈圈 +3', he: 'Arms up = fly up · Stars +1 · Rings +3' },
-    bubbles: { icon: '🫧', first: '用手戳破泡泡，畫出秘密圖畫！', fe: 'Pop the bubbles with your hands', how: '戳一個泡泡 +1 · 趕走搗蛋雲 +2 · 畫完 +10', he: 'Pop a bubble +1 · Shoo a cloud +2 · Finish the picture +10' },
+    dragon: { icon: '🐲', first: '照蛋下的卡片做：拍手、跳、舉手，孵出小龍！', fe: 'Hatch it: clap, jump, hands up. Then fly!', how: '手舉高飛高、放低飛低 · 水果寶石 +1 · 金環 +3 · 躲開雷雲', he: 'Arms up = fly up · Gems +1 · Rings +3 · Dodge storm clouds' },
+    bubbles: { icon: '🫧', first: '戳破泡泡，畫出圖畫，找出藏起來的小動物！', fe: 'Pop bubbles to reveal the picture and find hidden animals', how: '泡泡 +1 · 找到小動物 +5 · 趕走搗蛋雲 +2 · 畫完 +10', he: 'Bubble +1 · Hidden animal +5 · Cloud +2 · Finish picture +10' },
     workshop: { icon: '🎄', first: '看訂單，一步一步做動作！', fe: 'Read the order and do each move', how: '每做完一步 +1 · 玩具完成 +5', he: 'Each step +1 · Finished toy +5' }
   };
   function introThen(id, go) {

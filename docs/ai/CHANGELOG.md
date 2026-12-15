@@ -13,6 +13,13 @@ Entries before 2026-12-08 are a rough reconstruction from Claude chat summaries;
 - Added Block and Counter, a randomly selected active armor-break hero, Frostfire and Storm combos, five animal summon roles, and a timed three-star team bonus.
 - Simulated hero selection, combo damage, summon roles, bonus hearts, and drawing at four viewport dimensions. Real camera tests remain open.
 
+## 2026-12-14 · TV Party v4.15 · Claude
+
+- Monster Kitchen: every player cooks their own dish from their own recipe card (soup = hands up and stir, pizza = clap to chop, noodles = jump to toss); food drops over each player's pot, biased to their recipe; Gemini ingredient and dish art.
+- Dragon Flight School: egg hatches with 3 clear moves per player (clap, jump, hands up) shown on a card with step dots and counts; Gemini egg stages; flight shows gem/berry +1, ring +3, dodge cloud legend; Gemini collectible art.
+- Bubble Paint Wall: 3 Gemini backgrounds (forest, sea, night) and 2 hidden animals per picture revealed by popping paint over them (+5, jumping animation, found tracker).
+- Intro cards updated for the three games. Simulated 3-player runs: no page errors. Real camera, touch, sound not tested; the new jump and clap detectors have not been tried with a real body.
+
 ## 2026-12-14 · TV Party v4.14 · Claude
 
 - Gemini art wired in: Sports swimmers, shark, runners, hurdles (log/rock/cone), pool and track backgrounds (scrolling) and 3 bike riders on the isometric bike backdrop; Workshop looping elf move demos (pump, wave, clap, hammer, reach, jump) in the Copy-me box and the player panel.

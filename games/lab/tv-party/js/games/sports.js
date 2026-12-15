@@ -112,11 +112,11 @@
 
   /* v3.0: Gemini sprite-sheet animations (4 frames each); the drawn versions stay as fallback */
   var SPR = {};
-  ['bg_kick', 'bg_shoot', 'bg_throw', 'bg_jump', 'bg_bike', 'bg_swim', 'coach_jump', 'coach_throw', 'coach_shoot', 'coach_bike', 'coach_kick', 'coach_swim', 'shark_swim', 'shark_chomp', 'obs_log', 'obs_rock', 'obs_cone', 'ball_soccer', 'ball_basket', 'ball_throw'].forEach(function (n) { var im = new Image(); im.onload = function () { SPR[n] = im; }; im.src = 'assets/sports/' + n + '.webp?v=4.14'; });
+  ['bg_kick', 'bg_shoot', 'bg_throw', 'bg_jump', 'bg_bike', 'bg_swim', 'coach_jump', 'coach_throw', 'coach_shoot', 'coach_bike', 'coach_kick', 'coach_swim', 'shark_swim', 'shark_chomp', 'obs_log', 'obs_rock', 'obs_cone', 'ball_soccer', 'ball_basket', 'ball_throw'].forEach(function (n) { var im = new Image(); im.onload = function () { SPR[n] = im; }; im.src = 'assets/sports/' + n + '.webp?v=4.15'; });
 
-  /* v4.14: Gemini lane art (top-down swim/run, isometric bike) - drawn versions stay as fallback */
+  /* v4.15: Gemini lane art (top-down swim/run, isometric bike) - drawn versions stay as fallback */
   var S2 = {};
-  ['bike_blue', 'bike_pink', 'bike_green', 'swim_blue', 'swim_pink', 'swim_green', 'shark', 'run_blue', 'run_pink', 'run_green', 'hurdles', 'bg_pool', 'bg_track', 'bg_bike'].forEach(function (n) { var im = new Image(); im.onload = function () { S2[n] = im; }; im.src = 'assets/sports2/' + n + '.webp?v=4.14'; });
+  ['bike_blue', 'bike_pink', 'bike_green', 'swim_blue', 'swim_pink', 'swim_green', 'shark', 'run_blue', 'run_pink', 'run_green', 'hurdles', 'bg_pool', 'bg_track', 'bg_bike'].forEach(function (n) { var im = new Image(); im.onload = function () { S2[n] = im; }; im.src = 'assets/sports2/' + n + '.webp?v=4.15'; });
   var CN = ['blue', 'pink', 'green'];
   function spr2(c, n, x, y, h, fr, flip, nf) { var im = S2[n]; if (!im) return false; nf = nf || 4; var cw = im.width / nf, dw = cw * h / im.height; c.save(); c.translate(x, y); if (flip) c.scale(-1, 1); c.drawImage(im, (((fr % nf) + nf) % nf) * cw, 0, cw, im.height, -dw / 2, -h, dw, h); c.restore(); return true; }
   var TILES = {};
@@ -238,7 +238,7 @@
         if (!spr(c, 'ball_soccer', bx, by + r * pop, r * 2.1 * pop, Math.floor(TV.t * 4), false)) ball(c, bx, by, r * pop, '⚽', TV.t * 1.5); cue(c, bx, by - r * 3.4 + bob, '👟 腳踢這裡 Kick here', TV.PCOL[i], r * .8);
       }
       if (id === 'shoot' || id === 'throw') {
-        var kind = sp.ball, d3 = I.D[i], age = TV.t - (d3.shotT == null ? -9 : d3.shotT); /* v4.14: the ball is always in the player's hands, and pops back in after every shot */
+        var kind = sp.ball, d3 = I.D[i], age = TV.t - (d3.shotT == null ? -9 : d3.shotT); /* v4.15: the ball is always in the player's hands, and pops back in after every shot */
         var a = p.lm && p.lm[15], b = p.lm && p.lm[16], hx = a && b && Math.min(a.v, b.v) > .4 ? (a.x + b.x) / 2 : x, hy = a && b && Math.min(a.v, b.v) > .4 ? (a.y + b.y) / 2 : p.hip.y - sh;
         if (age > .45) { var pk = age < .85 ? 1 + .7 * Math.sin((age - .45) / .4 * Math.PI) : 1, rb = r * 1.15 * pk; c.save(); c.strokeStyle = TV.PCOL[i]; c.globalAlpha = .55; c.lineWidth = 6; c.beginPath(); c.arc(hx, hy - r * .2 + bob * .3, rb * 1.45, 0, 7); c.stroke(); c.restore(); ball(c, hx, hy - r * .2 + bob * .3, rb * (1 + I.popT[i] * .4), kind, TV.t); if (age < .9) TV.burst(hx, hy - r * .2, 1, { shape: 'star', size: 7, speed: 160, life: .5 }); }
       }
@@ -271,7 +271,7 @@
       }
     }
   }
-  /* ---------- v4.14: lane views, one lane per player so nobody overlaps: top-down swim + jump (heading up the screen), isometric bike ---------- */
+  /* ---------- v4.15: lane views, one lane per player so nobody overlaps: top-down swim + jump (heading up the screen), isometric bike ---------- */
   var LANE = { swim: 1, jump: 1, bike: 1 };
   function laneX(i) { if (S2.bg_pool && S2.bg_track && (LID === 'swim' || LID === 'jump')) return artLaneX(i); var n = I.mode; return TV.W * (n === 1 ? .5 : n === 2 ? [.34, .66][i] : [.22, .5, .78][i]); }
   function laneWd() { return TV.W * (I.mode === 1 ? .22 : I.mode === 2 ? .2 : .19); }

@@ -198,4 +198,8 @@ Append one line per request: `date | AI | game | request | outcome/version`. Dat
 
 - 2026-12-14 · TV Party: bike isometric view, swim/jump top-down lanes (no overlap); Workshop: show where to grab and animated move demos (v4.13). User said "Do all" after the phased plan.
 
+<<<<<<< HEAD
 - 2026-12-14 · Spell Battle: implement ideas 1, 3, and 5 from the follow-up list, plus unlock Level 2 from the opening menu after a Level 1 win.
+=======
+- 2026-12-14 · TV Party v4.15: Kitchen per-player recipes and varied cooking moves; Dragon specific hatch moves and gather legend; Bubbles 3 backgrounds and hidden animals (user feedback list items 1, 3, 4).
+>>>>>>> abfc55b (TV Party v4.15: Kitchen per-player recipes, Dragon hatch moves + legend, Bubbles 3 backgrounds + hidden animals)

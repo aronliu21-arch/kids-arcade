@@ -17,6 +17,12 @@
     for (var i = 0; i < mode; i++) I.eggs.push({ x: TV.W * [[.5], [.27, .73], [.2, .5, .8]][mode - 1][i], prog: 0, spr: TV.sprite('dragon-egg', { anim: 'wobble' }), burst: 0, done: false });
     g.score = 0; TV.setMask(false); TV.say('揮揮手，把小龍蛋孵出來！', { force: true });
   };
+
+  /* v4.15: hatch = 3 clear moves per egg (clap, jump, hands up); fly = gather legend; Gemini egg + item art */
+  var DI = {}; ['egg', 'items'].forEach(function (n) { var im = new Image(); im.onload = function () { DI[n] = im; }; im.src = 'assets/dragon2/' + n + '.webp?v=4.15'; });
+  function dfr(n, k, nf, c, x, y, h, rot, bottom) { var im = DI[n]; if (!im) return false; var cw = im.width / nf, dw = cw * h / im.height; c.save(); c.translate(x, bottom ? y - h / 2 : y); if (rot) c.rotate(rot); c.drawImage(im, k * cw, 0, cw, im.height, -dw / 2, -h / 2, dw, h); c.restore(); return true; }
+  function IT(k) { return { update: function () {}, draw: function (c, x, y, h, o) { var b = 1 + .06 * Math.sin(TV.t * 4 + x * .01); if (!dfr('items', k, 3, c, x, y, h * (k === 2 ? .8 : .72) * b, o && o.rot)) { c.font = (h * .7) + 'px ' + TV.FONT; c.textAlign = 'center'; c.fillText(['🍓', '💎', '💍'][k], x, y); } } }; }
+  function HSTEPS() { var e = I.cfg.id === '3'; return [{ mv: 'clap', n: e ? 3 : 4, zh: '👏 拍手暖蛋', en: 'Clap to warm the egg' }, { mv: 'jump', n: e ? 2 : 3, zh: '⬆ 跳一跳搖蛋', en: 'Jump to shake it' }, { mv: 'up', n: e ? 2 : 3, zh: '🙌 雙手舉高', en: 'Hands up!' }]; }
   function flightLane(mode, i) { return mode === 3 ? .15 + .11 * i : mode === 2 ? .2 + .14 * i : .24; }
   function startFly() {
     I.phase = 'fly'; I.dr = I.eggs.map(function (e, i) { return { i: i, x: e.x, y: TV.H * .55, tx: TV.W * flightLane(I.mode, i), vy: 0, spr: TV.sprite('dragon-baby', { anim: 'flap' }), dizzy: 0, spin: 0 }; });
@@ -29,8 +35,14 @@
       I.eggs.forEach(function (e, i) {
         var p = TV.players[i]; e.x = W * [[.5], [.27, .73], [.2, .5, .8]][I.mode - 1][i]; e.spr.update(dt);
         if (!e.done) {
-          var act = p.present ? p.act : 0.06; e.prog += Math.min(1.5, act) * cfg.hatch * dt * .42 + dt * .01;
-          e.spr.t += dt * e.prog * 2;
+          var HS = HSTEPS(), st = HS[Math.min(2, e.step || 0)], lm = p.lm, sh = Math.max(50, p.sh); e.step = e.step || 0; e.cnt = e.cnt || 0;
+          if (!p.present || !lm) e.cnt += dt * .22;
+          else if (st.mv === 'clap') { var dist = Math.hypot(lm[15].x - lm[16].x, lm[15].y - lm[16].y), lowY = Math.max(lm[15].y, lm[16].y); if (dist > sh * 1.1 && lowY < p.hip.y) e.arm = true; if (e.arm && dist < sh * .55 && lowY < p.hip.y) { e.arm = false; e.cnt++; e.pop = .3; TV.audio.sfx('star'); } }
+          else if (st.mv === 'jump') { if (e.base == null) e.base = p.hip.y; var up = e.base - p.hip.y; if (up < sh * .15) e.base += (p.hip.y - e.base) * Math.min(1, dt * 1.5); if (e.jarm !== false && up > sh * (cfg.id === '3' ? .3 : .42)) { e.jarm = false; e.cnt++; e.pop = .3; TV.audio.sfx('star'); } if (up < sh * .12) e.jarm = true; }
+          else { if (p.handsUp || p.raised > .45) e.cnt += dt; else e.cnt = Math.max(0, e.cnt - dt * .4); }
+          e.pop = Math.max(0, (e.pop || 0) - dt);
+          if (e.cnt >= st.n) { e.step++; e.cnt = 0; e.arm = false; e.pop = .5; TV.burst(e.x, H * .5, 14, { shape: 'star', size: 9, speed: 320 }); if (e.step < 3) { TV.audio.sfx('hatch'); TV.doShake(5); e.spr.setAnim(e.step === 1 ? 'wobble' : 'crack'); } }
+          e.prog = Math.min(1, (e.step + Math.min(1, e.cnt / st.n)) / 3);
           if (e.prog > .35 && e.spr.pname === 'wobble') { e.spr.setAnim('crack'); TV.audio.sfx('hatch'); TV.doShake(5); }
           if (e.prog >= 1) { e.done = true; e.spr.setAnim('burst'); TV.burst(e.x, H * .55, 50, { shape: 'star', size: 11, speed: 520, life: 1.3 }); TV.audio.sfx('hatch'); TV.cheer(); TV.doHit(.08); TV.doShake(10); e.hatchT = 0; }
         } else { e.hatchT += dt; }
@@ -58,13 +70,13 @@
     I.spawnT -= dt;
     if (I.spawnT <= 0) {
       I.spawnT = (2.0 / (cfg.speed * SLOW + .25)) * [1, .85, .75][I.mode - 1] * (I.ready > 0 ? 1.6 : 1); var base = TV.rnd(H * .2, H * .8), n = 3 + Math.floor(Math.random() * 3), col = Math.floor(Math.random() * 4);
-      if (I.mode >= 2 && Math.random() < .55) { var pid = ++I.pairs; (I.mode === 3 ? [H * .2, H * .5, H * .8] : [H * .27, H * .73]).forEach(function (yy, k) { I.items.push({ t: 'star', x: W + 60, y: yy, pair: pid, spr: TV.sprite('dragon-crystal', { anim: 'c' + (I.mode === 3 ? [2, 1, 0][k] : (k ? 1 : 2)), row: 0 }), taken: false }); }); }
-      else for (var k = 0; k < n; k++) I.items.push({ t: 'star', x: W + 60 + k * H * .17, y: TV.clamp(base + Math.sin(k * .9) * H * .12, H * .1, H * .88), spr: TV.sprite('dragon-crystal', { anim: 'c' + col, row: 0 }) });
+      if (I.mode >= 2 && Math.random() < .55) { var pid = ++I.pairs; (I.mode === 3 ? [H * .2, H * .5, H * .8] : [H * .27, H * .73]).forEach(function (yy, k) { I.items.push({ t: 'star', x: W + 60, y: yy, pair: pid, spr: IT(1), taken: false }); }); }
+      else for (var k = 0; k < n; k++) I.items.push({ t: 'star', x: W + 60 + k * H * .17, y: TV.clamp(base + Math.sin(k * .9) * H * .12, H * .1, H * .88), spr: IT(col % 2) });
     }
     I.cloudT -= dt;
     if (I.cloudT <= 0) { I.cloudT = TV.rnd(4, 7) / (cfg.speed * SLOW + .25) * (I.ready > 0 ? 2 : 1); I.items.push({ t: 'cloud', x: W + 100, y: TV.rnd(H * .2, H * .8), spr: TV.sprite('dragon-cloud', { anim: 'float' }) }); if (!I.said.c) { I.said.c = 1; TV.say(cfg.fail ? '小心，閃躲雷雲！' : '雷雲不可怕，穿過去也沒關係！'); } }
     I.ringT -= dt;
-    if (I.ringT <= 0 && cfg.id !== '3') { I.ringT = TV.rnd(10, 16); I.items.push({ t: 'ring', x: W + 100, y: TV.rnd(H * .25, H * .75), spr: TV.sprite('dragon-ring', { anim: 'spin' }) }); }
+    if (I.ringT <= 0 && cfg.id !== '3') { I.ringT = TV.rnd(10, 16); I.items.push({ t: 'ring', x: W + 100, y: TV.rnd(H * .25, H * .75), spr: IT(2) }); }
     for (var i = I.items.length - 1; i >= 0; i--) {
       var it = I.items[i]; it.x -= I.speed * dt * (it.t === 'cloud' ? 1.1 : 1); it.spr.update(dt);
       var rad = H * (it.t === 'star' ? .11 : it.t === 'ring' ? .1 : .1) * cfg.hit;
@@ -82,9 +94,19 @@
     var W = TV.W, H = TV.H;
     if (I.phase === 'hatch') {
       TV.drawBG(c, 'bg-dragon'); TV.drawCam(c, .12); TV.drawAura(c);
-      I.eggs.forEach(function (e) { var shake = e.done ? 0 : Math.sin(TV.t * 25) * e.prog * .16; var eggH = Math.min(H * .42, W * .72 / I.mode / e.spr.ratio()), meter = Math.min(220, W * .77 / I.mode);
-      e.spr.draw(c, e.x, H * .7, eggH, { bottom: true, rot: shake }); if (!e.done) { c.save(); c.fillStyle = 'rgba(0,0,0,.4)'; TV.rr(c, e.x - meter / 2, H * .78, meter, 16, 8); c.fill(); c.fillStyle = '#ffd43b'; TV.rr(c, e.x - meter / 2, H * .78, Math.max(10, meter * Math.min(1, e.prog)), 16, 8); c.fill(); c.restore(); } });
-      TV.prompt(c, '👋 揮手孵小龍！ · Wave to hatch!', H * .18, .043); return;
+      I.eggs.forEach(function (e, i) {
+        var HS = HSTEPS(), stp = Math.min(2, e.step || 0), st = HS[stp], shake = e.done ? 0 : Math.sin(TV.t * 25) * (e.prog || 0) * .1 + Math.sin(TV.t * 9) * .03, eggH = Math.min(H * .4, W * .6 / I.mode), col = PCOL[i], cw = Math.min(W * .29, H * .72);
+        var fr = e.done ? 3 : Math.min(2, e.step || 0), pop = 1 + (e.pop || 0) * .5; if (!dfr('egg', fr, 4, c, e.x, H * .7, eggH * pop, shake, true)) e.spr.draw(c, e.x, H * .7, eggH, { bottom: true, rot: shake });
+        if (!e.done) {
+          c.save(); c.fillStyle = 'rgba(20,16,60,.72)'; TV.rr(c, e.x - cw / 2, H * .72, cw, H * .24, 18); c.fill(); c.strokeStyle = col; c.lineWidth = 5; c.stroke();
+          c.fillStyle = col; c.beginPath(); c.arc(e.x - cw / 2 + 6, H * .72 + 6, H * .03, 0, 7); c.fill(); c.fillStyle = '#123'; c.font = '900 ' + Math.round(H * .032) + 'px ' + TV.FONT; c.textAlign = 'center'; c.textBaseline = 'middle'; c.fillText(I.mode >= 2 ? 'P' + (i + 1) : '你', e.x - cw / 2 + 6, H * .72 + 8);
+          for (var q = 0; q < 3; q++) { c.fillStyle = q < (e.step || 0) ? '#69db7c' : q === (e.step || 0) ? '#ffd43b' : 'rgba(255,255,255,.25)'; TV.rr(c, e.x - cw * .4 + q * cw * .28, H * .745, cw * .24, 12, 6); c.fill(); }
+          c.fillStyle = '#fff'; c.font = '900 ' + Math.round(H * .042) + 'px ' + TV.FONT; c.fillText(st.zh, e.x, H * .81, cw * .94); c.fillStyle = '#d0ebff'; c.font = '700 ' + Math.round(H * .026) + 'px ' + TV.FONT; c.fillText(st.en, e.x, H * .85, cw * .94);
+          var cnt = st.mv === 'up' ? Math.min(st.n, Math.floor(e.cnt || 0)) : Math.floor(e.cnt || 0); c.fillStyle = '#ffd43b'; c.font = '900 ' + Math.round(H * .045) + 'px ' + TV.FONT; c.fillText(cnt + ' / ' + st.n, e.x, H * .91);
+          c.restore();
+        }
+      });
+      TV.prompt(c, '🥚 照著卡片做動作，孵小龍！ · Follow your card to hatch!', H * .17, .038); return;
     }
     // parallax: sky image drifting, procedural cliffs front
     var E = TVAssets.get('bg-dragon');
@@ -102,6 +124,8 @@
       else { c.font = '900 ' + Math.round(H * .03) + 'px ' + TV.FONT; c.fillStyle = '#fff'; c.fillText('❓', gx, H * .5); }
       c.restore();
     });
+    c.save(); c.fillStyle = 'rgba(20,16,60,.7)'; var lw2 = Math.min(W * .62, 760), lx = W / 2 - lw2 / 2, ly = H * .925; TV.rr(c, lx, ly, lw2, H * .065, 16); c.fill(); c.textBaseline = 'middle'; c.font = '900 ' + Math.round(H * .03) + 'px ' + TV.FONT; c.fillStyle = '#fff'; c.textAlign = 'left';
+    IT(0).draw(c, lx + lw2 * .05, ly + H * .033, H * .05); IT(1).draw(c, lx + lw2 * .11, ly + H * .033, H * .05); c.fillText('+1', lx + lw2 * .15, ly + H * .035); IT(2).draw(c, lx + lw2 * .3, ly + H * .033, H * .055); c.fillText('+3', lx + lw2 * .345, ly + H * .035); c.fillText('⚡ 躲開雷雲 Dodge', lx + lw2 * .5, ly + H * .035, lw2 * .48); c.restore();
     if (I.ready > 0) { var cd = Math.ceil(I.ready); TV.prompt(c, '準備起飛！ ' + cd, H * .12); }
     if (I.hatchedT < 8) { TV.prompt(c, '舉手飛高，放手飛低 · Arms up to rise, down to glide', H * .2); }
   };
