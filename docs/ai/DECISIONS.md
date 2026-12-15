@@ -154,3 +154,9 @@ Add a dated line under the right game when the user decides something. Do not fi
 
 - 2026-12-13: Sports Party play should be smooth and easy for kids to understand, with scenery and props matching the movements and play locations.
 - 2026-12-13: Adapt the layout during play based on the detected player count.
+
+## TV Party (2026-12-14, user decisions)
+- Dance Buddies uses all four Gemini characters (banana, monster, robot, llama), changing every few moves.
+- Basketball and baseball: the ball is always in the player's hands and reappears after every shot.
+- Sports bike: isometric view, no overlap. Swim and jump: top-down, heading up the screen, one lane per player.
+- Work is phased: v4.12 intro cards, dance, balls; then Sports bike/swim/jump and Workshop; then Kitchen, Dragon, Bubbles.

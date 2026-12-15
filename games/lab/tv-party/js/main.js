@@ -64,7 +64,7 @@
   var t0 = 0;
   function record(id, how, stars) { /* auto play record for the next update: sent to the tracker sheet (Progress tab) after each game */
     if (TV.demo) return;
-    try { var g = TV.games[id], cfg = TV.cfg(), o = { v: '4.11', how: how, tier: cfg.name, p: TV.store.mode, sc: g.score, st: stars || 0, sec: Math.round((performance.now() - t0) / 1000), cam: TV.camOK ? 1 : 0, ac: TV.audio.running() ? 1 : 0 }; if (g.stats) { var x = g.stats(), y = {}; for (var k in x) if (k.charAt(0) !== '_') y[k] = x[k]; o.g = y; }
+    try { var g = TV.games[id], cfg = TV.cfg(), o = { v: '4.12', how: how, tier: cfg.name, p: TV.store.mode, sc: g.score, st: stars || 0, sec: Math.round((performance.now() - t0) / 1000), cam: TV.camOK ? 1 : 0, ac: TV.audio.running() ? 1 : 0 }; if (g.stats) { var x = g.stats(), y = {}; for (var k in x) if (k.charAt(0) !== '_') y[k] = x[k]; o.g = y; }
       var d = JSON.stringify(o); if (d.length > 480) d = d.slice(0, 480); if (window.KA && KA.progress) KA.progress({ where: 'tv-party/' + id, pct: (stars || 0) * 33, detail: d }); } catch (e) { }
   }
   TV.record = record;
@@ -84,7 +84,35 @@
       if ((stable > 1.2 && dt0 > 2.2) || dt0 > 7) { var cnt = Math.max(1, Math.min(3, lastN || 1)); TV.store.mode = cnt; startGame(id, mid); }
     };
   }
-  function startGame(id, mid) {
+  /* v4.12: every game opens with a "do this first" + "how you score" card (Sports has its own intro scene) */
+  var INTRO = {
+    kitchen: { icon: '🍳', first: '左右移動鍋子，接住掉下來的食材！', fe: 'Move your pot to catch the food', how: '接到食材 +1（對的食材 +2）· 煮好 +5 · 焦焦的要揮手趕走', he: 'Catch food +1 (right one +2) · Finish the soup +5 · Wave away burnt food' },
+    shadow: { icon: '💃', first: '跟著舞蹈朋友擺一樣的姿勢！', fe: 'Copy the dancer’s pose', how: '圈圈合起來前擺對 +3 · 完美 +5', he: 'Match before the ring closes: +3 · Perfect: +5' },
+    dragon: { icon: '🐲', first: '先揮手孵蛋，再張開手臂飛起來！', fe: 'Wave to hatch the egg, then spread your arms to fly', how: '手舉高飛高、放低飛低 · 星星 +1 · 圈圈 +3', he: 'Arms up = fly up · Stars +1 · Rings +3' },
+    bubbles: { icon: '🫧', first: '用手戳破泡泡，畫出秘密圖畫！', fe: 'Pop the bubbles with your hands', how: '戳一個泡泡 +1 · 趕走搗蛋雲 +2 · 畫完 +10', he: 'Pop a bubble +1 · Shoo a cloud +2 · Finish the picture +10' },
+    workshop: { icon: '🎄', first: '看訂單，一步一步做動作！', fe: 'Read the order and do each move', how: '每做完一步 +1 · 玩具完成 +5', he: 'Each step +1 · Finished toy +5' }
+  };
+  function introThen(id, go) {
+    var I0 = INTRO[id]; if (!I0) { go(); return; }
+    var t = 0, done = 0, g = TV.games[id], dur = 5.5; TV.setMask(false); TV.state = 'game'; show('game'); TV.exitCb = goHub;
+    var self = null, skip = function () { if (done) return; done = 1; removeEventListener('pointerdown', skip); if (TV.onFrame === self) go(); }; setTimeout(function () { addEventListener('pointerdown', skip); }, 600);
+    TV.say(I0.first, { force: true });
+    TV.onFrame = self = function (dt, c) {
+      t += dt; var W = TV.W, H = TV.H; c.fillStyle = '#10163a'; c.fillRect(0, 0, W, H); TV.drawCam(c, .35);
+      c.fillStyle = 'rgba(10,15,50,.62)'; c.fillRect(0, 0, W, H); c.save(); c.textAlign = 'center'; c.textBaseline = 'middle'; c.lineJoin = 'round';
+      var T = function (txt, y, fs, col, lw) { var px0 = Math.round(H * fs); c.font = '900 ' + px0 + 'px ' + TV.FONT; var mw = c.measureText(txt).width; if (mw > W * .92) px0 = Math.floor(px0 * W * .92 / mw); c.font = '900 ' + px0 + 'px ' + TV.FONT; c.lineWidth = lw || 9; c.strokeStyle = 'rgba(0,0,0,.65)'; c.fillStyle = col; c.strokeText(txt, W / 2, y); c.fillText(txt, W / 2, y); };
+      c.font = Math.round(H * .2) + 'px ' + TV.FONT; c.fillText(I0.icon, W / 2, H * .2 + Math.sin(t * 5) * H * .012);
+      T(g.zh.map(function (z) { return z[0]; }).join(''), H * .38, .085, '#ffd43b', 11);
+      T('① 先做這個 First', H * .5, .045, '#74c0fc'); T(I0.first, H * .58, .06, '#fff'); T(I0.fe, H * .645, .035, '#e7f5ff', 6);
+      T('② 怎麼得分 How to score', H * .75, .045, '#74f0a0'); T(I0.how, H * .82, .045, '#fff', 7); T(I0.he, H * .88, .03, '#e7f5ff', 5);
+      c.font = '900 ' + Math.round(H * .08) + 'px ' + TV.FONT; var cd = Math.max(1, Math.ceil(dur - t)); c.fillStyle = '#ffd43b'; c.strokeStyle = 'rgba(0,0,0,.6)'; c.lineWidth = 8; c.strokeText(String(cd), W * .9, H * .2); c.fillText(String(cd), W * .9, H * .2);
+      T('點一下螢幕跳過 Tap to skip', H * .955, .028, 'rgba(255,255,255,.8)', 5); c.restore();
+      if (t >= dur) skip();
+    };
+  }
+  function startGame(id, mid) { if (INTRO[id] && !startGame.skipIntro && !TV.demo) { introThen(id, function () { startGame.skipIntro = 1; startGame(id, mid); startGame.skipIntro = 0; }); return; }
+    startGame2(id, mid); }
+  function startGame2(id, mid) {
     var g = TV.games[id], cfg = TV.cfg(); TV.parts && (TV.parts.length = 0); TV.cmbReset(); var want = TV.store.mode;
     /* v3.8: a game that does not support 3 players yet plays as 2P, then the chosen mode comes back at the hub */
     TV.store.mode = Math.min(want, g.maxP || 3); if (TV.store.mode < want) setTimeout(function () { TV.say('這個遊戲先讓兩個人玩！'); }, 2500);
@@ -137,7 +165,7 @@
     TV.onFrame = function (dt, c) { g.draw(c); };
   }
   /* v2.7: after a game offer the other games; if nobody picks within 15 s a random other game starts */
-  var NAMES = { kitchen: '🍳 廚房', shadow: '🪞 影子', dragon: '🐲 小龍', bubbles: '🫧 泡泡', sports: '🏅 運動', workshop: '🎄 工坊' }, nextT = 0, nextOn = false;
+  var NAMES = { kitchen: '🍳 廚房', shadow: '💃 舞蹈', dragon: '🐲 小龍', bubbles: '🫧 泡泡', sports: '🏅 運動', workshop: '🎄 工坊' }, nextT = 0, nextOn = false;
   function playOther(id) { nextOn = false; var g = TV.games[id]; cur = id; if (g.modes && g.modes[0]) { curMode = g.modes[0].id; launch(id, curMode); } else launch(id); }
   function buildMore() {
     var bx = $('resMore'); bx.innerHTML = ''; ORDER.forEach(function (id) { if (id === cur || !TV.games[id]) return; var b = document.createElement('button'); b.className = 'alt dw'; b.style.minHeight = '56px'; b.style.fontWeight = '900'; b.textContent = NAMES[id] || id; b.onclick = function () { playOther(id); }; bx.appendChild(b); });

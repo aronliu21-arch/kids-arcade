@@ -63,7 +63,7 @@
   }
   function shootBall(i, made) {
     made = true; var p = TV.players[i], sp = I.sport; if (!sp.ball) { if (made) award(i, true); else award(i, false); return; }
-    var tx = TV.W / 2, ty = TV.H * ({ kick: .46, shoot: .265, throw: .5 }[sp.id] || .3);
+    I.D[i].shotT = TV.t; var tx = TV.W / 2, ty = TV.H * ({ kick: .46, shoot: .265, throw: .5 }[sp.id] || .3);
     var origin = sp.id === 'kick' ? p.lm[p.lm[27].y < p.lm[28].y ? 27 : 28] : p.lm[p.lm[15].y < p.lm[16].y ? 15 : 16];
     I.balls.push({ i: i, sx: origin.x, sy: origin.y, tx: made ? tx : tx + (Math.random() < .5 ? -1 : 1) * TV.W * .12, ty: made ? ty : ty + TV.H * .08, t: 0, made: made, e: sp.ball });
   }
@@ -112,7 +112,7 @@
 
   /* v3.0: Gemini sprite-sheet animations (4 frames each); the drawn versions stay as fallback */
   var SPR = {};
-  ['coach_jump', 'coach_throw', 'coach_shoot', 'coach_bike', 'coach_kick', 'coach_swim', 'shark_swim', 'shark_chomp', 'obs_log', 'obs_rock', 'obs_cone', 'ball_soccer', 'ball_basket', 'ball_throw', 'bg_jump', 'bg_throw', 'bg_shoot', 'bg_bike', 'bg_kick', 'bg_swim'].forEach(function (n) { var im = new Image(); im.onload = function () { SPR[n] = im; }; im.src = 'assets/sports/' + n + '.webp?v=4.9'; });
+  ['bg_kick', 'bg_shoot', 'bg_throw', 'bg_jump', 'bg_bike', 'bg_swim', 'coach_jump', 'coach_throw', 'coach_shoot', 'coach_bike', 'coach_kick', 'coach_swim', 'shark_swim', 'shark_chomp', 'obs_log', 'obs_rock', 'obs_cone', 'ball_soccer', 'ball_basket', 'ball_throw'].forEach(function (n) { var im = new Image(); im.onload = function () { SPR[n] = im; }; im.src = 'assets/sports/' + n + '.webp?v=4.12'; });
   function spr(c, n, x, y, h, fr, flip, sy) { var im = SPR[n]; if (!im) return false; var cw = im.width / 4, dw = cw * h / im.height; c.save(); c.translate(x, y); if (flip) c.scale(-1, 1); if (sy) c.scale(1, sy); c.drawImage(im, (((fr % 4) + 4) % 4) * cw, 0, cw, im.height, -dw / 2, -h, dw, h); c.restore(); return true; }
   function iconTitle(c, sp, x, y, fs) {
     var w = c.measureText(sp.zh).width, tx = x + fs * .7; spr(c, 'coach_' + sp.id, tx - w / 2 - fs * .75, y + fs * .75, fs * 1.6, Math.floor(TV.t * 5), false);
@@ -226,12 +226,9 @@
         if (!spr(c, 'ball_soccer', bx, by + r * pop, r * 2.1 * pop, Math.floor(TV.t * 4), false)) ball(c, bx, by, r * pop, '⚽', TV.t * 1.5); cue(c, bx, by - r * 3.4 + bob, '👟 腳踢這裡 Kick here', TV.PCOL[i], r * .8);
       }
       if (id === 'shoot' || id === 'throw') {
-        var kind = sp.ball, bx2 = x + (i ? -1 : 1) * sh * 1.9, by2 = g0;
-        c.save(); c.fillStyle = '#c98a4b'; TV.rr(c, bx2 - r * 1.3, by2 - r * 1.3, r * 2.6, r * 1.3, 10); c.fill(); c.strokeStyle = '#7a4a1e'; c.lineWidth = 5; c.stroke(); c.restore();
-        ball(c, bx2 - r * .6, by2 - r * 1.5, r * .75, kind, 0); ball(c, bx2 + r * .6, by2 - r * 1.5, r * .75, kind, 1);
-        c.save(); c.strokeStyle = 'rgba(255,230,90,' + (.5 + .4 * Math.sin(TV.t * 6)) + ')'; c.lineWidth = 8; c.setLineDash([14, 10]); c.beginPath(); c.arc(bx2, by2 - r * 1.1, r * 2.1 + Math.sin(TV.t * 6) * 4, 0, 7); c.stroke(); c.restore(); cue(c, bx2, by2 - r * 4.2 + bob, '✋ 手伸過來拿球 Grab here', TV.PCOL[i], r * .8);
+        var kind = sp.ball, d3 = I.D[i], age = TV.t - (d3.shotT == null ? -9 : d3.shotT); /* v4.12: the ball is always in the player's hands, and pops back in after every shot */
         var a = p.lm && p.lm[15], b = p.lm && p.lm[16], hx = a && b && Math.min(a.v, b.v) > .4 ? (a.x + b.x) / 2 : x, hy = a && b && Math.min(a.v, b.v) > .4 ? (a.y + b.y) / 2 : p.hip.y - sh;
-        ball(c, hx, hy - r * .2 + bob * .3, r * (1 + I.popT[i] * .5), kind, TV.t);
+        if (age > .45) { var pk = age < .85 ? 1 + .7 * Math.sin((age - .45) / .4 * Math.PI) : 1, rb = r * 1.15 * pk; c.save(); c.strokeStyle = TV.PCOL[i]; c.globalAlpha = .55; c.lineWidth = 6; c.beginPath(); c.arc(hx, hy - r * .2 + bob * .3, rb * 1.45, 0, 7); c.stroke(); c.restore(); ball(c, hx, hy - r * .2 + bob * .3, rb * (1 + I.popT[i] * .4), kind, TV.t); if (age < .9) TV.burst(hx, hy - r * .2, 1, { shape: 'star', size: 7, speed: 160, life: .5 }); }
       }
       if (id === 'jump') {
         I.obs.forEach(function (o) {

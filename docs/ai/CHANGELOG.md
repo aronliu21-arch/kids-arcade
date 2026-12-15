@@ -3,6 +3,14 @@
 Format: `YYYY-MM-DD | AI | game (folder) | version | what changed | tested how`
 Entries before 2026-12-08 are a rough reconstruction from Claude chat summaries; the current versions are in GAMES.md and the exact history is in `git log`.
 
+## 2026-12-14 · TV Party v4.12 · Claude
+
+- Phase 1 of the user's six-game feedback list. Intro card before Kitchen, Dance, Dragon, Bubbles and Workshop: what to do first and how to score (Sports keeps its own intro). Tap to skip; skipped in demo mode.
+- Shadow Sculptor became Dance Buddies (跟著跳跳跳): a goofy Gemini 3D character (banana, monster, robot, llama; 12 transparent poses in assets/dance/) strikes up / arms-out / squat and players match before a shrinking ring closes. The walls and bridge walls are gone. Arms-out matches the arms only (the lifted leg is not detected).
+- Sports basketball and baseball: the ball is always in each player's hands and pops back in after every shot (no crate to reach for). Kick already had one ball per player.
+- Sports image preload order: the six scene backdrops load first (fix for scenes still showing the old starfield with flat props), cache-bust ?v=4.12.
+- Tested: simulated-camera screenshots of all six games (3 players), page errors none, intro card at 393x660. Not tested: real camera, touch, sound.
+
 ## 2026-12-13 · TV Party v4.11 · Codex
 
 - After Grok's all-games review and Chrome checks, show Shadow's direction before the first wall and Bubble Paint's cue at the beginning of each round.
