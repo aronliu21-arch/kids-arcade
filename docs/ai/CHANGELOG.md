@@ -3,6 +3,11 @@
 Format: `YYYY-MM-DD | AI | game (folder) | version | what changed | tested how`
 Entries before 2026-12-08 are a rough reconstruction from Claude chat summaries; the current versions are in GAMES.md and the exact history is in `git log`.
 
+## 2026-12-16 · Little Character Forest v1.3 · ChatGPT
+
+- Tester only. Six articulated 3D pets, free play, feeding, apple hunt, 40 characters, listening missions, matching fallback, records and local star accessories. Classic v1.2 preserved.
+- Chrome WebGL walkthrough across four viewport sizes. Offline manifest adds only the local renderer and classic page.
+
 ## 2026-12-16 · Little Character Forest v1.2 · ChatGPT
 
 - Added 字字森林 to Tester Phase 1 only, with 19 characters, animal counting, interactive size/direction/nature activities, a local collection, and reused 3D art. Integrated shared voice/kit, free-play progress, offline assets and version badge; arcade menu v1.56.
