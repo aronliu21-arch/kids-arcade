@@ -3,6 +3,11 @@
 Format: `YYYY-MM-DD | AI | game (folder) | version | what changed | tested how`
 Entries before 2026-12-08 are a rough reconstruction from Claude chat summaries; the current versions are in GAMES.md and the exact history is in `git log`.
 
+## 2026-12-16 · Little Character Forest v1.2 · ChatGPT
+
+- Added 字字森林 to Tester Phase 1 only, with 19 characters, animal counting, interactive size/direction/nature activities, a local collection, and reused 3D art. Integrated shared voice/kit, free-play progress, offline assets and version badge; arcade menu v1.56.
+- Browser test harness checked all 19 characters across 1280×800, 1180×820, 393×660 and 750×340; real-device touch/audio and separate AI review pending.
+
 ## 2026-12-14 · TV Party v4.17 · Claude
 
 - From the other-AI playtest report: Kitchen cook prompts are now one big icon + one word per player, food spawns below the recipe cards and fades in, the hint bar is lower and shorter, the centre combo badge no longer covers a card, and the jump is easier. New golden-star race (+3, first pot to catch it).

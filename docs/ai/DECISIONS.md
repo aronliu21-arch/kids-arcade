@@ -163,3 +163,6 @@ Add a dated line under the right game when the user decides something. Do not fi
 - Basketball and baseball: the ball is always in the player's hands and reappears after every shot.
 - Sports bike: isometric view, no overlap. Swim and jump: top-down, heading up the screen, one lane per player.
 - Work is phased: v4.12 intro cards, dance, balls; then Sports bike/swim/jump and Workshop; then Kitchen, Dragon, Bubbles.
+
+## Little Character Forest (games/lab/character-forest/)
+- 2026-12-16: Parent requested a visually polished, easy Traditional Chinese character-learning game for Milo with animals and play instead of questions and answers. Start with 一–十 and easy characters. Add to Tester profile only.
