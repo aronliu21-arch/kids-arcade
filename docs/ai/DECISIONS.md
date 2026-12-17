@@ -170,3 +170,6 @@ Add a dated line under the right game when the user decides something. Do not fi
 - 2026-12-16 · Little Character Forest · Keep play central and include comprehension testing and rewards. Tester profile only.
 
 - 2026-12-16 · Little Character Forest · Use a roaming learning adventure, automatic continuation, increasingly difficult questions and more realistic creatures.
+
+- 2026-12-17 · Dino Adventure (character-forest) · Expand the existing Tester game to a dinosaur adventure with writing practice, companions, character magic, adaptive lessons, island rewards and parent progress.
+- 2026-12-17 · Dino Adventure · Use expressive, lively voices with emotion.

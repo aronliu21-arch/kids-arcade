@@ -221,3 +221,6 @@ Append one line per request: `date | AI | game | request | outcome/version`. Dat
 - 2026-12-16 · Little Character Forest · Make the animals move in 3D with emotions and different angles, improve interaction and visuals, add lessons, comprehension checks and rewards.
 
 - 2026-12-16 · Little Character Forest · Expand the world and roaming, add a monster-learning adventure feel, remove 繼續, raise difficulty progressively and refine creature realism.
+
+- 2026-12-17 · Dino Adventure (character-forest) · Proceed with the dinosaur adventure plan and add writing training.
+- 2026-12-17 · Dino Adventure · Make the voice lively, realistic and emotionally expressive.

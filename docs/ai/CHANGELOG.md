@@ -3,6 +3,12 @@
 Format: `YYYY-MM-DD | AI | game (folder) | version | what changed | tested how`
 Entries before 2026-12-08 are a rough reconstruction from Claude chat summaries; the current versions are in GAMES.md and the exact history is in `git log`.
 
+## 2026-12-17 · Dino Adventure v2.0 · ChatGPT
+- Added six reusable Mandarin reaction clips to offline playback, animated expressions, varied live prompts, gentle retry coaching and voice previews.
+
+- Renamed Little Character Forest on Tester only (menu v1.57). Expanded to 150 Traditional characters, 8 regions, tracing and free ink, XP companions, care, powers, island building, activity menu and parent progress. Preserved the storage key.
+- Tested 1,258 tracing paths, reverse input, resume, 150 trail characters, activities, four Chromium sizes and offline manifest. Real iPad and voice pending.
+
 ## 2026-12-16 · Little Character Forest v1.4 · ChatGPT
 
 - Tester adventure connects seven groves. Hold an edge to run, tap signs, chase butterflies and hatch companions. Added automatic transitions, adaptive 2–4 choices and end-of-grove review. Refined movement and corrected rabbit/tiger model mapping.

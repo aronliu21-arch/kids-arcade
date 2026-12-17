@@ -22,6 +22,8 @@ for p in sorted((root / "games/lab/tv-party").rglob("*")):
     if p.is_file() and p.suffix.lower() in (".webp", ".js", ".css"):
         files.append(p.relative_to(root).as_posix())
 files.append("games/lab/character-forest/three.min.js")
+files.append("games/lab/character-forest/ARPHICPL.TXT")
+files.extend("games/lab/tv-party/assets/voice/v"+v+".mp3" for v in ("02", "09", "10", "11", "14", "25"))
 files = [f for f in files if (root / f.rstrip("/")).exists() or f == "./" or f.endswith("/")]
 out = sorted(set(files)) + sorted(ext)
 (root / "offline-files.json").write_text(json.dumps(out, indent=0) + "\n", encoding="utf-8")
