@@ -55,7 +55,7 @@
   }
   function utter(text, l, pitch, opts) {
     opts = opts || {};
-    const u = new SpeechSynthesisUtterance(text); u.lang = l; const v = (l === 'en-US' && opts.cast && castVoice(opts.cast)) || (opts.fastLocal ? fastVoice(l) : voiceFor(l));
+    const u = new SpeechSynthesisUtterance(text); u.lang = l; const v = (l === 'zh-TW' && opts.localMandarin) || (l === 'en-US' && opts.cast && castVoice(opts.cast)) || (opts.fastLocal ? fastVoice(l) : voiceFor(l));
     if (v) { u.voice = v; if (v.lang) u.lang = v.lang; }
     u.rate = opts.rate || (l === 'en-US' ? .88 : .8); u.pitch = pitch || 1.15; try { u.__ka = 1; } catch (e) {} return u;
   }

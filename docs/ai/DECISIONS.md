@@ -173,3 +173,5 @@ Add a dated line under the right game when the user decides something. Do not fi
 
 - 2026-12-17 · Dino Adventure (character-forest) · Expand the existing Tester game to a dinosaur adventure with writing practice, companions, character magic, adaptive lessons, island rewards and parent progress.
 - 2026-12-17 · Dino Adventure · Use expressive, lively voices with emotion.
+
+- 2026-12-17 · Dino Adventure · Mandarin only for Dino Adventure, with lively, realistic emotional delivery. This overrides the bilingual rule for this game.

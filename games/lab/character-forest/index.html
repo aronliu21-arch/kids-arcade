@@ -1,4 +1,4 @@
-<!doctype html><html lang="zh-Hant-TW"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, user-scalable=no, viewport-fit=cover"><title>恐龍奇遇記 • Dino Adventure</title>
+<!doctype html><html lang="zh-Hant-TW"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, user-scalable=no, viewport-fit=cover"><title>恐龍奇遇記</title>
 <script src="../../../voice.js"></script><script src="../../../kit.js"></script><script src="../../../tracker.js" data-game="character-forest"></script><script src="three.min.js"></script>
 <style>
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent;user-select:none}body{margin:0;overflow:hidden;color:#264639;font:800 18px "PingFang TC",system-ui;background:#ade4e1}main{height:100dvh;position:relative;overflow:hidden;background:linear-gradient(#45bee6,#c2eff2 52%,#bfe782 52%,#75bf62);touch-action:none}canvas{position:absolute;inset:0;width:100%;height:100%}button,a{display:inline-flex;align-items:center;justify-content:center;gap:5px;flex-direction:column;cursor:pointer;font:inherit;text-decoration:none;color:inherit;background:#fff9e5;min-height:50px;min-width:50px;border:2px solid #fffef3;border-radius:20px;box-shadow:0 4px #b99e69,0 7px 13px #394f3830;padding:6px 14px;line-height:1.12;touch-action:manipulation}button:active,a:active{translate:0 3px;box-shadow:none}small{display:block;font:700 12px/1.1 system-ui;opacity:.8}header,footer,#bar{position:absolute;display:flex;align-items:center;gap:10px;z-index:3}header{left:2%;right:2%;top:12px}header button,header a{padding:6px 10px;font-size:17px}#score{margin-left:auto;flex-direction:row;color:#904b15;background:#ffe8a3}#score b{color:#e78b0e;font-size:26px}footer{bottom:max(20px,env(safe-area-inset-bottom));justify-content:center;width:100%;pointer-events:none}footer>*{pointer-events:auto}footer button{min-width:clamp(78px,13vw,165px);font-size:clamp(16px,2.6vw,23px);padding:10px 12px}.gold{background:linear-gradient(#ffed9c,#ffbf39);color:#613915;box-shadow:0 5px #b36526,0 9px 18px #59441240}.mint{background:#b3ebbd;box-shadow:0 4px #54996c}#banner{position:absolute;top:10%;left:50%;transform:translateX(-50%);width:max-content;max-width:94%;text-align:center;pointer-events:none;color:#164835;line-height:1.15;font-size:clamp(24px,4vmin,38px);text-shadow:0 2px 0 #fff9dc,0 0 10px #fff9dc}#banner.home{font-size:clamp(43px,8vmin,80px);letter-spacing:.05em;color:#194f3d;-webkit-text-stroke:6px #fff9da;paint-order:stroke fill;text-shadow:0 6px #e2ad51,0 10px 16px #13594140}#banner small{margin-top:8px;letter-spacing:.04em;font-size:clamp(14px,2vmin,19px);-webkit-text-stroke:0;text-shadow:0 1px 4px white;opacity:1}
@@ -75,10 +75,18 @@ main:has(#studio:not([hidden])) #kaVer,main:has(#panel:not([hidden])) #kaVer,mai
 #studio .credit{opacity:.85;font-size:11px}
 #bar .foodPick{display:flex;gap:3px;font-size:clamp(20px,4vmin,32px);min-width:63px}
 #bar .foodPick i{display:block;width:26px;height:25px;background:radial-gradient(circle at 25% 25%,white,var(--fruit) 28%);border-radius:50%;box-shadow:0 3px #60321155}
+#progress{position:absolute;z-index:3;bottom:15%;left:50%;translate:-50%;color:#185b45;background:#fff9df;font-size:clamp(15px,2vmin,21px);min-width:196px}
+#progress small{font-size:13px}
+#grid.page button small{white-space:normal;font-size:11px}
+#grid.page button{min-height:55px}
+#studio .ink{letter-spacing:.04em}
+@media(max-height:510px){#progress{left:3%;translate:0;bottom:42%;min-width:138px;font-size:14px;padding:5px}#progress small{font-size:11px}#grid.page button{min-height:48px}#grid.page button small{font-size:10px}}
+@media(orientation:portrait){#progress{bottom:15%}#grid.page button small{font-size:10px}#grid.page{gap:5px}}
+@media(orientation:portrait){main:has(#banner.home) footer{bottom:max(42px,env(safe-area-inset-bottom))}#progress{bottom:max(108px,17%)}#homePlay{white-space:nowrap}}
 </style>
-<main><header><a href="../../../#tester">遊戲館<small>Arcade</small></a><button id="home">森林<small>Home</small></button><button id="score"><b>★</b><span>0</span></button><button id="audio">有聲<small>Sound</small></button></header>
+<main><header><a href="../../../#tester">遊戲館</a><button id="home">森林</button><button id="score"><b>★</b><span>0</span></button><button id="audio">有聲</button></header>
 <div id="banner"></div><button id="card" hidden><span id="glyph"></span><small id="gloss"></small></button><div id="note" hidden></div><div id="bar"></div><footer></footer>
-<div id="panel" hidden><article><h2></h2><div id="grid"></div><nav></nav></article></div><div id="kaVer" data-v="2.0" data-d="2026-12-17">v2.0 · 2026-12-17</div></main>
+<div id="panel" hidden><article><h2></h2><div id="grid"></div><nav></nav></article></div><div id="kaVer" data-v="2.1" data-d="2026-12-17">v2.1 · 2026-12-17</div></main>
 <script>
 const $=s=>document.querySelector(s),main=$('main'),T=THREE,scene=new T.Scene(),camera=new T.OrthographicCamera(-8,8,5,-5,.1,90),canvas=document.createElement('canvas');
 main.prepend(canvas);let renderer,ctx;
@@ -158,7 +166,7 @@ function frame(ms){requestAnimationFrame(frame);if(ms-last<(renderer?16:32))retu
  if(ch==='手')legs[3].rotation.x=-1.65+.55*beat;
  if(ch==='足')legs[1].rotation.x=-.68+.68*beat;
  if(ch==='尾'){tail.rotation.y=beat*1.3;goal=2.26;faceAt=now+.45}}
- if(mode==='hunt'&&food.length&&Math.hypot(food[0].position.x-hero.position.x,food[0].position.z-hero.position.z)<.45){feed(food[0]);huntCount++;cheer();say(chars[huntCount-1]);if(huntCount===5){mode='finish';message('找到五顆蘋果！','Five apples!');prize();$('footer').replaceChildren();foot('再玩一次','Again',hunt,'gold');foot('遊樂場','Play',play)}else huntFruit()}
+ if(mode==='hunt'&&food.length&&Math.hypot(food[0].position.x-hero.position.x,food[0].position.z-hero.position.z)<.45){feed(food[0]);huntCount++;cheer();say(chars[huntCount-1]);if(huntCount===5){mode='finish';message('找到五顆蘋果！','吃飽了！');prize();$('footer').replaceChildren();foot('再玩一次','Again',hunt,'gold');foot('遊樂場','Play',play)}else huntFruit()}
  if(world.visible)tickTrail(dt);animateExtra(dt);speakFace();clouds.forEach((g,i)=>g.position.x+=dt*.07*cos(now*.19+i));food.forEach((g,i)=>{g.rotation.y=.5*sin(now*2+i);g.position.y=g.userData.y+.06*sin(now*3+i)});render()}
 // 2026-12-17: Forest tracing data. Selected 150 glyphs from Hanzi Writer Data / Make Me a Hanzi, rescaled and encoded stroke centerlines. Arphic (C) 1999. Freely redistributable under ARPHICPL.TXT, no warranty.
 const pathsByChar={"一": "Hn8whGh8z3TmfQ", "二": "SU5gUKxDt0Q.IKoxr3Wmzp/lqA", "三": "Tz1cQGg/pTS0NA.U3tefJ1ypHKvdQ.ILsovjG+fbTUrtyv77Y", "四": "IUopUC9dOKg9uQ.L0w5UHRFsj7IPtBC2E7MisOovrG9vA.Xk5mVWFuWIJKkg.hEiPT45ykX+Yg6CEr4S3gg.QqtHr6OorqmwrA", "五": "TDRWNmQ2sCm8Kg.czt6Q3lOYrBetlq3.RHRNdlZ2mmqkbKt0m6+UtA.EMQiyWm8pLnWu+K+8sY", "六": "biRyJ4Uxjj4.H28ucnJoyWDVYOZm.Wopgl1ekSbQ+vSjJ.mY68ssK6xck", "七": "GYwrj3t5wGrNatxu.WyZjKmoyZo9osGzAd8eIyqTJu8TExQ", "八": "U2xaeEmVM64kuhbC.cTN5N4NBoYKtlr2o0rL0vA", "九": "ZBdrG3EiamBnbV6HUpxCsSrHFNU.Jmswbjluk1WgVaJXoF+abZOKkK6Tv5fGoNCq07jWyNba0+XO6cjsng", "十": "G3IseF1vzWPZZOlq.chZ5GIIhgE1/6Q", "龍": "UhBlHGok.Nz1LPXQ0fTQ.P0pIVEpa.Zz5tRGNYXlo.EW8ecW5ee12BXg.On1AhEKXPsE61Tng.SoNKgV97Y3tpgGiNarxp0WfXY9xT1A.SJtKmFSWWJc.RrNIsE6uVq1arg.pCrIItAi.lQ6eFplLpEq4Q8NExkbEUMBbul4.lWyabrlmxmY.imyPcZF2j62RwJbNodas27vd0dzd2OrP76w.mIaahbKCuoDFgA.lp2sm7+Wxpc.lrOgtcGwy7A", "兔": "bgx0FXMZXjVOQ0dI.bS58LIookimXK5gtkzSATXVX.N14/ZEFoTJI.Rl5MYXpan1KpUqxUsluodKF4.UY5Ui5qAqn+wgQ.a2J0aHRsaZZerVG+RMo11SPd.gI+Hl4S8h9CM2Zbfo+K45Mbi19zf1uC1.oqKlprSxurw", "虎": "eA6CF4I7fUE.iyaOJKQhqx66HQ.UEtTTldOsTvAO8Y/x0K4WA.PEdGUEdURYRCmD+kOLUvxB7YEOA.WHJjcptirmE.eFJ+Wnx1fnyCgIuFoIethLeAu32+aA.Z5xupG6sa7xkzGDTVtxN4kHm.d6SCnpSZmZmbm5ydl7KWvZbGmNCc2KPesuTD5dHi2tveuQ", "象": "aQ9tF2waXSxOOUk8.bCSGIJEjkCiFNno+.OEk+TUFSSnI.Q0hJS15Gmj6nPqxCsEmmXqNkoWQ.Tm1Qa51g.fkx4Tm1mXXxGjjSY.aXdsd3eAgIqGk4uhjbGMvojThtl+4l3T.cIBwimOYTKk9sjS0NLU.fpJ8n2a2TMkw1g.tX6se5SOkJGOkA.jpWOl5CYmKKqsby+zMLsxQ", "豬": "LDo4OlgwYy8.PEBCRztRLGQXdw.MGg0aD5vSXpQi1OaVKZQv0nORtBCzi3E.NG41dS6AHpEVlg.RH5EjDafILYQwg.XVJiWVB0TXQ.TnhPeld8YoBnhw.gFKOUaVJskg.kBecIZpmlmw.a3p4eqZv1GbcZupo.wDDENMg+vFqub5uJiJ94sFzF.g5OIloulisOI0Ync.mJielLuOwpHFlsSuxsbFzsLWwuQ.kbSUsaKurK6ysA.kNOU0KzNuM4", "熊": "WRVeHl0hUDQ/RjxNQk5sRHBDcUU.ajJ6Qn9M.PmZCa0R6Pq4.SmtMaWphcmdznnGlbapYoQ.SoJMfk5+WnxffQ.SZRLklKQXI5gkA.zSi+JqY0nDabOQ.jxaVHZRDllCbVqhas1q+WcdVzVDMOw.w2zFdaqDnIibig.j2eVbpSPlp6ZpaCpqqy2rciqz6jWotSJ.Pro3zirj.YMBrz27X.i72azJ3U.uLvHxtbT2tnc4g", "大": "NG5DcIBjtFzAXcpg.aBZvGXgjdWBwfmqRYKdasE2+MtAi1w.enZ9f5CapbS0xMLO7tY", "小": "eSB9IoUqg1mFsYTKgNRz0FrF.RmpAfCqc.sWbId9SC2Inckw", "上": "cB50H3wqe7l2vw.hXGKbp1rrmbAZQ.IsorzjXPcsfSwOnI", "下": "HDYkOi07bjDKJ9op4iznMA.ejeBPYJpgOI.i1+MZKFssHa2e7uD", "左": "Q1tJXVldglavTL1M.dhKCHoAwekxoeFiTRqwuxBHY.Z5Fsk3yTrom5ig.hZiMn4rEhsg.R9RU1n/QxMrPzNzQ", "右": "JGIyZWJcy07aT+ZT.dRuAKH0/dlZkfVCbQ6omxBDR.X5Zq3g.aJ1tmISVpI2qjLCOuJavuqi/.cNR00KbHtMa6yQ", "紅": "TBhQHFQlQEkyYC9oNWpMZ1Nj.Y0ZoUGdSVGw+iDyQRZBaiGSFZoY.ZHZug3KK.G7Atyy/X.QalOtlK/.X6Bmp2qt.hmiQappq0VzbXQ.o2+qdK16qKSiqg.drSDtuGr9LA", "黃": "PTZEOEw4ryq+LA.WBpdHGMha1k.kAqVDpkUkECMRQ.b1NyUYlMlEyaTg.E3Agc0JueWfUX+Bh6mU.RIJMiVq/.VIRYhp18rH6zhqK7.ZZ2Pl5qY.dGx2b3hvfHN+eH2tebI.Xr1jup2z.bM5kz1DgOewu7w.lsiz2rvkvuw", "綠": "OiBAJkItJ10lZipmPGNBXw.Uj1XR0tcMYEwiTeJSIBMgA.SnRTfVeE.D6ogvSPH.LqI5qz20.SJRVnlik.ghCGEowahS97QnpKg0uaSKNE.jC6pKK8ptC+hWppg.YGptbJdlzmDhZA.jGyScZZ2ls+U1ZDbitp50g.aoB2iHuQ.U71hvIaf.wYK4f5+W.nZegnrOuyLrXvfS+", "藍": "WRJkGG0+.LS82Mz8zfic.mgieCqISmCuNQA.kCSgJsIizCPUJg.R1BMUmpNdk4.YFZjWWBiXWQ.SG5LbGBpb2RzZnZrcnRtdw.SYRNgmp8d34.YIRkiGKOXpA.O01BU0NaRHJCnEqccZN+lA.nj6lRqZIolCYZop6goM.oGbHYM9g.nnexiLSP.Ra1MtFXSWNQ.Uq5XsVqwh6mlpa2msqq1sKzIpM0.abJstHLQdNM.ia6Qs5C1isuIz4bQ.Hd0q4GTZzNPY1OTZ", "白": "cBd1GnojajtSWE5b.Llw0YTtrRLdJyw.O11FYVRgili0ULpSwFbEW72Otrmuxq7V.SI1Lj0+PjoabiA.TrxRvlS+krmkuQ", "黑": "PChCLEc1VW0.RyhQKmUnoyCtILIiuiymZA.Wz5mSmlP.mDScOo1O.WmleZpBem16gYg.dCp9MH46fJJ4mA.V4VghZZ8oX4.Q6NRpWahppm0mryd.L7kryiHh.VL1gymXT.gbaQxZXN.t7LUy9vU3t0", "日": "RzZQQFJHU2BRoEy/TNA.WjxeP2E+nzGnNaw7r3CvuavHrNg.WXpcfGR8hnWRdQ.VcZZw2zAkryevQ", "月": "VSBfKGE2YGNcjFWgSrc7yi7WJN0.aCJrJX4inhqmHqokrJiryqbTntGGxw.aFpsWIZUk1Q.ZIVng4Z+k38", "山": "diaDMoCme60.MX42gjyMPZ86wkbBX7qQsLKqwarFpg.ymbOatR1yNM", "水": "dhZ9GoIgf29/ynnWbtNdylzIWsg.JWY0aFhhX2NiZWBuWIBGoC+5HMY.uDa8OcBCtE+UbpRw.h2SKbZqAtp3EqM2t+LM", "木": "OVxGXq5Ptk/AUg.cRN+IHyqeug.dl9zY3BuZYBTlz2uLbogwg.hGGJbKCLu6rFr+65", "花": "KkE2Q3k5uzPKNNQ4.UyBdJmZW.lhCbE6AblzyMWQ.WGFcZWBuVX03nyauGLg.UI5RllSbU7lQ0lHi.wGzEdr96Z7s.hGSKaoxwiaOLvpDNl9Si2LPbyNnW1N7N4Kg", "眼": "IisoMSo2K1AqiCeqKLs.Ly40L0ooUSpWLlRcVaFSrlO6.MF45WkdZ.L4QzgDl+R34.MLAyrUWqSag.gyeIKY0oriCzIbcluii0QbJWrl+rYA.g0mGRo5EmkGhQg.hGKLYqBdpF2mXw.cCJ6LHxCfml6wXvIh8Sirw.wmnGcayIqog.hGKGbIlwsJvGrtGy+Lg", "耳": "OCQ+JkomthjHGw.Uy1aM1s7WoJWhg.jiaaLJs0meo.Y0lnR4BDhkQ.YmhnZnpjiWM.G5IolGqLzoLdhOeI", "口": "OU9EWEhgUq5Xuw.TFNTV3pSpkmvSbRMvlW+V66XpZ0.XLNirqOmsqa6qQ", "手": "rh+cGn4nYTFONA.UFRhVoFQpEivSA.HIYqiWOA0HTZduh6.djCANoZci5uLsonEgtZ73F3N", "足": "UCRYKVowZl8.YCRkKJYenyCmKKUrnESUSQ.a1pvVpJQnk+lUQ.eFp8XIFhgKKEqg.iIKKfqh6tHs.SnRSf0SiML4Z1A.WI5YkVqTc6eQu6zJtc29zuTN68w", "尾": "XCdfKpgdoB2mIagmpDKbNw.V1BmSps+pj6sPw.SiFPJlMuSmJBgzmYLK8gwRDS.qVuYWH5nbG5qbmhwZHBgcl5xW3Q.V5BckWiQg4mbgKl/.QLJNsoeksZy5nMae.cnF5dHx6eZx7vn/Lgs6J05bXsNjG1tnQ3s3epA", "林": "G2YmaDBmU19cXGtb.QhtIIE4oSqBHx0fb.RmpEa0B8NY8jqBC8.UnpWfmCEZIk.eF1+Xotep1e/T85N0U4.kxKgH56Rm+U.mGKTdIeIcqNitA.pWqoc7SCz6LWpfau", "森": "SjVUNmA2ejKiKq0q.cw56En0YemZ7cg.dDhuRV9WTGM+ag.gzaWR69XwVrWWg.IZcvmF6OaIxujg.SHZPflCMTr9M203p.SZhHmkWmNromyxLa.WKRaqGSuaLM.eoyIjcCCy4HUgg.mGqidaDp.m5CWooi0d8Zo0A.qZWqnLWo08X2zA", "草": "NzZNOHQyjTGvLL4tyzE.WhxgHmUjbEk.lhCaEp8alzSPRw.S1dSXFViYI8.WVdeWppSqVSwXaproIo.YXNjcYRri2qQbA.ZYhniXCIlIOahg.Ja4zsGepyKLWpOKo.dIyAlH/v", "葉": "YBBpFnE6.NSw7L0cwgyU.ngikEpwnkzg.lyCjIsce0B/YIg.HF4oYG5W0UzdTuZR.c0F4QnxIgHI.ojWqP6JgnWQ.hHCHbZtqpGuobQ.TUVYTluGZYaNfqB9rny6gA.OKdGqWqivJjPnA.fIeAioSQhJaC3oTy.fKZ0rGW8UMxC1Czc.jKSRqqvAwM7Y0uzU", "果": "QCRLMVhp.SCNTJ5odpB2qILAoolmgXZld.XUWIPZI+.XWRoYJZY.JoUwhziHWoG8eMh50nw.dCd7LHro.c4RfoEm2OsIgzw.goOEhYaLk5mssr2+0sXvyg", "鳥": "dwp/FHQjYjY.TDRVPVZBVoJSmlWh.XDliO3g0ki+ULp4toy6qOZhi.XFNsToBKhUo.XG1famRqZmiOYJNb.XH5hgGt/iHiYdw.XI5bkl6Zj46wisuK05DUlM66yszE3LzksN6g1A.OK46ujjZ.Va5fvmDE.dah+sYK5.lJ6krKi2", "竹": "TB1RIVcoS0UxdByQEps.OXJYbW9mdmV8Zg.T3ZVfFC8UtA.oBmlHKslqS6VXoJ/dY8.lWucaKlm11rfWupc.q26ycbd3tsuw06zSkMA", "石": "QjtMPV09kja5Lsov.b0J3SnZMbWJde0CdJLYUwA.XohekGrP.Zohri6d+rn60gLyJsq2qtA.cMZzw6e7tby8vg", "土": "R3ROdl92enKtZ7lo.cyOBLoI2fLZ3uw.IMgvy17EzLrYvObB", "蟲": "TThUPVZAYGA.XDhgOqIwpjKqOaRFnkc.ZFtoV41Rm0+qUQ.cxF+Gn4dfGN5aA.RXFQd5hooGg.nVyrbK50.IZwmoCmlMcA.LZ0xnlyWYZZonWKqXqw.Nbw5uluzaLQ.P4ZIj0fHRstDzQ.FNkg3lzMYM0.Xr9oymrPbNY.fJSEmo68.iZSOl6+SwY3IjtCWyaTCpg.krOUtb6uzLA.nn6ohqjGpM0.fNaI2sDMysw.xbzb197l", "風": "PCtALUYzSUNJckWOPac0tybIF9Q.UTRUMGQssR+7Ib8mujm4SLVzuZK/pse20cLdy+jO7cTwpg.iECKQ4xLfFZgZg.U31aglyGY6U.YH5kgJJzl3SeepaNkZA.Z6Brno6WnJg.dGF6ZXpoerN2ug.S8ZXyoq6l7g.lKmlvajK", "雨": "TjNWNWM2gjKuKrsq.KGIxazR3NpU2vDrL.Om8+akFpgF7LVtNa1lzWYdKdzrbKx8PQqsalwg.dDp8PoBFf5N9rH6/.UH1dgmWI.Tp5dpWOq.lnSoea5+.lpimnqyk", "雲": "YSFmI3cinBqrGg.OD86QztLL2MucA.QkhISk5KbkO7OMo4zTnTPdZDwFo.eCiALoIyf3w.VlZgWmhg.UnFgdmZ6.mlCqVLBY.mWqpcLB0.WpBikJmGpIg.NatCrXyktZ7Kog.ea5usma+WctYzVzQW9mRzJXMmMqby5/JpMo.nLW207vevOc", "天": "UjJYNGU0pCivJrYn.LXgzejx6gm67Zsho0ms.bjt5QHtDdH1wjWqeYqtVujXLItE.fnWAe4WGlZ6ywsHO7dg", "明": "JjEqNS48L1osiS2e.MjI3NVguXjFiNWKFX49fnA.NmQ4YEReT14.NY85i1aH.hiCQKZE6j2yJkn6uc8Bh1FTfTuI.miqcJ74exiLKKM2szMvK0sbUwNKoxg.mFajUrpQ.koOWgrF9u34", "海": "OSJLMlA9.JVE0XDtm.LM4pxii4SXg.ghCIFokbhCV0P2RQX1U.fzyEOp43vDDNMA.eFF+XntucI5gsGC2aLiUtMK2zrjewg.hVaJWYxZs1C6UcFZuKiyxqvYp96g4onS.lGWbcJx1.Tohcip6C3X7vgw.ipKTnJaj", "魚": "dQt6F20sWEBGSg.dC6UKJ0ooyyfM4VQfFU.RWBMZVBqXqQ.U2BZYqBTrVK1VbxerJCom6ij.Znx0fIl3jXSWc5t0.eWCAZoCQfJU.YqJrnpmXn5Q.J7EpuijGJOI.VbZjxWbN.hrKZwZ3H.u67Zxt7O4to", "游": "MiJGMEo4.HVAuXDJi.KMQluySyQ3U.Zxx0KHow.SFZTVmNTfUqISg.bWxwandsfW+BdHidcbBsuWa+TbA.YVpoX2RtXX5RlUSlN7I.oxSqHKYqmkONUg.oUS1QMo52Dg.j2GUY5pisle6VsBYw1zCXbF2.p3SqeLCEtqC2tLPMr9Ss2JDK.h5GUksKK2ofuig", "深": "MCFBLUY3.H1IvXjNl.L8YsvCuyS28.YiFkKFlDV04.ai1tK40luSDCIsYouTy3PQ.eEB8RntKbltiZA.nUGxTrZW.V4Fkg31+vnbReg.iF6PaI6rjM2P4g.h4OEhoCQaqhVukLE.loKbiqqcvbDIuu/D", "淺": "MixIOk1C.ImY3cjx4.Md8t1S3JT4Q.YFFmUW5OhESUOqA3.XxBsFHEXeSiNRptWrWTBbc5tzmDMVA.tzC8ObJJnmCKbQ.kRKmGq8i.XZhgmW2WjIichA.anBycnd2hJSSrKTCuNTQ4N3f3tLeuw.rIewjbKSmK+JvHjIY9Na1FnW.mnCgc6d5", "沙": "NCFLMFE6.Ilk4aDxu.L9EsySy8UXg.kBmWHZskmGOZgw.c1RuaWZ+.vkPZTuBT6F4.uGe8b710rJmcsYzDeNRZ50zt", "貝": "TiJUKlg6WG5UlVan.XSZgKWUpqB2wILYnt4y2lrOds64.YFNkUIZIkkiaSQ.X3dic4Btj2uabQ.Xp9jmpeTppM.drRstWHCTdI93C7i.lK6pwL7UwtrH6A", "船": "XhliG2cgWjZQRk1I.Okg/S0NRRHhClje+LtIk4g.SktOTGhEbUVyTHFacr5x1W3dZttU0g.VGFcbF1w.EJAelmeCa38.T5paqFqu.jT2VQ5dImFiWaZRzjn6Gh4CL.nD+hQbo6vzvCP71SvGC8bMF2x3jSeuZ28Hc.hJ+KpIypleA.kqCUopiixJrImsyc06TJwsLH.mtWd0sLOzc7T0A", "蝦": "EmcYaxpuJJE.H2ciaEheUl5ZZFR0Tnk.KIYqh0uAWIE.Lic4LjoxOzY4ozSp.ELYeuk2lUaU.TpZZo1yt.cjh2OYU1ijWMNpE7ilKEVg.dGJ4XoNckF0.ZDRsP25Zbadoy2rd.dIR2gHx/jH4.cqJ2oHyeiJyOng.nzKvMMIqySrPMMdFwEo.oFamVsBQz1E.k3WadqZ0tm2+bcRvw3i8kLecr6qhuJm+kMKDxA.loagjLuu0sLUxPXJ", "浪": "MB5HLE42.IF00azhx.MtYvzi/BOLNSfw.gguYFqAe.dzZ8OaUurTC0N7Q5rVCleA.eVt8WI5UmVQ.eXx8eIh1mXKcdA.ZTRuPHBBcEhyhm7Kb9Bw0nrOmrc.wnLFdcd9rZSmmaOZ.en6Af6moxr7VwfDC", "河": "OBtOKFMw.Ik80WDtg.McwuxS64TXw.VUJhRIg81jLrNg.XmRmbG6U.a2RvZYlfjF+QY5JmjHqGfw.cox3iYaGkoaWhw.rj64RLlHur+4zLLWptCXxw", "湖": "NCNGMkw8.HlQtYTJq.KsUoviayQXw.S1xaXXZXilGSUJhR.bBJ3HXcga3ZmfA.TH9ShVOIWrE.WoVdgoB8hoN/l3mc.X6lipniigqGIow.njCoOapHqHajmJi0jsSA1W/h.sTO0Nsww1DTYONZH2Z7YzNTWzNS4yg.sGa0ZL1iymI.rI6wiryIxIjKig", "泡": "NCpINk9A.H2MycDh4.Lt4r1yrJTIY.gRKJGoodiCJ+Nm9PYmFbZw.eFCMTbtCwELERcZIwmq9gLmJso+fgg.cnJ0c4ptjm2ScJRzj4ONhomI.bphxlYSQlZE.Y25oc2p4ZqppwG/MddKA1pfcrdzG2NbR4MjgoQ", "島": "dQh4CnwQbyRjMg.TDBSNFY6U5RZmg.XTViN3owmCmiKqo1mV0.XFJhT3xJhkk.XGleZo9bk1c.XH5efHN6i3OYcw.XZpglH2NoIfEhcyGz4nUjs26x9PD3bzkn9g.ZJ9sp2vAZ8Q.PapDtkDTS9JdzYDFisSNxw.jKiTr5TJltM", "冰": "KDw8TUNY.IMgdvx61QHo.gxWRII9kkMaK1IDRasY.RGxRbmdob2pzbHF0bIJdnkq1NMc.vj7CQ8RKpmmbcg.lm+aeKKAspDMpvWt", "雪": "WiljK3AqniKrIg.OEg6TDpTNWAtbit7.QlBHU6pDvkLGRMpGzUy4YQ.dzCAN39mfIZ9kQ.UWRfa2Nw.TYBYhV+K.klyjYqlm.kHaifqWC.T6RdpZ6aqJuypKfLoM8.SMBUwoa6jrqYvA.St5S4JzXq9ix2g", "冷": "Ji88P0JL.IsQgvCCwKKRDcw.ghaGGowjgzZyVGVnUYBFiw.jjSPOJQ9rFXGatpw93Q.e2WNcZB1lHw.XZxkoGygno+nj6ySsJasnpLCkcWPxQ.dr2IypjanOGf6w", "熱": "OTVLNWoteSw.Ug1YEF0WWkNWSA.F1kfWyZaaEp1SHtJ.R2dAaDR2JII.ZF1yZXht.NIlIiGOBboA.U3FZeliSVJk.KagsqTeqZpl2kg.kxaYGJ4doCKcVZZ3kIiHmXymb7A.glCNUbREvEPARcJHvFi4brqFwJTHm9Oi36Too+uC.hHigiKaPqpU.PL410Cjm.WcJm02jc.hL6GwpXNmtg.uLzPzNTT2eA", "火": "NlxLc09/.ska4TbpSrl6TdQ.bSB3JXwqfi96cnaRcpxosFy+Rs4s2A.gIOCjJiprMG6zsDS6ts", "冬": "bgx1F2Y1UE46Xg.aTx4OpIynTSgNpdIh151cmSBVYtCli6eFqI.UFVXVl9aloOpj7iWvpjGmPWW.aJiGpo+w.ZMKG2Izfkuk", "春": "TzRSNmI2niqsKg.TFJWVGNTe1CcR6dI.HnYkeDF5XHDBYspj2Wg.chJ4F3wcfB9zTmxlZnFVjUecPqQxrBy2.jnCUcrWQx5zZn/ai.VJhZnF2iXrZa2Vvm.YJhimmibkpGZlJyYnZqcqZ/Rn9ab4Jzu.Y75nvHe4gbiGug.Yt5m2oHWkNc", "夏": "OCFFI30bvBbOHA.byRzKXIrazdkOw.Tz5UQ1dIXII.XEBgQmRBmjajOKc8qj6qQaJyn3qZeg.YFhiVoJQi1A.YWtpaIJkjWQ.YX5kfJZ1.cIpojFmhP7kqyRbT.Z5p/mJSTnJShmJqok7aGx4DNcdZi3EziQuM.YqhpqnKwmdKx4Lzk5OU", "秋": "cydiJU4yND8qQShD.FWsebShsX11mXHBc.STtOP1BEUKBOylLe.SmpFezyIIqgStA.V3pbgGiKa49rkg.emSDdIV7.yUXNSs9QtGg.lhyfIKQmpCmgdJqTkaiItYK8b8ljzg.pYCni6mMuKXJutXE9M0", "星": "SiZUMmFk.UCRcKJwfqyGyKqs5oFs.YkZkRHBCij2TPg.Zl5qW3BamFaaVA.T25SclR4T4JBlS6k.VIl7hqp+tX4.VK1gsJmmqag.d2V7Z4FvgMd7zA.Hdsv4F3WdNOM0KrQ0dLq3A", "光": "cxiAI3xmfGx3cQ.SUpdWmBg.rjCzNrU8oE+QWg.KoA3gmJ6vW7KcNRz.YIdmklymVLQ+yyzYHN8.gH2IgY2Kip6IuovQj9eZ3qfgvuDU3uLZ5Nfk1OWp", "夜": "cgyHGY4k.MkU/Rmg9tDG8Mcs1.Vk5aVFxaUGsyjh2iFqY.S3xMglCLS9ZM4A.jUqUUo9gi2iAeHeCdII.kmmYZq1gtWG6ZLV2roqjnpyok7CDumzDY8Q.hHyKe49+mIKchw.aoZvhnWJp7jBzM7O8c8", "早": "SSRSKlYxXVZjZw.VyZfKHgjmB+mIKkisCqpOp5h.YkhlRnpBjD+RQA.aGRrYpNcmFo.Go0qkmeJ0oDZgeiH.dGV+bH9vfug", "晚": "GjshQiNRIoQfsCC+.KUAwQEI5TD9MokqzSr4.KXoudjZ0PnQ.J7Yosy2wQqs.iBSNHYgoeTxiUg.hDihMqo1nkqOXg.XGNiaWRua5c.amZtaIljr1q5WsBjtnuwfg.cJJ0j6+GuIa+iA.hmiPb4mSgKtuxl3TSt0.lJabn5i+ms6g16rcud/J3tnb49Xm0uWs", "吃": "GFgfXiBhK50.J14qWzFYR1JQWEp5RH0.L40yiUSEUoQ.ihGSG4o1hT55UWRn.gFGfTsBFyUTNRg.cIN+gZN5m3mffJqHgap6vnnGfdCE1o7ao9683c/a3tTlz+qm", "喝": "GU0gUyFWK5I.KFMtUEhIUExSUEtsRHA.L38ze0J4TndTeA.biJzJncsfleCXQ.eSOAJK4cuR6+JLk9tFKyVa1W.gj2FPpc5pDipOQ.hViIVqRTqlA.fmCCaHtzaYI.enuIe8NxzXPUes60ysfE1MHZu92p06jQpM8.kn6YhJWMhKJ6q3erd60.l5adl6mcsqY.YIpplGTBcMGJu6a6rrq3vw", "飯": "TRNUGlYdTzBERztYLmkidwyL.XCpfKWwtdjQ.TkhQR1dJYk8.Pm5CcF9lZmZsbWKZYJxanA.P4dChEeCVoE.PqBGm1iY.MHI2dDl/OaY3xTjORclZulq4.V6xitmW8.lEKeRMU40Dg.gj6GQYxIjW2Mh4iZgq55vW7LXtg.lHqpdrVwvXDCcr6IuJ2usaa6mcaOy4HO.kpCYkLu21MvZzurQ+dE", "麵": "NEA5QkVAZDduNw.RhRMGFAdTXFOhw.LUwxUi1aI2gacA.M146Zw.ZkZqTGhQYFxaYlhjV2U.bVdtWXNdd2I.SGNFbDN+IooNlg.U21WcVtyZnhsfw.RZA/kjKjIrIesx61.QppWk2CUZJlXsE2+Qcs31CnbHOAU4g.Nqc8qFq7b8aL06jds9/l1w.kD6VP6I+zjPZMw.qkOwSZ9omWw.fHGCdoN5jLo.iXeMdJVyv2rUaNts33TYntWt0bTRvQ.mHWdeZ5/oaaeqg.uHC+c8B5vp2+pLqn.poeohK6DtYK5hA.ppuomLCXtJa4mQ.krWUs6ewvq3Lrg", "肉": "NkA9RkBMQV4/lDy1OMY41A.R0VNSLM4uDnBQMSyw86/2LbWoM4.dRJ6FIIcfzh6UHZZbGdgcVR3.f1mBWIpdmWeebKFx.d3V8fnKQaptfplOu.epF9kJSem6Wgrg", "蛋": "PjBHMZ4jqyOyKqI+.dTB8NH44fFyAYg.hFCITJdKoEmmSg.TEFSS0hhOXUufyCI.WlRbV3xnnHO5fMZ85nc.RpBMlE+ZWrs.VJBYkoONlYmbiKCKp5GgoZmk.XrZgs5iso6yorg.cHd7gHrGdsw.NthE3qPKqMo.nri61sDewuk", "茶": "NTxBPVE8bje2LsUvzjM.VB5aIV8mZkw.mhGeE6IbkUo.gFF5UmRuTIQ2lR2j.hFaFWolem22yfsOI0ozzjg.T5pZnGicnJGpkg.dnSBgIDSe9tv1mLP.VLZNxT7Z.nLC4x77OwNc", "奶": "RxpNH1IoSWE8kj6WRJpkrGmybLo.aFhuY2WGXJxRrki3OMMnyg.EnAedjVvYGRkYQ.fk2ETo9OxT7MP9FEvHjDedB41nrcgdif0rjPwMjMvdSkxg.k1OYVptclniOkoigfLhsy2TR", "糖": "IUYuUjNa.YDlkP1RU.EngaeSN4V2pmaA.PBdIJEWKRo5EtEHOQeQ.QHg+ezuFMpYgrxG/.S4VZkF2W.lBGnG6wi.hj2JP5I+yjLSMg.dDd8Pn5Cflh4gXKbaq5exlTS.iWSWZMJZylrOYMWCwIY.h32SfZt61nHmcexz.iZSNlZiUwIzIjM2O.oEilSqpQqnKmqA.gLGIuZHg.j7iUtaWyv6vErM20xsfAzA.ltqd173SytLQ1A", "餅": "UA5WFFgXWBlSKkRENFsoaRZ7DIMKggqE.XiRjJWspcS12NA.UD5bQ2FH.RmRIZmBcaFxuYHBjZI1lkw.R39KelJ4Wnk.RpZKkliOWow.NGQ8aD9xQKI+tj/BS71asFuu.WqFkrGm2.iyGZL5w3.xBPKF80btUI.hFeKWJdYxk7STg.couDi6uC23rkevR9.jF6XZpaQkKqIvX7Kato.slm7X75jvfM", "湯": "PR1OKFQy.KFY5Yz1q.NMsyxDC4S4E.bhlzHnYlekZ9Wg.eRx/HpkWpRWtF7IdqFKmVZ1U.gDqBOI01ljSaNg.glaFUpdQnlA.UHNYdGB0mWjeX+9j.fHp2fG2MZZdenlCo.dY6LjMuD0IXUidSOyb/C0r3bteOw5JrY.g5OGmHSwW8VRyg.pI2pkqqWnK6RvYHOcN1k5Q", "甜": "aCZbJ1UvRjw0RyRO.FXIecyRyXGRmYm1j.R0RORlBIUExKiEiNRo8.KpMwmTKcO8o.OJg6llCTWZBgj2KQZ5ZmmWGtXLE.QMBDvVm4ZLhquQ.cmp6bIJqoWTYXORc8V4.gjmNRIrO.tiK6JMIswVjDtsK9vsa+2g.k5KVj6GMrIyxjQ.ksWWwZrAsb4", "酸": "JjY0N2AsbSs.HF4gYSRoJHUkkh6+H8c.KWIsYzhhXVdnWWtebK1pvGvN.ODw/QkBiO3c0iTCO.TDhTPFBuUXpWhFyGYIZjiA.NKFQnFed.Jb8su1O2X7c.nQ+hFKMYohqUNIpAhkuRS71CxEM.tivNQNFG004.lGGOY4Jyc4A.tlrKY9Jo2XI.oHSZd4qQdKk.l4qch6+Ct4O7hbGkq7GivY3NddQ.jZaOmqKxxdDT1PDa", "香": "oh6eHJIadihKNg.MFc+WGhRtkfKSw.dS9/Nn1zfoI.d1VwWl1wTnwyjxyY.hVSrcr5+zoLrhA.VY9blV2eXq9a1Fvi.Y5JmlGqUmIqfjqKSo9eg3JHY.ZbZntHyvha6OsA.Ytpo1onRkdKX1A", "牛": "TjRWPlRESVo+aDRx.VVZrVo5Pqki4SA.HZImlC6UaorOft2A5oM.dxJ8EoIWhx6EZoPw", "羊": "VhZpI3As.pQmrFJ4hkC2NLo0w.TUhSSmBKkEKnPLY9.U3BdcmhxeG+YZ6pm.G5ornmeWzozdj+qU.hUyAUn/u", "馬": "XB1kIHcerhO4FA.SRhRH1QkUHRNg1CK.bEByQXxAkDyaOKc4.aV50X4FenFanVg.fiKGKIcuhnCCdA.UYpagpd3wXTLdNJ41n3Uh8m7xM+/2Ljerdqdzg.MZUypS3B.TptWrVaz.apV1o3eq.joycn56l", "雞": "bhtfGFEiLzA.KEA1SjhP.TDNUOVg+.dyx6M2ZE.R0ZKTElQOGQ3ajxsRGxOalBo.XldhX1RtPYI6ikCKVIFffmV+.Y3Rugw.EqwWrSKtbpd5lYCW.SItOjlCSTahGvDzJNNEj2w.W7Bqu3DE.nRWjGqYgoC+KVIBheGo.jliPX5Jlk3yStI7YkOc.tDDGOspB.n1qsXL5Y3lDmUQ.pXi0etRy3HI.o5W0ltOP3ZA.tGC8Zr5uvay5sQ.mbmcu6C74LPrtPO3", "田": "KkQzSzhUP4hDs0fC.OkZFS4JDuTjAOMk9zkLGfb6murC2t7XG.Vn9gf5Z2oHamdw.dUl+UH6ieag.TLZQs2Kwl6uuqw", "米": "QztZSl5U.riWzK7UwrTiUTw.KXQ4eHlvvWTOaA.cRJ4F38gfJx57A.dndbnEmuOL4ezQ.g3WHf5GMrau8uMe+7sQ", "菜": "MjU/N3MvtyjFKs0t.VRxeI2ZF.mQ6dEKEYkz8.lEuFR3BSUlo.RGhUdFx/.cF57an5x.rFKwWpVyknKSdA.MJk5m2GVuYzEjc2Q.d319hH6JfNp+7g.dpljslLCP88p2A.hJiIn5uzuszM0enW", "狗": "WiFgLVJDOlshaw.LiwwMTo4QkBNVFRrV3pYjFayUsNOykrOMsE.TWhKejuPKKMQsw.khiXG5wklTKMRHtcbGw.g1zCTcpQ0lfOoMnAxM7A1rncmsw.anxwgHKGeqw.d316fpZ4nX2ff5iUkpc.fqSCoo6en58", "貓": "YiJRI0IxMD0oQiVCJUQ.HlAqXCti.O0FDSEdQ.b0ZjRVdRRmEucRZ+.OHA9cUR2UIRZmFqyVcxS0k3ZTNpI2DPO.O3Y8fTOJI5cUoA.S4hLlTiuJMAUyQ.fziJP4xPjWqPcw.YmBvYpxV.uBu8HsImtFWocQ.ulPDUNZN4E7oUA.bYtzkXSWfdQ.eox+kJKNmIqjisOCyoPRiNOMzMjG0sbh.iK2spren.mJCflp+9m8M.gtCHzK3Hvsg", "鴨": "GkYgTCJPLoo.J0gsSDtEWz5iPmlCa0VrSGJyX31ggg.NmVNXlVf.MoQ0glh6.PElCTEZQRNo.nw+jEagXnyaUNg.fziEO4dBiIeIloua.jzySPZg8njmyNLw0wznEPrxeuWSzYg.jlaQU5pQqE6sUA.j2mTZqBkqmOuZQ.kICSfqR6sni4eQ.jpqTlNCJ3Injj+SR3MDW1NHazty40Q.bKhts2zM.hKqKtI68.m6amtA.s57ArMO1", "瓜": "sCadIoIyZD5aQFpC.RD1JQFBIT3ZMjkmdQbI0xyXYGOA.cT96RH1Kfn56wnvKh8aauZ20.mKSquK7AsMg.iEyQVbCJxqXQrPe4", "豆": "VitrLJ4hrSE.SFhOXFNiXoY.VlhdWoxSlU6jTqZQrVilaJxu.YoJnfpZ2pnaqeA.VJpiqGa0.mI6dkqCXi76Hwg.HtAs03PK1cHdwe7H", "苗": "KkczSkFKd0K+PM892UE.UyReLGdn.nhSjFqkfnkaRaA.NHY+f0KHRZ1Jxk7X.RXpNfl58hXawbbtsxHHIdsh6vry7yrXUtOM.XqRmpJidoJ8.d32AhX/Be8U.U9NXz2LOjsmuyQ", "車": "WTFpM38wpie1Jg.Qk9LVVBeWIRekA.UVFaVJ5Ir0e0SLpNvVOpiA.aGyUZpxn.Y41miY2DoIKihA.Hqwtr2Cny5zXnuaj.cwp6DIQVgkOD8A", "路": "JTEsNy48NGI.NDI2NFksYDBjNFtKVFA.Ol4+Wk1WXlRjVg.Ql9IZElnSJpEog.UX1Telh4YHdpeA.HnophCymKao.ErYgumWa.jBSSGJUekyOEQ3Rea2Y.j0CoO687tz6rV5J8cKFasg.fVmBWIRZsYTOmd6c95w.b6p2sHi0gOQ.fquBroSuqKa0pr2utsWvyg.hdqI16zRuNK/1A", "門": "NCk9Mz9IP3A8pDbINtY.Ri9JMVYtaCpwMmpiaGpkag.RlJHUExNUkxaTg.RGxHaVZlYWU.kRyYJZormlWdZg.oCKkJMUcyh7RJdHQzNjE1rDM.oUSkQrI/vUA.omGlXr5axlvIXg", "家": "cQuGFo0d.ODA7ODo9L1AuXg.QjpIPFA8kDCwK7orwy7INbZM.VFhgWZFPoFA.dmNuZFV6RoQ4iQ.aHRsdHR6foOEjIqajaWNvYnTh9qB4nvhYNY.bHpthGWMT508pg.f458nGewTMIv0A.pmSsbZqAjIs.jIyTlqiqvbrMw9TE9MQ", "人": "eSl/MoA4dldmeVKVRKQkvhLJ.dmp3bnpzj46tr7y9yMP2yg", "走": "TklWS2hKnz6tPg.dxSCHYBifGg.KXo4e1xzvGTEZNRo.enSCe4Cwhbg.iZmRlayPt5A.UYtYlU2uOMwl3hzk.XqBkqIG/q9m+4Obg7d4", "跑": "KDcwPzlo.Nzw5OlQzXTRiOWE7WlFUVQ.PmNAYFJcYVw.RGRKaExuTKJKp0ip.VIZWgl1/aoA.InwshjKtLrE.E74hwmii.khKWFJsclyiBUW5o.iFGYUcdGy0jPTMp2xoPBjrqUq4o.gnaFeJpvoHKidaF7nIqXjA.f5yEmJWTopQ.dnN6eXx+eKZ5wH3NgNGJ1pzbsNzI2NbT4crjog", "停": "RRZJGU4iRDkrYhx2EII.PFZBbD+kPMg91g.jAueEqUa.bjB0MoEytCfGJg.dEZ7S31QhGg.gkeGSaRCrkG1SLFSq1U.iGaMYqZdt18.X3JifFqQWJw.aoGdds5v1nLaeMqI.cJZ5mK+NuYzDjw.lpecnJ2gncub2JfejNp80g", "飛": "WiVoJ5EcmRugHKMgoiyjSKdTr2C5acNv0nLUatdV.wCDEJrg3tjY.rTrEQ8tIzkw.V0RaTThlNWU1Zw.SmBRY1VoU45MrULEOdAp3SPg.JIc0iIxvlG6ac5iCmJGgsqjCuNLH3NDg3OLm4Oi5.uoC/hrSXspc.pZm4oMSoyrA.cj53QnpIep93z3vm", "空": "chGGHY0m.Oz4+Rj1MM18xbQ.RkVJSUxJkTy0OL44xTzJQrZa.WmBfZWBqTYQ6lA.kF+qbrJ4.U5hbmmSagpabkKaPrJA.dp5+pXzCeMY.K9I41nHOwsjKytfO", "開": "MCQ2KzowOkY6kjK/M84.QSlFK1cmYSRmKGksYltgYFxg.QkpDRkhETkNWRA.QWRGYFlc.kxiaHp0mnkygWg.ox2lH6ofxxfMGdMg1LLTz87axtiyzw.pDyoOa44uja/OA.plWoUsFOyE7KUg.W3dkeJJuom4.TphYmaaLu44.Zn5ug26abKhlt16+WMI.hnaMe49/jtE", "關": "LCI1LDY+NJ4ysC3ILdg.PCc/KFYjXSlaP1hWV1pTWw.PEdCQkxC.PF1AWlBY.kBaXHpgimTycUQ.nRqhHL4VxhnJHsvTxt2/26zR.oDeiNKkysjG2Mg.oEumSLpEv0TBRg.XmBgaFF+UIJWhGKCY4A.b3BxdmSGW49akViSVphamWSVbpM.b4p2mQ.jlqRYYZyhHmLe5R6lng.oWekbo6Hi4uLj5CQpow.poGwkg.UahWsFO/Xb5puA.a6RxqnGsb7prxmTRW9lU3Uvg.iaGMpI6qjNOO5w.pZmqn6iopKs.kriWtJ+yqLKusw", "出": "QExIVUlaRn1UfWd3j26yardm.vz7FRchNv3C9fg.dhSGIIcqg7p9wA.QZxIoU2qTbVK01bSa8yRxLy+wMA.vprIpszj", "入": "fWJ9b2WRRLEwwB3L.VjZoPHRJgFuRfKCUt7O/usO88so", "爸": "VxpaJVIvSTg7QitJ.khavJrQquTI.iCyLMI04e01oXlBwPnwkhxGN.VjxjPXBCqWu/eMZ6zHryeQ.VYFYg12EkXqWep+Cl5mRnQ.cYV2inaMdJ5wog.UrFXrY6kmqSgpg.RX9KgU+LTLBMwE/MU9Jf2nTejd+p3LrXwtLGrA", "媽": "OhpAHkYmPl8ylTeaVaxatFu4.VF1bY1xmV4ZOoEatO7osxhrP.DHYYe05qUmc.hiyKLpUtvSLKIQ.dCZ8LH4xfX16hnuMfY4.kE2WTLhCw0I.kGieZrdevl3EXg.oTCoNag7p3akew.fo6Gh7p9znrZfN+B4YTYttLPz9XI3a/M.cqBwtGnGaM0.haKOsJC3.nJ6mrKix.sZS+ocGo", "哥": "UCNiJo4grRq/Gg.UD1YRV9i.Xj5gQHc6fzqEQIBMek8.Y15nW3dXglaIWA.niSmKqJepGQ.G3olfC97c3LPadhq7G8.SY5PlFGXWro.Vo5akXiKfoqCjoSRfqJ6pA.Xq5hsHeshq4.nnSleqh/qcuo1qLglt2A0g", "姐": "SBlOHlMmQ3U3nDyhYrhmvGrE.YmBmZGpqZIpenFiqT7dEwjfLJ9M.D3kcfzB4Wm5gag.g0GMSY5YjsSIxw.kkaYR5xGrEG+PcI/yEbFa8S8vsA.lnabcatusXA.lp6Ymp+YqpazmA.ZtBz0qnL3MfwzA", "弟": "Ux5lKG4z.ngyjEaUWkiuGNQ.T01UT15OgkapQK9CtEmuV6da.TnBUcqRjsWO2ZQ.QGxFcUd3QpBCl0iYao/AgcuCz4bTjMiuwre+uqat.ekyBUoKSgO0.epJorFS/RMwn2w", "妹": "PiFEJkkuPWw1jC+aMJ40olW3XL1gxg.WF5eYmFoWoxPqEW2OsEsyxvU.DHgZflFxVm0.elKIU5ZQukbERw.bHx5fcVt2HA.jxOaHZwjm6CY1Zjq.n3uTgoeWfKVquA.onykgquMup7Ostu29bw", "我": "ckRiQ1RORFdAWD9aN1w1XDNe.LHw2fjx8qGC6YQ.UVZYWlteWsRV0D7F.Ga4fsCmye44.exeGI4ZEjnSZlqm2s8XD1czc197czt++3rzgtg.tXq4hqaglLB6vnLA.pDC8OsNC", "你": "TxZWHFgjTDs+US1oF4ARhQ.RFZEXkdlR3NEpEDCQdc.ixKQFZUdkiaHQXhca3BmdQ.gFywT8dMy0/PVMhfum4.km2adJ56nc+a15fajNV6zA.cpJtpGO7.upDLn9ar2rLcug", "他": "SxtPHlQmTTcyZSJ6FYg.Pl9DdEKYP8ZA1g.UoFegWt8vVPEUslVwHy5j7OUqY+hiA.jB6SIZgol1eQog.aVRuWXJgboZvnnGsdrZ/vZbDssTMwuC85bjokA", "愛": "oBmQFX8edCNYLA.TTZaP15DYEo.czJ8OoBA.riWwLps8mTyYPg.NlQ5WjhgL3UvgQ.P1tDXUtde1SxS8dJz0vUVMJovmg.VWtReUeO.ZHh2hoOKmIujh6SFooCVcw.cmZ9a4Rx.l12oZa5s.ZpBrmF2wQswu2iPg.cKOXnZqen6SZtpHFg9R82W7gU+ZK5g.ZLJnsXK4m9qw573q5ew", "笑": "ThxUJUk/N1YrXw.Ujx2NIAz.V0tjVWZa.lRKcGZYsikB8Tw.mzKuL8Ypzyo.nEWwULRX.qGmfaGd0VnI.OJ5Hn4WVu4/OlA.dHh7fH5/fYh4n221ZMBWzEbUL9s.gp2KqKC+vNTS2+vf", "哭": "LDEwNDQ6PmA.ODA+MlcrXyxkMWQ0XkZYSg.Q1hFVlhRZlI.fCaDLIUwjlY.iiaOKa0itCK6KbkrtDytQg.k1CVTKpIuUe+SQ.M41Aj5CBoICogg.YWNqbGp4ZJdcrFK5RMYx0B/W.b494mp6/t9LE1evZ.oGC0ar10", "好": "RhxNIVIqQm02kTuWYLBnuGrA.YlZoXGpgamNhh1ShTK1BuDTBIsk.D28bdF1mX2Q.ez2BQIpAqjSwMrozwTq/PalYqFumWw.mVyfX6VkqGqsdbKZsbityqjSoteKzA.cIF+g9d24nbweg", "前": "WhhrJG8ocjA.pAuqEKwVoSGPMg.HEssUHpD1jrgO+5A.P2VFakdvR4JEpkK3PcY90Q.TmxRamxjcGR1ana+dMpxz1vF.TIpQh1uEZoY.TKZOolagX6Blog.kWuYcpav.tVO9Xb7Qu9e33KvWoM4", "後": "UxxYJlYrQEUsVSRZ.Tk9SU1ZcUGQyiB+ZGJ0.QoJCh0SMRJpBz0Lg.khOYHIswfEF3Sn5MkkyaSg.si60OJtSfGx6c4B0lG6uaLJotGo.r1rAasRwxnc.jYCGgYCNdJ5es1m2VrdVuQ.h4+Oi6CGq4awia6SpKqcuJHEg85y1mDbV9w.fJ5/noajpsO+09DY69o", "中": "MEw5UjtXSpA.Qk1GUHZItEG5QsJMt26wcg.T4pShqx7u3zAfg.cBN3FYAefj195A", "長": "aRpxHYQanBKqEg.VhRgH2MyZHZgeQ.ajtvPXg8lDafNg.a1huWnRallOhUw.Iokuim1+t3PCctJ2.SopTkFS1UsxS2GDUg7o.poOsi5ygmZ8.ZoVxhqO0xMryyw", "短": "QiBJKEorRzQ1ViJu.PFdQVGZOck4.D4oejGV6dXo.SFxSZU6IR6JBsDHFJM8b1A.UZpiqGew.hjSMNZU1vCvOKg.elqBX4NjjIw.iFqNXLhTvlTGXL1wtnU.kYWUgbZ8wHvHfQ.hJ2OqpCx.t4y6jr6Xrrqpvg.XspqzJbG2cDlwfDE", "快": "J2ImdiGO.T1tSXl5kZmw.PR1KK0esQ9JD6A.bll+WZlUrk24Tr9WtnavfQ.W4xnjpyF03/egOmD.hx+OJJQrjoOJpIK2dsdl01Lb.k4+Xmqaus77G0MzV8Nw", "慢": "IlYhahp9GoQ.SEVZT2BY.Nhg8HkIlQJE+uzzNPOQ.bh92KIBW.dR5+IJAcsBq6HL8jtEm1Tg.gTqCOJA0nDOkNA.hEyGTatG.X2Nmam+O.bGRxZ7xcyV3MX9FlxoDHhQ.gmmFboh9in8.oGSlaaN0nnw.dIh3h758.d5uInKCVqZetmqK0k8Z91GfaX9s.eKqCraHKv9/H4uri", "高": "bQx+FoYe.NjlCO3AzuCzCLcsw.WExhVGdy.YEpoTIxEk0SbS5Zaj14.bG1waollmGSeZg.MIc5kDucO7I3zTfc.QIlEjISCwHzIfs+EzrrK08bZwt2r1aXR.WJ5eomCmaMc.ZZ1noGygkJiWmZ2gmLCatA.bMFvvo+6nbw", "低": "SxlSIFQmSzs+Uy5sHIMQjQ.OmY7bUB3QKI8yj7X.vy6tLaA4kEN7TndO.ZE1uVHBacodurm+3fLSWoA.hH2PfZx7wm7Obg.lkecSaFQoV6jbqmFspjArsy61MDcwt+95qHnlg.j7ukx6zR", "多": "dxB8GnEpXD1UQkJL.eSyeKqYuoTiYRHxfWHg+hA.WkVmTGlPbFY.lWqOa35+ZJRTn0qj.hYGoerR8uIGqmJuugMpr2FTkROsw7g.YJ1knnOqerQ", "少": "dht6HoInfmp/ig.TFBIZDmE.rknIWs1g0mw.pmuqdKp5l5qAtm7GXtFE3y3o", "心": "Lm4shCGm.TGtTdFyPZJxrpHarhrGes62yu67EpsGerX8.ajqCUIhc.vknSVt5g5W8", "力": "OV9DY0xisVG1Ur1YtJSssqTGnc2Xz3y+.eBqAIYMoemF1dG2IYKBQsz3DINQ"};
@@ -188,9 +196,9 @@ function say(t,style,done){
  let key=turn;
  style=style||(t.length===1?'read':/成功|找到了|好吃|太棒|出發|你好/.test(t)?'joy':/再|開始|一起|跟著|慢慢/.test(t)?'coach':/找|猜|哪|聽/.test(t)?'wonder':'friend');
  let [rate,pitch]=acting[style];if(style!=='read'){rate+=.018*sin(turn*7);pitch+=.026*cos(turn)}
- if(!KAVoice.zhVoices().length){done?.();return}
+ if(!mandarin().length){done?.();return}
  beginAct(style,Math.min(6300,900+310*t.length));
- KAVoice.say(t,{rate,pitch,onEnd:()=>{if(key===turn){talking=0;done?.()}}})
+ KAVoice.say(t,{localMandarin:voiceChoice(),rate,pitch,onEnd:()=>{if(key===turn){talking=0;done?.()}}})
 }
 function reaction(id,after){
  silence();if(muted)return;
@@ -220,39 +228,39 @@ function speakFace(){
  if(mood==='joy')ears.forEach((e,i)=>e.rotation.z+=(i?1:-1)*.16*sin(t*13))
 }
 function voiceRoom(){
- let g=modal('聽聽看 · Voices');
- function playLine(fn){muted=false;$('#audio').innerHTML='有聲<small>Sound</small>';fn()}
+ let g=modal(mandarin().length?'試聽國語':'尚未找到國語聲音，可試聽歡呼');
+ function playLine(fn){muted=false;$('#audio').innerHTML='有聲';fn()}
  for(let [z,e,f] of [['歡呼','Cheer',()=>reaction('25')],['驚喜','Wow',()=>reaction('09')],['鼓勵','Try again',()=>reaction('14')],['好奇','Curious',()=>seek('龍')],['寫字','Guide',()=>say('小手指，放在綠點上。慢慢來，跟著我。','coach')],['晚安','Sleepy',()=>say('好睏喔。晚安，小恐龍。','sleep')]])btn(g,z,e,()=>playLine(f));
- btn($('nav'),'中文聲音','Device voice',()=>{silence();KAVoice.picker()},'mint')
+ btn($('nav'),'中文聲音','Device voice',()=>{silence();pickMandarin()},'mint')
 }
 document.addEventListener('visibilitychange',()=>{if(document.hidden)silence()})
 
 function sound(n='pop'){if(!muted)KAKit.sfx(n)}
-function btn(p,zh,english,fn,cl=''){let b=document.createElement('button');b.innerHTML=zh+(english?'<small>'+english+'</small>':'');b.onclick=fn;b.className=cl;p.append(b);return b}
-function message(a,b=''){ $('#banner').innerHTML=a+'<small>'+b+'</small>'}
+function btn(p,zh,english,fn,cl=''){let b=document.createElement('button');let sub=english||'';if(/[a-z]/i.test(sub))sub='';b.innerHTML=zh+(sub?'<small>'+sub+'</small>':'');b.onclick=fn;b.className=cl;p.append(b);return b}
+function message(a,b=''){ $('#banner').innerHTML=a+(b?'<small>'+b+'</small>':'')}
 function note(t){clearTimeout(timer);$('#note').hidden=false;$('#note').textContent=t;timer=setTimeout(()=>$('#note').hidden=true,1600)}
 function cheer(good=true){face=good?'happy':'think';moodUntil=now+1.6;if(good){jumpAt=now;sound('ding');for(let i=0;i<10;i++){let s=document.createElement('span');s.className='spark';s.textContent='★';let [x,y]=project(hero.position.clone().add(new V(0,1.8*scale,0)));s.style.cssText='left:'+x+'px;top:'+y+'px;--x:'+(Math.random()*230-115)+'px';main.append(s);setTimeout(()=>s.remove(),1050)}}}
 let nextTimer;
 function later(fn,ms){clearTimeout(nextTimer);function run(){if(!$('#panel').hidden||!studio.hidden||document.hidden||busyVoice()){nextTimer=setTimeout(run,250);return}fn()}nextTimer=setTimeout(run,ms)}
-function clear(){resetExtras();clearTimeout(nextTimer);if(world.visible)leaveTrail();for(let g of food)scene.remove(g);food=[];$('#bar').replaceChildren();$('footer').replaceChildren();$('#panel').hidden=true;$('#card').hidden=true;$('#note').hidden=true;$('#banner').className='';silence();targetSize=1;tx=tz=0;goal=.2;moodUntil=0;drag=null}
-function score(){$('#score span').textContent=db.stars;db.save()}
+function clear(){$('#progress')?.remove();resetExtras();clearTimeout(nextTimer);if(world.visible)leaveTrail();for(let g of food)scene.remove(g);food=[];$('#bar').replaceChildren();$('footer').replaceChildren();$('#panel').hidden=true;$('#card').hidden=true;$('#note').hidden=true;$('#banner').className='';silence();targetSize=1;tx=tz=0;goal=.2;moodUntil=0;drag=null}
+function score(){$('#score span').textContent=db.stars;saveHistory();progressText()}
 function prize(){db.xp++;db.stars++;score();let t=({1:'紅帽子',3:'小花',6:'皇冠'})[db.stars];if(t){db.wear=[1,3,6].indexOf(db.stars)+1;dress();score();note('獲得'+t+'！')}else note('★ +1')}
 function foot(...a){return btn($('footer'),...a)}
 
 function modal(t){drag=steering=null;$('#panel').hidden=false;$('h2').textContent=t;$('#grid').className='';$('#grid').replaceChildren();$('nav').replaceChildren();btn($('nav'),'返回','Back',()=>$('#panel').hidden=true);return $('#grid')}
 
-function closet(){let g=modal('星星獎品 · ★ '+db.stars);['原來的我','小紅帽','小花','金皇冠'].forEach((a,i)=>{let cost=[0,1,3,6][i];btn(g,a,db.stars>=cost?'戴上 Wear':'★ '+cost,()=>{if(db.stars<cost){say('再玩一個小任務，收集星星！');return}db.wear=i;score();dress();$('#panel').hidden=true;cheer()},db.stars<cost?'need':'got')});btn($('nav'),'紀錄','Record',()=>book(0));btn($('nav'),'去任務','Mission',()=>start(db.chapter,true),'gold')}
+function closet(){let g=modal('星星獎品 · ★ '+db.stars);['原來的我','小紅帽','小花','金皇冠'].forEach((a,i)=>{let cost=[0,1,3,6][i];btn(g,a,db.stars>=cost?'戴上':'★ '+cost,()=>{if(db.stars<cost){say('再玩一個小任務，收集星星！');return}db.wear=i;score();dress();$('#panel').hidden=true;cheer()},db.stars<cost?'need':'got')});btn($('nav'),'紀錄','Record',()=>book(0));btn($('nav'),'去任務','Mission',()=>start(db.chapter,true),'gold')}
 function fruit(x,y,z,c=0xf34c35,r=.25){let g=group(scene,x,y,z);dot(g,c,0,0,0,r,r*.95,r);dot(g,0x543b29,0,r,0,.032,.1,.032);dot(g,0x39974c,r*.45,r*1.25,0,r*.55,r*.22,r*.26).rotation.z=.4;g.userData.y=y;food.push(g);return g}
-function huntFruit(){let side=hero.position.x>0?-1:1;fruit(side*half*(.37+.32*Math.random()),.38,Math.random()*2.3-1.3,0xfe402e,.35);message('找到蘋果！ '+huntCount+' / 5','Tap the apple to run')}
+function huntFruit(){let side=hero.position.x>0?-1:1;fruit(side*half*(.37+.32*Math.random()),.38,Math.random()*2.3-1.3,0xfe402e,.35);message('找到蘋果！ '+huntCount+' / 5','點蘋果，跑過去')}
 function hunt(){clear();mode='hunt';targetSize=.7;huntCount=0;huntFruit();say('點蘋果，讓我跑去吃！');foot('跳一跳','Jump',()=>cheer());foot('回去玩','Play',play)}
-function play(){clear();mode='play';animal(db.pet);message(names[kind]+'的遊樂場','拖曳轉身，點草地走路 · Drag to turn, tap to walk');foot('換朋友','Friends',()=>{db.pet=(kind+1)%6;play();score();say(names[kind])});foot('餵水果','Feed',()=>{if(food.length)return;fruit(-half*.48,1.45,1,0xf44231,.4);say('把蘋果拖給我吃！');note('拖給我吃！')},'gold');foot('找蘋果','Hunt',hunt);foot('換裝','Dress',closet)}
+function play(){clear();mode='play';animal(db.pet);message(names[kind]+'的遊樂場','拖曳轉身，點草地走路');foot('換朋友','Friends',()=>{db.pet=(kind+1)%6;play();score();say(names[kind])});foot('餵水果','Feed',()=>{if(food.length)return;fruit(-half*.48,1.45,1,0xf44231,.4);say('把蘋果拖給我吃！');note('拖給我吃！')},'gold');foot('找蘋果','Hunt',hunt);foot('換裝','Dress',closet)}
 function start(i,test,c){review=test;chapter=i;steps=i<0?[...chars].filter(x=>db.seen.includes(x)).sort((a,b)=>priority(b)-priority(a)).slice(0,5):[...chapters[i][2]];if(!steps.length){start(0,false);return}if(i>=0)db.chapter=i;index=c?steps.indexOf(c):0;if(test)steps.sort(()=>Math.random()-.5);showStep()}
 function showStep(){clear();hero.position.set(0,0,0);bodyAt=-5;mode=review?'quiz':'learn';ch=steps[index];tries=0;let j=chars.indexOf(ch);animal(j>=10&&j<16?j-10:db.pet);if(review){quiz();return}
- if(!db.seen.includes(ch))db.seen.push(ch);score();let p=zy[j],tone=p.match(/[ˇˋˊ]/)?.[0]||'';$('#glyph').innerHTML=ch+'<i>'+p.replace(tone,'')+'</i><em>'+tone+'</em>';$('#gloss').textContent=en[j];$('#card').hidden=false;$('#card').onclick=()=>trace(ch,()=>say(ch));
- message(chapters[chapter][0]+'  '+(index+1)+' / '+steps.length,chapters[chapter][1]);
+ if(!db.seen.includes(ch))db.seen.push(ch);score();let p=zy[j],tone=p.match(/[ˇˋˊ]/)?.[0]||'';$('#glyph').innerHTML=ch+'<i>'+p.replace(tone,'')+'</i><em>'+tone+'</em>';$('#gloss').textContent='點字練習寫字';$('#card').hidden=false;$('#card').onclick=()=>trace(ch,()=>say(ch));
+ message(chapters[chapter][0]+'  '+(index+1)+' / '+steps.length,'點一點，玩一玩');
  tx=half*.19;let hint='摸摸'+names[kind],act=()=>{cheer();say(ch+'，'+names[kind])};
  if(j<10){targetSize=.81;tx=0;tz=-1.7;let total=j+1,n=0;hint='點蘋果，餵朋友';for(let i=0;i<total;i++){let row=i<5?0:1,count=row?total-5:Math.min(5,total);fruit(((i%5)-(count-1)/2)*Math.min(.86,half*.34),.42,(H<510?.25:1.2)+row*1.9,0xff4235,Math.min(.31,half*.14))}
- act=()=>{if(!food.length){showStep();return}feed(food[0]);n++;say(chars[n-1]+(n===total?'，吃飽了！':''));if(n===total){cheer();$('#action').innerHTML='再玩一次<small>Replay</small>'}else note(chars[n-1])}}
+ act=()=>{if(!food.length){showStep();return}feed(food[0]);n++;say(chars[n-1]+(n===total?'，吃飽了！':''));if(n===total){cheer();$('#action').innerHTML='再玩一次'}else note(chars[n-1])}}
  else if(j>=16&&j<22){hint=['變大','變小','跳上去','蹲下來','往左走','往右走'][j-16];act=()=>{say(ch+'，'+hint);sound();if(j===16||j===17){scale=j===16?.48:1.14;targetSize=j===16?1.12:.5}else if(j===18)jumpAt=now;else if(j===19){targetSize=.56;setTimeout(()=>{if(ch==='下')targetSize=1},1200)}else{hero.position.x=0;tx=half*(j===20?-.26:.54)}}}
  else if(j>=22&&j<28){hint=ch+'色蘋果';act=()=>{if(food.length)feed(food[0]);else fruit(half*.15,1.25,2,palette[j-22],.52);say(ch+'，'+hint)};fruit(half*.15,1.25,2,palette[j-22],.52)}
  else if(j>=28&&j<34){hint=['太陽','月亮','高山','水滴','樹木','花朵'][j-28];act=()=>{nature(j);say(ch+'，'+hint);sound()};nature(j)}
@@ -267,13 +275,13 @@ function nature(j){for(let g of food)scene.remove(g);food=[];let g=group(scene,h
  if(j===32){dot(g,0x9c562d,0,-.35,0,.16,.65,.16);dot(g,0x4ead42,0,.28,0,.68,.74,.68)}
  if(j===33){for(let i=0;i<6;i++)dot(g,0xff7492,.45*cos(i*pi/3),.45*sin(i*pi/3),0,.32);dot(g,0xffc649,0,0,.21,.32)}}
 function feed(g){if(!g)return;let [x,y]=project(g.position),[X,Y]=project(hero.position.clone().add(new V(0,1.62*scale,.8)));let bite=document.createElement('i');bite.style.cssText='position:absolute;pointer-events:none;width:34px;height:34px;background:radial-gradient(circle at 30% 25%,white,#ff553b 20%,#bb2225);border-radius:50%;left:'+(x-17)+'px;top:'+(y-17)+'px';if(mode==='mini'||mode==='learn'&&chapter===4)bite.style.background='#'+g.children[0].material.color.getHexString();main.append(bite);bite.animate([{transform:'translate(0,0)'},{transform:'translate('+((X-x)/2)+'px,'+((Y-y)/2-60)+'px)'},{transform:'translate('+(X-x)+'px,'+(Y-y)+'px) scale(.2)'}],{duration:340}).onfinish=()=>bite.remove();food.splice(food.indexOf(g),1);scene.remove(g);face='happy';moodUntil=now+1;sound();if(mode==='play'){cheer();say('好好吃！')}}
-function quiz(){let roundCounted=false,assisted=false;targetSize=.78;tz=-.9;let pool=[...chapters.find(x=>x[2].includes(ch))[2]].filter(x=>x!==ch),options=choices(ch,pool);message('聽一聽，找一找  '+(index+1)+' / '+steps.length,'Listen and tap');let prompt=()=>{if(muted||!window.speechSynthesis||!KAVoice.zhVoices().length){message('找一樣的字  '+ch,'Match · '+en[chars.indexOf(ch)]);visual=true}else seek(ch)};let visual=false;prompt();foot('再聽一次','Listen',prompt,'gold');foot('看提示','Hint',()=>{assisted=true;hint()});foot('選課','Lessons',lessons);
+function quiz(){let roundCounted=false,assisted=false;targetSize=.78;tz=-.9;let pool=[...chapters.find(x=>x[2].includes(ch))[2]].filter(x=>x!==ch),options=choices(ch,pool);message('聽一聽，找一找  '+(index+1)+' / '+steps.length,'點一下聽到的字');let prompt=()=>{if(muted||!window.speechSynthesis||!mandarin().length){message('找一樣的字  '+ch,'找相同的字　'+zy[chars.indexOf(ch)]);visual=true}else seek(ch)};let visual=false;prompt();foot('再聽一次','Listen',prompt,'gold');foot('看提示','Hint',()=>{assisted=true;hint()});foot('選課','Lessons',lessons);
  function hint(){[...$('#bar').children].find(b=>b.textContent===ch).classList.add('hint');say('這個字念，'+ch)}
  for(let c of options)btn($('#bar'),c,'',()=>{if(mode!=='quiz')return;let s=db.stats[ch]??={first:0,rounds:0,win:0};if(!roundCounted){s.rounds++;if(visual)s.visual=(s.visual||0)+1;roundCounted=true}
  let good=c===ch;remember(ch,good,assisted||tries,visual);KA.answer({qid:(visual?'match-':'listen-')+ch,q:(visual?'配對認字 ':'聽音認字 ')+ch,given:c,expected:ch,correct:good,tryNo:tries+1,topic:'Traditional Chinese'});
  if(!good&&tries===0){tries++;adapt(false);cheer(false);hint();reaction('14',ch);score();return}
  if(good){if(!tries&&!assisted)adapt(true);if(!tries&&!assisted&&!visual)s.first++;if(visual)s.match=(s.match||0)+1;s.win++;cheer();prize()}else{cheer(false);score()}
- score();mode='result';message(ch+'  ·  '+en[chars.indexOf(ch)],good?(tries||assisted?'跟著提示找到了！ · With help':visual?'配對成功！ · Match!':'找到了！ · Great listening'):'一起念一次 · Say it together');good?praise(ch,tries):say('我們一起念，'+ch+'。'+ch,'coach');$('#bar').replaceChildren();btn($('#bar'),ch,'',()=>say(ch),'mint');$('footer').replaceChildren();later(()=>{if(++index<steps.length)showStep();else start((db.chapter+1)%chapters.length,false)},good&&index!==steps.length-1?1550:2600)})}
+ score();mode='result';message(ch+'　'+zy[chars.indexOf(ch)],good?(tries||assisted?'跟著提示找到了！':visual?'配對成功！':'找到了！'):'一起念一次');good?praise(ch,tries):say('我們一起念，'+ch+'。'+ch,'coach');$('#bar').replaceChildren();btn($('#bar'),ch,'',()=>say(ch),'mint');$('footer').replaceChildren();later(()=>{if(++index<steps.length)showStep();else start((db.chapter+1)%chapters.length,false)},good&&index!==steps.length-1?1550:2600)})}
 // A continuous woodland path. Each grove spans sixteen world units.
 let buddy,egg,wings=[],birth=-10;
 db.hatched??=[];
@@ -394,14 +402,14 @@ function newTrailStep(){
  if(ch==='左'||ch==='右')tx=cx+(ch==='左'?-1.9:1.9)
  }
  positionSigns();
- if(fresh&&!muted&&KAVoice.zhVoices().length){helped=true;
- message(ch+' · '+en[j],regions[chapter]+' · '+(index+1)+' / '+steps.length);
+ if(fresh&&!muted&&mandarin().length){helped=true;
+ message(ch+'　'+zy[j],regions[chapter]+' · '+(index+1)+' / '+steps.length);
  say(line('meet',['看！這是','哇，發現新朋友了！','嘿，這個字念'])+'，'+ch+'。','wonder');later(()=>{if(mode==='trail'&&!tries)askTrail()},1650)
  }else askTrail()
 }
 function askTrail(){
- visual=visual||muted||!window.speechSynthesis||!KAVoice.zhVoices().length;
- message((visual?'找「'+ch+'」':index>=steps.length-2?'再找一次':regions[chapter])+'  '+(index+1)+' / '+steps.length,visual?'Match · '+en[chars.indexOf(ch)]:'Listen · '+regionEn[chapter]);
+ visual=visual||muted||!window.speechSynthesis||!mandarin().length;
+ message((visual?'找「'+ch+'」':index>=steps.length-2?'再找一次':regions[chapter])+'  '+(index+1)+' / '+steps.length,visual?'找相同的字　'+zy[chars.indexOf(ch)]:'聽聲音，點國字');
  seek(ch)
 }
 function positionSigns(){markers.forEach((g,k)=>{let [x,y]=project(g.position.clone().add(new V(0,1.12,0)));let b=stones[k];b.style.left=x+'px';b.style.top=y+'px';b.hidden=x<32||x>W-32})}
@@ -438,16 +446,16 @@ function checkTrail(k){returnBtn.hidden=true;
  if(!good&&!tries){tries++;b.classList.add('oops');light();cheer(false);reaction('14',ch);tx=chapter*16;tz=1.35;adapt(false);return}
  mode='result';light();let j=chars.indexOf(ch);
  if(good){if(!tries&&!helped){if(!visual)s.first++;adapt(true)}if(visual)s.match=(s.match||0)+1;s.win++;prize()}
- cheer(good);score();message(ch+' · '+en[j],good?'找到了！ · Found it!':'亮起來的字是「'+ch+'」 · Follow the glow');good?praise(ch,tries):say('沒關係，我陪你。亮起來的是，'+ch,'coach');
+ cheer(good);score();message(ch+'　'+zy[j],good?'找到了！':'亮起來的字是「'+ch+'」');good?praise(ch,tries):say('沒關係，我陪你。亮起來的是，'+ch,'coach');
  if(good&&food.length&&chapter!==5)feed(food[food.length-1]);
  if(index===steps.length-1&&!db.hatched.includes(chapter)){
  db.hatched.push(chapter);score();birth=now;nest();buddy.position.copy(egg.position);note('小鳥出生了！ · '+db.hatched.length+' / 8')
  }
  later(()=>{if(++index<steps.length){tx=chapter*16;tz=1.5;newTrailStep();return}
  db.laps[chapter]++;db.trailIndex=0;db.zone=(chapter+1)%8;score();
- if(chapter===7){trail(0);note('環島成功！ · One full lap');return}
+ if(chapter===7){trail(0);note('環島成功！');return}
  mode='travel';chapter++;steps=trailSteps(chapter);index=0;tx=chapter*16;tz=1.6;
- message(regions[chapter],regionEn[chapter]);say('快看！'+regions[chapter]+'到了！','joy');
+ message(regions[chapter],'出發囉！');say('快看！'+regions[chapter]+'到了！','joy');
  },good&&index!==steps.length-1?1550:2600)
 }
 canvas.onpointerdown=e=>{if(mode==='island'){islandTap(e);return}if(world.visible){canvas.setPointerCapture(e.pointerId);trailTap(e);return}let nearest=food.map(g=>[g,project(g.position)]).sort((a,b)=>Math.hypot(a[1][0]-e.clientX,a[1][1]-e.clientY)-Math.hypot(b[1][0]-e.clientX,b[1][1]-e.clientY))[0];let obj=nearest&&Math.hypot(nearest[1][0]-e.clientX,nearest[1][1]-e.clientY)<Math.max(35,H/span*.5)?nearest[0]:null;drag={x:e.clientX,y:e.clientY,a:angle,obj,ox:obj?.position.x,oy:obj?.userData.y};canvas.setPointerCapture(e.pointerId)}
@@ -460,7 +468,7 @@ canvas.onpointerup=e=>{steering=null;if(!drag)return;let d=drag;drag=null;let [x
  if(mode==='learn'){if(d.obj&&chars.indexOf(ch)<10)food.unshift(...food.splice(food.indexOf(d.obj),1));$('#action').click();return}
  if(mode==='mini'){if(miniFn)miniFn(d.obj);return}if(mode==='island')return;if(hit&&mode==='quiz'){say(ch);return}if(hit){cheer();say(names[kind]+'，你好！');return}
  if(mode==='play'||mode==='home'||mode==='hunt'){tx=clamp((e.clientX/W*2-1)*half,-half+1.1,half-1.1);tz=clamp(((e.clientY/H-.5)*span-.85)/sin(tilt),-2.5,1.6);sound('tap')}}
-$('#home').onclick=home;$('#score').onclick=closet;$('#audio').onclick=()=>{muted=!muted;$('#audio').innerHTML=muted?'靜音<small>Muted</small>':'有聲<small>Sound</small>';if(muted)silence();else say('你好！');if(world.visible&&mode==='trail'){if(tries)helped=true;askTrail()}if(mode==='quiz'&&!tries&&!$('#bar .hint')){$('#bar').replaceChildren();$('footer').replaceChildren();quiz()}};
+$('#home').onclick=home;$('#score').onclick=closet;$('#audio').onclick=()=>{muted=!muted;$('#audio').innerHTML=muted?'靜音':'有聲';if(muted)silence();else say('你好！');if(world.visible&&mode==='trail'){if(tries)helped=true;askTrail()}if(mode==='quiz'&&!tries&&!$('#bar .hint')){$('#bar').replaceChildren();$('footer').replaceChildren();quiz()}};
 window.__test={state:()=>({mode,zone:db.zone,x:hero.position.x,z:hero.position.z,kind,ch,tries,stars:db.stars,stats:db.stats,renderer:renderer?'WebGL':'Canvas',count:food.length}),solve(){if(mode==='home')trail(0);else if(mode==='learn')$('footer').children[2].click();else if(mode==='quiz')[...$('#bar').children].find(b=>b.textContent===ch).click();else if(mode==='trail')stones.find(x=>x.textContent===ch)?.click()}};
 db.written??={};db.memory??={};db.laps??=Array(8).fill(0);db.lots??=[];db.dino??=0;db.nickname??='小芽';db.xp??=0;
 function priority(c){
@@ -475,36 +483,79 @@ function remember(c,good,assist,match){
  }else if(assist)m.help++;
  score()
 }
-function report(){
- let g=modal('學習紀錄 · Learning');g.className='wide';
- let a=Object.values(db.memory),b=Object.values(db.stats),div=document.createElement('div');div.className='report';g.append(div);
- div.innerHTML='看過 Seen <b>'+db.seen.length+'</b> / 150　描過 Traced <b>'+Object.keys(db.written).length+'</b><br>首次聽對 First try <b>'+b.reduce((n,s)=>n+s.first,0)+'</b> / '+b.reduce((n,s)=>n+s.rounds-(s.visual||0),0)+'　配對 Matches <b>'+b.reduce((n,s)=>n+(s.match||0),0)+'</b><br>提示後成功 Assisted <b>'+a.reduce((n,s)=>n+s.help,0)+'</b>　隔日記得 Recall 24h+ <b>'+a.filter(s=>s.recall).length+'</b><br>熟練 Mastered (3+ solo, 1 recall) <b>'+a.filter(s=>s.solo>=3&&s.recall).length+'</b>';
- btn($('nav'),'複習','Review',()=>start(-1,true),'gold');btn($('nav'),'明細','Details',()=>library(0,true))
+function mandarin(){
+ return KAVoice.zhVoices().filter(v=>/^(zh|cmn)(-|_|$)/i.test(v.lang)&&!/(hk|mo|yue|cantonese|粵語|廣東話)/i.test(v.lang+' '+v.name))
 }
+function voiceChoice(){
+ const voices=mandarin(),chosen=voices.find(v=>v.voiceURI===db.voiceURI);
+ return chosen||voices.find(v=>/[-_]TW/i.test(v.lang))||voices[0]
+}
+function pickMandarin(page=0){
+ let vs=mandarin(),g=modal(vs.length?'選一個國語聲音':'找不到國語聲音，先玩配對');
+ vs.slice(page*6,page*6+6).forEach((v,i)=>{
+ let label=(/[-_]TW/i.test(v.lang)?'臺灣國語':'普通話')+' '+(page*6+i+1);
+ btn(g,label,/premium|enhanced|natural|neural/i.test(v.name)?'高音質':'試聽',()=>{db.voiceURI=v.voiceURI;score();muted=false;$('#audio').textContent='有聲';pickMandarin(page);say('嗨！我是你的小恐龍。今天一起去探險吧！','joy')},voiceChoice()===v?'mint':'')
+ });
+ if(vs.length>6)btn($('nav'),'換頁','',()=>pickMandarin((page+1)%Math.ceil(vs.length/6)));
+ btn($('nav'),'重新尋找','',()=>pickMandarin())
+}
+const storeKey='forest.3d.tester.v1';
+let storageOK=true;
+function loadHistory(){
+ try{
+ let raw=localStorage.getItem(storeKey);
+ if(raw){let data=JSON.parse(raw);if(!data||typeof data!=='object'||Array.isArray(data))throw Error();
+ if(!localStorage.getItem(storeKey+'.pre21'))localStorage.setItem(storeKey+'.pre21',raw)}
+ }catch(e){storageOK=false}
+ try{
+ const old=JSON.parse(localStorage.getItem('milo-character-forest-v1')||'[]');
+ if(Array.isArray(old))db.seen=[...new Set([...db.seen,...old.filter(c=>typeof c==='string'&&c.length===1&&chars.includes(c))])]
+ }catch(e){}
+}
+function saveHistory(){
+ if(!storageOK)return;
+ try{localStorage.setItem(storeKey,JSON.stringify(db))}catch(e){storageOK=false}
+}
+function progressText(){
+ let p=$('#progress');if(!p)return;
+ p.innerHTML=storageOK?'學習紀錄　'+db.seen.length+' / 150<small>已描寫 '+Object.keys(db.written).length+' 個字　小鳥 '+db.hatched.length+' / 8</small>':'紀錄無法儲存'
+}
+function report(){
+ let g=modal('學習紀錄 · 這台裝置');g.className='wide';
+ let a=Object.values(db.memory),b=Object.values(db.stats),div=document.createElement('div');div.className='report';g.append(div);
+ div.innerHTML='探索過 <b>'+db.seen.length+'</b> / 150　描寫過 <b>'+Object.keys(db.written).length+'</b> 個字<br>第一次就聽對 <b>'+b.reduce((n,s)=>n+(s.first||0),0)+'</b> / '+b.reduce((n,s)=>n+(s.rounds||0)-(s.visual||0),0)+'　配對成功 <b>'+b.reduce((n,s)=>n+(s.match||0),0)+'</b> 次<br>提示後答對 <b>'+a.reduce((n,s)=>n+s.help,0)+'</b> 次　隔天還記得 <b>'+a.filter(s=>s.recall).length+'</b> 個字<br>已熟練 <b>'+a.filter(s=>s.solo>=3&&s.recall).length+'</b> 個字　星星 <b>'+db.stars+'</b> 顆<br>'+(storageOK?'恐龍經驗值 '+db.xp+'　小鳥 '+db.hatched.length+' / 8':'這次的進度無法儲存');
+ btn($('nav'),'複習','',()=>start(-1,true),'gold');btn($('nav'),'明細','',()=>library(0,true));btn($('nav'),'繼續寫','',()=>{home();trace(db.writeAt||'一')},'mint')
+}
+function statusFor(c){
+ let s=db.stats[c],n=db.written[c],v=s?.first?'聽對'+s.first:s?.match?'配對'+s.match:s?.win?'已答對':db.seen.includes(c)?'看過':'未學';
+ return n?v+' 描'+n:v
+}
+
 function library(p=0,stats=false){
- let g=modal((stats?'聽對 / 描寫 · Record ':'選字 · Write ')+(p+1)+'/10');g.className='page';
+ let g=modal((stats?'學習明細　':'選一個字　')+(p+1)+'/10');g.className='page';
  for(let c of chars.slice(p*15,p*15+15)){
  let m=db.memory[c],n=db.written[c]||0,j=chars.indexOf(c);
- btn(g,c,stats?(db.stats[c]?.first||0)+' / '+n:en[j],()=>{if(stats){start(chapters.findIndex(a=>a[2].includes(c)),false,c)}else{$('#panel').hidden=true;trace(c)}},m?.recall?'gold':n?'got':'')
+ btn(g,c,stats?statusFor(c):zy[j],()=>{if(stats){start(chapters.findIndex(a=>a[2].includes(c)),false,c)}else{$('#panel').hidden=true;trace(c)}},m?.recall?'gold':n||db.seen.includes(c)?'got':'')
  }
- btn($('nav'),'上頁','Prev',()=>library((p+9)%10,stats));btn($('nav'),'下頁','Next',()=>library((p+1)%10,stats),'mint');btn($('nav'),stats?'總覽':'起筆',stats?'Report':'Start',()=>stats?report():trace('一'),'gold')
+ btn($('nav'),'上頁','Prev',()=>library((p+9)%10,stats));btn($('nav'),'下頁','Next',()=>library((p+1)%10,stats),'mint');btn($('nav'),stats?'總覽':db.writeAt?'接著寫':'起筆',stats?'Report':'Start',()=>stats?report():($('#panel').hidden=true,trace(db.writeAt||'一')),'gold')
 }
 function book(p=0){library(p,true)}
 function home(){
  clear();mode='home';hero.position.set(0,0,0);animal(0);
- message('恐龍奇遇記','字字森林 · Dino Adventure');$('#banner').className='home';
- foot('出發','Play',()=>trail(db.zone||0,true),'gold').id='homePlay';
- foot('寫字','Write',()=>library(),'mint');foot('小島','Island',island);foot('更多','More',hub)
+ message('恐龍奇遇記','和小恐龍一起學國字');$('#banner').className='home';
+ btn(main,'學習紀錄','',report).id='progress';progressText();
+ foot(db.zone!=null?'探險':'出發','Play',()=>trail(db.zone||0,true),'gold').id='homePlay';
+ foot('寫字','Write',()=>library(Math.max(0,Math.floor(chars.indexOf(db.writeAt||'一')/15))),'mint');foot('小島','Island',island);foot('更多','More',hub)
 }
 function hub(){
- let g=modal('探險背包 · Explore');
+ let g=modal('探險背包');
  for(let [z,e,fn] of [['恐龍','My dino',pets],['魔法','Magic',magic],['遊戲','Games',arcade],['選課','Lessons',lessons],['紀錄','Progress',report],['獎品','Prizes',closet],['森林','Free play',play],['寫字','Write',()=>library()],['複習','Review',()=>start(-1,true)]])btn(g,z,e,fn)
  btn($('nav'),'試聽','Voices',voiceRoom,'mint')
 }
 function lessons(p=0){
- let g=modal('選課 · Lessons '+(p+1)+'/2');
+ let g=modal('選課　'+(p+1)+'/2');
  chapters.slice(8*p,8*p+8).forEach(([a,b,c],i)=>btn(g,a,b+' '+[...c].filter(x=>db.stats[x]?.win).length+'/'+c.length,()=>start(i+8*p,false),i+8*p===db.chapter?'gold':''));
- btn(g,'舊版','Classic',()=>location.href='classic.html?kid=tester');btn($('nav'),'換頁','More',()=>lessons(1-p),'mint');btn($('nav'),'複習','Review',()=>start(-1,true))
+ btn(g,'寫字','',()=>library());btn($('nav'),'換頁','More',()=>lessons(1-p),'mint');btn($('nav'),'複習','Review',()=>start(-1,true))
 }
 const regions=['恐龍島','魔法森林','海底世界','冰雪王國','台灣夜市','快樂農場','天空之城','動物城市'];
 const regionEn=['Dino Isle','Forest','Ocean','Snow','Market','Farm','Sky','City'];
@@ -516,7 +567,7 @@ const tracks=regions.map((_,i)=>{
 });
 function mapTrail(){
  let g=modal('地圖 · '+db.hatched.length+' / 8');
- regions.forEach((v,i)=>btn(g,(db.hatched.includes(i)?'★ ':'')+v,regionEn[i]+' '+(db.laps[i]%tracks[i].length+1)+'/'+tracks[i].length,()=>trail(i,i===chapter),chapter===i?'gold':''));
+ regions.forEach((v,i)=>btn(g,(db.hatched.includes(i)?'★ ':'')+v,'第 '+(db.laps[i]%tracks[i].length+1)+'/'+tracks[i].length,()=>trail(i,i===chapter),chapter===i?'gold':''));
  btn(g,'恐龍','Dino',pets,'mint');btn($('nav'),'小島','Island',island);btn($('nav'),'遊戲','Games',arcade)
 }
 function worldArt(tile,i){
@@ -538,18 +589,18 @@ let traceSession=0,writeReturn=null;
 function exitPad(){traceSession++;studio.hidden=true;studio.replaceChildren();silence();let back=writeReturn;writeReturn=null;back?.()}
 function decode(c){return pathsByChar[c].split('.').map(s=>{let d=atob(s),xy=[];for(let i=0;i<d.length;i+=2)xy.push([d.charCodeAt(i),d.charCodeAt(i+1)]);return xy})}
 function trace(c,back=null,free=false){
- if(!db.seen.includes(c)){db.seen.push(c);score()}
+ if(!db.seen.includes(c))db.seen.push(c);if(!back)db.writeAt=c;score()
  const id=++traceSession;writeReturn=back;studio.hidden=false;let j=chars.indexOf(c),lines=decode(c);
  studio.innerHTML='<svg viewBox="0 0 256 256"><path d="M0 128H256M128 0V256M0 0L256 256M0 256L256 0" stroke="#d6ab77" stroke-width=".8" stroke-dasharray="4 4"/><g stroke-linecap="round" stroke-linejoin="round" fill="none">'+lines.map(a=>'<path stroke="'+(free?'transparent':'#e2d7bc')+'" stroke-width="13" d="M'+a.join(' L')+'"/>').join('')+'</g><g id="marks" fill="none" stroke="#138673" stroke-width="11" stroke-linecap="round" stroke-linejoin="round"></g><circle id="end" r="6" fill="#e09828"/><circle id="demo" fill="#ff9942" r="6"/><circle id="pen" r="9" fill="#07986d" stroke="#fff" stroke-width="2"/></svg><aside><strong>魔法寫字板</strong><div class="ink"></div><div id="guide"></div><small class="sub"></small><section></section></aside>';
  const svg=$('#studio svg'),tools=$('#studio section'),base=[...svg.querySelector('g').children],marks=$('#marks'),guide=$('#guide'),demo=$('#demo'),pen=$('#pen'),end=$('#end');
- $('.ink').textContent=c+'  '+zy[j]+' · '+en[j];
+ $('.ink').textContent=c+'　'+zy[j];
  let stroke=0,distance=0,path,len,ink,pid=null,born=0,done=false,lastPt;
  function put(el,p){el.setAttribute('cx',p.x);el.setAttribute('cy',p.y)}
  function startStroke(){
  path=base[stroke];len=path.getTotalLength();distance=0;born=performance.now();path.setAttribute('stroke','#9bd9d0');
  ink=path.cloneNode();ink.setAttribute('stroke','#138673');ink.setAttribute('stroke-width',12);ink.setAttribute('stroke-dasharray','0 9999');marks.append(ink);
  put(pen,path.getPointAtLength(0));put(end,path.getPointAtLength(len));
- guide.textContent='第 '+(stroke+1)+' 筆 / '+lines.length;$('.sub').textContent='從綠點出發 · Follow the green dot'
+ guide.textContent='第 '+(stroke+1)+' 筆 / '+lines.length;$('.sub').textContent='從綠點出發'
  }
  function animate(t){if(id!==traceSession||done)return;put(demo,path.getPointAtLength(len*Math.min(1,((t-born)%2200)/1550)));requestAnimationFrame(animate)}
  function xy(e){let p=svg.createSVGPoint();p.x=e.clientX;p.y=e.clientY;return p.matrixTransform(svg.getScreenCTM().inverse())}
@@ -570,18 +621,18 @@ function trace(c,back=null,free=false){
  pid=null;ink.removeAttribute('stroke-dasharray');sound();stroke++;
  if(stroke<lines.length){startStroke();return}
  done=true;for(let a of [pen,end,demo])a.style.display='none';
- guide.textContent='寫好了！ · Great tracing!';$('.sub').textContent=c+' · '+en[j];praise(c);db.written[c]=(db.written[c]||0)+1;prize();cheer();
+ guide.textContent='寫好了！';$('.sub').textContent=c+'　'+zy[j];praise(c);db.written[c]=(db.written[c]||0)+1;if(!back)db.writeAt=chars[(j+1)%chars.length];prize();cheer();
  setTimeout(function advance(){if(id!==traceSession)return;if(busyVoice()||document.hidden){setTimeout(advance,150);return}if(back)exitPad();else trace(chars[(j+1)%chars.length])},1800)
  }}
  svg.onpointerdown=e=>{
  if(pid!==null||done)return;
  let p=xy(e);
- if(!free&&dist(p,path.getPointAtLength(distance))>21){guide.textContent='從綠點開始 · Start here';if(!busyVoice())say('看，綠點在這裡。慢慢來。','coach');born=performance.now();return}
+ if(!free&&dist(p,path.getPointAtLength(distance))>21){guide.textContent='從綠點開始';if(!busyVoice())say('看，綠點在這裡。慢慢來。','coach');born=performance.now();return}
  if(free){ink=document.createElementNS(svg.namespaceURI,'path');ink.setAttribute('d','M'+p.x+' '+p.y+' l.1 .1');marks.append(ink)}
  pid=e.pointerId;lastPt=p;svg.setPointerCapture(pid)
  };
  svg.onpointermove=move;svg.onpointerup=e=>{move(e);if(pid===e.pointerId)pid=null};svg.onpointercancel=()=>pid=null;
- if(free){for(let a of [demo,pen,end])a.style.display='none';guide.textContent='自己寫 · Free ink';$('.sub').textContent='不計分 · Just practice'}
+ if(free){for(let a of [demo,pen,end])a.style.display='none';guide.textContent='自己寫';$('.sub').textContent='不計分'}
  else{startStroke();requestAnimationFrame(animate)}
  btn(tools,'再一次','Reset',()=>trace(c,back,free));btn(tools,free?'跟著寫':'自己寫',free?'Guide':'Free ink',()=>trace(c,back,!free),'mint');
  btn(tools,'聽一聽','Listen',()=>say(c));btn(tools,back?'返回':'選字',back?'Back':'Choose',()=>{exitPad();if(!back)library(Math.floor(j/15))},'gold');
@@ -620,23 +671,23 @@ function animateExtra(dt){
  }
 }
 function pets(){
- let g=modal('我的恐龍 · '+db.xp+' XP');
+ let g=modal('我的恐龍 · '+db.xp+' 點經驗');
  species.forEach(([z,e,c,a],i)=>{
- let cost=[0,0,0,5,12,24][i];btn(g,z,db.xp>=cost?e+' · '+a:cost+' XP',()=>{if(db.xp<cost){say('再收集星星吧！');return}
+ let cost=[0,0,0,5,12,24][i];btn(g,z,db.xp>=cost?'能力　'+a:cost+' 點經驗',()=>{if(db.xp<cost){say('再收集星星吧！');return}
  db.pet=0;db.dino=i;score();care();say(z)},i===db.dino?'chosen':db.xp<cost?'need':'')});
- let input=document.createElement('input');input.value=db.nickname;input.maxLength=9;input.setAttribute('aria-label','名字 · Pet name');input.autocomplete='off';g.append(input);
+ let input=document.createElement('input');input.value=db.nickname;input.maxLength=9;input.setAttribute('aria-label','名字');input.autocomplete='off';g.append(input);
  input.oninput=()=>{db.nickname=input.value.replace(/[<>&]/g,'').trim()||'小芽';score()};
  btn($('nav'),'照顧','Care',care,'gold')
 }
 function care(){
  clear();mode='care';hero.position.set(0,0,0);animal(0);targetSize=.82;
- message(db.nickname+' · '+['寶寶','長大了','強壯','巨龍'][Math.min(3,Math.floor(db.xp/12))],species[db.dino][1]+' · '+db.xp+' XP');
+ message(db.nickname+' · '+['寶寶','長大了','強壯','巨龍'][Math.min(3,Math.floor(db.xp/12))],species[db.dino][0]+' · '+db.xp+' 點經驗');
  foot('餵食','Feed',()=>{feed(fruit(-half*.58,1.44,1));cheer();say(line('eat',['嗯，甜甜的！','哇！好好吃！','謝謝你，我好開心！']),'joy')});
  foot('洗澡','Bath',()=>effect('洗'));foot('睡覺','Sleep',()=>effect('睡'));
  foot(species[db.dino][3],species[db.dino][4],()=>effect(species[db.dino][3]),'gold');foot('換','Dino',pets)
 }
 function effect(c){
- eventName=c;eventAt=now;decor.clear();hero.position.x=tx=0;goal=.22;let talk={睡:['好睏喔。晚安，明天見。','sleep'],洗:['哇！水花噴到我啦！','joy'],吼:['吼！聽見我的聲音了嗎？','joy'],飛:['飛起來囉！好高喔！','wonder'],推:['一、二、三！嘿咻！','joy'],游:['噗通！一起游泳吧！','joy'],火:['火。哇，好暖和喔！','wonder'],月:['月。噓，月亮出來了。','sleep'],大:['大！我長大了！','joy'],小:['小。咦，我變小了！','wonder']};say(...(talk[c]||[c]));sound();note(c+' · '+(en[chars.indexOf(c)]||({洗:'Bath',睡:'Sleep',推:'Push',吼:'Roar'})[c]||''));
+ eventName=c;eventAt=now;decor.clear();hero.position.x=tx=0;goal=.22;let talk={睡:['好睏喔。晚安，明天見。','sleep'],洗:['哇！水花噴到我啦！','joy'],吼:['吼！聽見我的聲音了嗎？','joy'],飛:['飛起來囉！好高喔！','wonder'],推:['一、二、三！嘿咻！','joy'],游:['噗通！一起游泳吧！','joy'],火:['火。哇，好暖和喔！','wonder'],月:['月。噓，月亮出來了。','sleep'],大:['大！我長大了！','joy'],小:['小。咦，我變小了！','wonder']};say(...(talk[c]||[c]));sound();note(c+'　'+(zy[chars.indexOf(c)]||({洗:'ㄒㄧˇ',睡:'ㄕㄨㄟˋ',推:'ㄊㄨㄟ',吼:'ㄏㄡˇ'})[c]||''));
  if('水火洗雪'.includes(c))for(let i=0;i<40;i++){let q=dot(decor,c==='火'?i%2?0xff9438:0xffdf51:c==='雪'?0xffffff:0x64ccff,c==='火'?1.53+rand()*.85:half*(rand()*2-1),rand()*4,.8,.074,c==='水'?.17:.084,.07);q.userData.particle=true}
  if(c==='推')dot(decor,0x877763,1,.51,.23,.55);
  if(c==='月'||c==='日'){main.classList.toggle('night',c==='月');dot(decor,c==='月'?0xfef6d0:0xffbd28,-half*.61,3,0,.55)}
@@ -648,12 +699,12 @@ function effect(c){
  waitExtra(()=>{decor.clear();main.classList.remove('pool');tx=0;eventName=''},2450)
 }
 function magic(){
- clear();mode='magic';animal(0);targetSize=.73;hero.position.set(0,0,0);message('魔法實驗室','Tap a spell · 木 + 木');
+ clear();mode='magic';animal(0);targetSize=.73;hero.position.set(0,0,0);message('魔法實驗室','試試看，木＋木');
  let lastCast='';function spells(p){
  $('#bar').replaceChildren();$('footer').replaceChildren();
  for(let c of (p?'日月林雪':'大小水火'))btn($('#bar'),c,'',()=>cast(c));
  function cast(c){let r=({'木木':'林','林木':'森','木林':'森','日月':'明','月日':'明'})[lastCast+c];
- effect(r||c);if(r){message(lastCast+' + '+c+' → '+r,en[chars.indexOf(r)]);prize();cheer()}else message(c,en[chars.indexOf(c)]);lastCast=r||c}
+ effect(r||c);if(r){message(lastCast+' + '+c+' → '+r,zy[chars.indexOf(r)]);prize();cheer()}else message(c,zy[chars.indexOf(c)]);lastCast=r||c}
  foot('木','Tree',()=>cast('木'),'gold');foot('換魔法','More',()=>spells(!p));foot('遊戲','Games',arcade)
  }spells(0)
 }
@@ -672,51 +723,51 @@ function place(g,i){
 }
 function island(){
  clear();mode='island';animal(0);hero.position.set(0,0,0);scale=targetSize=.51;main.classList.add('pool');
- message('我的小島','Choose a spot · Tap to visit');
+ message('我的小島','點空地蓋房子，點建築玩一玩');
  for(let i=0;i<8;i++){let a=i*pi/4,g=group(decor,half*.64*sin(a),0,cos(a)*4.25-1);g.scale.setScalar(Math.min(.79,half*.2));dot(g,0xf5d092,0,0,0,1,.12,.8);if(db.lots[i]!=null)place(g,db.lots[i]);else{dot(g,cream,0,.18,0,.33,.06,.08);dot(g,cream,0,.18,0,.08,.06,.37)}}
  foot('建造','Build',buildMenu,'gold');foot('恐龍','Dino',pets);foot('魔法','Magic',magic);foot('遊戲','Games',arcade)
 }
-function buildMenu(){let g=modal('選建築 · '+db.xp+' XP');builds.forEach(([z,e],i)=>btn(g,z,db.xp>=i*2?e:2*i+' XP',()=>{if(db.xp<i*2){say('再收集星星！');return}$('#panel').hidden=true;buildIndex=i;message(z,'Tap a spot · 點位置')},db.xp<i*2?'need':''))}
+function buildMenu(){let g=modal('選建築 · '+db.xp+' 點經驗');builds.forEach(([z,e],i)=>btn(g,z,db.xp>=i*2?e:2*i+' 點經驗',()=>{if(db.xp<i*2){say('再收集星星！');return}$('#panel').hidden=true;buildIndex=i;message(z,'點一下想蓋的位置')},db.xp<i*2?'need':''))}
 function islandTap(e){
  let near=Infinity,k=-1;decor.children.forEach((o,i)=>{let [x,y]=project(o.position.clone().add(new V(0,.41,0))),d=Math.hypot(x-e.clientX,y-e.clientY);if(d<near){near=d;k=i}});
  if(k<0)return;
  if(buildIndex>=0){db.lots[k]=buildIndex;score();island();cheer();return}
  let i=db.lots[k];if(i==null){buildMenu();return}
- let g=decor.children[k];tx=g.position.x*.81;tz=g.position.z*.82;message(...builds[i]);say(builds[i][0]);
+ let g=decor.children[k];tx=g.position.x*.81;tz=g.position.z*.82;message(builds[i][0],'點別的地方逛逛');say(builds[i][0]);
  waitExtra(()=>{if(i===5)feed(fruit(tx,2,tz));if(i===4)care();else if(i===6){tx=-tx;tz=-tz;g.userData.ride=true}else if(i===3){tz+=1.8;jumpAt=now}else if(i===7||i===0)g.userData.big=!g.userData.big;else if(i===2)g.children.at(-1).position.y=1.75;else if(i===1)bodyAt=now;cheer()},850)
 }
 
 const games=[['餵恐龍','Feed'],['泡泡','Bubbles'],['釣魚','Fish'],['挖寶','Dig'],['寫字','Trace'],['小醫生','Doctor'],['賽跑','Race'],['煮飯','Cook'],['躲貓貓','Hide'],['搭橋','Bridge'],['救援','Rescue'],['實驗室','Magic']];
-function arcade(){let g=modal('恐龍樂園 · Play');g.className='wide';games.forEach(([z,e],i)=>btn(g,z,e,()=>{if(i===4)library();else if(i===11)magic();else mini(i)},i===4?'gold':''))}
+function arcade(){let g=modal('恐龍樂園');g.className='wide';games.forEach(([z,e],i)=>btn(g,z,e,()=>{if(i===4)library();else if(i===11)magic();else mini(i)},i===4?'gold':''))}
 function mini(i){
  clear();mode='mini';animal(0);hero.position.set(0,0,-1.4);tz=-1.4;scale=targetSize=.69;
  let list=['一二三四五六七八九十','日月山水花木','魚蝦貝海船','金石土木山','一二三','眼耳口手足尾','跑停左右','飯麵肉蛋茶奶','上下左右','一二三四五','火水木冰'][i].replace('金','日');
  let seq=db.gameRound?.[i]||0,c=list[seq%list.length],j=chars.indexOf(c),bar=$('#bar'),n=0,wrong=0,lock=false,prompt,opts=choices(c,[...list].filter(v=>v!==c)),target;
  function win(){
- if(lock)return;lock=true;cheer();prize();db.gameRound??={};db.gameRound[i]=seq+1;score();praise(c,wrong);message(c+' · '+en[j],games[i][0]+' · '+games[i][1]);waitExtra(()=>mini(i),1900)
+ if(lock)return;lock=true;cheer();prize();db.gameRound??={};db.gameRound[i]=seq+1;score();praise(c,wrong);message(c+'　'+zy[j],games[i][0]);waitExtra(()=>mini(i),1900)
  }
  foot('遊戲','Games',arcade);foot('再聽','Listen',()=>say(prompt),'gold');foot('寫字','Write',()=>trace(c,()=>{}));
  if(i===0&&seq>=3&&seq%2===1){
  let color=seq%3,count=1+Math.floor(seq/2)%4,word='紅黃綠'[color],left=count;
- c=chars[count-1];j=count-1;prompt='請餵我'+c+'顆'+word+'色蘋果';message(c+' 顆'+word+'蘋果',count+' '+['red','yellow','green'][color]+' apples');say(prompt);
+ c=chars[count-1];j=count-1;prompt='請餵我'+c+'顆'+word+'色蘋果';message(c+' 顆'+word+'蘋果','選對顏色，餵飽恐龍');say(prompt);
  for(let k=0;k<3;k++){
  let idx=(k+seq+1)%3,pick=btn(bar,'<i></i>'+'紅黃綠'[idx],'',()=>{
  if(lock)return;
  let ok=idx===color;KA.answer({qid:'feed-color-'+word,q:prompt,given:'紅黃綠'[idx],expected:word,correct:ok,tryNo:wrong+1,topic:'Traditional Chinese'});
  if(!ok){wrong++;target.classList.add('hint');say(word+'色，找找看');if(wrong>=2){lock=true;message(word,word+'色蘋果');waitExtra(()=>mini(0),2200)}return}
  wrong=0;feed(fruit(0,.8,2,palette[idx]));say(chars[count-left]);left--;
- if(!left)win();else message('還要'+chars[left-1]+'顆'+word+'蘋果',left+' more')
+ if(!left)win();else message('還要'+chars[left-1]+'顆'+word+'蘋果','加油！')
  },'foodPick');if(idx===color)target=pick;pick.style.setProperty('--fruit','#'+palette[idx].toString(16).padStart(6,'0'))
  }return
  }
  if(i===0){
- let total=j+1;prompt='餵我'+c+'顆蘋果';message(c+' 顆','Feed '+total+' apples');
+ let total=j+1;prompt='餵我'+c+'顆蘋果';message(c+' 顆','餵我吃蘋果');
  for(let k=0;k<total;k++)fruit(((k%5)-(Math.min(5,total)-1)/2)*Math.min(.87,half*.35),.43,.6+Math.floor(k/5)*1.95);
- miniFn=o=>{if(!o||lock)return;feed(o);say(chars[n]);n++;if(n===total)win();else message(n+' / '+total,'Feed · '+c)};
+ miniFn=o=>{if(!o||lock)return;feed(o);say(chars[n]);n++;if(n===total)win();else message(n+' / '+total,'餵我吃　'+c)};
  foot('餵','Feed',()=>miniFn(food[0]),'mint')
  }else if(i===9){
  let a=1+seq%4,b=1+Math.floor(seq/4)%5;c=chars[a+b-1];j=a+b-1;
- prompt=chars[a-1]+'加'+chars[b-1]+'，一共多少？';message(chars[a-1]+' + '+chars[b-1]+' = ?','Build a bridge');
+ prompt=chars[a-1]+'加'+chars[b-1]+'，一共多少？';message(chars[a-1]+' + '+chars[b-1]+' = ?','算一算，搭座橋');
  for(let k=0;k<a+b;k++)dot(decor,k<a?0xe95731:0x388ac5,(k-(a+b-1)/2)*Math.min(.46,half*.18),1.46,1.4,.18);
  opts=choices(c,[...chars.slice(0,10)].filter(x=>x!==c));
  }else{
@@ -727,8 +778,8 @@ function mini(i){
  if(i===7){dot(decor,0x465765,0,.68,1,.83,.42,.62);dot(decor,0xf5b75a,0,.95,1,.75,.1,.57)}
  if(i===10){for(let a=-2;a<=2;a++)dot(decor,0x69bce9,a*.48,.73,0,.19,.84,.16)}
  if(i===6){hero.position.x=tx=-half*.66}
- let match=muted||!KAVoice.zhVoices().length||i===3||i===10;
- message(games[i][0]+(match?' · '+c:''),games[i][1]+' · '+(match?en[j]:'Listen'));
+ let match=muted||!mandarin().length||i===3||i===10;
+ message(games[i][0]+(match?' · '+c:''),match?zy[j]:'聽一聽，找一找');
  }
  say(prompt);
  if(i!==0)opts.forEach((v,k)=>{
@@ -736,7 +787,7 @@ function mini(i){
  if(lock)return;
  if(i===3&&b.textContent==='？'){b.textContent=v;b.classList.remove('buried');say(v);if(v!==c)return}
  let ok=v===c;KA.answer({qid:'game-'+i+'-'+c,q:prompt,given:v,expected:c,correct:ok,tryNo:wrong+1,topic:'Traditional Chinese'});
- if(!ok){wrong++;cheer(false);reaction('14',c);target.classList.add('hint');target.textContent=c;if(wrong>=2){lock=true;message(c,en[j]);waitExtra(()=>mini(i),2300)}return}
+ if(!ok){wrong++;cheer(false);reaction('14',c);target.classList.add('hint');target.textContent=c;if(wrong>=2){lock=true;message(c,zy[j]);waitExtra(()=>mini(i),2300)}return}
  if(i===1)b.style.visibility='hidden';
  if(i===2)b.animate([{transform:'translateY(0)'},{transform:'translateY(-135px) rotate(30deg)'}],{duration:650});
  if(i===6)tx=half*.56;
@@ -748,5 +799,5 @@ function mini(i){
  })
 }
 
-score();home();requestAnimationFrame(frame)
+loadHistory();score();home();requestAnimationFrame(frame)
 </script></html>

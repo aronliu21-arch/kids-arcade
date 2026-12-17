@@ -3,6 +3,11 @@
 Format: `YYYY-MM-DD | AI | game (folder) | version | what changed | tested how`
 Entries before 2026-12-08 are a rough reconstruction from Claude chat summaries; the current versions are in GAMES.md and the exact history is in `git log`.
 
+## 2026-12-17 · Dino Adventure v2.1 · ChatGPT
+
+- Traditional Chinese interface, Zhuyin, Mandarin-only voice selection with Taiwan preference and expressive responses. Visible home progress, Classic discoveries, local backup and writing resume. The optional voice override leaves other games unchanged.
+- Chromium at four sizes, 150 characters, 1258 guided strokes, legacy save and mixed-language voice list tests.
+
 ## 2026-12-17 · Dino Adventure v2.0 · ChatGPT
 - Added six reusable Mandarin reaction clips to offline playback, animated expressions, varied live prompts, gentle retry coaching and voice previews.
 

@@ -224,3 +224,5 @@ Append one line per request: `date | AI | game | request | outcome/version`. Dat
 
 - 2026-12-17 · Dino Adventure (character-forest) · Proceed with the dinosaur adventure plan and add writing training.
 - 2026-12-17 · Dino Adventure · Make the voice lively, realistic and emotionally expressive.
+
+- 2026-12-17 · Dino Adventure · Keep expressive voices and make the game fully Mandarin. Clarify progress.
