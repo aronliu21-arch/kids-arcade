@@ -168,3 +168,5 @@ Add a dated line under the right game when the user decides something. Do not fi
 - 2026-12-16: Parent requested a visually polished, easy Traditional Chinese character-learning game for Milo with animals and play instead of questions and answers. Start with 一–十 and easy characters. Add to Tester profile only.
 
 - 2026-12-16 · Little Character Forest · Keep play central and include comprehension testing and rewards. Tester profile only.
+
+- 2026-12-16 · Little Character Forest · Use a roaming learning adventure, automatic continuation, increasingly difficult questions and more realistic creatures.

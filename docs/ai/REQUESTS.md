@@ -219,3 +219,5 @@ Append one line per request: `date | AI | game | request | outcome/version`. Dat
 - 2026-12-16 · Little Character Forest: create a premium, playful visual Traditional Chinese learning game for Milo without Q&A; add it to Tester profile only (v1.2).
 
 - 2026-12-16 · Little Character Forest · Make the animals move in 3D with emotions and different angles, improve interaction and visuals, add lessons, comprehension checks and rewards.
+
+- 2026-12-16 · Little Character Forest · Expand the world and roaming, add a monster-learning adventure feel, remove 繼續, raise difficulty progressively and refine creature realism.
