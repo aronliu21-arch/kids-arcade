@@ -40,3 +40,5 @@ If a game is claimed by another AI today, do something else or ask the user. Two
 - TV Party v1.4 (Santa's Workshop v1.0): parent to test with the real camera and TV cast: do wave, clap, hammer, reach, pump and jump count fairly at each tier (thresholds are guesses reusing the Sports logic), is the 44 s Nora order timer fair, are the star targets (36 / 40 / 48 points, x1.6 in 2P) right. Not done yet: Gemini sprite art (toys, elves, sleigh, workshop background; check Chrome is connected first) and recorded zh-TW voice clips for the step names (only the existing cheer clips play now; no new voice lines). Workshop reps are credited by the move detectors only, a finished toy gives +5 and a timed quick finish +3.
 
 - Dino Adventure v2.1: physical iPad touch, Mandarin audio and separate AI review pending.
+
+- Animal Workshop v1.5: next = Session 2 (Story 2 First Snow, 4 new animals) then Session 3 (Sports Day). New felt art (home-items/pet, trick, visit, deco-*) not yet added to the Master Game Asset Catalog/Drive. Petting by touch-drag and the pitched animal calls need a real iPad/iPhone check.

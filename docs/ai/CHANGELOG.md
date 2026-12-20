@@ -3,6 +3,11 @@
 Format: `YYYY-MM-DD | AI | game (folder) | version | what changed | tested how`
 Entries before 2026-12-08 are a rough reconstruction from Claude chat summaries; the current versions are in GAMES.md and the exact history is in `git log`.
 
+## 2026-12-20 · Milo's Animal Workshop v1.5 · Claude
+
+- Home upgrade (Session 1 of 3): faces with real feelings (happy, laugh, yum, love, surprise, sad with tear, sleepy, yuck) plus each species' own recorded call pitched/repeated per feeling; lively bodies (breathing, blinking, tail sway, ear flicks, head tilts, legs step while walking); visible moods (round belly, mud spots, sleepy droop, hungry rumble) that drift over real time; five-heart bar after caring; home love meter with 5 levels adding felt flowers, butterflies, flags, rainbow and fireflies; new tools 摸摸 (drag hand to pet), 特技 (fox pounce, rabbit dig, beaver dam), 朋友來玩 (animals from other homes visit: hug, chase, picnic); triple-tap tickle; funny wrong-item reactions; ball counts kicks to 5; dance tap combo; hide-and-seek peekaboo; moving waves goodbye. Toolbar is 10 tools (two rows on phone upright). Gemini felt icons for the 3 new tools and the decorations. Version badge now big (20px).
+- Chromium headless: scripted play of every tool, no page errors; no-scroll at 1280x800, 1180x820, 393x660, 750x340; face close-ups. Not tested: real touch petting, sound on iPad/iPhone.
+
 ## 2026-12-17 · Dino Adventure v2.1 · ChatGPT
 
 - Traditional Chinese interface, Zhuyin, Mandarin-only voice selection with Taiwan preference and expressive responses. Visible home progress, Classic discoveries, local backup and writing resume. The optional voice override leaves other games unchanged.

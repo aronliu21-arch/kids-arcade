@@ -226,3 +226,5 @@ Append one line per request: `date | AI | game | request | outcome/version`. Dat
 - 2026-12-17 · Dino Adventure · Make the voice lively, realistic and emotionally expressive.
 
 - 2026-12-17 · Dino Adventure · Keep expressive voices and make the game fully Mandarin. Clarify progress.
+
+- 2026-12-20 · Milo's Animal Workshop · More chapters (Story 2 First Snow: squirrel, owl, panda, goat; Story 3 Animal Sports Day: giraffe, elephant + medals for all 9), a special move for every animal, petting/tickling and friends visiting, more feedback/reactions/impact in every home activity, moving ears/legs/head, real facial emotions and animal sounds instead of emojis. Built in 3 sessions; Session 1 (home upgrade) done as v1.5.
