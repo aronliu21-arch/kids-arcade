@@ -232,3 +232,5 @@ Append one line per request: `date | AI | game | request | outcome/version`. Dat
 - 2026-12-20 · Milo's Animal Workshop · Session 3: Story 3 Sports Day (owl, giraffe, elephant) + medals for all 9. Done as v1.7.
 
 - 2026-12-20 · Dino Adventure · Parent requested a preschool teaching sequence covering appearance, pronunciation and writing before testing, without doubled prompts.
+
+- 2026-12-20 · Dino Adventure · Parent observed unattended progression and wants the game to wait for writing.

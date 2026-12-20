@@ -185,3 +185,5 @@ Add a dated line under the right game when the user decides something. Do not fi
 - 2026-12-20: 3 animals per story. Story 2 First Snow = squirrel (forest), panda (bamboo grove on the lower mountain, real habitat), goat (peak). Owl moves to Story 3 Sports Day with giraffe and elephant (9 animals total).
 
 - 2026-12-20 · Dino Adventure v2.2 · Teach before checking comprehension. Say the target once per introduction and let Milo choose when to hear it again. Keep tracing optional.
+
+- 2026-12-20 · Dino Adventure v2.3 · Supersedes optional lesson tracing. Wait for Milo to trace all strokes, then advance without a Continue button.

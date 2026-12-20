@@ -2,7 +2,7 @@
 
 ## Active work (claim a game before you start; remove your line when you push)
 Format: `YYYY-MM-DD | AI | game folder | what | expected done`
-2026-12-20 | ChatGPT | games/lab/character-forest/ | require tracing | today
+(none right now)
 
 If a game is claimed by another AI today, do something else or ask the user. Two AIs editing the same game at the same time is the main cause of lost work.
 
@@ -39,6 +39,6 @@ If a game is claimed by another AI today, do something else or ask the user. Two
 - TV Party v1.3: parent to test with the real camera: do the looser Milo/Lucas Sports windows count reps without false counts, do the "差一點！" near-misses feel right (they fire at 65% of a threshold), is the combo meter readable on the TV, and the combo window (2.6 s, 14 s in Shadow Sculptor, 3.2 s in Sports) feels fair. Not done yet: sprite art for Sports Party, richer effects and music from the other-AI review.
 - TV Party v1.4 (Santa's Workshop v1.0): parent to test with the real camera and TV cast: do wave, clap, hammer, reach, pump and jump count fairly at each tier (thresholds are guesses reusing the Sports logic), is the 44 s Nora order timer fair, are the star targets (36 / 40 / 48 points, x1.6 in 2P) right. Not done yet: Gemini sprite art (toys, elves, sleigh, workshop background; check Chrome is connected first) and recorded zh-TW voice clips for the step names (only the existing cheer clips play now; no new voice lines). Workshop reps are credited by the move detectors only, a finished toy gives +5 and a timed quick finish +3.
 
-- Dino Adventure v2.2: physical iPad touch, Mandarin audio and separate AI review pending.
+- Dino Adventure v2.3: physical iPad touch, Mandarin audio and separate AI review pending.
 
 - Animal Workshop v1.7: all 3 stories done (9 animals + medal ceremony). Story 2 and 3 backgrounds are CSS stand-ins over existing jpgs and the snacks are drawn SVGs: swap in Gemini felt art (snowy forest, bamboo grove, snowy peak/cave, night forest, sports field, tall tree, river, podium; acorn, bamboo, grass, beetle, leaf, watermelon) when Chrome is connected. Calls for squirrel/panda/goat/owl/giraffe/elephant are synthesized. New felt art (home-items/pet, trick, visit, deco-*) not yet added to the Master Game Asset Catalog/Drive. Petting by touch-drag and the pitched animal calls need a real iPad/iPhone check.

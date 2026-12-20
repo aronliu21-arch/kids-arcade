@@ -3,6 +3,10 @@
 Format: `YYYY-MM-DD | AI | game (folder) | version | what changed | tested how`
 Entries before 2026-12-08 are a rough reconstruction from Claude chat summaries; the current versions are in GAMES.md and the exact history is in `git log`.
 
+## 2026-12-20 · Dino Adventure v2.3 · ChatGPT
+- Open the guided pad automatically and require the last stroke to finish each lesson. Returning early, waiting or resetting cannot finish a character. Keep existing records and check writing history before review.
+- Chromium checked idle, incomplete strokes, restart, return and completion on the first two numbers.
+
 ## 2026-12-20 · Dino Adventure v2.2 · ChatGPT
 - Introduce character, sound, meaning and animated stroke order before recognition. Add optional tracing, replay, pause, countable apples and two short trail reviews. Preserve saves and track completed demonstrations separately.
 - Chromium simulation covered all 150 characters, 64 trail reviews, 1,258 tracing paths, 11 mini-game introductions and six screen sizes. Physical iPad voice and touch checks remain open.

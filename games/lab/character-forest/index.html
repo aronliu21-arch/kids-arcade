@@ -120,7 +120,7 @@ main.teaching header,main.teaching footer,main.teaching #banner,main.teaching #b
 </style>
 <main><header><a href="../../../#tester">遊戲館</a><button id="home">森林</button><button id="score"><b>★</b><span>0</span></button><button id="audio">有聲</button></header>
 <div id="banner"></div><button id="card" hidden><span id="glyph"></span><small id="gloss"></small></button><div id="note" hidden></div><div id="bar"></div><footer></footer>
-<div id="panel" hidden><article><h2></h2><div id="grid"></div><nav></nav></article></div><div id="kaVer" data-v="2.2" data-d="2026-12-20">v2.2 · 2026-12-20</div></main>
+<div id="panel" hidden><article><h2></h2><div id="grid"></div><nav></nav></article></div><div id="kaVer" data-v="2.3" data-d="2026-12-20">v2.3 · 2026-12-20</div></main>
 <script>
 const $=s=>document.querySelector(s),main=$('main'),T=THREE,scene=new T.Scene(),camera=new T.OrthographicCamera(-8,8,5,-5,.1,90),canvas=document.createElement('canvas');
 main.prepend(canvas);let renderer,ctx;
@@ -289,7 +289,7 @@ function huntFruit(){let side=hero.position.x>0?-1:1;fruit(side*half*(.37+.32*Ma
 function hunt(){clear();mode='hunt';targetSize=.7;huntCount=0;huntFruit();say('點蘋果，讓我跑去吃！');foot('跳一跳','Jump',()=>cheer());foot('回去玩','Play',play)}
 function play(){clear();mode='play';animal(db.pet);message(names[kind]+'的遊樂場','拖曳轉身，點草地走路');foot('換朋友','Friends',()=>{db.pet=(kind+1)%6;play();score();say(names[kind])});foot('餵水果','Feed',()=>{if(food.length)return;fruit(-half*.48,1.45,1,0xf44231,.4);say('把蘋果拖給我吃！');note('拖給我吃！')},'gold');foot('找蘋果','Hunt',hunt);foot('換裝','Dress',closet)}
 function start(i,test,c){review=test;chapter=i;steps=i<0?[...chars].filter(x=>db.seen.includes(x)).sort((a,b)=>priority(b)-priority(a)).slice(0,5):[...chapters[i][2]];if(!steps.length){start(0,false);return}if(i>=0)db.chapter=i;index=c?steps.indexOf(c):0;if(test){steps.sort(()=>Math.random()-.5);if(steps[0]===ch)steps.push(steps.shift())}showStep()}
-function showStep(){clear();hero.position.set(0,0,0);bodyAt=-5;mode=review?'quiz':'learn';ch=steps[index];tries=0;let j=chars.indexOf(ch);animal(j>=10&&j<16?j-10:db.pet);if(review){if(!db.taught[ch]){mode='teach';teach(ch,()=>{mode='quiz';quiz(true)})}else quiz();return}
+function showStep(){clear();hero.position.set(0,0,0);bodyAt=-5;mode=review?'quiz':'learn';ch=steps[index];tries=0;let j=chars.indexOf(ch);animal(j>=10&&j<16?j-10:db.pet);if(review){if(!readyForReview(ch)){mode='teach';teach(ch,()=>{mode='quiz';quiz(true)})}else quiz();return}
  if(!db.seen.includes(ch))db.seen.push(ch);score();let p=zy[j],tone=p.match(/[ˇˋˊ]/)?.[0]||'';$('#glyph').innerHTML=ch+'<i>'+p.replace(tone,'')+'</i><em>'+tone+'</em>';$('#gloss').textContent='點字練習寫字';$('#card').hidden=false;$('#card').onclick=()=>trace(ch,()=>{});
  message(chapters[chapter][0]+'  '+(index+1)+' / '+steps.length,'點一點，玩一玩');
  tx=half*.19;let hint='摸摸'+names[kind],act=()=>{cheer();say('摸摸我吧！')};
@@ -405,7 +405,7 @@ function trailSteps(i){
 function trail(i,resume=false){
  clear();if(!tiles.length)buildTrail();world.visible=true;main.classList.add('roam');resize();
  chapter=db.zone=i;db.chapter=courses[i];steps=trailSteps(i);index=resume?clamp(db.trailIndex||0,0,steps.length-1):0;
- if(resume){let missing=steps.slice(0,Math.min(index,steps.length-2)).findIndex(c=>!db.taught[c]);if(missing>=0)index=missing}
+ if(resume){let missing=steps.slice(0,Math.min(index,steps.length-2)).findIndex(c=>!readyForReview(c));if(missing>=0)index=missing}
  camX=tx=i*16;tz=1.65;hero.position.set(tx,0,tz);animal(db.pet);scale=targetSize=.76;
  returnBtn=btn(main,'回小路','Trail',()=>{aim=catching=null;tx=chapter*16;tz=1.55},'mint');returnBtn.style.cssText='position:absolute;right:3%;top:60%;z-index:3';returnBtn.hidden=true;
  foot('地圖','Map',mapTrail);foot('再聽','Listen',()=>{if(mode==='trail')askTrail();else say(ch)},'gold');
@@ -418,7 +418,7 @@ function newTrailStep(){
  for(let g of food)scene.remove(g);food=[];
  let j=chars.indexOf(ch);score();
  if(j>=10&&j<16)animal(j-10);else if(kind!==db.pet)animal(db.pet);
- let cx=chapter*16,studying=index<steps.length-2||!db.taught[ch],opts=studying?[]:choices(ch,[...new Set(steps.filter(c=>c!==ch&&db.taught[c]))]);
+ let cx=chapter*16,studying=index<steps.length-2||!readyForReview(ch),opts=studying?[]:choices(ch,[...new Set(steps.filter(c=>c!==ch&&readyForReview(c)))]);
  opts.forEach((c,k)=>{
  let b=btn(main,c,'',()=>walkTo(k),'stone');stones.push(b);
  let g=group(scene,cx+(k-(opts.length-1)/2)*2.16,0,-2.68);markers.push(g);
@@ -623,7 +623,7 @@ function worldArt(tile,i){
 
 const studio=document.createElement('div');studio.id='studio';studio.hidden=true;main.append(studio);
 let traceSession=0,writeReturn=null;
-function exitPad(){traceSession++;studio.hidden=true;studio.replaceChildren();silence();let back=writeReturn;writeReturn=null;back?.()}
+function exitPad(completed=false){traceSession++;studio.hidden=true;studio.replaceChildren();silence();let back=writeReturn;writeReturn=null;back?.(completed)}
 function decode(c){return pathsByChar[c].split('.').map(s=>{let d=atob(s),xy=[];for(let i=0;i<d.length;i+=2)xy.push([d.charCodeAt(i),d.charCodeAt(i+1)]);return xy})}
 function trace(c,back=null,free=false,quiet=false){
  if(!db.seen.includes(c))db.seen.push(c);if(!back)db.writeAt=c;score()
@@ -659,7 +659,7 @@ function trace(c,back=null,free=false,quiet=false){
  if(stroke<lines.length){startStroke();return}
  done=true;for(let a of [pen,end,demo])a.style.display='none';
  guide.textContent='寫好了！';$('.sub').textContent=c+'　'+zy[j];praise(c);db.written[c]=(db.written[c]||0)+1;if(!back)db.writeAt=chars[(j+1)%chars.length];prize();cheer();
- setTimeout(function advance(){if(id!==traceSession)return;if(busyVoice()||document.hidden){setTimeout(advance,150);return}if(back)exitPad();else trace(chars[(j+1)%chars.length])},1800)
+ setTimeout(function advance(){if(id!==traceSession)return;if(busyVoice()||document.hidden){setTimeout(advance,150);return}if(back)exitPad(true);else trace(chars[(j+1)%chars.length])},1800)
  }}
  svg.onpointerdown=e=>{
  if(pid!==null||done)return;
@@ -671,10 +671,10 @@ function trace(c,back=null,free=false,quiet=false){
  svg.onpointermove=move;svg.onpointerup=e=>{move(e);if(pid===e.pointerId)pid=null};svg.onpointercancel=()=>pid=null;
  if(free){for(let a of [demo,pen,end])a.style.display='none';guide.textContent='自己寫';$('.sub').textContent='不計分'}
  else{startStroke();requestAnimationFrame(animate)}
- btn(tools,'再一次','Reset',()=>trace(c,back,free));btn(tools,free?'跟著寫':'自己寫',free?'Guide':'Free ink',()=>trace(c,back,!free),'mint');
- btn(tools,'聽一聽','Listen',()=>say(c));btn(tools,back?'返回':'選字',back?'Back':'Choose',()=>{exitPad();if(!back)library(Math.floor(j/15))},'gold');
+ btn(tools,'再一次','Reset',()=>{if(!done)trace(c,back,free,quiet)});if(!quiet)btn(tools,free?'跟著寫':'自己寫',free?'Guide':'Free ink',()=>trace(c,back,!free),'mint');
+ btn(tools,'聽一聽','Listen',()=>say(c));btn(tools,back?'返回':'選字',back?'Back':'Choose',()=>{exitPad(done);if(!back)library(Math.floor(j/15))},'gold');
  if(!back)btn(tools,'首頁','Home',()=>{exitPad();home()});
- if(!quiet)say(free?c:c+'。'+line('guide',['從綠點出發，慢慢畫。','小手指，跟著光點走。','來，我陪你寫。']),'coach')
+ if(quiet)say('換你寫囉！從綠點出發，慢慢畫到橘點。','coach');else say(free?c:c+'。'+line('guide',['從綠點出發，慢慢畫。','小手指，跟著光點走。','來，我陪你寫。']),'coach')
 }
 
 const species=[['三角龍','Triceratops',0x38b58a,'推','Push'],['暴龍','T. rex',0xf5863d,'吼','Roar'],['長頸龍','Long neck',0x4a9bd8,'高','Reach'],['翼龍','Pterosaur',0x9663c3,'飛','Fly'],['蛇頸龍','Plesiosaur',0x3cb7bd,'游','Swim'],['黃金龍','Gold dragon',0xffb72d,'火','Fire']];
@@ -781,7 +781,7 @@ function mini(i,previewed=false){
  let list=['一二三四五六七八九十','日月山水花木','魚蝦貝海船','金石土木山','一二三','眼耳口手足尾','跑停左右','飯麵肉蛋茶奶','上下左右','一二三四五','火水木冰'][i].replace('金','日');
  let seq=db.gameRound?.[i]||0,c=list[seq%list.length],j=chars.indexOf(c),bar=$('#bar'),n=0,wrong=0,lock=false,prompt,opts=choices(c,[...list].filter(v=>v!==c)),target;
  let concept=i===9?chars[1+seq%4+Math.floor(seq/4)%5]:i===0&&seq>=3&&seq%2===1?chars[Math.floor(seq/2)%4]:c;
- if(!previewed&&!db.taught[concept]){teach(concept,()=>mini(i,true));return}
+ if(!previewed&&!readyForReview(concept)){teach(concept,()=>mini(i,true));return}
  function win(){
  if(lock)return;lock=true;cheer();prize();db.gameRound??={};db.gameRound[i]=seq+1;score();praise(c,wrong);message(c+'　'+zy[j],games[i][0]);waitExtra(()=>mini(i),1900)
  }
@@ -840,6 +840,7 @@ function mini(i,previewed=false){
 
 const clues={"一": ["只有這顆蘋果", "橫線從左畫到右"], "二": ["看看這對蘋果", "上面短，下面長"], "三": ["排成小小的一排", "中間短，最下面長"], "四": ["像小狗的腳那麼多", "方框裡藏著兩筆"], "五": ["跟一隻手的手指一樣多", "上面和下面都有橫線"], "六": ["上排放滿，下面多一顆", "上面有點，下面分開"], "七": ["下排又多了一顆", "橫線穿過彎鉤"], "八": ["像章魚的腳那麼多", "兩筆往外分開"], "九": ["再加一顆就滿兩排", "先往左撇，再轉彎"], "十": ["兩排都裝滿了", "先橫，再豎"], "龍": ["會噴火的故事主角", "右邊有彎彎的尾巴"], "兔": ["長耳朵，蹦蹦跳", "下面有個小點"], "虎": ["身上有條紋的大貓", "上面像屋頂"], "象": ["用長鼻子吸水", "下面像伸長的鼻子"], "豬": ["圓鼻子，愛玩泥巴", "右邊下面藏著日"], "熊": ["毛茸茸，愛吃蜂蜜", "下面有四點"], "大": ["把雙手張開", "像張開手腳的人"], "小": ["縮成一團", "兩邊各有一點"], "上": ["往天空跳", "長橫線在底下"], "下": ["蹲到地面", "長橫線在頂端"], "左": ["往這邊走", "下面藏著工"], "右": ["換個方向走", "下面藏著口"], "紅": ["像熟透的番茄", "右邊是工"], "黃": ["像熟香蕉的顏色", "最下面兩筆分開"], "綠": ["像嫩葉的顏色", "左邊像一束絲"], "藍": ["像晴天的天空", "上面有草字頭"], "白": ["像鬆軟的雪", "上頭有一撇"], "黑": ["像夜晚的天空", "下面有四點"], "日": ["天上亮亮的太陽", "方框中間有一橫"], "月": ["晚上看天空，彎彎像小船", "裡面有兩橫"], "山": ["高高的，爬到頂看風景", "中間最高，兩邊低"], "水": ["渴了就喝一口", "中間有豎鉤"], "木": ["看看這棵樹", "樹幹下面分兩邊"], "花": ["蜜蜂喜歡來採蜜", "上面有草字頭"], "眼": ["眨一眨，看看我", "左邊是目"], "耳": ["聽聽周圍的聲音", "兩條直線中間有兩橫"], "口": ["張開嘴巴，啊", "像方方的嘴巴"], "手": ["揮一揮，打招呼", "中間有彎鉤"], "足": ["用腳踏踏地", "上面是口"], "尾": ["在身後搖來搖去", "裡面藏著毛"], "林": ["兩棵樹並排", "兩個木肩並肩"], "森": ["好多好多樹", "上面一個木，下面兩個木"], "草": ["地上綠綠的，牛愛吃", "下面是早"], "葉": ["樹枝上綠綠的部分", "上面有草字頭"], "果": ["樹上結的甜點心", "上面像田"], "鳥": ["有羽毛，會拍翅膀", "下面有四點"], "竹": ["長長的，一節一節", "左右像兩根細竿"], "石": ["地上硬硬的，能堆起來", "下面藏著口"], "土": ["種子住在泥巴裡", "下面的橫線比較長"], "蟲": ["小小的，在地上爬", "三個虫疊在一起"], "風": ["看不見，卻能吹動樹葉", "裡面藏著虫"], "雨": ["從雲裡落下來的水滴", "裡面有四點"], "雲": ["天上白白的一團", "上面是雨"], "天": ["抬頭往高處看", "大字上面加一橫"], "明": ["太陽照得亮亮的", "日和月在一起"], "海": ["好多魚住的鹹水裡", "左邊是三點水"], "魚": ["用尾巴在水裡游", "下面有四點"], "游": ["像小魚在水裡往前走", "左邊是三點水"], "深": ["腳碰不到池底", "左邊是三點水"], "淺": ["水只到腳踝", "左邊是三點水"], "沙": ["可以堆城堡的小顆粒", "右邊是少"], "貝": ["硬硬的殼，藏在岸邊", "下面有兩隻腳"], "船": ["載人過河", "左邊是舟"], "蝦": ["長鬍鬚，身體會彎", "左邊是虫"], "浪": ["海水一波一波拍上岸", "右邊是良"], "河": ["彎彎的水路", "右邊是可"], "湖": ["陸地上好大一池水", "最右邊藏著月"], "泡": ["吹出圓圓的小球", "右邊是包"], "島": ["四周都是水的陸地", "下面有山"], "冰": ["水凍硬了", "水的旁邊有兩點"], "雪": ["冷冷的白花從天上飄下來", "上面是雨"], "冷": ["凍得身體發抖", "左邊有兩點"], "熱": ["太陽曬得滿頭汗", "底下有四點"], "火": ["亮亮燙燙的，別用手摸", "兩邊像小小的光點"], "冬": ["最冷的季節", "下面有兩點"], "春": ["小芽冒出來的季節", "下面有日"], "夏": ["最適合玩水的季節", "中間藏著目"], "秋": ["樹葉變黃的季節", "右邊是火"], "星": ["晚上在天空閃閃發亮", "上面是日，下面是生"], "光": ["手電筒照出亮亮的一道", "下面有兩隻腳"], "夜": ["天黑了，該睡覺了", "最上面有一點"], "早": ["剛起床，太陽出來了", "上面日，下面十"], "晚": ["太陽快下山了", "左邊是日"], "吃": ["把食物放進嘴巴，嚼一嚼", "左邊是口"], "喝": ["拿起杯子，咕嚕咕嚕", "左邊是口"], "飯": ["米煮熟了，香噴噴", "右邊是反"], "麵": ["長長的，用筷子夾", "右邊是面"], "肉": ["雞腿上可以咬的部分", "裡面有兩個人"], "蛋": ["小雞從殼裡鑽出來", "下面是虫"], "茶": ["用葉子泡的飲料", "上面有草字頭"], "奶": ["小寶寶最愛的飲料", "右邊是乃"], "糖": ["甜甜的，少量就好", "左邊是米"], "餅": ["脆脆的，咬下去喀嚓響", "左邊有食"], "湯": ["用勺子舀，喝了暖呼呼", "左邊是三點水"], "甜": ["像蜂蜜的味道", "左邊是舌"], "酸": ["咬一口檸檬，嘴巴縮起來", "左邊是酉"], "香": ["聞聞剛出爐的麵包", "上面禾，下面日"], "牛": ["頭上有角，哞哞叫", "直線穿過兩橫"], "羊": ["毛捲捲，咩咩叫", "上面像兩隻角"], "馬": ["跑得快，蹄子答答響", "下面有四點"], "雞": ["清晨會喔喔叫", "右邊是隹"], "田": ["農夫種稻的地方", "方框裡面有十"], "米": ["煮飯的小白粒", "像木上面加兩點"], "菜": ["青綠的葉子，吃了有力氣", "上面有草字頭"], "狗": ["搖尾巴，汪汪叫", "右邊是句"], "貓": ["有鬍鬚，喵喵叫", "右邊是苗"], "鴨": ["扁嘴巴，呱呱叫", "左邊是甲"], "瓜": ["切開來，裡面有好多籽", "外面兩筆像小屋"], "豆": ["圓圓的小種子", "中間藏著口"], "苗": ["剛冒出土的小植物", "上面是草字頭，下面是田"], "車": ["有輪子，可以載人", "一條直線穿過中間"], "路": ["從家裡走到公園的地方", "左邊是足"], "門": ["進屋前要先敲一敲", "左右兩扇對著站"], "家": ["我們一起住的地方", "上面像屋頂"], "人": ["你和我都是", "一撇一捺"], "走": ["兩隻腳輪流向前", "上面是土"], "跑": ["雙腳快快往前", "右邊是包"], "停": ["紅燈亮了，站著不動", "右邊是亭"], "飛": ["拍翅膀到天上", "右邊像兩片翅膀"], "空": ["盒子裡什麼也沒有", "下面是工"], "開": ["把門推到兩旁", "外面是門"], "關": ["把門合起來", "外面是門"], "出": ["從屋裡到外面", "像兩座山疊起來"], "入": ["從外面到屋裡", "上面往左伸出一小段"], "爸": ["他是我的父親", "上面是父，下面是巴"], "媽": ["她是我的母親", "右邊是馬"], "哥": ["家裡年紀比我大的男孩", "像兩個可疊起來"], "姐": ["家裡年紀比我大的女孩", "右邊是且"], "弟": ["家裡年紀比我小的男孩", "上面有兩點"], "妹": ["家裡年紀比我小的女孩", "右邊是未"], "我": ["指著自己", "右邊有個斜鉤"], "你": ["指著面前的朋友", "左邊是單人旁"], "他": ["說到另一個男孩", "右邊是也"], "愛": ["給喜歡的人一個擁抱", "中間藏著心"], "笑": ["開心的時候，嘴角往上彎", "上面是竹字頭"], "哭": ["難過的時候，流眼淚", "上面有兩個口"], "好": ["做得很棒", "女和子站在一起"], "前": ["鼻子朝的方向", "下面右邊有立刀"], "後": ["背包背在哪一面呢", "左邊是雙人旁"], "中": ["兩邊距離一樣的地方", "直線穿過口"], "長": ["像恐龍的脖子，伸得遠遠的", "下面的捺向右伸出去"], "短": ["像小兔子的尾巴", "右邊是豆"], "快": ["像兔子一樣迅速", "左邊是豎心旁"], "慢": ["像烏龜一步一步爬", "左邊是豎心旁"], "高": ["像大樹，伸到雲朵旁", "上面像屋頂"], "低": ["彎腰靠近地面", "左邊是單人旁"], "多": ["一大堆，數不完", "兩個夕疊起來"], "少": ["盤子只剩幾顆", "小的下面加一撇"], "心": ["胸口裡撲通撲通跳", "像彎鉤接住小點"], "力": ["搬起大石頭需要它", "先寫折鉤，再撇下來"]};
 db.taught??={};
+function readyForReview(c){return !!(db.taught[c]&&db.written[c])}
 const tutor=document.createElement('section');tutor.id='tutor';tutor.hidden=true;main.append(tutor);
 let lesson=null;
 function dismissLesson(){
@@ -899,13 +900,22 @@ function teach(c,after,where=''){
  path.setAttribute('stroke-dasharray',f*len+' 9999');
  if(l.elapsed>duration+.38){
  path.removeAttribute('stroke-dasharray');el('.count').children[i].className='filled';l.elapsed=0;
- if(++l.stroke===ink.length){l.phase=2;cursor.remove();goalDot.remove();label.textContent='換你試試看';cue.textContent='按「跟著寫」就能練習';exampleCard();cheer()}
+ if(++l.stroke===ink.length){l.phase=2;cursor.remove();goalDot.remove();label.textContent='換你試試看';cue.textContent='等一下，從綠點開始寫';exampleCard();cheer()}
  }
- }else if(l.elapsed>2.7&&!busyVoice())finish()
+ }else if(l.phase===2&&l.elapsed>.7&&!busyVoice())writeNow()
  };
  btn(tools,'再聽',null,()=>say(c,'read'));
  btn(tools,'再看',null,()=>{l.paused=false;pause.textContent='暫停';demo()});
- btn(tools,'跟著寫',null,()=>{l.paused=true;trace(c,()=>{if(l!==lesson)return;l.paused=false;pause.textContent='暫停';if(l.phase===2)l.elapsed=2.6},false,true)},'gold');
+ function writeNow(){
+ if(lesson!==l||!studio.hidden)return;
+ l.phase=3;l.paused=false;pause.textContent='暫停';
+ trace(c,completed=>{
+ if(lesson!==l)return;
+ if(completed){finish();return}
+ showGlyph();label.textContent='換你寫寫看';cue.textContent='按「跟著寫」開始';exampleCard();el('.count').replaceChildren()
+ },false,true)
+ }
+ btn(tools,'跟著寫',null,writeNow,'gold');
  let pause=btn(tools,'暫停',null,()=>{l.paused=!l.paused;pause.textContent=l.paused?'播放':'暫停';if(l.paused)silence()});
  btn(tutor,'首頁',null,home,'exit');if(world.visible)btn(tutor,'地圖',null,mapTrail,'exit map');
  if(!db.seen.includes(c))db.seen.push(c);score();
