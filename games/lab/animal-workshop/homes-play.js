@@ -360,7 +360,13 @@
     'rabbit-look': { snack: 'story-art/carrot.png', snackName: '胡蘿蔔', play: rabbitDig,
       fact: '小兔子很會挖洞！牠挖了一條地道，從另一邊跑出來囉！' },
     'beaver-look': { snack: 'story-items/twig.png', snackName: '嫩樹枝', play: beaverDam,
-      fact: '河狸把木頭一根一根疊起來，蓋成小水壩。蓋好了，用尾巴啪一聲！' }
+      fact: '河狸把木頭一根一根疊起來，蓋成小水壩。蓋好了，用尾巴啪一聲！' },
+    'squirrel-look': { snack: 'home-items/acorn.svg', snackName: '橡果', play: squirrelStash,
+      fact: '松鼠把橡果埋進土裡藏起來。冬天到了，牠記得在哪裡，再挖出來吃！' },
+    'panda-look': { snack: 'home-items/bamboo.svg', snackName: '竹子', play: pandaRoll,
+      fact: '熊貓圓滾滾的，最喜歡在地上翻跟斗，咕嚕咕嚕滾一圈！' },
+    'goat-look': { snack: 'home-items/grass.svg', snackName: '青草', play: goatClimb,
+      fact: '山羊一步一步跳上高高的石頭，站在最上面也不會滑倒！' }
   };
   const kindOf = i => TRICKS[story.chapters[saved.animals[i].species]?.style] || { snack: 'home-items/food.png', snackName: '點心', play: spinTrick, fact: '轉圈圈！' };
   function fxText(i, text, cls, dx = 0, dy = 0) {
@@ -435,6 +441,40 @@
       }, k * 550);
     }
     later(() => { sfx.splash(); burst(i, 'bubble', 8); fxText(i, '啪！', 'hp-big'); wiggle(i, [{ rotate: '0deg' }, { rotate: '-14deg' }, { rotate: '0deg' }], 400); done(); }, 1750);
+  }
+  function squirrelStash(i, done) {
+    const p = pos(i);
+    const dx = p.x > 60 ? -10 : 10;
+    const nut = onBoard('hp-target', p.x + dx, p.y);
+    nut.append(pic('home-items/acorn.svg', ''));
+    sfx.rustle();
+    wiggle(i, [{ rotate: '0deg' }, { rotate: '-12deg' }, { rotate: '12deg' }, { rotate: '-12deg' }, { rotate: '0deg' }], 800);
+    burst(i, 'dirt', 8);
+    later(() => { sfx.dig(); nut.animate([{ translate: '-50% -50%', opacity: 1 }, { translate: '-50% 10%', opacity: 0 }], { duration: 500, fill: 'forwards' }); onBoard('hp-hole', p.x + dx, p.y); }, 900);
+    later(() => { sfx.pop(); wiggle(i, hop(26), 500); fxText(i, '藏好了！', 'hp-big'); done(); }, 1600);
+  }
+  function pandaRoll(i, done) {
+    const p = pos(i);
+    const toy = toyAt(i);
+    const nx = p.x > 50 ? p.x - 22 : p.x + 22;
+    const dir = nx > p.x ? 1 : -1;
+    sfx.whoosh();
+    if (!reduced) toy.animate([{ left: p.x + '%', rotate: '0deg' }, { left: nx + '%', rotate: (dir * 360) + 'deg' }], { duration: 1100, easing: 'ease-in-out' });
+    toy.style.left = nx + '%';
+    later(() => { sfx.thud(); burst(i, 'sparkle', 6); sfx.munch(); const b = pic('home-items/bamboo.svg', 'hp-snack'); toy.append(b); later(() => b.remove(), 1400); fxText(i, '咕嚕！', 'hp-big'); done(); }, 1150);
+  }
+  function goatClimb(i, done) {
+    const p = pos(i);
+    for (let k = 0; k < 3; k++) {
+      later(() => {
+        const rock = onBoard('hp-log', p.x + (k - 1) * 6, p.y - k * 5);
+        rock.style.setProperty('--r', '0deg');
+        rock.style.background = '#8e877c';
+        sfx.boing();
+        wiggle(i, hop(28 + k * 14), 450);
+      }, k * 520);
+    }
+    later(() => { sfx.tada(); fxText(i, '咩～到山頂了！', 'hp-big'); burst(i, 'sparkle', 6); done(); }, 1700);
   }
   function spinTrick(i, done) { sfx.pop(); wiggle(i, [{ rotate: '0deg' }, { rotate: '720deg' }], 1000); burst(i, 'sparkle', 8); later(done, 900); }
   function doTrick(i) {
@@ -1244,10 +1284,10 @@
   });
   Object.assign(colors, { 紫色: '#946bad', 藍色: '#679dbb', 紅色: '#c9483b', 灰色: '#9a948a', 黑色: '#4a3f38' });
   colors.白色 = '#f3e6cc';
-  const recorded = new Set(palettes.flat().map(c => c.name));
+  const recorded = new Set(palettes.slice(0, 3).flat().map(c => c.name));
   const baseVoiceKey = pieceVoiceKey;
   pieceVoiceKey = function (species, part, color) {
-    return recorded.has(color) ? baseVoiceKey(species, part, color) : 'kav:' + pieceCue(species, part, color);
+    return recorded.has(color) && species < 3 ? baseVoiceKey(species, part, color) : 'kav:' + pieceCue(species, part, color);
   };
 
   const MAIN_PARTS = 3;

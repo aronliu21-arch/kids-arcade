@@ -182,3 +182,4 @@ Add a dated line under the right game when the user decides something. Do not fi
 - 2026-12-20: every animal gets a special home move; petting/tickle reactions; friends visiting between homes; every home activity should have more feedback, reactions and lasting impact.
 - 2026-12-20: animals should be lively (ears, legs, head move) and show real facial emotions with animal sounds rather than emojis.
 - 2026-12-20: work in 3 sessions: home upgrade (v1.5, done), Story 2, Story 3.
+- 2026-12-20: 3 animals per story. Story 2 First Snow = squirrel (forest), panda (bamboo grove on the lower mountain, real habitat), goat (peak). Owl moves to Story 3 Sports Day with giraffe and elephant (9 animals total).

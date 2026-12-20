@@ -9,7 +9,7 @@ const props = document.querySelector('#props');
 const marker = document.querySelector('#chapter-label');
 const voice = new Audio();
 const animalSound = new Audio();
-const animalClips = ['fox', 'rabbit', 'beaver'];
+const animalClips = ['fox', 'rabbit', 'beaver', 'squirrel', 'panda', 'goat'];
 
 function playAnimalSound(species, then) {
   animalSound.pause();
@@ -19,7 +19,7 @@ function playAnimalSound(species, then) {
     if (then && animalSound.onended === then) then();
   });
 }
-const colors = { 橘色: '#cf702e', 白色: '#fff1d5', 粉紅色: '#dc8c99', 棕色: '#985c35', 綠色: '#61804c', 黃色: '#e5b449' };
+const colors = { 橘色: '#cf702e', 白色: '#fff1d5', 粉紅色: '#dc8c99', 棕色: '#985c35', 綠色: '#61804c', 黃色: '#e5b449', 米色: '#e2cda6' };
 const shapes = { 三角形: 'triangle', 圓形: 'circle', 橢圓形: 'oval', 長方形: 'rectangle', 半圓形: 'semicircle', 正方形: 'square', 梯形: 'trapezoid' };
 let chapterIndex = 0;
 let currentClip = 'intro';
@@ -34,9 +34,31 @@ const rewrittenClips = {
   'work-quiz-2-1': () => extraQuestions[2].cue
 };
 
+// Story 2 (chapter 3 on) has no recorded .wav files: its lines are read with the shared Dino World voice.
+function unrecordedText(clip) {
+  let m;
+  if ((m = clip.match(/^book-(intro|finish)-(\d)$/))) return story.books[+m[2]][m[1]];
+  const n = +((clip.match(/(\d)/) || [])[1]);
+  if (!(n >= 3)) return null;
+  const ch = story.chapters[n];
+  if ((m = clip.match(/^work-guess-hint-\d$/))) return animalSoundHints[n];
+  if (/^work-animal-fact-\d$/.test(clip)) return animalFacts[n];
+  if (/^work-encounter-\d$/.test(clip)) return encounters[n];
+  if ((m = clip.match(/^\d-play-(\d)$/))) return ch.rounds[+m[1]].cue;
+  if (/^work-discovery-\d$/.test(clip)) return discoveries[n].cue;
+  if ((m = clip.match(/^work-quiz-\d-(\d)$/))) return +m[1] === 0 ? ch.question : extraQuestions[n].cue;
+  if ((m = clip.match(/^work-clue-\d-(\d)$/))) return discoveries[n].hints[+m[1]];
+  if (/^work-learn-\d$/.test(clip)) return discoveries[n].feedback;
+  if (/^\d-solved$/.test(clip)) return ch.solved;
+  if ((m = clip.match(/^\d-hint-(\d)$/))) return ch.rounds[+m[1]].hint || ch.rounds[+m[1]].cue;
+  return null;
+}
+
 function speak(clip) {
   voice.pause();
   if (rewrittenClips[clip]) { window.KAVoice?.say(rewrittenClips[clip]()); return; }
+  const tts = unrecordedText(clip);
+  if (tts) { window.KAVoice?.say(tts); return; }
   voice.src = (clip.startsWith('work-') ? 'workshop-voice/' : 'story-voice/') + clip + '.wav?v=story-shapes';
   voice.play().catch(() => {});
 }
@@ -152,11 +174,13 @@ function introduce(aloud = true) {
   animal.classList.add('hidden');
   marker.textContent = '聽聲音猜動物';
   scene('聽聽看，誰來了？', '聽聲音，再點一隻動物。', 'work-guess-animal', false);
-  const options = story.chapters.map(({ name }, index) => ({
-    label: name, preview: animalPreview(index), pictureOnly: true
+  const book = bookOf(species);
+  const options = story.chapters.slice(book.start, book.end).map(({ name }, n) => ({
+    label: name, preview: animalPreview(book.start + n), pictureOnly: true
   }));
   options.push({ label: '再聽一次', picture: '🔊' });
-  choices(options, picked => {
+  choices(options, choice => {
+    const picked = choice === options.length - 1 ? story.chapters.length : book.start + choice;
     if (picked === story.chapters.length) {
       voice.pause();
       playAnimalSound(species);
@@ -193,8 +217,9 @@ function revealEncounter() {
   animal.setAttribute('aria-label', '木頭' + chapter.name);
   animal.style.left = '31%';
   showAnimal(chapterIndex);
-  board.dataset.storyArt = ['creek', 'garden', 'bridge'][chapterIndex];
-  marker.textContent = chapter.name + '　' + (chapterIndex + 1) + '／3';
+  const book = bookOf(chapterIndex);
+  board.dataset.storyArt = chapter.art || ['creek', 'garden', 'bridge'][chapterIndex];
+  marker.textContent = chapter.name + '　' + (chapterIndex - book.start + 1) + '／' + (book.end - book.start);
   scene('遇見' + chapter.name, encounters[chapterIndex], 'work-encounter-' + chapterIndex);
   next('和牠一起玩', () => activity(0));
 }
@@ -252,11 +277,15 @@ function activity(index) {
   const chapter = story.chapters[chapterIndex];
   const round = chapter.rounds[index];
   scene(chapter.play, round.cue, chapterIndex + '-play-' + index);
-  choices(round.choices.map(label => ({
-    label, pictureOnly: true, picture: { 紅番茄: '🍅', 地瓜: '🍠', 胡蘿蔔: '🥕', 石頭: '🪨', 樹枝: '🪵', 樹葉: '🍃', 小花: '🌼' }[label],
-    size: { 短木頭: 'short', 中等木頭: 'medium', 長木頭: 'long' }[label] })), (picked, button) => {
+  const options = round.shapes
+    ? round.shapes.map(shape => ({ label: shape + '石頭', shape, color: '灰色', shapeOnly: true }))
+    : round.choices.map((label, n) => ({
+      label, pictureOnly: true, picture: round.pictures?.[n] || { 紅番茄: '🍅', 地瓜: '🍠', 胡蘿蔔: '🥕', 石頭: '🪨', 樹枝: '🪵', 樹葉: '🍃', 小花: '🌼' }[label],
+      size: { 短木頭: 'short', 中等木頭: 'medium', 長木頭: 'long', 短竹子: 'short', 中等竹子: 'medium', 長竹子: 'long' }[label] }));
+  choices(options, (picked, button) => {
     if (picked !== round.answer) {
-      incorrect(button, round.cue);
+      if (round.hint) { hint.textContent = '再試一次！' + round.hint; speak(chapterIndex + '-hint-' + index); button.animate([{ opacity: .55 }, { opacity: 1 }], { duration: 350 }); }
+      else incorrect(button, round.cue);
       return;
     }
     if (chapterIndex === 1) {
@@ -272,12 +301,14 @@ function activity(index) {
     if (index + 1 < chapter.rounds.length) activity(index + 1);
     else discover();
   });
+  if (round.scales) [...parts.children].forEach((b, n) => { const pic = b.querySelector('.choice-picture'); if (pic) pic.style.fontSize = round.scales[n] + 'em'; });
+  if (/竹子/.test(round.choices?.join() || '')) parts.querySelectorAll('.log').forEach(log => log.classList.add('bamboo'));
 }
 
 function showDiscovery() {
   const discovery = discoveries[chapterIndex];
-  board.dataset.storyArt = ['ribbon', 'garden', 'bridge'][chapterIndex];
-  props.className = 'story-picture-clue ' + discovery.style;
+  board.dataset.storyArt = story.chapters[chapterIndex].clueArt || ['ribbon', 'garden', 'bridge'][chapterIndex];
+  props.className = 'story-picture-clue ' + (discovery.style || 'clue-' + chapterIndex);
   props.replaceChildren();
   props.setAttribute('aria-label', discovery.item);
 }
@@ -298,10 +329,11 @@ function question(index = 0) {
   const prompt = prompts[index];
   const clip = 'work-quiz-' + chapterIndex + '-' + index;
   props.classList.toggle('follow-up', index === 1);
-  scene('森林小問題　' + (index + 1) + '／' + prompts.length, prompt.cue, clip);
-  const illustrations = discoveries[chapterIndex].answers[index];
+  scene((chapterIndex < 3 ? '森林小問題　' : '動物小問題　') + (index + 1) + '／' + prompts.length, prompt.cue, clip);
+  const illustrations = discoveries[chapterIndex].answers?.[index];
+  const pictures = discoveries[chapterIndex].pictures?.[index];
   choices(prompt.options.map((label, answer) => ({
-    label, art: illustrations[answer], pictureOnly: true
+    label, art: illustrations?.[answer], picture: pictures?.[answer], pictureOnly: true
   })), picked => {
     if (picked !== prompt.answer) {
       hint.textContent = discoveries[chapterIndex].hints[index];
@@ -330,7 +362,8 @@ function question(index = 0) {
       return;
     }
     scene('答對了！獲得 ' + reward + ' 塊積木', chapter.solved, chapterIndex + '-solved');
-    next(chapterIndex === 2 ? '點亮星星燈' : '繼續探險', () => openMode('story'));
+    const last = chapterIndex === bookOf(chapterIndex).end - 1;
+    next(last ? (chapterIndex === 2 ? '點亮星星燈' : '迎接初雪') : '繼續探險', () => openMode('story'));
   });
 }
 
@@ -347,6 +380,20 @@ function reset(aloud) {
   animal.classList.add('hidden');
   marker.textContent = '第一章　星星燈不見了';
   scene('星星燈不見了', story.intro, 'intro', aloud);
+  next('開始探險', () => introduce());
+}
+
+// Opens a story's first page (Story 2 on): its intro, then the sound-guess for its first animal.
+function startBook(k, aloud = true) {
+  const book = story.books[k];
+  chapterIndex = book.start;
+  motion?.cancel();
+  bridge.replaceChildren(); basketFill.replaceChildren(); crossing.replaceChildren();
+  props.className = ''; props.replaceChildren(); props.removeAttribute('aria-label');
+  board.dataset.storyArt = story.chapters[book.start].art;
+  animal.classList.add('hidden');
+  marker.textContent = '第' + '一二三'[k] + '個故事　' + book.title;
+  scene(book.title, book.intro, 'book-intro-' + k, aloud);
   next('開始探險', () => introduce());
 }
 

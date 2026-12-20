@@ -491,4 +491,56 @@ body.aw-fit .board.workbench { max-height: none; }
   body.aw-fit .fox.animal-preview { width: 40px; margin-top: 4px; }
   body.aw-fit .board.animal-shelf .animal-option { line-height: 1.2; }
   body.aw-fit #parts .shape-choice { min-height: 52px; width: 76px; }
+  /* v1.6: six animals fit in one row on a sideways phone */
+  body.aw-fit .board.animal-shelf #parts .animal-option { min-width: 0; max-width: 104px; flex: 0 0 104px; }
+  body.aw-fit .board.animal-shelf #parts { gap: 6px; }
+  body.aw-fit .board.animal-shelf .recipe-shapes span { font-size: .7rem; padding: 0 3px; }
+  body.aw-fit .board.animal-shelf .recipe-shapes .tile { width: 14px; height: 11px; }
 }
+
+/* ---------- v1.6 Story 2 "初雪大準備 First Snow": squirrel, panda, goat ---------- */
+.horns { inset: -42% 14% 82%; z-index: -1; }
+.horns i { width: 24%; height: 100%; background: var(--grain), var(--part-paint, linear-gradient(#d8cbb2, #a8977c)); border-radius: 80% 20% 10% 10%; transform: rotate(-22deg); box-shadow: inset 2px 0 3px #fff6; }
+.horns i + i { right: 0; transform: rotate(22deg) scaleX(-1); }
+.squirrel-look .wood { background: var(--grain), linear-gradient(150deg, #c96f45, #8e4426); }
+.squirrel-look .body { width: 42%; height: 60%; left: 30%; top: 36%; border-radius: 48% 48% 36% 36%; rotate: -4deg; }
+.squirrel-look .head { width: 45%; height: 47%; left: 40%; top: 12%; border-radius: 50% 50% 44% 44%; }
+.squirrel-look .ears { inset: -40% 14% 72%; }
+.squirrel-look .ears i { background: var(--grain), linear-gradient(#e9a072, #a24f2b); width: 30%; }
+.squirrel-look .tail { width: 42%; height: 92%; left: 0; top: -14%; border-radius: 62% 70% 40% 70%; transform: rotate(-10deg); background: var(--grain), linear-gradient(160deg, #e7a273, #b0552e 60%, #8e4426); }
+.squirrel-look .chest { left: 40%; top: 52%; width: 24%; height: 34%; border-radius: 50%; background: var(--grain), var(--part-paint, #f6dcb1); }
+.squirrel-look .paws { inset: 85% 24% 0 33%; }
+.squirrel-look .paws i { width: 40%; border-radius: 50% 50% 30% 30%; }
+.panda-look .wood { background: var(--grain), linear-gradient(#fbf6ea, #ddd3bf); }
+.panda-look .body { width: 60%; height: 58%; left: 20%; top: 40%; border-radius: 50% 50% 42% 42%; rotate: 0deg; transform: none; }
+.panda-look .head { width: 52%; height: 52%; left: 30%; top: 8%; border-radius: 50%; transform: none; }
+.panda-look .ears { inset: -18% 4% 74%; }
+.panda-look .ears i { clip-path: none; border-radius: 50%; width: 30%; background: var(--grain), #3e3632; }
+.panda-look .eyes { inset: 33% 16% 38%; background: radial-gradient(circle at 50% 45%, #fff 0 12%, #2b2421 14% 30%, #3e3632 32% 62%, transparent 66%) left / 38% 100% no-repeat, radial-gradient(circle at 50% 45%, #fff 0 12%, #2b2421 14% 30%, #3e3632 32% 62%, transparent 66%) right / 38% 100% no-repeat; }
+.panda-look .muzzle { inset: 56% 18% 4%; border-radius: 50%; }
+.panda-look .chest { left: 18%; top: 40%; width: 64%; height: 22%; border-radius: 40px; background: var(--grain), var(--part-paint, #3e3632); }
+.panda-look .paws { inset: 80% 14% 0 18%; }
+.panda-look .paws i { width: 42%; border-radius: 50%; background: var(--grain), #3e3632; }
+.panda-look .tail { width: 16%; height: 20%; left: 12%; top: 66%; border-radius: 50%; transform: none; background: var(--grain), #fbf6ea; }
+.goat-look .wood { background: var(--grain), linear-gradient(#e9e2d4, #b8ad9b); }
+.goat-look .body { width: 58%; height: 44%; left: 18%; top: 38%; border-radius: 36% 40% 30% 30%; rotate: 0deg; }
+.goat-look .head { width: 40%; height: 54%; left: 52%; top: 4%; border-radius: 40% 40% 46% 46% / 34% 34% 66% 66%; transform: rotate(10deg); }
+.goat-look .ears { inset: 6% -26% 70%; }
+.goat-look .ears i { clip-path: none; border-radius: 50%; height: 60%; width: 34%; transform: rotate(-30deg); background: var(--grain), #cfc4b0; }
+.goat-look .ears i + i { transform: rotate(30deg); }
+.goat-look .muzzle { inset: 60% 8% 0; }
+.goat-look .muzzle::after { content: ''; position: absolute; left: 38%; top: 92%; width: 24%; height: 40%; background: #d9cfbd; clip-path: polygon(0 0, 100% 0, 50% 100%); }
+.goat-look .paws { inset: 72% 16% 0 22%; }
+.goat-look .paws i { width: 26%; border-radius: 20% 20% 30% 30%; }
+.goat-look .paws i + i { right: 6%; }
+.goat-look .tail { width: 14%; height: 22%; left: 10%; top: 32%; border-radius: 50% 50% 10% 10%; transform: rotate(-30deg); background: var(--grain), #f2ecdf; }
+.fox.mixed.panda-look .paws i, .fox.mixed.goat-look .paws i { background: var(--grain), var(--part-paint); }
+.log.bamboo { background: repeating-linear-gradient(90deg, #6f9a3f 0 14px, #4d7429 14px 16px); border-color: #3c5c1f; }
+.board[data-story-art="snow-forest"] { background-image: radial-gradient(circle, #fff 0 2px, transparent 3px), radial-gradient(circle, #fffd 0 1.5px, transparent 2.5px), linear-gradient(transparent 58%, #f6f9fbd9 74%, #fbfdfe 100%), linear-gradient(#e8f1f860, #ffffff70), url('forest-wide.jpg'); background-size: 60px 60px, 37px 41px, 100% 100%, 100% 100%, 100% 100%; background-position: 0 0, 13px 21px, 0 0, 0 0, center; }
+.board[data-story-art="bamboo"] { background-image: radial-gradient(circle, #fff 0 2px, transparent 3px), linear-gradient(90deg, transparent 2%, #5e8a35 2% 4%, transparent 4% 7%, #4f7a2c 7% 8.6%, transparent 8.6% 12%, #6c9a3e 12% 13.4%, transparent 13.4% 86%, #6c9a3e 86% 87.6%, transparent 87.6% 91%, #4f7a2c 91% 93%, transparent 93% 96%, #5e8a35 96% 97.6%, transparent 97.6%), linear-gradient(transparent 58%, #f6f9fbd9 74%, #fbfdfe 100%), linear-gradient(#e9f4e260, #ffffff50), url('mountain.jpg'); background-size: 64px 64px, 100% 100%, 100% 100%, 100% 100%, 100% 100%; }
+.board[data-story-art="snow-peak"] { background-image: radial-gradient(circle, #fff 0 2px, transparent 3px), radial-gradient(circle, #fffd 0 1.5px, transparent 2.5px), linear-gradient(transparent 58%, #f6f9fbd9 74%, #fbfdfe 100%), linear-gradient(#ffffff55, #ffffff80), url('mountain-wide.jpg'); background-size: 55px 55px, 33px 37px, 100% 100%, 100% 100%, 100% 100%; background-position: 0 0, 11px 17px, 0 0, 0 0, center; }
+.board[data-story-art="snow-cave"] { background-image: radial-gradient(ellipse 9% 13% at 80% 60%, #ffcf6e 0 25%, #8a4f22 55%, #3a2f2a 75%, #7a6f66 88%, transparent 92%), radial-gradient(circle, #fff 0 2px, transparent 3px), linear-gradient(transparent 58%, #f6f9fbd9 74%, #fbfdfe 100%), linear-gradient(#ffffff55, #ffffff85), url('mountain-wide.jpg'); background-size: 100% 100%, 48px 48px, 100% 100%, 100% 100%, 100% 100%; }
+@media (prefers-reduced-motion: no-preference) {
+  .board[data-story-art^="snow"], .board[data-story-art="bamboo"] { animation: aw-snow 9s linear infinite; }
+}
+@keyframes aw-snow { to { background-position-y: 60px, 41px, 0, 0, center; } }

@@ -167,11 +167,15 @@ function openMode(target, aloud = true) {
   if (mode === 'workshop') workshop(aloud);
   if (mode === 'homes') homes(aloud);
   if (mode === 'story') {
-    if (saved.checkpoint >= story.chapters.length) {
-      marker.textContent = '第一章完成';
-      board.dataset.storyArt = 'festival';
-      scene('星星燈亮了！', story.finish, 'finish', aloud);
-      next('再去冒險', () => { saved.checkpoint = 0; save(); reset(true); });
+    const doneBook = story.books.findIndex(book => book.end === saved.checkpoint);
+    if (saved.checkpoint >= story.chapters.length || (doneBook >= 0 && (saved.book || 0) <= doneBook && doneBook + 1 < story.books.length)) {
+      const book = story.books[doneBook];
+      marker.textContent = book.done;
+      board.dataset.storyArt = book.finishArt;
+      scene(book.finishTitle, doneBook ? book.finish : story.finish, doneBook ? 'book-finish-' + doneBook : 'finish', aloud);
+      if (doneBook + 1 < story.books.length) {
+        next('新故事：' + story.books[doneBook + 1].title, () => { saved.book = doneBook + 1; save(); startBook(doneBook + 1); });
+      } else next('再去冒險', () => { saved.checkpoint = 0; saved.book = 0; save(); reset(true); });
     } else if (saved.tutorial === 'build' || saved.tutorial === 'care') {
       const building = saved.tutorial === 'build';
       marker.textContent = '第一章　動物工坊';

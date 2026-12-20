@@ -3,3 +3,5 @@ Source: https://commons.wikimedia.org/wiki/File:Bellender_Fuchs.ogg
 License: https://creativecommons.org/licenses/by-sa/3.0/
 
 rabbit.wav and beaver.wav: original game sound effects representing hind-foot thumps and a tail splash, respectively.
+
+squirrel.wav, panda.wav and goat.wav (v1.6): original synthesized game sound effects (squirrel chatter, bamboo crunching, goat bleat). Free to use with this game.

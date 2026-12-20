@@ -48,10 +48,50 @@ const story = {
       question: '河狸還站在岸邊。過橋前，牠怎麼看看木頭會不會搖？',
       answers: ['從岸邊輕輕按木頭', '閉上眼睛跑過去', '先跳進水裡'], correct: 0,
       solved: '緞帶柔軟，可以彎成圈、打個結。河狸踏過穩穩的橋，輕輕拉起樹根上的星星燈。叮鈴，鈴聲又響了！洛明拿出一路帶著的藍色緞帶，替星星燈綁了一個新提把。現在可以帶它回大樹了。'
+    },
+    {
+      name: '松鼠', style: 'squirrel-look', art: 'snow-forest', clueArt: 'snow-forest',
+      play: '數橡果', rounds: [
+        { cue: '松鼠要找三顆橡果。我們一起數：一、二、三。哪一堆剛好有三顆？', choices: ['兩顆橡果', '三顆橡果', '一顆橡果'], pictures: ['🌰🌰', '🌰🌰🌰', '🌰'], answer: 1 },
+        { cue: '橡果要藏進最大的樹洞。哪一個樹洞最大？', choices: ['小樹洞', '大樹洞', '中樹洞'], pictures: ['🕳️', '🕳️', '🕳️'], scales: [.7, 1.6, 1.1], answer: 1 }
+      ],
+      question: '橡果一顆接一顆，排成一條小路。小路通到哪裡？',
+      answers: ['綠綠的竹林', '小樹洞', '小河邊'], correct: 0,
+      solved: '松鼠說：「原來橡果被搬走了，一路掉在地上！」牠把紅手套交給洛明：「這隻小手套是誰的呢？我們跟著橡果小路，去竹林問問熊貓吧。」'
+    },
+    {
+      name: '熊貓', style: 'panda-look', art: 'bamboo', clueArt: 'bamboo',
+      play: '熊貓吃竹子', rounds: [
+        { cue: '竹子、橡果、竹子、橡果……下一個是什麼？', choices: ['竹子', '橡果', '雪花'], pictures: ['🎋', '🌰', '❄️'], answer: 0 },
+        { cue: '熊貓肚子好餓，想吃最長的竹子。哪一根最長？', choices: ['短竹子', '長竹子', '中等竹子'], answer: 1 }
+      ],
+      question: '雪地上的小腳印，往哪裡走？',
+      answers: ['往山上走', '往河裡走', '回森林去'], correct: 0,
+      solved: '熊貓說：「下雪前，小動物都在找暖暖的地方。」牠指著山上：「山羊最會走山路，請牠帶你們上去吧！」'
+    },
+    {
+      name: '山羊', style: 'goat-look', art: 'snow-peak', clueArt: 'snow-cave',
+      play: '山羊爬山', rounds: [
+        { cue: '山路滑滑的。找一塊平平的正方形石頭，四邊一樣長，山羊才站得穩！', shapes: ['三角形', '正方形', '圓形'], answer: 1, hint: '哪塊石頭有四個角，每一邊都一樣長？' },
+        { cue: '再往上一步！找有三個角、像屋頂的石頭。', shapes: ['圓形', '長方形', '三角形'], answer: 2, hint: '一起數角：一、二、三。' }
+      ],
+      question: '洞裡傳來咩咩聲。洞裡是誰呢？',
+      answers: ['小山羊', '大黑熊', '貓頭鷹'], correct: 0,
+      solved: '小山羊探出頭：「我想在初雪的晚上請大家吃點心，就把橡果搬來了。可是我忘了先問松鼠……對不起！」松鼠笑著說：「沒關係，我們一起分享！」洛明把紅手套還給小山羊。'
     }
+  ],
+  books: [
+    { title: '星星燈不見了', start: 0, end: 3, done: '第一章完成', finishTitle: '星星燈亮了！', finishArt: 'festival' },
+    { title: '初雪大準備', start: 3, end: 6, done: '第二個故事完成', finishTitle: '初雪的夜晚，暖暖的！', finishArt: 'snow-cave',
+      intro: '洛明，風變冷了，天空灰灰的。森林裡的大家都說：「今晚要下初雪囉！」動物們忙著準備過冬。可是松鼠的橡果倉庫空空的，地上只留下一隻紅色小手套。',
+      finish: '雪花一片一片飄下來。大家在山頂的石洞裡，一起分橡果、啃竹子、喝熱熱的湯。小山羊戴著紅手套說：「謝謝大家！」初雪的夜晚，暖暖的。' }
   ]
 };
 
+// Which story (book) a chapter belongs to.
+function bookOf(index) {
+  return story.books.find(book => index >= book.start && index < book.end) || story.books[story.books.length - 1];
+}
 function buildCue(chapter, index) {
   const [part, color, shape] = chapter.build[index];
   return '找一找' + color + '的' + shape + '，裝上' + chapter.name + '的' + part + '。';

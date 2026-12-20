@@ -41,4 +41,4 @@ If a game is claimed by another AI today, do something else or ask the user. Two
 
 - Dino Adventure v2.1: physical iPad touch, Mandarin audio and separate AI review pending.
 
-- Animal Workshop v1.5: next = Session 2 (Story 2 First Snow, 4 new animals) then Session 3 (Sports Day). New felt art (home-items/pet, trick, visit, deco-*) not yet added to the Master Game Asset Catalog/Drive. Petting by touch-drag and the pitched animal calls need a real iPad/iPhone check.
+- Animal Workshop v1.6: Story 2 done. Next = Session 3 (Sports Day: owl, giraffe, elephant + medals for all 9). Story 2 backgrounds are CSS snow over existing jpgs and the snacks are drawn SVGs: swap in Gemini felt art (snowy forest, bamboo grove, snowy peak/cave, acorn, bamboo, grass) when Chrome is connected. Calls for squirrel/panda/goat are synthesized. New felt art (home-items/pet, trick, visit, deco-*) not yet added to the Master Game Asset Catalog/Drive. Petting by touch-drag and the pitched animal calls need a real iPad/iPhone check.
