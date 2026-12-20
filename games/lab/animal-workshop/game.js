@@ -117,7 +117,12 @@ function choices(options, onChoose) {
       img.alt = '';
       img.draggable = false;
       img.src = 'story-items/' + option.art + '.png';
-      img.onerror = () => { img.onerror = null; img.src = 'story-items/' + option.art + '.svg'; };
+      img.onerror = () => {
+        img.onerror = null;
+        // Stories 2-3: no SVG stand-in, fall back to the emoji picture.
+        if (option.picture) { picture.className = 'choice-picture'; picture.textContent = option.picture; }
+        else img.src = 'story-items/' + option.art + '.svg';
+      };
       picture.append(img);
       button.prepend(picture);
     } else if (option.picture || option.imageClass) {
@@ -452,3 +457,22 @@ function medalCeremony(aloud = true) {
   requestAnimationFrame(fitStoryBoard);
 }
 window.__test = Object.assign(window.__test || {}, { medalCeremony });
+
+// Felt backdrops for stories 2-3: use story-art/<name>.jpg when it exists, else the CSS stand-in.
+(() => {
+  const board = document.querySelector('.board');
+  const felt = ['snow-forest','bamboo','snow-peak','snow-cave','night-forest','sports-field','tall-tree','river-field','podium'];
+  const ok = {};
+  const check = () => {
+    const name = board.dataset.storyArt;
+    board.classList.remove('aw-art');
+    if (!felt.includes(name)) return;
+    if (ok[name] === true) { board.classList.add('aw-art'); return; }
+    if (ok[name] === false) return;
+    const im = new Image();
+    im.onload = () => { ok[name] = true; if (board.dataset.storyArt === name) board.classList.add('aw-art'); };
+    im.onerror = () => { ok[name] = false; };
+    im.src = 'story-art/' + name + '.jpg';
+  };
+  if (board) { new MutationObserver(check).observe(board, { attributes: true, attributeFilter: ['data-story-art'] }); check(); }
+})();

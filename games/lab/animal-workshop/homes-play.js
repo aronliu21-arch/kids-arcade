@@ -388,7 +388,12 @@
   }
   function pic(src, cls) {
     const img = document.createElement('img');
-    img.src = src; img.alt = ''; img.draggable = false; img.className = cls;
+    img.alt = ''; img.draggable = false; img.className = cls;
+    // Felt-art PNG first for the six snacks; the drawn SVG stays as fallback.
+    if (/home-items\/(acorn|bamboo|grass|beetle|leaf|watermelon)\.svg$/.test(src)) {
+      img.onerror = () => { img.onerror = null; img.src = src; };
+      img.src = src.replace(/\.svg$/, '.png');
+    } else img.src = src;
     return img;
   }
   function onBoard(cls, x, y, text) {

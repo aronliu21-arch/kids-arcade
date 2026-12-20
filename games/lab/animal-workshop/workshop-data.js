@@ -169,7 +169,8 @@ const discoveries = [
     "item": "紅色小手套",
     "hints": ["看看橡果小路的盡頭，那裡長著高高的綠色植物。", "想想冬天下雪，地上還找得到食物嗎？"],
     "feedback": "跟著一顆一顆的橡果走，就會走到竹林。線索排成一條路，可以帶我們找到答案。",
-    "pictures": [["🎋", "🕳️", "🌊"], ["🍽️", "⚾", "🛏️"]]
+    "pictures": [["🎋", "🕳️", "🌊"], ["🍽️", "⚾", "🛏️"]],
+    "answers": [["bamboo-grove", "tree-hole", "../story-items/stream"], ["../home-items/food", "../home-items/ball", "../home-items/bed"]]
   },
   {
     "title": "雪地上的小腳印",
@@ -177,7 +178,8 @@ const discoveries = [
     "item": "小小的腳印",
     "hints": ["看看腳印的方向。它們一步一步往高高的地方走。", "看看熊貓的毛，有兩種顏色。"],
     "feedback": "腳印往山上走。看腳印的方向，就知道是誰往哪裡去了。",
-    "pictures": [["⛰️", "🌊", "🌳"], ["🐼", "🦊", "🐻"]]
+    "pictures": [["⛰️", "🌊", "🌳"], ["🐼", "🦊", "🐻"]],
+    "answers": [["mountain", "../story-items/stream", "tree"], ["panda", "fox", "bear"]]
   },
   {
     "title": "山頂的小石洞",
@@ -185,7 +187,8 @@ const discoveries = [
     "item": "石洞裡的橡果",
     "hints": ["剛才那一聲咩～，是哪一種動物的叫聲？", "下雪了好冷。哪一樣東西摸起來暖暖的？"],
     "feedback": "咩～是山羊的叫聲。用耳朵聽，也能找到線索。",
-    "pictures": [["🐐", "🐻", "🦉"], ["🧤", "🧊", "🍦"]]
+    "pictures": [["🐐", "🐻", "🦉"], ["🧤", "🧊", "🍦"]],
+    "answers": [["goat", "bear", "owl"], ["mitten", "ice", "ice-cream"]]
   },
   {
     "title": "高高的影子",
@@ -193,7 +196,8 @@ const discoveries = [
     "item": "高高的影子",
     "hints": ["想想看，哪個朋友的脖子最長？", "貓頭鷹晚上醒著。那白天牠在做什麼呢？"],
     "feedback": "貓頭鷹晚上醒著，白天睡覺。牠的大眼睛在黑黑的晚上也看得見。",
-    "pictures": [["🦒", "🐇", "🐿️"], ["😴", "🏊", "⛏️"]]
+    "pictures": [["🦒", "🐇", "🐿️"], ["😴", "🏊", "⛏️"]],
+    "answers": [["giraffe", "rabbit", "squirrel"], ["sleep", "swim", "dig"]]
   },
   {
     "title": "最高的樹上",
@@ -201,7 +205,8 @@ const discoveries = [
     "item": "髒髒的獎牌",
     "hints": ["要把髒東西洗乾淨，我們洗手時用什麼？", "長頸鹿身上哪裡最長？"],
     "feedback": "長頸鹿的脖子好長，可以把東西放到好高的地方。",
-    "pictures": [["💧", "🏖️", "🟤"], ["🦒", "👂", "🐾"]]
+    "pictures": [["💧", "🏖️", "🟤"], ["🦒", "👂", "🐾"]],
+    "answers": [["water-drop", "../habitat-props/sand", "../story-items/mud"], ["giraffe", "ear", "paw"]]
   },
   {
     "title": "亮晶晶的獎牌",
@@ -209,7 +214,8 @@ const discoveries = [
     "item": "亮晶晶的獎牌",
     "hints": ["大象吸水、噴水，用的是牠身上最長的地方。", "天氣好熱的時候，大大的耳朵搧一搧……"],
     "feedback": "大象的鼻子又長又靈活，可以吸水、噴水，還能拿東西。",
-    "pictures": [["🐘", "👂", "〰️"], ["🌬️", "🍽️", "🎩"]]
+    "pictures": [["🐘", "👂", "〰️"], ["🌬️", "🍽️", "🎩"]],
+    "answers": [["elephant", "ear", "trunk"], ["wind", "../home-items/food", "hat"]]
   }
 ];
 

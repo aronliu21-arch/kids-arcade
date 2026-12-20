@@ -609,3 +609,14 @@ body.aw-fit .board.animal-shelf .animal-option { max-width: calc(20% - 7px); }
 @media (max-width: 899px) and (max-height: 420px) { .shelf-pager { flex: 0 0 auto; flex-direction: column; gap: 4px; } .shelf-pager .shelf-page { min-height: 48px; min-width: 48px; } }
 #parts .animal-option[hidden] { display: none !important; }
 @media (max-width: 899px) and (max-height: 420px) { body.aw-fit .board.animal-shelf .fox.animal-preview { margin-top: 2px; width: 52px; } body.aw-fit .tray:has(+ .animal-shelf) { margin-bottom: 2px; } body.aw-fit .board.animal-shelf { padding-top: 26px; } }
+
+/* v1.8 felt backdrops (Gemini); class added by game.js only when the jpg loads */
+.board.aw-art[data-story-art="snow-forest"] { background-image: url('story-art/snow-forest.jpg'); background-size: cover; background-position: center; background-repeat: no-repeat; animation: none; }
+.board.aw-art[data-story-art="bamboo"] { background-image: url('story-art/bamboo.jpg'); background-size: cover; background-position: center; background-repeat: no-repeat; animation: none; }
+.board.aw-art[data-story-art="snow-peak"] { background-image: url('story-art/snow-peak.jpg'); background-size: cover; background-position: center; background-repeat: no-repeat; animation: none; }
+.board.aw-art[data-story-art="snow-cave"] { background-image: url('story-art/snow-cave.jpg'); background-size: cover; background-position: center; background-repeat: no-repeat; animation: none; }
+.board.aw-art[data-story-art="night-forest"] { background-image: url('story-art/night-forest.jpg'); background-size: cover; background-position: center; background-repeat: no-repeat; animation: none; }
+.board.aw-art[data-story-art="sports-field"] { background-image: url('story-art/sports-field.jpg'); background-size: cover; background-position: center; background-repeat: no-repeat; animation: none; }
+.board.aw-art[data-story-art="tall-tree"] { background-image: url('story-art/tall-tree.jpg'); background-size: cover; background-position: center; background-repeat: no-repeat; animation: none; }
+.board.aw-art[data-story-art="river-field"] { background-image: url('story-art/river-field.jpg'); background-size: cover; background-position: center; background-repeat: no-repeat; animation: none; }
+.board.aw-art[data-story-art="podium"] { background-image: url('story-art/podium.jpg'); background-size: cover; background-position: center; background-repeat: no-repeat; animation: none; }
