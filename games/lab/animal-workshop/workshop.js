@@ -148,6 +148,7 @@ function clearBoard() {
   crossing.replaceChildren();
   basketFill.replaceChildren();
   delete board.dataset.storyArt;
+  board.querySelector('.medal-stand')?.remove();
   bridge.replaceChildren();
   props.className = '';
   props.removeAttribute('aria-label');
@@ -173,7 +174,8 @@ function openMode(target, aloud = true) {
       marker.textContent = book.done;
       board.dataset.storyArt = book.finishArt;
       scene(book.finishTitle, doneBook ? book.finish : story.finish, doneBook ? 'book-finish-' + doneBook : 'finish', aloud);
-      if (doneBook + 1 < story.books.length) {
+      if (doneBook === story.books.length - 1) next('掛上獎牌', () => medalCeremony());
+      else if (doneBook + 1 < story.books.length) {
         next('新故事：' + story.books[doneBook + 1].title, () => { saved.book = doneBook + 1; save(); startBook(doneBook + 1); });
       } else next('再去冒險', () => { saved.checkpoint = 0; saved.book = 0; save(); reset(true); });
     } else if (saved.tutorial === 'build' || saved.tutorial === 'care') {
@@ -273,6 +275,36 @@ function workshop(aloud = true) {
     showAnimal(species, '', false, []);
     guideAssembly(species, []);
   });
+  pageShelf();
+}
+
+// v1.7: 9 animals don't fit a phone screen, so small screens page the shelf one story (3 animals) at a time.
+let shelfPage;
+function pageShelf() {
+  if (innerHeight >= 700 && innerWidth >= 600) return;
+  const cards = [...parts.querySelectorAll('.animal-option')];
+  const pages = story.books.length;
+  if (shelfPage == null) shelfPage = Math.max(0, story.books.findIndex(book => cards.slice(book.start, book.end).some(card => !card.disabled)));
+  const show = () => {
+    cards.forEach((card, n) => { card.hidden = n < story.books[shelfPage].start || n >= story.books[shelfPage].end; });
+    label.textContent = (shelfPage + 1) + '／' + pages;
+  };
+  const arrow = (text, step) => {
+    const button = document.createElement('button');
+    button.type = 'button';
+    button.className = 'shelf-page';
+    button.textContent = text;
+    button.setAttribute('aria-label', step < 0 ? '上一頁' : '下一頁');
+    button.addEventListener('click', () => { shelfPage = (shelfPage + step + pages) % pages; show(); });
+    return button;
+  };
+  const label = document.createElement('span');
+  label.className = 'shelf-page-label';
+  const nav = document.createElement('div');
+  nav.className = 'shelf-pager';
+  nav.append(arrow('◀', -1), label, arrow('▶', 1));
+  parts.append(nav);
+  show();
 }
 
 function guideAssembly(species, pieceColors) {
@@ -459,6 +491,7 @@ function renderResidents(indices) {
     toy.classList.add('resident');
     toy.classList.toggle('selected', index === selected);
     toy.classList.toggle('sleeping', item.care === '睡著了。');
+    toy.classList.toggle('medal', Boolean(saved.medals));
     const column = position % columns;
     const row = Math.floor(position / columns);
     toy.style.left = 9 + 82 * (column + .5) / columns + '%';

@@ -229,3 +229,4 @@ Append one line per request: `date | AI | game | request | outcome/version`. Dat
 
 - 2026-12-20 · Milo's Animal Workshop · More chapters (Story 2 First Snow: squirrel, owl, panda, goat; Story 3 Animal Sports Day: giraffe, elephant + medals for all 9), a special move for every animal, petting/tickling and friends visiting, more feedback/reactions/impact in every home activity, moving ears/legs/head, real facial emotions and animal sounds instead of emojis. Built in 3 sessions; Session 1 (home upgrade) done as v1.5.
 - 2026-12-20 · Milo's Animal Workshop · Session 2: Story 2 First Snow with panda in a bamboo grove and 3 animals per story (owl → Story 3). Done as v1.6.
+- 2026-12-20 · Milo's Animal Workshop · Session 3: Story 3 Sports Day (owl, giraffe, elephant) + medals for all 9. Done as v1.7.

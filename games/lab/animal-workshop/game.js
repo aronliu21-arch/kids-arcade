@@ -9,7 +9,7 @@ const props = document.querySelector('#props');
 const marker = document.querySelector('#chapter-label');
 const voice = new Audio();
 const animalSound = new Audio();
-const animalClips = ['fox', 'rabbit', 'beaver', 'squirrel', 'panda', 'goat'];
+const animalClips = ['fox', 'rabbit', 'beaver', 'squirrel', 'panda', 'goat', 'owl', 'giraffe', 'elephant'];
 
 function playAnimalSound(species, then) {
   animalSound.pause();
@@ -363,7 +363,7 @@ function question(index = 0) {
     }
     scene('答對了！獲得 ' + reward + ' 塊積木', chapter.solved, chapterIndex + '-solved');
     const last = chapterIndex === bookOf(chapterIndex).end - 1;
-    next(last ? (chapterIndex === 2 ? '點亮星星燈' : '迎接初雪') : '繼續探險', () => openMode('story'));
+    next(last ? ['點亮星星燈', '迎接初雪', '頒發獎牌'][bookOf(chapterIndex).start / 3] : '繼續探險', () => openMode('story'));
   });
 }
 
@@ -398,3 +398,57 @@ function startBook(k, aloud = true) {
 }
 
 document.querySelector('#listen').addEventListener('click', () => speak(currentClip));
+
+// v1.7 Story 3 finale: Milo hangs a medal on each of the 9 friends.
+rewrittenClips['medal-start'] = () => '點一位朋友，幫牠掛上獎牌。';
+rewrittenClips['medal-finish'] = () => story.medalFinish;
+const medalNames = ['跳最高獎', '跑最快獎', '最會搭橋獎', '爬樹最快獎', '翻跟斗獎', '爬山冠軍', '眼睛最亮獎', '最高個子獎', '噴水最遠獎'];
+function medalCeremony(aloud = true) {
+  const given = new Set();
+  board.dataset.storyArt = 'podium';
+  animal.classList.add('hidden');
+  marker.textContent = '頒獎台';
+  scene('掛上獎牌', rewrittenClips['medal-start'](), 'medal-start', aloud);
+  parts.replaceChildren();
+  const stand = document.createElement('div');
+  stand.className = 'medal-stand';
+  story.chapters.forEach((chapter, n) => {
+    const spot = document.createElement('button');
+    spot.type = 'button';
+    spot.className = 'medal-spot';
+    spot.setAttribute('aria-label', chapter.name + '，' + medalNames[n]);
+    spot.append(animalPreview(n));
+    const tag = document.createElement('small');
+    tag.textContent = chapter.name;
+    spot.append(tag);
+    spot.addEventListener('click', () => {
+      const line = chapter.name + '，' + medalNames[n] + '！';
+      hint.textContent = line;
+      if (!given.has(n)) {
+        given.add(n);
+        spot.classList.add('has-medal');
+        const medal = document.createElement('span');
+        medal.className = 'medal-badge';
+        medal.textContent = '🥇';
+        medal.setAttribute('aria-hidden', 'true');
+        spot.append(medal);
+      }
+      step.textContent = '掛上獎牌　' + given.size + '／9';
+      voice.pause();
+      playAnimalSound(n, () => window.KAVoice?.say(line));
+      if (given.size === story.chapters.length) {
+        saved.medals = true;
+        save();
+        setTimeout(() => {
+          if (!stand.isConnected) return;
+          scene('大家都有獎牌了！', story.medalFinish, 'medal-finish');
+          next('再去冒險', () => { stand.remove(); saved.checkpoint = 0; saved.book = 0; save(); reset(true); });
+        }, 1600);
+      }
+    });
+    stand.append(spot);
+  });
+  board.append(stand);
+  requestAnimationFrame(fitStoryBoard);
+}
+window.__test = Object.assign(window.__test || {}, { medalCeremony });

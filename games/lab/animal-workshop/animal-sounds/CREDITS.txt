@@ -5,3 +5,5 @@ License: https://creativecommons.org/licenses/by-sa/3.0/
 rabbit.wav and beaver.wav: original game sound effects representing hind-foot thumps and a tail splash, respectively.
 
 squirrel.wav, panda.wav and goat.wav (v1.6): original synthesized game sound effects (squirrel chatter, bamboo crunching, goat bleat). Free to use with this game.
+
+owl.wav, giraffe.wav and elephant.wav (v1.7): original synthesized game sound effects (owl hoots, giraffe low hum, elephant trumpet). Free to use with this game.

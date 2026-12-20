@@ -366,7 +366,13 @@
     'panda-look': { snack: 'home-items/bamboo.svg', snackName: '竹子', play: pandaRoll,
       fact: '熊貓圓滾滾的，最喜歡在地上翻跟斗，咕嚕咕嚕滾一圈！' },
     'goat-look': { snack: 'home-items/grass.svg', snackName: '青草', play: goatClimb,
-      fact: '山羊一步一步跳上高高的石頭，站在最上面也不會滑倒！' }
+      fact: '山羊一步一步跳上高高的石頭，站在最上面也不會滑倒！' },
+    'owl-look': { snack: 'home-items/beetle.svg', snackName: '小甲蟲', play: owlTurn,
+      fact: '貓頭鷹的頭可以轉好大一圈，不用轉身體，就能看到後面！' },
+    'giraffe-look': { snack: 'home-items/leaf.svg', snackName: '嫩葉', play: giraffeReach,
+      fact: '長頸鹿伸長脖子，吃到最高的樹葉，別人都搆不到！' },
+    'elephant-look': { snack: 'home-items/watermelon.svg', snackName: '西瓜', play: elephantSpray,
+      fact: '大象用長鼻子吸水，再噗——噴出來洗澡，好涼快！' }
   };
   const kindOf = i => TRICKS[story.chapters[saved.animals[i].species]?.style] || { snack: 'home-items/food.png', snackName: '點心', play: spinTrick, fact: '轉圈圈！' };
   function fxText(i, text, cls, dx = 0, dy = 0) {
@@ -475,6 +481,28 @@
       }, k * 520);
     }
     later(() => { sfx.tada(); fxText(i, '咩～到山頂了！', 'hp-big'); burst(i, 'sparkle', 6); done(); }, 1700);
+  }
+  function owlTurn(i, done) {
+    const head = toyAt(i)?.querySelector('.head');
+    const hoot = () => { tone(420, 0, .28, 'sine', .14, 380); tone(360, .34, .4, 'sine', .14, 330); };
+    hoot();
+    if (head && !reduced) head.animate([{ rotate: '0deg' }, { rotate: '-170deg' }, { rotate: '-170deg' }, { rotate: '0deg' }], { duration: 1500, easing: 'ease-in-out' });
+    later(() => { hoot(); fxText(i, '咕咕！我看到後面了！', 'hp-big'); burst(i, 'sparkle', 6); done(); }, 1550);
+  }
+  function giraffeReach(i, done) {
+    const p = pos(i);
+    const leaf = onBoard('hp-target', p.x + 4, Math.max(8, p.y - 34));
+    leaf.append(pic('home-items/leaf.svg', ''));
+    sfx.whoosh();
+    if (!reduced) toyAt(i)?.animate([{ scale: '1 1' }, { scale: '1 1.35', translate: '0 -8%' }, { scale: '1 1.35', translate: '0 -8%' }, { scale: '1 1' }], { duration: 1500, easing: 'ease-in-out' });
+    later(() => { sfx.munch(); leaf.remove(); burst(i, 'leaf', 6); fxText(i, '最高的葉子，好好吃！', 'hp-big'); }, 800);
+    later(done, 1550);
+  }
+  function elephantSpray(i, done) {
+    sfx.rumble();
+    wiggle(i, [{ rotate: '0deg' }, { rotate: '-8deg' }, { rotate: '0deg' }], 500);
+    later(() => { sfx.splash(); burst(i, 'bubble', 12); fxText(i, '噗——洗澡囉！', 'hp-big'); }, 550);
+    later(() => { sfx.giggle(); wiggle(i, hop(24), 450); done(); }, 1700);
   }
   function spinTrick(i, done) { sfx.pop(); wiggle(i, [{ rotate: '0deg' }, { rotate: '720deg' }], 1000); burst(i, 'sparkle', 8); later(done, 900); }
   function doTrick(i) {
