@@ -234,3 +234,5 @@ Append one line per request: `date | AI | game | request | outcome/version`. Dat
 - 2026-12-20 · Dino Adventure · Parent requested a preschool teaching sequence covering appearance, pronunciation and writing before testing, without doubled prompts.
 
 - 2026-12-20 · Dino Adventure · Parent observed unattended progression and wants the game to wait for writing.
+
+- 2026-12-20 · Dino Adventure · Parent requested slower, richer lessons with tracking so Milo can return to his place.

@@ -3,6 +3,10 @@
 Format: `YYYY-MM-DD | AI | game (folder) | version | what changed | tested how`
 Entries before 2026-12-08 are a rough reconstruction from Claude chat summaries; the current versions are in GAMES.md and the exact history is in `git log`.
 
+## 2026-12-20 · Dino Adventure v2.4 · ChatGPT
+- Teach 150 Traditional characters through spoken examples, movement prompts, shape clues and slower stroke models. Count apples in groups of five. Extra time is available under 學習紀錄.
+- 接著學 resumes the current local trail or selected lesson. Save after each stage, counted apple, completed stroke and review. Chromium reload tests included writing, both reviews and the next region.
+
 ## 2026-12-20 · Dino Adventure v2.3 · ChatGPT
 - Open the guided pad automatically and require the last stroke to finish each lesson. Returning early, waiting or resetting cannot finish a character. Keep existing records and check writing history before review.
 - Chromium checked idle, incomplete strokes, restart, return and completion on the first two numbers.
