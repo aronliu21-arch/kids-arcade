@@ -1,0 +1,3 @@
+# Dino Adventure v2.2 · 2026-12-20
+Tester only. Added a Mandarin teaching sequence for 150 Traditional characters using the existing stroke data, character examples, Zhuyin and touch tracing. The first trail teaches 一 through 五 before two reviews. Added db.taught to existing local saves. Older saves may revisit material lacking a demonstration record. No changes to past results.
+Chromium simulations traversed four laps in each of eight regions, checked 64 reviews for taught choices, verified no doubled introduction targets and followed 1,258 stroke paths. Tested all 11 mini-game introductions and lesson controls at six sizes from 568×320 to 1180×820 including tablet portrait. Device Mandarin speech, iPad touch and independent review remain pending.

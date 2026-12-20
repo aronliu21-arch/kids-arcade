@@ -3,6 +3,10 @@
 Format: `YYYY-MM-DD | AI | game (folder) | version | what changed | tested how`
 Entries before 2026-12-08 are a rough reconstruction from Claude chat summaries; the current versions are in GAMES.md and the exact history is in `git log`.
 
+## 2026-12-20 · Dino Adventure v2.2 · ChatGPT
+- Introduce character, sound, meaning and animated stroke order before recognition. Add optional tracing, replay, pause, countable apples and two short trail reviews. Preserve saves and track completed demonstrations separately.
+- Chromium simulation covered all 150 characters, 64 trail reviews, 1,258 tracing paths, 11 mini-game introductions and six screen sizes. Physical iPad voice and touch checks remain open.
+
 ## 2026-12-20 · Milo's Animal Workshop v1.7 · Claude
 - Session 3 of 3: Story 3 「動物運動會 Sports Day」 after Story 2 (Story 2's finish now offers 「新故事：動物運動會」). 3 chapters: owl 貓頭鷹 (night forest: count 4 stars, tallest tree), giraffe 長頸鹿 (sports field: rectangle hurdle frame, count 2 hurdles), elephant 大象 (river: gold/silver pattern, fullest bucket). Mystery: the medal box is empty except a feather; the owl saw a tall shadow; the giraffe hung the medals in the tallest tree to keep them dry, they got muddy; the elephant washes them with its trunk.
 - Finale: medal ceremony on a podium board, Milo taps each of the 9 friends to hang its medal (each gets its own award, its call and a KAVoice line); saves `medals`, and every home resident then wears a gold medal.

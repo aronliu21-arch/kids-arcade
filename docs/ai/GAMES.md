@@ -13,7 +13,7 @@ Regenerate with `python3 tools/gen-game-registry.py`. Profiles: nora, lucas, mil
 | Family Zoo | `games/family-zoo/` | nora, milo | v1.4 (2026-12-03) | src/ + build.py (edit src/, then rebuild) |
 | Kanga Hop | `games/kanga-hop/` | nora, lucas | v1.2 (2026-11-25) | single file |
 | Milo's Animal Workshop | `games/lab/animal-workshop/` | tester | v1.7 (2026-12-20) | single file |
-| Dino Adventure | `games/lab/character-forest/` | tester | v2.1 (2026-12-17) | single file |
+| Dino Adventure | `games/lab/character-forest/` | tester | v2.2 (2026-12-20) | single file |
 | Christmas Family Party | `games/lab/christmas-family-party/` | tester | - | single file |
 | Captain Capybara | `games/lab/detective-reader/` | tester | v6.0 (2026-12-09) | single file |
 | Dino Chinese | `games/lab/dino-chinese/` | tester | v1.1 (2026-12-03) | single file |
