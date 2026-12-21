@@ -189,3 +189,5 @@ Add a dated line under the right game when the user decides something. Do not fi
 - 2026-12-20 · Dino Adventure v2.3 · Supersedes optional lesson tracing. Wait for Milo to trace all strokes, then advance without a Continue button.
 
 - 2026-12-20 · Dino Adventure v2.4 · Give Milo more time and concrete examples for each character. Show where to resume and preserve completed strokes on the same device.
+
+- 2026-12-20 · Animal Workshop (user): from the ChatGPT review, wants the animated opening, mini-games inside the scene, a building helper (outline + demo), home with 4 main tools + more and bigger animals, and harder math (Milo counts to 30 and adds to 20, include subtraction). No free starter fox. Mid-activity save not wanted for now.

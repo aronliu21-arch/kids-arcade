@@ -713,6 +713,10 @@
     pulseTool(need);
   }
   function pulseTool(id) {
+    if (parts.classList.contains('hp-bar') && id && !parts.querySelector('[data-item="' + id + '"]') && ITEMS.some(i => i.id === id)) {
+      toolPage = MAIN.includes(id) ? 0 : 1;
+      showToolbar();
+    }
     parts.querySelectorAll('.hp-tool').forEach(b => b.classList.toggle('hp-want', b.dataset.item === id));
   }
   function meetNeed(i, item) {
@@ -1193,10 +1197,14 @@
     const target = [...play.needs.entries()].find(([, need]) => need === id)?.[0] ?? selected;
     give(id, target);
   }
+  // v2.1: four big everyday tools first; the rest sit behind a "more" button.
+  const MAIN = ['food', 'pet', 'shower', 'ball'];
+  let toolPage = 0;
   function showToolbar() {
     parts.replaceChildren();
     parts.classList.add('hp-bar');
-    ITEMS.forEach(item => {
+    parts.classList.toggle('hp-page2', toolPage === 1);
+    ITEMS.filter(item => MAIN.includes(item.id) === (toolPage === 0)).forEach(item => {
       const b = document.createElement('button');
       b.type = 'button';
       b.className = 'hp-tool';
@@ -1216,6 +1224,13 @@
       s.addEventListener('click', () => openMode('story'));
       parts.append(s);
     }
+    const more = document.createElement('button');
+    more.type = 'button';
+    more.className = 'hp-tool hp-more';
+    more.setAttribute('aria-label', toolPage ? '回到常用' : '更多');
+    more.textContent = toolPage ? '◀' : '⋯';
+    more.addEventListener('click', () => { toolPage = 1 - toolPage; showToolbar(); });
+    parts.append(more);
     const want = [...play.needs.values()][0];
     if (want) pulseTool(want);
   }

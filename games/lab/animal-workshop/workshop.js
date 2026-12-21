@@ -154,6 +154,9 @@ function clearBoard() {
   props.removeAttribute('aria-label');
   props.replaceChildren();
   residents.replaceChildren();
+  board.querySelector('.aw-ghost')?.remove();
+  document.querySelector('#stage')?.replaceChildren();
+  document.querySelector('#pattern-strip').hidden = true;
   care.hidden = true;
   modeOptions.hidden = true;
   brickStock.hidden = true;
@@ -404,6 +407,49 @@ function assemble(species, color, index, pieceColors) {
   }
 
   assemblyTarget.addEventListener('click', place, { signal });
+  buildHelper(species, index, buttons[right], signal);
+}
+
+// v2.1 building helper: a see-through outline of the finished animal, and on the first piece a hand shows the two taps.
+function buildHelper(species, index, rightButton, signal) {
+  let ghost = board.querySelector('.aw-ghost');
+  if (!ghost) {
+    ghost = animalPreview(species);
+    ghost.className = 'fox ' + story.chapters[species].style + ' aw-ghost';
+    animal.before(ghost);
+    // Match the real animal's box exactly (its id rules don't apply to the copy).
+    const place = () => {
+      if (!ghost.isConnected) return;
+      const a = animal.getBoundingClientRect(), mat = board.getBoundingClientRect();
+      ghost.style.transform = 'none';
+      ghost.style.left = a.left - mat.left - board.clientLeft + 'px';
+      ghost.style.top = a.top - mat.top - board.clientTop + 'px';
+      ghost.style.width = a.width + 'px';
+      ghost.style.height = a.height + 'px';
+    };
+    place();
+    const watch = new ResizeObserver(place);
+    watch.observe(board);
+    signal.addEventListener('abort', () => watch.disconnect(), { once: true });
+  }
+  if (index !== 0 || matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+  const hand = document.createElement('div');
+  hand.className = 'aw-hand';
+  hand.textContent = '👆';
+  hand.setAttribute('aria-hidden', 'true');
+  document.body.append(hand);
+  signal.addEventListener('abort', () => hand.remove(), { once: true });
+  requestAnimationFrame(() => {
+    const a = rightButton.getBoundingClientRect(), b = assemblyTarget.getBoundingClientRect();
+    const run = hand.animate([
+      { left: a.left + a.width / 2 + 'px', top: a.top + a.height / 2 + 'px', scale: 1 },
+      { scale: .8, offset: .2 }, { scale: 1, offset: .3 },
+      { left: b.left + b.width / 2 + 'px', top: b.top + b.height / 2 + 'px', scale: 1, offset: .75 },
+      { left: b.left + b.width / 2 + 'px', top: b.top + b.height / 2 + 'px', scale: .8 }
+    ], { duration: 1800, iterations: 3, easing: 'ease-in-out' });
+    run.finished.then(() => hand.remove()).catch(() => hand.remove());
+    rightButton.addEventListener('click', () => hand.remove(), { once: true });
+  });
 }
 
 function floatingPiece(button, x, y) {
@@ -417,6 +463,7 @@ function floatingPiece(button, x, y) {
 
 function finishAssembly(species, color, pieceColors) {
   assemblyInput?.abort();
+  board.querySelector('.aw-ghost')?.remove();
   recipeFor(species).forEach(({ shape }, index) => { saved.bricks[shape][pieceColors?.[index] ?? color] -= 1; });
   const shades = new Set(pieceColors || [color]);
   const name = pickNames()[0][0];

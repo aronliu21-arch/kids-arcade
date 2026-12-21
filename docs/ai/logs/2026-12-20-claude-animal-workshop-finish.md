@@ -6,3 +6,5 @@
 
 - ChatGPT playtest (its own cloud browser + repo; I declined its request to use the user's Chrome): 10 items. Built in v2.0: shuffle, two-tries reveal, pattern strip, equal-size counting, tracker.js, 48 px targets. Deferred (design changes, need the user): see OPEN_ITEMS.
 - Trap: index.html loads every file with ?v=wsNN; bump it whenever a .js/.css changes.
+
+- v2.1 (user's picks): opening, #stage station mini-games, math to 20/30 with subtraction, build ghost + hand, home 4+more. Traps: scene() clears #stage and the pattern strip; the ghost copies the animal's on-screen box (id CSS rules don't apply to copies); homes toolbar pages via toolPage + pulseTool page switch.

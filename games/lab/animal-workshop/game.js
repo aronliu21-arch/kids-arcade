@@ -31,7 +31,9 @@ const rewrittenClips = {
   '0-solved': () => story.chapters[0].solved,
   'work-fox-reward': () => story.chapters[0].solved + ' ' + workshopSpeech['tutorial-build'],
   'work-quiz-1-0': () => story.chapters[1].question,
-  'work-quiz-2-1': () => extraQuestions[2].cue
+  'work-quiz-2-1': () => extraQuestions[2].cue,
+  '1-play-0': () => story.chapters[1].rounds[0].cue,
+  '1-play-1': () => story.chapters[1].rounds[1].cue
 };
 
 // Story 2 (chapter 3 on) has no recorded .wav files: its lines are read with the shared Dino World voice.
@@ -82,6 +84,7 @@ function scene(title, message, clip, aloud = true) {
   step.textContent = title;
   hint.textContent = message;
   document.querySelector('#pattern-strip').hidden = true;
+  document.querySelector('#stage')?.replaceChildren();
   currentClip = clip;
   if (aloud) speak(clip);
 }
@@ -306,6 +309,91 @@ function crossCreek(index) {
   if (restoreFocus) crossing.firstElementChild.focus({ preventScroll: true });
 }
 
+// v2.1: every mini-game is played inside the scene. Three big "stations" stand on the ground;
+// Milo taps one, the game counts its pictures aloud, then the animal acts on the right one.
+const stage = document.querySelector('#stage');
+const zhNum = n => n <= 10 ? '零一二三四五六七八九十'[n] : n < 20 ? '十' + (n % 10 ? '零一二三四五六七八九'[n % 10] : '') : '零一二三四五六七八九'[Math.floor(n / 10)] + '十' + (n % 10 ? '零一二三四五六七八九'[n % 10] : '');
+const sizeOf = { 短木頭: 'short', 中等木頭: 'medium', 長木頭: 'long', 短竹子: 'short', 中等竹子: 'medium', 長竹子: 'long' };
+const stationX = [47, 68, 89];
+const unitOf = src => /carrot|bamboo/.test(src) ? '根' : /firefly/.test(src) ? '隻' : /hurdle/.test(src) ? '個' : /bucket/.test(src) ? '桶' : '顆';
+
+function iconImg(src, cls) {
+  const img = document.createElement('img');
+  img.src = src; img.alt = ''; img.draggable = false;
+  if (cls) img.className = cls;
+  return img;
+}
+// Pictures in rows of five, a little gap after each ten, so tens are easy to see.
+function tenFrame(src, n) {
+  const grid = document.createElement('div');
+  grid.className = 'aw-frame' + (n > 15 ? ' dense' : '');
+  for (let k = 0; k < n; k++) {
+    const img = iconImg(src);
+    if (k % 10 === 0 && k) img.classList.add('new-ten');
+    grid.append(img);
+  }
+  return grid;
+}
+function roundOptions(round) {
+  if (round.math) return round.values.map(v => ({ label: v + unitOf(round.src), value: v }));
+  if (round.shapes) return round.shapes.map(shape => ({ label: shape + '石頭', shape }));
+  return round.choices.map((label, n) => ({ label, icon: round.icons?.[n], size: sizeOf[label], picture: round.pictures?.[n] }));
+}
+function fillStation(card, option, round) {
+  if (round.math) {
+    const num = document.createElement('b');
+    num.className = 'aw-num';
+    num.textContent = round.math === 'count' ? '?' : option.value;
+    card.append(num, tenFrame(round.src, option.value));
+  } else if (option.shape) {
+    const tile = document.createElement('span');
+    tile.className = 'tile aw-stone ' + shapes[option.shape];
+    card.append(tile);
+  } else if (option.size) {
+    const log = document.createElement('span');
+    log.className = 'log aw-log ' + option.size + (/竹子/.test(option.label) ? ' bamboo' : '');
+    card.append(log);
+  } else if (option.icon) {
+    const [src, count = 1, scale = 1] = option.icon;
+    const box = document.createElement('div');
+    box.className = 'aw-icons';
+    box.style.setProperty('--s', scale);
+    for (let k = 0; k < count; k++) box.append(iconImg(src));
+    card.append(box);
+  } else {
+    const pic = document.createElement('span');
+    pic.className = 'aw-emoji';
+    pic.textContent = option.picture || option.label;
+    card.append(pic);
+  }
+}
+function showEquation(round) {
+  const strip = document.querySelector('#pattern-strip');
+  const bits = [];
+  const num = t => Object.assign(document.createElement('b'), { textContent: t, className: 'eq' });
+  if (round.sequence) round.sequence.forEach(src => bits.push(iconImg(src)));
+  else if (round.math === 'count') bits.push(iconImg(round.src), num(round.a));
+  else if (round.math) bits.push(iconImg(round.src), num(round.a), num(round.math === 'add' ? '＋' : '－'), num(round.b), num('＝'));
+  else return;
+  bits.push(Object.assign(document.createElement('b'), { textContent: '?' }));
+  strip.replaceChildren(...bits);
+  strip.hidden = false;
+}
+// Light up each picture in turn, then say the number.
+function countUp(card, then) {
+  const imgs = [...card.querySelectorAll('.aw-frame img')];
+  if (!imgs.length) { then(); return; }
+  const step = Math.min(160, 2000 / imgs.length);
+  imgs.forEach((img, k) => setTimeout(() => img.classList.add('lit'), k * step));
+  setTimeout(() => {
+    const num = card.querySelector('.aw-num');
+    if (num) num.textContent = imgs.length;
+    voice.pause();
+    window.KAVoice?.say(zhNum(imgs.length));
+    setTimeout(then, 650);
+  }, imgs.length * step + 120);
+}
+
 function activity(index) {
   if (chapterIndex === 0) {
     crossCreek(index);
@@ -314,45 +402,81 @@ function activity(index) {
   const chapter = story.chapters[chapterIndex];
   const round = chapter.rounds[index];
   scene(chapter.play, round.cue, chapterIndex + '-play-' + index);
-  const options = round.shapes
-    ? round.shapes.map(shape => ({ label: shape + '石頭', shape, color: '灰色', shapeOnly: true }))
-    : round.choices.map((label, n) => ({
-      label, pictureOnly: true, icons: round.icons?.[n] && (round.icons.some(i => i[1] > 1) ? [round.icons[n][0], round.icons[n][1] || 1, round.icons[n][2] || 1, true] : round.icons[n]), picture: round.pictures?.[n] || { 紅番茄: '🍅', 地瓜: '🍠', 胡蘿蔔: '🥕', 石頭: '🪨', 樹枝: '🪵', 樹葉: '🍃', 小花: '🌼' }[label],
-      size: { 短木頭: 'short', 中等木頭: 'medium', 長木頭: 'long', 短竹子: 'short', 中等竹子: 'medium', 長竹子: 'long' }[label] }));
-  if (round.sequence) {
-    const strip = document.querySelector('#pattern-strip');
-    strip.replaceChildren(...round.sequence.map(src => { const i = document.createElement('img'); i.src = src; i.alt = ''; return i; }), Object.assign(document.createElement('b'), { textContent: '?' }));
-    strip.hidden = false;
-  }
+  parts.replaceChildren();
+  animal.style.left = '17%';
+  showEquation(round);
+  const options = roundOptions(round);
   const [shown, order] = shuffled(options);
   let misses = 0;
+  let busy = false;
   const qid = 'aw-' + chapterIndex + '-play-' + index;
-  choices(shown, (shownPick, button) => {
-    const picked = order[shownPick];
-    logAnswer(round.cue, qid, options[picked].label, options[round.answer].label, picked === round.answer, misses + 1);
-    if (picked !== round.answer) {
-      misses++;
-      if (misses >= 2) revealAnswer(order.indexOf(round.answer));
-      if (round.hint) { hint.textContent = '再試一次！' + round.hint; speak(chapterIndex + '-hint-' + index); button.animate([{ opacity: .55 }, { opacity: 1 }], { duration: 350 }); }
-      else incorrect(button, round.cue);
-      return;
-    }
-    if (chapterIndex === 1) {
-      const carrot = document.createElement('img');
-      carrot.src = 'story-art/carrot.png';
-      carrot.alt = '';
-      basketFill.append(carrot);
-    }
-    if (chapterIndex === 2) {
-      bridge.append(document.createElement('i'));
-    }
-    move((chapterIndex === 1 ? [37, 44] : [55, 80])[index]);
-    if (index + 1 < chapter.rounds.length) activity(index + 1);
-    else discover();
+  const cards = shown.map((option, k) => {
+    const card = document.createElement('button');
+    card.type = 'button';
+    card.className = 'aw-station' + (round.math ? ' math' : '');
+    card.style.left = stationX[k] + '%';
+    card.setAttribute('aria-label', round.math === 'count' ? '第' + (k + 1) + '堆' : option.label);
+    fillStation(card, option, round);
+    card.addEventListener('click', () => {
+      if (busy) return;
+      busy = true;
+      cards.forEach(c => c.querySelectorAll('.lit').forEach(i => i.classList.remove('lit')));
+      const picked = order[k];
+      const judge = () => {
+        busy = false;
+        if (!card.isConnected) return;
+        const right = picked === round.answer;
+        logAnswer(round.cue, qid, options[picked].label, options[round.answer].label, right, misses + 1);
+        if (!right) {
+          misses++;
+          if (misses >= 2) cards[order.indexOf(round.answer)].classList.add('reveal');
+          card.animate([{ rotate: '-4deg' }, { rotate: '4deg' }, { rotate: '0deg' }], { duration: 260 });
+          const again = round.math ? '再試一次！' + (round.math === 'count' ? '找一找剛好 ' + round.a + ' 個的那一堆。' : '數一數，' + (misses >= 2 ? '發亮的那一堆就是答案，點點看！' : '哪一堆是答案？')) : '再試一次！' + (round.hint || '');
+          hint.textContent = again;
+          if (round.hint && !round.math) speak(chapterIndex + '-hint-' + index); else window.KAVoice?.say(again);
+          return;
+        }
+        busy = true;
+        win(card, k, round, () => {
+          if (index + 1 < chapter.rounds.length) activity(index + 1);
+          else { stage.replaceChildren(); discover(); }
+        });
+      };
+      if (round.math) countUp(card, judge); else judge();
+    });
+    return card;
   });
-  if (round.scales && !round.icons) [...parts.children].forEach((b, n) => { const pic = b.querySelector('.choice-picture'); if (pic) pic.style.fontSize = round.scales[n] + 'em'; });
-  if (/竹子/.test(round.choices?.join() || '')) parts.querySelectorAll('.log').forEach(log => log.classList.add('bamboo'));
+  stage.replaceChildren(...cards);
 }
+
+// The right answer: the card glows, its pictures hop over to the animal, and the animal jumps for joy.
+function win(card, k, round, then) {
+  card.classList.add('won');
+  cardsDisabled(true);
+  const cheer = round.math ? '答對了！' + zhNum(round.values[round.answer]) + unitOf(round.src) + '！' : '答對了！';
+  hint.textContent = cheer;
+  voice.pause();
+  window.KAVoice?.say(cheer);
+  playAnimalSound(chapterIndex);
+  if (chapterIndex === 1) {
+    const carrot = iconImg('story-art/carrot.png');
+    basketFill.append(carrot);
+  }
+  if (chapterIndex === 2) bridge.append(document.createElement('i'));
+  const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  if (!reduce) {
+    const a = animal.getBoundingClientRect();
+    [...card.querySelectorAll('img, .tile, .log, .aw-emoji')].slice(0, 12).forEach((el, n) => {
+      const r = el.getBoundingClientRect();
+      el.animate([{ translate: '0 0', scale: 1, opacity: 1 }, { translate: (a.left + a.width / 2 - r.left) + 'px ' + (a.top + a.height / 2 - r.top) + 'px', scale: .4, opacity: 0 }],
+        { duration: 600, delay: 400 + n * 45, easing: 'ease-in', fill: 'forwards' });
+    });
+  }
+  move(stationX[k] - 14, 70);
+  setTimeout(() => { move(17, 50); }, 1100);
+  setTimeout(() => { cardsDisabled(false); if (mode === 'story') then(); }, reduce ? 900 : 1900);
+}
+function cardsDisabled(on) { stage.querySelectorAll('.aw-station').forEach(c => { c.disabled = on; }); }
 
 function showDiscovery() {
   const discovery = discoveries[chapterIndex];
@@ -435,8 +559,48 @@ function reset(aloud) {
   props.removeAttribute('aria-label');
   animal.classList.add('hidden');
   marker.textContent = '第一章　星星燈不見了';
-  scene('星星燈不見了', story.intro, 'intro', aloud);
-  next('開始探險', () => introduce());
+  foxCalls(aloud);
+}
+
+// v2.1 opening: the fox peeks out from behind a tree and calls Milo; tap it (or the big button) to begin.
+function foxCalls(aloud = true) {
+  const call = '洛明！快來幫我！';
+  showAnimal(0);
+  animal.style.left = '16%';
+  animal.classList.add('aw-peek');
+  scene('小狐狸在叫你！', call, 'fox-call', false);
+  if (aloud) playAnimalSound(0, () => window.KAVoice?.say(call));
+  const tap = document.createElement('button');
+  tap.type = 'button';
+  tap.className = 'aw-tapfox';
+  tap.setAttribute('aria-label', '點小狐狸');
+  stage.replaceChildren(tap);
+  const go = () => { animal.classList.remove('aw-peek'); introPages(story.introPages, 0, () => introduce()); };
+  tap.addEventListener('click', go);
+  next('幫小狐狸 ▶', go);
+}
+// Short spoken story pages with a small animation, instead of one long paragraph.
+function introPages(pages, k, done, effect) {
+  if (k >= pages.length) { stage.replaceChildren(); done(); return; }
+  scene('第 ' + (k + 1) + ' 頁', pages[k], 'intro-page-' + k, false);
+  voice.pause();
+  window.KAVoice?.say(pages[k]);
+  const fx = effect || (k === pages.length - 1 ? 'wind' : k === 0 ? 'lights' : 'lanterns');
+  playEffect(fx);
+  next(k + 1 < pages.length ? '下一頁 ▶' : '開始探險 ▶', () => introPages(pages, k + 1, done, effect));
+}
+function playEffect(kind) {
+  const layer = document.createElement('div');
+  layer.className = 'aw-fx aw-fx-' + kind;
+  const pics = { wind: 'story-items/leaf.png', lights: 'story-items/sky-star.png', lanterns: 'story-items/sky-star.png', snow: 'story-items/snowflake.png', medals: 'story-items/medal-gold.png' }[kind];
+  for (let n = 0; n < 9; n++) {
+    const img = iconImg(pics);
+    img.style.setProperty('--x', (5 + n * 11) + '%');
+    img.style.setProperty('--d', (n * 0.23).toFixed(2) + 's');
+    layer.append(img);
+  }
+  stage.replaceChildren(layer);
+  if (kind === 'wind') { animal.classList.add('aw-shiver'); setTimeout(() => animal.classList.remove('aw-shiver'), 1500); }
 }
 
 // Opens a story's first page (Story 2 on): its intro, then the sound-guess for its first animal.
@@ -449,8 +613,8 @@ function startBook(k, aloud = true) {
   board.dataset.storyArt = story.chapters[book.start].art;
   animal.classList.add('hidden');
   marker.textContent = '第' + '一二三'[k] + '個故事　' + book.title;
-  scene(book.title, book.intro, 'book-intro-' + k, aloud);
-  next('開始探險', () => introduce());
+  const pages = book.intro.replace(/^洛明，/, '').split(/(?<=[。！])/).map(t => t.trim()).filter(Boolean);
+  introPages(pages, 0, () => introduce(), k === 1 ? 'snow' : 'medals');
 }
 
 document.querySelector('#listen').addEventListener('click', () => speak(currentClip));

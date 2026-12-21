@@ -1,4 +1,5 @@
 const story = {
+  introPages: ['今晚是森林的星光節！', '大家都提著小燈，跟著大樹上的星星燈回家。', '呼——一陣風吹過，叮鈴一聲，星星燈不見了！'],
   intro: '洛明，今晚是森林的星光節。每年第一顆星星出來時，大家都會提著小燈，跟著大樹上的星星燈回家。可是剛才一陣風吹過，叮鈴一聲，星星燈不見了！樹枝上只留下一小截藍色緞帶。',
   retry: '再試一次，看看提示。',
   finish: '第一顆星星冒了出來。洛明把星星燈掛回大樹，叮鈴！整條回家的路都亮了。草叢裡亮起一盞、兩盞、好多盞小燈，晚到的朋友終於找到大家。小狐狸問：「明年還一起掛燈嗎？」大家笑著說：「當然！」',
@@ -27,8 +28,8 @@ const story = {
         ['尾巴', '白色', '圓形', 'tail', '粉紅色', '長方形']
       ],
       play: '菜園幫手', rounds: [
-        { cue: '小兔子想找橘色、尖尖長長的菜。你看見哪一樣？', choices: ['紅番茄', '胡蘿蔔', '地瓜'], answer: 1 },
-        { cue: '籃子裡有一根了。再放一根一樣的，就有兩根。找找看！', choices: ['胡蘿蔔', '樹葉', '小花'], answer: 0 }
+        { cue: '小兔子拔了 6 根胡蘿蔔，又拔了 7 根。一共有幾根？點一堆，一起數數看！', math: 'add', a: 6, b: 7, src: 'story-art/carrot.png', values: [12, 13, 15], answer: 1 },
+        { cue: '籃子裡有 15 根胡蘿蔔，小兔子吃掉 4 根。還剩幾根？', math: 'sub', a: 15, b: 4, src: 'story-art/carrot.png', values: [10, 11, 12], answer: 1 }
       ],
       question: '風一吹，水裡的光就搖搖晃晃。哪一盞燈一動也不動？',
       answers: ['水裡搖晃的光', '天上的星星', '樹根上的燈'], correct: 2,
@@ -52,7 +53,7 @@ const story = {
     {
       name: '松鼠', style: 'squirrel-look', art: 'snow-forest', clueArt: 'snow-forest',
       play: '數橡果', rounds: [
-        { cue: '松鼠要找三顆橡果。我們一起數：一、二、三。哪一堆剛好有三顆？', choices: ['兩顆橡果', '三顆橡果', '一顆橡果'], icons: [['home-items/acorn.png', 2], ['home-items/acorn.png', 3], ['home-items/acorn.png', 1]], pictures: ['🌰🌰', '🌰🌰🌰', '🌰'], answer: 1 },
+        { cue: '松鼠要找 23 顆橡果。哪一堆剛好有 23 顆？點一堆，我們一起數！', math: 'count', a: 23, src: 'home-items/acorn.png', values: [21, 23, 25], answer: 1 },
         { cue: '橡果要藏進最大的樹洞。哪一個樹洞最大？', choices: ['小樹洞', '大樹洞', '中樹洞'], icons: [['story-items/tree-hole.png', 1, .7], ['story-items/tree-hole.png', 1, 1.6], ['story-items/tree-hole.png', 1, 1.1]], pictures: ['🕳️', '🕳️', '🕳️'], scales: [.7, 1.6, 1.1], answer: 1 }
       ],
       question: '橡果一顆接一顆，排成一條小路。小路通到哪裡？',
@@ -63,7 +64,7 @@ const story = {
       name: '熊貓', style: 'panda-look', art: 'bamboo', clueArt: 'bamboo',
       play: '熊貓吃竹子', rounds: [
         { cue: '竹子、橡果、竹子、橡果……下一個是什麼？', sequence: ['home-items/bamboo.png', 'home-items/acorn.png', 'home-items/bamboo.png', 'home-items/acorn.png'], choices: ['竹子', '橡果', '雪花'], icons: [['home-items/bamboo.png'], ['home-items/acorn.png'], ['story-items/snowflake.png']], pictures: ['🎋', '🌰', '❄️'], answer: 0 },
-        { cue: '熊貓肚子好餓，想吃最長的竹子。哪一根最長？', choices: ['短竹子', '長竹子', '中等竹子'], answer: 1 }
+        { cue: '熊貓有 12 根竹子，吃掉 5 根。還剩幾根？', math: 'sub', a: 12, b: 5, src: 'home-items/bamboo.png', values: [6, 7, 8], answer: 1 }
       ],
       question: '雪地上的小腳印，往哪裡走？',
       answers: ['往山上走', '往河裡走', '回森林去'], correct: 0,
@@ -82,8 +83,8 @@ const story = {
     {
       name: '貓頭鷹', style: 'owl-look', art: 'night-forest', clueArt: 'night-forest',
       play: '貓頭鷹夜裡找', rounds: [
-        { cue: '晚上黑黑的，貓頭鷹的大眼睛看得好清楚。哪一堆剛好有四顆星星？我們一起數：一、二、三、四。', choices: ['三顆星星', '四顆星星', '兩顆星星'], icons: [['story-items/sky-star.png', 3], ['story-items/sky-star.png', 4], ['story-items/sky-star.png', 2]], pictures: ['⭐⭐⭐', '⭐⭐⭐⭐', '⭐⭐'], answer: 1 },
-        { cue: '貓頭鷹要停在最高的樹上，看得最遠。哪一棵樹最高？', choices: ['中等的樹', '矮矮的樹', '最高的樹'], icons: [['story-items/tree.png', 1, 1.1], ['story-items/tree.png', 1, .7], ['story-items/tree.png', 1, 1.7]], pictures: ['🌲', '🌲', '🌲'], scales: [1.1, .7, 1.7], answer: 2 }
+        { cue: '晚上的天空有好多星星。哪一片剛好有 18 顆？點一片，我們一起數！', math: 'count', a: 18, src: 'story-items/sky-star.png', values: [16, 18, 20], answer: 1 },
+        { cue: '貓頭鷹看到 9 隻螢火蟲，又飛來 6 隻。一共有幾隻？', math: 'add', a: 9, b: 6, src: 'home-items/deco-firefly.png', values: [14, 15, 16], answer: 1 }
       ],
       question: '那個影子好高好高，脖子長長的。是誰呢？',
       answers: ['長頸鹿', '小兔子', '松鼠'], correct: 0,
@@ -93,7 +94,7 @@ const story = {
       name: '長頸鹿', style: 'giraffe-look', art: 'sports-field', clueArt: 'tall-tree',
       play: '長頸鹿跳欄', rounds: [
         { cue: '跳高架是長方形的，有四個角，兩邊長、兩邊短。找一找長方形！', shapes: ['圓形', '長方形', '三角形'], answer: 1, hint: '哪一塊像一扇躺著的門？' },
-        { cue: '長頸鹿要跳過兩個欄架。哪一排剛好有兩個？', choices: ['一個欄架', '兩個欄架', '三個欄架'], icons: [['story-items/hurdle.png', 1], ['story-items/hurdle.png', 2], ['story-items/hurdle.png', 3]], pictures: ['🚧', '🚧🚧', '🚧🚧🚧'], answer: 1 }
+        { cue: '長頸鹿跳過 8 個欄架，還要再跳 5 個。一共要跳幾個？', math: 'add', a: 8, b: 5, src: 'story-items/hurdle.png', values: [12, 13, 14], answer: 1 }
       ],
       question: '獎牌髒髒的，沾滿了泥巴。要用什麼洗乾淨？',
       answers: ['清清的水', '沙子', '泥巴'], correct: 0,
@@ -103,7 +104,7 @@ const story = {
       name: '大象', style: 'elephant-look', art: 'river-field', clueArt: 'river-field',
       play: '大象噴水', rounds: [
         { cue: '金牌、銀牌、金牌、銀牌……下一面是什麼？', sequence: ['story-items/medal-gold.png', 'story-items/medal-silver.png', 'story-items/medal-gold.png', 'story-items/medal-silver.png'], choices: ['金牌', '銀牌', '銅牌'], icons: [['story-items/medal-gold.png'], ['story-items/medal-silver.png'], ['story-items/medal-bronze.png']], pictures: ['🥇', '🥈', '🥉'], answer: 0 },
-        { cue: '大象要吸好多水。哪一桶的水最多？', choices: ['一點點水', '滿滿的水', '半桶水'], icons: [['story-items/bucket-little.png'], ['story-items/bucket-full.png'], ['story-items/bucket-half.png']], pictures: ['💧', '💧💧💧', '💧💧'], answer: 1 }
+        { cue: '大象吸了 20 桶水，噴掉 8 桶。還剩幾桶？', math: 'sub', a: 20, b: 8, src: 'story-items/bucket-full.png', values: [12, 13, 10], answer: 0 }
       ],
       question: '大象用什麼噴水，洗乾淨獎牌？',
       answers: ['長長的鼻子', '大大的耳朵', '短短的尾巴'], correct: 0,

@@ -3,6 +3,14 @@
 Format: `YYYY-MM-DD | AI | game (folder) | version | what changed | tested how`
 Entries before 2026-12-08 are a rough reconstruction from Claude chat summaries; the current versions are in GAMES.md and the exact history is in `git log`.
 
+## 2026-12-20 · Milo's Animal Workshop v2.1 · Claude
+- Opening: the fox peeks out and calls 「洛明！快來幫我！」; tap it (or 幫小狐狸 ▶) for 3 short spoken pages with blowing leaves / twinkling lights (`story.introPages`). Stories 2-3 intros are split into short pages too (snow / medals effect).
+- Mini-games (chapters 2-9) are played in the scene: 3 big station cards on the ground (`#stage`, `.aw-station`; square board + bottom row on upright phones). Tapping a math card lights each picture and says the count; the right card's pictures fly to the animal and it jumps. Two misses = the right card glows.
+- Harder math (Milo counts to 30, adds to 20): rabbit 6+7 and 15-4, squirrel count 23, panda 12-5, owl count 18 and 9+6, giraffe 8+5, elephant 20-8. Answers show a numeral + pictures in rows of five (count rounds hide the numeral until tapped); the equation shows at the top. Rabbit lines now use the shared voice.
+- Building: grey see-through outline of the finished animal on the workbench, and on the first piece a hand shows "tap the brick, then tap the circle".
+- Home: 4 main tools (food, pet, bath, ball) + ⋯ more (bed, trick, dance, hide, visit, move); a needed tool on the other page switches pages; animals about 40% bigger.
+- Chromium headless at 1280x800, 1180x820, 393x660, 750x340: 0 page errors; all 16 station rounds, opening, book intros, workshop build, home both pages: no scroll, nothing off-screen; flow test (2 wrong + reveal + right -> next round, basket fills). Not tested: real iPad/iPhone touch and voice timing.
+
 ## 2026-12-20 · Milo's Animal Workshop v2.0 · Claude
 - From a ChatGPT playtest of v1.9: story answers (mini-game rounds 2-9 and the clue questions) are shuffled each time; two wrong tries make the right answer glow so Milo taps it himself (house rule "two tries, then reveal"); pattern rounds (panda bamboo/acorn, elephant gold/silver) show the whole sequence + "?" on the board; counting pictures are all the same size (4 stars never smaller than 3); every story answer goes to tracker.js (`data-game="animal-workshop"`, `KA.answer`); button min size 44 -> 48 px; script/style cache-busters ws17 -> ws20 (v1.9 had changed files behind the old ws17 tag).
 - Chromium headless at 1280x800, 1180x820, 393x660, 750x340: 0 page errors, no scroll/off-screen buttons on the 10 changed rounds and all 4 mode screens; reveal and shuffle checked by script. Not tested: real iPad/iPhone.

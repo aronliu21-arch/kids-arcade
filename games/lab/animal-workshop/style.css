@@ -638,7 +638,56 @@ body.aw-fit .board.animal-shelf .animal-option { max-width: calc(20% - 7px); }
 @keyframes aw-reveal { 50% { transform: scale(1.08); box-shadow: 0 0 18px #f2b705; } }
 @media (prefers-reduced-motion: reduce) { #parts button.reveal { animation: none; } }
 /* Pattern rounds: the whole sequence is shown on the board. */
-#pattern-strip { position: absolute; left: 50%; top: 18%; translate: -50% 0; display: flex; gap: 2%; align-items: center; padding: 8px 14px; border-radius: 18px; background: #fff8e8e6; box-shadow: 0 4px 10px #48280e40; z-index: 5; }
+#pattern-strip { position: absolute; left: 68%; top: 3%; translate: -50% 0; display: flex; gap: 4px; align-items: center; padding: 4px 12px; max-width: 64%; border-radius: 18px; background: #fff8e8e6; box-shadow: 0 4px 10px #48280e40; z-index: 5; }
 #pattern-strip[hidden] { display: none; }
-#pattern-strip img { height: clamp(44px, 12vh, 96px); width: auto; }
-#pattern-strip b { font-size: clamp(2rem, 8vh, 4rem); color: #b4601a; min-width: 1.2em; text-align: center; animation: aw-reveal 1.2s ease-in-out infinite; }
+#pattern-strip img { height: clamp(22px, 7.5vmin, 64px); width: auto; }
+#pattern-strip b.eq { font-size: clamp(1.1rem, 5vmin, 2.6rem); color: #4a2a10; animation: none; min-width: 0; }
+#pattern-strip b { font-size: clamp(1.3rem, 6vmin, 3.2rem); color: #b4601a; min-width: 1.2em; text-align: center; animation: aw-reveal 1.2s ease-in-out infinite; }
+
+/* ---------- v2.1: mini-games inside the scene ---------- */
+#stage { position: absolute; inset: 0; z-index: 4; pointer-events: none; }
+.aw-station { position: absolute; top: 27%; height: 68%; width: 20%; translate: -50% 0; pointer-events: auto; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3%; padding: 3% 2%; min-height: 0; border: 3px solid #ae7a47; border-radius: 16px; background: #fff8e8e0; box-shadow: 0 6px 12px #48280e50; overflow: hidden; }
+.aw-station:active { scale: .96; }
+.aw-station.reveal { outline: 4px solid #f2b705; outline-offset: 2px; animation: aw-reveal 1s ease-in-out infinite; }
+.aw-station.won { outline: 5px solid #4caf50; box-shadow: 0 0 22px #8be08b; }
+.aw-station:disabled { opacity: 1; cursor: default; }
+.aw-num { font-size: clamp(1.1rem, 6vmin, 3rem); line-height: 1; color: #7a3b10; }
+.aw-frame { display: grid; grid-template-columns: repeat(5, 1fr); gap: 2px; width: 92%; min-height: 0; }
+.aw-frame img { width: 100%; aspect-ratio: 1; object-fit: contain; transition: scale .15s, filter .15s; }
+.aw-frame img.new-ten { grid-column-start: 1; margin-top: 4px; }
+.aw-frame img.lit { scale: 1.25; filter: drop-shadow(0 0 5px #ffd43b) brightness(1.15); }
+.aw-frame.dense { width: 78%; }
+.aw-icons { display: flex; justify-content: center; align-items: flex-end; height: 100%; width: 100%; }
+.aw-icons img { height: calc(55% * var(--s, 1)); max-height: 100%; max-width: 100%; object-fit: contain; }
+.aw-stone { scale: 1.6; background: #9a9a92 !important; }
+.aw-log { scale: 2.2; }
+.aw-emoji { font-size: clamp(1.6rem, 8vmin, 3.6rem); }
+.aw-tapfox { position: absolute; left: 4%; top: 30%; width: 26%; height: 50%; pointer-events: auto; background: transparent; border: 0; box-shadow: none; }
+#animal.aw-peek { animation: aw-peek 2.4s ease-in-out infinite; }
+@keyframes aw-peek { 0% { translate: -60% 0; rotate: 0deg; } 18% { translate: 0 0; } 30% { rotate: -6deg; } 42% { rotate: 6deg; } 54%, 100% { rotate: 0deg; translate: 0 0; } }
+#animal.aw-shiver { animation: aw-shiver .25s linear 6; }
+@keyframes aw-shiver { 50% { translate: 4px 0; } }
+.aw-fx { position: absolute; inset: 0; pointer-events: none; overflow: hidden; }
+.aw-fx img { position: absolute; left: var(--x); top: -12%; width: 7%; animation: aw-fall 3.4s linear var(--d) infinite; opacity: 0; }
+.aw-fx-wind img { top: calc(10% + var(--d) * 30); left: -10%; animation: aw-blow 1.6s ease-in var(--d) infinite; }
+.aw-fx-lights img, .aw-fx-lanterns img { top: calc(6% + var(--d) * 12); width: 5%; animation: aw-twinkle 1.8s ease-in-out var(--d) infinite; }
+@keyframes aw-fall { 10% { opacity: 1; } to { top: 105%; rotate: 220deg; opacity: 1; } }
+@keyframes aw-blow { 10% { opacity: 1; } to { left: 110%; rotate: 540deg; opacity: 1; translate: 0 30px; } }
+@keyframes aw-twinkle { 0%, 100% { opacity: .2; scale: .7; } 50% { opacity: 1; scale: 1.15; } }
+@media (prefers-reduced-motion: reduce) { #animal.aw-peek, #animal.aw-shiver, .aw-fx img, .aw-station.reveal { animation: none; } .aw-fx img { opacity: 1; } }
+.aw-station { width: 21%; }
+/* Upright phone: a square board, animal up top, three wide cards across the bottom. */
+@media (max-aspect-ratio: 4/5) {
+  .board:has(.aw-station) { aspect-ratio: 1; background-size: cover; }
+  .board:has(.aw-station) #animal { top: 42%; width: 27%; }
+  .aw-station { top: 44%; height: 53%; width: 30%; }
+  .aw-station:nth-child(1) { left: 17.5% !important; }
+  .aw-station:nth-child(2) { left: 50% !important; }
+  .aw-station:nth-child(3) { left: 82.5% !important; }
+  #pattern-strip { left: 64%; top: 15%; max-width: 70%; }
+}
+
+/* v2.1 building helper */
+.fox.aw-ghost { position: absolute; transform: translate(-50%, -100%); filter: grayscale(1) brightness(1.25); opacity: .38; pointer-events: none; z-index: 1; }
+.fox.aw-ghost * { animation: none !important; }
+.aw-hand { position: fixed; z-index: 50; font-size: 44px; translate: -20% -10%; pointer-events: none; filter: drop-shadow(0 3px 4px #0006); }
