@@ -185,6 +185,10 @@ button:disabled { cursor: default; opacity: .56; }
 #parts .picture-choice { width: clamp(70px, 22vw, 100px); min-height: 64px; align-items: center; }
 .picture-choice .choice-picture { font-size: clamp(1.25rem, 4vw, 1.9rem); white-space: nowrap; }
 .blue-ribbon { filter: hue-rotate(218deg); }
+.choice-picture.icons { display: flex; flex-wrap: wrap; justify-content: center; align-items: flex-end; gap: 1px; max-width: 92px; white-space: normal; }
+.choice-picture.icons img { display: block; height: calc(clamp(40px, 12vw, 52px) * var(--s, 1)); width: auto; max-width: 90px; object-fit: contain; }
+.choice-picture.icons.many { flex-wrap: nowrap; align-items: center; }
+.choice-picture.icons.many img { width: calc(min(88px, 22vw) / max(var(--n), 3)); height: auto; max-height: 34px; object-fit: contain; }
 .choice-picture.art img { display: block; width: clamp(44px, 13vw, 64px); height: clamp(44px, 13vw, 64px); object-fit: contain; }
 
 .fox.mixed .paws i { background: var(--grain), var(--part-paint); }
@@ -465,6 +469,8 @@ body.aw-fit .tray { margin-top: 8px; padding: 8px 10px; }
   body.aw-fit button { min-height: 40px; padding: .3rem .55rem; }
   body.aw-fit #parts .picture-choice { min-height: 48px; width: 76px; }
   body.aw-fit .choice-picture.art img { width: 40px; height: 40px; }
+  body.aw-fit .choice-picture.icons img { height: calc(34px * var(--s, 1)); }
+  body.aw-fit .choice-picture.icons.many img { width: calc(70px / max(var(--n), 3)); max-height: 30px; }
 }
 
 /* Workshop shelf: the animal cards sit in the board, so the board grows to fit them instead of keeping its shape. */

@@ -41,4 +41,4 @@ If a game is claimed by another AI today, do something else or ask the user. Two
 
 - Dino Adventure v2.4: physical iPad touch, Mandarin audio and separate AI review pending.
 
-- Animal Workshop v1.8: felt art done for Stories 2-3 (backdrops, snacks, story pictures). Still emoji: the counting/size mini-game pictures in story.js (acorns, tree holes, stars, trees, hurdles, medals, water). Calls for squirrel/panda/goat/owl/giraffe/elephant are synthesized. Petting by touch-drag and the pitched calls need a real iPad/iPhone check.
+- Animal Workshop v1.9: all story art is felt now (mini-game icons from ChatGPT). Calls for squirrel/panda/goat/owl/giraffe/elephant are synthesized. Petting by touch-drag and the pitched calls need a real iPad/iPhone check.

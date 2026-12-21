@@ -108,7 +108,23 @@ function choices(options, onChoose) {
       tile.setAttribute('aria-hidden', 'true');
       button.prepend(tile);
     }
-    if (option.art) {
+    if (option.icons) {
+      // Felt art for the counting / size / pattern mini-games: [src, count, scale]. Falls back to the emoji if a file is missing.
+      const picture = document.createElement('span');
+      const [src, count = 1, scale = 1] = option.icons;
+      picture.className = 'choice-picture icons' + (count > 1 ? ' many' : '');
+      picture.style.setProperty('--s', scale);
+      picture.style.setProperty('--n', count);
+      picture.setAttribute('aria-hidden', 'true');
+      for (let n = 0; n < count; n++) {
+        const img = document.createElement('img');
+        img.alt = ''; img.draggable = false; img.src = src;
+        img.onerror = () => { picture.className = 'choice-picture'; picture.style.fontSize = scale + 'em'; picture.textContent = option.picture || ''; };
+        picture.append(img);
+      }
+      button.prepend(picture);
+      button.setAttribute('aria-label', option.label);
+    } else if (option.art) {
       // Gemini art goes in story-items/<id>.png; until then the .svg placeholder shows.
       const picture = document.createElement('span');
       picture.className = 'choice-picture art';
@@ -285,7 +301,7 @@ function activity(index) {
   const options = round.shapes
     ? round.shapes.map(shape => ({ label: shape + '石頭', shape, color: '灰色', shapeOnly: true }))
     : round.choices.map((label, n) => ({
-      label, pictureOnly: true, picture: round.pictures?.[n] || { 紅番茄: '🍅', 地瓜: '🍠', 胡蘿蔔: '🥕', 石頭: '🪨', 樹枝: '🪵', 樹葉: '🍃', 小花: '🌼' }[label],
+      label, pictureOnly: true, icons: round.icons?.[n], picture: round.pictures?.[n] || { 紅番茄: '🍅', 地瓜: '🍠', 胡蘿蔔: '🥕', 石頭: '🪨', 樹枝: '🪵', 樹葉: '🍃', 小花: '🌼' }[label],
       size: { 短木頭: 'short', 中等木頭: 'medium', 長木頭: 'long', 短竹子: 'short', 中等竹子: 'medium', 長竹子: 'long' }[label] }));
   choices(options, (picked, button) => {
     if (picked !== round.answer) {
@@ -306,7 +322,7 @@ function activity(index) {
     if (index + 1 < chapter.rounds.length) activity(index + 1);
     else discover();
   });
-  if (round.scales) [...parts.children].forEach((b, n) => { const pic = b.querySelector('.choice-picture'); if (pic) pic.style.fontSize = round.scales[n] + 'em'; });
+  if (round.scales && !round.icons) [...parts.children].forEach((b, n) => { const pic = b.querySelector('.choice-picture'); if (pic) pic.style.fontSize = round.scales[n] + 'em'; });
   if (/竹子/.test(round.choices?.join() || '')) parts.querySelectorAll('.log').forEach(log => log.classList.add('bamboo'));
 }
 

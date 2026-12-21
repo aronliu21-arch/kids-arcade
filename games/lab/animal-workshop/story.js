@@ -52,8 +52,8 @@ const story = {
     {
       name: '松鼠', style: 'squirrel-look', art: 'snow-forest', clueArt: 'snow-forest',
       play: '數橡果', rounds: [
-        { cue: '松鼠要找三顆橡果。我們一起數：一、二、三。哪一堆剛好有三顆？', choices: ['兩顆橡果', '三顆橡果', '一顆橡果'], pictures: ['🌰🌰', '🌰🌰🌰', '🌰'], answer: 1 },
-        { cue: '橡果要藏進最大的樹洞。哪一個樹洞最大？', choices: ['小樹洞', '大樹洞', '中樹洞'], pictures: ['🕳️', '🕳️', '🕳️'], scales: [.7, 1.6, 1.1], answer: 1 }
+        { cue: '松鼠要找三顆橡果。我們一起數：一、二、三。哪一堆剛好有三顆？', choices: ['兩顆橡果', '三顆橡果', '一顆橡果'], icons: [['home-items/acorn.png', 2], ['home-items/acorn.png', 3], ['home-items/acorn.png', 1]], pictures: ['🌰🌰', '🌰🌰🌰', '🌰'], answer: 1 },
+        { cue: '橡果要藏進最大的樹洞。哪一個樹洞最大？', choices: ['小樹洞', '大樹洞', '中樹洞'], icons: [['story-items/tree-hole.png', 1, .7], ['story-items/tree-hole.png', 1, 1.6], ['story-items/tree-hole.png', 1, 1.1]], pictures: ['🕳️', '🕳️', '🕳️'], scales: [.7, 1.6, 1.1], answer: 1 }
       ],
       question: '橡果一顆接一顆，排成一條小路。小路通到哪裡？',
       answers: ['綠綠的竹林', '小樹洞', '小河邊'], correct: 0,
@@ -62,7 +62,7 @@ const story = {
     {
       name: '熊貓', style: 'panda-look', art: 'bamboo', clueArt: 'bamboo',
       play: '熊貓吃竹子', rounds: [
-        { cue: '竹子、橡果、竹子、橡果……下一個是什麼？', choices: ['竹子', '橡果', '雪花'], pictures: ['🎋', '🌰', '❄️'], answer: 0 },
+        { cue: '竹子、橡果、竹子、橡果……下一個是什麼？', choices: ['竹子', '橡果', '雪花'], icons: [['home-items/bamboo.png'], ['home-items/acorn.png'], ['story-items/snowflake.png']], pictures: ['🎋', '🌰', '❄️'], answer: 0 },
         { cue: '熊貓肚子好餓，想吃最長的竹子。哪一根最長？', choices: ['短竹子', '長竹子', '中等竹子'], answer: 1 }
       ],
       question: '雪地上的小腳印，往哪裡走？',
@@ -82,8 +82,8 @@ const story = {
     {
       name: '貓頭鷹', style: 'owl-look', art: 'night-forest', clueArt: 'night-forest',
       play: '貓頭鷹夜裡找', rounds: [
-        { cue: '晚上黑黑的，貓頭鷹的大眼睛看得好清楚。哪一堆剛好有四顆星星？我們一起數：一、二、三、四。', choices: ['三顆星星', '四顆星星', '兩顆星星'], pictures: ['⭐⭐⭐', '⭐⭐⭐⭐', '⭐⭐'], answer: 1 },
-        { cue: '貓頭鷹要停在最高的樹上，看得最遠。哪一棵樹最高？', choices: ['中等的樹', '矮矮的樹', '最高的樹'], pictures: ['🌲', '🌲', '🌲'], scales: [1.1, .7, 1.7], answer: 2 }
+        { cue: '晚上黑黑的，貓頭鷹的大眼睛看得好清楚。哪一堆剛好有四顆星星？我們一起數：一、二、三、四。', choices: ['三顆星星', '四顆星星', '兩顆星星'], icons: [['story-items/sky-star.png', 3], ['story-items/sky-star.png', 4], ['story-items/sky-star.png', 2]], pictures: ['⭐⭐⭐', '⭐⭐⭐⭐', '⭐⭐'], answer: 1 },
+        { cue: '貓頭鷹要停在最高的樹上，看得最遠。哪一棵樹最高？', choices: ['中等的樹', '矮矮的樹', '最高的樹'], icons: [['story-items/tree.png', 1, 1.1], ['story-items/tree.png', 1, .7], ['story-items/tree.png', 1, 1.7]], pictures: ['🌲', '🌲', '🌲'], scales: [1.1, .7, 1.7], answer: 2 }
       ],
       question: '那個影子好高好高，脖子長長的。是誰呢？',
       answers: ['長頸鹿', '小兔子', '松鼠'], correct: 0,
@@ -93,7 +93,7 @@ const story = {
       name: '長頸鹿', style: 'giraffe-look', art: 'sports-field', clueArt: 'tall-tree',
       play: '長頸鹿跳欄', rounds: [
         { cue: '跳高架是長方形的，有四個角，兩邊長、兩邊短。找一找長方形！', shapes: ['圓形', '長方形', '三角形'], answer: 1, hint: '哪一塊像一扇躺著的門？' },
-        { cue: '長頸鹿要跳過兩個欄架。哪一排剛好有兩個？', choices: ['一個欄架', '兩個欄架', '三個欄架'], pictures: ['🚧', '🚧🚧', '🚧🚧🚧'], answer: 1 }
+        { cue: '長頸鹿要跳過兩個欄架。哪一排剛好有兩個？', choices: ['一個欄架', '兩個欄架', '三個欄架'], icons: [['story-items/hurdle.png', 1], ['story-items/hurdle.png', 2], ['story-items/hurdle.png', 3]], pictures: ['🚧', '🚧🚧', '🚧🚧🚧'], answer: 1 }
       ],
       question: '獎牌髒髒的，沾滿了泥巴。要用什麼洗乾淨？',
       answers: ['清清的水', '沙子', '泥巴'], correct: 0,
@@ -102,8 +102,8 @@ const story = {
     {
       name: '大象', style: 'elephant-look', art: 'river-field', clueArt: 'river-field',
       play: '大象噴水', rounds: [
-        { cue: '金牌、銀牌、金牌、銀牌……下一面是什麼？', choices: ['金牌', '銀牌', '銅牌'], pictures: ['🥇', '🥈', '🥉'], answer: 0 },
-        { cue: '大象要吸好多水。哪一桶的水最多？', choices: ['一點點水', '滿滿的水', '半桶水'], pictures: ['💧', '💧💧💧', '💧💧'], answer: 1 }
+        { cue: '金牌、銀牌、金牌、銀牌……下一面是什麼？', choices: ['金牌', '銀牌', '銅牌'], icons: [['story-items/medal-gold.png'], ['story-items/medal-silver.png'], ['story-items/medal-bronze.png']], pictures: ['🥇', '🥈', '🥉'], answer: 0 },
+        { cue: '大象要吸好多水。哪一桶的水最多？', choices: ['一點點水', '滿滿的水', '半桶水'], icons: [['story-items/bucket-little.png'], ['story-items/bucket-full.png'], ['story-items/bucket-half.png']], pictures: ['💧', '💧💧💧', '💧💧'], answer: 1 }
       ],
       question: '大象用什麼噴水，洗乾淨獎牌？',
       answers: ['長長的鼻子', '大大的耳朵', '短短的尾巴'], correct: 0,
