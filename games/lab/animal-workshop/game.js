@@ -81,6 +81,7 @@ function scene(title, message, clip, aloud = true) {
   voice.pause();
   step.textContent = title;
   hint.textContent = message;
+  document.querySelector('#pattern-strip').hidden = true;
   currentClip = clip;
   if (aloud) speak(clip);
 }
@@ -112,7 +113,7 @@ function choices(options, onChoose) {
       // Felt art for the counting / size / pattern mini-games: [src, count, scale]. Falls back to the emoji if a file is missing.
       const picture = document.createElement('span');
       const [src, count = 1, scale = 1] = option.icons;
-      picture.className = 'choice-picture icons' + (count > 1 ? ' many' : '');
+      picture.className = 'choice-picture icons' + (count > 1 || option.icons[3] ? ' many' : '');
       picture.style.setProperty('--s', scale);
       picture.style.setProperty('--n', count);
       picture.setAttribute('aria-hidden', 'true');
@@ -170,6 +171,21 @@ function choices(options, onChoose) {
 
 function next(label, action) {
   choices([{ label }], action);
+}
+
+// Shuffle answer positions; returns [shuffled options, map from shown index to original index].
+function shuffled(options) {
+  const order = options.map((_, n) => n);
+  for (let n = order.length - 1; n > 0; n--) { const k = Math.floor(Math.random() * (n + 1)); [order[n], order[k]] = [order[k], order[n]]; }
+  return [order.map(n => options[n]), order];
+}
+// Two tries, then show the right answer: it glows and Milo taps it himself.
+function revealAnswer(shownIndex) {
+  const button = parts.children[shownIndex];
+  if (button) button.classList.add('reveal');
+}
+function logAnswer(q, qid, given, expected, correct, tryNo) {
+  try { window.KA?.answer({ q, qid, given, expected, correct, tryNo, topic: 'story' }); } catch {}
 }
 
 function incorrect(button, message) {
@@ -301,10 +317,22 @@ function activity(index) {
   const options = round.shapes
     ? round.shapes.map(shape => ({ label: shape + '石頭', shape, color: '灰色', shapeOnly: true }))
     : round.choices.map((label, n) => ({
-      label, pictureOnly: true, icons: round.icons?.[n], picture: round.pictures?.[n] || { 紅番茄: '🍅', 地瓜: '🍠', 胡蘿蔔: '🥕', 石頭: '🪨', 樹枝: '🪵', 樹葉: '🍃', 小花: '🌼' }[label],
+      label, pictureOnly: true, icons: round.icons?.[n] && (round.icons.some(i => i[1] > 1) ? [round.icons[n][0], round.icons[n][1] || 1, round.icons[n][2] || 1, true] : round.icons[n]), picture: round.pictures?.[n] || { 紅番茄: '🍅', 地瓜: '🍠', 胡蘿蔔: '🥕', 石頭: '🪨', 樹枝: '🪵', 樹葉: '🍃', 小花: '🌼' }[label],
       size: { 短木頭: 'short', 中等木頭: 'medium', 長木頭: 'long', 短竹子: 'short', 中等竹子: 'medium', 長竹子: 'long' }[label] }));
-  choices(options, (picked, button) => {
+  if (round.sequence) {
+    const strip = document.querySelector('#pattern-strip');
+    strip.replaceChildren(...round.sequence.map(src => { const i = document.createElement('img'); i.src = src; i.alt = ''; return i; }), Object.assign(document.createElement('b'), { textContent: '?' }));
+    strip.hidden = false;
+  }
+  const [shown, order] = shuffled(options);
+  let misses = 0;
+  const qid = 'aw-' + chapterIndex + '-play-' + index;
+  choices(shown, (shownPick, button) => {
+    const picked = order[shownPick];
+    logAnswer(round.cue, qid, options[picked].label, options[round.answer].label, picked === round.answer, misses + 1);
     if (picked !== round.answer) {
+      misses++;
+      if (misses >= 2) revealAnswer(order.indexOf(round.answer));
       if (round.hint) { hint.textContent = '再試一次！' + round.hint; speak(chapterIndex + '-hint-' + index); button.animate([{ opacity: .55 }, { opacity: 1 }], { duration: 350 }); }
       else incorrect(button, round.cue);
       return;
@@ -353,10 +381,17 @@ function question(index = 0) {
   scene((chapterIndex < 3 ? '森林小問題　' : '動物小問題　') + (index + 1) + '／' + prompts.length, prompt.cue, clip);
   const illustrations = discoveries[chapterIndex].answers?.[index];
   const pictures = discoveries[chapterIndex].pictures?.[index];
-  choices(prompt.options.map((label, answer) => ({
+  const qOptions = prompt.options.map((label, answer) => ({
     label, art: illustrations?.[answer], picture: pictures?.[answer], pictureOnly: true
-  })), picked => {
+  }));
+  const [qShown, qOrder] = shuffled(qOptions);
+  let qMisses = 0;
+  choices(qShown, shownPick => {
+    const picked = qOrder[shownPick];
+    logAnswer(prompt.cue, 'aw-' + chapterIndex + '-quiz-' + index, prompt.options[picked], prompt.options[prompt.answer], picked === prompt.answer, qMisses + 1);
     if (picked !== prompt.answer) {
+      qMisses++;
+      if (qMisses >= 2) revealAnswer(qOrder.indexOf(prompt.answer));
       hint.textContent = discoveries[chapterIndex].hints[index];
       speak('work-clue-' + chapterIndex + '-' + index);
       props.classList.remove('clue-pulse');

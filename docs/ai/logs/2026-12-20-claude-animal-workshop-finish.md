@@ -3,3 +3,6 @@
 - Request: ChatGPT makes the remaining art and tests the game; implement its feedback.
 - v1.9: 8 ChatGPT felt icons (one magenta sheet, cut by connected components, no hole fill so medal ribbons stay open); icons wired into the 8 counting/size/pattern rounds with emoji fallback.
 - Tests: headless Chromium, 4 sizes, 0 errors, all fit.
+
+- ChatGPT playtest (its own cloud browser + repo; I declined its request to use the user's Chrome): 10 items. Built in v2.0: shuffle, two-tries reveal, pattern strip, equal-size counting, tracker.js, 48 px targets. Deferred (design changes, need the user): see OPEN_ITEMS.
+- Trap: index.html loads every file with ?v=wsNN; bump it whenever a .js/.css changes.

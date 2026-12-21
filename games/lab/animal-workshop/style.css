@@ -14,7 +14,7 @@ header { display: flex; gap: 14px; justify-content: space-between; align-items: 
 h1, h2, p { margin: 0; }
 h1 { font: bold clamp(1.5rem, 4vw, 2.8rem)/1.05 Georgia, serif; letter-spacing: -.035em; }
 h2 { font-size: 1.14rem; }
-button { font: inherit; font-weight: bold; color: inherit; border: 1px solid #ae7a47; border-radius: 12px; background: var(--grain), linear-gradient(#f8deb0, #e5b777); padding: .45rem .8rem; min-height: 44px; cursor: pointer; box-shadow: 0 3px 5px #48280e30; }
+button { font: inherit; font-weight: bold; color: inherit; border: 1px solid #ae7a47; border-radius: 12px; background: var(--grain), linear-gradient(#f8deb0, #e5b777); padding: .45rem .8rem; min-height: 48px; cursor: pointer; box-shadow: 0 3px 5px #48280e30; }
 button:hover:not(:disabled) { filter: brightness(1.08); }
 button:focus-visible { outline: 3px solid #1e402a; outline-offset: 3px; }
 button:disabled { cursor: default; opacity: .56; }
@@ -187,8 +187,14 @@ button:disabled { cursor: default; opacity: .56; }
 .blue-ribbon { filter: hue-rotate(218deg); }
 .choice-picture.icons { display: flex; flex-wrap: wrap; justify-content: center; align-items: flex-end; gap: 1px; max-width: 92px; white-space: normal; }
 .choice-picture.icons img { display: block; height: calc(clamp(40px, 12vw, 52px) * var(--s, 1)); width: auto; max-width: 90px; object-fit: contain; }
-.choice-picture.icons.many { flex-wrap: nowrap; align-items: center; }
-.choice-picture.icons.many img { width: calc(min(88px, 22vw) / max(var(--n), 3)); height: auto; max-height: 34px; object-fit: contain; }
+.choice-picture.icons.many { flex-wrap: nowrap; align-items: center; max-width: none; }
+#parts .picture-choice:has(.icons.many) { width: auto; min-width: clamp(70px, 22vw, 100px); }
+@media (max-width: 520px) {
+  .choice-picture.icons.many { flex-wrap: wrap; max-width: 84px; }
+  #parts .picture-choice:has(.icons.many) { width: clamp(70px, 22vw, 100px); }
+}
+/* Counting: every item the same size, so 4 stars are never smaller than 3. */
+.choice-picture.icons.many img { height: 28px; width: auto; max-width: 36px; object-fit: contain; }
 .choice-picture.art img { display: block; width: clamp(44px, 13vw, 64px); height: clamp(44px, 13vw, 64px); object-fit: contain; }
 
 .fox.mixed .paws i { background: var(--grain), var(--part-paint); }
@@ -453,7 +459,7 @@ body.aw-fit header, body.aw-fit .modes { margin-bottom: 8px; }
 body.aw-fit .board { min-height: 0; margin-inline: auto; }
 body.aw-fit .tray { margin-top: 8px; padding: 8px 10px; }
 @media (max-width: 600px), (max-height: 520px) {
-  body.aw-fit .modes button, body.aw-fit .hp-listen { font-size: 0; gap: 0; padding: .3rem; min-width: 44px; }
+  body.aw-fit .modes button, body.aw-fit .hp-listen { font-size: 0; gap: 0; padding: .3rem; min-width: 48px; }
   body.aw-fit .modes button::before { width: 34px; height: 34px; }
   body.aw-fit h1 { font-size: 1.3rem; }
 }
@@ -466,11 +472,11 @@ body.aw-fit .tray { margin-top: 8px; padding: 8px 10px; }
   body.aw-fit .board { grid-area: board; }
   body.aw-fit .tray { grid-area: tray; margin-top: 4px; padding: 4px 8px; flex-wrap: nowrap; }
   body.aw-fit .tray #hint { font-size: .9rem; line-height: 1.3; }
-  body.aw-fit button { min-height: 40px; padding: .3rem .55rem; }
+  body.aw-fit button { min-height: 48px; padding: .3rem .55rem; }
   body.aw-fit #parts .picture-choice { min-height: 48px; width: 76px; }
   body.aw-fit .choice-picture.art img { width: 40px; height: 40px; }
   body.aw-fit .choice-picture.icons img { height: calc(34px * var(--s, 1)); }
-  body.aw-fit .choice-picture.icons.many img { width: calc(70px / max(var(--n), 3)); max-height: 30px; }
+  body.aw-fit .choice-picture.icons.many img { height: 19px; max-width: 21px; }
 }
 
 /* Workshop shelf: the animal cards sit in the board, so the board grows to fit them instead of keeping its shape. */
@@ -626,3 +632,13 @@ body.aw-fit .board.animal-shelf .animal-option { max-width: calc(20% - 7px); }
 .board.aw-art[data-story-art="tall-tree"] { background-image: url('story-art/tall-tree.jpg'); background-size: cover; background-position: center; background-repeat: no-repeat; animation: none; }
 .board.aw-art[data-story-art="river-field"] { background-image: url('story-art/river-field.jpg'); background-size: cover; background-position: center; background-repeat: no-repeat; animation: none; }
 .board.aw-art[data-story-art="podium"] { background-image: url('story-art/podium.jpg'); background-size: cover; background-position: center; background-repeat: no-repeat; animation: none; }
+
+/* v2.0: two tries, then the right answer glows for Milo to tap. */
+#parts button.reveal { outline: 4px solid #f2b705; outline-offset: 2px; animation: aw-reveal 1s ease-in-out infinite; }
+@keyframes aw-reveal { 50% { transform: scale(1.08); box-shadow: 0 0 18px #f2b705; } }
+@media (prefers-reduced-motion: reduce) { #parts button.reveal { animation: none; } }
+/* Pattern rounds: the whole sequence is shown on the board. */
+#pattern-strip { position: absolute; left: 50%; top: 18%; translate: -50% 0; display: flex; gap: 2%; align-items: center; padding: 8px 14px; border-radius: 18px; background: #fff8e8e6; box-shadow: 0 4px 10px #48280e40; z-index: 5; }
+#pattern-strip[hidden] { display: none; }
+#pattern-strip img { height: clamp(44px, 12vh, 96px); width: auto; }
+#pattern-strip b { font-size: clamp(2rem, 8vh, 4rem); color: #b4601a; min-width: 1.2em; text-align: center; animation: aw-reveal 1.2s ease-in-out infinite; }

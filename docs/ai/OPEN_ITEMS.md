@@ -41,4 +41,4 @@ If a game is claimed by another AI today, do something else or ask the user. Two
 
 - Dino Adventure v2.4: physical iPad touch, Mandarin audio and separate AI review pending.
 
-- Animal Workshop v1.9: all story art is felt now (mini-game icons from ChatGPT). Calls for squirrel/panda/goat/owl/giraffe/elephant are synthesized. Petting by touch-drag and the pitched calls need a real iPad/iPhone check.
+- Animal Workshop v2.0: ChatGPT-review ideas not built yet (need the user's OK): short animated opening instead of a paragraph; mini-games played in the scene (elephant drinks from the bucket, giraffe jumps hurdles, tap stars to count aloud); workbench silhouette + first-piece demo; a free starter fox so 組裝動物/動物家園 aren't empty on a new save; fewer home buttons (4 main + more) and a bigger animal; mid-activity save; harder rounds (addition to 5, counting to 6). All story art is felt now (mini-game icons from ChatGPT). Calls for squirrel/panda/goat/owl/giraffe/elephant are synthesized. Petting by touch-drag and the pitched calls need a real iPad/iPhone check.

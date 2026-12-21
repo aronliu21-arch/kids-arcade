@@ -63,7 +63,7 @@ body.hp-homes .tray #hint { font-size: .9rem; line-height: 1.3; display: -webkit
 }
 /* Small screens: icon-only tabs. */
 @media (max-width: 600px), (max-height: 520px) {
-  body.hp-homes .modes button, body.hp-homes .hp-listen { font-size: 0; gap: 0; padding: .3rem; min-width: 44px; }
+  body.hp-homes .modes button, body.hp-homes .hp-listen { font-size: 0; gap: 0; padding: .3rem; min-width: 48px; }
   body.hp-homes .modes button::before { width: 34px; height: 34px; }
   body.hp-homes .mode-options { gap: 5px; flex-wrap: nowrap; }
   body.hp-homes .hp-habitat-tab { min-width: 50px; font-size: .8rem; }

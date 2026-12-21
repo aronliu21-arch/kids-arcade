@@ -3,6 +3,10 @@
 Format: `YYYY-MM-DD | AI | game (folder) | version | what changed | tested how`
 Entries before 2026-12-08 are a rough reconstruction from Claude chat summaries; the current versions are in GAMES.md and the exact history is in `git log`.
 
+## 2026-12-20 · Milo's Animal Workshop v2.0 · Claude
+- From a ChatGPT playtest of v1.9: story answers (mini-game rounds 2-9 and the clue questions) are shuffled each time; two wrong tries make the right answer glow so Milo taps it himself (house rule "two tries, then reveal"); pattern rounds (panda bamboo/acorn, elephant gold/silver) show the whole sequence + "?" on the board; counting pictures are all the same size (4 stars never smaller than 3); every story answer goes to tracker.js (`data-game="animal-workshop"`, `KA.answer`); button min size 44 -> 48 px; script/style cache-busters ws17 -> ws20 (v1.9 had changed files behind the old ws17 tag).
+- Chromium headless at 1280x800, 1180x820, 393x660, 750x340: 0 page errors, no scroll/off-screen buttons on the 10 changed rounds and all 4 mode screens; reveal and shuffle checked by script. Not tested: real iPad/iPhone.
+
 ## 2026-12-20 · Milo's Animal Workshop v1.9 · Claude
 - Felt art for the story mini-games (last emoji in story.js): rounds now carry `icons: [src, count, scale]`; game.js draws the picture count/size from felt PNGs and falls back to the old emoji if a file is missing. Reused acorn, tree-hole, bamboo, sky-star, tree; 8 new ChatGPT felt icons cut from one magenta sheet: story-items/snowflake, hurdle, medal-gold/silver/bronze, bucket-little/half/full.
 - Chromium headless: all 8 changed rounds at 1280x800, 1180x820, 393x660, 750x340: 0 page errors, no scroll, no off-screen button. Not tested: real iPad/iPhone.

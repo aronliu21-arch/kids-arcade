@@ -62,7 +62,7 @@ const story = {
     {
       name: '熊貓', style: 'panda-look', art: 'bamboo', clueArt: 'bamboo',
       play: '熊貓吃竹子', rounds: [
-        { cue: '竹子、橡果、竹子、橡果……下一個是什麼？', choices: ['竹子', '橡果', '雪花'], icons: [['home-items/bamboo.png'], ['home-items/acorn.png'], ['story-items/snowflake.png']], pictures: ['🎋', '🌰', '❄️'], answer: 0 },
+        { cue: '竹子、橡果、竹子、橡果……下一個是什麼？', sequence: ['home-items/bamboo.png', 'home-items/acorn.png', 'home-items/bamboo.png', 'home-items/acorn.png'], choices: ['竹子', '橡果', '雪花'], icons: [['home-items/bamboo.png'], ['home-items/acorn.png'], ['story-items/snowflake.png']], pictures: ['🎋', '🌰', '❄️'], answer: 0 },
         { cue: '熊貓肚子好餓，想吃最長的竹子。哪一根最長？', choices: ['短竹子', '長竹子', '中等竹子'], answer: 1 }
       ],
       question: '雪地上的小腳印，往哪裡走？',
@@ -102,7 +102,7 @@ const story = {
     {
       name: '大象', style: 'elephant-look', art: 'river-field', clueArt: 'river-field',
       play: '大象噴水', rounds: [
-        { cue: '金牌、銀牌、金牌、銀牌……下一面是什麼？', choices: ['金牌', '銀牌', '銅牌'], icons: [['story-items/medal-gold.png'], ['story-items/medal-silver.png'], ['story-items/medal-bronze.png']], pictures: ['🥇', '🥈', '🥉'], answer: 0 },
+        { cue: '金牌、銀牌、金牌、銀牌……下一面是什麼？', sequence: ['story-items/medal-gold.png', 'story-items/medal-silver.png', 'story-items/medal-gold.png', 'story-items/medal-silver.png'], choices: ['金牌', '銀牌', '銅牌'], icons: [['story-items/medal-gold.png'], ['story-items/medal-silver.png'], ['story-items/medal-bronze.png']], pictures: ['🥇', '🥈', '🥉'], answer: 0 },
         { cue: '大象要吸好多水。哪一桶的水最多？', choices: ['一點點水', '滿滿的水', '半桶水'], icons: [['story-items/bucket-little.png'], ['story-items/bucket-full.png'], ['story-items/bucket-half.png']], pictures: ['💧', '💧💧💧', '💧💧'], answer: 1 }
       ],
       question: '大象用什麼噴水，洗乾淨獎牌？',
