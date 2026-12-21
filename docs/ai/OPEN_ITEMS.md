@@ -41,4 +41,4 @@ If a game is claimed by another AI today, do something else or ask the user. Two
 
 - Dino Adventure v2.4: physical iPad touch, Mandarin audio and separate AI review pending.
 
-- Animal Workshop v1.7: all 3 stories done (9 animals + medal ceremony). Story 2 and 3 backgrounds are CSS stand-ins over existing jpgs and the snacks are drawn SVGs: swap in Gemini felt art (snowy forest, bamboo grove, snowy peak/cave, night forest, sports field, tall tree, river, podium; acorn, bamboo, grass, beetle, leaf, watermelon) when Chrome is connected. Calls for squirrel/panda/goat/owl/giraffe/elephant are synthesized. New felt art (home-items/pet, trick, visit, deco-*) not yet added to the Master Game Asset Catalog/Drive. Petting by touch-drag and the pitched animal calls need a real iPad/iPhone check.
+- Animal Workshop v1.8: felt art done for Stories 2-3 (backdrops, snacks, story pictures). Still emoji: the counting/size mini-game pictures in story.js (acorns, tree holes, stars, trees, hurdles, medals, water). Calls for squirrel/panda/goat/owl/giraffe/elephant are synthesized. Petting by touch-drag and the pitched calls need a real iPad/iPhone check.

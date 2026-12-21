@@ -15,6 +15,12 @@ Entries before 2026-12-08 are a rough reconstruction from Claude chat summaries;
 - Introduce character, sound, meaning and animated stroke order before recognition. Add optional tracing, replay, pause, countable apples and two short trail reviews. Preserve saves and track completed demonstrations separately.
 - Chromium simulation covered all 150 characters, 64 trail reviews, 1,258 tracing paths, 11 mini-game introductions and six screen sizes. Physical iPad voice and touch checks remain open.
 
+## 2026-12-20 · Milo's Animal Workshop v1.8 · Claude
+- Gemini felt-art swap for Stories 2 and 3: 9 felt backdrops in `story-art/` (snow-forest, bamboo, snow-peak, snow-cave, night-forest, sports-field, tall-tree, river-field, podium; 1280x720 jpg). game.js preloads `story-art/<name>.jpg` and adds `.aw-art` only when it loads, so the old CSS stand-ins still show if a file is missing.
+- 6 felt snack PNGs in `home-items/` (acorn, bamboo, grass, beetle, leaf, watermelon); `pic()` in homes-play.js tries the PNG first and falls back to the drawn SVG.
+- Story picture answers for chapters 4-9 now use felt art (`answers` ids in workshop-data.js): 25 new `story-items/*.png` cut from 3 magenta Gemini sheets, plus 6 reused (stream, food, ball, bed, sand, mud). A missing PNG falls back to the old emoji. Elephant question now shows trunk / ear / tail.
+- Chromium headless: 0 page errors; every backdrop loads at 1280x800 and 393x660 (background-only change, layout unchanged). Not tested: real iPad/iPhone.
+
 ## 2026-12-20 · Milo's Animal Workshop v1.7 · Claude
 - Session 3 of 3: Story 3 「動物運動會 Sports Day」 after Story 2 (Story 2's finish now offers 「新故事：動物運動會」). 3 chapters: owl 貓頭鷹 (night forest: count 4 stars, tallest tree), giraffe 長頸鹿 (sports field: rectangle hurdle frame, count 2 hurdles), elephant 大象 (river: gold/silver pattern, fullest bucket). Mystery: the medal box is empty except a feather; the owl saw a tall shadow; the giraffe hung the medals in the tallest tree to keep them dry, they got muddy; the elephant washes them with its trunk.
 - Finale: medal ceremony on a podium board, Milo taps each of the 9 friends to hang its medal (each gets its own award, its call and a KAVoice line); saves `medals`, and every home resident then wears a gold medal.

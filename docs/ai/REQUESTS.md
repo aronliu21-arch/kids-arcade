@@ -236,3 +236,4 @@ Append one line per request: `date | AI | game | request | outcome/version`. Dat
 - 2026-12-20 · Dino Adventure · Parent observed unattended progression and wants the game to wait for writing.
 
 - 2026-12-20 · Dino Adventure · Parent requested slower, richer lessons with tracking so Milo can return to his place.
+| 2026-12-20 | Claude | Animal Workshop | Gemini felt-art swap: Story 2-3 backdrops, snacks, story pictures | v1.8 |

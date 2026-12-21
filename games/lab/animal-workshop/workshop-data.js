@@ -215,7 +215,7 @@ const discoveries = [
     "hints": ["大象吸水、噴水，用的是牠身上最長的地方。", "天氣好熱的時候，大大的耳朵搧一搧……"],
     "feedback": "大象的鼻子又長又靈活，可以吸水、噴水，還能拿東西。",
     "pictures": [["🐘", "👂", "〰️"], ["🌬️", "🍽️", "🎩"]],
-    "answers": [["elephant", "ear", "trunk"], ["wind", "../home-items/food", "hat"]]
+    "answers": [["trunk", "ear", "tail"], ["wind", "../home-items/food", "hat"]]
   }
 ];
 
