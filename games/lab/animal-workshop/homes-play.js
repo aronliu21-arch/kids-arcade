@@ -10,7 +10,7 @@
     const img = document.createElement('img');
     img.alt = '';
     img.draggable = false;
-    img.src = ART(id + '.png');
+    const cached = preloaded.get(ART(id + '.png')); img.src = cached?.complete && cached.naturalWidth ? cached.src : ART(id + '.png');
     img.onerror = () => { img.onerror = null; img.src = ART(id + '.svg'); };
     return img;
   }
@@ -27,6 +27,11 @@
     { id: 'visit', label: '朋友來玩' },
     { id: 'house', label: '搬家' }
   ];
+  // Warm both tool pages and landmark artwork before the first home visit.
+  const preloaded = new Map();
+  function warm(src, fallback) { const im = new Image(); if (fallback) im.onerror = () => { im.onerror = null; im.src = fallback; }; im.src = src; preloaded.set(src, im); }
+  for (const id of [...ITEMS.map(x => x.id), 'story', 'brick', 'acorn', 'bamboo', 'grass', 'beetle', 'leaf', 'watermelon']) warm(ART(id + '.png'), ART(id + '.svg'));
+  for (const id of ['forest','grassland','mountain']) warm(id + '.jpg');
   const NEEDS = {
     food: name => name + '肚子餓了！拿東西給牠吃。',
     shower: name => name + '身上髒髒的，幫牠洗澡！',
@@ -61,12 +66,7 @@
     say(lastLine);
   }, true);
   // Recorded story / workshop clips and the shared voice must never talk over each other.
-  const baseSpeak = speak;
-  speak = function (clip) {
-    window.KAVoice?.stop();
-    if (clip.startsWith('work-kav:')) { try { voice.pause(); } catch (e) {} window.KAVoice?.say(clip.slice(9)); return; }
-    baseSpeak(clip);
-  };
+  // game.js owns speech cancellation and the narration gate for all modes.
 
   let ctx;
   function audio() {

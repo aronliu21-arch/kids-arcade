@@ -3,6 +3,12 @@
 Format: `YYYY-MM-DD | AI | game (folder) | version | what changed | tested how`
 Entries before 2026-12-08 are a rough reconstruction from Claude chat summaries; the current versions are in GAMES.md and the exact history is in `git log`.
 
+## 2026-12-22 · Milo's Animal Workshop v2.2 · ChatGPT
+- Hold all game taps while recorded Mandarin, KAVoice narration or an animal-call prompt plays; release on completion or audio failure, visibly pulse the speaker. Story dialogue advances after narration, with picture fallback on failed playback. Keep v2.1 math difficulty.
+- Tap the correct block once and it flies to its animal slot; removed the circle target. Persist assembly drafts, story rounds/quiz and individual medals. Locked animal cards now explain what is needed and highlight Story mode.
+- Math mistakes show concrete groups (addition and removal), then offer a related practice round after a guided answer. Rabbit carrot counting helper and basket feedback; animal taps repeat the current prompt. Preload home tools. No new artwork or asset paths.
+- Syntax checks passed (`node --check`); local Chromium executable is missing its binary, so four viewport/physical voice and touch tests remain pending.
+
 ## 2026-12-20 · Milo's Animal Workshop v2.1 · Claude
 - Opening: the fox peeks out and calls 「洛明！快來幫我！」; tap it (or 幫小狐狸 ▶) for 3 short spoken pages with blowing leaves / twinkling lights (`story.introPages`). Stories 2-3 intros are split into short pages too (snow / medals effect).
 - Mini-games (chapters 2-9) are played in the scene: 3 big station cards on the ground (`#stage`, `.aw-station`; square board + bottom row on upright phones). Tapping a math card lights each picture and says the count; the right card's pictures fly to the animal and it jumps. Two misses = the right card glows.

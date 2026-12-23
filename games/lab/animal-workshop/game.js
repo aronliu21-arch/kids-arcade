@@ -9,15 +9,56 @@ const props = document.querySelector('#props');
 const marker = document.querySelector('#chapter-label');
 const voice = new Audio();
 const animalSound = new Audio();
+// A single narration gate for recorded clips, shared Mandarin speech and animal-call prompts.
+let narrationId = 0, narrationBusy = false, narrationEnd = [], narrationTimer = 0;
+function unlockNarration(id, ok = true) {
+  if (id !== narrationId) return;
+  clearTimeout(narrationTimer); narrationBusy = false;
+  document.body.classList.remove('aw-listening');
+  const pending = narrationEnd.splice(0);
+  pending.forEach(fn => { if (id === narrationId) fn(ok); });
+}
+function beginNarration() {
+  const id = ++narrationId;
+  narrationEnd = []; clearTimeout(narrationTimer);
+  narrationBusy = true; document.body.classList.add('aw-listening');
+  // Fail open if a media device cannot report completion.
+  narrationTimer = setTimeout(() => unlockNarration(id, false), 90000);
+  return id;
+}
+function cancelNarration() {
+  ++narrationId; narrationEnd = []; clearTimeout(narrationTimer);
+  narrationBusy = false; document.body.classList.remove('aw-listening');
+}
+function afterNarration(fn) {
+  if (narrationBusy) narrationEnd.push(fn);
+  else { const id = narrationId; setTimeout(() => { if (id === narrationId) fn(true); }, 0); }
+}
+if (window.KAVoice) {
+  const originalSay = KAVoice.say.bind(KAVoice), originalStop = KAVoice.stop.bind(KAVoice);
+  KAVoice.say = (line, opts = {}) => {
+    voice.pause(); const id = beginNarration();
+    originalSay(line, { ...opts, onEnd: ok => { if (id !== narrationId) return; unlockNarration(id, ok); opts.onEnd?.(ok); } });
+  };
+  KAVoice.stop = () => { originalStop(); cancelNarration(); };
+}
+for (const name of ['pointerdown','pointerup','click','keydown']) {
+  document.addEventListener(name, e => {
+    if (!narrationBusy || !e.target.closest('main')) return;
+    if (name === 'keydown' && !['Enter',' '].includes(e.key)) return;
+    e.preventDefault(); e.stopImmediatePropagation();
+  }, true);
+}
 const animalClips = ['fox', 'rabbit', 'beaver', 'squirrel', 'panda', 'goat', 'owl', 'giraffe', 'elephant'];
 
 function playAnimalSound(species, then) {
   animalSound.pause();
-  animalSound.onended = then || null;
+  const id = then ? beginNarration() : null;
+  const done = () => { if (!then || id !== narrationId) return; animalSound.onended = null; unlockNarration(id); then(); };
+  animalSound.onended = then ? done : null;
+  animalSound.onerror = then ? done : null;
   animalSound.src = 'animal-sounds/' + animalClips[species] + '.wav';
-  animalSound.play().catch(() => {
-    if (then && animalSound.onended === then) then();
-  });
+  animalSound.play().catch(done);
 }
 const colors = { 橘色: '#cf702e', 白色: '#fff1d5', 粉紅色: '#dc8c99', 棕色: '#985c35', 綠色: '#61804c', 黃色: '#e5b449', 米色: '#e2cda6' };
 const shapes = { 三角形: 'triangle', 圓形: 'circle', 橢圓形: 'oval', 長方形: 'rectangle', 半圓形: 'semicircle', 正方形: 'square', 梯形: 'trapezoid' };
@@ -57,12 +98,17 @@ function unrecordedText(clip) {
 }
 
 function speak(clip) {
-  voice.pause();
+  voice.pause(); window.KAVoice?.stop();
+  if (clip.startsWith('work-kav:')) { window.KAVoice?.say(clip.slice(9)); return; }
   if (rewrittenClips[clip]) { window.KAVoice?.say(rewrittenClips[clip]()); return; }
   const tts = unrecordedText(clip);
   if (tts) { window.KAVoice?.say(tts); return; }
   voice.src = (clip.startsWith('work-') ? 'workshop-voice/' : 'story-voice/') + clip + '.wav?v=story-shapes';
-  voice.play().catch(() => {});
+  const id = beginNarration();
+  voice.onended = () => unlockNarration(id);
+  const failed = () => { if (id !== narrationId || !narrationBusy) return; const pending = narrationEnd.slice(); if (hint.textContent && window.KAVoice) { KAVoice.say(hint.textContent); narrationEnd.push(...pending); } else unlockNarration(id, false); };
+  voice.onerror = failed;
+  voice.play().catch(failed);
 }
 
 // Story and workshop modes fit one screen: shrink the board (keeping its shape) until the page no longer scrolls.
@@ -78,9 +124,12 @@ addEventListener('resize', fitStoryBoard);
 
 function scene(title, message, clip, aloud = true) {
   requestAnimationFrame(fitStoryBoard);
+  animal.onclick = null; props.onclick = null;
+  animal.classList.remove('aw-story-touch'); props.classList.remove('aw-story-touch');
   animalSound.pause();
   animalSound.onended = null;
   voice.pause();
+  window.KAVoice?.stop(); cancelNarration();
   step.textContent = title;
   hint.textContent = message;
   document.querySelector('#pattern-strip').hidden = true;
@@ -95,6 +144,7 @@ function choices(options, onChoose) {
   options.forEach((option, index) => {
     const button = document.createElement('button');
     button.disabled = Boolean(option.disabled);
+    if (option.locked) { button.classList.add('aw-locked'); const lock = document.createElement('span'); lock.className = 'aw-lock'; lock.textContent = '🔒'; button.append(lock); }
     if (option.preview) {
       button.classList.add('animal-option');
       if (option.status) button.setAttribute('aria-label', option.label + '，' + option.status);
@@ -173,8 +223,18 @@ function choices(options, onChoose) {
 }
 
 function next(label, action) {
-  choices([{ label }], action);
+  choices([{ label, picture: /組裝/.test(label) ? '🧩' : /家園|森林/.test(label) ? '🏡' : /獎牌/.test(label) ? '🏅' : '▶' }], action);
 }
+function spokenAdvance(action) {
+  next('▶', action);
+  const b = parts.firstElementChild;
+  afterNarration(ok => { if (ok && b?.isConnected && mode === 'story') action(); });
+}
+function touchStoryObject(el, action) {
+  el.classList.add('aw-story-touch');
+  el.onclick = () => { if (!narrationBusy && mode === 'story') action(); };
+}
+
 
 // Shuffle answer positions; returns [shuffled options, map from shown index to original index].
 function shuffled(options) {
@@ -215,6 +275,7 @@ function introduce(aloud = true) {
   marker.textContent = '聽聲音猜動物';
   scene('聽聽看，誰來了？', '聽聲音，再點一隻動物。', 'work-guess-animal', false);
   const book = bookOf(species);
+  let misses = 0;
   const options = story.chapters.slice(book.start, book.end).map(({ name }, n) => ({
     label: name, preview: animalPreview(book.start + n), pictureOnly: true
   }));
@@ -223,11 +284,12 @@ function introduce(aloud = true) {
     const picked = choice === options.length - 1 ? story.chapters.length : book.start + choice;
     if (picked === story.chapters.length) {
       voice.pause();
-      playAnimalSound(species);
+      playAnimalSound(species, () => speak('work-guess-animal'));
       return;
     }
     if (picked !== species) {
       hint.textContent = animalSoundHints[species];
+      if (++misses >= 2) revealAnswer(species - book.start);
       playAnimalSound(species, () => speak('work-guess-hint-' + species));
       return;
     }
@@ -241,13 +303,8 @@ function revealAnimalFact(species) {
   showAnimal(species);
   marker.textContent = '動物小發現';
   scene(chapter.name, animalFacts[species], 'work-animal-fact-' + species);
-  choices([{ label: '繼續探險', picture: '👣' }, { label: '再聽動物聲', picture: '🔊' }], picked => {
-    if (picked === 0) revealEncounter();
-    else {
-      voice.pause();
-      playAnimalSound(species);
-    }
-  });
+  spokenAdvance(revealEncounter);
+  touchStoryObject(animal, revealEncounter);
 }
 
 function revealEncounter() {
@@ -261,14 +318,16 @@ function revealEncounter() {
   board.dataset.storyArt = chapter.art || ['creek', 'garden', 'bridge'][chapterIndex];
   marker.textContent = chapter.name + '　' + (chapterIndex - book.start + 1) + '／' + (book.end - book.start);
   scene('遇見' + chapter.name, encounters[chapterIndex], 'work-encounter-' + chapterIndex);
-  next('和牠一起玩', () => activity(0));
+  spokenAdvance(() => activity(0));
+  touchStoryObject(animal, () => activity(0));
 }
 
 function crossCreek(index) {
+  saved.activity = {chapter:chapterIndex,round:index}; save();
   const round = story.chapters[0].rounds[index];
   const rocks = [['圓形', 58], ['三角形', 72], ['長方形', 86]];
   const restoreFocus = crossing.contains(document.activeElement);
-  let jumped = false;
+  let jumped = false, misses = 0;
   board.dataset.storyArt = 'creek';
   animal.style.top = '59%';
   scene('跳過形狀石頭', round.cue, '0-play-' + index);
@@ -284,6 +343,7 @@ function crossCreek(index) {
       if (jumped) return;
       if (shape !== round.shape) {
         hint.textContent = round.hint;
+        if (++misses >= 2) crossing.children[rocks.findIndex(x => x[0] === round.shape)]?.classList.add('reveal');
         speak('work-rock-hint-' + index);
         stone.animate([{ rotate: '-5deg' }, { rotate: '5deg' }, { rotate: '0deg' }], { duration: 230 });
         return;
@@ -386,22 +446,49 @@ function countUp(card, then) {
   const step = Math.min(160, 2000 / imgs.length);
   imgs.forEach((img, k) => setTimeout(() => img.classList.add('lit'), k * step));
   setTimeout(() => {
+    if (!card.isConnected) return;
     const num = card.querySelector('.aw-num');
     if (num) num.textContent = imgs.length;
     voice.pause();
     window.KAVoice?.say(zhNum(imgs.length));
-    setTimeout(then, 650);
+    afterNarration(() => { if (card.isConnected) then(); });
   }, imgs.length * step + 120);
 }
 
-function activity(index) {
+function relatedMath(round) {
+  const a = round.math === 'sub' ? round.a : Math.max(1, round.a - 1);
+  const b = round.b || 0;
+  const value = round.math === 'add' ? a+b : round.math === 'sub' ? a-Math.max(1,b-1) : a;
+  const actualB = round.math === 'sub' ? Math.max(1,b-1) : b;
+  const cue = round.math === 'count' ? '找一找剛好' + a + '個的那一堆。' : '再想一題，' + a + (round.math === 'add' ? '加' : '減') + actualB + '等於多少？';
+  return {...round,a,b:actualB,values:[Math.max(0,value-1),value,value+1],answer:1,cue};
+}
+function teachMath(round, done) {
+  const strip = document.querySelector('#pattern-strip');
+  const value = round.values[round.answer];
+  const demo = document.createElement('div'); demo.className = 'aw-math-demo';
+  const add = round.math === 'add', sub = round.math === 'sub';
+  const count = add ? round.a + round.b : round.a;
+  const pics = tenFrame(round.src, count); demo.append(pics);
+  const label = document.createElement('strong'); label.textContent = '?'; demo.append(label);
+  strip.querySelector('.aw-math-demo')?.remove(); strip.append(demo);
+  const imgs = [...pics.children];
+  imgs.forEach((img,k) => { if (add && k >= round.a) img.classList.add('aw-added'); if(sub && k >= value) img.classList.add('aw-takeaway'); });
+  const explanation = add ? zhNum(round.a)+'個加上'+zhNum(round.b)+'個，合起來是'+zhNum(value)+'個。' : sub ? '原本有'+zhNum(round.a)+'個，拿走'+zhNum(round.b)+'個，還有'+zhNum(value)+'個。' : '我們一起數，一共有'+zhNum(value)+'個。';
+  hint.textContent = explanation; window.KAVoice?.say(explanation);
+  imgs.forEach((img,k)=>setTimeout(()=>{ if(img.isConnected) img.classList.add('lit'); }, k*100));
+  afterNarration(() => { label.textContent = value; demo.remove(); done(); });
+}
+function activity(index, practice = null) {
+  saved.activity = {chapter:chapterIndex,round:index}; save();
   if (chapterIndex === 0) {
     crossCreek(index);
     return;
   }
   const chapter = story.chapters[chapterIndex];
-  const round = chapter.rounds[index];
-  scene(chapter.play, round.cue, chapterIndex + '-play-' + index);
+  const round = practice || chapter.rounds[index];
+  const clip = practice ? 'work-kav:' + round.cue : chapterIndex + '-play-' + index;
+  scene(chapter.play, round.cue, clip);
   parts.replaceChildren();
   animal.style.left = '17%';
   showEquation(round);
@@ -409,6 +496,7 @@ function activity(index) {
   const [shown, order] = shuffled(options);
   let misses = 0;
   let busy = false;
+  touchStoryObject(animal, () => { if (!busy) speak(clip); });
   const qid = 'aw-' + chapterIndex + '-play-' + index;
   const cards = shown.map((option, k) => {
     const card = document.createElement('button');
@@ -429,7 +517,13 @@ function activity(index) {
         logAnswer(round.cue, qid, options[picked].label, options[round.answer].label, right, misses + 1);
         if (!right) {
           misses++;
-          if (misses >= 2) cards[order.indexOf(round.answer)].classList.add('reveal');
+          if (misses >= 2) {
+            if (round.math) {
+              teachMath(round, () => { if (card.isConnected) cards[order.indexOf(round.answer)].classList.add('reveal'); });
+              return;
+            }
+            cards[order.indexOf(round.answer)].classList.add('reveal');
+          }
           card.animate([{ rotate: '-4deg' }, { rotate: '4deg' }, { rotate: '0deg' }], { duration: 260 });
           const again = round.math ? '再試一次！' + (round.math === 'count' ? '找一找剛好 ' + round.a + ' 個的那一堆。' : '數一數，' + (misses >= 2 ? '發亮的那一堆就是答案，點點看！' : '哪一堆是答案？')) : '再試一次！' + (round.hint || '');
           hint.textContent = again;
@@ -438,7 +532,8 @@ function activity(index) {
         }
         busy = true;
         win(card, k, round, () => {
-          if (index + 1 < chapter.rounds.length) activity(index + 1);
+          if (misses >= 2 && round.math && !practice) activity(index, relatedMath(round));
+          else if (index + 1 < chapter.rounds.length) activity(index + 1);
           else { stage.replaceChildren(); discover(); }
         });
       };
@@ -447,6 +542,12 @@ function activity(index) {
     return card;
   });
   stage.replaceChildren(...cards);
+  if (chapterIndex === 1 && round.math) {
+    const helper = document.createElement('button');
+    helper.className = 'aw-carrot-help'; helper.setAttribute('aria-label','一起數胡蘿蔔'); helper.append(iconImg('story-art/carrot.png'));
+    helper.addEventListener('click', () => { if (!busy) teachMath(round, () => {}); });
+    stage.append(helper);
+  }
 }
 
 // The right answer: the card glows, its pictures hop over to the animal, and the animal jumps for joy.
@@ -459,13 +560,15 @@ function win(card, k, round, then) {
   window.KAVoice?.say(cheer);
   playAnimalSound(chapterIndex);
   if (chapterIndex === 1) {
-    const carrot = iconImg('story-art/carrot.png');
-    basketFill.append(carrot);
+    basketFill.replaceChildren();
+    const total = round.math ? round.values[round.answer] : 1;
+    for(let n=0;n<total;n++) basketFill.append(iconImg('story-art/carrot.png'));
+    basketFill.setAttribute('aria-label', total + '根胡蘿蔔');
   }
   if (chapterIndex === 2) bridge.append(document.createElement('i'));
   const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
   if (!reduce) {
-    const a = animal.getBoundingClientRect();
+    const a = (chapterIndex === 1 ? basketFill : animal).getBoundingClientRect();
     [...card.querySelectorAll('img, .tile, .log, .aw-emoji')].slice(0, 12).forEach((el, n) => {
       const r = el.getBoundingClientRect();
       el.animate([{ translate: '0 0', scale: 1, opacity: 1 }, { translate: (a.left + a.width / 2 - r.left) + 'px ' + (a.top + a.height / 2 - r.top) + 'px', scale: .4, opacity: 0 }],
@@ -473,8 +576,8 @@ function win(card, k, round, then) {
     });
   }
   move(stationX[k] - 14, 70);
-  setTimeout(() => { move(17, 50); }, 1100);
-  setTimeout(() => { cardsDisabled(false); if (mode === 'story') then(); }, reduce ? 900 : 1900);
+  setTimeout(() => { if (card.isConnected) move(17, 50); }, 1100);
+  setTimeout(() => { if (!card.isConnected) return; afterNarration(() => { if (mode === 'story' && card.isConnected) { cardsDisabled(false); then(); } }); }, reduce ? 900 : 1900);
 }
 function cardsDisabled(on) { stage.querySelectorAll('.aw-station').forEach(c => { c.disabled = on; }); }
 
@@ -487,13 +590,16 @@ function showDiscovery() {
 }
 
 function discover() {
+  saved.activity = {chapter:chapterIndex,discovery:true}; save();
   const discovery = discoveries[chapterIndex];
   showDiscovery();
   scene(discovery.title, discovery.cue, 'work-discovery-' + chapterIndex);
-  next('看看線索', () => question());
+  spokenAdvance(() => question());
+  touchStoryObject(props, () => question());
 }
 
 function question(index = 0) {
+  saved.activity = {chapter:chapterIndex,quiz:index}; save();
   const chapter = story.chapters[chapterIndex];
   const prompts = [
     { cue: chapter.question, options: chapter.answers, answer: chapter.correct },
@@ -524,6 +630,7 @@ function question(index = 0) {
       return;
     }
     const complete = index === prompts.length - 1;
+    if (complete) delete saved.activity; else saved.activity = {chapter:chapterIndex,quiz:index+1};
     saved.quiz = complete ? 0 : index + 1;
     if (complete) {
       saved.checkpoint = chapterIndex + 1;
@@ -532,7 +639,7 @@ function question(index = 0) {
     const reward = earnBricks(chapterIndex, complete);
     if (!complete) {
       scene('答對了！獲得 ' + reward + ' 塊積木', discoveries[chapterIndex].feedback, 'work-learn-' + chapterIndex);
-      next('下一題', () => question(index + 1));
+      spokenAdvance(() => question(index + 1));
       return;
     }
     const tutorial = chapterIndex === 0 && saved.tutorial === 'build';
@@ -543,7 +650,7 @@ function question(index = 0) {
     }
     scene('答對了！獲得 ' + reward + ' 塊積木', chapter.solved, chapterIndex + '-solved');
     const last = chapterIndex === bookOf(chapterIndex).end - 1;
-    next(last ? ['點亮星星燈', '迎接初雪', '頒發獎牌'][bookOf(chapterIndex).start / 3] : '繼續探險', () => openMode('story'));
+    spokenAdvance(() => openMode('story'));
   });
 }
 
@@ -568,6 +675,7 @@ function foxCalls(aloud = true) {
   showAnimal(0);
   animal.style.left = '16%';
   animal.classList.add('aw-peek');
+  rewrittenClips['fox-call'] = () => call;
   scene('小狐狸在叫你！', call, 'fox-call', false);
   if (aloud) playAnimalSound(0, () => window.KAVoice?.say(call));
   const tap = document.createElement('button');
@@ -587,7 +695,8 @@ function introPages(pages, k, done, effect) {
   window.KAVoice?.say(pages[k]);
   const fx = effect || (k === pages.length - 1 ? 'wind' : k === 0 ? 'lights' : 'lanterns');
   playEffect(fx);
-  next(k + 1 < pages.length ? '下一頁 ▶' : '開始探險 ▶', () => introPages(pages, k + 1, done, effect));
+  rewrittenClips['intro-page-' + k] = () => pages[k];
+  spokenAdvance(() => introPages(pages, k + 1, done, effect));
 }
 function playEffect(kind) {
   const layer = document.createElement('div');
@@ -617,14 +726,14 @@ function startBook(k, aloud = true) {
   introPages(pages, 0, () => introduce(), k === 1 ? 'snow' : 'medals');
 }
 
-document.querySelector('#listen').addEventListener('click', () => speak(currentClip));
+document.querySelector('#listen').addEventListener('click', () => { if (currentClip === 'work-guess-animal') playAnimalSound(chapterIndex, () => speak(currentClip)); else speak(currentClip); });
 
 // v1.7 Story 3 finale: Milo hangs a medal on each of the 9 friends.
 rewrittenClips['medal-start'] = () => '點一位朋友，幫牠掛上獎牌。';
 rewrittenClips['medal-finish'] = () => story.medalFinish;
 const medalNames = ['跳最高獎', '跑最快獎', '最會搭橋獎', '爬樹最快獎', '翻跟斗獎', '爬山冠軍', '眼睛最亮獎', '最高個子獎', '噴水最遠獎'];
 function medalCeremony(aloud = true) {
-  const given = new Set();
+  const given = new Set(saved.medalPlacements || []);
   board.dataset.storyArt = 'podium';
   animal.classList.add('hidden');
   marker.textContent = '頒獎台';
@@ -641,11 +750,12 @@ function medalCeremony(aloud = true) {
     const tag = document.createElement('small');
     tag.textContent = chapter.name;
     spot.append(tag);
+    if (given.has(n)) { spot.classList.add('has-medal'); const badge = document.createElement('span'); badge.className = 'medal-badge'; badge.textContent = '🥇'; spot.append(badge); }
     spot.addEventListener('click', () => {
       const line = chapter.name + '，' + medalNames[n] + '！';
       hint.textContent = line;
       if (!given.has(n)) {
-        given.add(n);
+        given.add(n); saved.medalPlacements = [...given]; save();
         spot.classList.add('has-medal');
         const medal = document.createElement('span');
         medal.className = 'medal-badge';
@@ -661,8 +771,10 @@ function medalCeremony(aloud = true) {
         save();
         setTimeout(() => {
           if (!stand.isConnected) return;
+          afterNarration(() => { if (!stand.isConnected) return;
           scene('大家都有獎牌了！', story.medalFinish, 'medal-finish');
-          next('再去冒險', () => { stand.remove(); saved.checkpoint = 0; saved.book = 0; save(); reset(true); });
+          next('再去冒險', () => { stand.remove(); saved.checkpoint = 0; saved.book = 0; saved.medalPlacements = []; save(); reset(true); });
+          });
         }, 1600);
       }
     });

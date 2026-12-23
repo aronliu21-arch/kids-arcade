@@ -132,6 +132,8 @@ function showAnimal(species, color, complete = true, pieceColors) {
 }
 
 function clearBoard() {
+  window.KAVoice?.stop(); voice.pause(); animalSound.pause(); cancelNarration();
+  animal.onclick = null; props.onclick = null;
   motion?.cancel();
   stopCareMotion();
   groupPlay = undefined;
@@ -141,6 +143,7 @@ function clearBoard() {
   board.classList.remove('workbench', 'animal-shelf', 'habitat-view');
   sandcastle.hidden = true;
   document.querySelector('.resident-drag')?.remove();
+  animal.classList.remove('aw-story-touch'); props.classList.remove('aw-story-touch');
   marker.style.left = '';
   board.after(tray);
   tray.append(parts);
@@ -171,6 +174,17 @@ function openMode(target, aloud = true) {
   if (mode === 'workshop') workshop(aloud);
   if (mode === 'homes') homes(aloud);
   if (mode === 'story') {
+    if (saved.activity?.chapter === saved.checkpoint && saved.activity.chapter < story.chapters.length) {
+      chapterIndex = saved.checkpoint;
+      showAnimal(chapterIndex);
+      const ch = story.chapters[chapterIndex];
+      marker.textContent = ch.name;
+      board.dataset.storyArt = ch.art || ['creek','garden','bridge'][chapterIndex];
+      if (Number.isInteger(saved.activity.quiz)) { showDiscovery(); question(saved.activity.quiz); }
+      else if (saved.activity.discovery) discover();
+      else activity(Math.min(saved.activity.round, ch.rounds.length - 1));
+      return;
+    }
     const doneBook = story.books.findIndex(book => book.end === saved.checkpoint);
     if (saved.checkpoint >= story.chapters.length || (doneBook >= 0 && (saved.book || 0) <= doneBook && doneBook + 1 < story.books.length)) {
       const book = story.books[doneBook];
@@ -248,6 +262,19 @@ function animalPreview(species) {
 }
 
 function workshop(aloud = true) {
+  const draft = saved.assemblyDraft;
+  if (draft && draft.colors.length < recipeFor(draft.species).length && planBuild(draft.species, draft.colors)) {
+    board.classList.add('workbench');
+    board.classList.remove('animal-shelf');
+    board.after(tray); tray.append(parts); brickStock.hidden = false;
+    showAnimal(draft.species, '', false, draft.colors);
+    recipeFor(draft.species).slice(0, draft.colors.length).forEach(({slot}, i) => {
+      const el = document.getElementById(slot); el.style.setProperty('--part-paint', paint[draft.colors[i]]); el.classList.remove('hidden');
+    });
+    guideAssembly(draft.species, draft.colors);
+    return;
+  }
+  if (draft) { delete saved.assemblyDraft; save(); }
   board.classList.add('workbench', 'animal-shelf');
   board.before(tray);
   board.append(parts);
@@ -262,7 +289,7 @@ function workshop(aloud = true) {
     const buildable = planBuild(species);
     return {
       label: name, preview: animalPreview(species), requirements: requirementsFor(species),
-      disabled: !unlocked || !buildable,
+      locked: !unlocked || !buildable,
       status: !unlocked ? '等故事遇見牠' : !buildable ? (hasRequiredBricks(species) ? '需要其他顏色' : '還缺形狀積木') : '共 ' + recipeFor(species).length + ' 塊'
     };
   });
@@ -270,6 +297,14 @@ function workshop(aloud = true) {
   choices(cards, species => {
     if (species === story.chapters.length) {
       openMode('story');
+      return;
+    }
+    if (!saved.unlocked.includes(species) || !planBuild(species)) {
+      const line = !saved.unlocked.includes(species) ? '先去故事冒險找' + story.chapters[species].name + '，就可以組裝牠囉！' : '還缺一些積木，去故事冒險收集積木吧！';
+      hint.textContent = line; currentClip = 'work-kav:' + line;
+      window.KAVoice?.say(line);
+      const nav = document.querySelector('[data-mode="story"]'); nav.classList.add('aw-attention');
+      setTimeout(() => nav.classList.remove('aw-attention'), 4500);
       return;
     }
     board.classList.remove('animal-shelf');
@@ -287,7 +322,7 @@ function pageShelf() {
   if (innerHeight >= 700 && innerWidth >= 600) return;
   const cards = [...parts.querySelectorAll('.animal-option')];
   const pages = story.books.length;
-  if (shelfPage == null) shelfPage = Math.max(0, story.books.findIndex(book => cards.slice(book.start, book.end).some(card => !card.disabled)));
+  if (shelfPage == null) shelfPage = Math.max(0, story.books.findIndex(book => cards.slice(book.start, book.end).some(card => !card.classList.contains('aw-locked'))));
   const show = () => {
     cards.forEach((card, n) => { card.hidden = n < story.books[shelfPage].start || n >= story.books[shelfPage].end; });
     label.textContent = (shelfPage + 1) + '／' + pages;
@@ -312,6 +347,7 @@ function pageShelf() {
 
 function guideAssembly(species, pieceColors) {
   const index = pieceColors.length;
+  saved.assemblyDraft = { species, colors: [...pieceColors] }; save();
   const recipe = recipeFor(species);
   showBrickStock(pieceColors.map((color, part) => ({ shape: recipe[part].shape, color })));
   const color = planBuild(species, pieceColors)[index];
@@ -327,89 +363,49 @@ function assemble(species, color, index, pieceColors) {
   const other = color === '黃色' ? '紫色' : '黃色';
   const tiles = [[other, shape], [color, shape === '圓形' ? '三角形' : '圓形']];
   tiles.splice(right, 0, [color, shape]);
-  choices(tiles.map(([color, shape]) => ({ label: color + shape, color, shape, shapeOnly: true })), (picked, button) => {
-    if (placing) return;
-    selectPiece(picked, button);
-    if (picked === right) hint.textContent = '再點一下工作桌上發亮的位置，把' + name + '裝上去。';
-  });
-
   assemblyInput?.abort();
   const input = new AbortController();
   assemblyInput = input;
   const { signal } = input;
   const slotElement = document.getElementById(slot);
-  const buttons = [...parts.children];
-  let selection;
-  let placing = false;
-  assemblyTarget.hidden = false;
-  assemblyTarget.dataset.slot = slot;
-  assemblyTarget.setAttribute('aria-label', '裝上' + name);
-  assemblyTarget.textContent = '+';
-  function positionTarget() {
-    slotElement.style.visibility = 'hidden';
-    slotElement.classList.remove('hidden');
-    const part = slotElement.getBoundingClientRect();
-    const mat = board.getBoundingClientRect();
-    assemblyTarget.style.left = part.left + part.width / 2 - mat.left - board.clientLeft + 'px';
-    assemblyTarget.style.top = part.top + part.height / 2 - mat.top - board.clientTop + 'px';
-    slotElement.classList.add('hidden');
-    slotElement.style.visibility = '';
-  }
-  positionTarget();
-  const resize = new ResizeObserver(() => { if (!placing) positionTarget(); });
-  resize.observe(board);
-  signal.addEventListener('abort', () => resize.disconnect(), { once: true });
-  hint.textContent = message + ' 先點積木，再點工作桌上的光圈。';
-
-  function selectPiece(picked, button) {
-    selection = { picked, button };
-    for (const tile of buttons) tile.setAttribute('aria-pressed', String(tile === button));
-  }
-
-  function place() {
-    if (!selection || placing) {
-      if (!placing) hint.textContent = '先從下方選一塊積木。';
-      return;
-    }
-    const { picked, button } = selection;
+  let placing = false, misses = 0;
+  assemblyTarget.hidden = true;
+  choices(tiles.map(([color, shape]) => ({ label: color + shape, color, shape, shapeOnly: true })), (picked, button) => {
+    if (placing || narrationBusy) return;
     if (picked !== right) {
-      incorrect(button, '看看顏色和形狀，再選一塊積木放進光圈。');
-      button.setAttribute('aria-pressed', 'false');
-      selection = undefined;
+      misses++;
+      const again = '找' + color + '的' + shape + '。';
+      hint.textContent = again; window.KAVoice?.say(again);
+      button.animate([{rotate:'-5deg'},{rotate:'5deg'},{rotate:'0deg'}], {duration:300});
+      if (misses >= 2) revealAnswer(right);
       return;
     }
-
     placing = true;
     const source = button.firstElementChild.getBoundingClientRect();
-    const startX = source.left + source.width / 2;
-    const startY = source.top + source.height / 2;
-    const destination = assemblyTarget.getBoundingClientRect();
+    const startX = source.left + source.width / 2, startY = source.top + source.height / 2;
+    slotElement.style.visibility = 'hidden'; slotElement.classList.remove('hidden');
+    const destination = slotElement.getBoundingClientRect();
+    slotElement.classList.add('hidden'); slotElement.style.visibility = '';
     const piece = floatingPiece(button, startX, startY);
     signal.addEventListener('abort', () => piece.remove(), { once: true });
     const animation = piece.animate([
       { left: startX + 'px', top: startY + 'px' },
       { left: destination.left + destination.width / 2 + 'px', top: destination.top + destination.height / 2 + 'px' }
-    ], { duration: matchMedia('(prefers-reduced-motion: reduce)').matches ? 0 : 235, easing: 'ease-out' });
+    ], { duration: matchMedia('(prefers-reduced-motion: reduce)').matches ? 0 : 380, easing: 'ease-out' });
     animation.finished.then(() => {
-      piece.remove();
-      if (signal.aborted) return;
-      slotElement.style.setProperty('--part-paint', paint[color]);
-      slotElement.classList.remove('hidden');
-      assemblyTarget.hidden = true;
-      snapSound.currentTime = 0;
-      snapSound.play().catch(() => {});
-      if (!matchMedia('(prefers-reduced-motion: reduce)').matches) {
-        slotElement.animate([{ scale: '1.12' }, { scale: '1' }], { duration: 220, easing: 'ease-out' });
-      }
+      piece.remove(); if (signal.aborted) return;
+      slotElement.style.setProperty('--part-paint', paint[color]); slotElement.classList.remove('hidden');
+      snapSound.currentTime = 0; snapSound.play().catch(() => {});
       if (index + 1 === recipe.length) finishAssembly(species, color, pieceColors);
       else guideAssembly(species, pieceColors);
     }).catch(() => piece.remove());
-  }
-
-  assemblyTarget.addEventListener('click', place, { signal });
-  buildHelper(species, index, buttons[right], signal);
+  });
+  const progress = document.createElement('div'); progress.className = 'aw-build-progress';
+  progress.setAttribute('aria-label', index + ' / ' + recipe.length);
+  for(let i=0; i<recipe.length; i++) { const dot = document.createElement('i'); dot.classList.toggle('done', i<index); progress.append(dot); }
+  step.append(progress);
+  buildHelper(species, index, parts.children[right], signal);
 }
-
 // v2.1 building helper: a see-through outline of the finished animal, and on the first piece a hand shows the two taps.
 function buildHelper(species, index, rightButton, signal) {
   let ghost = board.querySelector('.aw-ghost');
@@ -437,10 +433,9 @@ function buildHelper(species, index, rightButton, signal) {
   hand.className = 'aw-hand';
   hand.textContent = '👆';
   hand.setAttribute('aria-hidden', 'true');
-  document.body.append(hand);
   signal.addEventListener('abort', () => hand.remove(), { once: true });
-  requestAnimationFrame(() => {
-    const a = rightButton.getBoundingClientRect(), b = assemblyTarget.getBoundingClientRect();
+  afterNarration(() => { if (signal.aborted) return; document.body.append(hand); requestAnimationFrame(() => {
+    const a = rightButton.getBoundingClientRect(), b = animal.getBoundingClientRect();
     const run = hand.animate([
       { left: a.left + a.width / 2 + 'px', top: a.top + a.height / 2 + 'px', scale: 1 },
       { scale: .8, offset: .2 }, { scale: 1, offset: .3 },
@@ -449,7 +444,7 @@ function buildHelper(species, index, rightButton, signal) {
     ], { duration: 1800, iterations: 3, easing: 'ease-in-out' });
     run.finished.then(() => hand.remove()).catch(() => hand.remove());
     rightButton.addEventListener('click', () => hand.remove(), { once: true });
-  });
+  }); });
 }
 
 function floatingPiece(button, x, y) {
@@ -462,6 +457,7 @@ function floatingPiece(button, x, y) {
 }
 
 function finishAssembly(species, color, pieceColors) {
+  delete saved.assemblyDraft;
   assemblyInput?.abort();
   board.querySelector('.aw-ghost')?.remove();
   recipeFor(species).forEach(({ shape }, index) => { saved.bricks[shape][pieceColors?.[index] ?? color] -= 1; });
@@ -495,9 +491,7 @@ function nameAnimal(index, offset = 0) {
     const key = animalNames.findIndex(([candidate]) => candidate === name);
     scene(picture + ' ' + name, '要叫牠「' + name + '」嗎？', key < 0 ? 'work-name' : 'work-name-' + key, key >= 0);
     if (key < 0 && 'speechSynthesis' in window) {
-      const spokenName = new SpeechSynthesisUtterance(name);
-      spokenName.lang = 'zh-TW';
-      speechSynthesis.speak(spokenName);
+      window.KAVoice?.say(name);
     }
     choices([{ label: '就叫 ' + name, picture }, { label: '再選一個' }], choice => {
       if (choice === 1) {
@@ -958,3 +952,13 @@ document.querySelector('#reset').textContent = '回到本頁';
 document.querySelector('#reset').addEventListener('click', () => openMode(mode));
 save();
 openMode('story', false);
+let firstGesture = !narrationBusy;
+document.addEventListener('click', e => {
+  if (!firstGesture || !e.target.closest('main')) return;
+  firstGesture = false;
+  if (e.target.closest('[data-mode]')) return;
+  if (narrationBusy) return;
+  e.preventDefault(); e.stopImmediatePropagation();
+  if (currentClip === 'work-guess-animal') playAnimalSound(chapterIndex, () => speak(currentClip));
+  else speak(currentClip);
+}, true);

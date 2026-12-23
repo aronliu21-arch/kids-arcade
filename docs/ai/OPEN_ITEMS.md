@@ -2,7 +2,7 @@
 
 ## Active work (claim a game before you start; remove your line when you push)
 Format: `YYYY-MM-DD | AI | game folder | what | expected done`
-2026-12-22 | ChatGPT | games/lab/animal-workshop/ | voice-gated nonreader play and resume | today
+(none right now)
 
 If a game is claimed by another AI today, do something else or ask the user. Two AIs editing the same game at the same time is the main cause of lost work.
 
@@ -41,4 +41,4 @@ If a game is claimed by another AI today, do something else or ask the user. Two
 
 - Dino Adventure v2.4: physical iPad touch, Mandarin audio and separate AI review pending.
 
-- Animal Workshop v2.1: built the user's picks from the ChatGPT review (opening, in-scene mini-games, harder math, build helper, home tools). Skipped by the user: free starter fox, mid-activity save. All story art is felt now (mini-game icons from ChatGPT). Calls for squirrel/panda/goat/owl/giraffe/elephant are synthesized. Petting by touch-drag and the pitched calls need a real iPad/iPhone check.
+- Animal Workshop v2.2: pending separate live QA, all four viewports and physical iOS voice/touch. Current math retained; mid-activity save approved. Previous notes (v2.1): built the user's picks from the ChatGPT review (opening, in-scene mini-games, harder math, build helper, home tools). Skipped by the user: free starter fox, mid-activity save. All story art is felt now (mini-game icons from ChatGPT). Calls for squirrel/panda/goat/owl/giraffe/elephant are synthesized. Petting by touch-drag and the pitched calls need a real iPad/iPhone check.

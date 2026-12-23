@@ -239,3 +239,5 @@ Append one line per request: `date | AI | game | request | outcome/version`. Dat
 | 2026-12-20 | Claude | Animal Workshop | Gemini felt-art swap: Story 2-3 backdrops, snacks, story pictures | v1.8 |
 
 - 2026-12-20 · Animal Workshop: "ask ChatGPT for the art and finish the game; ask ChatGPT to test the game and give you feedback to implement" (v1.9 art, v2.0 feedback)
+
+- 2026-12-22 | Animal Workshop | Keep harder math; approved non-reader fixes 2–8, remove assembly target, and require voice to finish before buttons accept taps.

@@ -177,6 +177,7 @@ Add a dated line under the right game when the user decides something. Do not fi
 - 2026-12-17 · Dino Adventure · Mandarin only for Dino Adventure, with lively, realistic emotional delivery. This overrides the bilingual rule for this game.
 
 ## Milo's Animal Workshop (games/lab/animal-workshop/)
+- 2026-12-22: keep current math difficulty; use touchable animals and scene objects, advance story dialogue after voice, one tap to attach the correct assembly part (no target), resume activity progress, spoken hints for locked animals, teach after errors, preload icons; require narration to finish before accepting buttons. Supersedes earlier decision not to save mid-activity.
 - 2026-12-20: stays in the Tester profile for now.
 - 2026-12-20: Story 2 = 初雪大準備 First Snow (builds squirrel, owl, panda, goat); Story 3 = 動物運動會 Animal Sports Day (builds giraffe, elephant; ends with medals for all 9 friends). Option "a" split of the 6 new animals.
 - 2026-12-20: every animal gets a special home move; petting/tickle reactions; friends visiting between homes; every home activity should have more feedback, reactions and lasting impact.
