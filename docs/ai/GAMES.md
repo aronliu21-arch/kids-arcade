@@ -11,7 +11,6 @@ Regenerate with `python3 tools/gen-game-registry.py`. Profiles: nora, lucas, mil
 | Nora's Card Shop | `games/card-quest/` | nora | v1.2 (2026-11-26) | src/ + build.py (edit src/, then rebuild) |
 | Dragon Heart Quest | `games/dragon-heart/` | nora, lucas, milo | v1.2 (2026-11-25) | single file |
 | Family Zoo | `games/family-zoo/` | nora, milo | v1.4 (2026-12-03) | src/ + build.py (edit src/, then rebuild) |
-| Kanga Hop | `games/kanga-hop/` | nora, lucas | v1.2 (2026-11-25) | single file |
 | Milo's Animal Workshop | `games/lab/animal-workshop/` | tester | v2.2 (2026-12-22) | single file |
 | Dino Adventure | `games/lab/character-forest/` | tester | v2.4 (2026-12-20) | single file |
 | Christmas Family Party | `games/lab/christmas-family-party/` | tester | - | single file |
@@ -21,8 +20,8 @@ Regenerate with `python3 tools/gen-game-registry.py`. Profiles: nora, lucas, mil
 | Doodle Studio | `games/lab/doodle-studio/` | tester | v1.2 (2026-11-25) | single file |
 | Guess Together | `games/lab/guess-together/` | tester | v1.0 (2026-12-12) | single file |
 | Idea Studio | `games/lab/idea-studio/` | tester | v1.6 (2026-11-26) | single file |
-| Lucas's Kangaroo Quest | `games/lab/kangaroo-lucas/` | tester | v1.3 (2026-12-22) | src/ + build.py (edit src/, then rebuild) |
-| Nora's Kangaroo Quest | `games/lab/kangaroo-nora/` | tester | v1.3 (2026-12-22) | src/ + build.py (edit src/, then rebuild) |
+| Lucas's Kangaroo Quest | `games/lab/kangaroo-lucas/` | lucas, tester | v1.3 (2026-12-22) | src/ + build.py (edit src/, then rebuild) |
+| Nora's Kangaroo Quest | `games/lab/kangaroo-nora/` | nora, tester | v1.3 (2026-12-22) | src/ + build.py (edit src/, then rebuild) |
 | Lumi Journey | `games/lab/lumi-chatgpt/` | nora, lucas | v0.12 (2026-12-05) | src/ + build.py (edit src/, then rebuild) |
 | Mini 4WD Racers | `games/lab/mini4wd/` | tester | v3.8 (2026-11-29) | src/ + build.py (edit src/, then rebuild) |
 | Spell Battle | `games/lab/move-party/` | tester | v5.34 (2026-12-14) | single file |
@@ -48,4 +47,4 @@ Regenerate with `python3 tools/gen-game-registry.py`. Profiles: nora, lucas, mil
 | Doodle Dash | external: https://aronliu21-arch.github.io/drawing-game-/ | nora, lucas | - | separate repo |
 | Math Quest | external: https://aronliu21-arch.github.io/math-quest/ | nora, lucas, milo | - | separate repo |
 
-Arcade menu version: v1.61 (2026-12-22)
+Arcade menu version: v1.62 (2026-12-22)

@@ -2,7 +2,7 @@
 
 ## Active work (claim a game before you start; remove your line when you push)
 Format: `YYYY-MM-DD | AI | game folder | what | expected done`
-2026-12-22 | ChatGPT | Arcade menu / Kangaroo Quest | Promote to Nora and Lucas, retire old Kanga Hop tile and preserve goal history | today
+(none right now)
 
 If a game is claimed by another AI today, do something else or ask the user. Two AIs editing the same game at the same time is the main cause of lost work.
 
@@ -43,6 +43,6 @@ If a game is claimed by another AI today, do something else or ask the user. Two
 
 - Animal Workshop v2.2: pending separate live QA, all four viewports and physical iOS voice/touch. Current math retained; mid-activity save approved. Previous notes (v2.1): built the user's picks from the ChatGPT review (opening, in-scene mini-games, harder math, build helper, home tools). Skipped by the user: free starter fox, mid-activity save. All story art is felt now (mini-game icons from ChatGPT). Calls for squirrel/panda/goat/owl/giraffe/elephant are synthesized. Petting by touch-drag and the pitched calls need a real iPad/iPhone check.
 
-- Kangaroo Quest v1.0 (two Tester tiles): verify real iPad touch/Apple Pencil and audio; promote to each child profile after parent playtest. Unseen generated question pools are finite and should be expanded when exhausted, not silently replayed.
+- Kangaroo Quest v1.0 (two Tester tiles): verify real iPad touch/Apple Pencil and audio; profile promotion approved and implemented in menu v1.62. Unseen generated question pools are finite and should be expanded when exhausted, not silently replayed.
 
-- Kangaroo Quest v1.2: parent to verify actual iPad/Pencil, voice and soundtrack. 72 authored puzzles per child, stop at exhaustion rather than repeat. Before promoting from Tester, deliberately integrate Nora’s new tracker ID with her existing weekly goal and keep Tester excluded.
+- Kangaroo Quest v1.2: parent to verify actual iPad/Pencil, voice and soundtrack. 72 authored puzzles per child, stop at exhaustion rather than repeat. Menu v1.62 links Nora’s weekly goal to Kangaroo Quest and counts both old and new tracker IDs; Tester remains excluded. Mirrored report source updated; deployed Apps Script must be verified separately.

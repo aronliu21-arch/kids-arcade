@@ -224,13 +224,13 @@ footer{text-align:center;color:var(--muted);font-weight:700;font-size:.9rem;padd
 </main>
 <footer>Stars and progress save inside each game, on this device.<br><span id="offline" aria-live="polite"></span></footer>
 
-<script src="goals.js"></script>
+<script src="goals.js?v=1.62"></script>
 <script>
 // To add a game: add one line to the END of this list (newest last). The menu shows newest first,
 // inside Uncategorized until added to MENU. kids = whose page it appears on.
 const GAMES = [
-  {zh:[["袋","ㄉㄞˋ"],["鼠","ㄕㄨˇ"],["數","ㄕㄨˋ"],["學","ㄒㄩㄝˊ"],["探","ㄊㄢˋ"],["險","ㄒㄧㄢˇ"]], en:"Nora’s Kangaroo Quest", url:"games/lab/kangaroo-nora/", release:"1.3", kids:["tester"], color:"#7350bd", icon:"kanga"},
-  {zh:[["袋","ㄉㄞˋ"],["鼠","ㄕㄨˇ"],["數","ㄕㄨˋ"],["學","ㄒㄩㄝˊ"],["探","ㄊㄢˋ"],["險","ㄒㄧㄢˇ"]], en:"Lucas’s Kangaroo Quest", url:"games/lab/kangaroo-lucas/", release:"1.3", kids:["tester"], color:"#c65b24", icon:"kanga"},
+  {zh:[["袋","ㄉㄞˋ"],["鼠","ㄕㄨˇ"],["數","ㄕㄨˋ"],["學","ㄒㄩㄝˊ"],["探","ㄊㄢˋ"],["險","ㄒㄧㄢˇ"]], en:"Nora’s Kangaroo Quest", url:"games/lab/kangaroo-nora/", release:"1.3", kids:["nora","tester"], color:"#7350bd", icon:"kanga"},
+  {zh:[["袋","ㄉㄞˋ"],["鼠","ㄕㄨˇ"],["數","ㄕㄨˋ"],["學","ㄒㄩㄝˊ"],["探","ㄊㄢˋ"],["險","ㄒㄧㄢˇ"]], en:"Lucas’s Kangaroo Quest", url:"games/lab/kangaroo-lucas/", release:"1.3", kids:["lucas","tester"], color:"#c65b24", icon:"kanga"},
   {zh:[["法","ㄈㄚˇ"],["術","ㄕㄨˋ"],["大","ㄉㄚˋ"],["戰","ㄓㄢˋ"]], en:"Spell Battle", url:"games/lab/move-party/", kids:["tester"], color:"#343a40", icon:"lab"},
   {zh:[["一","ㄧˋ"],["起","ㄑㄧˇ"],["猜","ㄘㄞ"]], en:"Guess Together", url:"games/lab/guess-together/", kids:["tester"], color:"#007668", icon:"lab"},
   {zh:[["電","ㄉㄧㄢˋ"],["視","ㄕˋ"],["派","ㄆㄞˋ"],["對","ㄉㄨㄟˋ"]], en:"TV Party", url:"games/lab/tv-party/", kids:["tester"], color:"#5f3dc4", icon:"lab"},
@@ -250,7 +250,6 @@ const GAMES = [
   {zh:[["光","ㄍㄨㄤ"],["靈","ㄌㄧㄥˊ"],["大","ㄉㄚˋ"],["挑","ㄊㄧㄠˇ"],["戰","ㄓㄢˋ"]], en:"Lumi Journey", url:"games/lab/lumi-chatgpt/", kids:["nora","lucas"], color:"#f59f00", icon:"lumi"},
   {zh:[["數","ㄕㄨˋ"],["學","ㄒㄩㄝˊ"],["大","ㄉㄚˋ"],["冒","ㄇㄠˋ"],["險","ㄒㄧㄢˇ"]], en:"Math Quest", url:"https://aronliu21-arch.github.io/math-quest/", kids:["nora","lucas","milo"], color:"#4c6ef5", icon:"pie"},
   {zh:[["塗","ㄊㄨˊ"],["鴉","ㄧㄚ"],["衝","ㄔㄨㄥ"],["衝","ㄔㄨㄥ"],["衝","ㄔㄨㄥ"]], en:"Doodle Dash", url:"https://aronliu21-arch.github.io/drawing-game-/", kids:["nora","lucas"], color:"#0ca678", icon:"doodle"},  
-  {zh:[["袋","ㄉㄞˋ"],["鼠","ㄕㄨˇ"],["跳","ㄊㄧㄠˋ"],["跳","ㄊㄧㄠˋ"],["樂","ㄌㄜˋ"]], en:"Kanga Hop", url:"games/kanga-hop/", kids:["nora","lucas"], color:"#d9480f", icon:"kanga"}, 
   {zh:[["生","ㄕㄥ"],["活","ㄏㄨㄛˊ"],["小","ㄒㄧㄠˇ"],["高","ㄍㄠ"],["手","ㄕㄡˇ"]], en:"Life Skills Club", url:"games/life-skills/", kids:["tester"], color:"#0b7285", icon:"skills"},
   {zh:[["時","ㄕˊ"],["尚","ㄕㄤˋ"],["素","ㄙㄨˋ"],["描","ㄇㄧㄠˊ"],["本","ㄅㄣˇ"]], en:"Runway Sketchbook", url:"games/runway-sketch/", kids:["nora"], color:"#d6336c", icon:"lab"},
   {zh:[["陸","ㄌㄨˋ"],["晨","ㄔㄣˊ"],["的","˙ㄉㄜ"],["時","ㄕˊ"],["尚","ㄕㄤˋ"],["素","ㄙㄨˋ"],["描","ㄇㄧㄠˊ"],["本","ㄅㄣˇ"]], en:"Lucas’s Runway Sketchbook", url:"games/runway-lucas/", kids:["lucas","tester"], color:"#1c7ed6", icon:"lab"},
@@ -360,7 +359,7 @@ $("pickView").addEventListener("click", e => {
 $("back").addEventListener("click", () => { location.hash = ""; });
 const STAR = on => `<svg viewBox="0 0 24 24"><path d="M12 2.5l2.9 6 6.6.9-4.8 4.6 1.2 6.5L12 17.4l-5.9 3.1 1.2-6.5L2.5 9.4l6.6-.9z" fill="${on?"#fcc419":"#fff"}" stroke="#1b1f3b" stroke-width="2" stroke-linejoin="round"/></svg>`;
 const favKey = kid => "arcade-favs-" + kid;
-function getFavs(kid){ try { const v = JSON.parse(localStorage.getItem(favKey(kid)) || "[]"); return Array.isArray(v) ? [...new Set(v.map(u => u === "games/lumi-quest/" ? "games/lab/lumi-chatgpt/" : u).filter(u => kid !== "tester" || u !== "games/lab/lumi-chatgpt/"))] : []; } catch(e){ return []; } }
+function getFavs(kid){ try { const v = JSON.parse(localStorage.getItem(favKey(kid)) || "[]"); return Array.isArray(v) ? [...new Set(v.map(u => u === "games/lumi-quest/" ? "games/lab/lumi-chatgpt/" : u === "games/kanga-hop/" && (kid === "nora" || kid === "lucas") ? "games/lab/kangaroo-" + kid + "/" : u).filter(u => kid !== "tester" || u !== "games/lab/lumi-chatgpt/"))] : []; } catch(e){ return []; } }
 let memFavs = {};
 function loadFavs(kid){ return memFavs[kid] || (memFavs[kid] = getFavs(kid)); }
 function saveFavs(kid, list){ memFavs[kid] = list; try { localStorage.setItem(favKey(kid), JSON.stringify(list)); } catch(e){} }
@@ -433,12 +432,12 @@ document.addEventListener("visibilitychange", () => { const k = location.hash.sl
 // Profile-specific shelves in display order. New games fall into Uncategorized.
 const MENU = {
   nora: [
-    ["練習變大師 Student to Master", ["games/magic-academy/", "games/question-beasts/", "games/spelling-bees/", "games/calendar-quest/", "games/times-tables/", "https://aronliu21-arch.github.io/math-quest/", "games/kanga-hop/", "games/zhuyin/"]],
+    ["練習變大師 Student to Master", ["games/lab/kangaroo-nora/", "games/magic-academy/", "games/question-beasts/", "games/spelling-bees/", "games/calendar-quest/", "games/times-tables/", "https://aronliu21-arch.github.io/math-quest/", "games/zhuyin/"]],
     ["爸爸的遊戲", ["games/card-pack/", "games/lab/piano/", "games/lab/story-maker/", "games/lab/lumi-chatgpt/", "games/lab/wand-art/", "games/runway-sketch/", "https://aronliu21-arch.github.io/drawing-game-/", "games/card-quest/"]],
     ["Uncategorized", ["games/dragon-heart/", "games/pitch-smarts/", "games/family-zoo/"]],
   ],
   lucas: [
-    ["練習變大師 Student to Master", ["games/question-beasts/", "games/calendar-quest/", "games/sports-stars/", "games/zhuyin/", "games/spelling-bees/", "games/kanga-hop/"]],
+    ["練習變大師 Student to Master", ["games/lab/kangaroo-lucas/", "games/question-beasts/", "games/calendar-quest/", "games/sports-stars/", "games/zhuyin/", "games/spelling-bees/"]],
     ["爸爸的遊戲", ["games/card-pack/", "games/lab/piano/", "games/lab/story-maker/", "games/lucas-wand/", "games/runway-lucas/", "https://aronliu21-arch.github.io/drawing-game-/", "games/lab/lumi-chatgpt/", "games/card-quest/"]],
     ["Uncategorized", ["games/dragon-heart/", "https://aronliu21-arch.github.io/math-quest/", "games/pitch-smarts/"]],
   ],
@@ -534,7 +533,7 @@ setTimeout(check,1500);})();
 </html>
 
 <!-- version badge: bump data-v on every update -->
-<div id="kaVer" data-v="1.61" data-d="2026-12-22" style="position:fixed;left:8px;bottom:6px;z-index:2147483000;pointer-events:none;font:700 11px/1.2 system-ui,sans-serif;color:#000;opacity:.7;background:#fffc;padding:3px 8px;font-size:12px;border-radius:999px">v1.61 · 2026-12-22</div>
+<div id="kaVer" data-v="1.62" data-d="2026-12-22" style="position:fixed;left:8px;bottom:6px;z-index:2147483000;pointer-events:none;font:700 11px/1.2 system-ui,sans-serif;color:#000;opacity:.7;background:#fffc;padding:3px 8px;font-size:12px;border-radius:999px">v1.62 · 2026-12-22</div>
 <!-- update check: the Home Screen app has no reload button, so look for a newer menu and offer it -->
 <button id="kaRefresh" type="button" aria-label="Check for updates" style="position:fixed;right:10px;bottom:8px;z-index:2147483000;width:44px;height:44px;border-radius:50%;border:2px solid #1b1f3b;background:#fff;color:#1b1f3b;font-size:22px;line-height:1;box-shadow:0 2px 0 #1b1f3b;cursor:pointer">↻</button>
 <div id="kaNew" hidden style="position:fixed;left:50%;transform:translateX(-50%);bottom:12px;z-index:2147483001;background:#2b8a3e;color:#fff;font:800 15px/1.3 system-ui,sans-serif;padding:12px 18px;border-radius:999px;box-shadow:0 4px 0 #1b1f3b;cursor:pointer">新版本!點這裡更新 · New version — tap to update</div>

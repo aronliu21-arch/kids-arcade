@@ -10,7 +10,7 @@ window.KA_GOALS = {
       { type: "rounds", url: "games/calendar-quest/", game: "calendar-quest", mission: "clock", topic: "What Time Is It?", n: 4, min: 2 },
       { type: "correct", url: "games/times-tables/", games: ["times-tables", "times-challenge"], n: 40 },
       { type: "correct", url: "games/spelling-bees/", games: ["spelling-bees"], n: 20 },
-      { type: "correct", url: "games/kanga-hop/", games: ["kanga-hop"], n: 10 }
+      { type: "correct", url: "games/lab/kangaroo-nora/", games: ["kanga-hop", "kangaroo-nora"], n: 10 }
     ],
     lucas: [
       { type: "rounds", url: "games/calendar-quest/", game: "calendar-quest", mission: "clock", topic: "What Time Is It?", n: 3, min: 2 },

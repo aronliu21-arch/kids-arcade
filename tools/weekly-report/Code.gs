@@ -31,7 +31,7 @@ var GOALS = {
     { type: "rounds", game: "calendar-quest", topic: "What Time Is It?", label: "時間專家 · What Time Is It?", n: 4, min: 2 },
     { type: "correct", games: ["times-tables", "times-challenge"], label: "Times Tables", n: 40 },
     { type: "correct", games: ["spelling-bees"], label: "Spelling Bees", n: 20 },
-    { type: "correct", games: ["kanga-hop"], label: "Kanga Hop", n: 10 }
+    { type: "correct", games: ["kanga-hop", "kangaroo-nora"], label: "Kangaroo Quest", n: 10 }
   ],
   lucas: [
     { type: "rounds", game: "calendar-quest", topic: "What Time Is It?", label: "時間專家 · What Time Is It?", n: 3, min: 2 },
@@ -52,7 +52,7 @@ var GAME_NAMES = {
   "dragon-heart": "Dragon Heart Quest", "dino-journey": "Milo's Dino Journey", "calendar-quest": "時間專家 Time Expert",
   "game-room": "Game Room", "family-zoo": "Family Zoo", "zhuyin": "Zhuyin Spell-It", "lumi-quest": "Lumi Quest",
   "math-quest": "Math Quest", "drawing-game-": "Doodle Dash", "doodle-dash": "Doodle Dash", "critter-grove": "Critter Grove",
-  "dragon-heart-en": "Dragon Heart Quest · English", "kanga-hop": "Kanga Hop", "times-challenge": "Times Table Challenge",
+  "dragon-heart-en": "Dragon Heart Quest · English", "kanga-hop": "Kanga Hop", "kangaroo-nora": "Kangaroo Quest (Nora)", "kangaroo-lucas": "Kangaroo Quest (Lucas)", "times-challenge": "Times Table Challenge",
   "cursive-quest": "Nora's Cursive Quest", "wand-art": "Wand Academy (Nora)", "lucas-wand": "Wand Academy (Lucas)", "dino-world": "Milo's Dino World", "life-skills": "Life Skills Club", "runway-sketch": "Runway Sketchbook"
 };
 

@@ -250,3 +250,4 @@ Append one line per request: `date | AI | game | request | outcome/version`. Dat
 | 2026-12-22 | ChatGPT | Kangaroo Quest | Chose retro pixel RPG; bigger feedback, effects, fun discoveries | v1.2 |
 | 2026-12-22 | ChatGPT | Kangaroo Quest | Original distinct problems, no number-swapped repetitions; visual teaching after errors; Professor Duck and tap-to-hear words | v1.2 |
 | 2026-12-22 | ChatGPT | Kangaroo Quest | Permanent reward system and mini-games after every session | v1.3 |
+| 2026-12-22 | ChatGPT | Kangaroo Quest | Push each game to its child profile and remove the existing Kangaroo Math game | Menu v1.62; preserve old records |
