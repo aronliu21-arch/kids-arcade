@@ -3,6 +3,13 @@
 Format: `YYYY-MM-DD | AI | game (folder) | version | what changed | tested how`
 Entries before 2026-12-08 are a rough reconstruction from Claude chat summaries; the current versions are in GAMES.md and the exact history is in `git log`.
 
+## 2026-12-22 · Kangaroo Quest (Nora + Lucas) v1.0 · ChatGPT
+- Two separate Tester games: grades 3–4 advanced reasoning for Nora; grades 1–2 visual and early reasoning for Lucas. Original generated question variants, five-choice problems at three difficulty tiers, 6-question practice and 24-question mock practice.
+- Digital grid scratchpad accepts pointer/finger/Pencil input; two pens, undo, clear, saved on the current question. On compact phones the pad opens as a full-screen tab, on tablets/desktop it sits alongside the question. Tip offers a tailored strategy and visual model; after two misses, show an explanation. First/second-try stars, first-try mock points, hints-used stats, local resume and persistent unseen-question history. Tracker receives per-question attempts; Tester remains excluded as designed.
+- Shared kit, read-aloud, bilingual labels and zhuyin. Independent math oracle checked 18,000 variants per level; zero answer failures. Headless Chromium played both tiers at all four required viewport sizes, including hint, scratchpad persistence, two tries, reveal, and 24-question completion; no page errors or clipped controls in the checked flows. Real iPad/Pencil or audio not verified.
+- Added cheerful rotating kangaroo, fox, panda, rabbit, owl and capybara celebrations and confetti for correct answers, gentle wobble and friendly try-again feedback for misses, and reduced-motion support.
+- Added Tester tiles and bumped menu to v1.58; regenerated game registry and offline manifest. Existing Kanga Hop unchanged.
+
 ## 2026-12-22 · Milo's Animal Workshop v2.2 · ChatGPT
 - Hold all game taps while recorded Mandarin, KAVoice narration or an animal-call prompt plays; release on completion or audio failure, visibly pulse the speaker. Story dialogue advances after narration, with picture fallback on failed playback. Keep v2.1 math difficulty.
 - Tap the correct block once and it flies to its animal slot; removed the circle target. Persist assembly drafts, story rounds/quiz and individual medals. Locked animal cards now explain what is needed and highlight Story mode.

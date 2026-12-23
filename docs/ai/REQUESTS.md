@@ -241,3 +241,7 @@ Append one line per request: `date | AI | game | request | outcome/version`. Dat
 - 2026-12-20 · Animal Workshop: "ask ChatGPT for the art and finish the game; ask ChatGPT to test the game and give you feedback to implement" (v1.9 art, v2.0 feedback)
 
 - 2026-12-22 | Animal Workshop | Keep harder math; approved non-reader fixes 2–8, remove assembly target, and require voice to finish before buttons accept taps.
+
+| 2026-12-22 | ChatGPT | Kangaroo Quest | Separate level-appropriate practice for Nora and Lucas; write calculations and see visual tips | v1.0 Tester preview |
+| 2026-12-22 | ChatGPT | Kangaroo Quest | Add cute, fun correct/incorrect answer animations | v1.0 |
+| 2026-12-22 | ChatGPT | Kangaroo Quest | Add different animals, including a capybara | v1.0 |
