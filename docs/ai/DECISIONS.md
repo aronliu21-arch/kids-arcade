@@ -202,3 +202,4 @@ Add a dated line under the right game when the user decides something. Do not fi
 - 2026-12-22: Chose retro pixel RPG art direction after seeing five visual comparisons. Make correct and incorrect animations more epic and grand, with SFX/VFX, a playful interface and cute Easter eggs rather than a generic quiz.
 - 2026-12-22: Do not repeat questions just by changing numbers. Use distinct original puzzles for each level.
 - 2026-12-22: Teach with detailed visual explanations after mistakes. Introduce Professor Duck as the teacher, with step-by-step instruction, and let children tap words to hear their pronunciation.
+- 2026-12-22: Add a reward system and mini-games for Nora and Lucas to play after each completed session.

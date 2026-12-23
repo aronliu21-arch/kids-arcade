@@ -9,7 +9,7 @@ function epicScene(kind){return '<div class="epicScene '+kind+'" aria-hidden="tr
 function missBurst(){const k=(s?.questions?.[s.index]?.id||'')+':'+s.attempt;if(lastMissFx===k)return '';lastMissFx=k;let p='';for(let i=0;i<10;i++){let a=i*Math.PI/5;p+='<i class="dust" style="--dx:'+Math.round(Math.cos(a)*100)+'px;--dy:'+Math.round(Math.sin(a)*75)+'px;--delay:'+(i%3)*27+'ms"></i>'}return '<div class="missBurst" aria-hidden="true">'+p+pixelIcon(5)+'</div>'}
 
 function duckSprite(cls='duckSprite'){return '<svg class="'+cls+'" viewBox="480 360 160 144" preserveAspectRatio="none" aria-hidden="true" overflow="hidden">'+atlasImage+'</svg>'}
-function travelScene(q){return '<div class="travelScene" aria-hidden="true">'+forestSVG('sceneForest')+pixelCompanion(s.index,'trailBuddy')+pixelCompanion(s.index+1,'trailBuddy extra')+pixelIcon(6,'trailRune')+'<span class="trailLabel">✦ '+zones[q.d][0]+' · '+(s.index+1)+'/'+s.questions.length+'</span></div>'}
+function travelScene(q){return '<div class="travelScene" aria-hidden="true">'+forestSVG('sceneForest')+rewardBuddy('trailBuddy')+pixelCompanion(s.index+1,'trailBuddy extra')+pixelIcon(6,'trailRune')+'<span class="trailLabel">✦ '+zones[q.d][0]+' · '+(s.index+1)+'/'+s.questions.length+'</span></div>'}
 let utterToken=0;
 function teacherTalk(text,lang='en-US'){const tok=++utterToken;music.duck(true);if(!window.KAVoice?.sayParts){music.duck(false);return}KAVoice.sayParts([[String(text),lang]],{onEnd:()=>{if(tok===utterToken)music.duck(false)}})}
 function stopTeacher(){utterToken++;window.KAVoice?.stop?.();music.cancelRead()}
