@@ -245,3 +245,7 @@ Append one line per request: `date | AI | game | request | outcome/version`. Dat
 | 2026-12-22 | ChatGPT | Kangaroo Quest | Separate level-appropriate practice for Nora and Lucas; write calculations and see visual tips | v1.0 Tester preview |
 | 2026-12-22 | ChatGPT | Kangaroo Quest | Add cute, fun correct/incorrect answer animations | v1.0 |
 | 2026-12-22 | ChatGPT | Kangaroo Quest | Add different animals, including a capybara | v1.0 |
+| 2026-12-22 | ChatGPT | Kangaroo Quest | Add relaxing background music with five randomly played tracks | v1.1 |
+| 2026-12-22 | ChatGPT | Kangaroo Quest | Keep the scratchpad on the question screen, including phones | v1.1 |
+| 2026-12-22 | ChatGPT | Kangaroo Quest | Chose retro pixel RPG; bigger feedback, effects, fun discoveries | v1.2 |
+| 2026-12-22 | ChatGPT | Kangaroo Quest | Original distinct problems, no number-swapped repetitions; visual teaching after errors; Professor Duck and tap-to-hear words | v1.2 |

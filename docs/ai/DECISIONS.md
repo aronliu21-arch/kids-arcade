@@ -197,3 +197,8 @@ Add a dated line under the right game when the user decides something. Do not fi
 - 2026-12-22: Create separate age-appropriate Math Kangaroo practice games for Nora and Lucas. Give them a place to write their thinking and calculations, and a Tip button with help or visuals.
 - 2026-12-22: Add cute, fun animations for both right and wrong answers.
 - 2026-12-22: Rotate different animals in answer reactions, including a capybara.
+- 2026-12-22: Add calm background music, five songs played randomly.
+- 2026-12-22: Scratchpad must always be visible on the question screen, not a separate tab.
+- 2026-12-22: Chose retro pixel RPG art direction after seeing five visual comparisons. Make correct and incorrect animations more epic and grand, with SFX/VFX, a playful interface and cute Easter eggs rather than a generic quiz.
+- 2026-12-22: Do not repeat questions just by changing numbers. Use distinct original puzzles for each level.
+- 2026-12-22: Teach with detailed visual explanations after mistakes. Introduce Professor Duck as the teacher, with step-by-step instruction, and let children tap words to hear their pronunciation.

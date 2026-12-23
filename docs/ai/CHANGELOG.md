@@ -3,6 +3,17 @@
 Format: `YYYY-MM-DD | AI | game (folder) | version | what changed | tested how`
 Entries before 2026-12-08 are a rough reconstruction from Claude chat summaries; the current versions are in GAMES.md and the exact history is in `git log`.
 
+## 2026-12-22 · Kangaroo Quest (Nora + Lucas) v1.2 · ChatGPT
+- Retro pixel RPG chosen by parent after a five-style visual board. New original enchanted woodland and seven-character pixel sprite atlas (six buddies plus Professor Duck); adventure zones, animated exploration scene, parchment/wood UI, ten collectible forest charms that do not change educational scores. Magical rune bursts, gentle comic retry effects, rising chimes and softer miss sounds; honors reduced motion.
+- Replaced number-swapped generator with separate banks of 72 distinct hand-designed grade-level puzzles, 24 per tier (144 total). Stable IDs, random order without reuse; finite pool ends rather than repeats. Existing active rounds and prior recording history preserved, new rounds use authored bank only.
+- Professor Duck reads questions and visual strategy tips, teaches first misses without showing the answer and gives a two-step guided visual walkthrough after second misses. Whole-question speaker and tappable words in English and Traditional Chinese, via shared KAVoice. Correct-answer celebration retains the explanation. Scratchpad remains visible and preserves strokes.
+- Includes the five-track music and always-visible scratchpad work from the intermediate v1.1 build below (never separately deployed). Menu v1.60; both titles remain in Tester. Split source to keep large authored banks maintainable; built live HTML from src. Offline list includes shared atlas.
+
+## 2026-12-22 · Kangaroo Quest (Nora + Lucas) v1.1 · ChatGPT (intermediate, bundled in v1.2)
+- Five original, quiet instrumental arrangements (Quiet Meadow, Rain on the Pond, Floating Clouds, Forest Lanterns, Capybara Daydream), synthesized offline. Shuffled without replacement; continues through all five and avoids repeating across shuffle boundaries. Gentle tones, no percussion; lower volume during question narration.
+- Music starts after interaction, independently toggleable from the header; preference and last song persist per profile. Stops when the page is hidden and resumes on return. Lazy buffer cache prevents repeated synthesis.
+- Scratchpad stays on-screen at all viewport sizes: stacked beneath the question on phone portrait and side-by-side on landscape/tablet/desktop; Tip moved to the question header and five compact choices stay visible. No separate Pad tab. Saved strokes and question state unchanged. Menu v1.59, game release v1.1.
+
 ## 2026-12-22 · Kangaroo Quest (Nora + Lucas) v1.0 · ChatGPT
 - Two separate Tester games: grades 3–4 advanced reasoning for Nora; grades 1–2 visual and early reasoning for Lucas. Original generated question variants, five-choice problems at three difficulty tiers, 6-question practice and 24-question mock practice.
 - Digital grid scratchpad accepts pointer/finger/Pencil input; two pens, undo, clear, saved on the current question. On compact phones the pad opens as a full-screen tab, on tablets/desktop it sits alongside the question. Tip offers a tailored strategy and visual model; after two misses, show an explanation. First/second-try stars, first-try mock points, hints-used stats, local resume and persistent unseen-question history. Tracker receives per-question attempts; Tester remains excluded as designed.
