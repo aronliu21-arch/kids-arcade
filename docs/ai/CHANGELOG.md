@@ -3,6 +3,10 @@
 Format: `YYYY-MM-DD | AI | game (folder) | version | what changed | tested how`
 Entries before 2026-12-08 are a rough reconstruction from Claude chat summaries; the current versions are in GAMES.md and the exact history is in `git log`.
 
+## 2026-12-24 · Nora's Magic Town v1.6 · Arcade menu v1.74 · Claude
+- New paper-cutout art for puppy, leaf deer, shell turtle, fire fox, moon moth, panda and baby dragon; all 23 pets now share one style.
+- Headless test at four sizes with all 23 pets: no page errors, no broken pictures, no scrolling. Real touch, sound and iPad not tested.
+
 ## 2026-12-24 · Nora's Magic Town v1.5 · Arcade menu v1.73 · Claude
 - New paper-cutout animal art from the parent's two Gemini sheets: monkey, parrot, elephant, zebra, capybara, bear, owl, giraffe and deer replaced; lion, tiger, panda, koala, fox, bunny and penguin added (23 pets). Pet playroom now uses six columns when full. Saved pets kept.
 - Headless test at 1280x800, 1180x820, 393x660, 750x340 with all 23 pets: no page errors, no broken pictures, no scrolling. Real touch, sound and iPad not tested.
