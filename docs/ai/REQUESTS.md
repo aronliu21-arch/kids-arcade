@@ -49,6 +49,7 @@ Append one line per request: `date | AI | game | request | outcome/version`. Dat
 | 2026-12-10 | ChatGPT | Shrimp Life | Add to AI Tester and provide AI review prompt | v1.1 |
 | 2026-12-10 | ChatGPT | Shrimp Life | Implement first AI review: float, peeling, grill, audio polish | v1.2 |
 | 2026-12-24 | Claude | Nora's Magic Town | Handwritten list: bigger still bushes; walk to places; snack shop; one big pet room; cuter house with bed upstairs | v1.3 (round 1) |
+| 2026-12-24 | Claude | Nora's Magic Town | Two handwritten lists: town look, walk anywhere, skin color, shelves, farm, more cute snacks, pet babies, anime animals, house themes, decorations, arcade | v1.4 (all but anime animals and killing animals for meat) |
 | 2026-12-10 | ChatGPT | Shrimp Life | Full Traditional Chinese only | v1.3 |
 | 2026-12-10 | ChatGPT | Shrimp Life | Second AI QA roadmap, ordered thin releases | v2.0 fail states, dining, guided beginner, safe exit; remaining phases queued |
 | 2026-12-10 | ChatGPT | Shrimp Life | Full RPG story, leveling, equipment/bait, fishing skills, prep and eating minigame | v3.0 |
