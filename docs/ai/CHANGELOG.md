@@ -3,6 +3,9 @@
 Format: `YYYY-MM-DD | AI | game (folder) | version | what changed | tested how`
 Entries before 2026-12-08 are a rough reconstruction from Claude chat summaries; the current versions are in GAMES.md and the exact history is in `git log`.
 
+## 2026-12-24 · Atlas Quest v0.16 · Arcade menu v1.80 · ChatGPT
+- Follow-up to v0.15 live visual check: separated overlapping Seattle and Elliott Bay labels; added SR 520 and I-90 labels in every wide map. v0.15 live desktop story and expand/close verified, and revised v0.16 SVG rendered and inspected. Physical iPhone verification pending.
+
 ## 2026-12-24 · Atlas Quest v0.15 · Arcade menu v1.79 · ChatGPT
 - Replaced hand-drawn local map polygons with public-domain Census Bureau TIGERweb areal hydrography (Census2020) and primary road geometry (TIGERweb current physical features). Latitude/longitude projection keeps shapes and positions consistent. Repositioned landmark and mission pins, drew source-based I-90 and SR 520, and kept ferry trace on the water. Added north arrow and distance scale. No fake straight-line driving routes.
 - Bounded the game/scene/map widths on phones, resized the portrait story area, added map expand/close control while narration continues, kept Traditional Chinese place names in English. Offline map geometry is embedded in existing journey.js; existing save/mission/audio content unchanged.
