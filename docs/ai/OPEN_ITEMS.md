@@ -2,7 +2,6 @@
 
 ## Active work (claim a game before you start; remove your line when you push)
 Format: `YYYY-MM-DD | AI | game folder | what | expected done`
-2026-12-23 | ChatGPT | games/lab/atlas-quest | Offline native arcade import | 2026-12-23
 
 If a game is claimed by another AI today, do something else or ask the user. Two AIs editing the same game at the same time is the main cause of lost work.
 
@@ -46,3 +45,5 @@ If a game is claimed by another AI today, do something else or ask the user. Two
 - Kangaroo Quest v1.0 (two Tester tiles): verify real iPad touch/Apple Pencil and audio; profile promotion approved and implemented in menu v1.62. Unseen generated question pools are finite and should be expanded when exhausted, not silently replayed.
 
 - Kangaroo Quest v1.2: parent to verify actual iPad/Pencil, voice and soundtrack. 72 authored puzzles per child, stop at exhaustion rather than repeat. Menu v1.62 links Nora’s weekly goal to Kangaroo Quest and counts both old and new tracker IDs; Tester remains excluded. Mirrored report source updated; deployed Apps Script must be verified separately.
+
+- Atlas Quest v0.11: real-browser all-ten-chapter regression, airplane-mode cache and Mandarin voice on actual iPad pending; prior v0.10 playtest passed.

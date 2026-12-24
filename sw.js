@@ -42,9 +42,23 @@ self.addEventListener("fetch", (e) => {
     e.respondWith((async () => {
       const c = await caches.open(CACHE);
       const key = url.origin + url.pathname;
+      // Safari requests MP3 byte ranges even for fully precached local audio.
+      if (/\/atlas-quest\/.*\.mp3$/i.test(url.pathname) && req.headers.has("Range")) {
+        const full = await c.match(key);
+        const range = /^bytes=(\d*)-(\d*)$/.exec(req.headers.get("Range"));
+        if (full && full.status === 200 && range) {
+          const bytes = await full.arrayBuffer(), n = bytes.byteLength;
+          const start = range[1] ? Number(range[1]) : Math.max(0,n-Number(range[2]));
+          const end = range[1] && range[2] ? Math.min(n-1,Number(range[2])) : n-1;
+          if (start >= n || start > end) return new Response(null,{status:416,headers:{"Content-Range":"bytes */"+n}});
+          return new Response(bytes.slice(start,end+1),{status:206,headers:{
+            "Content-Type":full.headers.get("Content-Type")||"audio/mpeg",
+            "Accept-Ranges":"bytes","Content-Range":"bytes "+start+"-"+end+"/"+n,"Content-Length":String(end-start+1)}});
+        }
+      }
       try {
         const res = await Promise.race([fetch(req), timeout(NET_TIMEOUT_MS)]);
-        if (res && res.ok) c.put(key, res.clone()).catch(() => {});
+        if (res && res.ok && res.status !== 206) c.put(key, res.clone()).catch(() => {});
         return res;
       } catch (err) {
         const hit = (await c.match(key)) || (await c.match(key + "index.html")) ||

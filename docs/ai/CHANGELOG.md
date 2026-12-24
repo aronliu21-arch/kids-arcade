@@ -3,6 +3,10 @@
 Format: `YYYY-MM-DD | AI | game (folder) | version | what changed | tested how`
 Entries before 2026-12-08 are a rough reconstruction from Claude chat summaries; the current versions are in GAMES.md and the exact history is in `git log`.
 
+## 2026-12-23 · Atlas Quest v0.11 · Arcade menu v1.64 · ChatGPT
+- Imported the complete offline Seattle/Bellevue campaign locally (279 game files, including both narration folders). Tester tile now uses a native Kids Arcade path without hosted-site authentication. Added Arcade return link, Tester launch default, local progress tracking integration, and local-device-only speech fallback. Public profile copy omits ages. Existing ten chapters and bilingual content retained.
+- Offline generator includes all game assets; service worker serves cached MP3 byte ranges for Safari and preserves complete cached files. Static checks and simulated offline cache/range tests passed. Full browser/device QA remains pending (Chromium executable unavailable in workspace); prior v0.10 campaign playtest completed all ten chapters. Prior hosted-origin progress cannot auto-transfer.
+
 ## 2026-12-23 · Atlas Quest v0.10 · Arcade menu v1.63 · ChatGPT
 - Added a Tester-only Phase 1 tile linking to the hosted Seattle and Bellevue campaign; release label v0.10. No other profile or game changed. Hosted launch requires internet and authorized sign-in; offline testing uses the separate standalone package. Menu source checked; actual device launch not verified.
 
