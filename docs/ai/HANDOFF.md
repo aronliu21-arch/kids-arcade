@@ -4,10 +4,10 @@
 - Nora designs it; on her page (Game Development shelf) and in Tester. src/ + build.py (never edit index.html by hand).
 - v1.6: 23 pets, all with paper-cutout art from the parent's Gemini sheets.
 - v1.7: butcher shop + steak grill and wild field (poof into meat, no blood, pets excluded).
-- Running request list: empty.
+- Running request list (not built, wait for "go"): walk around inside the house and the shops by tapping, like on the town map (reading of "Let me move in the house and the shops"; confirm).
 - Traps: new save fields go in fresh(); a saved game without `look` is ignored; CSS animations override `translate` on the same element.
 
-Saved 2026-12-24 13:33 PST
+Saved 2026-12-24 13:44 PST
 
 ## Milo's Animal Workshop — games/lab/animal-workshop/ — v2.1 (2026-12-20)
 - Single-file JS game (no build.py), Tester profile. 3 stories (9 animals) + medal ceremony; felt art throughout.
