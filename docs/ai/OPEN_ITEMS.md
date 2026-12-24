@@ -2,6 +2,7 @@
 
 ## Active work (claim a game before you start; remove your line when you push)
 Format: `YYYY-MM-DD | AI | game folder | what | expected done`
+2026-12-24 | ChatGPT | games/lab/atlas-quest | complete English narration repair | 2026-12-24
 
 If a game is claimed by another AI today, do something else or ask the user. Two AIs editing the same game at the same time is the main cause of lost work.
 
