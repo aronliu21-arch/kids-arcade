@@ -3,10 +3,10 @@
 ## Nora's Magic Town — games/lab/magic-town/ — v1.6 (2026-12-24)
 - Nora designs it; on her page (Game Development shelf) and in Tester. src/ + build.py (never edit index.html by hand).
 - v1.6: 23 pets, all with paper-cutout art from the parent's Gemini sheets.
-- Running request list: empty. Animal killing for meat was left out on purpose.
+- Running request list (not built, wait for "go"): a place to get meat and make steak. Asked as killing animals for meat. Options offered: (A) butcher shop + steak grill, nothing killed on screen; (B) block-game style wild animals that poof into meat, pets excluded, needs dad's OK.
 - Traps: new save fields go in fresh(); a saved game without `look` is ignored; CSS animations override `translate` on the same element.
 
-Saved 2026-12-24 13:19 PST
+Saved 2026-12-24 13:29 PST
 
 ## Milo's Animal Workshop — games/lab/animal-workshop/ — v2.1 (2026-12-20)
 - Single-file JS game (no build.py), Tester profile. 3 stories (9 animals) + medal ceremony; felt art throughout.
