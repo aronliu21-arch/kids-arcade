@@ -3,6 +3,10 @@
 Format: `YYYY-MM-DD | AI | game (folder) | version | what changed | tested how`
 Entries before 2026-12-08 are a rough reconstruction from Claude chat summaries; the current versions are in GAMES.md and the exact history is in `git log`.
 
+## 2026-12-24 · Nora's Magic Town v1.8 · Arcade menu v1.77 · Claude
+- Walk by tapping inside the house (upstairs too), clothes, snack, butcher and house shops; tap the bed, wardrobe, items or counter to walk there and use them.
+- Headless test at four sizes: walking, bed, wardrobe and buying worked; no page errors or page scrolling. Real touch, sound and iPad not tested.
+
 ## 2026-12-24 · Nora's Magic Town v1.7 · Arcade menu v1.76 · Claude
 - Butcher shop and steak grill (buy meat, flip and serve for coins); wild field where a boar, turkey or ox poofs into meat (no blood, pets excluded). Town map now has 13 places.
 - Headless playtest at four sizes: no page errors, no off-screen buttons. Real touch, sound, voice and iPad not tested.

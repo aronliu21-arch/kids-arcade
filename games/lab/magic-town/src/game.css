@@ -242,3 +242,11 @@ main.town #stage{flex:1;width:100%}
 .meter b{position:absolute;top:-7px;bottom:-7px;width:6px;margin-left:-3px;border-radius:3px;background:#e03131}
 .thing.wild{width:auto;height:auto;font-size:clamp(46px,13vmin,110px);line-height:1.1;background:none;border:0}
 .poof{position:absolute;translate:-50% -50%;font-size:clamp(30px,8vmin,64px);white-space:nowrap}
+
+/* v1.8 walking indoors */
+#walker.in{z-index:3}
+.closetbox{position:absolute;left:2%;bottom:24%;width:14%;height:28%;min-height:48px;background:none;border:0;padding:0;z-index:1}
+.closetbox svg{width:100%;height:100%;display:block}
+.butch{justify-content:flex-start;padding-top:5%;box-sizing:border-box}
+.butch button{background:#fff;border:4px solid #a9754f;border-radius:14px;font:inherit;line-height:1.2;padding:2px 16px;min-height:48px}
+.butch button:disabled{opacity:.55}
