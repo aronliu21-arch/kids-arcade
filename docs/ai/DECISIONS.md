@@ -218,6 +218,7 @@ Add a dated line under the right game when the user decides something. Do not fi
 - 2026-12-24: The animal moves freely; each activity is one button (eat, play, shower, hot spring, pee, poop and more).
 
 ## Nora's Magic Town (`games/lab/magic-town/`, Tester)
+- 2026-12-24: buying asks a change-making question; free coin loops get limits; places should do something visible; people should look closer to the paper-cutout art.
 - 2026-12-24: Replace all emojis with real pictures, animated where it makes sense, with background art as needed (Gemini).
 - 2026-12-24: Add both a butcher shop with a steak grill and wild animals that poof into meat (no blood, never pets).
 - Nora's own idea (2026-12-23): roleplay game with places to visit, outfit changing with shops, a portal to collect coins, animals that become pets and give coins, and a house.

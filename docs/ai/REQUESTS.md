@@ -269,3 +269,4 @@ Append one line per request: `date | AI | game | request | outcome/version`. Dat
 | 2026-12-24 | ChatGPT | Atlas Quest | Map does not look right; phone screenshot clipped | v0.15 actual Census geometry, responsive map and zoom |
 | 2026-12-24 | Claude | Nora's Magic Town | Replace all emojis with real pictures, animate where applicable, background art | Built v1.9 |
 | 2026-12-24 | Claude | Capybara Blossom Forest | Play like the hamster recording; 6 buttons with one to swap them | Built v1.1 |
+| 2026-12-24 | Claude | Nora's Magic Town | Parent agreed to all seven playtest fixes | Built v1.10 |

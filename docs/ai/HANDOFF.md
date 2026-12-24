@@ -1,15 +1,16 @@
 # Handoff (latest chat state; a new chat told "continue <game>" reads this first)
 
-## Nora's Magic Town — games/lab/magic-town/ — v1.9 (2026-12-24)
+## Nora's Magic Town — games/lab/magic-town/ — v1.10 (2026-12-24)
 - Nora designs it; on her page (Game Development shelf) and in Tester. src/ + build.py (never edit index.html by hand).
 - v1.6: 23 pets, all with paper-cutout art from the parent's Gemini sheets.
 - v1.7: butcher shop + steak grill and wild field (poof into meat, no blood, pets excluded).
 - v1.8: tap to walk inside the house and shops.
 - v1.9: Gemini pictures replace the emojis, painted room backgrounds. Image 10 (farm yard) never generated (Gemini limit); in-farm.webp is composed from other pieces. Painted house shows only with the first wall color and no theme.
 - Emoji become pictures at draw time through the PICS map in src/game.js. Still drawn shapes: furniture (rug, sofa, lamp, plant, table, clock), clothes icons, upstairs bed. Meshy needs api.meshy.ai, www.meshy.ai, assets.meshy.ai allowed in Claude settings.
+- v1.10: all seven playtest fixes (change questions via askChange, wild 3-min rest, collectibles, painted pet room, snack floor, solid farm animals, cutout edge). Open ideas: art corner and coin portal still give unlimited coins; redrawing the dress-up people.
 - Traps: new save fields go in fresh(); a saved game without `look` is ignored; CSS animations override `translate` on the same element.
 
-Saved 2026-12-24 14:16 PST
+Saved 2026-12-24 14:23 PST
 
 ## Milo's Animal Workshop — games/lab/animal-workshop/ — v2.1 (2026-12-20)
 - Single-file JS game (no build.py), Tester profile. 3 stories (9 animals) + medal ceremony; felt art throughout.

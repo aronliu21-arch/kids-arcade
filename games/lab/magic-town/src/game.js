@@ -74,7 +74,7 @@ function walk(to){var el=$('walker');if(!el){go(to[0]);return;}clearTimeout(walk
 var KEY='ka-magic-town-';
 var kid='nora';
 try{var q=new URLSearchParams(location.search).get('kid')||sessionStorage.getItem('ka-kid');if(q==='tester')kid='tester';}catch(e){}
-function fresh(){return {meat:0,snacks:{},ing:{},love:{},babies:{},theme:'',house:0,decor:{own:{},on:{}},wall:0,art:null,beds:{},friends:copy(FRIENDS0),coins:10,own:{},pets:[],pet:null,look:{hair:'pony',top:'tee',bottom:'skirt',dress:null,shoes:'sneakers',acc:[],col:{},pat:{}}};}
+function fresh(){return {meat:0,wildAt:0,found:0,snacks:{},ing:{},love:{},babies:{},theme:'',house:0,decor:{own:{},on:{}},wall:0,art:null,beds:{},friends:copy(FRIENDS0),coins:10,own:{},pets:[],pet:null,look:{hair:'pony',top:'tee',bottom:'skirt',dress:null,shoes:'sneakers',acc:[],col:{},pat:{}}};}
 var S;function load(){S=fresh();try{var j=JSON.parse(localStorage.getItem(KEY+kid));if(j&&j.look)for(var k in j)S[k]=j[k];}catch(e){}}
 function save(){try{localStorage.setItem(KEY+kid,JSON.stringify(S));}catch(e){}}
 load();
@@ -134,7 +134,7 @@ function draw(){
     st.innerHTML=townMap()+SPOTS.map(function(p){var n=PLACE_NAMES[p[0]];return '<button class="bld" aria-label="'+n[1]+'" data-a="walk:'+p[0]+'" style="'+(p[2]===65?'width:18.6%;left:'+(p[1]-9.3):'left:'+(p[1]-11))+'%;top:'+(p[2]-28)+'%">'+building(p[0])+'<span class="sg">'+ruby(n[0])+'</span></button>'}).join('')+
       '<div id="walker" style="left:'+spot[0]+'%;top:'+spot[1]+'%">'+me()+pet()+'</div>';
     pn.innerHTML='';}
-  else if(PLACES[screen]){var P=PLACES[screen];bg(screen);title(P.zh,P.en);st.innerHTML=me()+pet();var m=visit.msg||P.line;
+  else if(PLACES[screen]){var P=PLACES[screen];bg(screen);title(P.zh,P.en);st.innerHTML=me(null,null,visit.anim||'')+pet()+(visit.items||[]).map(function(t,i){return t?'<button class="thing find" aria-label="collect" data-a="find:'+i+'" style="left:'+t.x+'%;top:'+t.y+'%">'+pic(t.img)+'</button>':''}).join('');visit.anim='';var m=visit.msg||P.line;
     pn.innerHTML=line(m[0],m[1])+P.acts.map(function(a,i){return '<button class="btn" data-a="act:'+i+'">'+ruby(a[0])+' · '+a[1]+'</button>'}).join('');}
   else if(screen==='coins')drawCoins();
   else if(screen==='farm')drawFarm();
@@ -167,10 +167,11 @@ function drawCoins(){bg('coinworld');title('金ㄐㄧㄣ幣ㄅㄧˋ世ㄕˋ界�
 function snackRow(){return Object.keys(SNACKS).filter(function(k){return S.snacks[k]>0});}
 function drawPetRoom(){var n=S.pets.length;$('stage').style.backgroundImage='none';title('寵ㄔㄨㄥˇ物ㄨˋ樂ㄌㄜˋ園ㄩㄢˊ','Pet playroom');
   if(!n){$('stage').innerHTML=room(me());$('panel').innerHTML=line('先ㄒㄧㄢ去ㄑㄩˋ傳ㄔㄨㄢˊ送ㄙㄨㄥˋ門ㄇㄣˊ找ㄓㄠˇ寵ㄔㄨㄥˇ物ㄨˋ！','Find a pet through the portal first!')+'<button class="btn main" data-a="go:coins">'+ruby('傳ㄔㄨㄢˊ送ㄙㄨㄥˋ門ㄇㄣˊ')+' · Portal</button>';return;}
-  if(S.pets.indexOf(pick)<0)pick=S.pets[0];var c=S.beds.all||0,cols=n<3?n:n<7?3:n<13?4:6,wid=cols>4?15.6:23,rows=Math.ceil(n/cols);
-  var h=S.pets.map(function(id,i){var x=(i%cols+.5)*100/cols,y=rows>1?28+Math.floor(i/cols)*(66/(rows-1)):80;
-    return '<button class="mate'+(id===pick?' sel':'')+(playing?' play':'')+'" data-a="pick:'+id+'" aria-label="'+PETS[id][1]+'" style="'+(cols>4?'width:'+wid+'%;min-width:0;':'')+'left:'+(x-wid/2)+'%;top:'+(y-21)+'%;animation-delay:-'+(i*.37)+'s">'+bed(BEDC[c])+'<img alt="" src="art/'+id+'.webp">'+(S.babies[id]?'<img class="mom" alt="" src="art/'+id+'.webp"><img class="baby" alt="" src="art/'+id+'.webp">':'')+(full===id?'<span class="love">❤️</span>':'')+'</button>'}).join('');
+  if(S.pets.indexOf(pick)<0)pick=S.pets[0];var c=S.beds.all||0,cols=n<3?n:n<7?3:n<13?4:6,wid=cols>4?15.6:cols<3?42:cols<4?30:23,big=n<=6,rows=Math.ceil(n/cols);
+  var h=S.pets.map(function(id,i){var x=(i%cols+.5)*100/cols,y=rows>1?(big?52:28)+Math.floor(i/cols)*((big?42:66)/(rows-1)):big?86:80;
+    return '<button class="mate'+(id===pick?' sel':'')+(playing?' play':'')+'" data-a="pick:'+id+'" aria-label="'+PETS[id][1]+'" style="'+(cols>4?'min-width:0;':'')+'width:'+wid+'%;height:'+(big?34:20)+'%;left:'+(x-wid/2)+'%;top:'+(y-(big?36:21))+'%;animation-delay:-'+(i*.37)+'s">'+bed(BEDC[c])+'<img alt="" src="art/'+id+'.webp">'+(S.babies[id]?'<img class="mom" alt="" src="art/'+id+'.webp"><img class="baby" alt="" src="art/'+id+'.webp">':'')+(full===id?'<span class="love">❤️</span>':'')+'</button>'}).join('');
   $('stage').innerHTML=room(h+(playing?'<span class="ball">⚽</span>':''));
+  if(!S.theme&&!S.wall)$('stage').firstChild.classList.add('playroom');
   var left=3-(S.love[pick]||0);
   var m=born&&full===born?[PETS[born][0]+'有ㄧㄡˇ寶ㄅㄠˇ寶ㄅㄠ˙了ㄌㄜ˙！',PETS[born][1]+' has a baby now!']:full?[PETS[full][0]+'好ㄏㄠˇ開ㄎㄞ心ㄒㄧㄣ！',S.babies[full]?PETS[full][1]+' loved it!':PETS[full][1]+' loved it! '+Math.max(0,left)+' more for a baby.']:playing?['大ㄉㄚˋ家ㄐㄧㄚ一ㄧˋ起ㄑㄧˇ玩ㄨㄢˊ！','Everybody plays together!']:['點ㄉㄧㄢˇ一ㄧˋ隻ㄓ寵ㄔㄨㄥˇ物ㄨˋ，給ㄍㄟˇ牠ㄊㄚ點ㄉㄧㄢˇ心ㄒㄧㄣ。','Tap a pet, then give it a snack.'];
   var have=snackRow();
@@ -207,10 +208,11 @@ function turn(){if(!grill.side||grill.done)return;clearInterval(grillT);if(grill
   if(grill.side===1){grill.side=2;sfx('pop');draw();heat();return;}
   grill.done=true;var pay=[3,5,8][grill.good],who=['Mia','Lily','Zoe'][Math.random()*3|0];S.coins+=pay;save();sfx('win');
   grill.msg=grill.good===2?['太ㄊㄞˋ好ㄏㄠˇ吃ㄔ了ㄌㄜ˙！',who+' loves your perfect steak! +'+pay+' 🪙']:['好ㄏㄠˇ吃ㄔ！再ㄗㄞˋ練ㄌㄧㄢˋ習ㄒㄧˊ一ㄧˊ下ㄒㄧㄚˋ。',who+' enjoyed it. +'+pay+' 🪙'];draw();}
-function newHunt(){var spots=[[24,34],[68,30],[46,68]].sort(function(){return Math.random()-.5});return {at:spots,got:[],msg:null};}
+function newHunt(){var spots=[[24,34],[68,30],[46,68]].sort(function(){return Math.random()-.5});var rest=Date.now()<(S.wildAt||0);return {at:spots,got:[],msg:null,rest:rest};}
 function drawWild(){bg('forest');title('野ㄧㄝˇ外ㄨㄞˋ','Wild field');
-  $('stage').innerHTML=WILD.map(function(a,i){var x=hunt.at[i];return hunt.got[i]?'<span class="poof" style="left:'+x[0]+'%;top:'+x[1]+'%">💨<span class="drop-meat">🥩</span></span>':'<button class="thing wild" aria-label="'+a[2]+'" data-a="poof:'+i+'" style="left:'+x[0]+'%;top:'+x[1]+'%">'+two(a[0])+'</button>'}).join('');
-  var w=hunt.msg||['點ㄉㄧㄢˇ野ㄧㄝˇ生ㄕㄥ動ㄉㄨㄥˋ物ㄨˋ，拿ㄋㄚˊ肉ㄖㄡˋ！','Tap a wild animal to get meat!'];
+  $('stage').innerHTML=hunt.rest?'':WILD.map(function(a,i){var x=hunt.at[i];return hunt.got[i]?'<span class="poof" style="left:'+x[0]+'%;top:'+x[1]+'%">💨<span class="drop-meat">🥩</span></span>':'<button class="thing wild" aria-label="'+a[2]+'" data-a="poof:'+i+'" style="left:'+x[0]+'%;top:'+x[1]+'%">'+two(a[0])+'</button>'}).join('');
+  var min=Math.max(1,Math.ceil(((S.wildAt||0)-Date.now())/60000));
+  var w=hunt.rest?['動ㄉㄨㄥˋ物ㄨˋ在ㄗㄞˋ休ㄒㄧㄡ息ㄒㄧˊ，等ㄉㄥˇ一ㄧˊ下ㄒㄧㄚˋ再ㄗㄞˋ來ㄌㄞˊ。','The animals are resting. Come back in '+min+' min.']:hunt.msg||['點ㄉㄧㄢˇ野ㄧㄝˇ生ㄕㄥ動ㄉㄨㄥˋ物ㄨˋ，拿ㄋㄚˊ肉ㄖㄡˋ！','Tap a wild animal to get meat!'];
   $('panel').innerHTML=line(w[0],w[1])+(S.meat?steakBtn():'')+'<button class="btn" data-a="go:wild">'+ruby('再ㄗㄞˋ找ㄓㄠˇ一ㄧˊ次ㄘˋ')+' · Look again</button>';}
 /* walking inside the house and shops: x,y are where her feet are, in % of the picture */
 var ROAM={house:{h:38,lo:78,hi:98,at:[40,95]},shop:{h:62,lo:90,hi:98,at:[62,97]},snack:{h:28,lo:92,hi:98,at:[50,98]},butcher:{h:40,lo:86,hi:98,at:[50,98]},realty:{h:40,lo:82,hi:98,at:[18,97]}},pos=null;
@@ -319,8 +321,27 @@ function wardrobe(){
     Array.prototype.forEach.call(v.children,function(k){if(k.tagName==='defs')return;var b=k.getBBox();if(!b.width&&!b.height)return;x1=Math.min(x1,b.x);y1=Math.min(y1,b.y);x2=Math.max(x2,b.x+b.width);y2=Math.max(y2,b.y+b.height);});
     if(x2>x1)v.setAttribute('viewBox',(x1-3)+' '+(y1-3)+' '+(x2-x1+6)+' '+(y2-y1+6));}catch(e){}});
 }
+var paidNow=false;
+function priceOf(k,v){if(k==='snackbuy')return SNACKS[v][2];if(k==='meat')return 3;if(k==='buy')return trying?PRICE[trying[1]]:0;if(k==='furn')return S.decor.own[v]?0:FURN[v][2];if(k==='move')return houseAt>S.house?HOUSES[houseAt][2]:0;return 0;}
+function askChange(price,done){if($('pay'))return;var base=Math.ceil((price+1)/5)*5,give=base+5*(Math.random()*4|0),right=give-price,tries=0;
+  var set=[right];while(set.length<3){var c=right+[-2,-1,1,2,5,-5,10][Math.random()*7|0];if(c>0&&set.indexOf(c)<0)set.push(c);}set.sort(function(){return Math.random()-.5});
+  var d=document.createElement('div');d.id='pay';
+  d.innerHTML='<div class="card"><button class="x" aria-label="close">✕</button><div class="line">'+ruby('價ㄐㄧㄚˋ錢ㄑㄧㄢˊ')+' <b>'+price+'</b> 🪙　'+ruby('你ㄋㄧˇ付ㄈㄨˋ')+' <b>'+give+'</b> 🪙<br>'+ruby('要ㄧㄠˋ找ㄓㄠˇ多ㄉㄨㄛ少ㄕㄠˇ？')+'<small>Price '+price+'. You pay '+give+'. How much change?</small></div><div class="opts">'+set.map(function(n){return '<button class="btn" data-n="'+n+'">'+n+'</button>'}).join('')+'</div><p class="why"></p></div>';
+  document.body.appendChild(d);
+  try{KAVoice.stop();KAVoice.say('價錢'+price+'，你付'+give+'，要找多少？');}catch(e){}
+  function close(){d.remove();}
+  d.addEventListener('click',function(e){var b=e.target.closest('button');if(!b)return;
+    if(b.className==='x'){close();return;}
+    if(b.className.indexOf('ok')>=0){close();done();return;}
+    var n=+b.dataset.n,ok=n===right;tries++;
+    try{KA.answer({q:'price '+price+' pay '+give,qid:'chg-'+price+'-'+give,given:n,expected:right,correct:ok,tryNo:tries,topic:'change'})}catch(x){}
+    if(ok){sfx('win');var bonus=tries===1?1:0;close();done();if(bonus){S.coins+=1;save();draw();}return;}
+    sfx('tap');b.disabled=true;
+    if(tries>=2){d.querySelector('.opts').innerHTML='<button class="btn main ok">OK</button>';d.querySelector('.why').textContent=give+' − '+price+' = '+right;}
+    else d.querySelector('.why').textContent='再試一次 Try again';});}
 function act(a){
   var p=a.split(':'),k=p[0],v=p[1];
+  if(!paidNow){var cost=priceOf(k,v);if(cost&&S.coins>=cost){askChange(cost,function(){paidNow=true;act(a);paidNow=false;});return;}}
   if(k==='walk'){sfx('tap');var to=SPOTS.filter(function(p){return p[0]===v})[0];walk([to[0],to[1],Math.min(100,to[2]+3)]);return;}
   if(k==='go'){sfx('tap');if(v==='shop'||v==='closet')tab='top';if(v==='closet')who=null;go(v);return;}
   if(k==='dressup'){sfx('tap');who=friend;tab='top';go('closet');return;}
@@ -359,12 +380,14 @@ function act(a){
   else if(k==='meat'){if(S.coins<3)return;S.coins-=3;S.meat++;save();sfx('ding');visit={msg:null};}
   else if(k==='cook'){cook();return;}
   else if(k==='turn'){turn();return;}
-  else if(k==='poof'){if(hunt.got[+v])return;hunt.got[+v]=true;S.meat++;save();sfx('pop');hunt.msg=['噗ㄆㄨ！拿ㄋㄚˊ到ㄉㄠˋ一ㄧˊ塊ㄎㄨㄞˋ肉ㄖㄡˋ。','Poof! You got one meat.'];}
+  else if(k==='poof'){if(hunt.got[+v])return;hunt.got[+v]=true;if(!hunt.counted){hunt.counted=true;S.wildAt=Date.now()+180000;}S.meat++;save();sfx('pop');hunt.msg=['噗ㄆㄨ！拿ㄋㄚˊ到ㄉㄠˋ一ㄧˊ塊ㄎㄨㄞˋ肉ㄖㄡˋ。','Poof! You got one meat.'];}
   else if(k==='try'){trying=[tab,v];swish=true;sfx('pop');}
   else if(k==='buy'){if(!trying||PRICE[trying[1]]>S.coins)return;S.coins-=PRICE[trying[1]];S.own[trying[0]+':'+trying[1]]=1;if(!wearing(S.look,trying[0],trying[1]))put(S.look,trying[0],trying[1]);trying=null;sfx('win');save();}
   else if(k==='wear'){var L2=lookOf();if(tab!=='acc'&&tab!=='dress'&&wearing(L2,tab,v)&&!L2.dress)return;put(L2,tab,v);sfx('pop');save();}
   else if(k==='pet'){S.pet=S.pet===v?null:v;sfx('pop');save();}
-  else if(k==='act'){var A=PLACES[screen].acts[+v];if(!visit.paid){visit.paid=true;S.coins+=2;save();visit.msg=[A[2],A[3]+' +2 🪙'];sfx('ding');}else{visit.msg=[A[2],A[3]];sfx('pop');}}
+  else if(k==='act'){var A=PLACES[screen].acts[+v];var T={beach:['d-gem','o-poof'],forest:['d-butterfly','f-berry'],castle:['d-crown','d-candy']}[screen];
+    visit.items=[[30,30],[72,22],[58,52]].map(function(q){return {img:T[+v],x:q[0]+(Math.random()*10-5),y:q[1]+(Math.random()*8-4)}});visit.anim=(screen==='castle'&&+v===0)?'spin':'hop';if(!visit.paid){visit.paid=true;S.coins+=2;save();visit.msg=[A[2],A[3]+' +2 🪙'];sfx('ding');}else{visit.msg=[A[2],A[3]];sfx('pop');}}
+  else if(k==='find'){if(!visit.items||!visit.items[+v])return;visit.items[+v]=null;S.found=(S.found||0)+1;save();sfx('ding');visit.msg=['收ㄕㄡ集ㄐㄧˊ到ㄉㄠˋ了ㄌㄜ˙！','Collected! You have '+S.found+' treasures.'];}
   else if(k==='coin'){if(!visit.coins[+v])return;visit.coins[+v]=null;S.coins++;sfx('ding');save();}
   else if(k==='catch'){if(!visit.out)return;var id=visit.animal,isNew=S.pets.indexOf(id)<0;visit.out=false;visit.done=true;if(isNew){S.pets.push(id);S.pet=id;}S.coins+=isNew?10:5;sfx('win');save();
     visit.msg=isNew?[PETS[id][0]+'是ㄕˋ你ㄋㄧˇ的ㄉㄜ˙寵ㄔㄨㄥˇ物ㄨˋ了ㄌㄜ˙！',PETS[id][1]+' is your pet now! +10 🪙']:[PETS[id][0]+'來ㄌㄞˊ打ㄉㄚˇ招ㄓㄠ呼ㄏㄨ！',PETS[id][1]+' says hello! +5 🪙'];}

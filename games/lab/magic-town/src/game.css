@@ -278,3 +278,28 @@ main.town #stage{flex:1;width:100%}
 .room.painted .upbed{left:14%;width:40%;bottom:2%;height:62%}
 #stage.a-boutique .booth{height:78%;max-width:44%}
 @media (max-height:430px){.bld{height:28.5%}}
+/* 4: keep a strip of floor free in front of the snack shelves */
+#stage.a-snack .shelves{bottom:25%;padding-top:2%;padding-bottom:0}
+#stage.a-snack .shelf{height:44%}
+/* 5: animals stay solid after collecting */
+.farm.wait:not(.crop){opacity:1}
+/* 2: change question */
+#pay{position:fixed;inset:0;z-index:20;background:#0008;display:flex;align-items:center;justify-content:center;padding:8px}
+#pay .card{position:relative;background:#fff;border-radius:18px;padding:12px;width:min(440px,96vw);text-align:center}
+#pay .x{position:absolute;right:4px;top:4px;width:48px;height:48px;border:0;background:none;font-size:22px}
+#pay .line{box-shadow:none;padding-top:44px}
+#pay .opts{display:flex;gap:8px}#pay .opts .btn{flex:1;min-height:60px;font-size:28px;background:#efe6ff}#pay .opts .btn.main{background:#7048e8}
+#pay .why{margin:8px 0 0;min-height:24px;font-size:20px}
+@media (max-height:430px){#pay .line{padding-top:4px;padding-right:44px;padding-left:44px}#pay .opts .btn{min-height:48px}}
+/* 3: things to collect */
+.thing.find{width:max(56px,13vmin);height:max(56px,13vmin)}
+.thing.find img{animation:bob 1.2s ease-in-out infinite}
+.me.hop>svg{animation:hop .5s ease-in-out 2}.me.spin>svg{animation:spin 1s ease-in-out}
+@keyframes hop{50%{transform:translateY(-9%)}}@keyframes spin{to{transform:rotateY(360deg)}}
+/* 6 */
+.room.playroom{background:url(art/in-playroom.webp) center bottom/cover}
+.room.playroom .floor,.room.playroom .win,.room.playroom .garland,.room.playroom .lights,.room.playroom .chand{display:none}
+/* 7: paper-cutout edge and shadow on the drawn people */
+.me>svg,.pal .me>svg{filter:drop-shadow(1.5px 0 0 #fff) drop-shadow(-1.5px 0 0 #fff) drop-shadow(0 -1.5px 0 #fff) drop-shadow(3px 4px 2px #0005) drop-shadow(0 0 5px #ffd43b) saturate(.92)}
+.pal.sel .me>svg{filter:drop-shadow(1.5px 0 0 #fff) drop-shadow(-1.5px 0 0 #fff) drop-shadow(0 0 7px #7048e8)}
+.npc img{filter:drop-shadow(1.5px 0 0 #fff) drop-shadow(-1.5px 0 0 #fff) drop-shadow(3px 4px 2px #0005)}
