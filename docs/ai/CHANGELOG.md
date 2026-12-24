@@ -3,6 +3,10 @@
 Format: `YYYY-MM-DD | AI | game (folder) | version | what changed | tested how`
 Entries before 2026-12-08 are a rough reconstruction from Claude chat summaries; the current versions are in GAMES.md and the exact history is in `git log`.
 
+## 2026-12-23 · Nora's Magic Town v1.0 · Arcade menu v1.66 · Claude
+- New Tester-only thin sample (games/lab/magic-town/, src/ + build.py): town with house, clothing shop, coin portal, beach, forest and castle; pets found through the portal give coins; coins buy clothes. Dress-up doll is cut from Runway Sketchbook source at build time; other art reused from Lumi and Wand Academy.
+- Headless playtest at 1280x800, 1180x820, 393x660, 750x340: no page errors, no scrolling. Real touch, sound and iPad not tested.
+
 ## 2026-12-23 · Atlas Quest v0.12 · Arcade menu v1.65 · ChatGPT
 - English voice hotfix: reject novelty and low-confidence installed voices, prioritize premium/enhanced clear English voices, normal pitch, guard against duplicate fallback playback; use the shared Arcade voice helper without overriding the explicitly selected offline English or Mandarin voice. New normalized exact opening story recording is cached locally. Other text still uses clear installed voices when no exact clip is available.
 - Reused the existing explorer art atlas with independent elbow/knee joint pieces, hip/shoulder movement, face expression frames, head and torso gestures and companion head/body reactions, starting and stopping on narration playback. Walking remains active; reduced-motion preference respected. No change to campaign order or language content.
