@@ -3,6 +3,11 @@
 Format: `YYYY-MM-DD | AI | game (folder) | version | what changed | tested how`
 Entries before 2026-12-08 are a rough reconstruction from Claude chat summaries; the current versions are in GAMES.md and the exact history is in `git log`.
 
+## 2026-12-24 · Atlas Quest v0.15 · Arcade menu v1.79 · ChatGPT
+- Replaced hand-drawn local map polygons with public-domain Census Bureau TIGERweb areal hydrography (Census2020) and primary road geometry (TIGERweb current physical features). Latitude/longitude projection keeps shapes and positions consistent. Repositioned landmark and mission pins, drew source-based I-90 and SR 520, and kept ferry trace on the water. Added north arrow and distance scale. No fake straight-line driving routes.
+- Bounded the game/scene/map widths on phones, resized the portrait story area, added map expand/close control while narration continues, kept Traditional Chinese place names in English. Offline map geometry is embedded in existing journey.js; existing save/mission/audio content unchanged.
+- Verified geometry map crops and SVG renders, all mission targets in view and correct geographic relationships, JS syntax. Actual phone rendering and interactive campaign regression pending browser deployment.
+
 ## 2026-12-24 · Capybara Blossom Forest v1.0 · Arcade menu v1.78 · Claude
 - New game on Nora's Game Development shelf (also Tester): cute 3D capybara in a blue and pink cherry blossom forest, 18 one-button activities, joystick and tap to walk, Chinese with zhuyin and English.
 - Headless test at four sizes with all activities run on MacBook size: no page errors, no clipped buttons or page scrolling. Real touch, sound, voice and iPad not tested; no second-AI test pass. The reference game stayed on its loading screen, so actions follow its listed controls.
