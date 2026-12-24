@@ -262,3 +262,4 @@ Append one line per request: `date | AI | game | request | outcome/version`. Dat
 | 2026-12-24 | Claude | Nora's Magic Town | Use the two Gemini animal sheets | v1.5: 9 pictures replaced, 7 animals added |
 | 2026-12-24 | Claude | Nora's Magic Town | Matching art for the 7 older pets | v1.6 |
 | 2026-12-24 | ChatGPT | Atlas Quest | Highlight places in map during narration; animated, fun home page | v0.14 narration map and expedition hub |
+| 2026-12-24 | Claude | Nora's Magic Town | A place to get meat and make steak (both options) | v1.7 |

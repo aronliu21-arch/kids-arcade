@@ -212,6 +212,7 @@ Add a dated line under the right game when the user decides something. Do not fi
 - 2026-12-23: Fix unpleasant English voice; characters should animate individual body parts and react while narration plays, not slide a static picture.
 
 ## Nora's Magic Town (`games/lab/magic-town/`, Tester)
+- 2026-12-24: Add both a butcher shop with a steak grill and wild animals that poof into meat (no blood, never pets).
 - Nora's own idea (2026-12-23): roleplay game with places to visit, outfit changing with shops, a portal to collect coins, animals that become pets and give coins, and a house.
 - 2026-12-24 (Nora): animals hide in grass so it is random; pets get rooms with cozy beds and bowls; bigger houses are bought in a shop; drawing earns coins; she can decorate and dress up other people.
 - 2026-12-24: Magic Town goes on Nora's own page under a new Game Development shelf (games she designs).

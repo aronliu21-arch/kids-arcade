@@ -3,6 +3,10 @@
 Format: `YYYY-MM-DD | AI | game (folder) | version | what changed | tested how`
 Entries before 2026-12-08 are a rough reconstruction from Claude chat summaries; the current versions are in GAMES.md and the exact history is in `git log`.
 
+## 2026-12-24 · Nora's Magic Town v1.7 · Arcade menu v1.76 · Claude
+- Butcher shop and steak grill (buy meat, flip and serve for coins); wild field where a boar, turkey or ox poofs into meat (no blood, pets excluded). Town map now has 13 places.
+- Headless playtest at four sizes: no page errors, no off-screen buttons. Real touch, sound, voice and iPad not tested.
+
 ## 2026-12-24 · Atlas Quest v0.14 · Arcade menu v1.75 · ChatGPT
 - Place-name recognition highlights the story text and local or regional map during recorded narration and device speech, including English place names in Traditional Chinese. Journal facts and replay use the same map; mission answers are not revealed. MP3 cues are estimates based on playback position, not word-aligned timestamps.
 - Rebuilt game home as a scenic adventure hub with articulated explorer and companion, existing animated harbor/park scenery, glowing next-stop marker, progress beads, and a separate two-page route list. Preserves all chapters, story text, voice files, offline assets and save schema.
