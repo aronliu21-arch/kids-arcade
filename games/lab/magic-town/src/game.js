@@ -11,7 +11,8 @@ function itemZh(it){var k=0,zy=it.zy.split(' ');return it.zh.split('').map(funct
 
 var PETS={puppy:['小ㄒㄧㄠˇ狗ㄍㄡˇ','Puppy'],sproutle:['葉ㄧㄝˋ子ㄗ˙鹿ㄌㄨˋ','Leaf deer'],shellby:['海ㄏㄞˇ螺ㄌㄨㄛˊ龜ㄍㄨㄟ','Shell turtle'],emberpup:['小ㄒㄧㄠˇ火ㄏㄨㄛˇ狐ㄏㄨˊ','Fire fox'],lampfly:['月ㄩㄝˋ光ㄍㄨㄤ蝶ㄉㄧㄝˊ','Moon moth'],pandaroo:['大ㄉㄚˋ熊ㄒㄩㄥˊ貓ㄇㄠ','Panda'],
   dragon:['龍ㄌㄨㄥˊ寶ㄅㄠˇ寶ㄅㄠ˙','Baby dragon'],deer:['小ㄒㄧㄠˇ鹿ㄌㄨˋ','Fawn'],monkey:['小ㄒㄧㄠˇ猴ㄏㄡˊ子ㄗ˙','Monkey'],parrot:['鸚ㄧㄥ鵡ㄨˇ','Parrot'],elephant:['小ㄒㄧㄠˇ象ㄒㄧㄤˋ','Elephant'],
-  zebra:['斑ㄅㄢ馬ㄇㄚˇ','Zebra'],capy:['水ㄕㄨㄟˇ豚ㄊㄨㄣˊ','Capybara'],bear:['小ㄒㄧㄠˇ熊ㄒㄩㄥˊ','Bear cub'],owl:['貓ㄇㄠ頭ㄊㄡˊ鷹ㄧㄥ','Owl'],giraffe:['長ㄔㄤˊ頸ㄐㄧㄥˇ鹿ㄌㄨˋ','Giraffe']};
+  zebra:['斑ㄅㄢ馬ㄇㄚˇ','Zebra'],capy:['水ㄕㄨㄟˇ豚ㄊㄨㄣˊ','Capybara'],bear:['小ㄒㄧㄠˇ熊ㄒㄩㄥˊ','Bear cub'],owl:['貓ㄇㄠ頭ㄊㄡˊ鷹ㄧㄥ','Owl'],giraffe:['長ㄔㄤˊ頸ㄐㄧㄥˇ鹿ㄌㄨˋ','Giraffe'],
+  lion:['小ㄒㄧㄠˇ獅ㄕ子ㄗ˙','Lion cub'],tiger:['小ㄒㄧㄠˇ老ㄌㄠˇ虎ㄏㄨˇ','Tiger cub'],panda:['貓ㄇㄠ熊ㄒㄩㄥˊ寶ㄅㄠˇ寶ㄅㄠ˙','Panda cub'],koala:['無ㄨˊ尾ㄨㄟˇ熊ㄒㄩㄥˊ','Koala'],fox:['小ㄒㄧㄠˇ狐ㄏㄨˊ狸ㄌㄧˊ','Little fox'],bunny:['小ㄒㄧㄠˇ兔ㄊㄨˋ子ㄗ˙','Bunny'],penguin:['企ㄑㄧˋ鵝ㄜˊ','Penguin']};
 var TOTAL=Object.keys(PETS).length;
 var PRICE={tank:8,sweater:10,shirt:10,jacket:12,tutu:15,shorts:8,pants:8,jeans:10,sun:15,gown:40,qipao:30,space:40,rain:15,boots:10,sandals:8,mary:10,rainboots:8,
   hat:10,crown:30,glasses:8,bag:10,wings:40,catears:15,bunnyears:15,flowercrown:20,wand:20,balloon:8,icecream:5,swimring:10};
@@ -155,9 +156,9 @@ function drawCoins(){bg('coinworld');title('金ㄐㄧㄣ幣ㄅㄧˋ世ㄕˋ界�
 function snackRow(){return Object.keys(SNACKS).filter(function(k){return S.snacks[k]>0});}
 function drawPetRoom(){var n=S.pets.length;$('stage').style.backgroundImage='none';title('寵ㄔㄨㄥˇ物ㄨˋ樂ㄌㄜˋ園ㄩㄢˊ','Pet playroom');
   if(!n){$('stage').innerHTML=room(me());$('panel').innerHTML=line('先ㄒㄧㄢ去ㄑㄩˋ傳ㄔㄨㄢˊ送ㄙㄨㄥˋ門ㄇㄣˊ找ㄓㄠˇ寵ㄔㄨㄥˇ物ㄨˋ！','Find a pet through the portal first!')+'<button class="btn main" data-a="go:coins">'+ruby('傳ㄔㄨㄢˊ送ㄙㄨㄥˋ門ㄇㄣˊ')+' · Portal</button>';return;}
-  if(S.pets.indexOf(pick)<0)pick=S.pets[0];var c=S.beds.all||0,cols=n<3?n:n<7?3:4,rows=Math.ceil(n/cols);
+  if(S.pets.indexOf(pick)<0)pick=S.pets[0];var c=S.beds.all||0,cols=n<3?n:n<7?3:n<13?4:6,wid=cols>4?15.6:23,rows=Math.ceil(n/cols);
   var h=S.pets.map(function(id,i){var x=(i%cols+.5)*100/cols,y=rows>1?28+Math.floor(i/cols)*(66/(rows-1)):80;
-    return '<button class="mate'+(id===pick?' sel':'')+(playing?' play':'')+'" data-a="pick:'+id+'" aria-label="'+PETS[id][1]+'" style="left:'+(x-11.5)+'%;top:'+(y-21)+'%;animation-delay:-'+(i*.37)+'s">'+bed(BEDC[c])+'<img alt="" src="art/'+id+'.webp">'+(S.babies[id]?'<img class="mom" alt="" src="art/'+id+'.webp"><img class="baby" alt="" src="art/'+id+'.webp">':'')+(full===id?'<span class="love">❤️</span>':'')+'</button>'}).join('');
+    return '<button class="mate'+(id===pick?' sel':'')+(playing?' play':'')+'" data-a="pick:'+id+'" aria-label="'+PETS[id][1]+'" style="'+(cols>4?'width:'+wid+'%;min-width:0;':'')+'left:'+(x-wid/2)+'%;top:'+(y-21)+'%;animation-delay:-'+(i*.37)+'s">'+bed(BEDC[c])+'<img alt="" src="art/'+id+'.webp">'+(S.babies[id]?'<img class="mom" alt="" src="art/'+id+'.webp"><img class="baby" alt="" src="art/'+id+'.webp">':'')+(full===id?'<span class="love">❤️</span>':'')+'</button>'}).join('');
   $('stage').innerHTML=room(h+(playing?'<span class="ball">⚽</span>':''));
   var left=3-(S.love[pick]||0);
   var m=born&&full===born?[PETS[born][0]+'有ㄧㄡˇ寶ㄅㄠˇ寶ㄅㄠ˙了ㄌㄜ˙！',PETS[born][1]+' has a baby now!']:full?[PETS[full][0]+'好ㄏㄠˇ開ㄎㄞ心ㄒㄧㄣ！',S.babies[full]?PETS[full][1]+' loved it!':PETS[full][1]+' loved it! '+Math.max(0,left)+' more for a baby.']:playing?['大ㄉㄚˋ家ㄐㄧㄚ一ㄧˋ起ㄑㄧˇ玩ㄨㄢˊ！','Everybody plays together!']:['點ㄉㄧㄢˇ一ㄧˋ隻ㄓ寵ㄔㄨㄥˇ物ㄨˋ，給ㄍㄟˇ牠ㄊㄚ點ㄉㄧㄢˇ心ㄒㄧㄣ。','Tap a pet, then give it a snack.'];

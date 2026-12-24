@@ -3,6 +3,10 @@
 Format: `YYYY-MM-DD | AI | game (folder) | version | what changed | tested how`
 Entries before 2026-12-08 are a rough reconstruction from Claude chat summaries; the current versions are in GAMES.md and the exact history is in `git log`.
 
+## 2026-12-24 · Nora's Magic Town v1.5 · Arcade menu v1.73 · Claude
+- New paper-cutout animal art from the parent's two Gemini sheets: monkey, parrot, elephant, zebra, capybara, bear, owl, giraffe and deer replaced; lion, tiger, panda, koala, fox, bunny and penguin added (23 pets). Pet playroom now uses six columns when full. Saved pets kept.
+- Headless test at 1280x800, 1180x820, 393x660, 750x340 with all 23 pets: no page errors, no broken pictures, no scrolling. Real touch, sound and iPad not tested.
+
 ## 2026-12-24 · Nora's Magic Town v1.4 · Arcade menu v1.72 · Claude
 - Town map with streets and buildings, walk anywhere; snack shelves and shelf-style clothing shop; farm (eggs, milk, carrots, strawberries) with recipes; drawn cute snacks; pet babies after 3 snacks; skin color picker; four house themes; 12 new-and-old decorations in two pages; arcade with memory match and coin catch. No animal killing (not built). Saved progress kept.
 - Headless playtest at 1280x800, 1180x820, 393x660, 750x340: no page errors, only small emoji clip notes; screenshots checked. Real touch, sound, voice and iPad not tested.

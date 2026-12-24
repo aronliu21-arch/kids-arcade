@@ -1,13 +1,12 @@
 # Handoff (latest chat state; a new chat told "continue <game>" reads this first)
 
-## Nora's Magic Town — games/lab/magic-town/ — v1.4 (2026-12-24)
+## Nora's Magic Town — games/lab/magic-town/ — v1.5 (2026-12-24)
 - Nora designs it; on her page (Game Development shelf) and in Tester. src/ + build.py (never edit index.html by hand).
-- v1.4: both handwritten lists built (town map, farm and recipes, shelves, skin picker, babies, themes, decorations, arcade).
-- Running request list: cuter anime-style animals (needs an image tool + Mac Downloads linked). Animal killing for meat was left out on purpose; dad has not objected or confirmed.
-- Anime animals: dad is making 2 Gemini sheets (4x2, flat magenta) and will attach them in chat (no Mac link needed). Order, left to right, top row first. Sheet 1: puppy, sproutle, shellby, emberpup, lampfly, pandaroo, dragon, deer. Sheet 2: monkey, parrot, elephant, zebra, capy, bear, owl, giraffe. Cut into art/<id>.webp.
-- Traps: new save fields go in fresh(); CSS animations override `translate` on the same element; /tmp playtest scripts are not in the repo.
+- v1.5: 23 pets; 16 have new paper-cutout art from the parent's Gemini sheets (7 of them are new animals: lion, tiger, panda, koala, fox, bunny, penguin).
+- Running request list: empty. Possible: a matching sheet for the 7 older pets (puppy, leaf deer, shell turtle, fire fox, moon moth, panda, baby dragon). Animal killing for meat was left out on purpose.
+- Traps: new save fields go in fresh(); a saved game without `look` is ignored; CSS animations override `translate` on the same element.
 
-Saved 2026-12-24 13:13 PST
+Saved 2026-12-24 13:17 PST
 
 ## Milo's Animal Workshop — games/lab/animal-workshop/ — v2.1 (2026-12-20)
 - Single-file JS game (no build.py), Tester profile. 3 stories (9 animals) + medal ceremony; felt art throughout.
