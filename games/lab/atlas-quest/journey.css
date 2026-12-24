@@ -103,3 +103,58 @@
 .jarcadehome{display:inline-flex;align-items:center;justify-content:center;min-height:48px;margin:8px 0;text-decoration:none;color:inherit;}
 .jarcadehome:active{transform:scale(.97)}
 .jarcadehome:focus-visible{outline:3px solid #e9ac48;outline-offset:3px}
+
+/* Expressive articulated explorer: hips, knees, shoulders, elbows, head and
+   torso animate independently. Reuse the original 4x4 character atlas. */
+.journey .character .jrigged { background:none; clip-path:none; overflow:visible; }
+.journey .jrigged>i { display:block;position:absolute;inset:0;background:transparent url(rig.webp) 0 0/400% 400%;pointer-events:none; }
+.journey .arm.jrigged>i { background-position:33.333% 33.333%; }
+.journey .leg.jrigged>i { background-position:66.667% 33.333%; }
+.journey .jupper { clip-path:inset(0 0 51% 0); }
+.journey .jlower { clip-path:inset(45% 0 0 0);transform-origin:50% 47%; }
+.journey .jrigged.leg .jupper {clip-path:inset(0 0 48% 0)}
+.journey .jrigged.leg .jlower {clip-path:inset(44% 0 0 0);transform-origin:50% 48%}
+.journey .character .arm.r{scale:-1 1!important}
+.journey .character .leg.r{scale:-1 1!important}
+.journey .character[data-performance=narrating] .body {animation:jTorso 2.7s ease-in-out infinite}
+.journey .character[data-performance=narrating] .head {animation:jHeadSpeak 2.7s ease-in-out infinite,jFaceSpeak .83s steps(1,end) infinite}
+.journey .character[data-performance=narrating] .arm.l{animation:jExplainL 2.7s ease-in-out infinite}
+.journey .character[data-performance=narrating] .arm.r{animation:jExplainR 2.7s ease-in-out infinite}
+.journey .character[data-performance=narrating] .arm .jlower{animation:jElbowSpeak 1.35s ease-in-out infinite alternate}
+.journey .character[data-performance=narrating][data-gesture=point] .arm.r{animation:jPoint 2.7s ease-in-out infinite}
+.journey .character[data-performance=narrating][data-gesture=point] .arm.r .jlower{animation:jPointElbow 2.7s ease-in-out infinite}
+.journey .character[data-performance=narrating][data-gesture=wonder] .arm.l{animation:jWonderL 2.7s ease-in-out infinite}
+.journey .character[data-performance=narrating][data-gesture=wonder] .arm.r{animation:jWonderR 2.7s ease-in-out infinite}
+.journey .character[data-performance=narrating][data-gesture=wonder] .head {animation:jHeadSpeak 2.7s ease-in-out infinite,jFaceWonder 1.1s steps(1,end) infinite}
+.journey .character[data-performance=narrating][data-gesture=think] .arm.r{animation:jThinkArm 2.7s ease-in-out infinite}
+.journey .character[data-performance=narrating][data-gesture=think] .head{animation:jHeadThink 2.7s ease-in-out infinite,jFaceThink .9s steps(1,end) infinite}
+.journey .character[data-performance=narrating][data-gesture=delight] .head{animation:jHeadSpeak 2.7s ease-in-out infinite,jFaceHappy .9s steps(1,end) infinite}
+.journey .character[data-performance=narrating][data-gesture=delight] .arm.l{animation:jWonderL 2.7s ease-in-out infinite}
+.journey .character[data-performance=narrating][data-gesture=delight] .arm.r{animation:jWonderR 2.7s ease-in-out infinite}
+.journey .jactors.walker.moving .character .leg.l,.journey .jactors.walker.moving .character .arm.r{animation:stride .22s ease-in-out infinite alternate!important}
+.journey .jactors.walker.moving .character .leg.r,.journey .jactors.walker.moving .character .arm.l{animation:stride .22s ease-in-out infinite alternate-reverse!important}
+.journey .jactors.walker.moving .leg .jlower{animation:jKnee .44s ease-in-out infinite}
+.journey .jactors.walker.moving .leg.r .jlower{animation-delay:-.22s}
+.journey .pet[data-performance=narrating] .pet-head{animation:jBuddyListen 2.7s ease-in-out infinite}
+.journey .pet[data-performance=narrating] .pet-body{animation:jBuddyBody 2.7s ease-in-out infinite}
+.journey .pet[data-performance=narrating][data-gesture=wonder] .pet-head,.journey .pet[data-performance=narrating][data-gesture=delight] .pet-head{animation:jBuddyExcited .8s ease-in-out infinite alternate}
+@keyframes jTorso{0%,100%{transform:rotate(-2deg) scaleY(1)}38%{transform:rotate(3deg) scaleY(1.035)}70%{transform:rotate(-1deg) scaleY(.99)}}
+@keyframes jHeadSpeak{0%,100%{transform:rotate(-4deg) translateY(0)}35%{transform:rotate(3deg) translateY(-2%)}66%{transform:rotate(-1deg) translateY(2%)}}
+@keyframes jHeadThink{0%,100%{transform:rotate(8deg)}45%{transform:rotate(-3deg)}}
+@keyframes jFaceSpeak{0%,50%{background-position:0 0}22%,70%{background-position:66.667% 0}88%{background-position:100% 0}}
+@keyframes jFaceWonder{0%,45%{background-position:66.667% 0}25%,72%{background-position:0 0}90%{background-position:100% 0}}
+@keyframes jFaceThink{0%,60%{background-position:100% 0}25%,85%{background-position:0 0}}
+@keyframes jFaceHappy{0%,60%{background-position:33.333% 0}20%,83%{background-position:0 0}}
+@keyframes jExplainL{0%,100%{transform:rotate(12deg)}30%{transform:rotate(37deg)}58%{transform:rotate(20deg)}}
+@keyframes jExplainR{0%,100%{transform:rotate(-10deg)}36%{transform:rotate(-48deg)}70%{transform:rotate(-23deg)}}
+@keyframes jElbowSpeak{0%{transform:rotate(-5deg)}100%{transform:rotate(23deg)}}
+@keyframes jPoint{0%,100%{transform:rotate(-18deg)}24%,70%{transform:rotate(-84deg)}45%{transform:rotate(-92deg)}}
+@keyframes jPointElbow{0%,100%{transform:rotate(25deg)}25%,70%{transform:rotate(4deg)}}
+@keyframes jWonderL{0%,100%{transform:rotate(10deg)}32%,65%{transform:rotate(66deg)}}
+@keyframes jWonderR{0%,100%{transform:rotate(-10deg)}32%,65%{transform:rotate(-67deg)}}
+@keyframes jThinkArm{0%,100%{transform:rotate(-12deg)}24%,75%{transform:rotate(-40deg)}}
+@keyframes jKnee{0%,100%{transform:rotate(4deg)}50%{transform:rotate(27deg)}}
+@keyframes jBuddyListen{0%,100%{transform:rotate(-5deg)}34%{transform:rotate(9deg)}65%{transform:rotate(2deg) translateY(3%)}}
+@keyframes jBuddyBody{0%,100%{transform:scale(1) rotate(-2deg)}40%{transform:scale(1.035,1.025) rotate(3deg)}}
+@keyframes jBuddyExcited{from{transform:rotate(-8deg) translateY(0)}to{transform:rotate(7deg) translateY(-6%)}}
+@media(prefers-reduced-motion:reduce){.journey .character *,.journey .pet *{animation:none!important;transition:none!important}.journey .character[data-performance=narrating] .head{background-position:0 0}}

@@ -208,3 +208,4 @@ Add a dated line under the right game when the user decides something. Do not fi
 ## Atlas Quest
 - 2026-12-23: Add Atlas Quest to Tester only.
 - 2026-12-23: Host the full campaign natively in Kids Arcade; no login, offline after initial cache download; keep Tester only. Reuse existing art/recordings; do not expose age labels.
+- 2026-12-23: Fix unpleasant English voice; characters should animate individual body parts and react while narration plays, not slide a static picture.

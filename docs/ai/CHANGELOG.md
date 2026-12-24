@@ -3,6 +3,11 @@
 Format: `YYYY-MM-DD | AI | game (folder) | version | what changed | tested how`
 Entries before 2026-12-08 are a rough reconstruction from Claude chat summaries; the current versions are in GAMES.md and the exact history is in `git log`.
 
+## 2026-12-23 · Atlas Quest v0.12 · Arcade menu v1.65 · ChatGPT
+- English voice hotfix: reject novelty and low-confidence installed voices, prioritize premium/enhanced clear English voices, normal pitch, guard against duplicate fallback playback; use the shared Arcade voice helper without overriding the explicitly selected offline English or Mandarin voice. New normalized exact opening story recording is cached locally. Other text still uses clear installed voices when no exact clip is available.
+- Reused the existing explorer art atlas with independent elbow/knee joint pieces, hip/shoulder movement, face expression frames, head and torso gestures and companion head/body reactions, starting and stopping on narration playback. Walking remains active; reduced-motion preference respected. No change to campaign order or language content.
+- Mocked voice ranking, rig construction, narration gesture lifecycle, syntax and MP3 decode/levels passed. Physical audio and browser appearance not verified; playable Chromium executable missing.
+
 ## 2026-12-23 · Atlas Quest v0.11 · Arcade menu v1.64 · ChatGPT
 - Imported the complete offline Seattle/Bellevue campaign locally (279 game files, including both narration folders). Tester tile now uses a native Kids Arcade path without hosted-site authentication. Added Arcade return link, Tester launch default, local progress tracking integration, and local-device-only speech fallback. Public profile copy omits ages. Existing ten chapters and bilingual content retained.
 - Offline generator includes all game assets; service worker serves cached MP3 byte ranges for Safari and preserves complete cached files. Static checks and simulated offline cache/range tests passed. Full browser/device QA remains pending (Chromium executable unavailable in workspace); prior v0.10 campaign playtest completed all ten chapters. Prior hosted-origin progress cannot auto-transfer.

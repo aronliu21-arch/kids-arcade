@@ -81,43 +81,75 @@ let jAudio=new Audio(),jToken=0,jSpeaking=false,jFeedback='',jReplay=false,jRegi
    and registered with their exact transcript, preserving English place names in Mandarin. */
 const jClipMap={en:new Map(),zh:new Map()};
 const jRegisterClip=(lang,text,id)=>jClipMap[lang].set(text.trim(),(lang==='zh'?'zh/':'voices/')+id+'.mp3');
+jRegisterClip('en',J[0].pages[0][0],'journey-waters-0');
 jRegisterClip('zh',jNames(J[0].pages[0][1]),'journey-waters-0');
 homeText.forEach((t,i)=>jRegisterClip('en',t,'0home'+i));
 eastLines.forEach(([en,cn],i)=>{jRegisterClip('en',en,'0east'+i);if(jNames(cn)===cn)jRegisterClip('zh',cn,'0east'+i)});
 notes.forEach((n,i)=>{if(jNames(n[3])===n[3]&&zhClips.has('0note'+i))jRegisterClip('zh',n[3],'0note'+i)});
+/* Offline voice selection: never pick a novelty, robotic or gravelly system voice.
+   Prefer quality tiers and the same English cast used in Kids Arcade. */
+const jNovelty=/\b(albert|bad news|bahh|bells|boing|bubbles|cellos|good news|jester|organ|superstar|trinoids|whisper|wobble|zarvox|fred|junior|kathy|ralph|grandma|grandpa|rocko|shelley|sandy|reed|eddy|flo|robot|espeak|eloquence|novelty|synthetic)\b/i;
+const jClearEnglish=/\b(samantha|ava|zoe|allison|susan|jenny|aria|emma|olivia|serena|karen|moira|kate|tessa|siri|google us english|microsoft zira|microsoft hazel|microsoft jenny|microsoft aria)\b/i;
+function jEnglishVoice(voices){
+ const list=voices.filter(v=>v.localService&&/^en(?:[-_]|$)/i.test(v.lang||'')).map(v=>{
+  const id=(v.name||'')+' '+(v.voiceURI||'');if(jNovelty.test(id))return null;
+  const quality=/premium/i.test(id)?80:/enhanced|natural|neural|high.quality/i.test(id)?60:0;
+  if(!quality&&!jClearEnglish.test(id))return null;
+  return {v,score:quality+(jClearEnglish.test(id)?30:0)+(/^en[-_]US$/i.test(v.lang)?20:0)+(/compact/i.test(id)?-10:0)};
+ }).filter(Boolean).sort((a,b)=>b.score-a.score);
+ return list[0]?.v||null;
+}
+/* The sprite atlas has separate body parts. Add nested elbow and knee pivots;
+   their two clipped pieces use the existing original artwork, not a moving photo. */
+function jRigActors(){
+ stage.querySelectorAll('.character .arm,.character .leg').forEach(part=>{
+  if(part.classList.contains('jrigged'))return;
+  part.classList.add('jrigged');part.innerHTML='<i class="jupper"></i><i class="jlower"></i>';
+ });
+}
+let jGestureTimer=0,jGestureStep=0;
+function jPerformance(speaking){
+ clearInterval(jGestureTimer);jGestureTimer=0;
+ const cast=stage.querySelectorAll('.character,.pet');
+ cast.forEach(a=>{delete a.dataset.performance;delete a.dataset.gesture});
+ if(!speaking||!cast.length)return;
+ const sequence=['explain','point','wonder','explain','think','delight'];jGestureStep=0;
+ const pose=()=>{const gesture=sequence[jGestureStep++%sequence.length];cast.forEach(a=>{a.dataset.performance='narrating';a.dataset.gesture=gesture})};
+ pose();jGestureTimer=setInterval(pose,2700);
+}
 function jVoiceUI(b,state){
  if(!b)return;b.dataset.audio=state;b.setAttribute('aria-pressed',state==='playing'?'true':'false');
  const label=state==='playing'?bi('Stop audio','停止朗讀'):state==='loading'?bi('Loading voice…','準備語音…'):state==='unavailable'?bi('Voice unavailable · retry','語音無法播放・重試'):state==='blocked'?bi('Tap to listen','點一下朗讀'):(b.dataset.idle||bi('Listen','朗讀'));
- b.textContent=label;b.title=state==='unavailable'?bi('No suitable voice or audio playback failed. Tap to retry.','找不到合適的語音或播放失敗，點一下重試。'):label;
+ b.textContent=label;b.title=state==='unavailable'?bi('No clear offline voice was found or playback failed. Install Samantha or Ava (Enhanced/Premium) in device voice settings, then retry.','找不到合適的語音或播放失敗，點一下重試。'):label;
 }
-function jStop(){clearTimeout(jWatch);clearTimeout(jStartWatch);jToken++;jAudio.pause();jAudio.onended=jAudio.onerror=jAudio.onplaying=null;jSpeaking=false;try{speechSynthesis.cancel()}catch{};jVoiceUI(jVoiceButton,'idle');jVoiceButton=null;jVoiceState='idle'}
+function jStop(){clearTimeout(jWatch);clearTimeout(jStartWatch);jToken++;jAudio.pause();jAudio.onended=jAudio.onerror=jAudio.onplaying=null;jSpeaking=false;jPerformance(false);try{speechSynthesis.cancel()}catch{};jVoiceUI(jVoiceButton,'idle');jVoiceButton=null;jVoiceState='idle'}
 function jSpeak(text,note,auto=false,button=$('jvoice')){
  if(jSpeaking){let same=jVoiceButton===button;jStop();if(!auto&&same)return}
  if(!text?.trim())return;
  let tok=++jToken;jVoiceButton=button;if(button&&!button.dataset.idle)button.dataset.idle=button.textContent;jSpeaking=true;jVoiceUI(button,'loading');
- const end=(state='idle')=>{if(tok!==jToken)return;clearTimeout(jWatch);clearTimeout(jStartWatch);jSpeaking=false;jVoiceState=state;jVoiceUI(button,state);};
+ let finished=false,synthStarted=false; const end=(state='idle')=>{if(tok!==jToken||finished)return;finished=true;jAudio.onended=jAudio.onerror=jAudio.onplaying=null;jPerformance(false);clearTimeout(jWatch);clearTimeout(jStartWatch);jSpeaking=false;jVoiceState=state;jVoiceUI(button,state);};
  const t=String(text).trim(),clip=jClipMap[zh?'zh':'en'].get(t);
  const synth=()=>{
-  if(tok!==jToken)return;
+  if(tok!==jToken||finished||synthStarted)return;synthStarted=true;jAudio.pause();jAudio.onerror=jAudio.onplaying=jAudio.onended=null;
   if(!('speechSynthesis' in window)||!('SpeechSynthesisUtterance' in window)){end('unavailable');return}
   let parts=zh?t.split(/([A-Za-z][A-Za-z0-9’' .&/-]*[A-Za-z0-9]|[A-Za-z])/g).filter(x=>x.trim()):[t],i=0;
   function speakNext(){
-   if(tok!==jToken)return;if(i>=parts.length){end();return}
+   if(tok!==jToken||finished)return;if(i>=parts.length){end();return}
    let part=parts[i++],en=!zh||/^[A-Za-z]/.test(part),vv=speechSynthesis.getVoices();
    const match=vv.filter(v=>v.localService&&(en?/^en/i.test(v.lang):/^(zh|cmn)/i.test(v.lang)));
    const preferred=match.filter(v=>en?/en[-_]US/i.test(v.lang):/zh[-_](TW|HK)|cmn[-_]TW/i.test(v.lang));
-   let v=(preferred.length?preferred:match).sort((a,b)=>Number(b.localService)-Number(a.localService)||Number(/natural|enhanced|premium/i.test(b.name))-Number(/natural|enhanced|premium/i.test(a.name)))[0];
+   let v=en?jEnglishVoice(vv):(preferred.length?preferred:match).sort((a,b)=>Number(/natural|enhanced|premium/i.test(b.name))-Number(/natural|enhanced|premium/i.test(a.name)))[0];
    if(!v){end('unavailable');return}
-   const u=new SpeechSynthesisUtterance(part);u.lang=en?'en-US':'zh-TW';if(v)u.voice=v;u.rate=profile==='Milo'?.85:.94;u.pitch=1.04;
-   u.onstart=()=>{if(tok===jToken){clearTimeout(jStartWatch);jVoiceState='playing';jVoiceUI(button,'playing')}};u.onend=speakNext;u.onerror=e=>end(e.error==='not-allowed'?'blocked':'unavailable');
+   const u=new SpeechSynthesisUtterance(part);u.lang=v.lang;u.voice=v;u.rate=en?(profile==='Milo'?.88:.97):(profile==='Milo'?.85:.94);u.pitch=en?1:1.04;u.volume=1;u.__ka=1;
+   u.onstart=()=>{if(tok===jToken){clearTimeout(jStartWatch);jVoiceState='playing';if(!jGestureTimer)jPerformance(true);jVoiceUI(button,'playing')}};u.onend=speakNext;u.onerror=e=>end(e.error==='not-allowed'?'blocked':'unavailable');
    try{speechSynthesis.speak(u)}catch{end('unavailable')}
   }
   speakNext();
  };
  jStartWatch=setTimeout(()=>{if(tok===jToken&&jVoiceButton===button&&button?.dataset.audio==='loading'){try{speechSynthesis.cancel()}catch{}jAudio.pause();end(auto?'blocked':'unavailable')}},5000);jWatch=setTimeout(()=>{if(tok!==jToken)return;jAudio.pause();try{speechSynthesis.cancel()}catch{}end('unavailable')},Math.max(18000,t.length*180));
- if(clip){jAudio.src=clip;jAudio.onplaying=()=>{if(tok===jToken){clearTimeout(jStartWatch);jVoiceState='playing';jVoiceUI(button,'playing')}};jAudio.onended=()=>end();jAudio.onerror=synth;jAudio.play().catch(e=>{if(tok!==jToken)return;if(e.name==='NotAllowedError')end('blocked');else synth()})}else synth();
+ if(clip){jAudio.src=clip;jAudio.onplaying=()=>{if(tok===jToken){clearTimeout(jStartWatch);jVoiceState='playing';if(!jGestureTimer)jPerformance(true);jVoiceUI(button,'playing')}};jAudio.onended=()=>end();jAudio.onerror=synth;jAudio.play().catch(e=>{if(tok!==jToken||finished||synthStarted)return;if(e.name==='NotAllowedError')end('blocked');else synth()})}else synth();
 }
-function jHeader(title){return '<header class="jheader"><button id="jmap" class="jsoft">'+bi('Journey map','旅程地圖')+'</button><div><b>'+title+'</b><small>'+bi('Seattle & Bellevue','西雅圖與貝爾維尤')+' · '+jr().done.length+' / '+J.length+' · v0.11</small></div><button id="jlang" class="jsoft">'+bi('國語','English')+'</button></header>'}
+function jHeader(title){return '<header class="jheader"><button id="jmap" class="jsoft">'+bi('Journey map','旅程地圖')+'</button><div><b>'+title+'</b><small>'+bi('Seattle & Bellevue','西雅圖與貝爾維尤')+' · '+jr().done.length+' / '+J.length+' · v0.12</small></div><button id="jlang" class="jsoft">'+bi('國語','English')+'</button></header>'}
 function jAct(label,fn,cls='jprimary',id='jnext'){let b=document.createElement('button');b.className=cls;b.id=id;b.textContent=label;b.onclick=fn;return b}
 function jSet(html){let old=document.activeElement,focusId=old?.matches(':focus-visible')?old.id:'';let focusFruit=old?.matches(':focus-visible')&&old.classList.contains('fruitpick'),focusTrash=old?.matches(':focus-visible')&&old.hasAttribute('data-trash');jStop();closeModal();stage.hidden=false;stage.inert=false;$('app').inert=true;$('app').setAttribute('aria-hidden','true');stage.dataset.step='journey';stage.removeAttribute('data-east');stage.setAttribute('data-raw','');document.title=bi('Atlas Quest — Seattle & Bellevue','家鄉探險・西雅圖與貝爾維尤');stage.innerHTML='<div class="journey">'+html+'</div>';jDecorate();if(focusId||focusFruit||focusTrash)queueMicrotask(()=>{let el=focusId&&$(focusId)||focusFruit&&stage.querySelector('.fruitpick')||focusTrash&&stage.querySelector('[data-trash]')||stage.querySelector('#jclaim,#jnext,#jcontinue');if(el&&!el.disabled)el.focus({preventScroll:true})});let b=$('jmap');if(b)b.onclick=()=>{jr().screen='map';jSave();jMap()};$('jlang').onclick=()=>{zh=!zh;storage.setItem('atlas.language',zh?'zh':'en');document.documentElement.lang=zh?'zh-Hant-TW':'en';document.documentElement.dataset.buddy=getP().pet;jFeedback='';v9TalkKey='';jRender();$('jlang')?.focus({preventScroll:true})};}
 function jMapArt({route=[],here='',scale='wide',marks=[],active='',done=[],interactive=false,vehicle='boat'}={}){
@@ -160,6 +192,7 @@ function jCelebrate(){
  next.classList.remove('jprimary');next.classList.add('jsoft');next.disabled=true;setTimeout(()=>{if(next.isConnected){next.disabled=false;next.classList.replace('jsoft','jprimary')}},Math.max(0,1100-elapsed));setTimeout(()=>toast.remove(),3500);
 }
 function jDecorate(){
+ jRigActors();
  // Keep keyboard focus on same control when a mission rerenders, without scrolling.
  let map=stage.querySelector('.j-map:has(.jpinhit)');
  if(map){let fit=()=>{let scale=map.getScreenCTM()?.a;if(scale>0)map.querySelectorAll('.jpinhit').forEach(x=>x.setAttribute('r',Math.max(22,22/scale)))};requestAnimationFrame(fit)}
