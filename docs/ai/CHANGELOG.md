@@ -3,6 +3,10 @@
 Format: `YYYY-MM-DD | AI | game (folder) | version | what changed | tested how`
 Entries before 2026-12-08 are a rough reconstruction from Claude chat summaries; the current versions are in GAMES.md and the exact history is in `git log`.
 
+## 2026-12-24 · Capybara Blossom Forest v1.1 · Arcade menu v1.82 · Claude
+- After a screen recording of the reference game: closer follow camera, 6 round buttons (5 chosen actions plus a Change button that lists all 18), spot hints, done messages, tunnel with a fork, bridge, treehouse and slide, fruit carry and stash, 26 daily tasks with a list, soft fur, 6 hidden gems.
+- Headless test at four sizes: tunnel, bridge, slide, stash, picker and all actions ran; no page errors, scrolling or overlapping buttons. Real touch, sound, voice and iPad speed not tested.
+
 ## 2026-12-24 · Nora's Magic Town v1.9 · Arcade menu v1.81 · Claude
 - Emoji art replaced with paper-cutout pictures (buildings, snacks, ingredients, decorations, grill and steak stages, farm and wild animals with two poses); painted rooms for the house, clothes, snack and butcher shops; farm yard built from the barn, tree and tulip pictures.
 - Headless test at four sizes: screens, walking (upstairs too), wardrobe and buying; no page errors, missing images or page scrolling. Real touch, sound and iPad not tested.

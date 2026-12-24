@@ -213,6 +213,7 @@ Add a dated line under the right game when the user decides something. Do not fi
 - 2026-12-23: Fix unpleasant English voice; characters should animate individual body parts and react while narration plays, not slide a static picture.
 
 ## Capybara Blossom Forest (`games/lab/capy-forest/`, Nora)
+- 2026-12-24: Make it play like the reference game (all 8 listed differences). Show 6 buttons during play; one of them opens all options so the shown ones can be swapped.
 - 2026-12-24: A capybara version of the hamster sandbox at hamster.manacell.com: cute, blue and light pink, magical cherry blossom forest, Chinese and English, iPad and phone, on Nora's profile under Game Development.
 - 2026-12-24: The animal moves freely; each activity is one button (eat, play, shower, hot spring, pee, poop and more).
 
