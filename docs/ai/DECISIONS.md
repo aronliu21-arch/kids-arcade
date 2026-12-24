@@ -206,6 +206,7 @@ Add a dated line under the right game when the user decides something. Do not fi
 - 2026-12-22: Parent approved promotion of both Kangaroo Quest games to their respective child profiles; remove the existing Kanga Hop game from those profiles.
 
 ## Atlas Quest
+- 2026-12-24: Highlight places on the map as narration introduces them; make the game home page more animated and fun.
 - 2026-12-23: Add Atlas Quest to Tester only.
 - 2026-12-23: Host the full campaign natively in Kids Arcade; no login, offline after initial cache download; keep Tester only. Reuse existing art/recordings; do not expose age labels.
 - 2026-12-23: Fix unpleasant English voice; characters should animate individual body parts and react while narration plays, not slide a static picture.

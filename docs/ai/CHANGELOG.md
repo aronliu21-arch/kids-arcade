@@ -3,6 +3,11 @@
 Format: `YYYY-MM-DD | AI | game (folder) | version | what changed | tested how`
 Entries before 2026-12-08 are a rough reconstruction from Claude chat summaries; the current versions are in GAMES.md and the exact history is in `git log`.
 
+## 2026-12-24 · Atlas Quest v0.14 · Arcade menu v1.75 · ChatGPT
+- Place-name recognition highlights the story text and local or regional map during recorded narration and device speech, including English place names in Traditional Chinese. Journal facts and replay use the same map; mission answers are not revealed. MP3 cues are estimates based on playback position, not word-aligned timestamps.
+- Rebuilt game home as a scenic adventure hub with articulated explorer and companion, existing animated harbor/park scenery, glowing next-stop marker, progress beads, and a separate two-page route list. Preserves all chapters, story text, voice files, offline assets and save schema.
+- Node mocked playback and voice boundary checks, regional/local cue switching, 10-chapter recognition coverage, home/route control and saved-next-stop checks passed. Physical sound, four-size browser layout and complete interactive campaign regression pending.
+
 ## 2026-12-24 · Nora's Magic Town v1.6 · Arcade menu v1.74 · Claude
 - New paper-cutout art for puppy, leaf deer, shell turtle, fire fox, moon moth, panda and baby dragon; all 23 pets now share one style.
 - Headless test at four sizes with all 23 pets: no page errors, no broken pictures, no scrolling. Real touch, sound and iPad not tested.

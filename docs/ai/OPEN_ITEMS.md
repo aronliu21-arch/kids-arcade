@@ -5,8 +5,6 @@ Format: `YYYY-MM-DD | AI | game folder | what | expected done`
 
 If a game is claimed by another AI today, do something else or ask the user. Two AIs editing the same game at the same time is the main cause of lost work.
 
-2026-12-24 | ChatGPT | games/lab/atlas-quest/ | narration-linked map highlights | today
-
 ## Open questions for the parent
 - Wand Academy: Theo's design (round glasses, dark hair) resembles a well-known fictional wizard. Keep, or change glasses/hair? Undecided as of 2026-12-04.
 - Anti-guessing speed gate: only in Lumi for now; the parent has not asked for it in other games.
@@ -51,3 +49,5 @@ If a game is claimed by another AI today, do something else or ask the user. Two
 - Atlas Quest v0.11: real-browser all-ten-chapter regression, airplane-mode cache and Mandarin voice on actual iPad pending; prior v0.10 playtest passed.
 - Atlas Quest v0.12: verify natural voice and expressive rig motion on real iPad/iPhone; remaining story/mission text without exact recordings uses approved device voices; further professional recording coverage pending.
 - Atlas Quest v0.13: real iPad offline playback and pronunciation checks; full English story/facts now recorded; remaining lock/ferry/dynamic mission prompts and Mandarin recordings still need coverage.
+
+- Atlas Quest v0.14: verify live map cue timing and home/route screens at four viewport sizes; physical iPad offline/audio and full campaign regression still pending.
