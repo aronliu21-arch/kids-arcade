@@ -271,3 +271,4 @@ Append one line per request: `date | AI | game | request | outcome/version`. Dat
 | 2026-12-24 | Claude | Capybara Blossom Forest | Play like the hamster recording; 6 buttons with one to swap them | Built v1.1 |
 | 2026-12-24 | Claude | Nora's Magic Town | Parent agreed to all seven playtest fixes | Built v1.10 |
 | 2026-12-24 | Claude | Capybara Blossom Forest | More realistic (shadows, textures, fur, blur, breathing, whiskers) and a more real environment | Built v1.2 |
+| 2026-12-24 | Claude | Capybara Blossom Forest | Add visiting animals with interactions (capybara, pig, ducks, turtle; no names) | Built v1.3 |

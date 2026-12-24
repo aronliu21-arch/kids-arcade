@@ -1,16 +1,16 @@
 # Handoff (latest chat state; a new chat told "continue <game>" reads this first)
 
-## Nora's Capybara Blossom Forest — games/lab/capy-forest/ — v1.2 (2026-12-24)
+## Nora's Capybara Blossom Forest — games/lab/capy-forest/ — v1.3 (2026-12-24)
 - Single file, on Nora's Game Development shelf and in Tester. A capybara version of the hamster sandbox at hamster.manacell.com; cute, blue and light pink, cherry blossom forest, Chinese + English, iPad and phone.
 - v1.1: closer camera, 6 buttons (5 actions + Change), spot hints, tunnel, bridge/treehouse/slide, carry and stash, 26 daily tasks, gems, soft fur.
 - v1.2: realistic pass done (soft shadows, textures, layered fur, blur, blossom trees and bushes, rippling spring).
-- Running request list (NOT started; wait for "go"): other capybaras and other animals with the same build and fur texture so they belong; they chill or roam, come and go; add interactions with them.
-- Parent's choice: visitors are 1 capybara, 1 pig, 2 ducks (parent typed "1 duck" twice), 1 turtle; no names. Unconfirmed defaults: the plain bunny is removed; interactions (say hi, share food, play ball, soak together, nap together) count toward daily tasks.
+- v1.3: visitors (capybara, pig, 2 ducks, turtle; no names) with five interactions; 31 daily tasks; bunny removed.
+- Running request list: empty.
 - Next: parent tries it on the iPad (speed matters). Possible later: sculpted 3D capybara (Blender on the Mac or Meshy).
 - Not tested: real touch, sound, voice, iPad speed. The hamster game never loads in the cloud browser; use the parent's screen recording.
 - Traps: stop the draw loop in headless tests (__test.pause, __test.run).
 
-Saved 2026-12-24 15:46 PST
+Saved 2026-12-24 15:50 PST
 
 ## Nora's Magic Town — games/lab/magic-town/ — v1.10 (2026-12-24)
 - Nora designs it; on her page (Game Development shelf) and in Tester. src/ + build.py (never edit index.html by hand).
