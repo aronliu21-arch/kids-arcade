@@ -95,8 +95,8 @@ function v9Mission(){
   $('jhelp').onclick=()=>{g.assist=n;jSave();jFeedback=c.game==='locate'?L(v9reasons[c.id][n]):hint;v9Error=false;v9TalkKey='';v9Mission()};extra?.();
  }
  $('jread').onclick=()=>{r.screen=r.resume='story';r.page=c.pages.length-1;jSave();jStory()};
- $('jvoice').onclick=()=>jSpeak(hint+(jFeedback?' '+jFeedback:''));
- let key=profile+':'+c.id+':'+n+':'+zh+':'+(v9Error?jFeedback:'');if(r.voice&&v9TalkKey!==key){v9TalkKey=key;jSpeak(v9Error?jFeedback:hint,undefined,true)}v9Animate=false;
+ $('jvoice').onclick=()=>jSpeak(zh?hint+(jFeedback?' '+jFeedback:''):hint);
+ let key=profile+':'+c.id+':'+n+':'+zh+':'+(v9Error?jFeedback:'');if(r.voice&&v9TalkKey!==key){v9TalkKey=key;jSpeak(v9Error&&(zh||jClipMap.en.has(jFeedback))?jFeedback:hint,undefined,true)}v9Animate=false;
 }
 // Supports touch/mouse dragging and click/keyboard fallbacks without double firing.
 function v9Drag(button,drop,apply){
