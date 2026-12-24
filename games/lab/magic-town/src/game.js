@@ -9,7 +9,7 @@ function ruby(s){return parse(s).map(function(p){if(!p[1])return p[0];var z=p[1]
 function plain(s){return parse(s).map(function(p){return p[0]}).join('');}
 function itemZh(it){var k=0,zy=it.zy.split(' ');return it.zh.split('').map(function(ch){var z=zy[k++]||'';return /[\u4e00-\u9fff]/.test(ch)?ch+z:ch;}).join('');}
 
-var PETS={sproutle:['葉ㄧㄝˋ子ㄗ˙鹿ㄌㄨˋ','Leaf deer'],shellby:['海ㄏㄞˇ螺ㄌㄨㄛˊ龜ㄍㄨㄟ','Shell turtle'],emberpup:['小ㄒㄧㄠˇ火ㄏㄨㄛˇ狐ㄏㄨˊ','Fire fox'],lampfly:['月ㄩㄝˋ光ㄍㄨㄤ蝶ㄉㄧㄝˊ','Moon moth'],pandaroo:['大ㄉㄚˋ熊ㄒㄩㄥˊ貓ㄇㄠ','Panda']};
+var PETS={puppy:['小ㄒㄧㄠˇ狗ㄍㄡˇ','Puppy'],sproutle:['葉ㄧㄝˋ子ㄗ˙鹿ㄌㄨˋ','Leaf deer'],shellby:['海ㄏㄞˇ螺ㄌㄨㄛˊ龜ㄍㄨㄟ','Shell turtle'],emberpup:['小ㄒㄧㄠˇ火ㄏㄨㄛˇ狐ㄏㄨˊ','Fire fox'],lampfly:['月ㄩㄝˋ光ㄍㄨㄤ蝶ㄉㄧㄝˊ','Moon moth'],pandaroo:['大ㄉㄚˋ熊ㄒㄩㄥˊ貓ㄇㄠ','Panda']};
 var PRICE={tank:8,sweater:10,shirt:10,jacket:12,tutu:15,shorts:8,pants:8,jeans:10,sun:15,gown:40,qipao:30,space:40,rain:15,boots:10,sandals:8,mary:10,rainboots:8,
   hat:10,crown:30,glasses:8,bag:10,wings:40,catears:15,bunnyears:15,flowercrown:20,wand:20,balloon:8,icecream:5,swimring:10};
 var FREE={hair:['pony','bun','long','bob','braids'],top:['tee'],bottom:['skirt'],shoes:['sneakers'],dress:[],acc:[]};
@@ -29,6 +29,8 @@ function fresh(){return {coins:10,own:{},pets:[],pet:null,look:{hair:'pony',top:
 var S;function load(){S=fresh();try{var j=JSON.parse(localStorage.getItem(KEY+kid));if(j&&j.look)S=j;}catch(e){}}
 function save(){try{localStorage.setItem(KEY+kid,JSON.stringify(S));}catch(e){}}
 load();
+var COLORS=[['#e8505b','紅ㄏㄨㄥˊ','Red'],['#f7a1c4','粉ㄈㄣˇ紅ㄏㄨㄥˊ','Pink'],['#9b7fd4','紫ㄗˇ','Purple'],['#5b8def','藍ㄌㄢˊ','Blue'],['#7cc47f','綠ㄌㄩˋ','Green'],['#ffd25e','黃ㄏㄨㄤˊ','Yellow'],['#6b4226','咖ㄎㄚ啡ㄈㄟ','Brown'],['#2b2118','黑ㄏㄟ','Black']];
+var painting=false,swish=false;
 var screen='town',tab='top',page=0,trying=null,spoken=['',''];
 function sfx(n){try{KAKit.sfx(n)}catch(e){}}
 function owns(cat,id){return FREE[cat].indexOf(id)>=0||!!S.own[cat+':'+id];}
@@ -48,14 +50,14 @@ function tile(act,img,zh,en,cls){return '<button class="tile '+(cls||'')+'" data
 function pic(n){return '<img alt="" src="art/'+n+'.webp">';}
 
 var visit=null;
-function go(s){screen=s;page=0;trying=null;visit=null;
+function go(s){screen=s;page=0;trying=null;visit=null;painting=false;
   if(s==='coins')visit=newCoins();
   if(PLACES[s])visit={msg:null,paid:false};
-  try{KA.progress({where:s,pct:Math.round(S.pets.length/5*100),detail:S.pets.length+'/5 pets'})}catch(e){}
+  try{KA.progress({where:s,pct:Math.round(S.pets.length/6*100),detail:S.pets.length+'/6 pets'})}catch(e){}
   draw();}
 function newCoins(){var spots=[[16,12],[42,30],[58,13],[76,36],[87,17],[62,56],[47,72],[86,50]].sort(function(){return Math.random()-.5});
   var left=Object.keys(PETS).filter(function(p){return S.pets.indexOf(p)<0});
-  return {coins:spots.slice(0,6),animal:left.length?left[Math.random()*left.length|0]:null,at:[48,68],msg:null};}
+  return {coins:spots.slice(0,6),animal:left.indexOf('puppy')>=0?'puppy':left.length?left[Math.random()*left.length|0]:null,at:[48,68],msg:null};}
 
 function draw(){
   head();var st=$('stage'),pn=$('panel');
@@ -75,18 +77,28 @@ function draw(){
 function wardrobe(){
   var shop=screen==='shop';if(shop&&(!C[tab]||tab==='hair'))tab='top';bg(shop?'shop':'house');title(shop?'服ㄈㄨˊ裝ㄓㄨㄤ店ㄉㄧㄢˋ':'我ㄨㄛˇ的ㄉㄜ˙家ㄐㄧㄚ',shop?'Clothing shop':'My house');
   var look=copy(S.look);if(trying&&!wearing(look,trying[0],trying[1]))put(look,trying[0],trying[1]);
-  $('stage').innerHTML=me(look)+(shop?'<img class="npc" alt="" src="art/rosa.webp">':pet());
+  $('stage').innerHTML=shop?'<div class="booth'+(swish?' swish':'')+'"><span class="sign">'+ruby('試ㄕˋ衣ㄧ間ㄐㄧㄢ')+'</span>'+me(look)+'<i></i><i></i></div><img class="npc" alt="" src="art/rosa.webp">':me(look)+pet();
+  swish=false;
   var pets=!shop&&tab==='pets',list;
   if(pets)list=S.pets;else list=C[tab].items.map(function(i){return i.id}).filter(function(id){return shop?PRICE[id]&&!owns(tab,id):owns(tab,id)});
   var per=6,pages=Math.max(1,Math.ceil(list.length/per));page=Math.min(page,pages-1);
+  if(tab==='pets')painting=false;
   var tabs=shop?TABS.slice(1):TABS.concat([['pets','寵ㄔㄨㄥˇ物ㄨˋ','Pets']]);
-  var h='<div class="tabs" style="grid-template-columns:repeat('+tabs.length+',1fr)">'+tabs.map(function(t){return '<button data-a="tab:'+t[0]+'" class="'+(t[0]===tab?'on':'')+'">'+t[2]+'</button>'}).join('')+'</div><div class="grid shop">';
+  var h='<div class="tabs" style="grid-template-columns:repeat('+tabs.length+',1fr)">'+tabs.map(function(t){return '<button data-a="tab:'+t[0]+'" class="'+(t[0]===tab?'on':'')+'">'+t[2]+'</button>'}).join('')+'</div>';
+  if(painting){
+    var none=(tab==='dress'&&!look.dress)||(tab==='acc'&&!look.acc.length)||((tab==='top'||tab==='bottom')&&look.dress);
+    h+=none?line('先ㄒㄧㄢ穿ㄔㄨㄢ上ㄕㄤˋ才ㄘㄞˊ能ㄋㄥˊ換ㄏㄨㄢˋ顏ㄧㄢˊ色ㄙㄜˋ。','Put one on first, then change its color.'):'<div class="grid sw">'+COLORS.map(function(c,i){return '<button class="tile" data-a="color:'+i+'"><b style="background:'+c[0]+'"></b><span>'+ruby(c[1])+'</span></button>'}).join('')+'</div>';
+    list=[];pages=1;
+  } else h+='<div class="grid shop">';
+  if(!painting){
   h+=list.slice(page*per,page*per+per).map(function(id){
     if(pets)return tile('pet:'+id,pic(id),PETS[id][0],PETS[id][1],S.pet===id?'on':'');
     var it=DOLL.find(tab,id),on=shop?(trying&&trying[1]===id):wearing(S.look,tab,id);
     return tile((shop?'try:':'wear:')+id,DOLL.thumb(tab,id),itemZh(it),it.en+(shop?' · 🪙'+PRICE[id]:''),on?'on':'');}).join('')+'</div>';
-  if(!list.length)h+=pets?line('去ㄑㄩˋ傳ㄔㄨㄢˊ送ㄙㄨㄥˋ門ㄇㄣˊ找ㄓㄠˇ寵ㄔㄨㄥˇ物ㄨˋ！','Find pets through the portal!'):line(shop?'都ㄉㄡ買ㄇㄞˇ完ㄨㄢˊ了ㄌㄜ˙！':'去ㄑㄩˋ商ㄕㄤ店ㄉㄧㄢˋ看ㄎㄢˋ看ㄎㄢˋ！',shop?'You bought them all!':'Visit the shop!');
+  }
+  if(!painting&&!list.length)h+=pets?line('去ㄑㄩˋ傳ㄔㄨㄢˊ送ㄙㄨㄥˋ門ㄇㄣˊ找ㄓㄠˇ寵ㄔㄨㄥˇ物ㄨˋ！','Find pets through the portal!'):line(shop?'都ㄉㄡ買ㄇㄞˇ完ㄨㄢˊ了ㄌㄜ˙！':'去ㄑㄩˋ商ㄕㄤ店ㄉㄧㄢˋ看ㄎㄢˋ看ㄎㄢˋ！',shop?'You bought them all!':'Visit the shop!');
   h+='<div class="row"><button class="btn pg" aria-label="previous page" data-a="pg:-1" '+(page?'':'disabled')+'>◀</button>';
+  if(tab!=='pets')h+='<button class="btn pg'+(painting?' main':'')+'" aria-label="change color" data-a="paint">🎨</button>';
   if(shop){var p=trying?PRICE[trying[1]]:0,short=p-S.coins;
     h+='<button class="btn main" data-a="buy" '+(trying&&short<=0?'':'disabled')+'>'+(!trying?'Tap to try on':short>0?'Need '+short+' more 🪙':'Buy · 🪙'+p)+'</button>';
     spoken=trying?[plain(itemZh(DOLL.find(trying[0],trying[1]))),DOLL.find(trying[0],trying[1]).en]:['點一下試穿','Tap to try on'];}
@@ -101,9 +113,11 @@ function wardrobe(){
 function act(a){
   var p=a.split(':'),k=p[0],v=p[1];
   if(k==='go'){sfx('tap');if(v==='shop')tab='top';if(v==='house')tab='top';go(v);return;}
-  if(k==='tab'){tab=v;page=0;trying=null;}
+  if(k==='paint'){painting=!painting;sfx('tap');}
+  else if(k==='color'){var c=COLORS[+v][0];if(tab==='acc')S.look.acc.forEach(function(id){S.look.col['acc:'+id]=c});else S.look.col[tab]=c;sfx('pop');save();}
+  else if(k==='tab'){tab=v;page=0;trying=null;}
   else if(k==='pg'){page+=+v;}
-  else if(k==='try'){trying=[tab,v];sfx('pop');}
+  else if(k==='try'){trying=[tab,v];swish=true;sfx('pop');}
   else if(k==='buy'){if(!trying||PRICE[trying[1]]>S.coins)return;S.coins-=PRICE[trying[1]];S.own[trying[0]+':'+trying[1]]=1;if(!wearing(S.look,trying[0],trying[1]))put(S.look,trying[0],trying[1]);trying=null;sfx('win');save();}
   else if(k==='wear'){if(tab!=='acc'&&tab!=='dress'&&wearing(S.look,tab,v)&&!S.look.dress)return;put(S.look,tab,v);sfx('pop');save();}
   else if(k==='pet'){S.pet=S.pet===v?null:v;sfx('pop');save();}

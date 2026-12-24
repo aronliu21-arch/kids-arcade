@@ -13,8 +13,19 @@ main{flex:1;min-height:0;display:flex;flex-direction:column;gap:6px;padding:0 8p
 #stage{position:relative;flex:1;min-height:0;border-radius:18px;overflow:hidden;background:#cbb8ee center/cover}
 #panel{flex:none;display:flex;flex-direction:column;gap:6px;min-height:0}
 @media (min-aspect-ratio:5/4){main{flex-direction:row}#panel{width:min(58%,640px);justify-content:center}}
-.me{position:absolute;left:4%;bottom:4%;height:88%;aspect-ratio:1/2;pointer-events:none}
-.me svg{width:100%;height:100%;filter:drop-shadow(0 0 6px #ffd43b)}
+.me{position:absolute;left:4%;bottom:4%;height:88%;aspect-ratio:200/342;pointer-events:none}
+.me>svg{width:100%;height:100%;overflow:hidden;filter:drop-shadow(0 0 6px #ffd43b)}
+.me path[opacity=".86"]{opacity:1}
+.booth{position:absolute;left:3%;bottom:2%;height:96%;aspect-ratio:.66;max-width:60%;background:linear-gradient(#fdf0d5,#e8cfa6);border:6px solid #8a5a3b;border-radius:60px 60px 10px 10px;overflow:hidden}
+.booth .me{left:50%;translate:-50% 0;height:84%}
+.booth .sign{position:absolute;top:2px;left:0;right:0;text-align:center;font-size:clamp(13px,2.4vmin,22px);z-index:2}
+.booth i{position:absolute;top:0;bottom:0;width:11%;background:repeating-linear-gradient(90deg,#c2255c 0 7px,#e64980 7px 14px);z-index:1;left:0}
+.booth i+i{left:auto;right:0}
+.booth.swish i{animation:curtain .7s ease-in-out}
+@keyframes curtain{0%,100%{width:11%}35%,60%{width:50%}}
+.grid.sw{grid-template-columns:repeat(4,1fr)}
+.grid.sw .tile{min-height:64px}
+.sw b{display:block;width:30px;height:30px;border-radius:50%;border:2px solid #0003}
 .me.small{height:55%}
 .me b{position:absolute;bottom:-2px;left:50%;transform:translateX(-50%);background:#7048e8;color:#fff;border-radius:99px;padding:1px 10px;font-size:13px;white-space:nowrap}
 .pet{position:absolute;bottom:5%;left:calc(4% + 24vmin);height:30%;max-width:30%;object-fit:contain;pointer-events:none;animation:bob 2.4s ease-in-out infinite}
@@ -48,5 +59,5 @@ main{flex:1;min-height:0;display:flex;flex-direction:column;gap:6px;padding:0 8p
 #go{background:#7048e8;color:#fff;border-radius:99px;min-height:56px;padding:6px 34px;font-size:24px}
 #voicePick,#reset{background:#eee5ff;border-radius:99px;min-height:48px;padding:4px 14px;font-size:14px}
 [hidden]{display:none!important}
-@media (max-height:430px){header{height:52px}.line{font-size:16px;padding:4px 8px}.tile{min-height:56px}.tile img,.tile svg{height:34px}.tabs button{min-height:48px}main{gap:8px}#panel{gap:4px}#panel .shop .tile{min-height:68px}}
+@media (max-height:430px){.grid.sw .tile{min-height:56px}.sw b{width:18px;height:18px}header{height:52px}.line{font-size:16px;padding:4px 8px}.tile{min-height:56px}.tile img,.tile svg{height:34px}.tabs button{min-height:48px}main{gap:8px}#panel{gap:4px}#panel .shop .tile{min-height:68px}}
 @media (max-width:500px) and (orientation:portrait){.tile img,.tile svg{height:48px}.line{font-size:18px}.pet{left:36%}}

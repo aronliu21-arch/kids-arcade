@@ -3,6 +3,10 @@
 Format: `YYYY-MM-DD | AI | game (folder) | version | what changed | tested how`
 Entries before 2026-12-08 are a rough reconstruction from Claude chat summaries; the current versions are in GAMES.md and the exact history is in `git log`.
 
+## 2026-12-23 · Nora's Magic Town v1.1 · Arcade menu v1.67 · Claude
+- Shorter body; soft shading on the doll; color choices for hair and clothes; changing room with curtain in the shop; puppy pet (first animal found in the portal, stand-in art drawn in code).
+- Headless playtest at four sizes: no page errors, no scrolling. Real touch, sound and iPad not tested.
+
 ## 2026-12-23 · Nora's Magic Town v1.0 · Arcade menu v1.66 · Claude
 - New Tester-only thin sample (games/lab/magic-town/, src/ + build.py): town with house, clothing shop, coin portal, beach, forest and castle; pets found through the portal give coins; coins buy clothes. Dress-up doll is cut from Runway Sketchbook source at build time; other art reused from Lumi and Wand Academy.
 - Headless playtest at 1280x800, 1180x820, 393x660, 750x340: no page errors, no scrolling. Real touch, sound and iPad not tested.

@@ -10,3 +10,7 @@
 - **Decisions the user made:** see DECISIONS.md
 - **Open items / next steps:** Nora tries it in Tester; promote to her profile if wanted; more places and animals
 - **Traps found for the next AI:** rebuild after editing Runway Sketch doll code only if this game should pick it up
+
+## v1.1 (same day)
+- Shorter body, shading, colors, changing room, puppy. Tested headless at four sizes. Not tested: real devices.
+- Open: more realistic look needs painted outfit layers; puppy art is a code-drawn stand-in.
