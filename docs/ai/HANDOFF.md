@@ -3,7 +3,7 @@
 ## Nora's Capybara Blossom Forest — games/lab/capy-forest/ — v1.1 (2026-12-24)
 - Single file, on Nora's Game Development shelf and in Tester. A capybara version of the hamster sandbox at hamster.manacell.com; cute, blue and light pink, cherry blossom forest, Chinese + English, iPad and phone.
 - v1.1: closer camera, 6 buttons (5 actions + Change), spot hints, tunnel, bridge/treehouse/slide, carry and stash, 26 daily tasks, gems, soft fur.
-- Running request list (NOT started; wait for "go"): make it look more realistic, like the hamster game.
+- Running request list (NOT started; wait for "go"): more realistic, "for now" items 2-5: soft shadows and warm light; textures for grass, wood, water, petals; denser layered fur; blurred background and breathing and whiskers. Plus a more real environment. Sculpted 3D capybara (item 1) left out for now.
 - Next: agree how realistic (cute realistic suggested), then soft shadows and lighting, ground and object textures, denser fur, and a properly modeled capybara (Blender on the Mac or Meshy).
 - Not tested: real touch, sound, voice, iPad speed. The hamster game never loads in the cloud browser; use the parent's screen recording.
 - Traps: stop the draw loop in headless tests (__test.pause, __test.run).
