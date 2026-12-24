@@ -3,6 +3,10 @@
 Format: `YYYY-MM-DD | AI | game (folder) | version | what changed | tested how`
 Entries before 2026-12-08 are a rough reconstruction from Claude chat summaries; the current versions are in GAMES.md and the exact history is in `git log`.
 
+## 2026-12-24 · Nora's Magic Town v1.2 · Arcade menu v1.68 · Claude
+- 16 animals, hidden in grass at a random spot; pet rooms (bed color, food bowl, follow me); house shop with three bigger houses up to a mansion; decorating (furniture, wall colors); art corner (a drawing earns 5 coins and hangs on the wall); three friends to talk to and dress up; town has 8 places. Saved v1.1 progress is kept.
+- Headless playtest at 1280x800, 1180x820, 393x660, 750x340: no page errors; one 4px clip note on the shop's Rosa button fixed; screenshots checked. Real touch, sound, voice and iPad not tested.
+
 ## 2026-12-23 · Nora's Magic Town v1.1 · Arcade menu v1.67 · Claude
 - Shorter body; soft shading on the doll; color choices for hair and clothes; changing room with curtain in the shop; puppy pet (first animal found in the portal, stand-in art drawn in code).
 - Headless playtest at four sizes: no page errors, no scrolling. Real touch, sound and iPad not tested.

@@ -255,3 +255,4 @@ Append one line per request: `date | AI | game | request | outcome/version`. Dat
 | 2026-12-23 | ChatGPT | Atlas Quest | Repair unpleasant English narration; animate character body parts during narration | v0.12 voice guard, opening MP3, articulated performance |
 | 2026-12-23 | Claude | Nora's Magic Town | A roleplay game: go to places, change outfits, clothing shops, coins through a portal, collect animals/pets that give coins, a house | v1.0 thin sample in Tester |
 | 2026-12-23 | Claude | Nora's Magic Town | Shorter body; change clothes and hair color; changing room; more realistic clothes, accessories and body; puppy | v1.1 (realism is shading only) |
+| 2026-12-24 | Claude | Nora's Magic Town | More animals hiding in grass at random; pet rooms with beds and bowls; shop with taller houses and a mansion; art kit that earns coins; decorating; more people; dress up other people | v1.2 |

@@ -229,7 +229,7 @@ footer{text-align:center;color:var(--muted);font-weight:700;font-size:.9rem;padd
 // To add a game: add one line to the END of this list (newest last). The menu shows newest first,
 // inside Uncategorized until added to MENU. kids = whose page it appears on.
 const GAMES = [
-  {zh:[["魔","ㄇㄛˊ"],["法","ㄈㄚˇ"],["小","ㄒㄧㄠˇ"],["鎮","ㄓㄣˋ"]], en:"Nora’s Magic Town", url:"games/lab/magic-town/", release:"1.1", kids:["tester"], color:"#7048e8", icon:"lab"},
+  {zh:[["魔","ㄇㄛˊ"],["法","ㄈㄚˇ"],["小","ㄒㄧㄠˇ"],["鎮","ㄓㄣˋ"]], en:"Nora’s Magic Town", url:"games/lab/magic-town/", release:"1.2", kids:["tester"], color:"#7048e8", icon:"lab"},
   {zh:[["地","ㄉㄧˋ"],["圖","ㄊㄨˊ"],["奇","ㄑㄧˊ"],["航","ㄏㄤˊ"]], en:"Atlas Quest", url:"games/lab/atlas-quest/", release:"0.12", kids:["tester"], color:"#247c73", icon:"lab"},
   {zh:[["袋","ㄉㄞˋ"],["鼠","ㄕㄨˇ"],["數","ㄕㄨˋ"],["學","ㄒㄩㄝˊ"],["探","ㄊㄢˋ"],["險","ㄒㄧㄢˇ"]], en:"Nora’s Kangaroo Quest", url:"games/lab/kangaroo-nora/", release:"1.3", kids:["nora","tester"], color:"#7350bd", icon:"kanga"},
   {zh:[["袋","ㄉㄞˋ"],["鼠","ㄕㄨˇ"],["數","ㄕㄨˋ"],["學","ㄒㄩㄝˊ"],["探","ㄊㄢˋ"],["險","ㄒㄧㄢˇ"]], en:"Lucas’s Kangaroo Quest", url:"games/lab/kangaroo-lucas/", release:"1.3", kids:["lucas","tester"], color:"#c65b24", icon:"kanga"},
@@ -535,7 +535,7 @@ setTimeout(check,1500);})();
 </html>
 
 <!-- version badge: bump data-v on every update -->
-<div id="kaVer" data-v="1.67" data-d="2026-12-23" style="position:fixed;left:8px;bottom:6px;z-index:2147483000;pointer-events:none;font:700 11px/1.2 system-ui,sans-serif;color:#000;opacity:.7;background:#fffc;padding:3px 8px;font-size:12px;border-radius:999px">v1.67 · 2026-12-23</div>
+<div id="kaVer" data-v="1.68" data-d="2026-12-24" style="position:fixed;left:8px;bottom:6px;z-index:2147483000;pointer-events:none;font:700 11px/1.2 system-ui,sans-serif;color:#000;opacity:.7;background:#fffc;padding:3px 8px;font-size:12px;border-radius:999px">v1.68 · 2026-12-24</div>
 <!-- update check: the Home Screen app has no reload button, so look for a newer menu and offer it -->
 <button id="kaRefresh" type="button" aria-label="Check for updates" style="position:fixed;right:10px;bottom:8px;z-index:2147483000;width:44px;height:44px;border-radius:50%;border:2px solid #1b1f3b;background:#fff;color:#1b1f3b;font-size:22px;line-height:1;box-shadow:0 2px 0 #1b1f3b;cursor:pointer">↻</button>
 <div id="kaNew" hidden style="position:fixed;left:50%;transform:translateX(-50%);bottom:12px;z-index:2147483001;background:#2b8a3e;color:#fff;font:800 15px/1.3 system-ui,sans-serif;padding:12px 18px;border-radius:999px;box-shadow:0 4px 0 #1b1f3b;cursor:pointer">新版本!點這裡更新 · New version — tap to update</div>

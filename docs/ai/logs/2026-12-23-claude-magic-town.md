@@ -14,3 +14,8 @@
 ## v1.1 (same day)
 - Shorter body, shading, colors, changing room, puppy. Tested headless at four sizes. Not tested: real devices.
 - Open: more realistic look needs painted outfit layers; puppy art is a code-drawn stand-in.
+
+## v1.2 (2026-12-24)
+- Full list from Nora's voice chat (see REQUESTS.md). Animal art reused from Ninja Move Party and Animal Safari; bigger houses are composites of the painted cottages; furniture, beds, bowls and grass are code-drawn.
+- Tested headless at four sizes plus a v1.1 save upgrade. Not tested: real devices, sound, voice.
+- Open: Nora mentioned a 'baby' and it was never settled.
