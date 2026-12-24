@@ -216,6 +216,7 @@ Add a dated line under the right game when the user decides something. Do not fi
 - 2026-12-24: Make it play like the reference game (all 8 listed differences). Show 6 buttons during play; one of them opens all options so the shown ones can be swapped.
 - 2026-12-24: A capybara version of the hamster sandbox at hamster.manacell.com: cute, blue and light pink, magical cherry blossom forest, Chinese and English, iPad and phone, on Nora's profile under Game Development.
 - 2026-12-24: The animal moves freely; each activity is one button (eat, play, shower, hot spring, pee, poop and more).
+- (2026-12-24) Make the capybara and the environment more realistic; sculpted 3D capybara left out for now.
 
 ## Nora's Magic Town (`games/lab/magic-town/`, Tester)
 - 2026-12-24: buying asks a change-making question; free coin loops get limits; places should do something visible; people should look closer to the paper-cutout art.

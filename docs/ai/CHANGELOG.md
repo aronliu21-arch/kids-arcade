@@ -3,6 +3,10 @@
 Format: `YYYY-MM-DD | AI | game (folder) | version | what changed | tested how`
 Entries before 2026-12-08 are a rough reconstruction from Claude chat summaries; the current versions are in GAMES.md and the exact history is in `git log`.
 
+## 2026-12-24 · Capybara Blossom Forest v1.2 · Arcade menu v1.84 · Claude
+- More realistic look: warm sun with soft shadows; drawn textures for grass, wood, bark, water and rocks; grass tufts and fallen petals; cherry trees with branches and blossom clusters, blossom bushes; rippling hot spring; layered fur, whiskers, breathing; blurred far background.
+- Headless test at four sizes: tunnel, bridge, slide, stash, picker and all actions ran; no page errors, scrolling or overlapping buttons. Real touch, sound, voice and iPad speed not tested.
+
 ## 2026-12-24 · Nora's Magic Town v1.10 · Arcade menu v1.83 · Claude
 - Change-making question before every purchase (two tries, then the sum is shown; +1 coin if right first time). Wild animals rest 3 minutes after a hunt. Beach, forest and castle actions drop things to collect. Painted pet room with bigger pets. Snack shop floor kept clear; farm animals stay solid. Paper-cutout edge on the drawn people.
 - Headless test at four sizes: passed, no page errors or off-screen buttons. Real touch, sound, voice and iPad not tested.
