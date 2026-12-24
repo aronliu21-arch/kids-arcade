@@ -3,6 +3,10 @@
 Format: `YYYY-MM-DD | AI | game (folder) | version | what changed | tested how`
 Entries before 2026-12-08 are a rough reconstruction from Claude chat summaries; the current versions are in GAMES.md and the exact history is in `git log`.
 
+## 2026-12-24 · Capybara Blossom Forest v1.0 · Arcade menu v1.78 · Claude
+- New game on Nora's Game Development shelf (also Tester): cute 3D capybara in a blue and pink cherry blossom forest, 18 one-button activities, joystick and tap to walk, Chinese with zhuyin and English.
+- Headless test at four sizes with all activities run on MacBook size: no page errors, no clipped buttons or page scrolling. Real touch, sound, voice and iPad not tested; no second-AI test pass. The reference game stayed on its loading screen, so actions follow its listed controls.
+
 ## 2026-12-24 · Nora's Magic Town v1.8 · Arcade menu v1.77 · Claude
 - Walk by tapping inside the house (upstairs too), clothes, snack, butcher and house shops; tap the bed, wardrobe, items or counter to walk there and use them.
 - Headless test at four sizes: walking, bed, wardrobe and buying worked; no page errors or page scrolling. Real touch, sound and iPad not tested.

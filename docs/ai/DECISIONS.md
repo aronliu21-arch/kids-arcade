@@ -211,6 +211,10 @@ Add a dated line under the right game when the user decides something. Do not fi
 - 2026-12-23: Host the full campaign natively in Kids Arcade; no login, offline after initial cache download; keep Tester only. Reuse existing art/recordings; do not expose age labels.
 - 2026-12-23: Fix unpleasant English voice; characters should animate individual body parts and react while narration plays, not slide a static picture.
 
+## Capybara Blossom Forest (`games/lab/capy-forest/`, Nora)
+- 2026-12-24: A capybara version of the hamster sandbox at hamster.manacell.com: cute, blue and light pink, magical cherry blossom forest, Chinese and English, iPad and phone, on Nora's profile under Game Development.
+- 2026-12-24: The animal moves freely; each activity is one button (eat, play, shower, hot spring, pee, poop and more).
+
 ## Nora's Magic Town (`games/lab/magic-town/`, Tester)
 - 2026-12-24: Replace all emojis with real pictures, animated where it makes sense, with background art as needed (Gemini).
 - 2026-12-24: Add both a butcher shop with a steak grill and wild animals that poof into meat (no blood, never pets).

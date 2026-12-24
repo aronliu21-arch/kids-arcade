@@ -265,3 +265,4 @@ Append one line per request: `date | AI | game | request | outcome/version`. Dat
 | 2026-12-24 | Claude | Nora's Magic Town | A place to get meat and make steak (both options) | v1.7 |
 | 2026-12-24 | Claude | Nora's Magic Town | Walk around inside the house and shops | v1.8 |
 | 2026-12-24 | Claude | Nora's Magic Town | Real pictures and animation instead of emojis, with background art | Waiting for Gemini sheets |
+| 2026-12-24 | Claude | Capybara Blossom Forest | Like the hamster game but a capybara, cherry blossom forest, one button per activity, for Nora | Built v1.0 |
