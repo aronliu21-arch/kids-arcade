@@ -3,6 +3,10 @@
 Format: `YYYY-MM-DD | AI | game (folder) | version | what changed | tested how`
 Entries before 2026-12-08 are a rough reconstruction from Claude chat summaries; the current versions are in GAMES.md and the exact history is in `git log`.
 
+## 2026-12-24 · Nora's Magic Town v1.3 · Arcade menu v1.71 · Claude
+- Walk to places on a town map (tap a place or the ground); bigger bushes that stay still; pet snack shop with six snacks; one shared pet playroom (feed, play ball); house with an upstairs bed to sleep in and cuter walls. Saved progress kept.
+- Headless playtest at 1280x800, 1180x820, 393x660, 750x340: no page errors; screenshots checked. Real touch, sound, voice and iPad not tested.
+
 ## 2026-12-24 · Atlas Quest v0.13 · Arcade menu v1.70 · ChatGPT
 - Fixed missing English narration on Jo's field journal by bundling exact MP3 recordings for every full story (24), every short story (24), and every journal fact (10), including the retained first page. Added 40 recorded mission prompts, for 97 new files total. Offline manifest updated. Mission Listen now reads the mapped prompt instead of an unmapped combined feedback string. Clear installed voices or compatible online voices remain fallback for unmatched prompts. One optional lock/ferry prompt batch was blocked; those prompts still use fallback.
 - Verified exact-text coverage for all 58 story/fact passages, 97 files decode, quiet cut boundaries, and zero-device-voice playback mock on reported second page. No chapter, educational content, art, Mandarin or save changes. Real device playback/pronunciation not verified.

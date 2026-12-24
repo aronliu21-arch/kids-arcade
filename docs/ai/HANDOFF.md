@@ -1,15 +1,12 @@
 # Handoff (latest chat state; a new chat told "continue <game>" reads this first)
 
-## Nora's Magic Town — games/lab/magic-town/ — v1.2 (2026-12-24)
-- Nora designs it by voice; on Nora's page (Game Development shelf) and in Tester. src/ + build.py (never edit index.html by hand).
-- v1.2 done: 16 animals in grass, pet rooms, house shop to mansion, decorating, art corner, three friends to dress up.
-- Running request list (not built; wait for dad to say go): (1) an arcade building in the town with little games inside. Suggested first: animal memory match + coin catch, both earn coins. Open: which games she wants.
-- From Nora's handwritten list (2026-12-24, not built): (2) bushes bigger and not moving (reading of 'booshis'); (3) walk to places; (4) pet snack shop; (5) one big shared pet room where pets play; (6) pets of the same kind make families/babies; (7) cuter house, bed upstairs; (8) cuter anime-style animals (needs new art: image tool + Mac Downloads linked); (9) pick a house theme; (10) more decorations.
-- Suggested order: round 1 = 2,3,4,5,7; round 2 = 6,8,9,10 and arcade (1).
-- Possible next: Nora plays it on the iPad; painted furniture and outfits instead of code-drawn; more things for friends to do.
-- Traps: new save fields go in fresh() (load() merges saved keys over it); /tmp playtest script is not in the repo.
+## Nora's Magic Town — games/lab/magic-town/ — v1.3 (2026-12-24)
+- Nora designs it; on her page (Game Development shelf) and in Tester. src/ + build.py (never edit index.html by hand).
+- v1.3 (round 1 of her handwritten list): walking town map, big still bushes, snack shop, shared pet playroom, upstairs bed.
+- Running request list, round 2 (wait for dad to say go): pet families/babies with their own kind; cuter anime-style animals (needs an image tool + Mac Downloads linked); pick a house theme (ask which themes); more cute decorations; arcade building with little games (ask which; suggested memory match + coin catch).
+- Traps: new save fields go in fresh(); CSS animations override `translate` on the same element; /tmp playtest scripts are not in the repo.
 
-Saved 2026-12-24 12:36 PST
+Saved 2026-12-24 12:42 PST
 
 ## Milo's Animal Workshop — games/lab/animal-workshop/ — v2.1 (2026-12-20)
 - Single-file JS game (no build.py), Tester profile. 3 stories (9 animals) + medal ceremony; felt art throughout.

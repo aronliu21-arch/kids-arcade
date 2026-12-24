@@ -214,4 +214,5 @@ Add a dated line under the right game when the user decides something. Do not fi
 - Nora's own idea (2026-12-23): roleplay game with places to visit, outfit changing with shops, a portal to collect coins, animals that become pets and give coins, and a house.
 - 2026-12-24 (Nora): animals hide in grass so it is random; pets get rooms with cozy beds and bowls; bigger houses are bought in a shop; drawing earns coins; she can decorate and dress up other people.
 - 2026-12-24: Magic Town goes on Nora's own page under a new Game Development shelf (games she designs).
+- 2026-12-24 (Nora, handwritten): pets share one big room (replaces one room each); animals hide in bushes that do not move.
 - 2026-12-24: Repair missing English narration; keep voice available without depending on the device.
