@@ -1,13 +1,13 @@
 # Handoff (latest chat state; a new chat told "continue <game>" reads this first)
 
 ## Nora's Magic Town — games/lab/magic-town/ — v1.2 (2026-12-24)
-- Nora designs it by voice; Tester profile. src/ + build.py (never edit index.html by hand).
+- Nora designs it by voice; on Nora's page (Game Development shelf) and in Tester. src/ + build.py (never edit index.html by hand).
 - v1.2 done: 16 animals in grass, pet rooms, house shop to mansion, decorating, art corner, three friends to dress up.
 - Running request list: empty. Unsettled: she asked about a 'baby' (maybe baby pets?).
-- Possible next: Nora plays it on the iPad; painted furniture and outfits instead of code-drawn; more things for friends to do; move to Nora's profile if wanted.
+- Possible next: Nora plays it on the iPad; painted furniture and outfits instead of code-drawn; more things for friends to do.
 - Traps: new save fields go in fresh() (load() merges saved keys over it); /tmp playtest script is not in the repo.
 
-Saved 2026-12-24 10:35 PST
+Saved 2026-12-24 10:39 PST
 
 ## Milo's Animal Workshop — games/lab/animal-workshop/ — v2.1 (2026-12-20)
 - Single-file JS game (no build.py), Tester profile. 3 stories (9 animals) + medal ceremony; felt art throughout.
