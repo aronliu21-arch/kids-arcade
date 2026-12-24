@@ -46,5 +46,6 @@ Regenerate with `python3 tools/gen-game-registry.py`. Profiles: nora, lucas, mil
 | Zhuyin Spell-It | `games/zhuyin/` | nora, lucas, milo | v1.1 (2026-11-25) | single file |
 | Doodle Dash | external: https://aronliu21-arch.github.io/drawing-game-/ | nora, lucas | - | separate repo |
 | Math Quest | external: https://aronliu21-arch.github.io/math-quest/ | nora, lucas, milo | - | separate repo |
+| Atlas Quest | external: https://atlas-quest-north-america-47pq.alkalidaffodil2.chatgpt.site/ | tester | - | separate repo |
 
-Arcade menu version: v1.62 (2026-12-22)
+Arcade menu version: v1.63 (2026-12-23)

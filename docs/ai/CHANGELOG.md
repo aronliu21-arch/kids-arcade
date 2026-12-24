@@ -3,6 +3,9 @@
 Format: `YYYY-MM-DD | AI | game (folder) | version | what changed | tested how`
 Entries before 2026-12-08 are a rough reconstruction from Claude chat summaries; the current versions are in GAMES.md and the exact history is in `git log`.
 
+## 2026-12-23 · Atlas Quest v0.10 · Arcade menu v1.63 · ChatGPT
+- Added a Tester-only Phase 1 tile linking to the hosted Seattle and Bellevue campaign; release label v0.10. No other profile or game changed. Hosted launch requires internet and authorized sign-in; offline testing uses the separate standalone package. Menu source checked; actual device launch not verified.
+
 ## 2026-12-22 · Kangaroo Quest profile promotion · Arcade menu v1.62 · ChatGPT
 - Promoted each v1.3 quest to the top of its own Student to Master shelf; kept both in Tester. Retired the Kanga Hop tile from the menu without deleting the legacy game or its records; old favorites resolve to the new age-appropriate quest. Nora’s existing 10-first-try weekly goal links to her new quest and includes both historical and new tracker IDs; weekly-report source updated to match and name both games. No change to Lucas’s goals, game content or wallet. Browser QA at 1280×800, 1180×820, 393×660 and 750×340 verified all profile tiles, correct child launch, Tester access, old favorite migration and combined historical/new local goal count; no page errors. Synthetic report goal fixture excluded Tester and second tries. Offline manifest regenerated unchanged. Physical device and deployed Apps Script not verified.
 

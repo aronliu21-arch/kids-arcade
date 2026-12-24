@@ -229,6 +229,7 @@ footer{text-align:center;color:var(--muted);font-weight:700;font-size:.9rem;padd
 // To add a game: add one line to the END of this list (newest last). The menu shows newest first,
 // inside Uncategorized until added to MENU. kids = whose page it appears on.
 const GAMES = [
+  {zh:[["地","ㄉㄧˋ"],["圖","ㄊㄨˊ"],["奇","ㄑㄧˊ"],["航","ㄏㄤˊ"]], en:"Atlas Quest", url:"https://atlas-quest-north-america-47pq.alkalidaffodil2.chatgpt.site/", release:"0.10", kids:["tester"], color:"#247c73", icon:"lab"},
   {zh:[["袋","ㄉㄞˋ"],["鼠","ㄕㄨˇ"],["數","ㄕㄨˋ"],["學","ㄒㄩㄝˊ"],["探","ㄊㄢˋ"],["險","ㄒㄧㄢˇ"]], en:"Nora’s Kangaroo Quest", url:"games/lab/kangaroo-nora/", release:"1.3", kids:["nora","tester"], color:"#7350bd", icon:"kanga"},
   {zh:[["袋","ㄉㄞˋ"],["鼠","ㄕㄨˇ"],["數","ㄕㄨˋ"],["學","ㄒㄩㄝˊ"],["探","ㄊㄢˋ"],["險","ㄒㄧㄢˇ"]], en:"Lucas’s Kangaroo Quest", url:"games/lab/kangaroo-lucas/", release:"1.3", kids:["lucas","tester"], color:"#c65b24", icon:"kanga"},
   {zh:[["法","ㄈㄚˇ"],["術","ㄕㄨˋ"],["大","ㄉㄚˋ"],["戰","ㄓㄢˋ"]], en:"Spell Battle", url:"games/lab/move-party/", kids:["tester"], color:"#343a40", icon:"lab"},
@@ -449,7 +450,7 @@ const MENU = {
   tester: [
     ["Phase 3 (90%)", []],
     ["Phase 2 (50%)", ["games/animal-safari/", "games/lab/mini4wd/"]],
-    ["Phase 1 (20%)", ["games/lab/kangaroo-nora/", "games/lab/kangaroo-lucas/", "games/lab/character-forest/", "games/lab/guess-together/", "games/lab/move-party/", "games/lab/tv-party/", "games/lab/detective-reader/", "games/lab/animal-workshop/", "games/card-pack/", "games/lab/dino-chinese/", "games/lab/christmas-family-party/", "games/lab/piano/", "games/lab/idea-studio/", "games/lab/doodle-studio/", "games/lab/paper-zoo/"]],
+    ["Phase 1 (20%)", ["https://atlas-quest-north-america-47pq.alkalidaffodil2.chatgpt.site/", "games/lab/kangaroo-nora/", "games/lab/kangaroo-lucas/", "games/lab/character-forest/", "games/lab/guess-together/", "games/lab/move-party/", "games/lab/tv-party/", "games/lab/detective-reader/", "games/lab/animal-workshop/", "games/card-pack/", "games/lab/dino-chinese/", "games/lab/christmas-family-party/", "games/lab/piano/", "games/lab/idea-studio/", "games/lab/doodle-studio/", "games/lab/paper-zoo/"]],
     ["Uncategorized", ["games/runway-lucas/", "games/life-skills/", "games/lab/song-blocks/"]],
   ],
 };
@@ -471,7 +472,7 @@ let VER = {}; try { VER = JSON.parse(localStorage.getItem("ka.versions") || "{}"
   }
 })();
 const updTime = g => Date.parse(UPD[g.url] || "") || 0;
-function updLabel(g){ const t = updTime(g), v = VER[g.url]; if (!t && !v) return ""; let s = "";
+function updLabel(g){ const t = updTime(g), v = VER[g.url] || g.release; if (!t && !v) return ""; let s = "";
   if (t) { const d = new Date(t), now = new Date();
     const day = d.toDateString() === now.toDateString() ? "Today 今天" : d.toLocaleDateString([], {month:"short", day:"numeric"});
     s = `🕒 ${day} ${d.toLocaleTimeString([], {hour:"numeric", minute:"2-digit"})}`; }
@@ -533,7 +534,7 @@ setTimeout(check,1500);})();
 </html>
 
 <!-- version badge: bump data-v on every update -->
-<div id="kaVer" data-v="1.62" data-d="2026-12-22" style="position:fixed;left:8px;bottom:6px;z-index:2147483000;pointer-events:none;font:700 11px/1.2 system-ui,sans-serif;color:#000;opacity:.7;background:#fffc;padding:3px 8px;font-size:12px;border-radius:999px">v1.62 · 2026-12-22</div>
+<div id="kaVer" data-v="1.63" data-d="2026-12-23" style="position:fixed;left:8px;bottom:6px;z-index:2147483000;pointer-events:none;font:700 11px/1.2 system-ui,sans-serif;color:#000;opacity:.7;background:#fffc;padding:3px 8px;font-size:12px;border-radius:999px">v1.63 · 2026-12-23</div>
 <!-- update check: the Home Screen app has no reload button, so look for a newer menu and offer it -->
 <button id="kaRefresh" type="button" aria-label="Check for updates" style="position:fixed;right:10px;bottom:8px;z-index:2147483000;width:44px;height:44px;border-radius:50%;border:2px solid #1b1f3b;background:#fff;color:#1b1f3b;font-size:22px;line-height:1;box-shadow:0 2px 0 #1b1f3b;cursor:pointer">↻</button>
 <div id="kaNew" hidden style="position:fixed;left:50%;transform:translateX(-50%);bottom:12px;z-index:2147483001;background:#2b8a3e;color:#fff;font:800 15px/1.3 system-ui,sans-serif;padding:12px 18px;border-radius:999px;box-shadow:0 4px 0 #1b1f3b;cursor:pointer">新版本!點這裡更新 · New version — tap to update</div>
