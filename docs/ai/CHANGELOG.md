@@ -3,6 +3,10 @@
 Format: `YYYY-MM-DD | AI | game (folder) | version | what changed | tested how`
 Entries before 2026-12-08 are a rough reconstruction from Claude chat summaries; the current versions are in GAMES.md and the exact history is in `git log`.
 
+## 2026-12-24 · Nora's Magic Town v1.9 · Arcade menu v1.81 · Claude
+- Emoji art replaced with paper-cutout pictures (buildings, snacks, ingredients, decorations, grill and steak stages, farm and wild animals with two poses); painted rooms for the house, clothes, snack and butcher shops; farm yard built from the barn, tree and tulip pictures.
+- Headless test at four sizes: screens, walking (upstairs too), wardrobe and buying; no page errors, missing images or page scrolling. Real touch, sound and iPad not tested.
+
 ## 2026-12-24 · Atlas Quest v0.16 · Arcade menu v1.80 · ChatGPT
 - Follow-up to v0.15 live visual check: separated overlapping Seattle and Elliott Bay labels; added SR 520 and I-90 labels in every wide map. v0.15 live desktop story and expand/close verified, and revised v0.16 SVG rendered and inspected. Physical iPhone verification pending.
 
