@@ -233,3 +233,6 @@ Add a dated line under the right game when the user decides something. Do not fi
 - 2026-12-25: A detailed, interactive zhuyin game for Milo, not just simple clicking; Duolingo Kids style.
 - 2026-12-25: Use a reliable online source for the 37 symbol sounds. Milo understands Mandarin, knows no zhuyin yet, and plays on an iPhone. The parent pointed to classmori.com/tools/zhuyin, which uses the Ministry of Education recordings.
 - 2026-12-25: Hear Milo's voice to verify that he repeats the sounds correctly.
+
+## Voice Blaster (`games/lab/voice-blaster/`, Tester)
+- 2026-12-25: Parent asked for a game for Nora and Lucas like the DOOMCHINESER reel (say the word, the gun fires) in Mandarin: Level 1 zhuyin, Level 2 easy characters. Both kids already know all of zhuyin and early characters, so Level 1 is whole words to blend, not single symbols.

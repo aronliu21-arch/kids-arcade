@@ -36,6 +36,7 @@ Regenerate with `python3 tools/gen-game-registry.py`. Profiles: nora, lucas, mil
 | Story Maker Classic | `games/lab/story-maker-classic/` | tester | v1.14 (2026-11-29) | src/ + build.py (edit src/, then rebuild) |
 | Story Maker | `games/lab/story-maker/` | nora, lucas, milo | v3.19 (2026-12-08) | src/ + build.py (edit src/, then rebuild) |
 | TV Party | `games/lab/tv-party/` | tester | v4.17 (2026-12-14) | single file |
+| Voice Blaster | `games/lab/voice-blaster/` | tester | v1.0 (2026-12-25) | single file |
 | Nora's Wand Academy | `games/lab/wand-art/` | nora | v2.18 (2026-12-04) | src/ + build.py (edit src/, then rebuild) |
 | Life Skills Club | `games/life-skills/` | tester | v1.2 (2026-11-25) | single file |
 | Lucas's Wand Academy | `games/lucas-wand/` | lucas | v1.26 (2026-12-04) | src/ + build.py (edit src/, then rebuild) |
@@ -51,4 +52,4 @@ Regenerate with `python3 tools/gen-game-registry.py`. Profiles: nora, lucas, mil
 | Doodle Dash | external: https://aronliu21-arch.github.io/drawing-game-/ | nora, lucas | - | separate repo |
 | Math Quest | external: https://aronliu21-arch.github.io/math-quest/ | nora, lucas, milo | - | separate repo |
 
-Arcade menu version: v1.88 (2026-12-25)
+Arcade menu version: v1.89 (2026-12-25)

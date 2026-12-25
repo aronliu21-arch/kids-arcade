@@ -3,6 +3,11 @@
 Format: `YYYY-MM-DD | AI | game (folder) | version | what changed | tested how`
 Entries before 2026-12-08 are a rough reconstruction from Claude chat summaries; the current versions are in GAMES.md and the exact history is in `git log`.
 
+## 2026-12-25 · Voice Blaster v1.0 (new) · Arcade menu v1.89 · Claude
+- New first-person maze game for Nora and Lucas, Tester shelf only: read the word on a monster out loud and the megaphone fires. Level 1 = 80 words written in zhuyin only, Level 2 = 80 words in characters; 5 missions each, 8 monsters and a boss. Tap mode (hear it, tap the right monster among look-alikes) where voice cannot work.
+- Voice uses the browser's speech recognition (zh-TW): Safari or Chrome tab with internet; not in Home Screen apps. It checks syllables, not tones or ㄓ/ㄗ and ㄣ/ㄥ pairs.
+- Headless Chrome with a fake recognizer: one full voice mission and one full tap mission, misses, microphone errors, time-outs, layout at four sizes; no page errors. Real speech, a real microphone, sound and touch were not tested.
+
 ## 2026-12-25 · Dino Zhuyin Eggs v1.2 · Claude
 - New parrot step (sixth activity): Milo says the symbol twice and one word; the parrot repeats his own voice, then in a silly higher voice. A "Listen" page on the start screen plays the correct sound and then Milo, and a parent marks each take. ✗ on a symbol brings it back in the parrot step and the listening games.
 - Recordings stay in the browser on that device (newest five per sound), are never uploaded, and are cleared by Reset. The game does not grade him.

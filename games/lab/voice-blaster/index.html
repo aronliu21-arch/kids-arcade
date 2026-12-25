@@ -1,0 +1,77 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<title>聲音大砲 Voice Blaster</title>
+<style>
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+html,body{margin:0;height:100%;overflow:hidden;overscroll-behavior:none;touch-action:none}
+body{color:#fff;font:700 17px/1.2 -apple-system,system-ui,"PingFang TC","Noto Sans TC","Noto Sans CJK TC","Heiti TC",sans-serif;background:#1b1f3b}
+button{font:inherit;color:inherit;border:0;cursor:pointer;min-width:48px;min-height:48px;touch-action:manipulation}
+img{pointer-events:none;-webkit-user-drag:none;display:block}
+[hidden]{display:none!important}
+#view{position:fixed;inset:0;width:100%;height:100%;touch-action:none}
+/* zhuyin right of each character, tone mark right of the zhuyin */
+.zc{display:inline-flex;align-items:center;margin:0 .04em;vertical-align:middle}
+.zy{display:inline-flex;align-items:center;font-size:.36em;line-height:1.02;margin-left:.08em}
+.zv{display:flex;flex-direction:column;align-items:center}.zy i{font-style:normal;margin-left:.05em}
+.en{display:block;font-size:.72em;font-weight:600;opacity:.88;margin-top:2px}
+#ui{position:fixed;inset:0;display:flex;align-items:center;justify-content:center;padding:calc(8px + env(safe-area-inset-top)) calc(10px + env(safe-area-inset-right)) calc(8px + env(safe-area-inset-bottom)) calc(10px + env(safe-area-inset-left))}
+.panel{background:#141833e8;border:4px solid #ffc53d;border-radius:24px;padding:16px;width:min(100%,640px);text-align:center;box-shadow:0 10px 0 #0006}
+h1{margin:0 0 10px;font-size:40px;color:#ffd43b;text-shadow:0 3px 0 #a33b00}
+h2{margin:0 0 8px;font-size:26px;color:#ffd43b}
+.row{display:flex;gap:10px;justify-content:center;flex-wrap:wrap}
+.b{background:#3b4275;border-radius:16px;padding:7px 14px;box-shadow:0 4px 0 #0007;font-size:18px}
+.b:active{translate:0 3px;box-shadow:0 1px 0 #0007}
+.b.on{background:#1c7ed6;outline:3px solid #fff}
+.b.go{background:#f76707;font-size:25px;padding:9px 30px;box-shadow:0 5px 0 #a33b00}
+.b.sm{font-size:14px;padding:4px 11px}
+.kid{display:flex;align-items:center;gap:8px;padding:5px 16px 5px 6px}.kid img{width:58px;height:58px;object-fit:contain}
+.kid.nora.on{background:#7048e8}.kid.lucas.on{background:#f76707}
+.grid{display:grid;grid-template-columns:repeat(5,1fr);gap:8px;margin:10px 0}
+.ms{background:#3b4275;border-radius:16px;padding:6px 3px;box-shadow:0 4px 0 #0007;font-size:19px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;min-width:0}
+.ms img{height:58px;max-width:90%;object-fit:contain}.ms .en{font-size:12px;margin:0}
+.st{color:#ffd43b;letter-spacing:2px;font-size:16px}.st s{color:#0007;text-decoration:none}
+.note{font-size:14px;font-weight:600;margin:8px 0 0;opacity:.95;line-height:1.3}
+#bar{position:fixed;left:0;right:0;bottom:0;height:calc(64px + env(safe-area-inset-bottom));padding:0 calc(8px + env(safe-area-inset-right)) env(safe-area-inset-bottom) calc(8px + env(safe-area-inset-left));background:#2a2e4e;border-top:4px solid #555c93;display:flex;align-items:center;gap:8px}
+#face{width:54px;height:54px;border-radius:12px;background:#1c7ed6;border:3px solid #ffd43b;overflow:hidden;flex:none;box-shadow:0 0 10px #ffd43b88}
+#face img{width:100%;height:100%;object-fit:cover;object-position:50% 0}
+#nm{font-size:14px;padding:2px 9px;border-radius:99px}
+#pts{font-size:20px;color:#ffd43b;white-space:nowrap}
+#msg{flex:1;min-width:0;height:52px;border-radius:12px;background:#12152b;display:flex;align-items:center;justify-content:center;gap:6px;font-size:17px;text-align:center;overflow:hidden;padding:0 6px}
+#msg .en{margin:0;font-size:13px}
+#msg.ear{background:#0b6e4f}#msg.ear img{animation:pu .8s infinite alternate}
+@keyframes pu{to{scale:1.2}}
+#msg img{width:36px;height:36px}
+#msg.tapme{background:#f76707;cursor:pointer}
+#bar .r{background:#3b4275;border-radius:14px;width:50px;height:50px;padding:0;flex:none;font-size:22px;display:grid;place-items:center}
+.r svg{width:26px;height:26px}
+.left{display:flex;flex-direction:column;align-items:flex-start;gap:3px;flex:none}
+#prog{position:fixed;top:calc(6px + env(safe-area-inset-top));left:50%;translate:-50%;display:flex;gap:5px;pointer-events:none}
+#prog i{width:14px;height:10px;border-radius:9px;background:#0007;border:1px solid #fff8}#prog i.a{background:#69db7c}#prog i.b{background:#ffd43b}#prog i.c{background:#ff8787}#prog i.n{background:#fff}
+@media (max-width:600px){#msg{font-size:15px}#msg .en{font-size:11.5px}#msg img{width:28px;height:28px}.grid{grid-template-columns:repeat(3,1fr)}h1{font-size:33px}.panel{padding:12px}.b.sm{padding:4px 8px;font-size:13px}#bar{gap:6px}.kid img{width:50px;height:50px}}
+@media (max-height:420px){.panel{padding:7px 12px;width:min(100%,720px);border-width:3px}h1{font-size:27px;margin-bottom:4px}h2{font-size:20px;margin-bottom:3px}.grid{margin:6px 0;gap:6px}.ms{padding:3px;font-size:16px}.ms img{height:36px}.kid img{width:42px;height:42px}.b.go{font-size:20px;padding:4px 24px}.b{padding:4px 12px;font-size:16px}.note{margin-top:5px;font-size:13px}.row{gap:8px}}
+</style>
+</head>
+<body>
+<canvas id="view"></canvas>
+<div id="prog" hidden></div>
+<div id="bar" hidden>
+  <div id="face"></div>
+  <div class="left"><span id="nm"></span><span id="pts"></span></div>
+  <div id="msg" role="status"></div>
+  <button class="r" id="say" type="button" aria-label="Hear it again 再聽一次"><svg viewBox="0 0 24 24" fill="#fff"><path d="M3 9v6h4l5 5V4L7 9z"/><path d="M15 8a5 5 0 0 1 0 8M17.500 5a9 9 0 0 1 0 14" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round"/></svg></button>
+  <button class="r" id="quit" type="button" aria-label="Back to the map 回地圖"><svg viewBox="0 0 24 24" stroke="#fff" stroke-width="3" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
+</div>
+<div id="ui"></div>
+<div id="kaVer" data-v="1.0" data-d="2026-12-25">v1.0 · 2026-12-25</div>
+<script src="../../../tracker.js" data-game="voice-blaster"></script>
+<script src="../../../voice.js"></script>
+<script src="../../../kit.js"></script>
+<script src="data.js?v=1.0"></script>
+<script src="ear.js?v=1.0"></script>
+<script src="game.js?v=1.0"></script>
+</body>
+</html>
