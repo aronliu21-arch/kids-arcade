@@ -469,6 +469,7 @@
 "games/lab/bridge/",
 "games/lab/bridge/index.html",
 "games/lab/capy-forest/",
+"games/lab/capy-forest/capy-model.js",
 "games/lab/capy-forest/index.html",
 "games/lab/card-shop/",
 "games/lab/card-shop/index.html",

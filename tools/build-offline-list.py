@@ -24,6 +24,7 @@ for p in sorted((root / "games/lab/tv-party").rglob("*")):
 for p in sorted((root / "games/lab/atlas-quest").rglob("*")):
     if p.is_file() and p.suffix.lower() in (".webp", ".js", ".css", ".mp3", ".wav"):
         files.append(p.relative_to(root).as_posix())
+files.append("games/lab/capy-forest/capy-model.js")
 files.append("games/lab/character-forest/three.min.js")
 files.append("games/lab/character-forest/ARPHICPL.TXT")
 files.extend("games/lab/tv-party/assets/voice/v"+v+".mp3" for v in ("02", "09", "10", "11", "14", "25"))
