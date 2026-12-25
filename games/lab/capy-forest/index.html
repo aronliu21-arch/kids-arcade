@@ -84,8 +84,9 @@ button{font:inherit;color:inherit;border:0;cursor:pointer;touch-action:manipulat
   <p><span id="how"></span><br>Tap the ground to walk. One button does one thing.</p>
   <button id="voice">聲音 Voice</button>
 </div>
-<div id="kaVer" data-v="1.3" data-d="2026-12-24">v1.3 · 2026-12-24</div>
+<div id="kaVer" data-v="1.4" data-d="2026-12-24">v1.4 · 2026-12-24</div>
 <script src="../character-forest/three.min.js"></script>
+<script src="capy-model.js"></script>
 <script src="../../../kit.js"></script>
 <script src="../../../voice.js"></script>
 <script src="../../../tracker.js" data-game="capy-forest"></script>
@@ -236,25 +237,45 @@ var GEMS=[[0,0,-6.3],[-3.4,0,-9.4],[10.6,0,3],[-10.8,0,-4],[-8,0,8.7],[9.2,2.2,-
 /* ---------- capybara ---------- */
 var COATS=[["#c99470","#e6c3a2"],["#f2b8d0","#ffe0ec"],["#a9c8f0","#dcebff"],["#ecd4ac","#fff0d6"]];
 var coat=new THREE.MeshLambertMaterial(),muz=new THREE.MeshLambertMaterial();
-function paint(){coat.color.set(COATS[mem.color][0]);muz.color.set(COATS[mem.color][1])}paint();
+var SK=null;function paint(){coat.color.set(COATS[mem.color][0]);muz.color.set(COATS[mem.color][1]);if(SK)SK.forEach(function(g){tintGeo(g[0],COATS[mem.color][0],g[1]||COATS[mem.color][1])})}paint();
+/* capybara body shapes, sculpted in Blender (capy-model.js) */
+function capyGeo(n){var d=window.CAPY_MODEL[n],g=new THREE.BufferGeometry(),p=new Float32Array(d.p.length),i;for(i=0;i<p.length;i++)p[i]=d.p[i]/1000;g.setAttribute("position",new THREE.BufferAttribute(p,3));g.setIndex(d.i);g.computeVertexNormals();g.setAttribute("color",new THREE.BufferAttribute(new Float32Array(p.length),3));g.userData.m=d.m;return g}
+function tintGeo(g,a,b){var A=new THREE.Color(a),B=new THREE.Color(b),C=new THREE.Color(),c=g.attributes.color,m=g.userData.m,i;for(i=0;i<c.count;i++){C.copy(A).lerp(B,(+m[i])/9);c.setXYZ(i,C.r,C.g,C.b)}c.needsUpdate=true}
+var skinM=new THREE.MeshLambertMaterial({vertexColors:true});
+function part(g,p){var o=new THREE.Mesh(g,skinM);p.add(o);return o}
+/* fur grows from the sculpted surface and lies along the body, head to tail */
+function meshFur(parent,g,n,geo,fm,skip){var P=g.attributes.position,N=g.attributes.normal,I=g.index.array,m=g.userData.m,A=[],sum=0,t,k=0,i;
+ var a=new THREE.Vector3(),b=new THREE.Vector3(),c=new THREE.Vector3(),e1=new THREE.Vector3(),e2=new THREE.Vector3();
+ for(t=0;t<I.length;t+=3){a.fromBufferAttribute(P,I[t]);b.fromBufferAttribute(P,I[t+1]);c.fromBufferAttribute(P,I[t+2]);sum+=e1.subVectors(b,a).cross(e2.subVectors(c,a)).length();A.push(sum)}
+ var f=new THREE.InstancedMesh(geo,fm,n),d=new THREE.Object3D(),up=new THREE.Vector3(0,1,0),nv=new THREE.Vector3(),v=new THREE.Vector3(),q=new THREE.Vector3();
+ for(i=0;i<n;i++){var r=(i+Math.random())/n*sum,lo=0,hi=A.length-1;while(lo<hi){var md=(lo+hi)>>1;if(A[md]<r)lo=md+1;else hi=md}
+  var u=Math.random(),w=Math.random();if(u+w>1){u=1-u;w=1-w}var x=1-u-w,i0=I[lo*3],i1=I[lo*3+1],i2=I[lo*3+2];
+  if((+m[i0]*x+ +m[i1]*u+ +m[i2]*w)>3.5)continue;
+  d.position.set(0,0,0).addScaledVector(a.fromBufferAttribute(P,i0),x).addScaledVector(a.fromBufferAttribute(P,i1),u).addScaledVector(a.fromBufferAttribute(P,i2),w);
+  if(skip&&skip(d.position))continue;
+  nv.set(0,0,0).addScaledVector(q.fromBufferAttribute(N,i0),x).addScaledVector(q.fromBufferAttribute(N,i1),u).addScaledVector(q.fromBufferAttribute(N,i2),w).normalize();
+  v.set(0,-.45,-1);v.addScaledVector(nv,-v.dot(nv)).normalize().addScaledVector(nv,.45).normalize();
+  d.quaternion.setFromUnitVectors(up,v);var s=.7+Math.random()*.6;d.scale.set(s,s,s);d.updateMatrix();f.setMatrixAt(k,d.matrix);var tt=.86+Math.random()*.3;f.setColorAt(k,tint.setRGB(tt,tt*.98,tt*.95));k++}
+ f.count=k;f.receiveShadow=true;f.frustumCulled=false;parent.add(f)}
+function noFace(p){var x=Math.abs(p.x)-.29,y=p.y-.1,z=p.z-.31;return x*x+y*y+z*z<.022||(p.z>.34&&p.y<.08)}
 function CM(m,p,x,y,z,sx,sy,sz){var o=new THREE.Mesh(G.s,m);o.position.set(x,y,z);o.scale.set(sx,sy,sz);p.add(o);return o}
 /* faces +z */
 var capy=grp(0,0,1),body=grp(0,0,0,capy);
-var torso=CM(coat,body,0,.72,-.1,.62,.55,.85);
-CM(muz,body,0,.55,.02,.5,.38,.68);
+var G0={t:capyGeo("torso"),h:capyGeo("head"),l:capyGeo("leg"),e:capyGeo("ear")};SK=[[G0.t],[G0.h],[G0.l],[G0.e,"#f7a8c4"]];paint();
+var torso=part(G0.t,body);
 var head=grp(0,1.12,.62,body);
-CM(coat,head,0,0,0,.46,.42,.46);CM(coat,head,0,-.05,.3,.36,.3,.34);CM(muz,head,0,-.12,.46,.3,.22,.21);
+part(G0.h,head);
 var eyes=[],ears=[];
 [-1,1].forEach(function(s){
- var e=grp(s*.3,.34,-.08,head);CM(coat,e,0,0,0,.13,.15,.08);M("s","#f7a8c4",e,0,0,.06,.07,.09,.04);ears.push(e);
+ var e=grp(s*.3,.34,-.08,head);part(G0.e,e);ears.push(e);
  var ey=grp(s*.29,.1,.31,head);M("s","#2a1b25",ey,0,0,0,.085,.1,.07);M("s","#ffffff",ey,s*.025,.035,.055,.028);eyes.push(ey);
- M("s","#ff9fbc",head,s*.34,-.08,.3,.09,.06,.06);
- M("s","#6b4650",head,s*.09,-.04,.66,.035,.028,.02);
+ M("s","#ff9fbc",head,s*.37,-.08,.27,.07,.05,.06);
+ M("s","#6b4650",head,s*.1,-.02,.67,.035,.03,.025);
 });
-var mouth=M("s","#7a3f50",head,0,-.2,.65,.07,.018,.02);
+var mouth=M("s","#7a3f50",head,0,-.19,.665,.07,.018,.02);
 var bow=grp(.27,.4,.1,head);M("s","#6fb0ff",bow,-.09,0,0,.11,.08,.06);M("s","#6fb0ff",bow,.09,0,0,.11,.08,.06);M("s","#ff8fc2",bow,0,0,.02,.055);
 var legs=[];
-[[-.34,.38],[.34,.38],[-.36,-.55],[.36,-.55]].forEach(function(p){var l=grp(p[0],.45,p[1],body);CM(coat,l,0,-.2,0,.17,.27,.19);CM(muz,l,0,-.4,.07,.16,.08,.2);legs.push(l)});
+[[-.34,.38],[.34,.38],[-.36,-.55],[.36,-.55]].forEach(function(p){var l=grp(p[0],.45,p[1],body);part(G0.l,l);legs.push(l)});
 /* layered fur: dense short undercoat plus longer pale guard hairs */
 function hair(len,wid){var g=new THREE.ConeGeometry(wid,len,3);g.translate(0,len*.3,0);return g}
 var under=hair(.062,.02),guard=hair(.092,.007);
@@ -263,10 +284,10 @@ function fur(parent,cx,cy,cz,sx,sy,sz,n,face,geo,lay,fm){var f=new THREE.Instanc
   d.position.set(cx+x*sx*.98,cy+y*sy*.98,cz+z*sz*.98);var nv=new THREE.Vector3(x/sx,y/sy,z/sz).normalize(),v=nv.clone();v.z-=lay;v.y-=.35;v.normalize().addScaledVector(nv,.12).normalize();
   d.quaternion.setFromUnitVectors(up,v);var q=.7+Math.random()*.6;d.scale.set(q,q,q);d.updateMatrix();f.setMatrixAt(k,d.matrix);var t=geo===guard?rnd(.98,1.18):rnd(.84,1.1);f.setColorAt(k,tint.setRGB(t,t*.98,t*.95));k++}
  f.count=k;f.receiveShadow=true;parent.add(f)}
-fur(body,0,.72,-.1,.62,.55,.85,5200,false,under,1.7);fur(body,0,.72,-.1,.62,.55,.85,1300,false,guard,2.2);
-fur(head,0,0,0,.46,.42,.46,2200,true,under,1.5);fur(head,0,0,0,.46,.42,.46,450,true,guard,2);
-legs.forEach(function(l){fur(l,0,-.2,0,.17,.27,.19,350,false,under,.6)});
-var whisk=grp(0,-.1,.58,head);(function(){var pts=[];[-1,1].forEach(function(sd){for(var k=0;k<5;k++){var y=(k-2)*.035;pts.push(sd*.14,y,0,sd*(.34+Math.random()*.08),y*2.2-.03,-.05)}});var g=new THREE.BufferGeometry();g.setAttribute("position",new THREE.Float32BufferAttribute(pts,3));whisk.add(new THREE.LineSegments(g,new THREE.LineBasicMaterial({color:"#fff8f0",transparent:true,opacity:.85})))})();
+meshFur(body,G0.t,5600,under,coat);meshFur(body,G0.t,1200,guard,coat);
+meshFur(head,G0.h,2600,under,coat,noFace);meshFur(head,G0.h,400,guard,coat,noFace);
+legs.forEach(function(l){meshFur(l,G0.l,380,under,coat)});
+var whisk=grp(0,-.11,.61,head);(function(){var pts=[];[-1,1].forEach(function(sd){for(var k=0;k<5;k++){var y=(k-2)*.035;pts.push(sd*.2,y,0,sd*(.34+Math.random()*.08),y*2.2-.03,-.05)}});var g=new THREE.BufferGeometry();g.setAttribute("position",new THREE.Float32BufferAttribute(pts,3));whisk.add(new THREE.LineSegments(g,new THREE.LineBasicMaterial({color:"#fff8f0",transparent:true,opacity:.85})))})();
 var basket=[0,1,2].map(function(k){var m=M("s",k===2?"#ff9f2e":"#ff6f91",body,(k-1)*.26,1.34,-.25-(k%2)*.2,.17);m.visible=false;return m}),held=0;
 function showHeld(){basket.forEach(function(m,k){m.visible=k<held})}
 var orange=grp(0,.55,-.05,head);M("s","#ff9f2e",orange,0,0,0,.2,.18,.2);M("s","#5fb86a",orange,.05,.19,0,.12,.03,.07);orange.visible=false;
@@ -281,9 +302,10 @@ function pal(type,col,soft,size,speed){
  function eye(p,x,y,z,k){[-1,1].forEach(function(d){var e=grp(d*x,y,z,p);M("s","#2a1b25",e,0,0,0,.075*k,.09*k,.06*k);M("s","#ffffff",e,d*.02,.03,.05*k,.025*k);eyes.push(e)})}
  function coatFur(p,cx,cy,cz,sx,sy,sz,n,face,lay){var f0=p.children.length;fur(p,cx,cy,cz,sx,sy,sz,n,face,softHair,lay,fm);p.children[f0].frustumCulled=false}
  function leg(x,z,len){var l=grp(x,.45,z,b);ball(fm,l,0,-.2,0,.17,len,.19);ball(sm,l,0,-.4,.07,.16,.08,.2);legs.push(l)}
- if(type==="capy"){ball(fm,b,0,.72,-.1,.62,.55,.85);ball(sm,b,0,.55,.02,.5,.38,.68);head=grp(0,1.12,.62,b);ball(fm,head,0,0,0,.46,.42,.46);ball(fm,head,0,-.05,.3,.36,.3,.34);ball(sm,head,0,-.12,.46,.3,.22,.21);
-  [-1,1].forEach(function(d){ball(fm,head,d*.3,.34,-.08,.13,.15,.08);M("s","#f7a8c4",head,d*.3,.34,-.02,.07,.09,.04);M("s","#6b4650",head,d*.09,-.04,.66,.035,.028,.02);M("s","#ff9fbc",head,d*.34,-.08,.3,.09,.06,.06)});eye(head,.29,.1,.31,1);
-  coatFur(b,0,.72,-.1,.62,.55,.85,1700,false,1.7);coatFur(head,0,0,0,.46,.42,.46,700,true,1.5);[[-.34,.38],[.34,.38],[-.36,-.55],[.36,-.55]].forEach(function(q){leg(q[0],q[1],.27)})}
+ if(type==="capy"){var G1={t:capyGeo("torso"),h:capyGeo("head"),l:capyGeo("leg"),e:capyGeo("ear")};["t","h","l"].forEach(function(k){tintGeo(G1[k],col,soft)});tintGeo(G1.e,col,"#f7a8c4");
+  part(G1.t,b);head=grp(0,1.12,.62,b);part(G1.h,head);
+  [-1,1].forEach(function(d){part(G1.e,grp(d*.3,.34,-.08,head));M("s","#6b4650",head,d*.1,-.02,.67,.035,.03,.025);M("s","#ff9fbc",head,d*.37,-.08,.27,.07,.05,.06)});eye(head,.29,.1,.31,1);
+  meshFur(b,G1.t,2000,softHair,fm);meshFur(head,G1.h,900,softHair,fm,noFace);[[-.34,.38],[.34,.38],[-.36,-.55],[.36,-.55]].forEach(function(q){var l=grp(q[0],.45,q[1],b);part(G1.l,l);legs.push(l)})}
  if(type==="pig"){ball(fm,b,0,.72,-.1,.66,.58,.8);head=grp(0,1.05,.62,b);ball(fm,head,0,0,0,.45,.43,.42);var sn=M("c","#ee8fae",head,0,-.08,.45,.18,.14,.15);sn.rotation.x=1.5708;
   [-1,1].forEach(function(d){M("s","#b85a7c",head,d*.06,-.08,.53,.028,.045,.015);var e=M("n","#f2a0bd",head,d*.27,.4,-.02,.15,.26,.07);e.rotation.z=-d*.45;M("s","#ff86ae",head,d*.3,-.1,.3,.09,.06,.06)});eye(head,.19,.1,.39,.9);
   var tl=M("t","#ee8fae",b,0,.85,-.92,.11);tl.rotation.y=1.2;coatFur(b,0,.72,-.1,.66,.58,.8,1100,false,1.4);coatFur(head,0,0,0,.45,.43,.42,400,true,1.2);[[-.33,.35],[.33,.35],[-.35,-.5],[.35,-.5]].forEach(function(q){leg(q[0],q[1],.27)})}
@@ -496,7 +518,7 @@ function step(dt,now,skip){
  capy.position.set(st.x,st.y,st.z);capy.rotation.y=st.h;shadow.position.set(st.x,.03,st.z);shadow.rotation.y=st.h;
  if(st.started){hints();gems.forEach(function(g,i){g.rotation.y+=dt*2;if(g.visible&&Math.hypot(st.x-g.position.x,st.z-g.position.z)<.9&&Math.abs(st.y+.45-g.position.y)<.6){g.visible=false;mem.gems[i]=1;save();KAKit.sfx("win");say("找到寶石","You found a gem!");mark("gem1");if(Object.keys(mem.gems).length===GEMS.length)mark("gems")}})}
  waterT.offset.set(now*.02,Math.sin(now*.4)*.05);rings.forEach(function(m,i){var u=(now*.35+i/3)%1;m.scale.setScalar(.25+u*1.5);m.material.opacity=(1-u)*.5});
- var br=Math.sin(now*2.4);torso.scale.set(.62*(1+br*.012),.55*(1+br*.022),.85);whisk.rotation.x=Math.sin(now*9)*.06*(Math.sin(now*1.3)>0?1:.2);
+ var br=Math.sin(now*2.4);torso.scale.set(1+br*.012,1+br*.022,1);whisk.rotation.x=Math.sin(now*9)*.06*(Math.sin(now*1.3)>0?1:.2);
  sun.position.set(st.x+6,9,st.z+4);sun.target.position.set(st.x,0,st.z);
  if(Math.random()<dt*5)steam();
  petals.forEach(function(p){p.m.position.y-=p.s*dt;p.m.position.x+=Math.sin(now+p.p)*dt*.5;p.m.rotation.y+=dt*2;p.m.rotation.x+=dt*p.s;if(p.m.position.y<0)p.m.position.y=7});

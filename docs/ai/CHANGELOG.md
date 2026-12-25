@@ -3,6 +3,10 @@
 Format: `YYYY-MM-DD | AI | game (folder) | version | what changed | tested how`
 Entries before 2026-12-08 are a rough reconstruction from Claude chat summaries; the current versions are in GAMES.md and the exact history is in `git log`.
 
+## 2026-12-24 · Capybara Blossom Forest v1.4 · Arcade menu v1.86 · Claude
+- Capybara (yours and the visitor) rebuilt with a body, head, legs and ears sculpted in Blender (capy-model.js); fur grows from the surface and lies flat.
+- Headless test at four sizes: interactions, all actions and colour change ran; no page errors, scrolling or overlapping buttons. Real touch, sound, voice and iPad speed not tested.
+
 ## 2026-12-24 · Capybara Blossom Forest v1.3 · Arcade menu v1.85 · Claude
 - Five visitors (capybara, pig, two ducks, turtle) that roam, chill, soak, and come and go; say hi, share food, play ball, soak and nap together; five new daily tasks (31 total); plain bunny removed.
 - Headless test at four sizes: interactions, visitor states, tunnel, bridge and all actions ran; no page errors, scrolling or overlapping buttons. Real touch, sound, voice and iPad speed not tested.
