@@ -3,6 +3,10 @@
 Format: `YYYY-MM-DD | AI | game (folder) | version | what changed | tested how`
 Entries before 2026-12-08 are a rough reconstruction from Claude chat summaries; the current versions are in GAMES.md and the exact history is in `git log`.
 
+## 2026-12-25 · Dino Zhuyin Eggs v1.0 (new) · Arcade menu v1.88 · Claude
+- New zhuyin starter game for Milo, Tester shelf only: 10 symbols (ㄅㄚㄇㄧㄉ, ㄨㄊㄋㄌㄩ), each an egg with seven touch activities (dig, trace twice, feed by ear, catch, match a word, shout at the volcano, shake to hatch), then a train that joins two sounds. Hatched dinos live on the map. iPhone upright first.
+- Headless Chromium: all 10 lessons and both trains played start to finish; layout checked at four sizes; wrong answers, two-miss hint, leaving and resuming checked; no page errors. Real touch, the sound of the recordings and the device voice were not tested.
+
 ## 2026-12-24 · Capybara Blossom Forest v1.5 · Arcade menu v1.87 · Claude
 - Roll redone: flops to its side, wriggles on its back with paws kicking, rolls back and shakes; stays on the ground (was spinning on its spine in the air).
 - Headless frames checked on iPad size, ran on phone size; no page errors. Real devices not tested.

@@ -228,3 +228,7 @@ Add a dated line under the right game when the user decides something. Do not fi
 - 2026-12-24: Magic Town goes on Nora's own page under a new Game Development shelf (games she designs).
 - 2026-12-24 (Nora, handwritten): pets share one big room (replaces one room each); animals hide in bushes that do not move.
 - 2026-12-24: Repair missing English narration; keep voice available without depending on the device.
+
+## Dino Zhuyin Eggs (`games/lab/dino-zhuyin/`, Tester)
+- 2026-12-25: A detailed, interactive zhuyin game for Milo, not just simple clicking; Duolingo Kids style.
+- 2026-12-25: Use a reliable online source for the 37 symbol sounds. Milo understands Mandarin, knows no zhuyin yet, and plays on an iPhone. The parent pointed to classmori.com/tools/zhuyin, which uses the Ministry of Education recordings.

@@ -53,3 +53,5 @@ If a game is claimed by another AI today, do something else or ask the user. Two
 - Atlas Quest v0.14: verify live map cue timing and home/route screens at four viewport sizes; physical iPad offline/audio and full campaign regression still pending.
 
 - Atlas Quest v0.15: verify iOS in-app browser portrait and landscape without horizontal overflow and full route interactions; source-data map and mission view bounds validated.
+
+- Dino Zhuyin Eggs v1.0: replace the 10 symbol clips (`art/s-*.mp3`) with the Ministry of Education handbook recordings (CC BY 4.0, language.moe.gov.tw, files F1.WAV to F37.WAV); add the other 27 symbols after the parent has seen Milo play; real iPhone touch, silent switch and voice check pending.
