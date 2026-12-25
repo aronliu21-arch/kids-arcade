@@ -232,3 +232,4 @@ Add a dated line under the right game when the user decides something. Do not fi
 ## Dino Zhuyin Eggs (`games/lab/dino-zhuyin/`, Tester)
 - 2026-12-25: A detailed, interactive zhuyin game for Milo, not just simple clicking; Duolingo Kids style.
 - 2026-12-25: Use a reliable online source for the 37 symbol sounds. Milo understands Mandarin, knows no zhuyin yet, and plays on an iPhone. The parent pointed to classmori.com/tools/zhuyin, which uses the Ministry of Education recordings.
+- 2026-12-25: Hear Milo's voice to verify that he repeats the sounds correctly.

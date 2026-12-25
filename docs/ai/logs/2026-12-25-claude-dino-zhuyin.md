@@ -9,3 +9,6 @@
 - **Decisions the user made (also copied to DECISIONS.md):** see DECISIONS.md.
 - **Open items / next steps:** see OPEN_ITEMS.md. Handbook audio order: F1 to F21 = ㄅ to ㄙ, F22 to F34 = ㄚ to ㄦ, F35 ㄧ, F36 ㄨ, F37 ㄩ.
 - **Traps found for the next AI:** `.a` centers elements with transform, so press effects must use `translate`, not `transform` (a transform on :active moved the button from under the finger and swallowed the tap). To add a symbol, edit data.js and add art/s-<id>.mp3. Bump `?v=` on the script tags when data.js or game.js change.
+
+## v1.2 (same day)
+- say.js: microphone capture, IndexedDB storage, parrot step, Listen page. iPhone needs audioSession "play-and-record" while recording and "playback" after; the microphone is open only while the parrot listens.

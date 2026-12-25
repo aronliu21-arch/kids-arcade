@@ -120,8 +120,8 @@ function dig(s, done) {
     last = [x, y]; rub(); if (Math.random() < .35) bits(p[0], p[1], 2, SAND, 60);
     if (grid.size > N * N * .66) { fin = true; idleOff(); c.style.opacity = 0; brush.remove(); KAKit.sfx("win"); bits(cx, cy, 26, PARTY, S * .6); anim(box, "pop"); meet(); } };
   let on = false; c.addEventListener("pointerdown", e => { on = true; last = null; try { c.setPointerCapture(e.pointerId); } catch (x) {} sweep(e); }); c.addEventListener("pointermove", e => { if (on) sweep(e); }); ["pointerup", "pointercancel"].forEach(n => c.addEventListener(n, () => { on = false; last = null; }));
-  async function meet() { c.style.pointerEvents = "none"; stage.querySelector(".cap").innerHTML = bi("換ㄏㄨㄢˋ 你ㄋㄧˇ 說ㄕㄨㄛ", "Now you say it"); box.addEventListener("pointerdown", () => { anim(box, "hop"); playSym(s); });
-    if (await talk("是", {s}, 300, {s}, 200, ...P.line.map(q => q.s ? {s} : q), 200, "換你說!", 1500, {s}, 900)) done(); else later(done, 2500); }
+  async function meet() { c.style.pointerEvents = "none"; stage.querySelector(".cap").innerHTML = bi("找ㄓㄠˇ 到ㄉㄠˋ 了˙ㄌㄜ", "You found it"); box.addEventListener("pointerdown", () => { anim(box, "hop"); playSym(s); });
+    if (await talk("是", {s}, 300, {s}, 200, ...P.line.map(q => q.s ? {s} : q), 400, {s}, 500)) done(); else later(done, 2500); }
   ask(() => talk("沙子裡有東西!用手指挖一挖!"), () => [[cx - S * .3, cy - S * .2], [cx + S * .3, cy - S * .1], [cx - S * .3, cy + S * .1], [cx + S * .3, cy + S * .25]]);
   T.solve = () => { for (let j = 0; j <= 9; j++) for (let i = 0; i <= 9; i++) sweep({clientX: stage.getBoundingClientRect().left + cx - S / 2 + S * i / 9, clientY: stage.getBoundingClientRect().top + cy - S / 2 + S * j / 9}); };
 }
@@ -245,7 +245,7 @@ function train(i, done) {
 }
 
 /* ---------- lesson runner ---------- */
-const STEPS = [dig, trace, feed, katch, cave, volcano, hatch], NAMES = ["dig", "trace", "feed", "catch", "cave", "volcano", "hatch"];
+const STEPS = [dig, trace, feed, katch, cave, parrot, volcano, hatch], NAMES = ["dig", "trace", "feed", "catch", "cave", "parrot", "volcano", "hatch"];
 let cur = null, curStep = 0;
 function dots(n, k) { $("dots").innerHTML = Array.from({length: n}, (_, i) => `<i class="${i < k ? "on" : i === k ? "now" : ""}"></i>`).join(""); }
 const once = f => { let d = false; return () => { if (!d) { d = true; f(); } }; };
@@ -281,9 +281,9 @@ function start() {
   cur = null; $("top").hidden = true; wipe(); T.screen = "start"; redraw = start; scenery("grass"); const land = W > H, u = Math.min(W, H);
   const t = add("", `<div style="font-size:${land ? clamp(u * .15, 40, 92) : clamp(W * .135, 40, 92)}px;color:#fff;-webkit-text-stroke:10px #23507a;paint-order:stroke fill;white-space:nowrap">恐龍注音蛋</div><div style="font-size:22px;color:#23304a;text-align:center;margin-top:4px">Dino Zhuyin Eggs</div>`, W / 2, H * .15);
   const Z = land ? Math.min(H * .42, 300) : Math.min(W * .42, 260), cy = land ? H * .52 : H * .44; add("idle", im("d0"), W * (land ? .32 : .3), cy, Z); add("call", im("e4") + `<div style="position:absolute;left:33%;top:38%;width:34%;height:34%">${sym("ㄅ", "#fff", 15)}</div>`, W * (land ? .52 : .7), cy + Z * .1, Z * .8); if (land) add("idle", im("d1"), W * .7, cy, Z);
-  const b = document.createElement("button"); b.className = "go a"; b.style.whiteSpace = "nowrap"; b.innerHTML = bi("點ㄉㄧㄢˇ 我ㄨㄛˇ 開ㄎㄞ 始ㄕˇ", "▶ Tap to start"); at(b, W / 2, land ? H * .82 - (H < 430 ? 14 : 0) : H * .7); b.onclick = () => { try { if (navigator.audioSession) navigator.audioSession.type = "playback"; } catch (e) {} KAKit.ac(); $("kaVer").style.display = "none"; intro(); }; stage.appendChild(b);
-  const row = document.createElement("div"); row.style.cssText = `position:absolute;right:8px;${land ? "top:8px;flex-direction:column;align-items:flex-end" : `left:0;right:0;top:${H * .81}px;justify-content:center`};display:flex;gap:8px`; stage.appendChild(row);
-  [["聲ㄕㄥ 音ㄧㄣ", " Voice", () => KAVoice.picker()], [KAKit.muted() ? "開ㄎㄞ 聲ㄕㄥ 音ㄧㄣ" : "靜ㄐㄧㄥˋ 音ㄧㄣ", KAKit.muted() ? " Unmute" : " Mute", () => { KAKit.muted(!KAKit.muted()); start(); }], ["清ㄑㄧㄥ 除ㄔㄨˊ", " Reset", () => KAKit.resetGate({kids: ["milo"], onReset() { ["milo", "tester"].forEach(k => { try { localStorage.removeItem("dino-zhuyin-v1-" + k); } catch (e) {} }); location.reload(); }})]].forEach(([z, e, f]) => { const q = document.createElement("button"); q.className = "sm"; q.innerHTML = bi(z, e); q.onclick = f; row.appendChild(q); });
+  const b = document.createElement("button"); b.className = "go a"; b.style.whiteSpace = "nowrap"; b.innerHTML = bi("點ㄉㄧㄢˇ 我ㄨㄛˇ 開ㄎㄞ 始ㄕˇ", "▶ Tap to start"); at(b, W / 2, land ? H * .82 - (H < 430 ? 14 : 0) : H * .68); b.onclick = () => { try { if (navigator.audioSession) navigator.audioSession.type = "playback"; } catch (e) {} KAKit.ac(); if (db.mic === "yes") micAsk(); /* any permission prompt appears now, while a grown-up is near */ $("kaVer").style.display = "none"; intro(); }; stage.appendChild(b);
+  const row = document.createElement("div"); row.style.cssText = `position:absolute;right:8px;${land ? "top:8px;flex-direction:column;align-items:flex-end" : `left:0;right:0;top:${H * .775}px;justify-content:center`};display:flex;gap:5px`; stage.appendChild(row);
+  [["聽ㄊㄧㄥ", " Listen", () => { KAKit.ac(); $("kaVer").style.display = "none"; listenPage(0); }], ["聲ㄕㄥ 音ㄧㄣ", " Voice", () => KAVoice.picker()], [KAKit.muted() ? "開ㄎㄞ 聲ㄕㄥ 音ㄧㄣ" : "靜ㄐㄧㄥˋ 音ㄧㄣ", KAKit.muted() ? " Unmute" : " Mute", () => { KAKit.muted(!KAKit.muted()); start(); }], ["清ㄑㄧㄥ 除ㄔㄨˊ", " Reset", () => KAKit.resetGate({kids: ["milo"], onReset() { ["milo", "tester"].forEach(k => { try { localStorage.removeItem("dino-zhuyin-v1-" + k); } catch (e) {} }); VO.clear().then(() => location.reload()); }})]].forEach(([z, e, f]) => { const q = document.createElement("button"); q.className = "sm"; q.innerHTML = bi(z, e); q.onclick = f; row.appendChild(q); });
   const cr = document.createElement("div"); cr.style.cssText = `position:absolute;right:8px;bottom:4px;font-size:10px;line-height:1.25;font-weight:600;opacity:.75;text-align:right;max-width:${land ? "30%" : "48%"}`; cr.id = "credit"; cr.innerHTML = CREDIT; stage.appendChild(cr); T.solve = () => b.click();
 }
 const CREDIT = "Symbol sounds: 教育部《國語注音符號手冊》(CC BY 4.0). Words: Audio-CMN, Chen Wang, Yue Tan, Nicolas Vion, Hugo Lopez (CC BY-SA 4.0). Strokes: 教育部. Art: Microsoft Fluent Emoji (MIT).";
@@ -296,7 +296,7 @@ function intro() {
   talk("嗨,洛明!好多恐龍蛋!每個蛋裡面,都有一個聲音。我們把恐龍寶寶孵出來!").then(ok => ok && later(go, Math.max(200, 4200 - (performance.now() - t0)))); later(go, 13000); T.solve = go;
 }
 
-$("bHome").onclick = () => { KAKit.sfx("tap"); if (T.screen === "home") start(); else home(); };
+$("bHome").onclick = () => { KAKit.sfx("tap"); if (T.screen === "home" || T.screen === "listen") start(); else home(); };
 $("bEar").onclick = () => { if (askFn) { askFn(); arm(4000); } else if (cur && SYM[cur]) playSym(cur); };
 let rz; addEventListener("resize", () => { clearTimeout(rz); rz = setTimeout(() => { if (Math.abs(stage.clientWidth - W) + Math.abs(stage.clientHeight - H) > 12 && redraw) redraw(); turn(); }, 250); });
 const turn = () => { let seen = 0; try { seen = sessionStorage.getItem("dz-turn"); } catch (e) {} $("turn").classList.toggle("ok", !seen); if (matchMedia("(orientation:landscape) and (max-height:430px)").matches) setTimeout(() => { $("turn").classList.remove("ok"); try { sessionStorage.setItem("dz-turn", 1); } catch (e) {} }, 4000); };
@@ -305,5 +305,5 @@ const turn = () => { let seen = 0; try { seen = sessionStorage.getItem("dz-turn"
 const fake = (e, to) => { const r = stage.getBoundingClientRect(), ev = (t, x, y) => e.dispatchEvent(new PointerEvent(t, {bubbles: true, pointerId: 9, clientX: x + r.left, clientY: y + r.top})); ev("pointerdown", e._x, e._y); ev("pointermove", to[0], to[1]); ev("pointerup", to[0], to[1]); };
 const T = window.__test = {screen: "", solve: null, state: () => ({screen: T.screen, cur, step: curStep, round: T.round, stars: db.stars, done: Object.keys(db.done)}), go: (s, k) => s[0] === "T" ? ride(+s[1]) : lesson(s, k || 0), home, result, start, db};
 // fetch every picture early so nothing pops in late (and the offline copy is complete)
-[...new Set(["d0", "basket", "volcano", "cookie", "engine", "car", "hand", "broom", "bone", "rock", "star", ...ORDER.flatMap(s => [dino(s), eggOf(s), SYM[s].pic[0], ...SYM[s].yes, ...SYM[s].no])])].forEach(n => { const i = new Image(); i.src = "art/" + n + ".webp"; PRE.push(i); });
+[...new Set(["d0", "basket", "volcano", "cookie", "engine", "car", "hand", "broom", "bone", "rock", "star", "parrot", "mic", ...ORDER.flatMap(s => [dino(s), eggOf(s), SYM[s].pic[0], ...SYM[s].yes, ...SYM[s].no])])].forEach(n => { const i = new Image(); i.src = "art/" + n + ".webp"; PRE.push(i); });
 start(); turn();

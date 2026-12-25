@@ -3,6 +3,11 @@
 Format: `YYYY-MM-DD | AI | game (folder) | version | what changed | tested how`
 Entries before 2026-12-08 are a rough reconstruction from Claude chat summaries; the current versions are in GAMES.md and the exact history is in `git log`.
 
+## 2026-12-25 · Dino Zhuyin Eggs v1.2 · Claude
+- New parrot step (sixth activity): Milo says the symbol twice and one word; the parrot repeats his own voice, then in a silly higher voice. A "Listen" page on the start screen plays the correct sound and then Milo, and a parent marks each take. ✗ on a symbol brings it back in the parrot step and the listening games.
+- Recordings stay in the browser on that device (newest five per sound), are never uploaded, and are cleared by Reset. The game does not grade him.
+- Headless Chromium with a fake microphone: voice, silence, denied permission, marks, storage limit, four sizes; no page errors and no outgoing uploads. Not tested on a real iPhone microphone.
+
 ## 2026-12-25 · Dino Zhuyin Eggs v1.1 · Claude
 - The 10 symbol sounds are now the Ministry of Education handbook recordings (human voice, CC BY 4.0). Syllables and picture words stay on Audio-CMN. Checked in headless Chromium that all clips load and decode; not listened to on a device.
 - Fixed before release to anyone: egg cracks drew over the symbol; the walking dino jumped sideways when it turned around.

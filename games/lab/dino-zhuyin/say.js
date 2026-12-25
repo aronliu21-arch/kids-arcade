@@ -1,0 +1,100 @@
+/* Milo's own voice: the parrot step records him and says it back; the Listen page lets a parent compare and mark.
+   Recordings stay in this browser (IndexedDB). Nothing here uploads audio, and nothing judges him right or wrong. */
+"use strict";
+/* ---------- storage ---------- */
+const VO = {
+  open: () => VO.p || (VO.p = new Promise((y, n) => { const r = indexedDB.open("dino-zhuyin-voice", 1); r.onupgradeneeded = () => r.result.createObjectStore("takes", {keyPath: "id", autoIncrement: true}).createIndex("who", "who"); r.onsuccess = () => y(r.result); r.onerror = () => { VO.p = null; n(r.error); }; })),
+  run: async (mode, f) => { const d = await VO.open(); return new Promise((y, n) => { const t = d.transaction("takes", mode), q = f(t.objectStore("takes")); t.oncomplete = () => y(q && q.result); t.onerror = t.onabort = () => n(t.error); }); },
+  all: async () => { try { return (await VO.run("readonly", s => s.index("who").getAll(KID))).sort((a, b) => b.id - a.id); } catch (e) { return []; } },
+  // keeps the five newest takes of each sound, so the phone never fills up
+  async add(item, pcm, rate) { try { await VO.run("readwrite", s => s.add({who: KID, item, t: Date.now(), pcm, rate, mark: ""})); const old = (await VO.all()).filter(x => x.item === item).slice(5); if (old.length) await VO.run("readwrite", s => { old.forEach(x => s.delete(x.id)); }); return true; } catch (e) { return false; } },
+  put: x => VO.run("readwrite", s => s.put(x)).catch(() => {}),
+  clear: () => VO.run("readwrite", s => s.clear()).catch(() => {})
+};
+async function playTake(x, rate, tk) {
+  const a = await KAKit.acReady(); if (!a || (tk !== undefined && tk !== line)) return;
+  const b = a.createBuffer(1, x.pcm.length, x.rate); b.getChannelData(0).set(Float32Array.from(x.pcm, v => v / 32768));
+  return new Promise(r => { if (src) try { src.onended = null; src.stop(); } catch (e) {} src = a.createBufferSource(); src.buffer = b; src.playbackRate.value = rate || 1; src.connect(a.destination); const t = setTimeout(r, b.duration * 1000 / (rate || 1) + 250); src.onended = () => { clearTimeout(t); r(); }; src.start(); });
+}
+
+/* ---------- microphone: open only while the parrot listens ---------- */
+const session = t => { try { if (navigator.audioSession) navigator.audioSession.type = t; } catch (e) {} };
+const micOK = () => !!(navigator.mediaDevices && navigator.mediaDevices.getUserMedia);
+async function micOpen() { session("play-and-record"); try { return await navigator.mediaDevices.getUserMedia({audio: {echoCancellation: false, noiseSuppression: false, autoGainControl: true}}); } catch (e) { session("playback"); throw e; } }
+const micShut = s => { try { s.getTracks().forEach(t => t.stop()); } catch (e) {} session("playback"); };
+// Asks for permission once, inside a tap, then lets go of the microphone at once.
+async function micAsk() { if (!micOK()) return false; try { micShut(await micOpen()); return true; } catch (e) { return false; } }
+/* Waits for a voice, records until it goes quiet. Resolves {pcm, rate} trimmed to the voice, or null if nobody spoke. */
+async function listen(onLevel, alive) {
+  const st = await micOpen(), a = await KAKit.acReady(); if (!a || !alive()) { micShut(st); return null; }
+  return new Promise(res => {
+    const inp = a.createMediaStreamSource(st), pr = a.createScriptProcessor(1024, 1, 1), z = a.createGain(), rate = a.sampleRate, ch = []; z.gain.value = 0; inp.connect(pr); pr.connect(z).connect(a.destination);
+    const dt = 1024 / rate; let t = 0, floor = .02, quiet = 0, first = -1, last = -1, loud = 0, over = false;
+    const end = ok => { if (over) return; over = true; clearTimeout(guard); pr.onaudioprocess = null; try { inp.disconnect(); pr.disconnect(); z.disconnect(); } catch (e) {} micShut(st); if (!ok) return res(null);
+      const from = Math.max(0, first - Math.ceil(.15 / dt)), part = ch.slice(from, Math.min(ch.length, last + Math.ceil(.2 / dt))), n = part.length * 1024, step = Math.max(1, Math.round(rate / 22050)), pcm = new Int16Array(Math.floor(n / step)); let peak = .01; part.forEach(c => c.forEach(v => { peak = Math.max(peak, Math.abs(v)); })); const g = Math.min(12, .85 / peak);
+      for (let i = 0; i < pcm.length; i++) { let v = 0; for (let k = 0; k < step; k++) { const q = i * step + k; v += part[q >> 10][q & 1023]; } pcm[i] = clamp(v / step * g, -1, 1) * 32767; } res({pcm, rate: rate / step}); };
+    const guard = setTimeout(() => end(first >= 0 && loud > .12), 11000);
+    pr.onaudioprocess = e => { if (!alive()) return end(false); const d = new Float32Array(e.inputBuffer.getChannelData(0)); let s = 0; for (const v of d) s += v * v; const lv = Math.sqrt(s / 1024), i = ch.push(d) - 1; t += dt;
+      if (t < .3) floor = t < .06 ? lv : Math.min(floor, lv) * .5 + lv * .5; const gate = clamp(floor * 2.6, .010, .06); onLevel(clamp(lv / .2, 0, 1));
+      if (lv > gate && t > .1) { if (first < 0) first = i; last = i; loud += dt; quiet = 0; } else if (first >= 0) { quiet += dt; if (loud < .1 && quiet > .3) { first = -1; loud = 0; } }
+      if (first >= 0 && ((quiet > .65 && loud >= .1) || (i - first) * dt > 3.2)) end(true); else if (first < 0 && t > 7) end(false); };
+  });
+}
+
+/* ---------- parrot step ---------- */
+function parrot(s, done) {
+  scenery("grass"); cap("教ㄐㄧㄠ 鸚ㄧㄥ 鵡ㄨˇ 說ㄕㄨㄛ 話ㄏㄨㄚˋ", "Teach the parrot: say it out loud");
+  if (db.mic === "no" || !micOK()) return done();
+  if (db.mic !== "yes") return askMic(s, done);
+  const land = W > H, Z = land ? Math.min(H * .74, W * .34) : Math.min(W * .7, H * .42), px = land ? W * .3 : W / 2, py = land ? H * .6 : H * .68, bx = land ? W * .7 : W / 2, by = land ? H * .58 : H * .27, BZ = land ? Math.min(H * .6, W * .28) : Math.min(W * .46, H * .27);
+  const p = add("idle", im("parrot"), px, py, Z), ring = add("", `<div style="width:100%;height:100%;border-radius:50%;background:#fff8"></div>`, px, py, Z * 1.05); stage.insertBefore(ring, p); ring.style.visibility = "hidden";
+  const mic = add("", im("mic"), px + Z * .5, py + Z * .28, Z * .32); mic.style.visibility = "hidden"; mic.style.zIndex = 7; const box = add("card", "", bx, by, BZ); let live = true, mute = 0; clean.push(() => live = false);
+  const word = SYM[s].yes.find(w => w === SYM[s].pic[0]) || SYM[s].yes[0], ROUNDS = [s, s, "w:" + word]; if (db.again && db.again[s]) ROUNDS.unshift(s);
+  const show = it => box.innerHTML = it[0] === "w" ? `<img src="art/${word}.webp" style="position:absolute;left:21%;top:7%;width:58%;height:58%"><div style="position:absolute;left:0;right:0;bottom:6%;text-align:center;font-size:${BZ * .17}px;white-space:nowrap">${zh(WORDS[word][0])}</div>` : `<div style="position:absolute;inset:12%">${sym(s, "#e8432e", 13)}</div>`;
+  const model = it => it[0] === "w" ? {w: word} : {s};
+  (async () => {
+    for (let r = 0; r < ROUNDS.length && live; r++) {
+      const it = ROUNDS[r]; show(it); let got = null;
+      for (let t = 0; t < 2 && !got && live; t++) {
+        if (!await talk(r === 0 && t === 0 ? "鸚鵡想學說話。你教牠!" : t ? "再大聲一點,鸚鵡聽不到!" : "再教一個!", model(it), 250, "換你說!")) { if (!live) return; }
+        KAKit.sfx("pop"); ring.style.visibility = mic.style.visibility = ""; p.classList.replace("idle", "call");
+        try { got = await listen(v => { ring.style.scale = 1 + v * .45; }, () => live); } catch (e) { db.mic = "ask"; db.save(); if (live) done(); return; }
+        ring.style.visibility = mic.style.visibility = "hidden"; p.classList.replace("call", "idle");
+      }
+      if (!live) return;
+      if (!got) { if (++mute >= 2) break; continue; }
+      VO.add(it, got.pcm, got.rate); hush(); const tk = line; score(1); p.className = "a chew"; bits(px, py - Z * .4, 12, PARTY, 90); await playTake(got, 1, tk); await new Promise(q => setTimeout(q, 250)); if (!live) return; anim(p, "hop"); await playTake(got, 1.35, tk); p.className = "a idle"; if (!live) return; await talk(200, r === ROUNDS.length - 1 ? "鸚鵡學會了!謝謝你!" : "鸚鵡會說了!");
+    }
+    if (db.again) { delete db.again[s]; db.save(); } if (live) done();
+  })();
+  T.solve = null;
+}
+function askMic(s, done) { // shown once, for the grown-up
+  const w = Math.min(W * .9, 460), h = Math.min(H * .74, 330), c = add("card", `<div style="padding:14px;text-align:center;height:100%;display:flex;flex-direction:column;justify-content:center;gap:8px"><div style="font-size:21px">${bi("請ㄑㄧㄥˇ 大ㄉㄚˋ 人ㄖㄣˊ 開ㄎㄞ 麥ㄇㄞˋ 克ㄎㄜˋ 風ㄈㄥ", " Grown-up: turn on the microphone")}</div><div style="font-size:15px;font-weight:600">The parrot repeats what your child says. Recordings stay on this device and are never sent anywhere.</div></div>`, W / 2, 50 + (H - 50) / 2, w, h); c.style.zIndex = 9; const box = c.firstChild;
+  const btn = (html, cls, f) => { const b = document.createElement("button"); b.className = cls; b.innerHTML = html; b.onclick = f; box.appendChild(b); };
+  btn(bi("開ㄎㄞ", " Turn on"), "go", async () => { const ok = await micAsk(); if (!c.isConnected) return; if (ok) { db.mic = "yes"; db.save(); wipe(); parrot(s, done); } else { box.children[1].textContent = "The microphone is blocked. In Safari, tap the page menu beside the address, then Website Settings, Microphone, Allow."; } });
+  btn(bi("先ㄒㄧㄢ 不ㄅㄨˊ 要ㄧㄠˋ", " Not now"), "sm", done); talk("請爸爸媽媽幫忙開麥克風。"); T.solve = () => done();
+}
+
+/* ---------- Listen page for the parent ---------- */
+async function listenPage(pg) {
+  cur = null; music(false); $("top").hidden = false; stars(); wipe(); $("dots").innerHTML = ""; T.screen = "listen"; T.solve = null; redraw = () => listenPage(pg); scenery("grass"); cap("聽ㄊㄧㄥ 洛ㄌㄨㄛˋ 明ㄇㄧㄥˊ 說ㄕㄨㄛ", "Correct sound first, then Milo");
+  const all = await VO.all(); if (T.screen !== "listen") return; const items = [...ORDER, ...ORDER.flatMap(s => SYM[s].yes.map(w => "w:" + w))].filter((x, i, a) => a.indexOf(x) === i && all.some(t => t.item === x));
+  if (!items.length) { add("card", `<div style="padding:16px;text-align:center;font-size:18px">No recordings yet.<br><span class="en">They appear here after Milo plays the parrot step, the sixth activity in each egg.</span></div>`, W / 2, H / 2, Math.min(W * .86, 420), 130); }
+  const cols = W > H ? 2 : 1, top = W > H && H < 330 ? 40 : 66, foot = 62, rh = 92, per = Math.max(1, Math.floor((H - top - foot) / rh)) * cols, pages = Math.max(1, Math.ceil(items.length / per)); pg = clamp(pg || 0, 0, pages - 1); const cw = Math.min(W / cols, 560), x0 = (W - cw * cols) / 2;
+  items.slice(pg * per, pg * per + per).forEach((it, i) => {
+    const takes = all.filter(t => t.item === it); let k = 0; const e = add("card", "", x0 + cw * (i % cols + .5), top + rh * ((i / cols | 0) + .5), cw - 14, rh - 10); e.style.cssText += ";display:flex;align-items:center;gap:6px;padding:0 8px;touch-action:manipulation";
+    const m = it[0] === "w" ? {w: it.slice(2)} : {s: it}, both = async () => { hush(); const tk = line; await clip(m.s ? "s-" + SYM[it].id : "w-" + m.w, tk); await new Promise(r => setTimeout(r, 250)); if (tk === line) await playTake(takes[k], 1, tk); };
+    const draw = () => { const t = takes[k], d = new Date(t.t); e.innerHTML = `<div style="width:62px;height:60px;flex:none;display:grid;place-items:center;font-size:20px">${m.s ? `<div style="width:54px;height:54px">${sym(it, "#e8432e", 13)}</div>` : `<img src="art/${m.w}.webp" style="width:46px">`}</div>`;
+      const b = (h, c, l, f) => { const q = document.createElement("button"); q.style.cssText = `border-radius:14px;background:${c};min-width:48px;height:56px;padding:0 6px;font-size:14px;line-height:1.15`; q.innerHTML = h; q.setAttribute("aria-label", l); q.onclick = f; e.appendChild(q); return q; };
+      b("▶ Both", "#ffe08a", "Play the correct sound, then Milo", both).style.flex = "1";
+      b(`▶ Milo<br><span style="font-weight:600;font-size:13px">${d.getMonth() + 1}/${d.getDate()} · ${k + 1}/${takes.length}</span>`, "#d7efff", "Play Milo, tap again for older", () => { hush(); playTake(takes[k], 1, line); }).style.flex = "1.2";
+      if (takes.length > 1) b("⟳", "#eef1f5", "Older recording", () => { k = (k + 1) % takes.length; draw(); hush(); playTake(takes[k], 1, line); });
+      b("✓", t.mark === "ok" ? "#37b24d;color:#fff" : "#eef1f5", "Sounds right", () => mark("ok")).style.fontSize = "24px"; b("✗", t.mark === "no" ? "#e8432e;color:#fff" : "#eef1f5", "Practise again", () => mark("no")).style.fontSize = "24px"; };
+    // ✗ on a symbol brings it back: an extra parrot turn, and more often in the listening games
+    const mark = v => { const t = takes[k]; t.mark = t.mark === v ? "" : v; VO.put(t); if (m.s) { db.again = db.again || {}; if (t.mark === "no") { db.again[it] = 1; db.miss[it] = (db.miss[it] || 0) + 2; } else delete db.again[it]; db.save(); } draw(); };
+    draw();
+  });
+  const y = H - foot / 2, nav = (h, x, f) => { const b = document.createElement("button"); b.className = "sm a"; b.style.whiteSpace = "nowrap"; b.innerHTML = h; at(b, x, y); b.onclick = f; stage.appendChild(b); };
+  nav(`Mic: ${db.mic === "yes" ? "on" : "off"}`, W * .8, async () => { db.mic = db.mic === "yes" ? "no" : await micAsk() ? "yes" : "ask"; db.save(); listenPage(pg); }); if (pages > 1) { nav("◀", W * .14, () => listenPage((pg + pages - 1) % pages)); nav(`${pg + 1}/${pages} ▶`, W * .42, () => listenPage((pg + 1) % pages)); }
+}

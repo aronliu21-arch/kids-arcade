@@ -54,4 +54,4 @@ If a game is claimed by another AI today, do something else or ask the user. Two
 
 - Atlas Quest v0.15: verify iOS in-app browser portrait and landscape without horizontal overflow and full route interactions; source-data map and mission view bounds validated.
 
-- Dino Zhuyin Eggs v1.1: add the other 27 symbols after the parent has seen Milo play; real iPhone touch, silent switch and voice check pending.
+- Dino Zhuyin Eggs v1.2: check the microphone, volume and permission prompts on a real iPhone (Safari and Home Screen). No automatic grading: iPhone speech recognition is unavailable in Home Screen apps (WebKit bug 225298) and published tests show high error rates at this age. Add the other 27 symbols after the parent has seen Milo play; real iPhone touch, silent switch and voice check pending.
