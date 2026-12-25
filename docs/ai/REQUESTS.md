@@ -273,3 +273,4 @@ Append one line per request: `date | AI | game | request | outcome/version`. Dat
 | 2026-12-24 | Claude | Capybara Blossom Forest | More realistic (shadows, textures, fur, blur, breathing, whiskers) and a more real environment | Built v1.2 |
 | 2026-12-24 | Claude | Capybara Blossom Forest | Add visiting animals with interactions (capybara, pig, ducks, turtle; no names) | Built v1.3 |
 | 2026-12-24 | Claude | Capybara Blossom Forest | Use Blender to improve the models | Built v1.4 (capybara) |
+| 2026-12-24 | Claude | Capybara Blossom Forest | Fix the roll (looked like a pig on a spit) | Built v1.5 |

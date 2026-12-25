@@ -3,6 +3,10 @@
 Format: `YYYY-MM-DD | AI | game (folder) | version | what changed | tested how`
 Entries before 2026-12-08 are a rough reconstruction from Claude chat summaries; the current versions are in GAMES.md and the exact history is in `git log`.
 
+## 2026-12-24 · Capybara Blossom Forest v1.5 · Arcade menu v1.87 · Claude
+- Roll redone: flops to its side, wriggles on its back with paws kicking, rolls back and shakes; stays on the ground (was spinning on its spine in the air).
+- Headless frames checked on iPad size, ran on phone size; no page errors. Real devices not tested.
+
 ## 2026-12-24 · Capybara Blossom Forest v1.4 · Arcade menu v1.86 · Claude
 - Capybara (yours and the visitor) rebuilt with a body, head, legs and ears sculpted in Blender (capy-model.js); fur grows from the surface and lies flat.
 - Headless test at four sizes: interactions, all actions and colour change ran; no page errors, scrolling or overlapping buttons. Real touch, sound, voice and iPad speed not tested.
