@@ -1,0 +1,60 @@
+name: Arcade Playwright QA
+
+on:
+  workflow_dispatch:
+    inputs:
+      game:
+        description: 'Game folder, e.g. games/lab/dino-zhuyin'
+        required: true
+        default: 'games/lab/dino-zhuyin'
+  push:
+    branches:
+      - main
+      - 'qa/**'
+    paths:
+      - 'tools/playwright/request.json'
+      - 'tools/playwright/run.cjs'
+      - '.github/workflows/arcade-playwright.yml'
+
+permissions:
+  contents: read
+
+jobs:
+  playtest:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Install pinned Playwright and Chromium
+        run: |
+          npm install --prefix "$RUNNER_TEMP/arcade-qa" --no-save --no-package-lock playwright@1.57.0
+          "$RUNNER_TEMP/arcade-qa/node_modules/.bin/playwright" install --with-deps chromium
+      - name: Serve exact checked-out revision
+        run: |
+          mkdir -p "$RUNNER_TEMP/qa-web"
+          ln -s "$GITHUB_WORKSPACE" "$RUNNER_TEMP/qa-web/kids-arcade"
+          python3 -m http.server 8765 --bind 127.0.0.1 --directory "$RUNNER_TEMP/qa-web" > "$RUNNER_TEMP/arcade-http.log" 2>&1 &
+          for i in $(seq 1 30); do
+            if curl -fsS http://127.0.0.1:8765/kids-arcade/ >/dev/null; then exit 0; fi
+            sleep 1
+          done
+          exit 1
+      - name: Run isolated tester playtest
+        env:
+          INPUT_GAME: ${{ inputs.game }}
+          NODE_PATH: ${{ runner.temp }}/arcade-qa/node_modules
+        run: node tools/playwright/run.cjs
+      - name: Publish report
+        if: always()
+        run: |
+          if [ -f qa-results/report.md ]; then cat qa-results/report.md >> "$GITHUB_STEP_SUMMARY"; fi
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: arcade-playwright-report
+          path: qa-results/
+          if-no-files-found: warn
+          retention-days: 14
