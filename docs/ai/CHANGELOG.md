@@ -3,6 +3,11 @@
 Format: `YYYY-MM-DD | AI | game (folder) | version | what changed | tested how`
 Entries before 2026-12-08 are a rough reconstruction from Claude chat summaries; the current versions are in GAMES.md and the exact history is in `git log`.
 
+## 2026-12-26 · Whole arcade · Automated Playwright QA · ChatGPT
+- Added a GitHub Actions runner on Ubuntu 24.04 with pinned Playwright/Chromium, isolated tester profile, four required viewport sizes, asset and JS error checks, screenshots, and Markdown/JSON reports in Actions logs/artifacts. QA request branches trigger runs without changing live main or requiring the parent to use Terminal.
+- Dino Zhuyin: actual intro drag, replay/next, map and hatch gestures plus reload persistence; other games receive basic smoke and supported hook checks until custom scenarios are added. Read tools/playwright/README.md for exact trigger/retrieval instructions.
+- Hosted run 52005961830 executed all four sizes (36 checks passed; four animated-egg locator stability failures). Runner updated to use actual screen coordinates, with rerun 52006163527. Physical iOS, listening, microphone and offline caching are outside current coverage. No game content/menu version changed; registry unaffected.
+
 ## 2026-12-26 · Dino Zhuyin Eggs v1.8 · ChatGPT
 - Final hatch: a stable stage-owned pointer gesture with capture-loss/cancel/blur recovery and bounded artwork motion; drag horizontally or vertically, or tap the egg four times. Visible four-stage progress, retained on scene redraw, saved completion before reward; no motion sensor permission required. Opening: move the dinosaur by dragging/tapping the field; explicit egg-shaped Find eggs action and replay button. Removed forced intro auto-advance and timed SFX, use a single concise local TTS instruction and wait for it to settle before intentional next action.
 - Syntax + VM simulated pointer tests passed for tap/shake, lost capture and exactly-once completion, intro movement and next waiting for narration. Physical iPhone touch, actual TTS timing/pronunciation and browser layouts still need testing. Existing manifest already includes all touched files; no new assets.
