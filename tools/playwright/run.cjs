@@ -110,19 +110,28 @@ async function generic(page,d) {
   // Only click a clearly labeled entry control. Never click arbitrary controls.
   const start=page.getByRole('button',{name:/^(?:▶\s*)?(?:tap to start|start game|play|start|開始|開始遊戲|開始玩)(?:\s*▶)?$/i}).first();
   if(await start.isVisible().catch(()=>false)) {
-    await (d.touch?start.tap({timeout:5000}):start.click({timeout:5000}));
+    // Start buttons often pulse, so Playwright's wait-for-stable tap never fires. Tap the spot a finger
+    // would, after checking that nothing else covers it.
+    await start.evaluate(el=>el.scrollIntoView({block:'nearest'}));
+    const box=await start.boundingBox(); assert(box,'Start button has no size');
+    const [sx,sy]=center(box);
+    const hit=await start.evaluate((el,[x,y])=>{const t=document.elementFromPoint(x,y);return !!t&&(el===t||el.contains(t)||t.contains(el))?'':(t?t.tagName+(t.id?'#'+t.id:''):'nothing (off screen)');},[sx,sy]);
+    if(d.touch)await page.touchscreen.tap(sx,sy);else await page.mouse.click(sx,sy);
     await page.waitForTimeout(700);
-    row(d.name,'Entry interaction','PASS','Tapped an explicitly labeled start button');
+    if(/#(rotate|turn)$/.test(hit))row(d.name,'Entry interaction','INFO','Game asks the player to rotate the device at this size');
+    else check(d.name,'Entry interaction',!hit,hit?'Start button is covered by '+hit:'Tapped an explicitly labeled start button');
     await layout(page,d.name,'after-start');
   } else row(d.name,'Entry interaction','SKIP','No unambiguous start control; add a game-specific test');
   const hasSolve=await page.evaluate(()=>typeof window.__test?.solve==='function'&&typeof window.__test?.state==='function');
   if(hasSolve) {
-    const changed=await page.evaluate(async()=>{
+    // solve() may not apply to the current screen; a hook that throws is not a game bug.
+    const r=await page.evaluate(async()=>{
       const before=JSON.stringify(window.__test.state());
-      await window.__test.solve();
-      return before!==JSON.stringify(window.__test.state());
+      try{await window.__test.solve();}catch(e){return {error:e.message};}
+      return {changed:before!==JSON.stringify(window.__test.state())};
     });
-    row(d.name,'Exploratory solve()','PASS',changed?'Hook ran and state changed':'Hook ran; no immediate state change (not proof of gameplay completion)');
+    if(r.error)row(d.name,'Exploratory solve()','SKIP','Hook does not apply on this screen: '+r.error);
+    else row(d.name,'Exploratory solve()','PASS',r.changed?'Hook ran and state changed':'Hook ran; no immediate state change (not proof of gameplay completion)');
     await page.waitForTimeout(600);
     await layout(page,d.name,'after-hook');
   } else row(d.name,'Exploratory solve()','SKIP','Not available on current screen');

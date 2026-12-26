@@ -14,14 +14,15 @@ let games = [], note = '';
 if (event === 'workflow_dispatch') games = [(process.env.INPUT_GAME || '').trim().replace(/\/$/, '')];
 else if (ref.startsWith('refs/heads/qa/')) {
   const p = 'tools/playwright/request.json';
-  games = [fs.existsSync(p) ? String(JSON.parse(fs.readFileSync(p, 'utf8')).game || '').trim().replace(/\/$/, '') : FALLBACK];
+  const q = fs.existsSync(p) ? JSON.parse(fs.readFileSync(p, 'utf8')) : {game: FALLBACK};
+  games = [...new Set([].concat(q.games || q.game || '').map(g => String(g).trim().replace(/\/$/, '')))];
 } else {
   const files = fs.readFileSync(0, 'utf8').split('\n').filter(Boolean);
   const live = new Set(fs.readFileSync(process.env.TREE_LIST, 'utf8').split('\n'));
   games = [...new Set(files.filter(f => !f.endsWith('.md')).map(folder).filter(Boolean))].filter(g => live.has(g + '/index.html'));
   if (!games.length && files.some(f => f.startsWith('tools/playwright/') || f.endsWith('arcade-playwright.yml'))) games = [FALLBACK];
-  if (games.length > MAX) { note = 'Not tested (over the ' + MAX + '-game limit): ' + games.slice(MAX).join(', '); games = games.slice(0, MAX); }
 }
+if (games.length > MAX) { note = 'Not tested (over the ' + MAX + '-game limit): ' + games.slice(MAX).join(', '); games = games.slice(0, MAX); }
 for (const g of games) if (!valid(g)) { console.error('Invalid game folder: ' + g); process.exit(1); }
 const text = 'Games in this run: ' + (games.join(', ') || 'none') + (note ? '\n\n' + note : '');
 console.log(text);
