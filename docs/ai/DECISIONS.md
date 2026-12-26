@@ -227,6 +227,8 @@ Add a dated line under the right game when the user decides something. Do not fi
 - (2026-12-26) The mini-game winner gets a bag of 地瓜球 and can share one with the other player.
 - (2026-12-26) The capybara can jump.
 - (2026-12-26) A two-player chasing game where the players catch something together.
+- (2026-12-26) Aron approved seven things to do together: treehouse, split treasure map, baby capybara, night market stall, two-player doors, surprise gifts, photo booth.
+- (2026-12-26) Claude's choice: the treehouse belongs to both children, also when only one plays. Each tablet has a copy, and joining combines them.
 
 ## Nora's Magic Town (`games/lab/magic-town/`, Tester)
 - 2026-12-24: buying asks a change-making question; free coin loops get limits; places should do something visible; people should look closer to the paper-cutout art.

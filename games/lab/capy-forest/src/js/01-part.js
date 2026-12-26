@@ -32,7 +32,7 @@ var ACTS=[
 ];
 var SPOT={food:[4.6,2.6],drink:[7,-.4],spring:[-5.2,-3.2],shower:[4.6,-4.6],potty:[-.6,-7.2],ball:[1.2,4.8],bed:[-5.6,3],sand:[-1.8,6.6],hut:[0,-2.8]};
 var SOLID=[[0,-4.4,1.15],[8.9,-6.8,.5]];
-var STASH=[-8.6,-1.2],LIMIT=32;
+var STASH=[-8.6,-1.2],LIMIT=32,room=null;
 var TASKS=ACTS.map(function(a){return [a[0],a[1],a[2]]}).concat([["t1","直走隧道","Tunnel: straight"],["t2","轉彎隧道","Tunnel: turn"],["bridge","上橋","Cross the bridge"],["slide","溜滑梯","Slide down"],["carry","撿起水果","Pick up fruit"],["stash","藏好三顆","Stash 3 fruit"],["gem1","找到寶石","Find a gem"],["gems","全部寶石","Find all 6 gems"],["v_hi","打招呼","Say hi"],["v_share","分享食物","Share food"],["v_play","一起玩球","Play together"],["v_soak","一起泡澡","Soak together"],["v_nap","一起睡覺","Nap together"],["jump","跳一跳","Jump"]]);
 var NEWTASK=TASKS.length;
 /* the four places around the meadow: position, sky, fog, light, tune */

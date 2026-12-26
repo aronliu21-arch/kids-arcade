@@ -3,6 +3,12 @@
 Format: `YYYY-MM-DD | AI | game (folder) | version | what changed | tested how`
 Entries before 2026-12-08 are a rough reconstruction from Claude chat summaries; the current versions are in GAMES.md and the exact history is in `git log`.
 
+## 2026-12-26 · Capybara Blossom Forest v1.15 · Arcade menu v2.6 · Claude
+- 樹屋 Treehouse at (14.5, 14.5), on the map. Wood, flowers and lanterns lie around the forest; whatever either child finds goes into one shared pile. Twelve parts to build, four hammerings each, and both can hammer at once. Tap a finished part to change its color. Climb up, sit, and slide down, together or alone.
+- A shared save, separate from each child's own save, which is not touched. Every tablet keeps a full copy; copies are combined on joining. One child can build alone and nothing is lost.
+- `window.CapyForest`: plug-in points for games in their own files (buttons, messages, shared save, a separate room, map places).
+- tools/capy-world-test/together.py with two simulated players, direct and relayed: old save kept, building alone, combining, the same part built twice is paid for once, damaged save restored from the other tablet. Layout at four sizes. Not tested: two real iPads, real touch, sound.
+
 ## 2026-12-26 · Capybara Blossom Forest v1.14 · Arcade menu v2.5 · Claude
 - Fifth two-player game, 一起抓 Catch together: a giant runaway 地瓜球 that is faster than one capybara and is only caught when both players are beside it. It slows when they come from two sides and tires after a few seconds. Three catches, no clock, no losing; both win a bag.
 - Runs in its own small meadow inside duo.js. Player 0's tablet moves the ball. Positions go about 7 times a second, 4 through the relay.

@@ -298,3 +298,4 @@ Append one line per request: `date | AI | game | request | outcome/version`. Dat
 | 2026-12-25 | ChatGPT | Voice Blaster | Standalone on-device 注音 verifier, child-specific enrollment, independent speaker test and current sound audit; publish the separate tool and log | Lab v0.1, no live gameplay change; real speaker/iPhone tests pending |
 | 2026-12-26 | Claude | Dino Zhuyin Eggs | Playtest and delay audit of v1.2 by another AI | Built v1.4 |
 | 2026-12-26 | Claude | Capybara Blossom Forest | Add a chasing game where the two players catch something together | Built v1.14 |
+| 2026-12-26 | Claude | Capybara Blossom Forest | Build a treehouse together: both collect wood, flowers and lanterns, then decorate one shared house that is still there next time | Built v1.15 |

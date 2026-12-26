@@ -78,6 +78,7 @@ function ballStep(dt){for(var i=balls2.length-1;i>=0;i--){var b=balls2[i],u;b.t+
  if(u>=1){scene.remove(b.m);balls2.splice(i,1);for(var n=0;n<9;n++)puff("#ffffff",b.b[0],b.b[1],b.b[2],rnd(-1.6,1.6),rnd(.4,1.8),rnd(-1.6,1.6),.09,.6,5);note(240,.12,.06);if(!b.mine){if(Math.hypot(st.x-b.b[0],st.z-b.b[2])<1){wob=.7;say("雪球打到你","Snowball! Throw one back!")}else say("躲開了","You dodged it!")}}}}
 /* the other player lit a lantern, rang a stone, found a ghost or a treasure */
 function worldMsg(m){var i=m.i|0;if(m.t==="pals"){palGet(m.p);return true}
+ if(m.t==="x"){if(m.o&&typeof m.o==="object"&&plugMsg[m.o.k])safe(plugMsg[m.o.k],m.o);return true}if(m.t==="mat"){matTake(i,true);return true}
  if(m.t==="fun"){var f=funOf(m.id);if(f&&!busy()&&!st.act&&gap()<7&&!playing()){stop();begin(f);st.act.two=1}return true}
  if(m.t==="snow"){if(typeof m.x==="number"&&typeof m.z==="number"&&Math.abs(m.x)<40&&Math.abs(m.z)<40)throwBall(mate.x,mate.y+1.2,mate.z,m.x,m.z,false);return true}
  if(m.t==="lamp"){if(lampM[i])lampOn(i);return true}if(m.t==="tone"){if(stones[i])ring(i);return true}
@@ -93,14 +94,14 @@ function boing(k){slide(150*(k||1),420*(k||1),.28,.06,"triangle")}
 function aim(x,z){st.h=Math.atan2(x-st.x,z-st.z)}
 function ease2(u){u=Math.max(0,Math.min(1,u));return u*u*(3-2*u)}
 function mix(a,b,u){return a+(b-a)*u}
-function funBegin(id){var f=funOf(id);st.x=f[8];st.z=f[9];
+function funBegin(id){var f=funOf(id);st.x=f[8];st.z=f[9];if(HOMEFUN[id]){homeBegin(id);return}
  if(id==="z_boat")aim(22,2);if(id==="z_fish")aim(22,2);if(id==="z_sled")aim(HILL[0],HILL[1]);if(id==="z_man"){aim(-1.2,-22.4);manB.forEach(function(m){m.scale.setScalar(.01)});manF.visible=false}
  if(id==="z_fire")aim(FIRE[0],FIRE[1]);if(id==="z_shake")aim(OTREE[0],OTREE[1]);if(id==="z_jump")aim(JELLY[0],JELLY[1]);if(id==="z_kite")st.h=Math.PI;if(id==="z_swing")aim(SWING[0],SWING[1])}
 /* put every toy back, and the capybara on safe ground */
-function funEnd(id){var f=funOf(id);if(id==="z_hop"&&st.t>=f[5]){st.x=24.6;st.z=8.8}else if(id!=="z_sled"&&id!=="z_skate"&&id!=="z_kite"){st.x=f[8];st.z=f[9]}else if(id==="z_sled"&&st.t<f[5]){st.x=f[8];st.z=f[9]}
+function funEnd(id){var f=funOf(id);if(HOMEFUN[id]){st.x=f[8];st.z=f[9];homeEnd(id);return}if(id==="z_hop"&&st.t>=f[5]){st.x=24.6;st.z=8.8}else if(id!=="z_sled"&&id!=="z_skate"&&id!=="z_kite"){st.x=f[8];st.z=f[9]}else if(id==="z_sled"&&st.t<f[5]){st.x=f[8];st.z=f[9]}
  st.y=landY(st.x,st.z);boat.position.set(18.2,.1,2);boat.rotation.y=0;sled.position.set(3.6,0,-18);sled.rotation.set(0,0,0);swg.rotation.x=sw2g.rotation.x=0;jel.scale.set(1,1,1);kite.visible=string.visible=false;shk.rotation.z=0;fish.forEach(function(g){g.position.y=-1});
  manB.forEach(function(m,k){m.scale.setScalar([.6,.43,.31][k])});manF.visible=true}
-function funPose(id,t,dt,now){var k,u,a,w=Math.sin(t*9);
+function funPose(id,t,dt,now){var k,u,a,w=Math.sin(t*9);if(HOMEFUN[id]){homePose(id,t,dt,now);return}
  if(id==="z_boat"){u=ease2((t-.8)/9.2);a=3.1416+u*6.2832;var bx=22+Math.cos(a)*3.8,bz=2+Math.sin(a)*3.8,on=ease2(t/.8)*(1-ease2((t-10.2)/.8));boat.position.set(bx,.1+Math.sin(now*2)*.04,bz);boat.rotation.y=Math.atan2(-Math.sin(a),Math.cos(a));boat.rotation.z=Math.sin(now*1.7)*.05;
   st.x=mix(16.2,bx,on);st.z=mix(2,bz,on);st.y=on*.32+Math.sin(on*3.14)*.5;if(on>.9)st.h=boat.rotation.y;body.position.y=-.2*on;legs.forEach(function(l,i){l.rotation.x=(i<2?-1.2:1.2)*on});if(on>.9&&Math.random()<dt*8)puff("#e8fbff",bx-Math.sin(st.h)*1.3,.15,bz-Math.cos(st.h)*1.3,rnd(-.4,.4),rnd(.2,.6),rnd(-.4,.4),.07,.8,1.5)}
  if(id==="z_hop"){if(st.act.two)t=Math.max(0,t-.62);var P=[[20.4,8.2]].concat(PADS,[[24.6,8.8]]),s=Math.min(4.999,t*.9);k=Math.floor(s);u=s-k;var j=ease2((u-.25)/.75);st.x=mix(P[k][0],P[k+1][0],j);st.z=mix(P[k][1],P[k+1][1],j);st.y=.14+Math.sin(j*3.1416)*1;st.h=Math.atan2(P[k+1][0]-P[k][0],P[k+1][1]-P[k][1]);body.scale.y=u<.25?.86:1;legs.forEach(function(l,i){l.rotation.x=(i<2?-1:1)*Math.sin(j*3.14)*.9});if(st.act.k!==k){st.act.k=k;note([523,587,659,784,880][k],.25,.06);for(a=0;a<7;a++)puff("#c9f5ff",st.x,.2,st.z,rnd(-1,1),rnd(.8,1.8),rnd(-1,1),.05,.6,5)}}

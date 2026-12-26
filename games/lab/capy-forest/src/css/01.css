@@ -111,3 +111,19 @@ html.zoomed,html.zoomed body,html.zoomed *{touch-action:auto!important}
 @media (max-height:430px){#bar{grid-template-columns:repeat(5,58px)}#bJump{right:326px}}
 @media (orientation:portrait) and (max-width:600px){#bar{grid-template-columns:repeat(4,62px);gap:5px;direction:rtl}#bar button{width:62px;height:62px;direction:ltr}}
 @media (orientation:portrait) and (max-width:388px){#bar{grid-template-columns:repeat(4,56px)}#bar button{width:56px;height:56px}#bar small{font-size:8px}}
+/* treehouse: the shared pile and the building card */
+#bag{position:fixed;left:8px;top:calc(62px + env(safe-area-inset-top));background:#fffe;border-radius:999px;padding:4px 10px;display:flex;gap:8px;font-size:16px;pointer-events:none;box-shadow:0 2px 8px #7a5a9a33}
+#bag b{font-weight:800}#bag.ready{background:#fff3b8;box-shadow:0 0 0 3px #ffd34d}#bag.pop{animation:bagpop .5s}
+@keyframes bagpop{40%{transform:scale(1.25)}}
+#toast{top:calc(104px + env(safe-area-inset-top))}
+#home{position:fixed;inset:0;background:#4a3a5a88;display:flex;align-items:center;justify-content:center;z-index:5}
+#hbox{background:#fff;border-radius:20px;padding:10px;text-align:center}#htitle{margin:0 0 8px;font-size:20px;font-weight:800}#htitle b{margin-left:10px;font-size:17px}
+#hgrid{display:grid;grid-template-columns:repeat(4,150px);gap:8px;margin-bottom:8px}
+#hgrid button{border-radius:16px;min-height:92px;padding:4px;background:#efe9f5;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;font-size:18px}
+#hgrid .em{font-style:normal;font-size:28px;line-height:1.1}#hgrid small{font-size:13px;font-weight:800}
+#hgrid .no{opacity:.62}#hgrid .can{background:#fff3b8;outline:3px solid #ffd34d}#hgrid .now{background:#ffd6ea;outline:3px solid #ff6fb0}#hgrid .ok{outline:3px solid #5fbf8a}
+#hclose{background:#ff8fc2;color:#fff;border-radius:999px;min-height:48px;padding:0 30px;font-size:18px;font-weight:800}
+.mz.mp{background:#fff3e0}
+@media (max-width:640px){#hgrid{grid-template-columns:repeat(3,112px);gap:6px}#hgrid button{min-height:86px;font-size:16px}#hgrid small{font-size:11px}}
+@media (max-height:430px){#hbox{padding:6px}#htitle{margin:0 0 4px;font-size:16px}#hgrid{grid-template-columns:repeat(6,108px);gap:5px;margin-bottom:5px}#hgrid button{min-height:96px;font-size:15px}#hgrid small{font-size:11px}#hgrid .em{font-size:22px}}
+@media (max-width:520px){#bag{top:auto;bottom:262px;font-size:14px;gap:5px;padding:4px 8px}}

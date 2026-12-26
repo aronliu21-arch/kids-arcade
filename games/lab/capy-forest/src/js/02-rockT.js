@@ -26,7 +26,7 @@ var puffM=lam({map:puffT,alphaTest:.45,side:THREE.DoubleSide,emissive:"#3a3550"}
 Object.keys(BLOOM).forEach(function(k){var f=new THREE.InstancedMesh(bloomG,k==="pink"?bloomM:puffM,110);for(var i=0;i<110;i++){var t=TIPS[i%5];dum.position.set(t[0]+sr(-.8,.8),t[1]+sr(-.45,.6),t[2]+sr(-.8,.8));dum.rotation.set(sr(-1,1),sr(0,6.3),sr(-1,1));var q=sr(.55,.95);dum.scale.set(q,q,q);dum.updateMatrix();f.setMatrixAt(i,dum.matrix);f.setColorAt(i,tint.set(BLOOM[k][i%4]))}f.computeBoundingSphere();crowns[k]=f});
 function crown(k){var a=crowns[k],f=new THREE.InstancedMesh(a.geometry,a.material,0);f.count=110;f.instanceMatrix=a.instanceMatrix;f.instanceColor=a.instanceColor;f.boundingSphere=a.boundingSphere;return f}
 function tree(x,z,s,k,solid){var g=grp(x,0,z);trees.push(g);g.scale.setScalar(s);g.rotation.y=sr(0,6.3);var m=new THREE.Mesh(treeG,barkM);m.castShadow=true;g.add(m,crown(k));if(solid)SOLID.push([x,z,.42*s]);return g}
-function where(x,z){var b=ZONES[0],d=12;for(var i=1;i<5;i++){var q=Math.hypot(x-ZONES[i].x,z-ZONES[i].z);if(q<13&&q-1<d){d=q-1;b=ZONES[i]}}return b}
+function where(x,z){if(room&&Math.hypot(x,z)>40)return room;var b=ZONES[0],d=12;for(var i=1;i<5;i++){var q=Math.hypot(x-ZONES[i].x,z-ZONES[i].z);if(q<13&&q-1<d){d=q-1;b=ZONES[i]}}return b}
 var KINDS={meadow:"pink",pond:"teal",snow:"snow",grove:"glow",orchard:"gold"};
 function onPath(x,z,w){return Math.min(Math.abs(x),Math.abs(z))<w}
 for(i=0;i<46;i++){a=i/46*6.283;r=sr(34.5,36.5);var tx=Math.cos(a)*r,tz=Math.sin(a)*r;tree(tx,tz,sr(1,1.6),KINDS[where(tx*.75,tz*.75).id])}

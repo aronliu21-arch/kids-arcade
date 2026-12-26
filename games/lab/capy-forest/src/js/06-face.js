@@ -48,7 +48,7 @@ function onStairs(vx,vz){var ax=7.1,az=-2.2,bx=.6,bz=-1.7,u=Math.max(0,Math.min(
  return Math.hypot(st.x-ax-bx*u,st.z-az-bz*u)<.75&&(vx*.333-vz*.943)>.35*Math.hypot(vx,vz)}
 function ride(pts,speed,end){stop();var c=curve(pts);st.ride={c:c,u:0,len:c.getLength(),v:speed,end:end}}
 var forkT;
-function doHint(id){
+function doHint(id){if(plugDo[id]){plugDo[id]();return}
  if(id==="carry"){if(held<3){held++;showHeld();KAKit.sfx("pop");mark("carry");say(held<3?"撿起來了":"籃子滿了",held<3?"Got one!":"Basket is full!")}}
  else if(id==="stash"){mem.stash+=held;held=0;showHeld();pile();save();KAKit.sfx("ding");say("藏好了","Safe and hidden!");if(mem.stash>=3)mark("stash")}
  else if(id==="tube"){ride(T_IN,2.6,function(){st.fork=true;forkT=setTimeout(function(){doHint("t1")},6000)});say("隧道","Into the tunnel!")}
@@ -85,10 +85,11 @@ function hints(){var h=[];
   if(near(-5.6,3,1.6))h.push(["sleep","睡覺","Sleep"]);
   if(near(-1.8,6.6,1.5))h.push(["dig","挖土","Dig"]);
   if(near(0,-2.8,1.1))h.push(["climb","爬高","Climb"])
-  FUN.forEach(function(f){if(near(f[8],f[9],f[10]))h.push([f[0],f[1],f[2]])});
+  FUN.forEach(function(f){if(near(f[8],f[9],f[10])&&(!f[11]||f[11]()))h.push([f[0],f[1],f[2]])});
   var N=near(7.1,-2.2,1.2)||(h.length&&h[0][0].indexOf("z_")===0)?null:nearest(2.3);
   if(N&&line.indexOf(N)>=0){if(!h.length&&!st.mv)h=[["v_hi","打招呼","Say hi"],["v_play","一起玩","Play"],["v_nap","一起睡","Nap"],["v_bye","再見","Bye"]]}
-  else if(N)h=WITH.filter(function(q){return q[0]!=="v_soak"||near(-5.2,-3.2,10)}).map(function(q){return q[0]==="v_share"&&mem.balls?[q[0],"地瓜球","Share ("+mem.balls+")"]:[q[0],q[1],q[2]]}).concat([["v_follow","跟我走","Follow me"]])}
+  else if(N)h=WITH.filter(function(q){return q[0]!=="v_soak"||near(-5.2,-3.2,10)}).map(function(q){return q[0]==="v_share"&&mem.balls?[q[0],"地瓜球","Share ("+mem.balls+")"]:[q[0],q[1],q[2]]}).concat([["v_follow","跟我走","Follow me"]])
+  if(h.length<4)h=plugHints().concat(h)}
  if(!st.act&&!st.ride&&!st.go&&!st.top&&!st.fork&&!seat&&!riding){var dh=duoHints();if(dh.length)h=h.length&&h[0][0]==="v_hi"?dh:h.slice(0,2).concat(dh)}
  h=h.slice(0,mate?7:h[0]&&h[0][0]==="v_hi"?6:3);var key=h.map(function(q){return q[0]}).join();if(key===hintKey)return;hintKey=key;
  var box=$("hint");box.innerHTML="";h.forEach(function(q){var b=document.createElement("button");b.dataset.h=q[0];b.innerHTML=pic(q[0])+"<span>"+zy(q[1])+"<small>"+q[2]+"</small></span>";b.onclick=function(){doHint(q[0])};box.appendChild(b)});
@@ -113,7 +114,7 @@ function act(id){if(st.ride||st.fork||hs&&hs.me==="seek"&&hs.ph==="count")return
  if(id==="orange"){orange.visible=!orange.visible;if(orange.visible){say(a[6],a[7]);mark(id)}KAKit.sfx("pop");return}
  hi(id);
  if(a[4]){var s=SPOT[a[4]];st.go={x:s[0],z:s[1],then:a}}else begin(a)}
-function finish(){var a=st.act.a,id=a[0];if(id.indexOf("d_")===0){stop();return}mark(id);KAKit.sfx("ding");cheer();
+function finish(){var a=st.act.a,id=a[0];if(id.indexOf("d_")===0){stop();return}if(TASKS.some(function(t){return t[0]===id}))mark(id);KAKit.sfx("ding");cheer();if(id==="z_ham")hammered();
  if(id==="poop"){var f=grp(st.x-Math.sin(st.h)*1.2,0,st.z-Math.cos(st.h)*1.2);M("c","#5fb86a",f,0,.18,0,.03,.36,.03);for(var j=0;j<5;j++)M("s","#ff9fd0",f,Math.cos(j*1.257)*.1,.38,Math.sin(j*1.257)*.1,.08);M("s","#ffe27a",f,0,.4,0,.07);setTimeout(function(){scene.remove(f)},20000)}
  stop()}
 
