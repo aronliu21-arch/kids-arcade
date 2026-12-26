@@ -29,3 +29,8 @@
 - **What I changed:** sym.js and sym/ (new), game.js (`isSym`, `symDoor`, `teach`, `toTap`), index.html, CREDITS.md, tools/build-offline-list.py.
 - **How the model was made:** encoder = sherpa-onnx keyword spotting zipformer (wenetspeech 3.3M, int8, not changed), frames and 80 log-mel bands go into a 2-net pooled classifier. Trained on synthetic voices plus Audio-CMN and davinfifield syllables with pitch, room, noise and microphone changes. Other speakers were used only for testing.
 - **Traps:** a taught voice only fits one version of head.bin: raise `VER` in sym.js when head.bin changes. mic() must not call stop(), or listening cancels itself. Traditional recitation order is ㄗㄘㄙ ㄧㄨㄩ ㄚㄛㄜㄝ.
+
+## v2.5 -> v2.6
+- **User request (their words, short):** Some treasure should be new 大砲 or other things that shoot out, fun ones too; change as they want; same power, only appearance.
+- **What I changed:** data.js GUNS, game.js (`SHOTS`, `fire`, `ammo`, `rack`, `useGun`, box content "gun"), show.js sounds g1 to g11, art/g*.webp and art/a*.webp, index.html (#gb, .rack).
+- **Traps:** a new cannon needs an entry in GUNS and SHOTS, art/g<n>.webp, art/a<n>.webp, a sound g<n> and a name clip. Cannon sounds are skipped while the microphone still listens. Effects may add to `fx` while it is being drawn, so effects() works on a copy.

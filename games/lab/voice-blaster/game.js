@@ -42,6 +42,7 @@ PLAN[5].boss = "sky";
 const FIGHTS = 7, CHESTS = 3, SPARE = ["slime", "bat", "ghost", "minion", "healer", "bomber", "knight", "snail", "spider", "frog", "moth", "robot", "fox", "phoenix"];
 const IMG = {}, loading = {};
 const load = n => loading[n] || (loading[n] = new Promise(r => { const i = new Image(); i.onload = i.onerror = r; i.src = `art/${n}.webp`; IMG[n] = i; }));
+const gunArt = i => i ? "g" + i : "mega", loadGuns = () => GUNS.forEach((_, i) => { load(gunArt(i)); if (i) load("a" + i); });
 const loadLevel = L => Promise.all([`t${L}-floor`, `t${L}-wall`, `t${L}-sky`, "mega", "chest0", "chest1", "chest2", "tr13", "m-ghost", "f-nora", "f-lucas", "b-" + PLAN[L].boss, ...(L === 9 ? ["b-ogre2"] : []), ...SPARE.map(f => "m-" + f), ...[0, 1, 2].map(k => "tr" + (L * 3 + k))].map(load)).then(() => { if (!TEX[L]) TEX[L] = {floor: tex(IMG[`t${L}-floor`]), wall: tex(IMG[`t${L}-wall`], L % 4)}; });
 
 /* ---------- world: a grid maze seen from inside ---------- */
@@ -205,16 +206,41 @@ async function reveal(q, left, s) { // second miss: show and say each answer, th
   for (const o of left) { r.asked++; r.missed.push(o.it); r.card = {it: o.it, why: s && left.length === 1 ? s.text : ""}; await wait(250); if (run !== r) return; speak([o.it]); await wait(2300); if (run !== r) return; r.card = null; o.done = true; const x = q.signs.find(z => z.o === o); x.done = true; if (q.kind !== "chest") shoot(x, 0); }
   await wait(q.kind === "chest" ? 200 : 700); if (run === r) finishQ(q);
 }
+/* Cannons from treasure boxes. They only look and sound different: every cannon hits equally hard. V2().gs = found, V2().gun = in use. */
+const guns = () => [0, ...(V2().gs || [])], gunNow = () => guns().includes(V2().gun) ? V2().gun : 0;
+function useGun(i) { V2().gun = i; db.save(); gunButton(); }
+function gunButton() { const b = $("gb"); b.hidden = !run || guns().length < 2; b.firstChild.src = `art/${gunArt(gunNow())}.webp`; }
+function nextGun() { // works at any moment, also while the microphone listens, so it only shows the name
+  const g = guns(); useGun(g[(g.indexOf(gunNow()) + 1) % g.length]); recoil = .6; gunName = {i: gunNow(), t: 0};
+}
+let gunName = null;
+// What flies: a = pictures at once, spin = turns, arc = how high it flies, end = how the monster likes to go, col = colours of the splash.
+const SHOTS = [null, {a: 9, spin: 0, arc: .1, end: "squash", col: ["#74c0fc", "#a5d8ff", "#339af0"]}, {a: 1, spin: 3, arc: .5, end: "spin", col: ["#ffe066", "#fff3bf", "#fab005"], stick: 1}, {a: 8, spin: .3, arc: .3, wide: 1, end: "pop", col: ["#e5dbff", "#a5d8ff", "#fcc2d7"]}, {a: 1, spin: 4, arc: .15, end: "squash", col: ["#ff8787", "#ffe066", "#e8590c"], stick: 1}, {a: 4, spin: 2, arc: .35, end: "freeze", col: ["#fff", "#d0ebff", "#a5d8ff"]},
+  {a: 1, spin: 0, arc: 0, aim: 1, end: "fly", col: ["#ff922b", "#ffd43b", "#e8590c"], boom: 1}, {a: 1, spin: 3, arc: .25, end: "spin", col: ["#fff", "#4dabf7", "#dee2e6"], bounce: 1}, {a: 5, spin: .2, arc: .4, wide: 1, end: "fly", col: ["#ffe066", "#ffd43b", "#fff9db"], up: 1}, {a: 2, spin: 2, arc: .4, end: "spin", col: ["#c0eb75", "#94d82d", "#d8f5a2"], stick: 1, stink: 1}, {a: 1, spin: 0, arc: 0, end: "pop", col: ["#ff6b6b", "#ffd43b", "#69db7c", "#4dabf7", "#da77f2"], beam: 1}, {a: 1, spin: 2, arc: .5, end: "squash", col: ["#795548", "#a1887f", "#5d4037"], stick: 1, stink: 1}];
+const FLY = .26; // seconds from the cannon to the monster
+function fire(i, at) { const S = SHOTS[i]; if (S.beam) fx.push({k: "beam", at, t: 0}); for (let n = 0; n < S.a; n++) fx.push({k: "ammo", i, S, at, t: -n * (S.a > 1 ? .02 : 0), n, ox: S.a > 1 ? Math.random() - .5 : 0, oy: S.a > 1 ? Math.random() - .5 : 0, r: Math.random() * 6}); }
+function ammo(p) { // one flying thing; false when it is gone
+  const S = p.S, im = IMG["a" + p.i]; if (p.t < 0) return true; const k = Math.min(1, p.t / FLY), g = Math.min(PH * .36, W * .42, 250), x0 = W / 2 - g * .02, y0 = PH - g * .75; if (k < 1 || !p.to) { const s = p.at(); p.to = {x: s.x + p.ox * s.h * .5, y: s.y - s.h / 2 + p.oy * s.h * .5, h: s.h}; }
+  const q = p.to, big = g * (S.a > 2 ? .34 : .62), end = clamp(q.h * (S.a > 2 ? .24 : .5), 18, big), late = p.t - FLY; let x = x0 + (q.x - x0) * k, y = y0 + (q.y - y0) * k - Math.sin(k * Math.PI) * S.arc * PH * .3, s = big + (end - big) * k, a = 1, r = S.aim ? Math.atan2(q.x - x0, y0 - q.y) - Math.PI / 4 : p.r * (S.a > 2 ? 1 : 0) + k * S.spin * 6.28;
+  if (S.wide) x += Math.sin(k * Math.PI) * p.ox * W * .5;
+  if (late > 0) { const z = late / (S.stick ? .9 : S.bounce ? .7 : S.up ? .8 : S.a > 2 ? .3 : .01); if (z >= 1) return false;
+    if (S.stick) { y += z * z * q.h * .45; r += Math.sin(late * 22) * .12; a = Math.min(1, (1 - z) * 3); if (S.stink && Math.random() < .3) fx.push({k: "puff", x: x + (Math.random() - .5) * s, y: y - s * .3, t: 0, s: 6 + Math.random() * 12}); }
+    else if (S.bounce) { x += z * W * .35 * (q.x > W / 2 ? -1 : 1); y += (z * z * 2.2 - z * 1.5) * PH * .5; s *= 1 + z * 1.6; r += z * 12; a = Math.min(1, (1 - z) * 4); }
+    else if (S.up) { x += Math.sin(late * 9 + p.n) * 26 + p.ox * z * W * .5; y -= z * PH * .6; r = Math.sin(late * 24) * .35; a = 1 - z * z; }
+    else { a = 1 - z; s *= 1 + z * .6; } }
+  if (im && im.width) { cx.save(); cx.globalAlpha = a; cx.translate(x, y); cx.rotate(r); cx.drawImage(im, -s / 2, -s / 2, s, s); cx.restore(); } if (S.boom && k < 1) fx.push({k: "puff", x, y: y + s * .4, t: 0, s: 8, c: "#dee2e6"}); return true;
+}
+function beam(p) { const k = p.t / .5; if (k >= 1) return false; const q = p.at(), g = Math.min(PH * .36, W * .42, 250), x0 = W / 2, y0 = PH - g * .75, e = Math.min(1, p.t / FLY), wd = Math.max(5, g * .05); cx.save(); cx.globalAlpha = Math.min(1, (1 - k) * 2.5); cx.lineWidth = wd + 1; cx.lineCap = "round"; ["#ff6b6b", "#ff922b", "#ffd43b", "#69db7c", "#4dabf7", "#5c7cfa", "#da77f2"].forEach((c, i) => { const o = (i - 3) * wd; cx.strokeStyle = c; cx.beginPath(); for (let j = 0; j <= 12; j++) { const z = j / 12 * e; cx.lineTo(x0 + (q.x - x0) * z + o * .5, y0 + (q.y - q.h / 2 - y0) * z - Math.sin(z * Math.PI) * PH * .1 + o); } cx.stroke(); }); cx.restore(); return true; }
 /* The megaphone fires at a monster, or at one of the boss's signs. A streak or double points make a bigger shot.
    soft = the microphone is still listening for the other words, so only small sounds. */
 const ENDS = {pop: .4, spin: .8, fly: .7, freeze: .55, squash: .5}; // how a monster goes, and for how long
 function shoot(s, p, dbl, soft) {
   const r = run, at = () => s.foe ? spot(s.foe) : s.box ? {x: s.box.x + s.box.w / 2, y: s.box.y + s.box.h, h: s.box.h} : {x: W / 2, y: PH / 2, h: 60}, tier = !p ? 0 : dbl || r.streak >= 7 ? 3 : r.streak >= 5 ? 2 : r.streak >= 3 ? 1 : 0;
-  recoil = 1; if (tier && !soft) Show.strike(tier, at); else { blast(); fx.push({k: "ring", at, t: 0}); } r.foes.forEach(f => { if (s.foe && f !== s.foe) f.out = true; });
+  const gn = gunNow(), G = SHOTS[gn]; recoil = 1; if (gn) fire(gn, at); if (tier && !soft) Show.strike(tier, at); if (gn && !soft) Show.sfx("g" + gn); else if (!tier || soft) { blast(); if (!gn) fx.push({k: "ring", at, t: 0}); } r.foes.forEach(f => { if (s.foe && f !== s.foe) f.out = true; });
   setTimeout(live(r, () => {
-    const q = at(), y = q.y - q.h / 2, f = s.foe; burst(q.x, y, 24); KAKit.sfx(p ? "ding" : "pop"); if (r.boss) { r.boss.hp--; r.boss.hurt = 1; }
+    const q = at(), y = q.y - q.h / 2, f = s.foe; burst(q.x, y, 24); if (G) { Show.burst(q.x, y, 26, G.col, 300); if (G.boom && !soft) Show.boom(q.x, y); } KAKit.sfx(p ? "ding" : "pop"); if (r.boss) { r.boss.hp--; r.boss.hurt = 1; }
     if (p) { Show.text("+" + (dbl ? p * 2 + " ×2" : p), q.x, Math.max(60, y)); if (r.streak > 1) Show.text("連勝 " + r.streak + "!", W / 2, PH * .74, "#ff922b"); if (dbl) Show.coins(q.x, y, 30); if (!soft) { shake = Math.max(shake, .3 + tier * .2); if (dbl) Show.sfx("coins"); } }
-    if (!f) return void (p && !soft && Show.boom(q.x, y)); f.dead = .001; f.die = p ? Object.keys(ENDS)[Math.random() * 5 | 0] : "squash";
+    if (!f) return void (p && !soft && Show.boom(q.x, y)); f.dead = .001; f.die = p ? G && Math.random() < .65 ? G.end : Object.keys(ENDS)[Math.random() * 5 | 0] : "squash";
     if (p) { Show.sfx({pop: "balloon", spin: "boing", fly: "fly", freeze: "ice", squash: "boom"}[f.die]); if (f.die === "squash") Show.boom(q.x, y); }
     setTimeout(live(r, () => { if (f.die === "pop") Show.burst(q.x, y, 44, Show.PARTY, 420); if (f.die === "freeze") Show.shards(q.x, y, q.h * .6); if (f.die === "fly") Show.burst(q.x, 30, 14, ["#fff", "#ffd43b"], 160, .6); }), ENDS[f.die] * 850);
   }), 260);
@@ -230,7 +256,7 @@ async function start(L, selected = mode()) {
   $("bar").hidden = $("prog").hidden = false; theme = L; maze(L); size(); const r = run = {L, mode: selected, bank, pts: 0, base: 0, streak: 0, said: 0, power: 0, asked: 0, missed: [], foes: [], step: 0, boss: null, card: null, q: null, found: [], chest: null, dots: []};
   $("face").innerHTML = `<img src="art/f-${kid}.webp" alt="">`; $("nm").textContent = NAME[kid]; $("nm").style.background = BADGE[kid]; $("say").hidden = true; msg(bi("出ㄔㄨ發ㄈㄚ！", "Let's go!")); hud(); Show.clear(); Show.load(Object.keys(LINES).filter(k => k[0] !== "b" || k.length > 2 || k === "b" + L)); Show.sfx("power"); Show.call("start");
   if (S.show === "sym") S.items.forEach(it => clip(sound(it))); else bank.forEach((it, i) => setTimeout(live(r, () => clip(sound(it))), i * 60)); // load the recordings now
-  [0, 1, 2].forEach(n => clip(sound(TREASURES[L * 3 + n]))); r.boxes = mix(["treas", mix(["treas", "coin"])[0], mix(["empty", "mimic"])[0]]);
+  [0, 1, 2].forEach(n => clip(sound(TREASURES[L * 3 + n]))); const more = GUNS.length > guns().length; r.boxes = mix([more && (guns().length < 2 || Math.random() < .75) ? "gun" : "treas", mix(["treas", "coin"])[0], mix(["empty", "mimic"])[0]]); gunButton();
   const timed = new Set(mix([1, 2, 3, 4, 5, 6]).slice(0, P.timed)); let line = [], forkNo = 0; const stops = mix([1, 2, 3, 4, 5, 6]), gold = stops.find(i => !timed.has(i)), sur = {[gold]: "gold"}; mix(["boo", "gift", "storm"]).slice(0, 2).forEach((x, i) => { sur[stops.filter(z => z !== gold)[i]] = x; }); while (line.length < FIGHTS) line = line.concat(mix(P.foes));
   // each stop: (a fork with a treasure on one side) -> face the next corridor -> a monster -> walk on
   for (let i = 0; i < FIGHTS; i++) {
@@ -305,13 +331,18 @@ async function chest(n) {
   }
   Show.flash("#ffd43b", .5); Show.boom(W / 2, PH * .6); Show.coins(W / 2, PH * .6, 46); Show.sfx("boom"); Show.sfx("coins"); shake = .5;
   if (what === "coin") { r.pts += 3; hud(); Show.text("+3 ★", W / 2, PH * .4); msg(bi("金ㄐㄧㄣ幣ㄅㄧˋ！", "Coins! +3")); await Show.call("coin", "gold"); return void await wait(500); }
+  if (what === "gun") { // a new cannon, ready to fire at once; it stays in the collection
+    const have = guns(), id = mix(GUNS.map((_, i) => i).filter(i => !have.includes(i)))[0], G = GUNS[id]; V2().gs = have.slice(1).concat(id); useGun(id); await load(gunArt(id)); if (off()) return; clip(sound(G)); await Show.call("newgun", "gold"); if (off()) return;
+    KAKit.sfx("win"); Show.cannons(40); r.prize = {pic: gunArt(id), t: 0}; r.card = {it: G, p: 1, low: 1}; msg(bi("新ㄒㄧㄣ大ㄉㄚˋ砲ㄆㄠˋ！", "Round button: change")); speak([G]); await wait(2500); if (off()) return; r.prize = r.card = null; r.foes = []; Show.sfx("g" + id); recoil = 1; fire(id, () => ({x: W / 2, y: PH * .45, h: 90})); return void await wait(700);
+  }
   await Show.call("treas", "gold"); if (off()) return; const tr = V2().tr, own = [0, 1, 2].map(k => r.L * 3 + k), id = own.find(k => !tr.includes(k) && !r.found.includes(k)) ?? own.find(k => !r.found.includes(k)) ?? own[n], T = TREASURES[id], isNew = !tr.includes(id); if (isNew) tr.push(id); db.save(); r.found.push(id);
   KAKit.sfx("win"); r.prize = {id, t: 0}; r.card = {it: T, p: 1, low: 1}; burst(W / 2, PH * .5, 36); msg(isNew ? bi("新ㄒㄧㄣ的˙ㄉㄜ寶ㄅㄠˇ物ㄨˋ！", "New treasure!") : bi("寶ㄅㄠˇ物ㄨˋ！", "You have this one: +1 ★")); if (!isNew) r.pts++; speak([T]); await wait(2100);
 }
 const mimicJump = life => Show.pic(IMG.chest2, life, (k, w, h) => { const e = Math.min(1, k * 8), z = k > .72 ? (k - .72) / .28 : 0; return {x: w / 2 + Math.sin(k * 30) * 9 + z * z * w * .9, y: h * (.62 - .2 * e) - Math.abs(Math.sin(k * 20)) * h * .05, s: Math.min(h * .55, w * .85) * (.3 + .7 * e) * (1 - z * .5), a: 1, r: Math.sin(k * 26) * .13}; });
 function hud() { const r = run; $("pts").textContent = "★ " + r.pts; $("prog").innerHTML = Array.from({length: FIGHTS}, (_, i) => `<i class="${r.dots[i] || ""}"></i>`).join("") + `<i class="boss"></i>`; }
-function leave() { deaf(); Sym.close(); hush(); Show.cut(); Show.dark(0); Show.red(0); run = null; tween = null; fx = []; $("bar").hidden = $("prog").hidden = $("fork").hidden = $("dec").hidden = true; $("ui").hidden = false; size(); }
+function leave() { deaf(); Sym.close(); hush(); Show.cut(); Show.dark(0); Show.red(0); run = null; tween = null; fx = []; $("bar").hidden = $("prog").hidden = $("fork").hidden = $("dec").hidden = $("gb").hidden = true; $("ui").hidden = false; size(); }
 $("dy").innerHTML = `<span>${zh("打ㄉㄚˇ開ㄎㄞ")}</span><span class="en">Open</span>`; $("dn").innerHTML = `<span>${zh("不ㄅㄨˊ要ㄧㄠˋ")}</span><span class="en">No thanks</span>`;
+$("gb").onclick = () => { if (run) { KAKit.sfx("pop"); nextGun(); } };
 $("quit").onclick = () => { if (run) { leave(); Show.clear(); mapPage(); } };
 $("say").onclick = () => { const r = run, q = r && r.q; if (!q || q.lock) return; const n = q.items.filter(o => !o.done).map(o => o.it); if (q.tap) { q.hold = true; return void speak(n).then(live(r, () => { if (r.q === q) { q.hold = false; q.tapAt = performance.now() + 200; } })); } deaf(); q.hold = true; msg("…"); speak(n).then(live(r, () => { if (r.q === q && !q.lock) hear(q); })); };
 $("fl").onclick = $("dy").onclick = () => run && run.go && run.go(-1); $("fr").onclick = $("dn").onclick = () => run && run.go && run.go(1);
@@ -365,21 +396,23 @@ function frame(now) {
   cx.setTransform(D, 0, 0, D, 0, 0); if (shake > 0) { shake = Math.max(0, shake - dt * 3); if (!Show.calm) cx.translate(Math.sin(t * 60) * 7 * shake, Math.cos(t * 47) * 4 * shake); } world();
   if (r.spark && Math.random() < dt * 34) fx.push({k: "star", x: W / 2 + r.spark * W * .5, y: PH * (.4 + Math.random() * .35), vx: -r.spark * (60 + Math.random() * 190), vy: -30 + Math.random() * 60, g: 20, t: 0, c: ["#ffd43b", "#fff3bf", "#fab005"][Math.random() * 3 | 0], s: 4 + Math.random() * 8});
   const list = r.chest ? [r.chest] : r.foes; if (r.boss && r.L === 9) r.boss.pic = r.boss.hit > .1 ? "b-ogre2" : "b-ogre"; creatures(list, t); gun(t, dt); signsNow(t); effects(dt); if (r.streak >= 3 && Math.random() < dt * 26) Show.burst(W / 2 + Math.random() * 40, PH - Math.min(PH * .36, W * .42, 250) * .7, 2, r.streak >= 5 ? ["#74c0fc", "#fff"] : ["#ff922b", "#ffd43b"], 110, .6, -200); if (r.q && r.q.gold && !r.q.lock && Math.random() < dt * 16) { const f = r.foes[Math.random() * r.foes.length | 0], z = f && spot(f); if (z) Show.burst(z.x + (Math.random() - .5) * z.w, z.y - Math.random() * z.h, 2, Show.GOLD, 60, .7, -60); } if (r.boss && !r.boss.dead) { const w = Math.min(W * .46, 360), x = (W - w) / 2, y = PH < 320 ? 44 : 50; box(x, y, w, 14, "#0009", "#fff"); cx.fillStyle = "#e03131"; cx.fillRect(x + 3, y + 3, (w - 6) * Math.max(0, r.boss.hp) / r.boss.max, 8); }
-  if (r.prize) { const p = r.prize, im = IMG["tr" + p.id]; p.t += dt; const e = Math.min(1, p.t * 1.8), s = Math.min(PH * .34, W * .4, 210) * (e < 1 ? e * (1.7 - .7 * e) : 1), x = W / 2, y = PH * (.52 - .2 * e); cx.save(); cx.translate(x, y); cx.rotate(t * .5); for (let i = 0; i < 10; i++) { cx.rotate(Math.PI / 5); cx.fillStyle = "#ffe06688"; cx.beginPath(); cx.moveTo(0, 0); cx.lineTo(s * .95, -s * .13); cx.lineTo(s * .95, s * .13); cx.fill(); } cx.restore(); if (im && im.width) cx.drawImage(im, x - s / 2, y - s / 2 + Math.sin(t * 3) * 5, s, s * im.height / im.width); }
+  if (r.prize) { const p = r.prize, im = IMG[p.pic || "tr" + p.id]; p.t += dt; const e = Math.min(1, p.t * 1.8), s = Math.min(PH * .34, W * .4, 210) * (e < 1 ? e * (1.7 - .7 * e) : 1), x = W / 2, y = PH * (.52 - .2 * e); cx.save(); cx.translate(x, y); cx.rotate(t * .5); for (let i = 0; i < 10; i++) { cx.rotate(Math.PI / 5); cx.fillStyle = "#ffe06688"; cx.beginPath(); cx.moveTo(0, 0); cx.lineTo(s * .95, -s * .13); cx.lineTo(s * .95, s * .13); cx.fill(); } cx.restore(); if (im && im.width) cx.drawImage(im, x - s / 2, y - s / 2 + Math.sin(t * 3) * 5, s, s * im.height / im.width); }
   if (r.card) answerCard(r.card); mini();
 }
 function gun(t, dt) {
-  recoil = Math.max(0, recoil - dt * 3.2); const im = IMG.mega, s = Math.min(PH * .36, W * .42, 250), x = W / 2 + s * .3 + Math.sin(t * 1.6) * 5 + cam.bob * 9, y = PH - s * .34 + recoil * s * .16 + Math.abs(cam.bob) * 6; if (!im || !im.width) return;
+  recoil = Math.max(0, recoil - dt * 3.2); const im = IMG[gunArt(gunNow())], s = Math.min(PH * .36, W * .42, 250), x = W / 2 + s * .3 + Math.sin(t * 1.6) * 5 + cam.bob * 9, y = PH - s * .34 + recoil * s * .16 + Math.abs(cam.bob) * 6; if (!im || !im.width) return;
   cx.save(); cx.translate(x, y); cx.rotate(.22); cx.scale(-1 - recoil * .1, 1 + recoil * .1); cx.drawImage(im, -s / 2, -s / 2, s, s); cx.restore();
+  if (gunName) { gunName.t += dt; if (gunName.t > 1.4) gunName = null; else { const G = GUNS[gunName.i], f = Math.min(30, W / (G[0].length * 2.2)); cx.globalAlpha = Math.min(1, (1.4 - gunName.t) * 3); const w = G[0].length * f * 1.55 + 24, h = f * 1.7, X = (W - w) / 2, Y = PH - h - 6; box(X, Y, w, h, "#fffdf0", "#f76707"); [...G[0]].forEach((c, i) => { const q = W / 2 + (i - (G[0].length - 1) / 2) * f * 1.55 - f * .22; cx.fillStyle = "#111"; cx.textAlign = "center"; cx.textBaseline = "middle"; cx.font = `800 ${f}px ${FONT}`; cx.fillText(c, q, Y + h / 2); drawZy(G[1].split(" ")[i], q + f * .76, Y + h / 2, f * .3); }); cx.globalAlpha = 1; } }
 }
 function effects(dt) {
   const gy = PH - Math.min(PH * .36, W * .42, 250) * .62;
-  fx = fx.filter(p => { p.t += dt; if (p.k === "ring") { const k = p.t / .3; if (k > 1) return false; const s = p.at(); for (let i = 0; i < 3; i++) { const q = k - i * .13; if (q < 0) continue; cx.beginPath(); cx.ellipse(W / 2 + (s.x - W / 2) * q, gy + (s.y - s.h / 2 - gy) * q, 46 - 22 * q, 24 - 10 * q, 0, 0, 7); cx.lineWidth = 9 - i * 2; cx.strokeStyle = ["#fff", "#ffd43b", "#ff922b"][i]; cx.stroke(); } return true; }
-    if (p.t > .9) return false; p.vy += (p.g || 520) * dt; p.x += p.vx * dt; p.y += p.vy * dt; cx.globalAlpha = 1 - p.t / .9; cx.fillStyle = p.c; cx.beginPath(); for (let i = 0; i < 10; i++) { const a = i * Math.PI / 5 + p.t * 5, q = i % 2 ? p.s * .45 : p.s; cx.lineTo(p.x + Math.cos(a) * q, p.y + Math.sin(a) * q); } cx.fill(); cx.globalAlpha = 1; return true; });
+  const now = fx; fx = []; const keep = now.filter(p => { p.t += dt; if (p.k === "ammo") return ammo(p); if (p.k === "beam") return beam(p); if (p.k === "puff") { const k = p.t / .8; if (k >= 1) return false; cx.globalAlpha = .5 * (1 - k); cx.fillStyle = p.c || "#94d82d"; cx.beginPath(); cx.arc(p.x + Math.sin(p.t * 7) * 5, p.y - p.t * 60, p.s * (1 + k * 1.4), 0, 7); cx.fill(); cx.globalAlpha = 1; return true; }
+    if (p.k === "ring") { const k = p.t / .3; if (k > 1) return false; const s = p.at(); for (let i = 0; i < 3; i++) { const q = k - i * .13; if (q < 0) continue; cx.beginPath(); cx.ellipse(W / 2 + (s.x - W / 2) * q, gy + (s.y - s.h / 2 - gy) * q, 46 - 22 * q, 24 - 10 * q, 0, 0, 7); cx.lineWidth = 9 - i * 2; cx.strokeStyle = ["#fff", "#ffd43b", "#ff922b"][i]; cx.stroke(); } return true; }
+    if (p.t > .9) return false; p.vy += (p.g || 520) * dt; p.x += p.vx * dt; p.y += p.vy * dt; cx.globalAlpha = 1 - p.t / .9; cx.fillStyle = p.c; cx.beginPath(); for (let i = 0; i < 10; i++) { const a = i * Math.PI / 5 + p.t * 5, q = i % 2 ? p.s * .45 : p.s; cx.lineTo(p.x + Math.cos(a) * q, p.y + Math.sin(a) * q); } cx.fill(); cx.globalAlpha = 1; return true; }); fx = keep.concat(fx);
 }
 const hitSign = s => { const q = run.q; if (q.hold || q.lock || performance.now() < (q.tapAt || 0)) return; q.tapAt = performance.now() + 400; if (s.ok) right(q, s, s.text); else wrong(q, s.text, s); };
 cv.addEventListener("pointerdown", e => { const r = run, q = r && r.q; if (!q || !q.tap || q.lock || q.hold) return; const x = e.clientX, y = e.clientY, inn = b => b && x > b.x - 8 && x < b.x + b.w + 8 && y > b.y - 8 && y < b.y + b.h + 8, can = q.signs.filter(s => !s.out && !s.done), s = can.find(s => inn(s.box)) || can.find(s => inn(s.hit)); if (s) hitSign(s); });
-addEventListener("keydown", e => { const r = run; if (!r) return; if (r.go && e.key === "ArrowLeft") return r.go(-1); if (r.go && e.key === "ArrowRight") return r.go(1); const q = r.q, s = q && q.tap && !q.lock && q.signs[+e.key - 1]; if (s && !s.out && !s.done) hitSign(s); });
+addEventListener("keydown", e => { const r = run; if (!r) return; if (e.key === "g" && guns().length > 1) return nextGun(); if (r.go && e.key === "ArrowLeft") return r.go(-1); if (r.go && e.key === "ArrowRight") return r.go(1); const q = r.q, s = q && q.tap && !q.lock && q.signs[+e.key - 1]; if (s && !s.out && !s.done) hitSign(s); });
 
 /* ---------- sound ---------- */
 function blast() { const a = KAKit.ac(); if (!a || KAKit.muted()) return; const t = a.currentTime, o = a.createOscillator(), g = a.createGain(); o.type = "sawtooth"; o.frequency.setValueAtTime(900, t); o.frequency.exponentialRampToValueAtTime(90, t + .28); g.gain.setValueAtTime(.18, t); g.gain.exponentialRampToValueAtTime(.001, t + .3); o.connect(g).connect(a.destination); o.start(t); o.stop(t + .32); }
@@ -410,9 +443,14 @@ function home() {
 function mapPage() { Show.cut();
   const st = V2().st, tr = V2().tr; music(true);
   page("map", `<div class="grid ten">${LEVELS.map((m, i) => `<button class="ms" data-i="${i}"><b class="no">${i + 1}</b><img src="art/b-${PLAN[i].boss}.webp" alt=""><span class="zt">${zh(m.zh)}</span><span class="en">${m.en}</span><span class="ln">${(mode() === "say" && !canSpeak(i) ? "⚠ " : "") + stars(m.show === "sym" ? Math.max(st[i + ":tap"] || 0, st[i + ":say"] || 0) : st[i + ":" + mode()] || 0)}<span class="tc">◆${[0, 1, 2].filter(k => tr.includes(i * 3 + k)).length}/3</span></span></button>`).join("")}</div>
-  <div class="row"><button class="b sm md${mode() === "say" ? " on" : ""}" data-m="say">${bi("用ㄩㄥˋ說ㄕㄨㄛ的˙ㄉㄜ", "Say it")}</button><button class="b sm md${mode() === "tap" ? " on" : ""}" data-m="tap">${bi("用ㄩㄥˋ點ㄉㄧㄢˇ的˙ㄉㄜ", "Listen, tap")}</button><button class="b sm" id="tb">${bi("寶ㄅㄠˇ物ㄨˋ", `${tr.length}/30`)}</button><button class="b sm" id="bk">${bi("回ㄏㄨㄟˊ去ㄑㄩˋ", "Back")}</button></div>`,
-  {".ms": b => begin(+b.dataset.i), "#bk": home, "#tb": shelf, ".md": b => { if (b.dataset.m === "say" && !Ear.can && !Sym.can) return micDoor(-1, Ear.home ? "home" : "none"); db.mode = b.dataset.m; db.save(); mapPage(); }});
+  <div class="row"><button class="b sm md${mode() === "say" ? " on" : ""}" data-m="say">${bi("用ㄩㄥˋ說ㄕㄨㄛ的˙ㄉㄜ", "Say it")}</button><button class="b sm md${mode() === "tap" ? " on" : ""}" data-m="tap">${bi("用ㄩㄥˋ點ㄉㄧㄢˇ的˙ㄉㄜ", "Listen, tap")}</button><button class="b sm" id="tb">${bi("寶ㄅㄠˇ物ㄨˋ", `${tr.length}/30`)}</button><button class="b sm" id="gk">${bi("大ㄉㄚˋ砲ㄆㄠˋ", `${guns().length}/${GUNS.length}`)}</button><button class="b sm" id="bk">${bi("回ㄏㄨㄟˊ去ㄑㄩˋ", "Back")}</button></div>`,
+  {".ms": b => begin(+b.dataset.i), "#bk": home, "#tb": shelf, "#gk": rack, ".md": b => { if (b.dataset.m === "say" && !Ear.can && !Sym.can) return micDoor(-1, Ear.home ? "home" : "none"); db.mode = b.dataset.m; db.save(); mapPage(); }});
 }
+function rack() { // the cannons found so far; tap one to use it and hear its name
+  const own = guns(); page("rack", `<h2>${bi("我ㄨㄛˇ的˙ㄉㄜ大ㄉㄚˋ砲ㄆㄠˋ", `My cannons: ${own.length} / ${GUNS.length}`)}</h2><div class="grid rack">${GUNS.map((G, i) => own.includes(i) ? `<button class="tr${i === gunNow() ? " on" : ""}" data-i="${i}" aria-label="${G[2]}"><img src="art/${gunArt(i)}.webp" alt=""></button>` : `<div class="tr no">?</div>`).join("")}</div><div id="tn" class="note">${wordLine(GUNS[gunNow()])}</div><div class="row" style="margin-top:8px"><button class="b" id="mp">${bi("地ㄉㄧˋ圖ㄊㄨˊ", "Map")}</button></div>`,
+  {"button.tr": b => { const i = +b.dataset.i; music(false); useGun(i); $("ui").querySelectorAll("button.tr").forEach(x => x.classList.toggle("on", x === b)); $("tn").innerHTML = wordLine(GUNS[i]); if (i) Show.sfx("g" + i); else blast(); setTimeout(() => { if (scr === "rack" && gunNow() === i) speak([GUNS[i]]); }, 450); }, "#mp": () => { hush(); mapPage(); }});
+}
+const wordLine = T => `<span style="font-size:24px">${wordZ(T)}</span> ${T[2]}`;
 function shelf() { // every treasure found so far; tap one to hear its name
   const tr = V2().tr; page("shelf", `<h2>${bi("我ㄨㄛˇ的˙ㄉㄜ寶ㄅㄠˇ物ㄨˋ", `My treasures: ${tr.length} / 30`)}</h2><div class="grid tre">${TREASURES.map((T, i) => tr.includes(i) ? `<button class="tr" data-i="${i}" aria-label="${T[2]}"><img src="art/tr${i}.webp" alt=""></button>` : `<div class="tr no">?</div>`).join("")}</div><div id="tn" class="note">${tr.length ? "Tap a treasure to hear its name." : "Find them in the mazes: follow the gold sparkles."}</div><div class="row" style="margin-top:8px"><button class="b" id="mp">${bi("地ㄉㄧˋ圖ㄊㄨˊ", "Map")}</button></div>`,
   {"button.tr": b => { const T = TREASURES[+b.dataset.i]; music(false); $("tn").innerHTML = `<span style="font-size:24px">${wordZ(T)}</span> ${T[2]}`; speak([T]); }, "#mp": () => { hush(); mapPage(); }});
@@ -494,10 +532,10 @@ function result(r, s, max) {
 }
 
 /* ---------- go ---------- */
-(async () => { size(); home(); load("mic"); theme = clamp(db.lv | 0, 0, 9); maze(theme); await loadLevel(theme); requestAnimationFrame(frame); })();
+(async () => { size(); home(); load("mic"); theme = clamp(db.lv | 0, 0, 9); maze(theme); await loadLevel(theme); requestAnimationFrame(frame); loadGuns(); })();
 window.__test = {
   state: () => run ? {screen: "play", L: run.L, step: run.dots.length, fork: !!run.go && !$("fork").hidden, dec: !!run.go && !$("dec").hidden, box: run.box, spark: run.spark || 0, q: run.q && {kind: run.q.kind, tap: run.q.tap, tryNo: run.q.tryNo, lock: run.q.lock, hold: run.q.hold, sec: run.q.sec, left: run.q.items.filter(o => !o.done).map(o => o.it[0]), signs: run.q.signs.map(s => s.text)}, pts: run.pts, boss: run.boss && run.boss.hp, streak: run.streak, talking: Show.talking, ear: Ear.on || Sym.on} : {screen: scr},
   solve: () => { const q = run && run.q; if (q && !q.lock) { const s = q.signs.find(s => s.ok && !s.done); if (s) right(q, s, "test"); } }, miss: () => { const q = run && run.q; if (q && !q.lock) { const s = q.tap && q.signs.find(s => !s.ok && !s.out); wrong(q, s ? s.text : "測試", s || undefined); } },
-  go: () => run && run.go && run.go(run.spark), start, page: n => ({home, map: mapPage, shelf, mic: () => micDoor(0, "home")})[n]()
+  go: () => run && run.go && run.go(run.spark), start, page: n => ({home, map: mapPage, shelf, rack, mic: () => micDoor(0, "home")})[n]()
 };
 

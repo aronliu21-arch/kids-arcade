@@ -3,6 +3,11 @@
 Format: `YYYY-MM-DD | AI | game (folder) | version | what changed | tested how`
 Entries before 2026-12-08 are a rough reconstruction from Claude chat summaries; the current versions are in GAMES.md and the exact history is in `git log`.
 
+## 2026-12-26 · Voice Blaster v2.6 · Arcade menu v2.13 · Claude
+- Treasure boxes can hold a new cannon: 11 to find (water gun, banana, bubble, pizza, snowball, rocket, soccer, chick, smelly sock, rainbow, poop). Each has its own picture, flying things, splash and sound, and a spoken Chinese name with zhuyin. All cannons are equally strong; score, timers and monster health do not change.
+- Found cannons stay with that kid. Switch at any moment with the round button beside the cannon (or the G key), or on the new 大砲 page from the map. The first run with no extra cannon always has one box with a cannon; later about 3 runs in 4 do. One of the three boxes is still empty or a chest monster.
+- Headless Chrome: Levels 1, 2, 3, 4, 7, 8 and 10 played to the end while switching cannons every moment; all 11 shots looked at frame by frame; map, cannon page, switching and finding fit at all four sizes; no page errors. Not tested: real iPhone, sounds by ear.
+
 ## 2026-12-26 · Dino Zhuyin Eggs v1.10 · ChatGPT
 - Opening 去孵蛋 button no longer awaits an audio promise, which could remain pending for 14 seconds. Explicit navigation synchronously opens map and cancels obsolete narration via wipe; duplicate taps ignored. Shortened intro prompt. Added deterministic hung-narration latency regression to Dino's hosted Playwright scenario. JS syntax and mocked synchronous navigation across four sizes passed; hosted run pending.
 

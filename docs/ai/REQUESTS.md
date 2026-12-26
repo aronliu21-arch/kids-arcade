@@ -319,3 +319,4 @@ Append one line per request: `date | AI | game | request | outcome/version`. Dat
 - 2026-12-26 | ChatGPT | Whole arcade | Automatic Playwright when the parent says test play; no Terminal scripts or report uploads | GitHub-hosted QA runner and disposable request branch workflow.
 
 - 2026-12-26 | ChatGPT | Dino Zhuyin Eggs | 去孵蛋 took about 10 seconds to react | v1.10 immediate explicit navigation.
+- 2026-12-26 | Claude | Voice Blaster | Some treasures are new cannons or other fun things that shoot; change any time; same power | v2.6

@@ -74,3 +74,4 @@ If a game is claimed by another AI today, do something else or ask the user. Two
 - Dino Zhuyin Eggs v1.9: physical iPhone Home Screen hatch, result roaming, prompt audibility and exact timing still require human QA; automated modeled gestures passed. v1.8 opening retained.
 
 - Dino Zhuyin Eggs v1.10: recheck iPhone Home Screen immediate 去孵蛋 and map prompt audibility; old speech now intentionally cancels upon explicit navigation. Hosted QA includes stalled narration regression.
+- Voice Blaster v2.6: parent to check on the iPhone that the cannon sounds are fun, that the round cannon button is easy to reach, and that the poop and sock cannons are welcome.
