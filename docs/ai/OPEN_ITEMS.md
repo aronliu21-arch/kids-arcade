@@ -5,8 +5,6 @@ Format: `YYYY-MM-DD | AI | game folder | what | expected done`
 
 If a game is claimed by another AI today, do something else or ask the user. Two AIs editing the same game at the same time is the main cause of lost work.
 
-2026-12-26 | ChatGPT | games/lab/dino-zhuyin/ | spoken picture choices and synchronized highlight | today
-
 ## Open questions for the parent
 - Wand Academy: Theo's design (round glasses, dark hair) resembles a well-known fictional wizard. Keep, or change glasses/hair? Undecided as of 2026-12-04.
 - Anti-guessing speed gate: only in Lumi for now; the parent has not asked for it in other games.
@@ -66,3 +64,5 @@ If a game is claimed by another AI today, do something else or ask the user. Two
 - Voice Blaster v2.5: real iPhone test pending for enrollment confirmation/back/review, Say-mode Safari word recognition, Home Screen explicit fallback, wrong-tap penalty, enemy pacing, and new 鱷魚 pronunciation by ear. No offline whole-word recognition model exists; current word SR still requires supported browser service. Strict full-37 enrollment margin is provisional and may require tuning for children. Headless browser unavailable on the execution host; independent second-AI playtest pending.
 
 - Dino Zhuyin Eggs v1.5: parent to verify opening, rapid replay, screen-entry audio and parrot own-voice playback on Home Screen iPhone. Browser regression at four sizes and actual microphone allowed/denied still pending for this version.
+
+- Dino Zhuyin Eggs v1.6: verify real iPhone word recording audibility and exact highlight synchronization, repeat speaker and individual card tap. Existing v1.5 iOS/parrot and independent browser checks still pending.

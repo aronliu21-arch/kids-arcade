@@ -308,3 +308,5 @@ Append one line per request: `date | AI | game | request | outcome/version`. Dat
 | 2026-12-26 | Claude | Capybara Blossom Forest | Build them all; the kids test tomorrow | Built v1.20 |
 | 2026-12-26 | Claude | Capybara Blossom Forest | Build them all; the kids test tomorrow | Built v1.21 |
 | 2026-12-26 | ChatGPT | Voice Blaster | Validate and re-record 注音; keep 拼音 in Say mode; penalize random taps; fix 鱷魚; slow sudden enemy movement | v2.5: enrollment review, explicit voice fallback, tap penalty, remade clip, speed cap; real iPhone review pending |
+
+- 2026-12-26 | ChatGPT | Dino Zhuyin Eggs | Sound out and highlight each word option in the target-sound activity | v1.6.

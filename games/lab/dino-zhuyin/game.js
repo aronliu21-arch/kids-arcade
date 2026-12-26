@@ -21,7 +21,7 @@ const bi = (z, e) => zh(z) + `<span class="en">${e}</span>`;
 const buf = {}; let line = 0, src = null, muteTalk = false, audioJob = null, audioFinish = null;
 const load = n => buf[n] || (buf[n] = fetch("art/" + n + ".mp3?v=11", {cache: "force-cache"}).then(r => { if (!r.ok) throw 0; return r.arrayBuffer(); }).then(b => new Promise((y, n2) => KAKit.ac().decodeAudioData(b, y, n2))).catch(() => { delete buf[n]; return null; }));
 // Every audio wait has one owner. A cancellation settles the old wait immediately.
-function hush() { ++line; const finish = audioFinish; audioFinish = null; audioJob = null; KAVoice.stop(); if (src) { try { src.stop(); } catch (e) {} src = null; } if (finish) finish(false); }
+function hush() { ++line; stage.querySelectorAll(".word-speaking").forEach(e => e.classList.remove("word-speaking")); const finish = audioFinish; audioFinish = null; audioJob = null; KAVoice.stop(); if (src) { try { src.stop(); } catch (e) {} src = null; } if (finish) finish(false); }
 function waitAudio(tk, ms, start) {
   if (tk !== line) return Promise.resolve(false);
   return new Promise(resolve => {
@@ -31,18 +31,18 @@ function waitAudio(tk, ms, start) {
     if (start) try { start(end); } catch (e) { end(false); }
   });
 }
-function playBuffer(a, b, tk, rate = 1) {
+function playBuffer(a, b, tk, rate = 1, onPlay) {
   if (tk !== line || !a || !b) return Promise.resolve(false);
   return waitAudio(tk, b.duration * 1000 / rate + 300, end => {
     const node = a.createBufferSource(); src = node; node.buffer = b; node.playbackRate.value = rate; node.connect(a.destination);
-    node.onended = () => { if (src === node) src = null; end(true); }; node.start();
+    node.onended = () => { if (src === node) src = null; end(true); }; node.start(); if (onPlay) onPlay(true);
   });
 }
-async function clip(n, tk = line, rate = 1) {
+async function clip(n, tk = line, rate = 1, onPlay) {
   if (KAKit.muted()) return true;
   const b = await Promise.race([load(n), new Promise(r => setTimeout(() => r(null), 1500))]); if (tk !== line) return false;
   const a = await KAKit.acReady(); if (tk !== line || !b || !a) return false;
-  return playBuffer(a, b, tk, rate);
+  try { return await playBuffer(a, b, tk, rate, onPlay); } finally { if (onPlay && tk === line) onPlay(false); }
 }
 // Same replay taps coalesce while a prompt is playing, never queue or restart it.
 function talk(...parts) {
@@ -59,7 +59,7 @@ function talk(...parts) {
           const ok = await waitAudio(tk, 2500 + p.length * 350, end => KAVoice.say(p, {fastLocal: true, startTimeout: 700, onEnd: end}));
           if (!ok && tk === line) KAVoice.stop();
         }
-      } else await clip(p.s ? "s-" + SYM[p.s].id : p.y ? "y-" + p.y : "w-" + p.w, tk);
+      } else await clip(p.s ? "s-" + SYM[p.s].id : p.y ? "y-" + p.y : "w-" + p.w, tk, 1, p.onPlay);
     }
     return tk === line;
   })().finally(() => { if (audioJob === job) audioJob = null; });
@@ -229,11 +229,13 @@ function cave(s, done) {
   const cv = add("", `<svg viewBox="0 0 100 100" width="100%" height="100%"><path d="M2 100C0 50 18 4 50 4s50 46 48 96z" fill="#8a5a3c"/><path d="M10 100C8 58 24 14 50 13" fill="none" stroke="#a97450" stroke-width="5" stroke-linecap="round"/><path d="M22 100c-2-34 12-54 28-54s30 20 28 54z" fill="#3b2230"/></svg><div style="position:absolute;left:34%;top:9%;width:32%;height:32%;background:#fff;border-radius:22%;padding:3%">${sym(s, "#e8432e", 14)}</div>`, cx, cy, C); cv.onpointerdown = () => playSym(s);
   const yes = mix(SYM[s].yes).slice(0, 3), no = mix(SYM[s].no); let r = 0, items = [];
   function next() { items.forEach(e => e.remove()); items = []; const good = yes[r], opts = mix([good, no[r]]); let tryNo = 1, busy = false;
+    // Highlight the actual recording, not a fixed animation. Both choices look identical until spoken.
+    const spoken = e => ({w: e._w, onPlay: on => e.classList.toggle("word-speaking", on)});
     opts.forEach((o, i) => { const x = land ? W * .03 + Z * .55 + i * Z * 1.12 : W * (.27 + i * .46), y = land ? H * .58 : 66 + Z * .55, e = add("card pop", `<img src="art/${o}.webp" style="position:absolute;left:19%;top:5%;width:62%;height:62%"><div style="position:absolute;left:0;right:0;bottom:3%;text-align:center;font-size:${Z * .17}px;white-space:nowrap">${zh(WORDS[o][0])}<div class="en" style="line-height:1">${WORDS[o][1]}</div></div>`, x, y, Z); e._w = o; items.push(e);
-      drag(e, {start() { playWord(o); }, end() { if (busy) return; if (!near(e, cx, cy + C * .1, C * .6)) return goHome(e, x, y); const ok = o === good; track(s + " " + good, o, good, ok, tryNo, "zhuyin-word");
+      drag(e, {end() { if (busy) return; if (near(e, x, y, 16)) { goHome(e, x, y); talk(spoken(e)); return; } if (!near(e, cx, cy + C * .1, C * .6)) return goHome(e, x, y); const ok = o === good; track(s + " " + good, o, good, ok, tryNo, "zhuyin-word");
         if (ok) { busy = true; idleOff(); score(tryNo); KAKit.sfx("ding"); goHome(e, cx, cy + C * .24); e.style.transition = "translate .3s,scale .4s"; e.style.scale = .35; bits(cx, cy, 14, PARTY, 100); r++; reward([{w: good}, 80, {s}], r < yes.length ? next : done, 750); }
-        else { tryNo++; goHome(e, x, y); anim(cv, "no"); KAKit.sfx("buzz"); if (tryNo > 2) items.find(q => q._w === good).classList.add("glow"); talk({w: o}, 100, "裡面沒有", {s}, 150, () => anim(items.find(q => q._w === good), "hop"), {w: good}); } }}); });
-    ask(() => talk(...(r ? [150] : ["誰的名字裡,有這個聲音?"]), {s}, 200, () => anim(items[0], "hop"), {w: opts[0]}, 250, () => anim(items[1], "hop"), {w: opts[1]}), () => { const q = tryNo > 1 || r === 0 ? items.find(z => z._w === good) : items[0]; return tryNo > 1 || r === 0 ? [[q._x, q._y], [cx, cy + C * .2]] : [[q._x, q._y], [q._x, q._y - 12]]; }); T.solve = () => { if (!busy) fake(items.find(z => z._w === good), [cx, cy + C * .15]); }; }
+        else { tryNo++; goHome(e, x, y); anim(cv, "no"); KAKit.sfx("buzz"); if (tryNo > 2) items.find(q => q._w === good).classList.add("glow"); talk(spoken(e), 100, "裡面沒有", {s}, 150, spoken(items.find(q => q._w === good))); } }}); });
+    ask(() => talk(...(r ? [] : ["誰的名字裡,有這個聲音?"]), {s}, 150, spoken(items[0]), 180, spoken(items[1])), () => { const q = tryNo > 1 || r === 0 ? items.find(z => z._w === good) : items[0]; return tryNo > 1 || r === 0 ? [[q._x, q._y], [cx, cy + C * .2]] : [[q._x, q._y], [q._x, q._y - 12]]; }); T.solve = () => { if (!busy) fake(items.find(z => z._w === good), [cx, cy + C * .15]); }; }
   next();
 }
 
