@@ -300,3 +300,4 @@ Append one line per request: `date | AI | game | request | outcome/version`. Dat
 | 2026-12-26 | Claude | Capybara Blossom Forest | Add a chasing game where the two players catch something together | Built v1.14 |
 | 2026-12-26 | Claude | Capybara Blossom Forest | Build a treehouse together: both collect wood, flowers and lanterns, then decorate one shared house that is still there next time | Built v1.15 |
 | 2026-12-26 | Claude | Capybara Blossom Forest | Raise a baby capybara: one feeds it while the other rocks it to sleep, and it grows a little each day they play | Built v1.16 |
+| 2026-12-26 | Claude | Capybara Blossom Forest | Surprise gifts: hide a present for the other player to find next time | Built v1.17 |

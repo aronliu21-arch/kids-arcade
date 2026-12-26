@@ -127,3 +127,13 @@ html.zoomed,html.zoomed body,html.zoomed *{touch-action:auto!important}
 @media (max-width:640px){#hgrid{grid-template-columns:repeat(3,112px);gap:6px}#hgrid button{min-height:86px;font-size:16px}#hgrid small{font-size:11px}}
 @media (max-height:430px){#hbox{padding:6px}#htitle{margin:0 0 4px;font-size:16px}#hgrid{grid-template-columns:repeat(6,108px);gap:5px;margin-bottom:5px}#hgrid button{min-height:96px;font-size:15px}#hgrid small{font-size:11px}#hgrid .em{font-size:22px}}
 @media (max-width:520px){#bag{top:auto;bottom:262px;font-size:14px;gap:5px;padding:4px 8px}}
+/* gifts */
+#mgift{background:#fff3e0;border-radius:999px;min-height:48px;padding:0 14px;display:inline-flex;align-items:center;gap:5px;font-size:17px;vertical-align:top}#mgift .em{font-size:22px;font-style:normal}#mgift>span{display:flex;flex-direction:column;align-items:center}#mgift small{font-size:10px;font-weight:700}
+#gift{position:fixed;inset:0;background:#4a3a5a88;display:flex;align-items:center;justify-content:center;z-index:5}
+.gbox{background:#fff;border-radius:20px;padding:10px;text-align:center}.gt{margin:0 0 6px;font-size:19px;font-weight:800}.gt small{display:block;font-size:12px}
+.gg{display:grid;grid-template-columns:repeat(4,130px);gap:8px;margin-bottom:8px}.gg button{background:#fff3e0;border-radius:16px;min-height:88px;padding:4px;display:flex;flex-direction:column;align-items:center;justify-content:center;font-size:18px}.gg .em{font-style:normal;font-size:30px;line-height:1.15}.gg small{font-size:12px;font-weight:700}.gg .no{opacity:.45}
+.gw{display:flex;gap:8px;justify-content:center;margin-bottom:8px}.gw button{width:58px;height:52px;border-radius:14px;background:#efe9f5;font-size:26px;padding:0}.gw .on{outline:3px solid #ff6fb0;background:#ffd6ea}
+.gx{background:#ff8fc2;color:#fff;border-radius:999px;min-height:48px;padding:0 30px;font-size:18px;font-weight:800}
+@media (max-width:640px){.gg{grid-template-columns:repeat(4,84px);gap:6px}.gg button{font-size:15px}.gg small{font-size:10px}#mgift{padding:0 10px;font-size:15px}#mrow #mclose{padding:0 18px}}
+@media (max-height:430px){.gbox{padding:6px;display:grid;grid-template-columns:auto auto;gap:4px 14px;align-items:center}.gt{margin:0;font-size:15px}.gt small{font-size:10px}.gg{grid-column:1/-1;grid-template-columns:repeat(8,82px);gap:5px;margin:0}.gg button{min-height:86px;font-size:14px}.gg small{font-size:10px}.gw{margin:0}.gx{grid-column:1/-1;justify-self:center}.gt:first-child{grid-column:1/-1}}
+#home,#gift{z-index:8}

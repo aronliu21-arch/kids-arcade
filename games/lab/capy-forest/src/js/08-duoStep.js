@@ -3,7 +3,7 @@ function duoStep(dt,now){
  if(hs)hsStep(dt);
  seeA+=(seeT-seeA)*Math.min(1,dt*3.2);plank.rotation.z=seeA;
  if(wob>0){wob-=dt;body.rotation.z=wob>0?Math.sin(wob*34)*.2:0}
- if(NET.live&&st.started){sendT-=dt;if(sendT<=0){sendT=NET.relay?.25:.075;NET.send({t:"s",p:packPose(),f:{c:mem.color,o:orange.visible?1:0,w:KID,b:bushed?1:0,y:busy()||st.act?1:0,q:seat,r:riding?1:0,a:st.act&&st.act.id.indexOf("z_")===0?st.act.id:0,t:Math.round(st.t*100)/100}})}}
+ if(NET.live&&st.started){sendT-=dt;if(sendT<=0){sendT=NET.relay?.25:.075;NET.send({t:"s",p:packPose(),f:{c:mem.color,h:wearing(),o:orange.visible?1:0,w:KID,b:bushed?1:0,y:busy()||st.act?1:0,q:seat,r:riding?1:0,a:st.act&&st.act.id.indexOf("z_")===0?st.act.id:0,t:Math.round(st.t*100)/100}})}}
  if(!mate||!mate.to)return;var p=mate.p,q=mate.to,k=Math.min(1,dt*(NET.relay?5:13)),i;if(Math.hypot(p[0]-q[0],p[2]-q[2])>5)mate.p=p=q.slice();
  for(i=0;i<25;i++)p[i]+=(i===3?Math.atan2(Math.sin(q[3]-p[3]),Math.cos(q[3]-p[3])):q[i]-p[i])*k;
  mate.x=p[0];mate.y=p[1];mate.z=p[2];mate.h=p[3];

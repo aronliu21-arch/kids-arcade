@@ -74,7 +74,7 @@ function duoInit(){if(!window.CapyDuo||duoReady||!mate)return;duoReady=true;var 
 function duoMsg(m){if(m.duo){duoInit();if(duoReady)CapyDuo.receive(m);return}if(m.t==="tg"){tgGet(m);return}if(m.t==="s"){if(!Array.isArray(m.p)||m.p.length!==25||!m.p.every(function(v){return typeof v==="number"&&isFinite(v)&&Math.abs(v)<100}))return;
   if(!mate){if(!MT)MT=makeMate();mate=MT;mate.p=m.p.slice();mate.seat=0;mate.g.visible=true;$("cpanel").classList.add("hide");coopBtn();KAKit.sfx("win");st.meet=1}
   mate.to=m.p;var f=m.f||{};if(!mate.named||mate.who!==f.w){mate.named=1;label(f.w);if(st.meet){st.meet=0;say("朋友來了",NAMES[MT.who][0]==="朋友"?"Your friend is here!":NAMES[MT.who][0]+" is here!")}}
-  dye(f.c>=0&&f.c<COATS.length?f.c|0:0);duoInit();mate.orange.visible=!!f.o;mate.bush=!!f.b;mate.busy=!!f.y;mate.toy=f.a&&funOf(f.a)?f.a:null;mate.toyT=+f.t||0;mate.seat=f.q===1||f.q===-1?f.q:0;mate.riding=!!f.r;if(carrying&&!mate.riding&&(carrying+=1)>12)carrying=false;return}
+  dye(f.c>=0&&f.c<COATS.length?f.c|0:0);duoInit();mate.orange.visible=!!f.o;mate.hat=f.h|0;mate.bush=!!f.b;mate.busy=!!f.y;mate.toy=f.a&&funOf(f.a)?f.a:null;mate.toyT=+f.t||0;mate.seat=f.q===1||f.q===-1?f.q:0;mate.riding=!!f.r;if(carrying&&!mate.riding&&(carrying+=1)>12)carrying=false;return}
  if(!mate)return;
  if(worldMsg(m))return;
  if(m.t==="do"&&duoAct(m.id)){if(m.id==="d_splash"){wob=.9;slide1(700,300);for(var i=0;i<10;i++)puff("#8fd3f4",st.x,1.2,st.z,rnd(-1.5,1.5),rnd(.8,2),rnd(-1.5,1.5),.07,.8,6)}else if(!busy()&&!st.act)duoStart(m.id,false)}
