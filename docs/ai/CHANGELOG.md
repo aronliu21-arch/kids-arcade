@@ -3,6 +3,11 @@
 Format: `YYYY-MM-DD | AI | game (folder) | version | what changed | tested how`
 Entries before 2026-12-08 are a rough reconstruction from Claude chat summaries; the current versions are in GAMES.md and the exact history is in `git log`.
 
+## 2026-12-26 · Whole arcade · Automated Playwright QA · ChatGPT
+- Added GitHub Actions on Ubuntu 24.04 with pinned Playwright/Chromium, four required viewport sizes, isolated tester, asset/JS checks, screenshots and Markdown/JSON reports. Disposable QA request branches enable AI-triggered tests and retrieval with no Terminal/report upload.
+- Dino Zhuyin v1.8 dedicated interaction regression (intro drag, rapid replay and map, first egg, hatch gestures, reload persistence): hosted run 52006163527 passed all 60 checks. Generic games get smoke/supporting game hooks until custom scenarios are added. Physical iOS, listening, microphone and offline caching are outside current test scope. No gameplay/menu version changes or registry changes.
+
+
 ## 2026-12-26 · Dino Zhuyin Eggs v1.9 · ChatGPT
 - Preserve v1.8 opening movement and robust stage-owned egg gesture. Hatch completes directly into one interactive celebration (no 2.6-second reward timer cutting voice). Cracks use immediate SFX, not competing speech. Prompt starts with concise instruction, not a preceding symbol clip. Result supports dragging/tapping the dinosaur in a bounded play space; symbol follows. No automatic departure; clear spoken and visual next-egg/train/home action, replay and gesture hint. Dino taps and tip taps do not interrupt active narration.
 - Syntax + mocked gesture/scene tests at four stage sizes: four taps/swipes, exactly-once completion, movement, prompt continuity and next action passed. Physical iPhone and real sound still pending.
