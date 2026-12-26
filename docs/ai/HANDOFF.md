@@ -6,12 +6,12 @@
 - v1.2: realistic pass done (soft shadows, textures, layered fur, blur, blossom trees and bushes, rippling spring).
 - v1.3: visitors (capybara, pig, 2 ducks, turtle; no names) with five interactions; 31 daily tasks; bunny removed.
 - v1.4: capybara sculpted in Blender (capy-model.js; source in the Mac Downloads/capy-models folder).
-- Running request list (NOT started; wait for "go"): Blender models for pig, ducks, turtle; later cherry trees and rocks.
+- Running request list (NOT started; wait for "go"): stairs to the treehouse cannot be climbed by walking (only via the small Bridge button near the foot): walking or tapping onto the stairs should climb, and walking back should go down; Blender models for pig, ducks, turtle; later cherry trees and rocks.
 - Next: parent tries it on the iPad (speed matters). Possible later: sculpted 3D capybara (Blender on the Mac or Meshy).
 - Not tested: real touch, sound, voice, iPad speed. The hamster game never loads in the cloud browser; use the parent's screen recording.
 - Traps: stop the draw loop in headless tests (__test.pause, __test.run).
 
-Saved 2026-12-24 18:51 PST
+Saved 2026-12-25 16:27 PST
 
 ## Nora's Magic Town — games/lab/magic-town/ — v1.10 (2026-12-24)
 - Nora designs it; on her page (Game Development shelf) and in Tester. src/ + build.py (never edit index.html by hand).
