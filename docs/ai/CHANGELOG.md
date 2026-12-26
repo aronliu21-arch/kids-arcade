@@ -3,6 +3,10 @@
 Format: `YYYY-MM-DD | AI | game (folder) | version | what changed | tested how`
 Entries before 2026-12-08 are a rough reconstruction from Claude chat summaries; the current versions are in GAMES.md and the exact history is in `git log`.
 
+## 2026-12-26 · Local Arcade Playtester v1.0 · ChatGPT
+- Added reusable Mac Python Playwright QA runner under `tools/arcade-playtester/`. Four viewport opening-screen smoke checks, console/network diagnostics, local report and screenshots, and Voice Blaster v2.5 keyboard/touch-navigation score, guessing and Say-entry assertions. Isolated tester contexts; capture and non-read HTTP methods blocked; no report uploads. No game files modified.
+- Python compile and pure self-test passed; verified report saved even when Chrome cannot launch. Live browser not available in authoring environment; first Mac run pending. Physical iPhone, pronunciation, microphone recognition, and actual enemy speed untested.
+
 ## 2026-12-26 · Dino Zhuyin Eggs v1.6 · ChatGPT
 - Cave word choices: automatically pronounce both shuffled choices in order and highlight each card for its recorded voice playback. Tap a card to replay it; speaker repeats the question and both choices. Dragging stays enabled; no extra waiting gate. Recording cancellation clears highlights. No asset or parrot changes.
 - Tests: JS syntax and mocked Web Audio start/end, rapid replay coalescing and cancellation passed. Browser/iPhone listening and four viewport checks pending (Chromium binary absent on execution host).

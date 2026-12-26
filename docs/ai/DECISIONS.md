@@ -3,6 +3,7 @@
 Add a dated line under the right game when the user decides something. Do not file your own guesses. Newest first inside each section is fine.
 
 ## Whole arcade
+- 2026-12-26: Parent approved a reusable local automated playtester for Kids Arcade, beginning with Voice Blaster. Keep QA reports local unless deliberately shared; do not change game files for the tool.
 - 2026-12-10: Google Drive is the master game asset library; check reusable assets before generating new artwork, organize by game/category/style/version, preserve originals, save game-ready copies separately and maintain the asset catalog.
 - Games and arcade live on GitHub Pages in this repo; every game update goes here, never to old claude.ai artifact copies.
 - Menu: newest games on top; kids can favorite games; each kid's games are grouped by category.
