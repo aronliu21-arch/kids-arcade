@@ -100,3 +100,4 @@ body.duo-on #hand{display:none!important}
 @media (max-height:430px){#hint{max-width:calc(100vw - 212px);gap:5px}#hint button{padding:2px 10px;font-size:16px;min-height:48px;gap:3px}#bar .em{font-size:16px}#bar button{font-size:14px}#hint .em{font-size:17px}.mz .em{font-size:15px}#hand{font-size:46px}#bJump .em{display:none}#grid .em{font-size:13px}}
 @media (max-width:520px){#bar .em{font-size:18px}#bar button{font-size:15px}#hint .em{font-size:18px}#hint button{gap:3px}.mz .em{font-size:16px}#grid .em{font-size:13px}}
 @media (prefers-reduced-motion:reduce){#hand{animation:none}}
+.svc{font-size:11px;opacity:.6;margin:4px 0 0;font-weight:600}

@@ -288,3 +288,4 @@ Append one line per request: `date | AI | game | request | outcome/version`. Dat
 | 2026-12-26 | Claude | Capybara Blossom Forest | Bigger world, more things to find, more friends, each section with its own feeling; both tablets explore it together | Built v1.9 |
 | 2026-12-26 | Claude | Voice Blaster | Speaking ㄅㄆㄇㄈ is not recognized, drop it | v2.2: single-symbol levels are tap only |
 | 2026-12-26 | Claude | Capybara Blossom Forest | Fix what another AI found in a playtest: joining, map, weak feedback, no guidance for non-readers | Built v1.11 |
+| 2026-12-26 | Claude | Capybara Blossom Forest | Two iPads didn't connect | Built v1.12 |

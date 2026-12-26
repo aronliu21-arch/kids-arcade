@@ -35,14 +35,17 @@ function pad(msg){panel("<h2>"+zy("號碼")+"<small>"+(msg||"Type the 4 numbers 
  [].forEach.call($("cbox").querySelectorAll("[data-k]"),function(b){b.onclick=function(){var k=b.dataset.k;if(k==="⌫")typed=typed.slice(0,-1);else if(typed.length<4)typed+=k;if(typed.length===4){var c=typed;typed="";NET.join(c)}else pad()}})}
 var roomUp=false,tryN=1,linkT;
 function trouble(step,why,again){panel("<h2>"+zy("沒有連上")+"<small>"+(step?"Step "+step+" of 3. ":"")+why+"</small></h2>"+(again?"<button class='cb' id='cagain'>"+zy("再試一次")+"<small>Try again</small></button>":""));if(again)$("cagain").onclick=again}
+/* which meeting services answered: a grown-up can read this line out or photograph it */
+function svc(s){return "<p class='svc' id='csvc'>"+(s||(NET.info?NET.info():""))+"</p>"}
+setInterval(function(){var e=$("csvc");if(e&&NET.info&&NET.info())e.textContent=NET.info()},700);
 NET.on=function(k,d){clearTimeout(linkT);
- if(k==="room"){roomUp=true;panel("<h2>"+zy("房間號碼")+"<small>Type this on the other tablet</small></h2>"+digits(d)+"<p class='wait'>"+zy("等朋友來")+"<small>Waiting for your friend…</small></p>")}
- else if(k==="waiting"||k==="linking")panel("<h2>"+zy("連線")+"<small>"+(k==="linking"?"Step 3 of 3. Found your friend! Joining…":tryN>1?"Step 1 of 3. Trying again ("+tryN+" of 4)…":"Step 2 of 3. Looking for the room…")+"</small></h2>");
- else if(k==="step"){tryN=d.n;if(!(NET.isHost&&roomUp))panel("<h2>"+zy("連線")+"<small>Step 1 of 3. Trying again ("+d.n+" of 4)…</small></h2>")}
+ if(k==="room"){roomUp=true;panel("<h2>"+zy("房間號碼")+"<small>Type this on the other tablet</small></h2>"+digits(d)+"<p class='wait'>"+zy("等朋友來")+"<small>Waiting for your friend…</small></p>"+svc())}
+ else if(k==="waiting"||k==="linking")panel("<h2>"+zy("連線")+"<small>"+(k==="linking"?"Step 3 of 3. Found your friend! Joining…":tryN>1?"Step 1 of 3. Trying again ("+tryN+" of 3)…":"Step 2 of 3. Looking for the room…")+"</small></h2>"+svc());
+ else if(k==="step"){tryN=d.n;if(!(NET.isHost&&roomUp))panel("<h2>"+zy("連線")+"<small>Step 1 of 3. Trying again ("+d.n+" of 3)…</small></h2>"+svc())}
  else if(k==="live"){sendT=0;tryN=1;linkT=setTimeout(function(){if(NET.live&&!mate)trouble(3,"The other tablet was found but is not answering. Keep the game open and awake on both tablets.")},15000);$("cpanel").classList.add("hide");if(!st.started)$("go").click()}
  else if(k==="msg")duoMsg(d);
  else if(k==="noroom")pad("Step 2 of 3. No room with that number. Is it still on the other tablet’s screen?");
- else if(k==="net"){tryN=1;var h=NET.isHost,c=NET.code;trouble(1,d&&d.off?"This tablet is offline. Turn on Wi-Fi first.":"The free meeting service did not answer after 4 tries. This internet may block it, so try other Wi-Fi.",function(){if(h){roomUp=false;NET.host()}else NET.join(c)})}
+ else if(k==="net"){tryN=1;var h=NET.isHost,c=NET.code;trouble(d&&d.step||1,d&&d.step?"The tablets found each other but could not link. Try the same Wi-Fi on both.":d&&d.off?"This tablet is offline. Turn on Wi-Fi first.":"None of the free meeting services answered on this tablet. Something here may block them: Screen Time limits, a VPN or this Wi-Fi."+svc(d&&d.why),function(){if(h){roomUp=false;NET.host()}else NET.join(c)})}
  else if(k==="retry"){if(mate){mateGone();say("連線","Connecting again…")}}
  else if(k==="lost"){mateGone();say("朋友離開了",d&&d.bye?"Your friend went home.":"Your friend is not connected.")}};
 $("hszh").innerHTML=zy("數到十五");$("bCoop2").innerHTML=zy("一起玩")+"<small>Together</small>";$("bCoop").innerHTML="<i class='em'>👫</i><span>"+zy("一起玩")+"<small>Together</small></span>";$("bCoop").onclick=$("bCoop2").onclick=coopMenu;

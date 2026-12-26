@@ -3,6 +3,13 @@
 Format: `YYYY-MM-DD | AI | game (folder) | version | what changed | tested how`
 Entries before 2026-12-08 are a rough reconstruction from Claude chat summaries; the current versions are in GAMES.md and the exact history is in `git log`.
 
+## 2026-12-26 · Capybara Blossom Forest v1.12 · Arcade menu v2.0 · Claude
+- Joining failed on two real iPads. The log from a real iPad shows 0.peerjs.com closing (code 1000) every joining player right after our first setup message. That service now only gets messages in the PeerJS library's own format and is a last resort.
+- Joining now tries three public MQTT brokers at once (Eclipse, EMQX, HiveMQ). Setup messages and relayed game messages on them are encrypted with one-time keys. The box shows a line like "A✗1006 B✓ C✓ D✓", one letter per service.
+- tools/capy-duo-test/real-link.html tests each service alone and all together.
+- Card Quest's duo battle uses the old message format with the same service, so it probably fails the same way. Not changed.
+- Headless with local copies of the services: each blocked in turn, all blocked, hanging, relay, dropped link and rejoin; no page errors. Not tested: the real brokers, two real iPads.
+
 ## 2026-12-26 · Capybara Blossom Forest v1.11 · Arcade menu v1.99 · Claude
 - From an outside playtest. Joining: one refused or dropped connection to the public PeerJS service used to end it with "Could not connect". Now four tries, the host keeps its number, and a missing or failing WebRTC goes to the relay. Messages say which of 3 steps failed, with Try again.
 - Map: a tap takes you straight there (was a long walk that was slow on slow devices and gave up after 14 s). Same for Go to my friend. Following friends come too.
