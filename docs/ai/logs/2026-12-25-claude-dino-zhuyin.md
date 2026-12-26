@@ -16,3 +16,7 @@
 ## v1.3 (2026-12-26)
 - Rule for this game: never make a turn wait for speech. Use reward(parts, next, ms); the next question queues behind the reward sound.
 - Position lives in the CSS `translate` property (at()), so animations must use `transform` or `scale`/`rotate`, never `translate`.
+
+## v1.4 (2026-12-26)
+- KAVoice never calls onEnd for a cancelled sentence, so hush() must settle the wait itself (unsay).
+- Catch: right eggs are never dropped onto the basket's current position; he has to move.

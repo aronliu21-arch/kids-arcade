@@ -27,6 +27,7 @@ async function micAsk() { if (!micOK()) return false; try { micShut(await micOpe
 // Lets a permission prompt appear at the start, while a grown-up is near. Skipped when already allowed: opening the microphone interrupts the sound.
 async function micEarly() { if (db.mic !== "yes" || !micOK()) return; try { if ((await navigator.permissions.query({name: "microphone"})).state === "granted") return; } catch (e) {} micAsk(); }
 /* Waits for a voice, records until it goes quiet. Resolves {pcm, rate} trimmed to the voice, or null if nobody spoke. */
+let micSkip = false; // "Not now" or a blocked microphone: play without recording until the game is opened again
 async function listen(st, onLevel, alive) {
   const a = await KAKit.acReady(); if (!a || !alive()) return null;
   return new Promise(res => {
@@ -35,49 +36,52 @@ async function listen(st, onLevel, alive) {
     const end = ok => { if (over) return; over = true; clearTimeout(guard); pr.onaudioprocess = null; try { inp.disconnect(); pr.disconnect(); z.disconnect(); } catch (e) {} if (!ok) return res(null);
       const from = Math.max(0, first - Math.ceil(.15 / dt)), part = ch.slice(from, Math.min(ch.length, last + Math.ceil(.2 / dt))), n = part.length * 1024, step = Math.max(1, Math.round(rate / 22050)), pcm = new Int16Array(Math.floor(n / step)); let peak = .01; part.forEach(c => c.forEach(v => { peak = Math.max(peak, Math.abs(v)); })); const g = Math.min(12, .85 / peak);
       for (let i = 0; i < pcm.length; i++) { let v = 0; for (let k = 0; k < step; k++) { const q = i * step + k; v += part[q >> 10][q & 1023]; } pcm[i] = clamp(v / step * g, -1, 1) * 32767; } res({pcm, rate: rate / step}); };
-    const guard = setTimeout(() => end(first >= 0 && loud > .12), 11000);
+    const guard = setTimeout(() => end(first >= 0 && loud > .12), 7000);
     pr.onaudioprocess = e => { if (!alive()) return end(false); const d = new Float32Array(e.inputBuffer.getChannelData(0)); let s = 0; for (const v of d) s += v * v; const lv = Math.sqrt(s / 1024), i = ch.push(d) - 1; t += dt;
       if (t < .3) floor = t < .06 ? lv : Math.min(floor, lv) * .5 + lv * .5; const gate = clamp(floor * 2.6, .010, .06); onLevel(clamp(lv / .2, 0, 1));
       if (lv > gate && t > .1) { if (first < 0) first = i; last = i; loud += dt; quiet = 0; } else if (first >= 0) { quiet += dt; if (loud < .1 && quiet > .3) { first = -1; loud = 0; } }
-      if (first >= 0 && ((quiet > .5 && loud >= .1) || (i - first) * dt > 3.2)) end(true); else if (first < 0 && t > 5) end(false); };
+      if (first >= 0 && ((quiet > .5 && loud >= .1) || (i - first) * dt > 3.2)) end(true); else if (first < 0 && t > 4) end(false); };
   });
 }
 
 /* ---------- parrot step ---------- */
 function parrot(s, done) {
   scenery("grass"); cap("教ㄐㄧㄠ 鸚ㄧㄥ 鵡ㄨˇ 說ㄕㄨㄛ 話ㄏㄨㄚˋ", "Teach the parrot: say it out loud");
-  if (db.mic === "no" || !micOK()) return done();
-  if (db.mic !== "yes") return askMic(s, done);
+  // without a microphone he still says it: the parrot waits for him, then copies the correct sound
+  let noMic = db.mic === "no" || micSkip || !micOK(); if (!noMic && db.mic !== "yes") return askMic(s, done);
   const land = W > H, Z = land ? Math.min(H * .74, W * .34) : Math.min(W * .7, H * .42), px = land ? W * .3 : W / 2, py = land ? H * .6 : H * .68, bx = land ? W * .7 : W / 2, by = land ? H * .58 : H * .27, BZ = land ? Math.min(H * .6, W * .28) : Math.min(W * .46, H * .27);
   const p = add("idle", im("parrot"), px, py, Z), ring = add("", `<div style="width:100%;height:100%;border-radius:50%;background:#fff8"></div>`, px, py, Z * 1.05); stage.insertBefore(ring, p); ring.style.visibility = "hidden";
-  const mic = add("", im("mic"), px + Z * .5, py + Z * .28, Z * .32); mic.style.visibility = "hidden"; mic.style.zIndex = 7; const box = add("card", "", bx, by, BZ); let live = true, mute = 0, st = null; const shut = () => { if (st) micShut(st); st = null; }; clean.push(() => { live = false; shut(); });
+  const mic = add("", im("mic"), px + Z * .5, py + Z * .28, Z * .32); mic.style.visibility = "hidden"; mic.style.zIndex = 7; const box = add("card", "", bx, by, BZ); let live = true, hear = false, redo = false, st = null; const shut = () => { if (st) micShut(st); st = null; }; clean.push(() => { live = false; shut(); }); const wait = ms => new Promise(q => setTimeout(q, ms));
+  const skip = document.createElement("button"); skip.className = "rb a"; skip.style.zIndex = 9; skip.setAttribute("aria-label", "跳過 Skip"); skip.innerHTML = `<svg viewBox="0 0 24 24" fill="#37b24d"><path d="M4 5v14l9-7zM13 5v14l8-7z"/></svg>`; at(skip, W - 36, H - 36); skip.onclick = () => { live = false; shut(); done(); }; stage.appendChild(skip);
+  earFn = () => { if (hear) redo = true; else hush(); }; // while the parrot listens, the speaker button starts the turn again instead of being recorded
   const word = SYM[s].yes.find(w => w === SYM[s].pic[0]) || SYM[s].yes[0], ROUNDS = [s, s, "w:" + word]; if (db.again && db.again[s]) ROUNDS.unshift(s);
   const show = it => box.innerHTML = it[0] === "w" ? `<img src="art/${word}.webp" style="position:absolute;left:21%;top:7%;width:58%;height:58%"><div style="position:absolute;left:0;right:0;bottom:6%;text-align:center;font-size:${BZ * .17}px;white-space:nowrap">${zh(WORDS[word][0])}</div>` : `<div style="position:absolute;inset:12%">${sym(s, "#e8432e", 13)}</div>`;
   const model = it => it[0] === "w" ? {w: word} : {s};
   (async () => {
-    const mics = micOpen().then(x => { if (live) st = x; else micShut(x); return true; }, () => false); // opens while the parrot is talking
+    const mics = noMic ? null : Promise.race([micOpen().then(x => { if (live && !noMic) st = x; else { micShut(x); micSkip = false; } return true; }, () => false), wait(9000).then(() => false)]); // opens while the parrot is talking
     for (let r = 0; r < ROUNDS.length && live; r++) {
       const it = ROUNDS[r]; show(it); let got = null;
       for (let t = 0; t < 2 && !got && live; t++) {
         if (!await talk(...(t ? ["大聲一點!"] : r ? [150] : ["你教鸚鵡說話!"]), model(it), 80)) { if (!live) return; }
-        if (!await mics) { db.mic = "ask"; db.save(); if (live) done(); return; } if (!live) return;
+        if (!noMic && !await mics) noMic = micSkip = true; if (!live) return;
         KAKit.sfx("pop"); ring.style.visibility = mic.style.visibility = ""; p.classList.replace("idle", "call");
-        got = await listen(st, v => { ring.style.scale = 1 + v * .45; }, () => live);
-        ring.style.visibility = mic.style.visibility = "hidden"; p.classList.replace("call", "idle");
+        hear = true; redo = false; if (noMic) { mic.style.visibility = "hidden"; for (let q = 0; q < 24 && live && !redo; q++) { ring.style.scale = 1.1 + Math.sin(q / 2) * .1; await wait(100); } got = {}; } else got = await listen(st, v => { ring.style.scale = 1 + v * .45; }, () => live && !redo); hear = false; if (!live) return;
+        ring.style.visibility = mic.style.visibility = "hidden"; p.classList.replace("call", "idle"); if (redo) { got = null; t = -1; redo = false; }
       }
       if (!live) return;
-      if (!got) { if (++mute >= 2) break; continue; }
-      VO.add(it, got.pcm, got.rate); hush(); const tk = line; score(1); p.className = "a chew"; bits(px, py - Z * .4, 12, PARTY, 90); await playTake(got, 1, tk); if (!live) return; anim(p, "hop"); await playTake(got, 1.35, tk); p.className = "a idle"; if (!live) return;
+      if (!got) break; // two quiet turns: he is not in the mood, so move on
+      if (!noMic) VO.add(it, got.pcm, got.rate); hush(); const tk = line; score(1); p.className = "a chew"; bits(px, py - Z * .4, 12, PARTY, 90); if (!noMic) await playTake(got, 1, tk); if (!live) return; anim(p, "hop"); await (noMic ? clip(it[0] === "w" ? "w-" + word : "s-" + SYM[s].id, tk, 1.3) : playTake(got, 1.35, tk)); p.className = "a idle"; if (!live) return;
     }
     if (db.again) { delete db.again[s]; db.save(); } if (live) { shut(); KAKit.sfx("win"); done(); }
   })();
   T.solve = null;
 }
-function askMic(s, done) { // shown once, for the grown-up
+function askMic(s, done) { const without = once(() => { micSkip = true; wipe(); parrot(s, done); }); later(without, 30000); // a child alone is never stuck here
+  // shown once, for the grown-up
   const w = Math.min(W * .9, 460), h = Math.min(H * .74, 330), c = add("card", `<div style="padding:14px;text-align:center;height:100%;display:flex;flex-direction:column;justify-content:center;gap:8px"><div style="font-size:21px">${bi("請ㄑㄧㄥˇ 大ㄉㄚˋ 人ㄖㄣˊ 開ㄎㄞ 麥ㄇㄞˋ 克ㄎㄜˋ 風ㄈㄥ", " Grown-up: turn on the microphone")}</div><div style="font-size:15px;font-weight:600">The parrot repeats what your child says. Recordings stay on this device and are never sent anywhere.</div></div>`, W / 2, 50 + (H - 50) / 2, w, h); c.style.zIndex = 9; const box = c.firstChild;
   const btn = (html, cls, f) => { const b = document.createElement("button"); b.className = cls; b.innerHTML = html; b.onclick = f; box.appendChild(b); };
-  btn(bi("開ㄎㄞ", " Turn on"), "go", async () => { const ok = await micAsk(); if (!c.isConnected) return; if (ok) { db.mic = "yes"; db.save(); wipe(); parrot(s, done); } else { box.children[1].textContent = "The microphone is blocked. In Safari, tap the page menu beside the address, then Website Settings, Microphone, Allow."; } });
-  btn(bi("先ㄒㄧㄢ 不ㄅㄨˊ 要ㄧㄠˋ", " Not now"), "sm", done); talk("請爸爸媽媽幫忙開麥克風。"); T.solve = () => done();
+  btn(bi("開ㄎㄞ", " Turn on"), "go", async () => { const ok = await micAsk(); if (ok) { db.mic = "yes"; micSkip = false; db.save(); } if (!c.isConnected) return; if (ok) { wipe(); parrot(s, done); } else { box.children[1].textContent = "The microphone is blocked. In Safari, tap the page menu beside the address, then Website Settings, Microphone, Allow."; later(without, 12000); } });
+  btn(bi("先ㄒㄧㄢ 不ㄅㄨˊ 要ㄧㄠˋ", " Not now"), "sm", without); talk("請爸爸媽媽幫忙開麥克風。"); T.solve = without;
 }
 
 /* ---------- Listen page for the parent ---------- */

@@ -18,14 +18,14 @@ const zh = s => s.split(" ").map(p => { const c = p[0], z = [...p.slice(1)]; if 
 const bi = (z, e) => zh(z) + `<span class="en">${e}</span>`;
 
 /* ---------- sound: recordings play through Web Audio, sentences use the shared voice ---------- */
-const buf = {}; let line = 0, src = null, muteTalk = false, carry = null;
+const buf = {}; let line = 0, src = null, muteTalk = false, carry = null, unsay = null;
 const load = n => buf[n] || (buf[n] = fetch("art/" + n + ".mp3?v=11", {cache: "force-cache"}).then(r => { if (!r.ok) throw 0; return r.arrayBuffer(); }).then(b => new Promise((y, n2) => KAKit.ac().decodeAudioData(b, y, n2))).catch(() => { delete buf[n]; return null; }));
 async function clip(n, tk, rate) {
   const b = await Promise.race([load(n), new Promise(r => setTimeout(r, 1500))]), a = await KAKit.acReady(); if (tk !== undefined && tk !== line) return;
   if (!b || !a || KAKit.muted()) return new Promise(r => setTimeout(r, 500));
   return new Promise(r => { if (src) try { src.onended = null; src.stop(); } catch (e) {} src = a.createBufferSource(); src.buffer = b; src.playbackRate.value = rate || 1; src.connect(a.destination); const t = setTimeout(r, b.duration * 1000 / (rate || 1) + 250); src.onended = () => { clearTimeout(t); r(); }; src.start(); });
 }
-function hush() { if (carry) return; line++; KAVoice.stop(); if (src) try { src.stop(); } catch (e) {} src = null; }
+function hush() { if (carry) return; line++; KAVoice.stop(); if (unsay) unsay(); if (src) try { src.stop(); } catch (e) {} src = null; }
 // talk("這是", {s:"ㄅ"}, {w:"dad"}, 400, ...): strings are spoken, s = symbol, y = syllable, w = word, numbers pause. Resolves true if not interrupted.
 async function talk(...parts) {
   if (carry) { const w = carry, t = line; await w; if (t !== line) return false; } // let the reward sound finish, then speak
@@ -34,7 +34,7 @@ async function talk(...parts) {
     if (tk !== line) return false;
     if (typeof p === "function") p();
     else if (typeof p === "number") await new Promise(r => setTimeout(r, p));
-    else if (typeof p === "string") { if (KAKit.muted() || muteTalk) await new Promise(r => setTimeout(r, 60)); else await new Promise(r => { const g = setTimeout(r, 9000); KAVoice.say(p, {fastLocal: true, startTimeout: 900, onEnd() { clearTimeout(g); r(); }}); }); }
+    else if (typeof p === "string") { if (KAKit.muted() || muteTalk) await new Promise(r => setTimeout(r, 60)); else await new Promise(r => { const end = () => { clearTimeout(g); if (unsay === end) unsay = null; r(); }, g = setTimeout(end, 2500 + p.length * 350); unsay = end; /* hush() ends the wait at once: the shared voice never calls back for a sentence it cancelled */ KAVoice.say(p, {fastLocal: true, startTimeout: 900, onEnd: end}); }); }
     else await clip(p.s ? "s-" + SYM[p.s].id : p.y ? "y-" + p.y : "w-" + p.w, tk);
   }
   return tk === line;
@@ -57,9 +57,9 @@ function music(on) {
 
 /* ---------- stage helpers ---------- */
 const PRE = [];
-let box0 = null, W = 0, H = 0, clean = [], redraw = null, timers = [];
+let earFn = null, box0 = null, W = 0, H = 0, clean = [], redraw = null, timers = [];
 const later = (f, ms) => { const t = setTimeout(f, ms); timers.push(t); return t; };
-function wipe() { hush(); timers.forEach(clearTimeout); timers = []; clean.forEach(f => f()); clean = []; stage.innerHTML = ""; W = stage.clientWidth; H = stage.clientHeight; box0 = stage.getBoundingClientRect(); idleOff(); }
+function wipe() { hush(); timers.forEach(clearTimeout); timers = []; clean.forEach(f => f()); clean = []; stage.innerHTML = ""; W = stage.clientWidth; H = stage.clientHeight; box0 = stage.getBoundingClientRect(); idleOff(); earFn = null; }
 function add(cls, html, x, y, w, h, par) { const e = document.createElement("div"); e.className = "a " + cls; e.innerHTML = html || ""; if (x !== undefined) at(e, x, y); if (w) { e.style.width = w + "px"; e.style.height = (h || w) + "px"; } (par || stage).appendChild(e); return e; }
 const at = (e, x, y) => { e._x = x; e._y = y; e.style.translate = x + "px " + y + "px"; }; // moves without a page layout
 const im = n => `<img src="art/${n}.webp" alt="" decoding="sync">`, dino = s => "d" + ORDER.indexOf(s), eggOf = s => "e" + ORDER.indexOf(s);
@@ -176,19 +176,22 @@ function feed(s, done) {
 function katch(s, done) {
   scenery("grass"); cap("接ㄐㄧㄝ 住ㄓㄨˋ 蛋ㄉㄢˋ", "Slide the basket. Catch the right eggs"); const B = Math.min(W * .34, H * .34, 190), by = H - B * .5 - 6, Z = Math.min(W * .22, H * .24, 130), NEED = 5;
   const bk = add("", im("basket"), W / 2, by, B), hint = add("over", "", W / 2, by + B * .12, B * .5); bk.style.zIndex = 6; hint.style.cssText += ";z-index:7;pointer-events:none"; const got = add("", "", W / 2, 74, 200, 30); got.style.pointerEvents = "none";
-  let n = 0, miss = 0, eggs = [], t0 = 0, spawn = 0, live = true, since = 0, lane = 0; const show = () => got.innerHTML = `<div style="display:flex;gap:5px;justify-content:center">${Array.from({length: NEED}, (_, i) => `<img src="art/${eggOf(s)}.webp" style="width:28px;opacity:${i < n ? 1 : .3}">`).join("")}</div>`; show();
-  const mv = x => { at(bk, clamp(x, B / 2, W - B / 2), by); at(hint, bk._x, by + B * .12); }; let on = false;
+  let n = 0, miss = 0, eggs = [], t0 = 0, spawn = 0, live = true, since = 0, lane = 0, moved = -1e9; const show = () => got.innerHTML = `<div style="display:flex;gap:5px;justify-content:center">${Array.from({length: NEED}, (_, i) => `<img src="art/${eggOf(s)}.webp" style="width:28px;opacity:${i < n ? 1 : .3}">`).join("")}</div>`; show();
+  const mv = x => { moved = performance.now(); at(bk, clamp(x, B / 2, W - B / 2), by); at(hint, bk._x, by + B * .12); }; let on = false;
   const dn = e => { on = true; mv(pt(e)[0]); }, m2 = e => on && mv(pt(e)[0]), up = () => on = false; stage.addEventListener("pointerdown", dn); stage.addEventListener("pointermove", m2); addEventListener("pointerup", up); clean.push(() => { live = false; stage.removeEventListener("pointerdown", dn); stage.removeEventListener("pointermove", m2); removeEventListener("pointerup", up); });
   const w = wrongs(s, 3), speed = H / 4.6;
   const loop = t => { if (!live) return; const dt = Math.min(.05, (t - t0) / 1000 || 0); t0 = t; spawn -= dt;
-    if (spawn <= 0 && n < NEED) { spawn = 1.5; const o = since >= 1 || Math.random() < .55 ? s : w[Math.random() * w.length | 0]; since = o === s ? 0 : since + 1; lane = (lane + 1 + (Math.random() * 2 | 0)) % 3; const e = add("over", im("e" + (Math.random() * 10 | 0)) + sym(o, "#fff", 15), W * (.2 + lane * .3), 100, Z); e._s = o; e.style.pointerEvents = "none"; eggs.push(e); }
+    if (spawn <= 0 && n < NEED) { spawn = 1.5; const o = since >= 1 || Math.random() < .55 ? s : w[Math.random() * w.length | 0]; since = o === s ? 0 : since + 1; lane = (lane + 1 + (Math.random() * 2 | 0)) % 3;
+      // he has to move for every right egg: none is dropped where the basket already is (wrong ones only when he is playing)
+      if (o === s || t - moved > 4000) { const free = [0, 1, 2].filter(q => Math.abs(W * (.2 + q * .3) - bk._x) > B * .56 + 4); if (free.length && !free.includes(lane)) lane = free[Math.random() * free.length | 0]; }
+      const e = add("over", im("e" + (Math.random() * 10 | 0)) + sym(o, "#fff", 15), W * (.2 + lane * .3), 100, Z); e._s = o; e.style.pointerEvents = "none"; eggs.push(e); }
     for (const e of eggs.slice()) { if (e._out) continue; at(e, e._x, e._y + speed * dt); e.style.rotate = Math.sin(t / 300 + e._x) * 8 + "deg";
       if (e._y > by - B * .38 && e._y < by + 10 && Math.abs(e._x - bk._x) < B * .56) { e._out = 1; eggs.splice(eggs.indexOf(e), 1); const ok = e._s === s; track(s + " catch", e._s, s, ok, 1, "zhuyin-listen");
         if (ok) { n++; score(1); show(); KAKit.sfx("ding"); if (n < NEED) playSym(s); bits(e._x, e._y, 10, PARTY, 70); e.remove(); anim(bk, "hop"); if (n >= NEED) { live = false; idleOff(); eggs.forEach(q => q.remove()); KAKit.sfx("win"); reward([{s}], done, 900); } }
         else { miss++; KAKit.sfx("buzz"); anim(bk, "no"); e.style.transition = "translate .6s,opacity .6s"; at(e, e._x < W / 2 ? -80 : W + 80, e._y - 160); e.style.opacity = 0; setTimeout(() => e.remove(), 650); if (miss >= 2) hint.innerHTML = sym(s, "#7a3b00", 16); talk("要接", {s}); } }
       else if (e._y > H + 20) { eggs.splice(eggs.indexOf(e), 1); e.remove(); } }
     requestAnimationFrame(loop); };
-  requestAnimationFrame(loop); ask(() => talk("蛋掉下來了!接住", {s}), () => [[bk._x, by], [W * .2, by], [W * .8, by], [W / 2, by]]); T.solve = () => { const e = eggs.filter(q => q._s === s).sort((a, b) => b._y - a._y)[0]; if (e) mv(e._x); else mv(0); };
+  requestAnimationFrame(loop); ask(() => talk("蛋掉下來了!接住", {s}), () => { const q = eggs.find(z => z._s === s && z._y < by - B * .5); return [[bk._x, by], [q ? q._x : bk._x < W / 2 ? W * .8 : W * .2, by]]; }); T.solve = () => { const e = eggs.filter(q => q._s === s).sort((a, b) => b._y - a._y)[0]; if (e) mv(e._x); else mv(0); };
 }
 
 /* ---------- 5 cave: which picture's word has this sound? ---------- */
@@ -210,8 +213,8 @@ function volcano(s, done) {
   scenery("cave"); cap("按ㄢˋ 住ㄓㄨˋ 大ㄉㄚˋ 聲ㄕㄥ 說ㄕㄨㄛ", "Hold the volcano and shout the sound"); const V = Math.min(W * .92, H * .74, 460), cy = H - V * .5, v = add("", im("volcano") + `<div style="position:absolute;left:32%;top:58%;width:36%;height:36%">${sym(s, "#fff", 14)}</div>`, W / 2, cy, V);
   const bar = add("", `<div style="height:100%;border-radius:99px;background:#fff8;overflow:hidden;border:3px solid #fff"><div style="height:100%;transform:scaleX(0);transform-origin:0 0;background:linear-gradient(90deg,#ffc21a,#ff3d1a)"></div></div>`, W / 2, 78, Math.min(W * .7, 420), 30), fill = bar.firstChild.firstChild;
   let p = 0, on = false, t0 = 0, beat = 0, live = true; clean.push(() => live = false);
-  const loop = t => { if (!live) return; const dt = Math.min(.05, (t - t0) / 1000 || 0); t0 = t; p = clamp(p + (on ? dt / 4 : -dt / 14), 0, 1); fill.style.transform = `scaleX(${p})`; at(v, W / 2 + (on ? Math.sin(t / 22) * (2 + p * 7) : 0), cy);
-    if (on && (beat -= dt) <= 0) { beat = 1.25; playSym(s, 1 + p * .12); rumble(p); const f = add("", sym(s, PARTY[Math.random() * 5 | 0], 15), W / 2 + rnd(-30, 30), cy - V * .35, V * .16); f.style.transition = "all 1.3s ease-out"; f.style.pointerEvents = "none"; requestAnimationFrame(() => { at(f, W / 2 + rnd(-W * .35, W * .35), 110); f.style.opacity = 0; }); setTimeout(() => f.remove(), 1350); }
+  const loop = t => { if (!live) return; const dt = Math.min(.05, (t - t0) / 1000 || 0); t0 = t; p = clamp(p + (on ? dt / 2.6 : 0), 0, 1); fill.style.transform = `scaleX(${p})`; at(v, W / 2 + (on ? Math.sin(t / 22) * (2 + p * 7) : 0), cy);
+    if (on && (beat -= dt) <= 0) { beat = .9; playSym(s, 1 + p * .12); rumble(p); const f = add("", sym(s, PARTY[Math.random() * 5 | 0], 15), W / 2 + rnd(-30, 30), cy - V * .35, V * .16); f.style.transition = "all 1.3s ease-out"; f.style.pointerEvents = "none"; requestAnimationFrame(() => { at(f, W / 2 + rnd(-W * .35, W * .35), 110); f.style.opacity = 0; }); setTimeout(() => f.remove(), 1350); }
     if (p >= 1) { live = false; boom(); return; } requestAnimationFrame(loop); };
   function boom() { idleOff(); score(1); at(v, W / 2, cy); KAKit.sfx("win"); rumble(1); anim(v, "hop"); for (let q = 0; q < 4; q++) later(() => { rumble(1); bits(W / 2, cy - V * .4, 18, ["#ff3d1a", "#ff9d00", "#ffd84d", "#fff"], Math.min(W, H) * .6); }, q * 260); reward([500, {s}], done, 1400); }
   const dn = () => { on = true; beat = 0; hush(); }, up = () => on = false; v.addEventListener("pointerdown", dn); addEventListener("pointerup", up); addEventListener("pointercancel", up); clean.push(() => { removeEventListener("pointerup", up); removeEventListener("pointercancel", up); });
@@ -301,7 +304,7 @@ function intro() {
 }
 
 $("bHome").onclick = () => { KAKit.sfx("tap"); if (T.screen === "home" || T.screen === "listen") start(); else home(); };
-$("bEar").onclick = () => { if (askFn) { askFn(); arm(4000); } else if (cur && SYM[cur]) playSym(cur); };
+$("bEar").onclick = () => { if (earFn) earFn(); else if (askFn) { askFn(); arm(4000); } else if (cur && SYM[cur]) playSym(cur); };
 let rz; addEventListener("resize", () => { box0 = stage.getBoundingClientRect(); clearTimeout(rz); rz = setTimeout(() => { if (Math.abs(stage.clientWidth - W) + Math.abs(stage.clientHeight - H) > 12 && redraw) redraw(); turn(); }, 250); });
 const turn = () => { let seen = 0; try { seen = sessionStorage.getItem("dz-turn"); } catch (e) {} $("turn").classList.toggle("ok", !seen); if (matchMedia("(orientation:landscape) and (max-height:430px)").matches) setTimeout(() => { $("turn").classList.remove("ok"); try { sessionStorage.setItem("dz-turn", 1); } catch (e) {} }, 4000); };
 

@@ -54,7 +54,7 @@ If a game is claimed by another AI today, do something else or ask the user. Two
 
 - Atlas Quest v0.15: verify iOS in-app browser portrait and landscape without horizontal overflow and full route interactions; source-data map and mission view bounds validated.
 
-- Dino Zhuyin Eggs v1.3: check the smoothness, microphone, parrot volume (the microphone now stays open for the whole parrot step) and permission prompts on a real iPhone (Safari and Home Screen). No automatic grading: iPhone speech recognition is unavailable in Home Screen apps (WebKit bug 225298) and published tests show high error rates at this age. Add the other 27 symbols after the parent has seen Milo play; real iPhone touch, silent switch and voice check pending.
+- Dino Zhuyin Eggs v1.4: check the smoothness, microphone, parrot volume (the microphone now stays open for the whole parrot step) and permission prompts on a real iPhone (Safari and Home Screen). No automatic grading: iPhone speech recognition is unavailable in Home Screen apps (WebKit bug 225298) and published tests show high error rates at this age. Add the other 27 symbols after the parent has seen Milo play; real iPhone touch, silent switch and voice check pending.
 
 - Voice Blaster v2.3: parent to check the third tones, ㄐㄑㄒ and the iPhone delay by ear and hand, and to test real speech from Level 4 up on iPad/iPhone Safari and the Mac: does it hear each kid, are the timers fair, does the iPad stay smooth, is the jump-out ghost fun or too much for either kid. Then move it to the kids' shelves. Voice cannot run in Home Screen apps (WebKit bug 225298). Second-AI test pass not done.
 

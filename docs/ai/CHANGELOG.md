@@ -3,6 +3,11 @@
 Format: `YYYY-MM-DD | AI | game (folder) | version | what changed | tested how`
 Entries before 2026-12-08 are a rough reconstruction from Claude chat summaries; the current versions are in GAMES.md and the exact history is in `git log`.
 
+## 2026-12-26 · Dino Zhuyin Eggs v1.4 · Claude
+- From an outside playtest of v1.2, checked against v1.3. Still true and fixed: a tap during narration could freeze a step for up to 9 s (dig 9.6 to 1.0 s); the parrot waited 29 s for a silent child (now 14 s, with a skip button) and forever on a blocked or unanswered microphone (now it continues without recording); the egg-catching game won itself with a still basket.
+- Volcano fills in 2.6 s and keeps its progress when he lets go. The speaker button restarts the turn while the parrot listens.
+- Headless Chromium, simulated voice delays and microphone: each stall before and after, three eggs and both trains to the end, layout at four sizes; no page errors. Not tested: a real iPhone.
+
 ## 2026-12-25 · Voice Blaster research tool: Zhuyin Voice Lab v0.1 · ChatGPT
 - Separate parent-supervised test tool at `tools/zhuyin-voice-lab/`; no edits to Voice Blaster v2.3, the menu, or children's profiles. Record 3–5 Taiwan classroom pronunciations per symbol, freeze templates, verify expected sounds with MFCC-like features and constrained DTW plus an impostor margin. Uncertain/late responses are retries or tap, never wrong grades.
 - Raw PCM is transient; no child voice upload, tracker, remote speech API, or external dependency. Optional local-only feature save and CSV of pseudonymous evaluation results. Scoped static offline cache; real iOS offline test pending.
