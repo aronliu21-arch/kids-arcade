@@ -3,6 +3,13 @@
 Format: `YYYY-MM-DD | AI | game (folder) | version | what changed | tested how`
 Entries before 2026-12-08 are a rough reconstruction from Claude chat summaries; the current versions are in GAMES.md and the exact history is in `git log`.
 
+## 2026-12-25 · Voice Blaster research tool: Zhuyin Voice Lab v0.1 · ChatGPT
+- Separate parent-supervised test tool at `tools/zhuyin-voice-lab/`; no edits to Voice Blaster v2.3, the menu, or children's profiles. Record 3–5 Taiwan classroom pronunciations per symbol, freeze templates, verify expected sounds with MFCC-like features and constrained DTW plus an impostor margin. Uncertain/late responses are retries or tap, never wrong grades.
+- Raw PCM is transient; no child voice upload, tracker, remote speech API, or external dependency. Optional local-only feature save and CSV of pseudonymous evaluation results. Scoped static offline cache; real iOS offline test pending.
+- Code parsed in Node; synthetic identity/different-frequency/silence checks passed (compare-only example about 208 ms for 185 synthetic templates on execution host, not iPhone or speech accuracy). No independent child speakers available. No measured recognition accuracy, false accepts/rejects, or human confusion pairs.
+- Live v2.3 audio audit: downloaded/decoded 135 distinct clips (37 symbols, 16 standalone third tones, 82 connected words containing third tones). All 16 standalone third tones had heuristic dip-rise pitch patterns. ㄐ/ㄑ/ㄒ high-band energy fraction lower than MOE references; no audible quality verdict; connected-word tone sandhi not individually segmented. CSV and protocol in tool folder.
+- Not tested: real iPhone Safari microphone, Home Screen, actual pronunciation, iOS latency, offline cold launch, listening quality. Keep live single-symbol levels tap-only until held-out evaluation passes.
+
 ## 2026-12-26 · Card Quest v1.3 · Arcade menu v2.3 · Claude
 - Duo battle joining: it sent 0.peerjs.com the same message format that made that service hang up on real iPads in the forest game. It now uses the forest game's joiner (`src/js/28b-duo-net.js`, a copy of `games/lab/capy-forest/net.js` with its own room names): three public MQTT brokers and PeerJS at once, encrypted, one letter per service on screen.
 - A dropped link no longer ends the battle: both devices rejoin by themselves for about a minute and carry on from the same move.

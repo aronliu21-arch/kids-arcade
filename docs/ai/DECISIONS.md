@@ -243,6 +243,7 @@ Add a dated line under the right game when the user decides something. Do not fi
 - 2026-12-25: Hear Milo's voice to verify that he repeats the sounds correctly.
 
 ## Voice Blaster (`games/lab/voice-blaster/`, Tester)
+- 2026-12-25: Parent requests a separate, fully on-device pronunciation-verification test for all 37 Taiwan classroom isolated 注音 sounds; never upload children's voices; uncertain answers retry or tap without penalty; feedback target within one second of speaking. Keep current live game untouched during parallel editing. Parent confirmed no human recordings yet, and requested publishing the experimental update with a GitHub log.
 - 2026-12-25: Parent asked for a game for Nora and Lucas like the DOOMCHINESER reel (say the word, the gun fires) in Mandarin: Level 1 zhuyin, Level 2 easy characters. Both kids already know all of zhuyin and early characters, so Level 1 is whole words to blend, not single symbols.
 - 2026-12-26: Parent changed Level 1 to simple single symbols (ㄅㄆㄇㄈ), not vocabulary. 10 levels with different subjects (simple zhuyin, vocabulary, simple Chinese, harder Chinese), a maze and monsters, treasure boxes to open, monsters with moving body parts, some with time limits, harder bosses that need fast answers and several questions at a time.
 - 2026-12-26: Parent asked for more surprise and fun: celebrations, shocks, special effects, sounds and epic voices.

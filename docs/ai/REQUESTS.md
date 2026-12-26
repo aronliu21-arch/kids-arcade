@@ -295,3 +295,4 @@ Append one line per request: `date | AI | game | request | outcome/version`. Dat
 | 2026-12-26 | Claude | Capybara Blossom Forest | Show 10 buttons instead of 6 | Built v1.13 |
 | 2026-12-26 | Claude | Dino Zhuyin Eggs | Not smooth: many weird delays and pauses; test play it | Built v1.3 |
 | 2026-12-26 | Claude | Card Quest | Fix joining in the two-player duo battle, same way as the forest game | Built v1.3 |
+| 2026-12-25 | ChatGPT | Voice Blaster | Standalone on-device 注音 verifier, child-specific enrollment, independent speaker test and current sound audit; publish the separate tool and log | Lab v0.1, no live gameplay change; real speaker/iPhone tests pending |
