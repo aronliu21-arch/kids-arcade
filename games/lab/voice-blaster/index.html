@@ -55,6 +55,16 @@ h2{margin:0 0 8px;font-size:26px;color:#ffd43b}
 #fork svg{width:44px;height:44px;fill:#fff}#fl{left:14px}#fr{right:14px}@keyframes pk{to{scale:1.07}}
 .ten .ms{position:relative;padding:6px 2px 4px}.no{position:absolute;left:5px;top:3px;font-size:17px;color:#ffd43b}.zt{font-size:17px;white-space:nowrap}.ln{display:flex;gap:6px;align-items:center;font-size:12px}.ln .st{font-size:13px;letter-spacing:0}.tc{color:#74c0fc}
 .tre{grid-template-columns:repeat(10,1fr)!important;gap:6px}.tr{background:#3b4275;border-radius:12px;padding:3px;height:52px;min-width:0;display:grid;place-items:center;font-size:20px;color:#fff5}.tr img{max-width:100%;height:42px;object-fit:contain}.tr.no{position:static;background:#232850;color:#fff5}.big .st{font-size:inherit}
+#fxc{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:50}
+/* the announcer's caption */
+#cap{position:fixed;left:0;right:0;top:15%;display:flex;justify-content:center;pointer-events:none;z-index:60}
+#cap div{font-size:min(var(--m,44px),calc(82vw / (var(--n,6)*1.5 + 1)));line-height:1.15;text-align:center;padding:8px 26px 10px;color:#fff;background:#c92a2aee;border:5px solid #ffd43b;border-radius:20px;rotate:-2deg;box-shadow:0 8px 0 #0008;text-shadow:0 3px 0 #5c0000;animation:slam .32s cubic-bezier(.2,1.6,.4,1) both;max-width:96vw}
+#cap .en{font-size:.5em;font-weight:800;opacity:1;color:#ffe066}
+#cap.low{top:3%}#cap.evil div{background:#2b0a3dee;border-color:#e64980;rotate:2deg}#cap.gold div{background:#b35c00f2;border-color:#fff3bf}#cap.title{top:52%}
+@keyframes slam{from{scale:3;opacity:0}}
+.big .st b{display:inline-block;animation:slam .35s cubic-bezier(.2,1.6,.4,1) both}
+@media (max-height:420px){#cap{top:9%}#cap div{--m:30px;padding:4px 20px 6px;border-width:4px}#cap.title{top:44%}}
+@media (prefers-reduced-motion:reduce){#cap div,.big .st b{animation:none}}
 @media (max-width:600px){.tre{grid-template-columns:repeat(6,1fr)!important}.ten{gap:6px;margin:4px 0 8px}.ten .ms{font-size:15px}.ten .ms img{height:44px}.zt{font-size:15px}#msg{font-size:15px}#msg .en{font-size:11.5px}#msg img{width:28px;height:28px}.grid{grid-template-columns:repeat(3,1fr)}h1{font-size:33px}.panel{padding:12px}.b.sm{padding:4px 8px;font-size:13px}#bar{gap:6px}.kid img{width:50px;height:50px}}
 @media (max-height:420px){#fork button{top:26%;height:80px}.ten .ms img{height:44px}.ten{margin:2px 0 6px}.tre{gap:4px}.tr{height:48px}.panel{padding:7px 12px;width:min(100%,720px);border-width:3px}h1{font-size:27px;margin-bottom:4px}h2{font-size:20px;margin-bottom:3px}.grid{margin:6px 0;gap:6px}.ms{padding:3px;font-size:16px}.ms img{height:36px}.kid img{width:42px;height:42px}.b.go{font-size:20px;padding:4px 24px}.b{padding:4px 12px;font-size:16px}.note{margin-top:5px;font-size:13px}.row{gap:8px}}
 </style>
@@ -62,6 +72,8 @@ h2{margin:0 0 8px;font-size:26px;color:#ffd43b}
 <body>
 <canvas id="view"></canvas>
 <div id="prog" hidden></div>
+<canvas id="fxc"></canvas>
+<div id="cap" role="status" hidden></div>
 <div id="fork" hidden><button id="fl" type="button" aria-label="左 Left"><svg viewBox="0 0 24 24"><path d="M14 4L5 12l9 8v-5h6V9h-6z"/></svg><b>左</b></button><button id="fr" type="button" aria-label="右 Right"><b>右</b><svg viewBox="0 0 24 24"><path d="M10 4l9 8-9 8v-5H4V9h6z"/></svg></button></div>
 <div id="bar" hidden>
   <div id="face"></div>
@@ -71,13 +83,14 @@ h2{margin:0 0 8px;font-size:26px;color:#ffd43b}
   <button class="r" id="quit" type="button" aria-label="Back to the map 回地圖"><svg viewBox="0 0 24 24" stroke="#fff" stroke-width="3" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
 </div>
 <div id="ui"></div>
-<div id="kaVer" data-v="2.0" data-d="2026-12-26">v2.0 · 2026-12-26</div>
+<div id="kaVer" data-v="2.1" data-d="2026-12-26">v2.1 · 2026-12-26</div>
 <script src="../../../tracker.js" data-game="voice-blaster"></script>
 <script src="../../../voice.js"></script>
 <script src="../../../kit.js"></script>
-<script src="data.js?v=2.0"></script>
-<script src="ear.js?v=2.0"></script>
-<script src="rig.js?v=2.0"></script>
-<script src="game.js?v=2.0"></script>
+<script src="data.js?v=2.1"></script>
+<script src="ear.js?v=2.1"></script>
+<script src="rig.js?v=2.1"></script>
+<script src="show.js?v=2.1"></script>
+<script src="game.js?v=2.1"></script>
 </body>
 </html>

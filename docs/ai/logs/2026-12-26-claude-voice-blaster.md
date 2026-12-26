@@ -9,3 +9,8 @@
 - **Decisions the user made (also copied to DECISIONS.md):** see DECISIONS.md.
 - **Open items / next steps:** see OPEN_ITEMS.md.
 - **Traps found for the next AI:** recognizers rarely return a lone zhuyin symbol, so never make one voice-only. New words need every syllable in HEAR (data.js). Tap look-alikes must not differ only by 3rd-tone sandhi. Bump `?v=` on the script tags.
+
+## Later the same day: v2.0 -> v2.1
+- **User request (their words, short):** Add more surprise and fun elements, celebrations, shocks and special effects, sounds and epic voices.
+- **What I changed:** show.js (new), art/v-*.mp3 (31 voice lines), game.js, rig.js (gold tint, spin), index.html, CREDITS.md; arcade menu v1.90 -> v1.91.
+- **Traps:** never call Show.call() while a question is open, or the microphone hears the game. Avoid words read differently in Taiwan and mainland China in generated lines (for example 擊, 危險), because the voice model uses mainland readings.

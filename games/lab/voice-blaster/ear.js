@@ -48,5 +48,5 @@ const Ear = (() => {
     };
     open();
   }
-  return {tidy, can: !!SR && !(ios && home), home: ios && home, listen, stop, match, get works() { return works; }};
+  return {tidy, can: !!SR && !(ios && home), home: ios && home, listen, stop, match, get works() { return works; }, get on() { return !!rec; }};
 })();

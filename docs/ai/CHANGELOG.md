@@ -3,6 +3,13 @@
 Format: `YYYY-MM-DD | AI | game (folder) | version | what changed | tested how`
 Entries before 2026-12-08 are a rough reconstruction from Claude chat summaries; the current versions are in GAMES.md and the exact history is in `git log`.
 
+## 2026-12-26 · Voice Blaster v2.1 · Arcade menu v1.91 · Claude
+- New show.js: a Mandarin announcer and boss voices (31 generated clips with zhuyin captions), about 20 synthesized sound effects, and an effects layer (confetti, coins, fireworks, lightning, flashes).
+- Surprises in every maze: one golden monster (double points) and two of three others: a ghost that jumps out, a gift from the sky (double points or +5), a storm that shows the boss early.
+- Streaks change the shot (3 fire, 5 lightning, 7 rainbow). Monsters pop, spin, fly off, freeze or squash. Bosses get an entrance, a rage phase and a finale with the kid's portrait. Star rating ignores bonus points.
+- The announcer never talks while the microphone listens: each question waits for Show.quiet(). Flashes are at least half a second apart; flashes, bolts and shaking are off with the device's reduced-motion setting.
+- Headless Chrome with a fake recognizer: all ten levels played to the end, no moment with the caption and the microphone on together, time-out path, sound levels, four sizes; no page errors. Not tested: real speech, microphone, touch, how it sounds on a device, iPad speed.
+
 ## 2026-12-26 · Voice Blaster v2.0 · Arcade menu v1.90 · Claude
 - Ten levels instead of two, all unlocked: 1 first sounds, 2 more sounds, 3 vowels (single symbols, Ministry of Education recordings), 4 blending, 5 animals and food, 6 things and actions, 7 characters, 8 easy words, 9 harder words, 10 idioms. A new maze each time with three forks (one side leads to a treasure box), 30 treasures on a shelf, a different boss per level.
 - Monsters are bent as meshes (rig.js) so arms, legs, wings and tails move; plain pictures without WebGL. Some monsters carry a fuse timer; later bosses ask for up to three words at once.
