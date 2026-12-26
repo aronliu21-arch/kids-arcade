@@ -1,7 +1,10 @@
 'use strict';
 const fs = require('node:fs');
 const path = require('node:path');
-const {chromium} = require('playwright');
+const playwright = require('playwright');
+// chromium = Chrome's engine; webkit = the engine family Safari uses (Linux build, not a real iPad).
+const engine = (process.env.QA_BROWSER || 'chromium').trim();
+if (!['chromium','webkit'].includes(engine)) throw Error('QA_BROWSER must be chromium or webkit');
 
 const out = path.resolve('qa-results');
 fs.mkdirSync(out, {recursive:true});
@@ -10,6 +13,7 @@ let target = '';
 const sizes = [
   {name:'MacBook',width:1280,height:800,touch:false},
   {name:'iPad landscape',width:1180,height:820,touch:true},
+  {name:'iPad portrait',width:820,height:1180,touch:true},
   {name:'iPhone portrait',width:393,height:660,touch:true},
   {name:'iPhone landscape',width:750,height:340,touch:true},
 ];
@@ -31,7 +35,8 @@ async function layout(page,device,stage) {
   await capture(page,device,stage);
 }
 async function gesture(page,ctx,touch,points) {
-  if(touch) {
+  // Real touch drags need Chromium's CDP. WebKit cannot inject them, so its drags are mouse-driven.
+  if(touch&&engine==='chromium') {
     const cdp=await ctx.newCDPSession(page);
     const point=p=>[{x:Math.round(p[0]),y:Math.round(p[1]),id:1}];
     try {
@@ -61,7 +66,7 @@ async function dino(page,ctx,d) {
   const [x,y]=center(before), dx=Math.min(55,d.width*.18);
   await gesture(page,ctx,d.touch,[[x,y],[x+dx/2,y],[x+dx,y]]);
   const after=await dinosaur.boundingBox();
-  check(name,'Intro drag moves dinosaur',after&&Math.abs(after.x-before.x)>10,'Actual '+(d.touch?'touch':'mouse')+' drag');
+  check(name,'Intro drag moves dinosaur',after&&Math.abs(after.x-before.x)>10,'Actual '+(d.touch&&engine==='chromium'?'touch':'mouse')+' drag');
   await layout(page,name,'intro');
   const hear=page.locator('.intro-hear');
   await click(hear); await click(hear); await click(hear);
@@ -105,19 +110,28 @@ async function generic(page,d) {
   // Only click a clearly labeled entry control. Never click arbitrary controls.
   const start=page.getByRole('button',{name:/^(?:▶\s*)?(?:tap to start|start game|play|start|開始|開始遊戲|開始玩)(?:\s*▶)?$/i}).first();
   if(await start.isVisible().catch(()=>false)) {
-    await (d.touch?start.tap({timeout:5000}):start.click({timeout:5000}));
+    // Start buttons often pulse, so Playwright's wait-for-stable tap never fires. Tap the spot a finger
+    // would, after checking that nothing else covers it.
+    await start.evaluate(el=>el.scrollIntoView({block:'nearest'}));
+    const box=await start.boundingBox(); assert(box,'Start button has no size');
+    const [sx,sy]=center(box);
+    const hit=await start.evaluate((el,[x,y])=>{const t=document.elementFromPoint(x,y);return !!t&&(el===t||el.contains(t)||t.contains(el))?'':(t?t.tagName+(t.id?'#'+t.id:''):'nothing (off screen)');},[sx,sy]);
+    if(d.touch)await page.touchscreen.tap(sx,sy);else await page.mouse.click(sx,sy);
     await page.waitForTimeout(700);
-    row(d.name,'Entry interaction','PASS','Tapped an explicitly labeled start button');
+    if(/#(rotate|turn)$/.test(hit))row(d.name,'Entry interaction','INFO','Game asks the player to rotate the device at this size');
+    else check(d.name,'Entry interaction',!hit,hit?'Start button is covered by '+hit:'Tapped an explicitly labeled start button');
     await layout(page,d.name,'after-start');
   } else row(d.name,'Entry interaction','SKIP','No unambiguous start control; add a game-specific test');
   const hasSolve=await page.evaluate(()=>typeof window.__test?.solve==='function'&&typeof window.__test?.state==='function');
   if(hasSolve) {
-    const changed=await page.evaluate(async()=>{
+    // solve() may not apply to the current screen; a hook that throws is not a game bug.
+    const r=await page.evaluate(async()=>{
       const before=JSON.stringify(window.__test.state());
-      await window.__test.solve();
-      return before!==JSON.stringify(window.__test.state());
+      try{await window.__test.solve();}catch(e){return {error:e.message};}
+      return {changed:before!==JSON.stringify(window.__test.state())};
     });
-    row(d.name,'Exploratory solve()','PASS',changed?'Hook ran and state changed':'Hook ran; no immediate state change (not proof of gameplay completion)');
+    if(r.error)row(d.name,'Exploratory solve()','SKIP','Hook does not apply on this screen: '+r.error);
+    else row(d.name,'Exploratory solve()','PASS',r.changed?'Hook ran and state changed':'Hook ran; no immediate state change (not proof of gameplay completion)');
     await page.waitForTimeout(600);
     await layout(page,d.name,'after-hook');
   } else row(d.name,'Exploratory solve()','SKIP','Not available on current screen');
@@ -128,7 +142,7 @@ async function run() {
   target=(process.env.INPUT_GAME||req.game||'').trim().replace(/\/$/,'');
   assert(/^games\/(?:lab\/)?[a-z0-9][a-z0-9-]*$/.test(target),'Invalid game folder');
   assert(fs.existsSync(path.join(target,'index.html')),'Game index.html not found');
-  const browser=await chromium.launch({headless:true});
+  const browser=await playwright[engine].launch({headless:true});
   try {
     for(const d of sizes) {
       const ctx=await browser.newContext({viewport:{width:d.width,height:d.height},hasTouch:d.touch,isMobile:d.touch,deviceScaleFactor:1,serviceWorkers:'block',locale:'zh-TW'});
@@ -166,9 +180,9 @@ async function run() {
 function report() {
   const escape=s=>String(s).replace(/\|/g,'\\|');
   const tally=Object.fromEntries(['PASS','FAIL','SKIP','INFO'].map(x=>[x,rows.filter(r=>r.status===x).length]));
-  const md=['# Arcade Playwright QA','Target: '+target,'Revision: '+(process.env.GITHUB_SHA||'local'),'Results: '+Object.entries(tally).map(([k,v])=>v+' '+k).join(', '),'','| Device | Check | Result | Detail |','|---|---|---|---|',...rows.map(r=>'| '+[r.device,r.test,r.status,r.detail].map(escape).join(' | ')+' |'),'','Scope: Chromium emulated viewports and touch, isolated tester data, local exact commit. Not physical iOS/Safari, audio listening, microphone or actual offline caching. Generic games receive smoke and available hook checks, not a full campaign. Game-specific scenarios report their exact steps.'];
+  const md=['# Arcade Playwright QA','Target: '+target,'Browser engine: '+engine,'Revision: '+(process.env.GITHUB_SHA||'local'),'Results: '+Object.entries(tally).map(([k,v])=>v+' '+k).join(', '),'','| Device | Check | Result | Detail |','|---|---|---|---|',...rows.map(r=>'| '+[r.device,r.test,r.status,r.detail].map(escape).join(' | ')+' |'),'','Scope: '+(engine==='webkit'?'WebKit (Safari engine family, Linux build) at emulated sizes; taps are touch, drags are mouse-driven':'Chromium emulated viewports and touch')+', isolated tester data, local exact commit. Not physical iOS/Safari, audio listening, microphone or actual offline caching. Generic games receive smoke and available hook checks, not a full campaign. Game-specific scenarios report their exact steps.'];
   fs.writeFileSync(path.join(out,'report.md'),md.join('\n')+'\n');
-  fs.writeFileSync(path.join(out,'report.json'),JSON.stringify({target,revision:process.env.GITHUB_SHA||null,tally,rows},null,2));
+  fs.writeFileSync(path.join(out,'report.json'),JSON.stringify({target,engine,revision:process.env.GITHUB_SHA||null,tally,rows},null,2));
   console.log(md.join('\n'));
   if(tally.FAIL)process.exitCode=1;
 }

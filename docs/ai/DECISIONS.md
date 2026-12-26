@@ -3,6 +3,7 @@
 Add a dated line under the right game when the user decides something. Do not file your own guesses. Newest first inside each section is fine.
 
 ## Whole arcade
+- 2026-12-26: Playwright QA also covers Safari's engine (WebKit) and iPad portrait, and runs automatically on whichever game was just updated.
 - 2026-12-26: When the parent says “test play,” run Playwright automatically and retrieve the report without requiring Terminal copy/paste or manual report uploads.
 - 2026-12-10: Google Drive is the master game asset library; check reusable assets before generating new artwork, organize by game/category/style/version, preserve originals, save game-ready copies separately and maintain the asset catalog.
 - Games and arcade live on GitHub Pages in this repo; every game update goes here, never to old claude.ai artifact copies.

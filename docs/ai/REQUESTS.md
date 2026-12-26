@@ -320,3 +320,4 @@ Append one line per request: `date | AI | game | request | outcome/version`. Dat
 
 - 2026-12-26 | ChatGPT | Dino Zhuyin Eggs | 去孵蛋 took about 10 seconds to react | v1.10 immediate explicit navigation.
 - 2026-12-26 | Claude | Voice Blaster | Some treasures are new cannons or other fun things that shoot; change any time; same power | v2.6
+| 2026-12-26 | Claude | Whole arcade | Add WebKit, iPad portrait and automatic runs to the Playwright test | Done, no game changes |
