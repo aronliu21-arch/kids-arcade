@@ -67,7 +67,11 @@ async function dino(page,ctx,d) {
   await screen(page,'home');
   row(name,'Rapid replay then Find Eggs','PASS','Map reached; this does not establish audio quality');
   await layout(page,name,'map');
-  await click(page.locator('#stage .glow').first());
+  // The glowing egg continuously animates; a real coordinate tap does not wait for CSS stability.
+  const glow=page.locator('#stage .glow').first();
+  const glowBox=await glow.boundingBox();assert(glowBox,'Glowing first egg missing');
+  const [gx,gy]=center(glowBox);
+  if(d.touch)await page.touchscreen.tap(gx,gy);else await page.mouse.click(gx,gy);
   await screen(page,'dig');
   check(name,'First egg opens ㄅ lesson',await page.evaluate(()=>window.__test.state().cur==='ㄅ'));
   await layout(page,name,'dig');
@@ -80,7 +84,7 @@ async function dino(page,ctx,d) {
   await page.waitForTimeout(150);
   const moved=await page.evaluate(()=>document.querySelectorAll('.hatch-meter i.on').length>0||window.__test.state().done.includes('ㄅ'));
   check(name,'Shake gesture cracks egg',moved);
-  for(let i=0;i<4&&await egg.count();i++) await click(egg);
+  for(let i=0;i<4&&await egg.count();i++){const b=await egg.boundingBox();if(!b)break;const [tx,ty]=center(b);if(d.touch)await page.touchscreen.tap(tx,ty);else await page.mouse.click(tx,ty);await page.waitForTimeout(100);}
   await page.waitForFunction(()=>window.__test.state().done.includes('ㄅ'),null,{timeout:12000});
   row(name,'Shake/tap completes hatch','PASS','Used isolated test hook to enter hatch; not a full lesson');
   await screen(page,'result');
