@@ -52,4 +52,4 @@ Regenerate with `python3 tools/gen-game-registry.py`. Profiles: nora, lucas, mil
 | Doodle Dash | external: https://aronliu21-arch.github.io/drawing-game-/ | nora, lucas | - | separate repo |
 | Math Quest | external: https://aronliu21-arch.github.io/math-quest/ | nora, lucas, milo | - | separate repo |
 
-Arcade menu version: v1.97 (2026-12-26)
+Arcade menu version: v1.98 (2026-12-26)

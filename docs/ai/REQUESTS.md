@@ -286,3 +286,4 @@ Append one line per request: `date | AI | game | request | outcome/version`. Dat
 | 2026-12-26 | Claude | Capybara Blossom Forest | Add jump | Built v1.7 |
 | 2026-12-26 | Claude | Capybara Blossom Forest | 猜拳, tic-tac-toe, funny faces, dance battles for two; winner gets 地瓜球 to share | Built v1.8 |
 | 2026-12-26 | Claude | Capybara Blossom Forest | Bigger world, more things to find, more friends, each section with its own feeling; both tablets explore it together | Built v1.9 |
+| 2026-12-26 | Claude | Voice Blaster | Speaking ㄅㄆㄇㄈ is not recognized, drop it | v2.2: single-symbol levels are tap only |

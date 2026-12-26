@@ -3,6 +3,10 @@
 Format: `YYYY-MM-DD | AI | game (folder) | version | what changed | tested how`
 Entries before 2026-12-08 are a rough reconstruction from Claude chat summaries; the current versions are in GAMES.md and the exact history is in `git log`.
 
+## 2026-12-26 · Voice Blaster v2.2 · Arcade menu v1.98 · Claude
+- Levels 1 to 3 (single zhuyin symbols) are tap only, marked 👆 on the map, and never open the microphone, even with "Say it" chosen. Speaking starts at Level 4. Parent's real-device test: recognition does not hear ㄅㄆㄇㄈ.
+- Headless Chrome with a fake recognizer in "Say it" mode: Levels 1 to 4 played to the end, microphone never on in 1 to 3; map and play screens fit upright and sideways phone.
+
 ## 2026-12-26 · Capybara Blossom Forest v1.10 · Arcade menu v1.97 · Claude
 - Two tablets: the animal friends are now the same animals in the same spots. The tablet that made the room moves them; an animal a player is playing with, or that follows a player, is moved by that player's tablet. The other player can't take it until it is free.
 - Headless with two pages on the direct link and the relay: positions, nap, follow, goodbye; no page errors. Not tested: real tablets.

@@ -14,3 +14,7 @@
 - **User request (their words, short):** Add more surprise and fun elements, celebrations, shocks and special effects, sounds and epic voices.
 - **What I changed:** show.js (new), art/v-*.mp3 (31 voice lines), game.js, rig.js (gold tint, spin), index.html, CREDITS.md; arcade menu v1.90 -> v1.91.
 - **Traps:** never call Show.call() while a question is open, or the microphone hears the game. Avoid words read differently in Taiwan and mainland China in generated lines (for example 擊, 危險), because the voice model uses mainland readings.
+
+## v2.1 -> v2.2
+- **User request (their words, short):** It doesn't recognize ㄅㄆㄇㄈ, drop it.
+- **What I changed:** game.js `modeOf(L)`: symbol levels always tap, no microphone; arcade menu v1.97 -> v1.98.
