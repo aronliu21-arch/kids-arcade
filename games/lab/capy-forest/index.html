@@ -84,7 +84,7 @@ button{font:inherit;color:inherit;border:0;cursor:pointer;touch-action:manipulat
   <p><span id="how"></span><br>Tap the ground to walk. One button does one thing.</p>
   <button id="voice">聲音 Voice</button>
 </div>
-<div id="kaVer" data-v="1.5" data-d="2026-12-24">v1.5 · 2026-12-24</div>
+<div id="kaVer" data-v="1.6" data-d="2026-12-25">v1.6 · 2026-12-25</div>
 <script src="../character-forest/three.min.js"></script>
 <script src="capy-model.js"></script>
 <script src="../../../kit.js"></script>
@@ -224,10 +224,11 @@ function tube(pts){var c=curve(pts),m=new THREE.Mesh(new THREE.TubeGeometry(c,24
  [0,.5,1].forEach(function(u){var p=c.getPointAt(u),d=c.getTangentAt(u),r=M("thin",u===.5?"#8fc3ff":"#ff8fc2",scene,p.x,.72,p.z,1.07,1.07,1.2);r.rotation.y=Math.atan2(d.x,d.z)})}
 tube(T_IN);tube(T_A);tube(T_B);
 var BR=[[7.1,0,-2.2],[7.7,1.1,-3.9],[8.2,2.2,-5.6],[8.4,2.2,-6.3]],SL=[[8.4,2.2,-6.3],[7.6,2.1,-7.5],[6.3,1,-8.3],[4.6,0,-8.6]];
+var STAIRS=[];
 (function(){var b=curve(BR),sl=curve(SL),k,p,d,o,woodM=lam({map:woodT});
- for(k=0;k<13;k++){p=b.getPointAt(k/13);d=b.getTangentAt(k/13);o=M("b","#f2c7a0",scene,p.x,p.y+.02,p.z,1.3,.1,.36);o.material=woodM;o.rotation.y=Math.atan2(d.x,d.z)}
+ for(k=0;k<13;k++){p=b.getPointAt(k/13);d=b.getTangentAt(k/13);o=M("b","#f2c7a0",scene,p.x,p.y+.02,p.z,1.3,.1,.36);o.material=woodM;o.rotation.y=Math.atan2(d.x,d.z);STAIRS.push(o)}
  for(k=1;k<16;k++){p=sl.getPointAt(k/16);d=sl.getTangentAt(k/16);o=grp(p.x,p.y,p.z);o.rotation.y=Math.atan2(d.x,d.z);M("b","#ff9fd0",o,0,.02,0,1.2,.08,.42);M("b","#8fc3ff",o,-.64,.16,0,.1,.24,.42);M("b","#8fc3ff",o,.64,.16,0,.1,.24,.42)}
- M("c","#9a6f6a",scene,8.9,1,-6.8,.4,2,.4).material=barkM;M("c","#f2c7a0",scene,8.6,2.08,-6.5,1.35,.18,1.35).material=woodM;
+ o=M("c","#9a6f6a",scene,8.9,1,-6.8,.4,2,.4);o.material=barkM;STAIRS.push(o);o=M("c","#f2c7a0",scene,8.6,2.08,-6.5,1.35,.18,1.35);o.material=woodM;STAIRS.push(o);
  M("c","#9a6f6a",scene,9.6,2.9,-7.2,.14,1.6,.14).material=barkM;M("n","#ff8fc2",scene,9.6,4,-7.2,1.1,.9,1.1);
 })();
 var stash=grp(STASH[0],0,STASH[1]);M("t","#d9a066",stash,0,.2,0,.8,.8,3).rotation.x=1.5708;M("c","#f6dfae",stash,0,.06,0,.8,.1,.8);
@@ -379,6 +380,9 @@ function begin(a){st.act={id:a[0],d:a[5],a:a};st.t=0;st.go=null;say(a[6],a[7]);K
  if(a[0]==="sleep"){st.x=bd.position.x;st.z=bd.position.z}
  if(a[0]==="friend"){var P=nearest(99);if(!P){P=pals[0];arrive(P);P.x=st.x+5;P.z=st.z+2}P.mode="come";P.next="";P.t=14;P.stay=Math.max(P.stay,30)}
 }
+/* walking onto the foot of the stairs climbs them; after coming down, step away first */
+function onStairs(vx,vz){var ax=7.1,az=-2.2,bx=.6,bz=-1.7,u=Math.max(0,Math.min(1,((st.x-ax)*bx+(st.z-az)*bz)/(bx*bx+bz*bz)));
+ return Math.hypot(st.x-ax-bx*u,st.z-az-bz*u)<.75&&(vx*.333-vz*.943)>.35*Math.hypot(vx,vz)}
 function ride(pts,speed,end){stop();var c=curve(pts);st.ride={c:c,u:0,len:c.getLength(),v:speed,end:end}}
 var forkT;
 function doHint(id){
@@ -388,7 +392,7 @@ function doHint(id){
  else if(id==="t1"||id==="t2"){if(!st.fork)return;clearTimeout(forkT);st.fork=false;ride(id==="t1"?T_A:T_B,2.6,function(){mark(id)});say(id==="t1"?"直走":"轉彎",id==="t1"?"Straight on!":"Turn!")}
  else if(id==="up"){ride(BR,2.4,function(){st.top=true;mark("bridge")});say("上橋","Up the bridge!")}
  else if(id==="slide"){st.top=false;ride(SL,6,function(){st.y=0;mark("slide")});say("哇","Wheee!");KAKit.sfx("win")}
- else if(id==="down"){st.top=false;ride(BR.slice().reverse(),2.4,function(){st.y=0})}
+ else if(id==="down"){st.top=false;ride(BR.slice().reverse(),2.4,function(){st.y=0;st.lock=true})}
  else if(id.indexOf("v_")===0)together(id);
  else act(id);
  hintKey=null}
@@ -410,7 +414,7 @@ function hints(){var h=[];
   if(near(-5.6,3,1.6))h.push(["sleep","睡覺","Sleep"]);
   if(near(-1.8,6.6,1.5))h.push(["dig","挖土","Dig"]);
   if(near(0,-2.8,1.1))h.push(["climb","爬高","Climb"])
-  if(nearest(2.3))h=WITH.map(function(q){return [q[0],q[1],q[2]]})}
+  if(!near(7.1,-2.2,1.2)&&nearest(2.3))h=WITH.map(function(q){return [q[0],q[1],q[2]]})}
  h=h.slice(0,h[0]&&h[0][0]==="v_hi"?5:3);var key=h.map(function(q){return q[0]}).join();if(key===hintKey)return;hintKey=key;
  var box=$("hint");box.innerHTML="";h.forEach(function(q){var b=document.createElement("button");b.dataset.h=q[0];b.innerHTML=zy(q[1])+"<small>"+q[2]+"</small>";b.onclick=function(){doHint(q[0])};box.appendChild(b)});
  [].forEach.call($("bar").children,function(b){b.classList.toggle("near",h.some(function(q){return q[0]===b.dataset.id}))})}
@@ -429,7 +433,7 @@ function together(id){if(st.ride||st.fork)return;var P=nearest(3.2);if(!P)return
 function act(id){if(st.ride||st.fork)return;var a=ACTS.filter(function(q){return q[0]===id})[0];
  if(id==="run"){st.run=!st.run;say(st.run?a[6]:"慢慢走",st.run?a[7]:"Walk slowly");if(st.run)mark(id);hi(st.act&&st.act.id);return}
  stop();
- if(st.top&&a[4]){st.top=false;st.x=7.1;st.z=-2.2;st.y=0}
+ if(st.top&&a[4]){st.top=false;st.x=7.1;st.z=-2.2;st.y=0;st.lock=true}
  if(id==="orange"){orange.visible=!orange.visible;if(orange.visible){say(a[6],a[7]);mark(id)}KAKit.sfx("pop");return}
  hi(id);
  if(a[4]){var s=SPOT[a[4]];st.go={x:s[0],z:s[1],then:a}}else begin(a)}
@@ -483,6 +487,7 @@ function up(e){delete ptr[e.pointerId];pinch=0;
   if(ray.intersectObject(capy,true).length){say("嘿嘿，好癢！","Hee hee, that tickles!");body.scale.y=.8;setTimeout(function(){if(!st.act)body.scale.y=1},200)}
   else if(st.top)doHint("down");
   else if(!st.ride&&!st.fork&&pals.some(function(P){return P.g.visible&&ray.intersectObject(P.g,true).length&&(stop(),P.mode="chill",P.t=12,st.go={x:P.x-Math.sin(Math.atan2(P.x-st.x,P.z-st.z))*1.7,z:P.z-Math.cos(Math.atan2(P.x-st.x,P.z-st.z))*1.7},true)})){}
+  else if(!st.ride&&!st.fork&&STAIRS.some(function(o){return ray.intersectObject(o).length})){stop();st.go={x:7.1,z:-2.2,up:true};mark2.position.set(7.1,.08,-2.2);mark2.visible=true}
   else if(!st.ride&&!st.fork){var h=ray.intersectObject(ground)[0];if(h){stop();var q=h.point,l=Math.hypot(q.x,q.z),m=l>LIMIT?LIMIT/l:1;st.go={x:q.x*m,z:q.z*m};mark2.position.set(st.go.x,.08,st.go.z);mark2.visible=true}}}
  down=null}
 cv.addEventListener("pointerup",up);cv.addEventListener("pointercancel",up);
@@ -505,12 +510,14 @@ function move(dt){
  if(st.fork)return;var ix=joy.x+((keys.d||keys.arrowright)?1:0)-((keys.a||keys.arrowleft)?1:0),iy=joy.y+((keys.s||keys.arrowdown)?1:0)-((keys.w||keys.arrowup)?1:0),sp2=(st.run||keys.shift)?6:2.8,vx=0,vz=0;
  if(Math.hypot(ix,iy)>.15){if(st.top){doHint("down");return}if(iy<0&&Math.abs(ix)<.5)follow(dt,.8);if(st.act||st.go)stop();mark2.visible=false;var c=Math.cos(st.yaw),s=Math.sin(st.yaw),l=Math.max(1,Math.hypot(ix,iy));vx=(ix*c+iy*s)/l;vz=(-ix*s+iy*c)/l}
  else if(st.go){var dx=st.go.x-st.x,dz=st.go.z-st.z,d=Math.hypot(dx,dz);if(st.go.then)sp2=Math.max(sp2,4.5);
-  if(d<.15){var a=st.go.then;st.go=null;mark2.visible=false;if(a)begin(a)}else{var k=Math.min(1,d/(sp2*dt));vx=dx/d*k;vz=dz/d*k}}
+  if(d<.15){var a=st.go.then,climb=st.go.up;st.go=null;mark2.visible=false;if(climb){doHint("up");return}if(a)begin(a)}else{var k=Math.min(1,d/(sp2*dt));vx=dx/d*k;vz=dz/d*k}}
  var moving=Math.hypot(vx,vz)>.01;
  if(moving){st.x+=vx*sp2*dt;st.z+=vz*sp2*dt;var want=Math.atan2(vx,vz),diff=Math.atan2(Math.sin(want-st.h),Math.cos(want-st.h));st.h+=diff*Math.min(1,dt*12);
   SOLID.forEach(function(o){var ax=st.x-o[0],az=st.z-o[1],q=Math.hypot(ax,az)||1,need=o[2]+.35;if(q<need){st.x=o[0]+ax/q*need;st.z=o[1]+az/q*need}});
   var far=Math.hypot(st.x,st.z);if(far>LIMIT){st.x*=LIMIT/far;st.z*=LIMIT/far}
-  st.walk+=dt*sp2*3.4}
+  st.walk+=dt*sp2*3.4;
+  if(st.lock&&!near(7.1,-2.2,1.3))st.lock=false;
+  if(!st.lock&&!(st.go&&(st.go.then||st.go.up))&&onStairs(vx,vz)){doHint("up");return}}
  if(st.go&&!st.go.then)follow(dt,1.2);
  if(!st.act){var sw=moving?Math.sin(st.walk)*.65:0;legs[0].rotation.x=legs[3].rotation.x=sw;legs[1].rotation.x=legs[2].rotation.x=-sw;body.position.y=moving?Math.abs(Math.sin(st.walk))*.07:0}}
 var last=performance.now(),camT=new THREE.Vector3(0,.8,1);
@@ -566,7 +573,7 @@ var music;
 $("go").onclick=function(){st.started=true;st.yaw=0;$("start").classList.add("hide");["top","bar","joy"].forEach(function(i){$(i).classList.remove("hide")});$("kaVer").style.display="none";size();say("歡迎！","Welcome to the forest!");
  var tune=[523,659,784,659,880,784,659,587],n=0;clearInterval(music);music=setInterval(function(){if(!document.hidden&&(!st.act||st.act.id!=="sleep"))note(tune[n++%8]/(n%16<8?1:1.125),1.1,.018)},700)};
 size();requestAnimationFrame(frame);
-window.__test={pals:function(){return pals.map(function(P){return [P.type,P.g.visible?P.mode:"away",+P.x.toFixed(1),+P.z.toFixed(1)]})},hint:function(i){doHint(i)},go:function(x,z,y){stop();st.x=x;st.z=z;st.y=y||0},state:function(){return{ride:!!st.ride,fork:!!st.fork,top:!!st.top,y:st.y,held:held,screen:st.started?"play":"start",act:st.act&&st.act.id,going:!!st.go,done:count(),x:st.x,z:st.z}},act:act,
+window.__test={walk:function(x,z){stop();st.go={x:x,z:z}},screen:function(x,y,z){cam.updateMatrixWorld();var v=new THREE.Vector3(x,y,z).project(cam);return[(v.x+1)/2*innerWidth,(1-v.y)/2*innerHeight]},pals:function(){return pals.map(function(P){return [P.type,P.g.visible?P.mode:"away",+P.x.toFixed(1),+P.z.toFixed(1)]})},hint:function(i){doHint(i)},go:function(x,z,y){stop();st.x=x;st.z=z;st.y=y||0},state:function(){return{ride:!!st.ride,fork:!!st.fork,top:!!st.top,y:st.y,held:held,screen:st.started?"play":"start",act:st.act&&st.act.id,going:!!st.go,done:count(),x:st.x,z:st.z}},act:act,
  solve:function(){if(!st.started)$("go").click();var a=ACTS.filter(function(q){return !mem.done[q[0]]})[0];if(a)act(a[0])},
  pause:function(){paused=true},run:function(sec){var n=Math.round(sec*30);for(var i=0;i<n;i++)step(1/30,performance.now()/1000+i/30,i<n-1)}};
 })();

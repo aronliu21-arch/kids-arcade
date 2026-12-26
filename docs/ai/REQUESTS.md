@@ -274,6 +274,7 @@ Append one line per request: `date | AI | game | request | outcome/version`. Dat
 | 2026-12-24 | Claude | Capybara Blossom Forest | Add visiting animals with interactions (capybara, pig, ducks, turtle; no names) | Built v1.3 |
 | 2026-12-24 | Claude | Capybara Blossom Forest | Use Blender to improve the models | Built v1.4 (capybara) |
 | 2026-12-24 | Claude | Capybara Blossom Forest | Fix the roll (looked like a pig on a spit) | Built v1.5 |
+| 2026-12-25 | Claude | Capybara Blossom Forest | Stairs cannot go up | Built v1.6 |
 | 2026-12-25 | Claude | Dino Zhuyin Eggs | App teaching zhuyin to Milo: very detailed and interactive, not just tapping, Duolingo Kids style | Built v1.0 (Tester, first 10 symbols) |
 | 2026-12-25 | Claude | Dino Zhuyin Eggs | Find a way to hear Milo's voice to verify he repeats the sounds correctly | Built v1.2 (record, compare, parent marks; no automatic grading) |
 | 2026-12-25 | Claude | Voice Blaster | A game like the DOOM Chinese-learning reel for Nora and Lucas: Level 1 zhuyin, Level 2 easy characters | Built v1.0 (Tester) |

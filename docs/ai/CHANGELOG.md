@@ -3,6 +3,10 @@
 Format: `YYYY-MM-DD | AI | game (folder) | version | what changed | tested how`
 Entries before 2026-12-08 are a rough reconstruction from Claude chat summaries; the current versions are in GAMES.md and the exact history is in `git log`.
 
+## 2026-12-25 · Capybara Blossom Forest v1.6 · Arcade menu v1.92 · Claude
+- Stairs to the treehouse now climb by walking onto the bottom steps or tapping the stairs/treehouse; the Bridge button is no longer hidden by a nearby visitor.
+- Headless at four sizes: tap, walk up, walk down, step away, climb again; no page errors. Not tested: real touch.
+
 ## 2026-12-26 · Voice Blaster v2.1 · Arcade menu v1.91 · Claude
 - New show.js: a Mandarin announcer and boss voices (31 generated clips with zhuyin captions), about 20 synthesized sound effects, and an effects layer (confetti, coins, fireworks, lightning, flashes).
 - Surprises in every maze: one golden monster (double points) and two of three others: a ghost that jumps out, a gift from the sky (double points or +5), a storm that shows the boss early.
