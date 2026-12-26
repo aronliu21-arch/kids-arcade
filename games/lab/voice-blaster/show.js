@@ -4,11 +4,12 @@
    Flashes are at least half a second apart, and off together with shaking and lightning when the device asks for reduced motion. */
 "use strict";
 const LINES = { // art/v-<id>.mp3: caption with zhuyin, English
-  start: ["準ㄓㄨㄣˇ備ㄅㄟˋ戰ㄓㄢˋ鬥ㄉㄡˋ！", "Get ready to battle!"], c2: ["太ㄊㄞˋ棒ㄅㄤˋ了˙ㄌㄜ！", "Awesome!"], c3: ["三ㄙㄢ連ㄌㄧㄢˊ勝ㄕㄥˋ！", "Three in a row!"], c5: ["超ㄔㄠ級ㄐㄧˊ厲ㄌㄧˋ害ㄏㄞˋ！", "Super!"], c7: ["無ㄨˊ人ㄖㄣˊ能ㄋㄥˊ擋ㄉㄤˇ！", "Unstoppable!"], c10: ["傳ㄔㄨㄢˊ說ㄕㄨㄛ中ㄓㄨㄥ的˙ㄉㄜ英ㄧㄥ雄ㄒㄩㄥˊ！", "Legendary hero!"],
+  start: ["準ㄓㄨㄣˇ備ㄅㄟˋ戰ㄓㄢˋ鬥ㄉㄡˋ！", "Get ready to battle!"], c2: ["太ㄊㄞˋ棒ㄅㄤˋ了˙ㄌㄜ！", "Awesome!"], c3: ["三ㄙㄢ連ㄌㄧㄢˊ勝ㄕㄥˋ！", "Three in a row!"], c5: ["超ㄔㄠ級ㄐㄧˊ厲ㄌㄧˋ害ㄏㄞˋ！", "Super!"], c7: ["無ㄨˊ敵ㄉㄧˊ了˙ㄌㄜ！", "Unstoppable!"], c10: ["傳ㄔㄨㄢˊ說ㄕㄨㄛ中ㄓㄨㄥ的˙ㄉㄜ英ㄧㄥ雄ㄒㄩㄥˊ！", "Legendary hero!"],
   fast: ["閃ㄕㄢˇ電ㄉㄧㄢˋ速ㄙㄨˋ度ㄉㄨˋ！", "Lightning speed!"], gold: ["黃ㄏㄨㄤˊ金ㄐㄧㄣ怪ㄍㄨㄞˋ獸ㄕㄡˋ，出ㄔㄨ現ㄒㄧㄢˋ了˙ㄌㄜ！", "A golden monster!"], double: ["雙ㄕㄨㄤ倍ㄅㄟˋ分ㄈㄣ數ㄕㄨˋ！", "Double points!"], box: ["神ㄕㄣˊ秘ㄇㄧˋ禮ㄌㄧˇ物ㄨˋ！", "Mystery gift!"], treas: ["發ㄈㄚ現ㄒㄧㄢˋ寶ㄅㄠˇ物ㄨˋ！", "Treasure found!"], power: ["全ㄑㄩㄢˊ力ㄌㄧˋ發ㄈㄚ射ㄕㄜˋ！", "Full power!"],
   win: ["勝ㄕㄥˋ利ㄌㄧˋ！", "Victory!"], perfect: ["太ㄊㄞˋ完ㄨㄢˊ美ㄇㄟˇ了˙ㄌㄜ！", "Perfect!"], done: ["你ㄋㄧˇ打ㄉㄚˇ敗ㄅㄞˋ了˙ㄌㄜ大ㄉㄚˋ魔ㄇㄛˊ王ㄨㄤˊ！", "You beat the boss!"], ok: ["沒ㄇㄟˊ關ㄍㄨㄢ係ㄒㄧˋ，加ㄐㄧㄚ油ㄧㄡˊ！", "No worries, keep going!"],
-  b0: ["古ㄍㄨˇ樹ㄕㄨˋ魔ㄇㄛˊ王ㄨㄤˊ！", "The Ancient Tree"], b1: ["大ㄉㄚˋ螃ㄆㄤˊ蟹ㄒㄧㄝˋ王ㄨㄤˊ！", "The Giant Crab King"], b2: ["冰ㄅㄧㄥ雪ㄒㄩㄝˇ巨ㄐㄩˋ人ㄖㄣˊ！", "The Ice Giant"], b3: ["火ㄏㄨㄛˇ車ㄔㄜ怪ㄍㄨㄞˋ獸ㄕㄡˋ！", "The Train Monster"], b4: ["海ㄏㄞˇ盜ㄉㄠˋ船ㄔㄨㄢˊ長ㄓㄤˇ！", "The Pirate Captain"], b5: ["風ㄈㄥ暴ㄅㄠˋ之ㄓ王ㄨㄤˊ！", "The Storm King"], b6: ["黑ㄏㄟ夜ㄧㄝˋ騎ㄑㄧˊ士ㄕˋ！", "The Night Knight"], b7: ["星ㄒㄧㄥ空ㄎㄨㄥ法ㄈㄚˇ師ㄕ！", "The Star Wizard"], b8: ["雲ㄩㄣˊ霧ㄨˋ國ㄍㄨㄛˊ王ㄨㄤˊ！", "The Mist King"], b9: ["紅ㄏㄨㄥˊ色ㄙㄜˋ大ㄉㄚˋ魔ㄇㄛˊ王ㄨㄤˊ！", "The Red Overlord"],
-  t1: ["你ㄋㄧˇ打ㄉㄚˇ不ㄅㄨˋ倒ㄉㄠˇ我ㄨㄛˇ！", "You can't beat me!"], t2: ["我ㄨㄛˇ生ㄕㄥ氣ㄑㄧˋ了˙ㄌㄜ！", "Now I'm angry!"], t3: ["再ㄗㄞˋ快ㄎㄨㄞˋ一ㄧˋ點ㄉㄧㄢˇ！", "Faster!"], t4: ["我ㄨㄛˇ輸ㄕㄨ了˙ㄌㄜ！", "I lost!"], boo: ["哈ㄏㄚ哈ㄏㄚ！嚇ㄒㄧㄚˋ到ㄉㄠˋ你ㄋㄧˇ了˙ㄌㄜ嗎˙ㄇㄚ？", "Haha! Did I scare you?"]};
+  b0: ["古ㄍㄨˇ樹ㄕㄨˋ魔ㄇㄛˊ王ㄨㄤˊ！", "The Ancient Tree"], b1: ["大ㄉㄚˋ螃ㄆㄤˊ蟹ㄒㄧㄝˋ王ㄨㄤˊ！", "The Giant Crab King"], b2: ["冰ㄅㄧㄥ雪ㄒㄩㄝˇ巨ㄐㄩˋ人ㄖㄣˊ！", "The Ice Giant"], b3: ["火ㄏㄨㄛˇ車ㄔㄜ怪ㄍㄨㄞˋ獸ㄕㄡˋ！", "The Train Monster"], b4: ["海ㄏㄞˇ盜ㄉㄠˋ船ㄔㄨㄢˊ王ㄨㄤˊ！", "The Pirate King"], b5: ["風ㄈㄥ暴ㄅㄠˋ之ㄓ王ㄨㄤˊ！", "The Storm King"], b6: ["黑ㄏㄟ夜ㄧㄝˋ騎ㄑㄧˊ士ㄕˋ！", "The Night Knight"], b7: ["星ㄒㄧㄥ空ㄎㄨㄥ法ㄈㄚˇ師ㄕ！", "The Star Wizard"], b8: ["雲ㄩㄣˊ霧ㄨˋ國ㄍㄨㄛˊ王ㄨㄤˊ！", "The Mist King"], b9: ["紅ㄏㄨㄥˊ色ㄙㄜˋ大ㄉㄚˋ魔ㄇㄛˊ王ㄨㄤˊ！", "The Red Overlord"],
+  open: ["要ㄧㄠˋ打ㄉㄚˇ開ㄎㄞ嗎˙ㄇㄚ？", "Open it?"], empty: ["哎ㄞ呀ㄧㄚ，空ㄎㄨㄥ的˙ㄉㄜ！", "Oh no, it's empty!"], mimic: ["小ㄒㄧㄠˇ心ㄒㄧㄣ！寶ㄅㄠˇ箱ㄒㄧㄤ怪ㄍㄨㄞˋ！", "Look out! A chest monster!"], coin: ["金ㄐㄧㄣ幣ㄅㄧˋ！", "Coins!"],
+  t1: ["你ㄋㄧˇ輸ㄕㄨ定ㄉㄧㄥˋ了˙ㄌㄜ！", "You will lose!"], t2: ["我ㄨㄛˇ生ㄕㄥ氣ㄑㄧˋ了˙ㄌㄜ！", "Now I'm angry!"], t3: ["再ㄗㄞˋ快ㄎㄨㄞˋ！更ㄍㄥˋ快ㄎㄨㄞˋ！", "Faster! Faster!"], t4: ["我ㄨㄛˇ輸ㄕㄨ了˙ㄌㄜ！", "I lost!"], boo: ["哈ㄏㄚ哈ㄏㄚ！嚇ㄒㄧㄚˋ到ㄉㄠˋ你ㄋㄧˇ了˙ㄌㄜ嗎˙ㄇㄚ？", "Haha! Did I scare you?"]};
 const Show = (() => {
   const c2 = document.getElementById("fxc"), g = c2.getContext("2d"), cap = document.getElementById("cap"), calm = matchMedia("(prefers-reduced-motion: reduce)").matches;
   const R = Math.random, sleep = ms => new Promise(y => setTimeout(y, ms)), GOLD = ["#ffd43b", "#fff3bf", "#fab005", "#ffe066"], PARTY = ["#ff6b6b", "#ffd43b", "#69db7c", "#4dabf7", "#da77f2", "#ff922b"], pick = a => a[R() * a.length | 0];
@@ -38,7 +39,7 @@ const Show = (() => {
   // Shows the caption and says the line. Resolves when it is over (also with the sound off).
   function call(id, look) {
     cut(); const me = no, L = LINES[id]; cap.className = look || ""; cap.innerHTML = `<div style="--n:${L[0].replace(/[^\u4e00-\u9fff！，？]/g, "").length}">${bi(L[0], L[1])}</div>`; cap.hidden = false;
-    return busy = (async () => { const t = Promise.race([voice(id), sleep(700)]), b = KAKit.muted() ? null : await t, a = b && await KAKit.acReady(); if (me !== no) return; let d = 1.05; if (a && out()) { src = a.createBufferSource(); src.buffer = b; const v = a.createGain(); v.gain.value = 1.15; src.connect(v).connect(bus); src.start(); d = Math.max(d, b.duration); } await sleep(d * 1000 + 220); if (me === no) { cap.hidden = true; src = null; } })();
+    return busy = (async () => { const t = Promise.race([voice(id), sleep(700)]), b = KAKit.muted() ? null : await t, a = b && await KAKit.acReady(); if (me !== no) return; let d = 1.05; if (a && out()) { src = a.createBufferSource(); src.buffer = b; const v = a.createGain(); v.gain.value = 1.15; src.connect(v).connect(bus); src.start(); d = Math.max(d, b.duration); } await sleep(d * 1000 + 80); if (me === no) { cap.hidden = true; src = null; } })();
   }
   function cut() { no++; cap.hidden = true; if (src) { try { src.stop(); } catch (e) {} src = null; } }
 
@@ -87,5 +88,6 @@ const Show = (() => {
     more.forEach(p => { const c = p.c; for (let i = 0; i < 34; i++) { const a = i / 34 * 6.3, v = 230 + (i % 2) * 90; add({k: "dot", x: p.x, y: p.y1, vx: Math.cos(a) * v, vy: Math.sin(a) * v, g: 170, drag: .965, life: 1.25, s: 5, c: i % 3 ? c : "#fff"}); } });
     g.globalAlpha = 1; if (white > 0) { g.globalAlpha = white; g.fillStyle = tint; g.fillRect(0, 0, w, h); g.globalAlpha = 1; white = Math.max(0, white - dt * 2.2); }
   }
-  return {call, cut, quiet: () => busy, load, sfx, flash, confetti, cannons, coins, burst, fireworks, bolt, shards, pic, text, rays, strike, boom, clear, draw, calm, GOLD, PARTY, dark: v => { darkTo = v; }, red: v => { redTo = v; }, get count() { return P.length; }, get talking() { return !cap.hidden; }};
+  return {call, cut, quiet: ms => ms === undefined ? busy : (m => Promise.race([busy, sleep(ms).then(() => { if (m === no) cut(); })]))(no), // ms = the longest wait, then the announcer is cut off
+     load, sfx, flash, confetti, cannons, coins, burst, fireworks, bolt, shards, pic, text, rays, strike, boom, clear, draw, calm, GOLD, PARTY, dark: v => { darkTo = v; }, red: v => { redTo = v; }, get count() { return P.length; }, get talking() { return !cap.hidden; }};
 })();

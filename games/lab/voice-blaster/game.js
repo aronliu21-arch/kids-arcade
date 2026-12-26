@@ -41,13 +41,13 @@ PLAN[5].boss = "sky";
 const FIGHTS = 7, CHESTS = 3, SPARE = ["slime", "bat", "ghost", "minion", "healer", "bomber", "knight", "snail", "spider", "frog", "moth", "robot", "fox", "phoenix"];
 const IMG = {}, loading = {};
 const load = n => loading[n] || (loading[n] = new Promise(r => { const i = new Image(); i.onload = i.onerror = r; i.src = `art/${n}.webp`; IMG[n] = i; }));
-const loadLevel = L => Promise.all([`t${L}-floor`, `t${L}-wall`, `t${L}-sky`, "mega", "chest0", "chest1", "tr13", "m-ghost", "f-nora", "f-lucas", "b-" + PLAN[L].boss, ...(L === 9 ? ["b-ogre2"] : []), ...SPARE.map(f => "m-" + f), ...[0, 1, 2].map(k => "tr" + (L * 3 + k))].map(load)).then(() => { if (!TEX[L]) TEX[L] = {floor: tex(IMG[`t${L}-floor`]), wall: tex(IMG[`t${L}-wall`], L % 4)}; });
+const loadLevel = L => Promise.all([`t${L}-floor`, `t${L}-wall`, `t${L}-sky`, "mega", "chest0", "chest1", "chest2", "tr13", "m-ghost", "f-nora", "f-lucas", "b-" + PLAN[L].boss, ...(L === 9 ? ["b-ogre2"] : []), ...SPARE.map(f => "m-" + f), ...[0, 1, 2].map(k => "tr" + (L * 3 + k))].map(load)).then(() => { if (!TEX[L]) TEX[L] = {floor: tex(IMG[`t${L}-floor`]), wall: tex(IMG[`t${L}-wall`], L % 4)}; });
 
 /* ---------- world: a grid maze seen from inside ---------- */
 const cv = $("view"), cx = cv.getContext("2d"), low = document.createElement("canvas"), lx = low.getContext("2d");
-let W = 0, H = 0, PH = 0, D = 1, RW = 0, RH = 0, buf = null, px32 = null;
+let W = 0, H = 0, PH = 0, D = 1, fine = 2, slow = 0, RW = 0, RH = 0, buf = null, px32 = null;
 function size() {
-  D = Math.min(2, devicePixelRatio || 1); W = innerWidth; H = innerHeight; cv.width = W * D; cv.height = H * D;
+  D = Math.min(fine, devicePixelRatio || 1); W = innerWidth; H = innerHeight; cv.width = W * D; cv.height = H * D;
   PH = H - ($("bar").hidden ? 0 : $("bar").offsetHeight); const s = Math.min(1, 420 / Math.max(W, PH)); RW = Math.round(W * s); RH = Math.round(PH * s); low.width = RW; low.height = RH; buf = lx.createImageData(RW, RH); px32 = new Uint32Array(buf.data.buffer);
 }
 addEventListener("resize", size);
@@ -126,15 +126,17 @@ const live = (r, f) => (...a) => { if (run === r) return f(...a); }; // ignores 
 const wait = ms => new Promise(y => { const r = run; setTimeout(live(r, y), ms); });
 function msg(h, cls, f) { const m = $("msg"); m.className = cls || ""; m.innerHTML = h[0] === "<" && h.includes("<img") ? h : `<span>${h}</span>`; m.onclick = f || null; }
 const micMsg = h => `<img src="art/mic.webp" alt=""><span>${h}</span>`;
-/* Symbols play the Ministry of Education recordings; words use the shared voice. */
+/* Everything a kid learns from is a human recording: symbols art/s-*, words art/w-<character codes>. The device voice
+   is only the fallback: it says the third tone as a falling tone, and on iPhone it can start late or never report its end. */
 const CLIP = {}; let node = null;
-async function clip(id) { if (CLIP[id]) return CLIP[id]; const a = KAKit.ac(); if (!a) return null; try { const b = await (await fetch(`art/s-${id}.mp3`)).arrayBuffer(); return CLIP[id] = await new Promise((y, n) => a.decodeAudioData(b, y, n)); } catch (e) { return null; } }
+async function clip(id) { if (CLIP[id]) return CLIP[id]; const a = KAKit.ac(); if (!a) return null; try { const b = await (await fetch(`art/${id}.mp3`)).arrayBuffer(); return CLIP[id] = await new Promise((y, n) => a.decodeAudioData(b, y, n)); } catch (e) { return null; } }
+const sound = it => it[4] ? "s-" + it[4].clip : "w-" + [...it[0]].map(c => c.codePointAt(0).toString(16)).join("-");
 let speakNo = 0;
 function hush() { speakNo++; KAVoice.stop(); if (node) { try { node.onended = null; node.stop(); } catch (e) {} node = null; } }
 function speak(items) { // says them one after another; resolves when done, or never if something newer spoke
-  hush(); const me = speakNo; return items.reduce((p, it) => p.then(() => new Promise(async y => { if (me !== speakNo) return; const go = () => { if (me === speakNo) setTimeout(y, items.length > 1 ? 260 : 0); };
-    if (!it[4]) return KAVoice.say(it[0], {rate: .72, onEnd: go}); const b = await clip(it[4].clip), a = await KAKit.acReady(); if (me !== speakNo) return; if (!b || !a) return KAVoice.say(it[4].ex[0], {onEnd: go});
-    node = a.createBufferSource(); node.buffer = b; node.connect(a.destination); let once = 0; const end = () => { if (!once++) go(); }; node.onended = end; setTimeout(end, b.duration * 1000 + 400); node.start(); })), Promise.resolve());
+  hush(); const me = speakNo; return items.reduce((p, it) => p.then(() => new Promise(async y => { if (me !== speakNo) return; let once = 0; const go = () => { if (!once++ && me === speakNo) setTimeout(y, items.length > 1 ? 180 : 0); };
+    const b = await clip(sound(it)), a = await KAKit.acReady(); if (me !== speakNo) return; if (!b || !a) { setTimeout(go, 3500); return KAVoice.say(it[4] ? it[4].ex[0] : it[0], {rate: .72, onEnd: go}); }
+    node = a.createBufferSource(); node.buffer = b; node.connect(a.destination); node.onended = go; setTimeout(go, b.duration * 1000 + 200); node.start(); })), Promise.resolve());
 }
 function log(it, given, ok, tryNo, tap) { const r = run; try { if (window.KA) KA.answer({q: (tap ? "Hear and find: " : "Read aloud: ") + form(it), qid: `vb2:${r.L + 1}:${it[0]}`, given, expected: it[0], correct: ok, tryNo, topic: `L${r.L + 1} ${LEVELS[r.L].en}`}); } catch (e) {} }
 
@@ -156,15 +158,15 @@ function deal(q) { // puts the signs up
   open(q);
 }
 // Starts a try, but only once the announcer is silent: the microphone must never hear the game itself.
-function open(q) { const r = run; q.lock = q.hold = q.wait = true; msg("…"); Show.quiet().then(live(r, () => { if (r.q === q) ready(q); })); }
+function open(q) { const r = run; q.lock = q.hold = q.wait = true; if (!q.note) msg("…"); Show.quiet(q.tap ? 350 : 700).then(live(r, () => { if (r.q === q) ready(q); })); }
 function ready(q) {
   const r = run; q.lock = q.wait = false; q.hold = true; q.clock = 0; $("say").hidden = !q.tap && !(TUNE[kid].hint && q.tryNo > 1);
   if (q.tap) { const n = q.items.filter(o => !o.done); msg(n.length > 1 ? zh("點ㄉㄧㄢˇ") + n.length + zh("個˙ㄍㄜ") + `<span class="en">Tap all ${n.length}</span>` : q.kind === "chest" ? bi("找ㄓㄠˇ對ㄉㄨㄟˋ的˙ㄉㄜ寶ㄅㄠˇ箱ㄒㄧㄤ", "Find the right chest") : bi("聽ㄊㄧㄥ，點ㄉㄧㄢˇ對ㄉㄨㄟˋ的˙ㄉㄜ", "Tap what you hear")); speak(n.map(o => o.it)).then(live(r, () => { if (r.q === q) q.hold = false; })); }
   else hear(q);
 }
 function hear(q) {
-  const r = run, on = f => live(r, (...a) => { if (r.q === q && !q.lock) f(...a); }), left = q.items.filter(o => !o.done); msg("…"); q.hold = true;
-  const idle = () => msg(micMsg(left.length > 1 ? bi("全ㄑㄩㄢˊ部ㄅㄨˋ說ㄕㄨㄛ出ㄔㄨ來ㄌㄞˊ！", "Say them all!") : q.kind === "chest" ? bi("說ㄕㄨㄛ對ㄉㄨㄟˋ就ㄐㄧㄡˋ打ㄉㄚˇ開ㄎㄞ！", "Say it to open!") : bi("大ㄉㄚˋ聲ㄕㄥ說ㄕㄨㄛ！", "Say it out loud!")), "ear");
+  const r = run, on = f => live(r, (...a) => { if (r.q === q && !q.lock) f(...a); }), left = q.items.filter(o => !o.done); if (!q.note) msg("…"); q.hold = true;
+  const idle = () => msg(micMsg(q.note ? `「${q.note}」` + bi("再ㄗㄞˋ說ㄕㄨㄛ一ㄧˊ次ㄘˋ！", "I heard this. Say it again!") : left.length > 1 ? bi("全ㄑㄩㄢˊ部ㄅㄨˋ說ㄕㄨㄛ出ㄔㄨ來ㄌㄞˊ！", "Say them all!") : q.kind === "chest" ? bi("說ㄕㄨㄛ對ㄉㄨㄟˋ就ㄐㄧㄡˋ打ㄉㄚˇ開ㄎㄞ！", "Say it to open!") : bi("大ㄉㄚˋ聲ㄕㄥ說ㄕㄨㄛ！", "Say it out loud!")), "ear");
   Ear.listen(left.map(o => reads(o.it)), {
     live: on(() => { q.hold = false; idle(); }), partial: on(t => { if (t) msg(micMsg(t.slice(-8) + "…"), "ear"); }),
     hit: live(r, (ids, t) => { if (r.q !== q || q.lock) return; for (const i of ids) right(q, q.signs.find(s => s.o === left[i]), t); }), miss: on(t => wrong(q, t)),
@@ -175,17 +177,17 @@ function right(q, s, given) {
   const r = run; if (!s || s.done || q.lock) return; s.done = s.o.done = true; const p = KAKit.score(q.tryNo), dbl = q.gold || r.power > 0, soft = !q.tap && q.items.some(o => !o.done); if (r.power) r.power--; r.base += p; r.pts += dbl ? p * 2 : p; r.asked++; q.right++; if (q.tryNo === 1) { r.streak++; q.quick = q.el < (q.tap ? 1.6 : 2.5); } log(s.o.it, given, true, q.tryNo, q.tap); if (q.tryNo > 1) r.missed.push(s.o.it);
   const over = q.items.every(o => o.done); if (over) { q.lock = true; Ear.stop(); hush(); } if (q.kind === "chest") KAKit.sfx("ding"); else shoot(s, p, dbl, soft); hud(); if (!over) return;
   if (q.kind === "boss") return void setTimeout(live(r, () => finishQ(q)), 900);
-  setTimeout(live(r, () => { r.card = {it: s.o.it, p}; msg(q.kind === "chest" ? bi("開ㄎㄞ了˙ㄌㄜ！", "It opens! +" + p) : bi("打ㄉㄚˇ中ㄓㄨㄥˋ了˙ㄌㄜ！", "Hit! +" + p)); speak([s.o.it]); setTimeout(live(r, () => finishQ(q)), 1700); }), 330);
+  setTimeout(live(r, () => { r.card = {it: s.o.it, p}; msg(q.kind === "chest" ? bi("開ㄎㄞ了˙ㄌㄜ！", "It opens! +" + p) : bi("打ㄉㄚˇ中ㄓㄨㄥˋ了˙ㄌㄜ！", "Hit! +" + p)); Promise.race([speak([s.o.it]), wait(1500)]).then(() => wait(300)).then(live(r, () => { if (r.q === q) finishQ(q); })); }), 260);
 }
 const finishQ = q => { const r = run; r.card = null; r.q = null; q.end({right: q.right, first: q.tryNo === 1, quick: q.quick}); };
 function wrong(q, given, s) {
   const r = run; if (q.lock) return; Ear.stop(); hush(); const time = given === "(time)", left = q.items.filter(o => !o.done);
   // A lone syllable is often misheard by the recognizer, so the first miss is not counted: it becomes a tap question.
-  if (!q.tap && !time && q.items.length === 1 && short(q.items[0].it)) { q.lock = true; msg(micMsg(`「${given.slice(0, 6)}」？<span class="en">Not sure I heard you. Tap it!</span>`)); setTimeout(live(r, () => { q.tap = true; const d = r.foes[0] ? r.foes[0].d : FAR; deal(q); if (q.kind === "mon") r.foes.forEach(f => f.d = Math.max(d, 3)); }), 1300); return; }
+  if (!q.tap && !time && q.items.length === 1 && short(q.items[0].it)) { q.lock = true; msg(micMsg(`「${given.slice(0, 6)}」？<span class="en">Not sure I heard you. Tap it!</span>`)); setTimeout(live(r, () => { q.tap = true; const d = r.foes[0] ? r.foes[0].d : FAR; deal(q); if (q.kind === "mon") r.foes.forEach(f => f.d = Math.max(d, 3)); }), 500); return; }
   q.lock = true; r.streak = r.said = 0; KAKit.sfx("buzz"); shake = 1; if (s) { s.out = true; if (s.foe) s.foe.out = true; } if (time && r.boss) r.boss.hit = 1; left.forEach(o => log(o.it, given, false, q.tryNo, q.tap));
   if (q.tryNo === 1) {
-    q.tryNo = 2; q.hint = TUNE[kid].hint; msg(time ? bi("時ㄕˊ間ㄐㄧㄢ到ㄉㄠˋ！再ㄗㄞˋ來ㄌㄞˊ", "Time is up. Try again") : s ? bi("再ㄗㄞˋ聽ㄊㄧㄥ一ㄧ次ㄘˋ！", "Not that one. Listen again") : `「${given.slice(0, 8)}」<span class="en">I heard this. Try again</span>`); r.foes.forEach(f => f.push = 1);
-    setTimeout(live(r, async () => { if (q.hint && !s && !q.tap) await speak([left[0].it]); if (run === r && r.q === q) open(q); }), 1200); return;
+    q.tryNo = 2; q.hint = TUNE[kid].hint; msg(time ? bi("時ㄕˊ間ㄐㄧㄢ到ㄉㄠˋ！再ㄗㄞˋ來ㄌㄞˊ", "Time is up. Try again") : s ? bi("再ㄗㄞˋ聽ㄊㄧㄥ一ㄧ次ㄘˋ！", "Not that one. Listen again") : `「${given.slice(0, 8)}」<span class="en">I heard this. Try again</span>`); q.note = s || time ? "" : given.slice(0, 6); r.foes.forEach(f => f.push = 1);
+    setTimeout(live(r, () => { if (r.q === q) open(q); }), 350); return; // the second try starts at once
   }
   reveal(q, left, s);
 }
@@ -218,13 +220,14 @@ async function start(L) {
   let bank = []; const pool = S.items.map(it => ({id: (L + 1) + ":" + it[0], it})); while (bank.length < need) bank = bank.concat(KAKit.pickUnseen(pool, bank.length ? [] : k.seen, Math.min(pool.length, need - bank.length))); bank = bank.map(b => b.it);
   $("bar").hidden = $("prog").hidden = false; theme = L; maze(L); size(); const r = run = {L, bank, pts: 0, base: 0, streak: 0, said: 0, power: 0, asked: 0, missed: [], foes: [], step: 0, boss: null, card: null, q: null, found: [], chest: null, dots: []};
   $("face").innerHTML = `<img src="art/f-${kid}.webp" alt="">`; $("nm").textContent = NAME[kid]; $("nm").style.background = BADGE[kid]; $("say").hidden = true; msg(bi("出ㄔㄨ發ㄈㄚ！", "Let's go!")); hud(); Show.clear(); Show.load(Object.keys(LINES).filter(k => k[0] !== "b" || k.length > 2 || k === "b" + L)); Show.sfx("power"); Show.call("start");
-  if (S.show === "sym") S.items.forEach(it => clip(it[4].clip)); // load the recordings now
+  if (S.show === "sym") S.items.forEach(it => clip(sound(it))); else bank.forEach((it, i) => setTimeout(live(r, () => clip(sound(it))), i * 60)); // load the recordings now
+  [0, 1, 2].forEach(n => clip(sound(TREASURES[L * 3 + n]))); r.boxes = mix(["treas", mix(["treas", "coin"])[0], mix(["empty", "mimic"])[0]]);
   const timed = new Set(mix([1, 2, 3, 4, 5, 6]).slice(0, P.timed)); let line = [], forkNo = 0; const stops = mix([1, 2, 3, 4, 5, 6]), gold = stops.find(i => !timed.has(i)), sur = {[gold]: "gold"}; mix(["boo", "gift", "storm"]).slice(0, 2).forEach((x, i) => { sur[stops.filter(z => z !== gold)[i]] = x; }); while (line.length < FIGHTS) line = line.concat(mix(P.foes));
   // each stop: (a fork with a treasure on one side) -> face the next corridor -> a monster -> walk on
   for (let i = 0; i < FIGHTS; i++) {
     if (plan.forks[i] !== undefined) { await fork(i, forkNo++); if (run !== r) return; } await turn(plan.dirs[i]); if (run !== r) return;
     const t = timed.has(i); if (sur[i]) { await surprise(sur[i]); if (run !== r) return; } r.dots[i] = "n"; hud(); const a = await ask("mon", [take(r)], t ? P.sec : 0, ["m-" + (t && P.foes.includes("bomber") ? "bomber" : line[i])], i === gold); if (run !== r) return;
-    r.dots[i] = a.right ? a.first ? "a" : "b" : "c"; r.foes = []; hud(); msg(""); cheer(a); await move({x: plan.N[i + 1].x, y: plan.N[i + 1].y}, 1.7); if (run !== r) return;
+    r.dots[i] = a.right ? a.first ? "a" : "b" : "c"; r.foes = []; hud(); msg(""); cheer(a); await move({x: plan.N[i + 1].x, y: plan.N[i + 1].y}, 1.35); if (run !== r) return;
   }
   if (plan.forks[FIGHTS] !== undefined) { await fork(FIGHTS, forkNo++); if (run !== r) return; } await turn(plan.dirs[FIGHTS]); if (run !== r) return;
   // the boss: several rounds, some with two or three words at once
@@ -243,7 +246,7 @@ async function start(L) {
 /* What the announcer shouts while the kid walks on. */
 function cheer(a) {
   const r = run, top = [10, 7, 5, 3].find(n => r.streak >= n && r.said < n); if (!a.right) return void Show.call("ok"); if (!a.first) return;
-  if (top) { r.said = top; Show.call("c" + top); Show.cannons(20 + top * 6); if (top > 3) Show.fireworks(top > 5 ? 4 : 2); if (top > 3) Show.sfx("star"); } else if (a.quick && !r.wasFast) { r.wasFast = true; return void Show.call("fast"); } else if (r.streak === 2) Show.call("c2"); r.wasFast = false;
+  if (top) { r.said = top; Show.call("c" + top); Show.cannons(20 + top * 6); if (top > 3) Show.fireworks(top > 5 ? 4 : 2); if (top > 3) Show.sfx("star"); } else if (a.quick && !r.wasFast) { r.wasFast = true; return void Show.call("fast"); } else if (r.streak === 2 && Math.random() < .5) Show.call("c2"); r.wasFast = false;
 }
 /* Surprises on the way: one golden monster per level, and two of: a ghost that jumps out, a gift from the sky, a storm with the boss in it. */
 async function surprise(kind) {
@@ -257,7 +260,7 @@ async function surprise(kind) {
   if (kind === "gift") {
     Show.sfx("whoosh"); Show.pic(IMG.tr13, 1.75, (k, w, h) => { const f = Math.min(1, k * 2.2), b = f < 1 ? 0 : Math.abs(Math.sin((k - .45) * 14)) * (1 - k) * .3; return {x: w / 2, y: h * (-.2 + .75 * f * f - b), s: Math.min(h * .36, w * .5), a: 1, r: Math.sin(k * 40) * .12 * k}; }); await Show.call("box"); await wait(420); if (off()) return;
     Show.boom(W / 2, PH * .55); Show.burst(W / 2, PH * .55, 50, Show.PARTY, 480); Show.sfx("boom"); shake = .5;
-    if (Math.random() < .5) { r.power = 2; Show.sfx("power"); msg(bi("加ㄐㄧㄚ倍ㄅㄟˋ！", "Next 2 hits: ×2")); await Show.call("double", "gold"); } else { r.pts += 5; hud(); Show.coins(W / 2, PH * .5, 44); Show.sfx("coins"); Show.text("+5 ★", W / 2, PH * .4); await wait(1500); }
+    const luck = Math.random(); if (luck < .3) await Show.call("empty"); else if (luck < .65) { r.power = 2; Show.sfx("power"); msg(bi("加ㄐㄧㄚ倍ㄅㄟˋ！", "Next 2 hits: ×2")); await Show.call("double", "gold"); } else { r.pts += 5; hud(); Show.coins(W / 2, PH * .5, 44); Show.sfx("coins"); Show.text("+5 ★", W / 2, PH * .4); await wait(1500); }
   }
   if (kind === "storm") {
     Show.dark(.66); await wait(450); if (off()) return; Show.sfx("thunder"); Show.flash("#d0ebff", .5); Show.bolt(W * .2, PH * .55); shake = .8; r.foes = [{pic: "b-" + PLAN[r.L].boss, d: 4.6, home: 4.6, k: 0, ph: 0, dead: 0, walk: 0}];
@@ -265,24 +268,44 @@ async function surprise(kind) {
   }
 }
 function take(r) { const it = r.bank.shift(), id = (r.L + 1) + ":" + it[0], k = KD(); if (!k.seen.includes(id)) k.seen.push(id); return it; }
-/* A fork: gold sparkles drift out of the side that hides a treasure box. In voice mode the kid can also say 左 or 右. */
-async function fork(i, n) {
-  const r = run, d = plan.forks[i], face = plan.dirs[i - 1], isR = (face + 1) % 4 === d, side = isR ? 1 : -1; r.spark = side; msg(bi("走ㄗㄡˇ哪ㄋㄚˇ邊ㄅㄧㄢ？", "Which way?"));
-  const pick = await new Promise(y => { r.go = s => { if (r.go) { r.go = null; Ear.stop(); y(s); } }; $("fork").hidden = false; if (modeOf(r.L) === "say") Show.quiet().then(live(r, () => { if (r.go) Ear.listen([["ㄗㄨㄛˇ"], ["ㄧㄡˋ"]], {live() {}, partial() {}, miss() {}, tap() {}, fail() {}, hit: live(r, ids => { if (r.go) r.go(ids[0] ? 1 : -1); })}, true); })); });
-  if (run !== r) return; $("fork").hidden = true; r.spark = 0; KAKit.sfx("tap"); if (pick !== side) return;
-  const N = plan.N[i]; await turn(d); if (run !== r) return; const box = r.chest = {pic: "chest0", d: LEG - 1.6, k: 0, ph: 0, dead: 0, still: 1}; box.at = {x: N.x + DIR[d][0] * (LEG - 1.6), y: N.y + DIR[d][1] * (LEG - 1.6)}; msg(bi("寶ㄅㄠˇ箱ㄒㄧㄤ！", "A treasure box!"));
-  await move({x: N.x + DIR[d][0] * 1.5, y: N.y + DIR[d][1] * 1.5}, .9); if (run !== r) return; r.chest = null; const a = await ask("chest", [take(r)], 0, ["chest0"]); if (run !== r) return;
-  const id = r.L * 3 + n, tr = V2().tr, T = TREASURES[id]; r.foes = [{pic: a.right ? "chest1" : "chest0", d: 2.9, k: 0, ph: 0, dead: 0, still: 1}];
-  if (a.right) { // drum roll, then the lid flies open
-    r.foes[0].pic = "chest0"; Show.dark(.4); Show.sfx("drum"); await wait(850); if (run !== r) return; Show.dark(0); r.foes[0].pic = "chest1"; Show.flash("#ffd43b", .5); Show.boom(W / 2, PH * .6); Show.coins(W / 2, PH * .6, 46); Show.sfx("boom"); Show.sfx("coins"); shake = .5; await Show.call("treas", "gold"); if (run !== r) return; const isNew = !tr.includes(id); if (isNew) tr.push(id); db.save(); r.found.push(id); KAKit.sfx("win"); r.prize = {id, t: 0}; r.card = {it: T, p: 1, low: 1}; burst(W / 2, PH * .5, 36); msg(isNew ? bi("新ㄒㄧㄣ的˙ㄉㄜ寶ㄅㄠˇ物ㄨˋ！", "New treasure!") : bi("寶ㄅㄠˇ物ㄨˋ！", "You have this one: +1 ★")); if (!isNew) r.pts++; speak([T]); await wait(2500); if (run !== r) return; r.prize = r.card = null; }
-  else { msg(bi("鎖ㄙㄨㄛˇ住ㄓㄨˋ了˙ㄌㄜ，下ㄒㄧㄚˋ次ㄘˋ再ㄗㄞˋ來ㄌㄞˊ", "Still locked. Come back later")); await wait(1500); if (run !== r) return; }
-  r.foes = []; hud(); await turn((d + 2) % 4); if (run !== r) return; await move({x: N.x, y: N.y}, .8);
+/* Two big buttons. In voice mode the kid can also say it; words[0] and words[1] list the readings. Resolves -1 (left) or 1 (right). */
+function choose(id, words) {
+  const r = run; return new Promise(y => { r.go = s => { if (r.go) { r.go = null; Ear.stop(); $(id).hidden = true; KAKit.sfx("tap"); y(s); } }; $(id).hidden = false;
+    if (modeOf(r.L) === "say") Show.quiet().then(live(r, () => { if (r.go) Ear.listen(words, {live() {}, partial() {}, miss() {}, tap() {}, fail() {}, hit: live(r, ids => { if (r.go) r.go(ids.includes(1) ? 1 : -1); })}, true); })); });
 }
+/* A fork: gold sparkles drift out of the side that hides a treasure box. */
+async function fork(i, n) {
+  const r = run, off = () => run !== r, d = plan.forks[i], face = plan.dirs[i - 1], isR = (face + 1) % 4 === d, side = isR ? 1 : -1; r.spark = side; msg(bi("走ㄗㄡˇ哪ㄋㄚˇ邊ㄅㄧㄢ？", "Which way?"));
+  const pick = await choose("fork", [["ㄗㄨㄛˇ"], ["ㄧㄡˋ"]]); if (off()) return; r.spark = 0; if (pick !== side) return;
+  const N = plan.N[i]; await turn(d); if (off()) return; const box = r.chest = {pic: "chest0", d: LEG - 1.6, k: 0, ph: 0, dead: 0, still: 1}; box.at = {x: N.x + DIR[d][0] * (LEG - 1.6), y: N.y + DIR[d][1] * (LEG - 1.6)}; msg(bi("寶ㄅㄠˇ箱ㄒㄧㄤ！", "A treasure box!"));
+  await move({x: N.x + DIR[d][0] * 1.5, y: N.y + DIR[d][1] * 1.5}, .9); if (off()) return; r.chest = null; await chest(n); if (off()) return;
+  r.foes = []; r.prize = r.card = null; r.rattle = false; hud(); await turn((d + 2) % 4); if (off()) return; await move({x: N.x, y: N.y}, .8);
+}
+/* A treasure box. The kid decides whether to open it; it holds a treasure, coins, nothing, or a chest monster.
+   A chest monster rattles now and then, so a careful kid can walk away from it. */
+async function chest(n) {
+  const r = run, off = () => run !== r, what = r.box = r.boxes[n], pic = p => { r.foes = [{pic: p, d: 2.9, k: 0, ph: 0, dead: 0, still: 1}]; }; pic("chest0"); r.rattle = what === "mimic"; msg(bi("要ㄧㄠˋ打ㄉㄚˇ開ㄎㄞ嗎˙ㄇㄚ？", "Open it?")); Show.call("open", "low");
+  const no = await choose("dec", [["ㄉㄚˇ ㄎㄞ", "ㄧㄠˋ", "ㄎㄞ"], ["ㄅㄨˋ ㄧㄠˋ", "ㄅㄨˋ ㄎㄞ"]]) > 0; if (off()) return;
+  if (no) { if (what === "mimic") { r.rattle = false; r.foes = []; r.pts += 2; Show.text("+2 ★", W / 2, PH * .3); mimicJump(1.5); msg(bi("好ㄏㄠˇ險ㄒㄧㄢˇ！是ㄕˋ寶ㄅㄠˇ箱ㄒㄧㄤ怪ㄍㄨㄞˋ！", "Good call! It was a chest monster. +2")); await wait(1700); } else { msg(bi("走ㄗㄡˇ吧˙ㄅㄚ！", "Let's go!")); await wait(400); } return; }
+  const a = await ask("chest", [take(r)], 0, ["chest0"]); if (off()) return; r.rattle = false; pic("chest0");
+  if (!a.right) { msg(bi("鎖ㄙㄨㄛˇ住ㄓㄨˋ了˙ㄌㄜ，下ㄒㄧㄚˋ次ㄘˋ再ㄗㄞˋ來ㄌㄞˊ", "Still locked. Come back later")); return void await wait(1200); }
+  Show.dark(.4); Show.sfx("drum"); msg("…"); await wait(850); if (off()) return; Show.dark(0); pic("chest1"); // drum roll, then the lid flies open
+  if (what === "empty") { Show.sfx("boing"); Show.burst(W / 2, PH * .6, 16, ["#adb5bd", "#868e96", "#ced4da"], 120, 1, -40); await Show.call("empty"); return void await wait(200); }
+  if (what === "mimic") {
+    r.foes = []; const lost = Math.min(2, r.pts); r.pts -= lost; hud(); mimicJump(2.2); Show.sfx("scare"); Show.flash("#fff", .4); shake = 1; if (lost) Show.text("-" + lost + " ★", W / 2, PH * .3, "#ff8787"); msg(lost ? bi("牠ㄊㄚ吃ㄔ了˙ㄌㄜ你ㄋㄧˇ的˙ㄉㄜ星ㄒㄧㄥ星˙ㄒㄧㄥ！", "It ate " + lost + " of your stars!") : bi("快ㄎㄨㄞˋ跑ㄆㄠˇ！", "Run!")); await wait(350); if (off()) return; await Show.call("mimic", "title evil"); if (off()) return; Show.sfx("fly"); return void await wait(500);
+  }
+  Show.flash("#ffd43b", .5); Show.boom(W / 2, PH * .6); Show.coins(W / 2, PH * .6, 46); Show.sfx("boom"); Show.sfx("coins"); shake = .5;
+  if (what === "coin") { r.pts += 3; hud(); Show.text("+3 ★", W / 2, PH * .4); msg(bi("金ㄐㄧㄣ幣ㄅㄧˋ！", "Coins! +3")); await Show.call("coin", "gold"); return void await wait(500); }
+  await Show.call("treas", "gold"); if (off()) return; const tr = V2().tr, own = [0, 1, 2].map(k => r.L * 3 + k), id = own.find(k => !tr.includes(k) && !r.found.includes(k)) ?? own.find(k => !r.found.includes(k)) ?? own[n], T = TREASURES[id], isNew = !tr.includes(id); if (isNew) tr.push(id); db.save(); r.found.push(id);
+  KAKit.sfx("win"); r.prize = {id, t: 0}; r.card = {it: T, p: 1, low: 1}; burst(W / 2, PH * .5, 36); msg(isNew ? bi("新ㄒㄧㄣ的˙ㄉㄜ寶ㄅㄠˇ物ㄨˋ！", "New treasure!") : bi("寶ㄅㄠˇ物ㄨˋ！", "You have this one: +1 ★")); if (!isNew) r.pts++; speak([T]); await wait(2100);
+}
+const mimicJump = life => Show.pic(IMG.chest2, life, (k, w, h) => { const e = Math.min(1, k * 8), z = k > .72 ? (k - .72) / .28 : 0; return {x: w / 2 + Math.sin(k * 30) * 9 + z * z * w * .9, y: h * (.62 - .2 * e) - Math.abs(Math.sin(k * 20)) * h * .05, s: Math.min(h * .55, w * .85) * (.3 + .7 * e) * (1 - z * .5), a: 1, r: Math.sin(k * 26) * .13}; });
 function hud() { const r = run; $("pts").textContent = "★ " + r.pts; $("prog").innerHTML = Array.from({length: FIGHTS}, (_, i) => `<i class="${r.dots[i] || ""}"></i>`).join("") + `<i class="boss"></i>`; }
-function leave() { Ear.stop(); hush(); Show.cut(); Show.dark(0); Show.red(0); run = null; tween = null; fx = []; $("bar").hidden = $("prog").hidden = $("fork").hidden = true; $("ui").hidden = false; size(); }
+function leave() { Ear.stop(); hush(); Show.cut(); Show.dark(0); Show.red(0); run = null; tween = null; fx = []; $("bar").hidden = $("prog").hidden = $("fork").hidden = $("dec").hidden = true; $("ui").hidden = false; size(); }
+$("dy").innerHTML = `<span>${zh("打ㄉㄚˇ開ㄎㄞ")}</span><span class="en">Open</span>`; $("dn").innerHTML = `<span>${zh("不ㄅㄨˊ要ㄧㄠˋ")}</span><span class="en">No thanks</span>`;
 $("quit").onclick = () => { if (run) { leave(); Show.clear(); mapPage(); } };
 $("say").onclick = () => { const r = run, q = r && r.q; if (!q || q.lock) return; const n = q.items.filter(o => !o.done).map(o => o.it); if (q.tap) return void speak(n).then(live(r, () => { if (r.q === q) q.hold = false; })); Ear.stop(); q.hold = true; msg("…"); speak(n).then(live(r, () => { if (r.q === q && !q.lock) hear(q); })); };
-$("fl").onclick = () => run && run.go && run.go(-1); $("fr").onclick = () => run && run.go && run.go(1);
+$("fl").onclick = $("dy").onclick = () => run && run.go && run.go(-1); $("fr").onclick = $("dn").onclick = () => run && run.go && run.go(1);
 function finish() {
   const r = run, max = r.asked * 2, s = r.base >= max * .9 ? 3 : r.base >= max * .6 ? 2 : 1, k = KD(), v = V2(), key = r.L + ":" + modeOf(r.L); v.st[key] = Math.max(s, v.st[key] || 0); k.stars = Object.values(v.st).reduce((a, b) => a + b, 0); db.save(); leave(); result(r, s, max); Show.fireworks(4); Show.cannons(50); for (let i = 0; i < s; i++) setTimeout(() => Show.sfx("star"), 350 + i * 380); setTimeout(() => { if (scr === "result" && !run) Show.call(r.base === max ? "perfect" : "done", "gold low"); }, 1700);
 }
@@ -326,7 +349,8 @@ function frame(now) {
   requestAnimationFrame(frame); const dt = Math.min(.05, (now - last) / 1000 || 0), t = now / 1000; last = now; const r = run; Show.draw(dt);
   if (!r) { if (!TEX[theme] || !plan) return; idleT += dt * .3; const n = plan.dirs.length, i = Math.floor(idleT) % n, k = idleT % 1, a = plan.N[i], b = plan.N[i + 1], e = clamp(k / .78, 0, 1), q = clamp((k - .72) / .28, 0, 1), a0 = plan.dirs[i] * Math.PI / 2; let d = (plan.dirs[(i + 1) % n] * Math.PI / 2 - a0 + Math.PI * 5) % (Math.PI * 2) - Math.PI; cam = {x: a.x + (b.x - a.x) * e, y: a.y + (b.y - a.y) * e, a: a0 + d * q * q * (3 - 2 * q), bob: 0}; cx.setTransform(D, 0, 0, D, 0, 0); world(); cx.fillStyle = "#0a0d2455"; cx.fillRect(0, 0, W, H); return; }
   if (tween && tween.r === r) { const w = tween, o = w.from, g = w.to; w.t += dt / w.sec; const k = Math.min(1, w.t), e = k * k * (3 - 2 * k); if (g.a !== undefined) cam.a = o.a + (g.a - o.a) * e; else { cam.x = o.x + (g.x - o.x) * e; cam.y = o.y + (g.y - o.y) * e; cam.bob = Math.sin(k * w.sec * 11) * (k < 1 ? 1 : 0); if (t - stepAt > .29) { stepAt = t; Show.sfx("step"); } } if (k >= 1) { tween = null; w.end(); } }
-  if (r.chest) r.chest.d = Math.max(1.5, Math.hypot(r.chest.at.x - cam.x, r.chest.at.y - cam.y));
+  if (r.rattle && r.foes[0]) r.foes[0].k = Math.sin(t * 40) * .035 * (Math.sin(t * 2.6) > .3 ? 1 : 0); if (r.chest) r.chest.d = Math.max(1.5, Math.hypot(r.chest.at.x - cam.x, r.chest.at.y - cam.y));
+  if (dt > .03) { if (++slow > 45 && fine > 1) { fine = 1; slow = 0; size(); } } else slow = Math.max(0, slow - .5); // a slow phone gets a coarser picture
   const q = r.q; for (const f of r.foes) { if (f.dead) f.dead += dt; if (f.hurt) f.hurt = Math.max(0, f.hurt - dt * 2.2); if (f.hit) f.hit = Math.max(0, f.hit - dt * 1.5); if (f.still) continue; const timed = q && q.sec && !q.hold && !q.lock && !f.home, goal = f.home ? f.home - (f.hit || 0) * 1.2 : timed ? FAR - (FAR - NEAR) * clamp(q.clock / q.sec, 0, 1) : f.push ? FAR : q && q.sec ? Math.min(f.d, FAR) : 3.7, v = f.d > FAR ? 5 : 3, was = f.d; f.d += clamp(goal - f.d, -v * dt, v * dt); if (f.push && Math.abs(f.d - FAR) < .05) f.push = 0; f.walk = clamp((f.walk || 0) + (Math.abs(f.d - was) > .001 ? dt * 5 : -dt * 3), 0, 1); }
   if (q && !q.lock && !q.hold) q.el += dt; if (q && q.sec && !q.lock && !q.hold && !document.hidden) { q.clock += dt; if (q.tap && q.sec - q.clock < 3 && t - tickAt > .45) { tickAt = t; tick2(); } if (q.clock >= q.sec) wrong(q, "(time)"); }
   cx.setTransform(D, 0, 0, D, 0, 0); if (shake > 0) { shake = Math.max(0, shake - dt * 3); if (!Show.calm) cx.translate(Math.sin(t * 60) * 7 * shake, Math.cos(t * 47) * 4 * shake); } world();
@@ -370,8 +394,8 @@ const TITLE = "聲ㄕㄥ音ㄧㄣ大ㄉㄚˋ砲ㄆㄠˋ";
 function home() {
   page("home", `<h1>${zh(TITLE)}<span class="en">Voice Blaster</span></h1>${FIXED ? "" : `<div class="row">${["nora", "lucas"].map(k => `<button class="b kid ${k}${k === kid ? " on" : ""}" data-k="${k}"><img src="art/f-${k}.webp" alt="">${NAME[k]}</button>`).join("")}</div>`}
   <div class="row" style="margin:14px 0 12px"><button class="b go">${bi("開ㄎㄞ始ㄕˇ", "Start")}</button></div>
-  <div class="row"><button class="b sm" id="vc">🗣 ${bi("聲ㄕㄥ音ㄧㄣ", "Voice")}</button><button class="b sm" id="mu">${KAKit.muted() ? "🔇" : "🔊"} ${bi("音ㄧㄣ效ㄒㄧㄠˋ", KAKit.muted() ? "Sound off" : "Sound on")}</button><button class="b sm" id="rs">${bi("清ㄑㄧㄥ除ㄔㄨˊ", "Reset records")}</button></div>`,
-  {".kid": b => { kid = db.kid = b.dataset.k; db.save(); home(); }, ".go": () => { music(true); mapPage(); }, "#vc": () => KAVoice.picker(), "#mu": () => { KAKit.muted(!KAKit.muted()); if (KAKit.muted()) music(false); home(); },
+  <div class="row"><button class="b sm" id="mu">${KAKit.muted() ? "🔇" : "🔊"} ${bi("音ㄧㄣ效ㄒㄧㄠˋ", KAKit.muted() ? "Sound off" : "Sound on")}</button><button class="b sm" id="rs">${bi("清ㄑㄧㄥ除ㄔㄨˊ", "Reset records")}</button></div>`,
+  {".kid": b => { kid = db.kid = b.dataset.k; db.save(); home(); }, ".go": () => { music(true); mapPage(); }, "#mu": () => { KAKit.muted(!KAKit.muted()); if (KAKit.muted()) music(false); home(); },
    "#rs": () => KAKit.resetGate({kids: ["nora", "lucas"], onReset: ks => { ks.forEach(k => { if (db.kids) delete db.kids[k]; }); db.save(); home(); }})});
 }
 function mapPage() { Show.cut();
@@ -409,7 +433,7 @@ function result(r, s, max) {
 /* ---------- go ---------- */
 (async () => { size(); home(); load("mic"); theme = clamp(db.lv | 0, 0, 9); maze(theme); await loadLevel(theme); requestAnimationFrame(frame); })();
 window.__test = {
-  state: () => run ? {screen: "play", L: run.L, step: run.dots.length, fork: !!run.go, spark: run.spark || 0, q: run.q && {kind: run.q.kind, tap: run.q.tap, tryNo: run.q.tryNo, lock: run.q.lock, hold: run.q.hold, sec: run.q.sec, left: run.q.items.filter(o => !o.done).map(o => o.it[0]), signs: run.q.signs.map(s => s.text)}, pts: run.pts, boss: run.boss && run.boss.hp, streak: run.streak, talking: Show.talking, ear: Ear.on} : {screen: scr},
+  state: () => run ? {screen: "play", L: run.L, step: run.dots.length, fork: !!run.go && !$("fork").hidden, dec: !!run.go && !$("dec").hidden, box: run.box, spark: run.spark || 0, q: run.q && {kind: run.q.kind, tap: run.q.tap, tryNo: run.q.tryNo, lock: run.q.lock, hold: run.q.hold, sec: run.q.sec, left: run.q.items.filter(o => !o.done).map(o => o.it[0]), signs: run.q.signs.map(s => s.text)}, pts: run.pts, boss: run.boss && run.boss.hp, streak: run.streak, talking: Show.talking, ear: Ear.on} : {screen: scr},
   solve: () => { const q = run && run.q; if (q && !q.lock) { const s = q.signs.find(s => s.ok && !s.done); if (s) right(q, s, "test"); } }, miss: () => { const q = run && run.q; if (q && !q.lock) { const s = q.tap && q.signs.find(s => !s.ok && !s.out); wrong(q, s ? s.text : "測試", s || undefined); } },
   go: () => run && run.go && run.go(run.spark), start, page: n => ({home, map: mapPage, shelf, mic: () => micDoor(0, "home")})[n]()
 };

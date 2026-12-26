@@ -25,26 +25,30 @@ const Ear = (() => {
      on: {hit(positions, text, left), miss(text), live(), partial(text), tap(), fail(reason)}. loose = a wrong word is only reported, listening goes on.
      tap() = the browser wants a finger tap before it listens again; fail() = voice cannot work here. */
   function listen(wants, on, loose) {
-    stop(); if (!SR) return on.fail("none"); const me = token, open_ = wants.map((w, i) => ({w, i})); let quick = 0;
+    stop(); if (!SR) return on.fail("none"); const me = token, open_ = wants.map((w, i) => ({w, i})); let quick = 0, idle = 0, still = 0, stuck = 0; const need = Math.min(...wants.map(w => parts(w[0]).length));
     const take = txt => { const got = match(txt, open_.map(o => o.w)); if (!got.length) return false; const ids = got.map(g => open_[g].i); for (const g of got.reverse()) open_.splice(g, 1); if (!open_.length) stop(); on.hit(ids, tidy(txt), open_.length); return true; };
+    // Phones can take seconds to call a result final, so words that stop changing count as finished.
+    const settle = (txt, r) => { clearTimeout(still); if (loose || !txt) return; still = setTimeout(() => { if (me === token && rec === r) { stop(); on.miss(txt); } }, txt.length < need ? 1300 : 800); };
+    // Phones sometimes stop answering without saying so: start again.
+    const alive = (r, ms) => { clearTimeout(idle); idle = setTimeout(() => { if (me !== token || rec !== r) return; r.onresult = r.onerror = r.onend = r.onstart = null; try { r.abort(); } catch (e) {} rec = null; if (++stuck > 3) return on.tap(); setTimeout(open, 120); }, ms); };
     const open = () => {
       if (me !== token) return; let r, said = "", err = "", t0 = Date.now(), done = false, got = false;
       try { r = new SR(); } catch (e) { return on.fail("none"); }
       rec = r; r.lang = "zh-TW"; r.interimResults = true; r.maxAlternatives = 5; r.continuous = false;
-      r.onstart = () => { if (me === token) on.live(); };
-      r.onresult = e => { if (me !== token || done) return; works = true; let last = "", fin = false, any = false;
+      r.onstart = () => { if (me === token) { alive(r, 12000); on.live(); } };
+      r.onresult = e => { if (me !== token || done) return; works = true; stuck = 0; alive(r, 8000); let last = "", fin = false, any = false;
         for (let i = 0; i < e.results.length; i++) { const R = e.results[i]; for (let k = 0; k < R.length; k++) { if (take(R[k].transcript)) any = true; if (me !== token) return; } last += R[0].transcript; fin = R.isFinal; }
         if (!any && e.results.length > 1 && take(last)) any = true; if (me !== token) return; if (any) got = true;
-        said = last; if (fin && last.trim()) { if (got || loose) { if (!got) on.partial(tidy(last)); said = ""; return; } done = true; stop(); return on.miss(tidy(last) || last.trim()); } if (last && !got) on.partial(tidy(last)); };
+        said = last; if (fin && last.trim()) { if (got || loose) { if (!got) on.partial(tidy(last)); said = ""; return; } done = true; stop(); return on.miss(tidy(last) || last.trim()); } if (last && !got) { on.partial(tidy(last)); if (!fin) settle(tidy(last), r); } };
       r.onerror = e => { err = e.error || "error"; };
-      r.onend = () => { if (me !== token || done) return; rec = null;
+      r.onend = () => { if (me !== token || done) return; rec = null; clearTimeout(idle); clearTimeout(still);
         if (said.trim() && !got && !loose) { stop(); return on.miss(tidy(said) || said.trim()); } // some browsers never mark the last result final
         if (err === "not-allowed" || err === "service-not-allowed") { if (works) return on.tap(); stop(); return on.fail("blocked"); }
         if (err === "audio-capture") { stop(); return on.fail("nomic"); }
         if (err === "network" || err === "language-not-supported") { stop(); return on.fail("network"); }
         quick = Date.now() - t0 < 700 ? quick + 1 : 0; if (quick >= 3) return on.tap(); // ends at once: needs a tap
-        setTimeout(open, 200); };
-      try { r.start(); } catch (e) { on.tap(); }
+        setTimeout(open, quick ? 200 * quick : 60); };
+      alive(r, 4000); try { r.start(); } catch (e) { on.tap(); }
     };
     open();
   }

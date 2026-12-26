@@ -3,6 +3,12 @@
 Format: `YYYY-MM-DD | AI | game (folder) | version | what changed | tested how`
 Entries before 2026-12-08 are a rough reconstruction from Claude chat summaries; the current versions are in GAMES.md and the exact history is in `git log`.
 
+## 2026-12-26 · Voice Blaster v2.3 · Arcade menu v2.1 · Claude
+- Words are now human recordings (`art/w-*.mp3`, Audio-CMN) instead of the device voice, whose third tone fell like a fourth. ㄐㄑㄒ use the same speakers, because the old clips hissed through the vowel. Fixed two wrong readings: 羊 (ㄧㄤˊ) and 東南西北 (ㄋㄢˊ).
+- Faster: the second try opens after about 0.4 s (was 1.2 s or more), speech that stops changing counts as finished, a silent recognizer is restarted, the announcer is cut off instead of waited for, shorter walks, and a coarser picture on slow devices.
+- Treasure boxes ask 要打開嗎？ (打開 or 不要, tapped or spoken) and hold a treasure, coins, nothing, or a chest monster that eats 2 stars. It rattles, and walking away from it earns 2 stars. The gift from the sky can be empty.
+- Headless Chrome, sped up, fake recognizer: Levels 1, 2, 4, 5, 6, 8, 9, 10 played to the end; microphone never on while the announcer talks; all four box contents, opened and refused; all four sizes fit; every word has a clip; the pitch of every word ending in a third tone was measured to rise. Not tested: real iPhone delay, real speech, sound by ear.
+
 ## 2026-12-26 · Capybara Blossom Forest v1.12 · Arcade menu v2.0 · Claude
 - Joining failed on two real iPads. The log from a real iPad shows 0.peerjs.com closing (code 1000) every joining player right after our first setup message. That service now only gets messages in the PeerJS library's own format and is a last resort.
 - Joining now tries three public MQTT brokers at once (Eclipse, EMQX, HiveMQ). Setup messages and relayed game messages on them are encrypted with one-time keys. The box shows a line like "A✗1006 B✓ C✓ D✓", one letter per service.

@@ -247,3 +247,4 @@ Add a dated line under the right game when the user decides something. Do not fi
 - 2026-12-26: Parent changed Level 1 to simple single symbols (ㄅㄆㄇㄈ), not vocabulary. 10 levels with different subjects (simple zhuyin, vocabulary, simple Chinese, harder Chinese), a maze and monsters, treasure boxes to open, monsters with moving body parts, some with time limits, harder bosses that need fast answers and several questions at a time.
 - 2026-12-26: Parent asked for more surprise and fun: celebrations, shocks, special effects, sounds and epic voices.
 - 2026-12-26: Parent tested on a real device: speaking single symbols (ㄅㄆㄇㄈ) is not recognized, drop it. Those levels are tap only.
+- 2026-12-26: Parent: every third tone and ㄒ sounded wrong; the game must respond faster (iPhone) and accept the second try sooner; at a treasure box the kid decides in Chinese whether to open it; do not always give rewards.

@@ -18,3 +18,8 @@
 ## v2.1 -> v2.2
 - **User request (their words, short):** It doesn't recognize ㄅㄆㄇㄈ, drop it.
 - **What I changed:** game.js `modeOf(L)`: symbol levels always tap, no microphone; arcade menu v1.97 -> v1.98.
+
+## v2.2 -> v2.3
+- **User request (their words, short):** All third tones and ㄒ sound wrong, delays on iPhone, second try too slow, let them decide to open the box in Chinese, don't always give rewards.
+- **What I changed:** art/w-*.mp3 (new), art/s-j, s-q, s-x, new announcer lines, chest2.webp, game.js `choose()` and `chest()`, ear.js timers, data.js (羊, 東南西北, HEAR ㄋㄢ and ㄎㄞ).
+- **Traps:** text-to-speech voices say an isolated third tone as a low fall, so use human clips and measure the pitch. A new word needs an art/w-<code points>.mp3 clip. Announcer lines must not end in a third tone. 帆船 and 星期日 are joined from syllables because the whole-word recordings use mainland readings.
