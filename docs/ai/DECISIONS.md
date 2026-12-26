@@ -246,6 +246,7 @@ Add a dated line under the right game when the user decides something. Do not fi
 - 2026-12-24: Repair missing English narration; keep voice available without depending on the device.
 
 ## Dino Zhuyin Eggs (`games/lab/dino-zhuyin/`, Tester)
+- 2026-12-26: Parent reported the opening audio cuts off and skips when another symbol is tapped; replay via speaker is very delayed, 「我還要吃」 plays unexpectedly, and audio sometimes does not start on a new screen. Maintain guided lesson order and keep the parrot repeating the child's own voice (he enjoys it).
 - 2026-12-25: A detailed, interactive zhuyin game for Milo, not just simple clicking; Duolingo Kids style.
 - 2026-12-25: Use a reliable online source for the 37 symbol sounds. Milo understands Mandarin, knows no zhuyin yet, and plays on an iPhone. The parent pointed to classmori.com/tools/zhuyin, which uses the Ministry of Education recordings.
 - 2026-12-25: Hear Milo's voice to verify that he repeats the sounds correctly.

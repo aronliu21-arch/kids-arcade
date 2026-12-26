@@ -14,7 +14,7 @@ const VO = {
 async function playTake(x, rate, tk) {
   const a = await KAKit.acReady(); if (!a || (tk !== undefined && tk !== line)) return;
   const b = a.createBuffer(1, x.pcm.length, x.rate); b.getChannelData(0).set(Float32Array.from(x.pcm, v => v / 32768));
-  return new Promise(r => { if (src) try { src.onended = null; src.stop(); } catch (e) {} src = a.createBufferSource(); src.buffer = b; src.playbackRate.value = rate || 1; src.connect(a.destination); const t = setTimeout(r, b.duration * 1000 / (rate || 1) + 250); src.onended = () => { clearTimeout(t); r(); }; src.start(); });
+  return playBuffer(a, b, tk === undefined ? line : tk, rate || 1);
 }
 
 /* ---------- microphone: opened once for the parrot step and closed when it ends (each switch costs the iPhone a pause) ---------- */
@@ -27,16 +27,16 @@ async function micAsk() { if (!micOK()) return false; try { micShut(await micOpe
 // Lets a permission prompt appear at the start, while a grown-up is near. Skipped when already allowed: opening the microphone interrupts the sound.
 async function micEarly() { if (db.mic !== "yes" || !micOK()) return; try { if ((await navigator.permissions.query({name: "microphone"})).state === "granted") return; } catch (e) {} micAsk(); }
 /* Waits for a voice, records until it goes quiet. Resolves {pcm, rate} trimmed to the voice, or null if nobody spoke. */
-let micSkip = false; // "Not now" or a blocked microphone: play without recording until the game is opened again
+let stopListen = null, micSkip = false; // "Not now" or a blocked microphone: play without recording until the game is opened again
 async function listen(st, onLevel, alive) {
   const a = await KAKit.acReady(); if (!a || !alive()) return null;
   return new Promise(res => {
     const inp = a.createMediaStreamSource(st), pr = a.createScriptProcessor(1024, 1, 1), z = a.createGain(), rate = a.sampleRate, ch = []; z.gain.value = 0; inp.connect(pr); pr.connect(z).connect(a.destination);
     const dt = 1024 / rate; let t = 0, floor = .02, quiet = 0, first = -1, last = -1, loud = 0, over = false;
-    const end = ok => { if (over) return; over = true; clearTimeout(guard); pr.onaudioprocess = null; try { inp.disconnect(); pr.disconnect(); z.disconnect(); } catch (e) {} if (!ok) return res(null);
+    const end = ok => { if (over) return; over = true; stopListen = null; clearTimeout(guard); pr.onaudioprocess = null; try { inp.disconnect(); pr.disconnect(); z.disconnect(); } catch (e) {} if (!ok) return res(null);
       const from = Math.max(0, first - Math.ceil(.15 / dt)), part = ch.slice(from, Math.min(ch.length, last + Math.ceil(.2 / dt))), n = part.length * 1024, step = Math.max(1, Math.round(rate / 22050)), pcm = new Int16Array(Math.floor(n / step)); let peak = .01; part.forEach(c => c.forEach(v => { peak = Math.max(peak, Math.abs(v)); })); const g = Math.min(12, .85 / peak);
       for (let i = 0; i < pcm.length; i++) { let v = 0; for (let k = 0; k < step; k++) { const q = i * step + k; v += part[q >> 10][q & 1023]; } pcm[i] = clamp(v / step * g, -1, 1) * 32767; } res({pcm, rate: rate / step}); };
-    const guard = setTimeout(() => end(first >= 0 && loud > .12), 7000);
+    const guard = setTimeout(() => end(first >= 0 && loud > .12), 7000); stopListen = () => end(false);
     pr.onaudioprocess = e => { if (!alive()) return end(false); const d = new Float32Array(e.inputBuffer.getChannelData(0)); let s = 0; for (const v of d) s += v * v; const lv = Math.sqrt(s / 1024), i = ch.push(d) - 1; t += dt;
       if (t < .3) floor = t < .06 ? lv : Math.min(floor, lv) * .5 + lv * .5; const gate = clamp(floor * 2.6, .010, .06); onLevel(clamp(lv / .2, 0, 1));
       if (lv > gate && t > .1) { if (first < 0) first = i; last = i; loud += dt; quiet = 0; } else if (first >= 0) { quiet += dt; if (loud < .1 && quiet > .3) { first = -1; loud = 0; } }
@@ -51,19 +51,20 @@ function parrot(s, done) {
   let noMic = db.mic === "no" || micSkip || !micOK(); if (!noMic && db.mic !== "yes") return askMic(s, done);
   const land = W > H, Z = land ? Math.min(H * .74, W * .34) : Math.min(W * .7, H * .42), px = land ? W * .3 : W / 2, py = land ? H * .6 : H * .68, bx = land ? W * .7 : W / 2, by = land ? H * .58 : H * .27, BZ = land ? Math.min(H * .6, W * .28) : Math.min(W * .46, H * .27);
   const p = add("idle", im("parrot"), px, py, Z), ring = add("", `<div style="width:100%;height:100%;border-radius:50%;background:#fff8"></div>`, px, py, Z * 1.05); stage.insertBefore(ring, p); ring.style.visibility = "hidden";
-  const mic = add("", im("mic"), px + Z * .5, py + Z * .28, Z * .32); mic.style.visibility = "hidden"; mic.style.zIndex = 7; const box = add("card", "", bx, by, BZ); let live = true, hear = false, redo = false, st = null; const shut = () => { if (st) micShut(st); st = null; }; clean.push(() => { live = false; shut(); }); const wait = ms => new Promise(q => setTimeout(q, ms));
-  const skip = document.createElement("button"); skip.className = "rb a"; skip.style.zIndex = 9; skip.setAttribute("aria-label", "跳過 Skip"); skip.innerHTML = `<svg viewBox="0 0 24 24" fill="#37b24d"><path d="M4 5v14l9-7zM13 5v14l8-7z"/></svg>`; at(skip, W - 36, H - 36); skip.onclick = () => { live = false; shut(); done(); }; stage.appendChild(skip);
-  earFn = () => { if (hear) redo = true; else hush(); }; // while the parrot listens, the speaker button starts the turn again instead of being recorded
+  const mic = add("", im("mic"), px + Z * .5, py + Z * .28, Z * .32); mic.style.visibility = "hidden"; mic.style.zIndex = 7; const box = add("card", "", bx, by, BZ); let live = true, hear = false, redo = false, st = null; const shut = () => { if (st) micShut(st); st = null; }; clean.push(() => { live = false; if (stopListen) stopListen(); shut(); }); const wait = ms => new Promise(q => setTimeout(q, ms));
+  const skip = document.createElement("button"); skip.className = "rb a"; skip.style.zIndex = 9; skip.setAttribute("aria-label", "跳過 Skip"); skip.innerHTML = `<svg viewBox="0 0 24 24" fill="#37b24d"><path d="M4 5v14l9-7zM13 5v14l8-7z"/></svg>`; at(skip, W - 36, H - 36); skip.onclick = () => { live = false; if (stopListen) stopListen(); shut(); done(); }; stage.appendChild(skip);
+  earFn = () => { if (hear) { redo = true; if (stopListen) stopListen(); } }; // while the parrot listens, the speaker button starts the turn again instead of being recorded
   const word = SYM[s].yes.find(w => w === SYM[s].pic[0]) || SYM[s].yes[0], ROUNDS = [s, s, "w:" + word]; if (db.again && db.again[s]) ROUNDS.unshift(s);
   const show = it => box.innerHTML = it[0] === "w" ? `<img src="art/${word}.webp" style="position:absolute;left:21%;top:7%;width:58%;height:58%"><div style="position:absolute;left:0;right:0;bottom:6%;text-align:center;font-size:${BZ * .17}px;white-space:nowrap">${zh(WORDS[word][0])}</div>` : `<div style="position:absolute;inset:12%">${sym(s, "#e8432e", 13)}</div>`;
   const model = it => it[0] === "w" ? {w: word} : {s};
   (async () => {
-    const mics = noMic ? null : Promise.race([micOpen().then(x => { if (live && !noMic) st = x; else { micShut(x); micSkip = false; } return true; }, () => false), wait(9000).then(() => false)]); // opens while the parrot is talking
+    const mics = noMic ? null : Promise.race([micOpen().then(x => { if (live && !noMic) st = x; else { micShut(x); } return true; }, () => false), wait(9000).then(() => false)]); // open before narration: audio-session routing has settled before the model sound
+    if (!noMic && !await mics) noMic = micSkip = true; if (!live) return;
     for (let r = 0; r < ROUNDS.length && live; r++) {
       const it = ROUNDS[r]; show(it); let got = null;
       for (let t = 0; t < 2 && !got && live; t++) {
         if (!await talk(...(t ? ["大聲一點!"] : r ? [150] : ["你教鸚鵡說話!"]), model(it), 80)) { if (!live) return; }
-        if (!noMic && !await mics) noMic = micSkip = true; if (!live) return;
+        if (!live) return;
         KAKit.sfx("pop"); ring.style.visibility = mic.style.visibility = ""; p.classList.replace("idle", "call");
         hear = true; redo = false; if (noMic) { mic.style.visibility = "hidden"; for (let q = 0; q < 24 && live && !redo; q++) { ring.style.scale = 1.1 + Math.sin(q / 2) * .1; await wait(100); } got = {}; } else got = await listen(st, v => { ring.style.scale = 1 + v * .45; }, () => live && !redo); hear = false; if (!live) return;
         ring.style.visibility = mic.style.visibility = "hidden"; p.classList.replace("call", "idle"); if (redo) { got = null; t = -1; redo = false; }
@@ -106,3 +107,4 @@ async function listenPage(pg) {
   const y = H - foot / 2, nav = (h, x, f) => { const b = document.createElement("button"); b.className = "sm a"; b.style.whiteSpace = "nowrap"; b.innerHTML = h; at(b, x, y); b.onclick = f; stage.appendChild(b); };
   nav(`Mic: ${db.mic === "yes" ? "on" : "off"}`, W * .8, async () => { db.mic = db.mic === "yes" ? "no" : await micAsk() ? "yes" : "ask"; db.save(); listenPage(pg); }); if (pages > 1) { nav("◀", W * .14, () => listenPage((pg + pages - 1) % pages)); nav(`${pg + 1}/${pages} ▶`, W * .42, () => listenPage((pg + 1) % pages)); }
 }
+

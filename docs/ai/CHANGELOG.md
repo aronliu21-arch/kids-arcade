@@ -3,6 +3,11 @@
 Format: `YYYY-MM-DD | AI | game (folder) | version | what changed | tested how`
 Entries before 2026-12-08 are a rough reconstruction from Claude chat summaries; the current versions are in GAMES.md and the exact history is in `git log`.
 
+## 2026-12-26 · Dino Zhuyin Eggs v1.5 · ChatGPT
+- Audio: one cancellable owner for speech, pauses and recordings; identical rapid replay taps coalesce; no queued previous-round speech, and no idle voice reminders (visual gesture hints remain). Each next round starts fresh; feeding repeats only the current target and no longer says 我還要吃. Essential intro narration is not skipped by random screen taps; microphone is not opened during startup. Parrot retains both own-voice playbacks and the speaker restarts listening without waiting for its watchdog.
+- Guided progression in the tester link as well as child play: next unfinished egg only, completed eggs replayable; explicit `?kid=tester&free=1` for unrestricted QA. Existing saved progress retained.
+- Node syntax checks and focused VM audio/progression regressions passed with simulated speech/playback. Local Chromium binary missing; no device audio, layout, or complete browser regression on v1.5 verified. Generated the changed game-registry row from the current menu; existing offline manifest already includes all changed files and assets; CI rebuilds it from the full repo.
+
 ## 2026-12-26 · Voice Blaster v2.5 · ChatGPT
 - Symbol enrollment checks the best match across all 37 symbols (not merely this level) with a provisional 0.5 score margin; a wrong/uncertain take stays on the same symbol. Confirm, re-record, previous, explicit skip and per-symbol review before save/play. Old v2.4 loosely accepted templates must be reviewed again; no audio upload or waveform storage.
 - Say mode no longer silently becomes tap mode on 拼音 and later levels. Safari tab uses the existing word speech recognizer; Home Screen/unsupported browsers get an explicit explanation, copy Safari link, or tap this level without changing the global Say preference. Single-symbol recognition remains local. Uncertain single-syllable questions get a voice retry and then a choice, not forced taps or wrong grades.

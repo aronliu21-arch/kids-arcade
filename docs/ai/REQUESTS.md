@@ -1,4 +1,6 @@
 # Request history (what the parent asked for, oldest first)
+- 2026-12-26 · Dino Zhuyin Eggs: fix opening audio cutoff/skipping, slow volume replay and unexpected feeding narration, missing audio on screen entry; keep own-voice parrot playback (v1.5).
+
 
 - 2026-12-11 · Spell Battle: upload round diagnostics automatically and use all uploads to explain future improvement plans. Put big pose art above the names, make life bars clearer, and give each summon its own 3–5 second attack and sound.
 
