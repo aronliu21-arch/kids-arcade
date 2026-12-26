@@ -31,5 +31,8 @@ with sync_playwright() as p:
     for i in(2,3,1,4):
         A.evaluate("document.getElementById('bMap').click()");A.evaluate(f"document.querySelectorAll('.mz')[{i}].click()");A.wait_for_timeout(400);go(1.5)
         a,l=S(A),S(L);print(i,a["x"],a["z"],"friend sees",l["d"]["mpos"])
-        L.evaluate("document.getElementById('bMap').click()");q=L.evaluate("(()=>{const e=[...document.querySelectorAll('#map button')].filter(b=>!b.classList.contains('mz')&&!/OK/.test(b.textContent))[0];if(!e)return 'no btn';e.click();return e.id||e.className})()");L.wait_for_timeout(400);go(1);print("   go to friend",q,"gap",S(L)["d"]["gap"])
+        for n,z in(("mac",(1280,800)),("ipad",(1180,820)),("up",(393,660)),("side",(750,340))):
+            if i!=2:break
+            L.set_viewport_size({"width":z[0],"height":z[1]});L.evaluate("document.getElementById('bMap').click()");print("   map with a friend",n,L.evaluate(OVER),L.evaluate("[...document.querySelectorAll('#mrow button')].map(b=>Math.round(b.getBoundingClientRect().top))"));L.screenshot(path=f"/tmp/capy-map-{n}.jpg",type="jpeg",quality=70)
+        L.evaluate("document.getElementById('bMap').click()");q=L.evaluate("(()=>{const e=[...document.querySelectorAll('#map button')].filter(b=>!b.classList.contains('mz')&&b.id==='mfind'&&b.offsetWidth)[0];if(!e)return 'no btn';e.click();return e.id||e.className})()");L.wait_for_timeout(400);go(1);print("   go to friend",q,"gap",S(L)["d"]["gap"])
     print("errors",er)
