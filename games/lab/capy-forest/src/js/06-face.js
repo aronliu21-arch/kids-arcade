@@ -1,5 +1,5 @@
 function face(P,x,z,dt){var want=Math.atan2(x-P.x,z-P.z);P.h+=Math.atan2(Math.sin(want-P.h),Math.cos(want-P.h))*Math.min(1,dt*7)}
-function nearest(max){var best=null,bd=max;pals.forEach(function(P){if(!P.g.visible||P.next==="away"&&P.mode==="walk")return;var d=Math.hypot(P.x-st.x,P.z-st.z);if(d<bd){bd=d;best=P}});return best}
+function nearest(max){var best=null,bd=max;pals.forEach(function(P){if(!P.g.visible||taken(P)||P.next==="away"&&P.mode==="walk")return;var d=Math.hypot(P.x-st.x,P.z-st.z);if(d<bd){bd=d;best=P}});return best}
 function free(){if(!partner)return;var P=partner;partner=null;P.shut=false;P.low=false;P.walking=false;P.head.position.z=P.hz;if(line.indexOf(P)>=0){P.mode="follow";return}P.mode="chill";P.t=rnd(2,5);P.stay=Math.max(P.stay,20)}
 scene.traverse(function(o){if(o.isMesh&&!o.isInstancedMesh&&o.material.isMeshLambertMaterial&&!o.material.transparent&&o!==ground){o.receiveShadow=true;if(o.geometry!==petalG)o.castShadow=true}});
 /* ---------- particles ---------- */

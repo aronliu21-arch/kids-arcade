@@ -3,6 +3,10 @@
 Format: `YYYY-MM-DD | AI | game (folder) | version | what changed | tested how`
 Entries before 2026-12-08 are a rough reconstruction from Claude chat summaries; the current versions are in GAMES.md and the exact history is in `git log`.
 
+## 2026-12-26 · Capybara Blossom Forest v1.10 · Arcade menu v1.97 · Claude
+- Two tablets: the animal friends are now the same animals in the same spots. The tablet that made the room moves them; an animal a player is playing with, or that follows a player, is moved by that player's tablet. The other player can't take it until it is free.
+- Headless with two pages on the direct link and the relay: positions, nap, follow, goodbye; no page errors. Not tested: real tablets.
+
 ## 2026-12-26 · Capybara Blossom Forest v1.9 · Arcade menu v1.96 · Claude
 - Bigger world: four new places around the meadow, each with its own sky, light, tune and falling things. Lily pond (dreamy), snow hill (cozy), mushroom woods (spooky but friendly), orange orchard (silly).
 - 11 one-button activities (swan boat, lily hop, feed the fish, sled, snowman, ice skate, campfire, jelly bounce, swing, shake tree, kite), 8 music stones, 6 lanterns, 3 shy ghosts, 12 treasures that hide somewhere new every day.

@@ -72,19 +72,33 @@ pals.forEach(function(P,i){if(i<3){var a=i*2.1+.7;P.x=Math.cos(a)*4.2;P.z=Math.s
 function walkTo(P,tx,tz,dt,stopAt){var dx=tx-P.x,dz=tz-P.z,d=Math.hypot(dx,dz);if(d<=(stopAt||.15))return true;var v=Math.min(d,dt*P.speed*1.4);P.x+=dx/d*v;P.z+=dz/d*v;
  SOLID.forEach(function(o){var ex=P.x-o[0],ez=P.z-o[1],e=Math.hypot(ex,ez),m=o[2]+.4;if(e<m&&e>.01){P.x=o[0]+ex/e*m+ez/e*dt;P.z=o[1]+ez/e*m-ex/e*dt}});
  var want=Math.atan2(dx,dz),diff=Math.atan2(Math.sin(want-P.h),Math.cos(want-P.h));P.h+=diff*Math.min(1,dt*7);P.walk+=dt*P.speed*7;return false}
-function palStep(P,dt,now){
+/* two tablets: the one that made the room moves the animals and sends where they are; the other draws them there.
+   An animal that a player is playing with (or that follows a player) is moved by that player's tablet. */
+var palT=0,PALN=[];
+function mine(P){return P===partner||P.mode==="with"||P.mode==="follow"||P.mode==="come"||P.hold>0}
+function taken(P){return !!(P.net&&P.net.t>0&&P.net.c)}
+function palNet(P,dt){if(P.hold>0)P.hold-=dt;if(mine(P))P.net=null;var n=P.net;if(!n)return null;n.t-=dt;if(n.t<=0||!mate){P.net=null;P.g.visible=!!n.v;P.mode=n.v?"chill":"away";P.next="";P.t=rnd(3,8);P.stay=Math.max(P.stay,40);return null}
+ P.mode="chill";P.next="";P.g.visible=!!n.v;var far=Math.hypot(n.x-P.x,n.z-P.z),k=Math.min(1,dt*6);if(far>5){P.x=n.x;P.z=n.z;P.h=n.h}else{P.x+=(n.x-P.x)*k;P.z+=(n.z-P.z)*k;P.h+=Math.atan2(Math.sin(n.h-P.h),Math.cos(n.h-P.h))*k}
+ if(n.m)P.walk+=Math.min(.35,dt*P.speed*7*Math.max(1,far));return n}
+function palSend(dt){if(!mate||!NET.live)return;palT-=dt;if(palT>0)return;palT=NET.relay?.6:.2;var L=[];
+ pals.forEach(function(P,i){if(!P.out||!mine(P)&&(!NET.isHost||P.net))return;var o=P.out,q=function(v){return Math.round(v*100)/100};L.push([i,q(P.x),q(P.z),q(P.h),(P.g.visible?1:0)|(o.m?2:0)|(o.r?4:0)|(o.s?8:0)|(mine(P)?16:0),q(o.y),q(P.head.rotation.x)])});
+ if(L.length)NET.send({t:"pals",p:L})}
+function palGet(L){if(!Array.isArray(L)||L.length>pals.length)return;L.forEach(function(a){if(!Array.isArray(a)||a.length!==7||!a.every(function(v){return typeof v==="number"&&isFinite(v)&&Math.abs(v)<100}))return;var P=pals[a[0]],f=a[4]|0;if(!P)return;
+ if(NET.isHost&&!(f&16))return;P.net={t:NET.relay?2:1,x:a[1],z:a[2],h:a[3],v:f&1,m:f&2,r:f&4,s:f&8,c:f&16,y:a[5],hx:a[6]}})}
+function palStep(P,dt,now){var nt=palNet(P,dt);if(nt&&!nt.v)return;
  if(P.mode==="follow"){var ix=line.indexOf(P),ld=ix>0?line[ix-1]:st,d0=Math.hypot(ld.x-P.x,ld.z-P.z);if(d0>16){P.x=ld.x-Math.sin(ld.h)*2;P.z=ld.z-Math.cos(ld.h)*2}var v0=Math.max(2.4,Math.min(9,(d0-1)*2.2));P.fm=d0>(P.fm?1.55:2);if(P.fm){walkTo(P,ld.x,ld.z,dt*v0/(P.speed*1.4),1.5);P.walk-=dt*v0*4}else face(P,st.x,st.z,dt)}
- if(P.mode==="away"){P.t-=dt;if(P.t<=0)arrive(P);return}
- var moving=P.mode==="follow"&&P.fm,low=0;
- if(P.mode!=="with"&&P.mode!=="follow"){P.stay-=dt;
+ if(!nt&&P.mode==="away"){P.out={m:0,r:0,s:0,y:0};P.t-=dt;if(P.t<=0)arrive(P);return}
+ var moving=nt?!!nt.m:P.mode==="follow"&&P.fm,low=0;
+ if(nt){}
+ else if(P.mode!=="with"&&P.mode!=="follow"){P.stay-=dt;
   if(P.mode==="walk"){moving=true;if(walkTo(P,P.tx,P.tz,dt)){if(P.next==="away"){P.mode="away";P.g.visible=false;P.t=rnd(12,35);return}if(P.next==="roam")spot(P);else{P.mode=P.next;P.t=rnd(7,16)}}}
   else if(P.mode==="come"){var f=st.h,tx=st.x+Math.cos(f)*1.45,tz=st.z-Math.sin(f)*1.45;moving=!walkTo(P,tx,tz,dt*1.8);if(!moving)face(P,st.x,st.z,dt);P.t-=dt;if(P.t<=0){P.mode="chill";P.t=6}}
   else{P.t-=dt;if(P.t<=0){if(P.stay<=0)leave(P);else spot(P)}}}
  else if(P.walking){moving=true}
- var rest=P.mode==="chill"||P.mode==="soak"||(P.mode==="with"&&P.low);
- if(P.mode==="soak"||(P.mode==="with"&&P.low==="soak"))low=-.38+Math.sin(now*2+P.size*9)*.04;else if(rest)low=P.lowY!==undefined?P.lowY:P.type==="duck"?-.16:-.24;
+ var rest=nt?!!nt.r:P.mode==="chill"||P.mode==="soak"||(P.mode==="with"&&P.low);
+ if(nt)low=nt.y;else if(P.mode==="soak"||(P.mode==="with"&&P.low==="soak"))low=-.38+Math.sin(now*2+P.size*9)*.04;else if(rest)low=P.lowY!==undefined?P.lowY:P.type==="duck"?-.16:-.24;
  var sw=moving?Math.sin(P.walk)*.6:0;P.legs.forEach(function(l,i){l.rotation.x=rest&&P.type!=="duck"&&!(P.lowY>-.1)?(i<2?-1.2:1.2):((i===0||i===3)?sw:-sw)});
  P.b.position.y=low+(moving?Math.abs(Math.sin(P.walk))*(P.type==="frog"?.5:.06):0);P.b.rotation.z=moving&&(P.type==="duck"||P.type==="penguin"||P.type==="chick")?Math.sin(P.walk)*.12:0;
- P.head.position.y=P.hy+Math.sin(now*2.3+P.size*7)*.012;if(P.mode!=="with")P.head.rotation.set(0,rest?Math.sin(now*.7+P.size*5)*.35:0,0);
- var shut=(rest&&P.mode!=="with"&&(now+P.size*11)%9<3)||P.shut||(now+P.size*5)%4<.12;P.eyes.forEach(function(e){e.scale.y=shut?.14:1});
- P.g.position.set(P.x,landY(P.x,P.z)*(landY(P.x,P.z)<0?P.size:1),P.z);P.g.rotation.y=P.h}
+ P.head.position.y=P.hy+Math.sin(now*2.3+P.size*7)*.012;if(P.mode!=="with")P.head.rotation.set(0,rest?Math.sin(now*.7+P.size*5)*.35:0,0);if(nt&&nt.c)P.head.rotation.x=nt.hx;
+ var shut=nt&&nt.c?!!nt.s:(rest&&P.mode!=="with"&&(now+P.size*11)%9<3)||P.shut||(now+P.size*5)%4<.12;P.eyes.forEach(function(e){e.scale.y=shut?.14:1});
+ P.g.position.set(P.x,landY(P.x,P.z)*(landY(P.x,P.z)<0?P.size:1),P.z);P.g.rotation.y=P.h;P.out={m:moving,r:rest,s:!!P.shut,y:low}}

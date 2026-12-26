@@ -1,5 +1,5 @@
 """Two players in the new places, over the real net.js link (muted). python3 -m http.server 8765 at the repo root, then:
-   python3 tools/capy-world-test/two-players.py [z_boat,z_sled | z_swing,z_jump | z_hop,z_man | z_skate,z_fire,z_kite | find | snow | hs | old] [relay]"""
+   python3 tools/capy-world-test/two-players.py [z_boat,z_sled | z_swing,z_jump | z_hop,z_man | z_skate,z_fire,z_kite | find | snow | hs | old | pals] [relay]"""
 import sys
 from playwright.sync_api import sync_playwright
 part=sys.argv[1];RELAY="relay" in sys.argv
@@ -62,4 +62,15 @@ with sync_playwright() as p:
         a,l=S(A)["d"],S(L)["d"];ck("seesaw pushes",a["seeN"]>=3 and a["seeN"]==l["seeN"],(a,l));[g.evaluate("__test.hint('off')") for g in P];go(1)
         at((-6,-3.2),(-4,-3.2));ck("splash offered","d_splash" in hints(A),hints(A));A.evaluate("__test.hint('d_splash')");go(2)
         L.evaluate("CapyNet.leave()");go(1);ck("goodbye",not S(A)["d"]["mate"])
+    if part=="pals":
+        import math
+        def cmp(n,skip=()):
+            a,l=[g.evaluate("__test.pals()") for g in P];d=[(x[0],round(math.hypot(x[2]-y[2],x[3]-y[3]),2)) for i,(x,y) in enumerate(zip(a,l)) if x[1]!="away" and i not in skip];vis=[x[0] for x,y in zip(a,l) if (x[1]=="away")!=(y[1]=="away")]
+            ck(n,max(q for _,q in d)<(1.6 if RELAY else .8) and not vis,(d,vis));print("   biggest gap",max(q for _,q in d),"shown",len(d));return a,l
+        go(2);cmp("same animals, same spots");go(5);a,l=cmp("still the same after walking around")
+        i=[k for k,x in enumerate(a) if x[0]=="panda"][0];L.evaluate(f"__test.go({l[i][2]+1.5},{l[i][3]})");go(.5);ck("guest can greet panda","v_hi" in hints(L),hints(L));L.evaluate("__test.hint('v_nap')");go(2);cmp("guest naps with panda, host sees it there")
+        go(8);l=L.evaluate("__test.pals()");L.evaluate(f"__test.go({l[i][2]+1.5},{l[i][3]})");go(.5);L.evaluate("__test.hint('v_follow')");go(.5);L.evaluate("__test.walk(-10,0)");go(7);a,l=cmp("panda follows the guest on both tablets");ck("panda moved with the guest",l[i][1]=="follow" and a[i][2]>-15,(a[i],l[i]))
+        A.evaluate(f"__test.go({a[i][2]+1},{a[i][3]})");go(.5);ck("host cannot take the panda",A.evaluate("__test.hint('v_nap');__test.pals()")[i][1]!="with")
+        if not RELAY:print("errors",er);sys.exit()
+        L.evaluate("CapyNet.leave()");go(1);b0=A.evaluate("__test.pals()");go(7);b1=A.evaluate("__test.pals()");l1=L.evaluate("__test.pals()");go(5);l2=L.evaluate("__test.pals()");ck("animals live on alone after goodbye",sum(x[2:]!=y[2:] for x,y in zip(b0,b1))>3 and sum(x[2:]!=y[2:] for x,y in zip(l1,l2))>2)
     print("errors",er)

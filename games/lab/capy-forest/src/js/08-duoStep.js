@@ -71,7 +71,7 @@ function snowThrow(){if(!mate||st.act)return;st.go=null;aim(mate.x,mate.z);throw
 function ballStep(dt){for(var i=balls2.length-1;i>=0;i--){var b=balls2[i],u;b.t+=dt;u=Math.min(1,b.t/b.T);b.m.position.set(mix(b.a[0],b.b[0],u),mix(b.a[1],b.b[1],u)+Math.sin(u*3.14)*1.1,mix(b.a[2],b.b[2],u));
  if(u>=1){scene.remove(b.m);balls2.splice(i,1);for(var n=0;n<9;n++)puff("#ffffff",b.b[0],b.b[1],b.b[2],rnd(-1.6,1.6),rnd(.4,1.8),rnd(-1.6,1.6),.09,.6,5);note(240,.12,.06);if(!b.mine){if(Math.hypot(st.x-b.b[0],st.z-b.b[2])<1){wob=.7;say("雪球打到你","Snowball! Throw one back!")}else say("躲開了","You dodged it!")}}}}
 /* the other player lit a lantern, rang a stone, found a ghost or a treasure */
-function worldMsg(m){var i=m.i|0;
+function worldMsg(m){var i=m.i|0;if(m.t==="pals"){palGet(m.p);return true}
  if(m.t==="fun"){var f=funOf(m.id);if(f&&!busy()&&!st.act&&gap()<7&&!playing()){stop();begin(f);st.act.two=1}return true}
  if(m.t==="snow"){if(typeof m.x==="number"&&typeof m.z==="number"&&Math.abs(m.x)<40&&Math.abs(m.z)<40)throwBall(mate.x,mate.y+1.2,mate.z,m.x,m.z,false);return true}
  if(m.t==="lamp"){if(lampM[i])lampOn(i);return true}if(m.t==="tone"){if(stones[i])ring(i);return true}
