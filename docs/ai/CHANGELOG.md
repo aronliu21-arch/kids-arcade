@@ -5,7 +5,7 @@ Entries before 2026-12-08 are a rough reconstruction from Claude chat summaries;
 
 ## 2026-12-26 · Whole arcade · Playwright QA: Safari engine, iPad portrait, automatic runs · Claude
 - Every tested game now runs in Chromium and WebKit, at five sizes (iPad portrait added). Pushes to main that change a game test it automatically (max 6 games). QA requests can list several games. Fixed false failures: pulsing start buttons, throwing solve() hooks, rotate-device screens. No game or version changes.
-- Tested: hosted run 52022249598 (Dino Zhuyin, 80/80 in each engine) and 52023226283 (6 games, 12 jobs, no failures). Local Chromium sweep of all 60 games: 22 have real findings, listed in OPEN_ITEMS.md.
+- Tested: hosted run 52022249598 (Dino Zhuyin, 80/80 in each engine) and 52023226283 (6 games, 12 jobs, no failures). Local Chromium sweep of all 60 games: 21 have real findings, listed in OPEN_ITEMS.md.
 
 ## 2026-12-26 · Voice Blaster v2.6 · Arcade menu v2.13 · Claude
 - Treasure boxes can hold a new cannon: 11 to find (water gun, banana, bubble, pizza, snowball, rocket, soccer, chick, smelly sock, rainbow, poop). Each has its own picture, flying things, splash and sound, and a spoken Chinese name with zhuyin. All cannons are equally strong; score, timers and monster health do not change.
