@@ -11,7 +11,10 @@ from urllib.parse import urlsplit, urlunsplit
 BASE = "https://aronliu21-arch.github.io/kids-arcade/"
 SIZES = {"iphone-portrait": (393, 660), "iphone-landscape": (750, 340),
          "ipad-landscape": (1180, 820), "macbook": (1280, 800)}
-VERSION = "1.0"
+VERSION = "1.1"
+# v2.5 sets a 200ms input guard when the narration finishes; the test API
+# reports hold=false immediately, before that guard expires.
+INPUT_GUARD_MS = 260
 
 def game_url(value):
     if value.startswith(BASE):
@@ -40,12 +43,13 @@ def check(report, label, status, **detail):
 
 def wait_for(page, predicate, seconds=20):
     deadline = time.monotonic() + seconds
+    s = {}
     while time.monotonic() < deadline:
         s = state(page)
         if predicate(s):
             return s
         page.wait_for_timeout(80)
-    raise TimeoutError("Game state did not reach expected condition within %.1fs" % seconds)
+    raise TimeoutError("Game state did not reach expected condition within %.1fs; last state: %s" % (seconds, json.dumps(s, ensure_ascii=False)))
 
 def ready(s):
     q = s.get("q") or {}
@@ -141,7 +145,10 @@ def next_question(page, timeout=45, previous=None):
         elif s.get("dec"):
             page.locator("#dy").tap(timeout=3000)
         elif ready(s) and moved and len(s["q"]["left"]) == 1:
-            return s
+            page.wait_for_timeout(INPUT_GUARD_MS)
+            after = state(page)
+            if ready(after) and after.get("step") == s.get("step") and after["q"]["left"] == s["q"]["left"] and after["q"]["tryNo"] == s["q"]["tryNo"]:
+                return after
         page.wait_for_timeout(120)
     raise TimeoutError("No single-target playable question within %ds." % timeout)
 
@@ -178,6 +185,10 @@ def voice_blaster(browser, url, report, out):
               before=miss["pts"], after=early.get("pts"))
         t = time.monotonic()
         retry = wait_for(page, ready, 20)
+        page.wait_for_timeout(INPUT_GUARD_MS)
+        retry = state(page)
+        if not ready(retry) or retry["q"]["tryNo"] != 2:
+            raise ValueError("Retry changed before the post-prompt input guard expired.")
         check(report, "Wrong-answer retry becomes playable", "pass",
               elapsed_ms=round((time.monotonic()-t)*1000))
         good,_ = indices(retry)

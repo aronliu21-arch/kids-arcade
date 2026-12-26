@@ -3,6 +3,10 @@
 Format: `YYYY-MM-DD | AI | game (folder) | version | what changed | tested how`
 Entries before 2026-12-08 are a rough reconstruction from Claude chat summaries; the current versions are in GAMES.md and the exact history is in `git log`.
 
+## 2026-12-26 · Local Arcade Playtester v1.1 · ChatGPT
+- First real Mac Chrome run against Voice Blaster v2.5: 25 assertions passed, one gameplay sequence blocked, five manual-only items untested. All four initial layouts fit; HTTP loads 984–1238 ms with the runner's fixed 850 ms settle; no browser errors observed. Both Say-mode doors displayed. Correct-answer verification stopped before score change; source inspection identified the 200 ms post-prompt input guard as the likely reason.
+- Runner now waits 260 ms after ready before normal answer input, including retries, and reports last observed state on assertion timeouts. Compile/self-test passed; second Mac run pending. Game unchanged.
+
 ## 2026-12-26 · Dino Zhuyin Eggs v1.7 · ChatGPT
 - Tracing: continuous forward path projection, interpolation between sparse pointer events, coalesced touch samples where supported, frame-batched ink/dino and star updates, exact endpoint sampling, pointer capture/lift/cancel handling and visible smaller non-bouncing walker. Preserve stroke order and progress when briefly off the path. No audio or other activity changes.
 - Tests: syntax; synthetic 19 stroke paths at three sample spacings, fast corner-by-corner events, off-guide/lift/resume/backward/endpoint-only and fast straight movements. Very large chords cutting across tight corners are not accepted as valid tracing. Browser and real iPhone unavailable.

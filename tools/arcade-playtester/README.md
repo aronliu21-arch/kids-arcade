@@ -1,4 +1,4 @@
-# Kids Arcade local playtester v1.0
+# Kids Arcade local playtester v1.1
 
 A reusable Mac command-line QA runner using Python 3.9+ and Playwright. Opens a fresh Chrome window on the live tester URL; never reuses your personal browser profile, resets saved records, or edits game files.
 
@@ -41,4 +41,4 @@ python3 -m py_compile tools/arcade-playtester/playtest.py
 python3 tools/arcade-playtester/playtest.py --self-test
 ```
 
-The self-test verifies URL handling, state and choice mapping, not live browser behavior. The first release also verified report creation when the browser is unavailable. No full live browser run was possible in the authoring environment; run on the Mac to establish the first measured baseline.
+The self-test verifies URL handling, state and choice mapping, not live browser behavior. The first release also verified report creation when the browser is unavailable. A Mac Chrome v1.0 report verified opening screens and both Say-mode doors; the scoring sequence stopped because the tester likely pressed before the post-prompt input guard. v1.1 waits 260 ms after the ready transition and records the last state on timeouts. Rerun for scoring verification.
