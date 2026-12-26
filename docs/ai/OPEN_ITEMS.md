@@ -3,7 +3,6 @@
 ## Active work (claim a game before you start; remove your line when you push)
 Format: `YYYY-MM-DD | AI | game folder | what | expected done`
 
-2026-12-26 | Claude | games/lab/dino-zhuyin | v2.0: all 37 symbols, tones, new games, stories (big change; please don't edit until this line is gone) | 2026-12-27
 
 If a game is claimed by another AI today, do something else or ask the user. Two AIs editing the same game at the same time is the main cause of lost work.
 
@@ -76,3 +75,4 @@ If a game is claimed by another AI today, do something else or ask the user. Two
 
 - Dino Zhuyin Eggs v1.10: recheck iPhone Home Screen immediate 去孵蛋 and map prompt audibility; old speech now intentionally cancels upon explicit navigation. Hosted QA includes stalled narration regression.
 - Voice Blaster v2.6: parent to check on the iPhone that the cannon sounds are fun, that the round cannon button is easy to reach, and that the poop and sock cannons are welcome.
+- Dino Zhuyin Eggs v2.0: check on a real iPhone (touch in the new games, story voice timing); nobody has listened to the new recordings (Audio-CMN words, joined words) for accent or mistakes.

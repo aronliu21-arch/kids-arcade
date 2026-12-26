@@ -4,7 +4,8 @@
 const $ = id => document.getElementById(id), stage = $("stage"), NS = "http://www.w3.org/2000/svg";
 const rnd = (a, b) => a + Math.random() * (b - a), clamp = (v, a, b) => Math.max(a, Math.min(b, v));
 const mix = a => { a = a.slice(); for (let i = a.length - 1; i > 0; i--) { const j = Math.random() * (i + 1) | 0; [a[i], a[j]] = [a[j], a[i]]; } return a; };
-const ORDER = LANDS.flatMap(l => l.eggs), NODES = LANDS.flatMap((l, i) => [...l.eggs, "T" + i]);
+// each land: its eggs, then T = blending game, S = tone stop, B = story
+const ORDER = LANDS.flatMap(l => l.eggs), LN = LANDS.map((l, i) => [...l.eggs, "T" + i, ...TSTOPS.flatMap((t, k) => t.land === i ? ["S" + k] : []), "B" + i]), NODES = LN.flat(), landOf = n => LN.findIndex(l => l.includes(n)), isEgg = n => ORDER.includes(n);
 const Q = new URLSearchParams(location.search);
 let KID = "milo"; try { KID = (Q.get("kid") || sessionStorage.getItem("ka-kid") || "milo").toLowerCase(); } catch (e) {}
 const KEY = "dino-zhuyin-v1-" + KID;
@@ -72,6 +73,7 @@ function talk(...parts) {
 }
 // Feedback belongs to this round; never carry an old prompt into the next scene.
 function reward(parts, next, ms) {
+  buddy();
   const epoch = sceneEpoch, pr = talk(...parts), min = new Promise(r => setTimeout(r, ms));
   Promise.all([min, Promise.race([pr, new Promise(r => setTimeout(r, Math.max(ms, 1700)))])]).then(() => { if (epoch === sceneEpoch) { hush(); next(); } });
 }
@@ -90,7 +92,14 @@ function music(on) {
 }
 
 /* ---------- stage helpers ---------- */
-const PRE = [];
+const PRE = {}, prep = n => { if (!PRE[n]) { const i = PRE[n] = new Image(); i.src = "art/" + n + ".webp"; } };
+// pictures and sounds for one land at a time, so the phone never holds all 37 symbols at once
+const prepped = new Set();
+async function prepLand(i) {
+  if (!LANDS[i] || prepped.has(i)) return; prepped.add(i); const L = LANDS[i], words = [...new Set(L.eggs.flatMap(s => SYM[s].yes.concat(SYM[s].no)).concat(TSTOPS.filter(t => t.land === i).flatMap(t => t.words)))];
+  [...L.eggs.flatMap(s => [dino(s), eggOf(s), SYM[s].pic[0]]), ...words, ...L.blend.map(b => b[3]), STORIES[i].pic, ...STORIES[i].pages.flatMap(p => Object.values(p.cast).map(c => c[0]))].forEach(prep);
+  const all = [...L.eggs.map(s => "s-" + SYM[s].id), ...words.map(w => "w-" + w), ...L.blend.map(b => "y-" + b[1])]; for (let k = 0; k < all.length; k += 6) await Promise.all(all.slice(k, k + 6).map(load));
+}
 let sceneEpoch = 0, earFn = null, box0 = null, W = 0, H = 0, clean = [], redraw = null, timers = [];
 const later = (f, ms) => { const t = setTimeout(f, ms); timers.push(t); return t; };
 function wipe() { sceneEpoch++; hush(); timers.forEach(clearTimeout); timers = []; clean.forEach(f => f()); clean = []; stage.innerHTML = ""; W = stage.clientWidth; H = stage.clientHeight; box0 = stage.getBoundingClientRect(); idleOff(); earFn = null; }
@@ -144,12 +153,21 @@ const YAY = ["好棒!", "答對了!", "太厲害了!", "哇,真棒!"], yay = () 
 
 /* ---------- background ---------- */
 function scenery(kind) {
-  const night = kind === "cave"; document.body.style.background = night ? "#5a3f73" : "#8fd3ff";
-  const hill = (c, y, a, b) => `<path fill="${c}" d="M0 ${y}C150 ${y - a} 260 ${y + b} 420 ${y - a / 2}S700 ${y - b} 800 ${y}V800H0Z"/>`;
-  $("bg").innerHTML = kind === "sand"
-    ? `<rect width="800" height="800" fill="#bfe8ff"/><circle cx="640" cy="120" r="60" fill="#ffd84d"/>${hill("#f3cf8c", 420, 60, 40)}${hill("#eabb6a", 600, 40, 50)}`
-    : kind === "cave" ? `<rect width="800" height="800" fill="#ffb27a"/><circle cx="400" cy="330" r="230" fill="#ffd08a"/>${hill("#c65f5a", 520, 70, 50)}${hill("#7b4260", 660, 40, 40)}`
-    : `<rect width="800" height="800" fill="#9adbff"/><circle cx="650" cy="110" r="58" fill="#ffd84d"/><g fill="#fff" opacity=".9"><ellipse cx="190" cy="130" rx="80" ry="26"/><ellipse cx="230" cy="108" rx="46" ry="30"/><ellipse cx="480" cy="210" rx="70" ry="20"/></g>${hill("#a6df86", 400, 80, 40)}${hill("#7ccb62", 540, 50, 60)}${hill("#5cb54c", 690, 40, 30)}`;
+  document.body.style.background = {cave: "#5a3f73", night: "#1d2660", sea: "#1c6fb5"}[kind] || "#8fd3ff";
+  document.body.classList.toggle("night", kind === "night");
+  const hill = (c, y, a, b) => `<path fill="${c}" d="M0 ${y}C150 ${y - a} 260 ${y + b} 420 ${y - a / 2}S700 ${y - b} 800 ${y}V800H0Z"/>`, rect = c => `<rect width="800" height="800" fill="${c}"/>`, sun = `<circle cx="650" cy="110" r="58" fill="#ffd84d"/>`;
+  const pine = (x, y, z, c) => `<path fill="${c}" d="M${x} ${y - z * 2}l${z * .7} ${z}h-${z * .3}l${z * .5} ${z}h-${z * 1.8}l${z * .5}-${z}h-${z * .3}z"/>`;
+  $("bg").innerHTML = {
+    sand: () => `${rect("#bfe8ff")}<circle cx="640" cy="120" r="60" fill="#ffd84d"/>${hill("#f3cf8c", 420, 60, 40)}${hill("#eabb6a", 600, 40, 50)}`,
+    cave: () => `${rect("#ffb27a")}<circle cx="400" cy="330" r="230" fill="#ffd08a"/>${hill("#c65f5a", 520, 70, 50)}${hill("#7b4260", 660, 40, 40)}`,
+    forest: () => `${rect("#c4efd0")}${sun}${[60, 210, 360, 520, 690].map((x, i) => pine(x, 470 + i % 2 * 24, 100, "#7cc48a")).join("")}${hill("#5fb36a", 480, 40, 40)}${[130, 300, 610, 760].map((x, i) => pine(x, 620 + i % 2 * 30, 90, "#3f9553")).join("")}${hill("#4aa05a", 640, 40, 40)}`,
+    sea: () => `${rect("#bfe8ff")}${sun}<path fill="#4fb4ea" d="M0 270q50-26 100 0t100 0 100 0 100 0 100 0 100 0 100 0 100 0V800H0z"/><path fill="#2f93d6" d="M0 450q50-26 100 0t100 0 100 0 100 0 100 0 100 0 100 0 100 0V800H0z"/><path fill="#1c78bd" d="M0 640q50-26 100 0t100 0 100 0 100 0 100 0 100 0 100 0 100 0V800H0z"/>`,
+    sky: () => `${rect("#9adbff")}${["#ff7b7b", "#ffb347", "#ffe066", "#8ce08a", "#74c0fc", "#b197fc"].map((c, i) => `<circle cx="400" cy="640" r="${430 - i * 26}" fill="none" stroke="${c}" stroke-width="26" opacity=".75"/>`).join("")}<g fill="#fff"><ellipse cx="90" cy="690" rx="230" ry="110"/><ellipse cx="420" cy="740" rx="260" ry="100"/><ellipse cx="730" cy="690" rx="220" ry="110"/></g>`,
+    snow: () => `${rect("#cfe6ff")}${hill("#eaf4ff", 420, 80, 40)}${[120, 640, 730].map((x, i) => pine(x, 520 + i * 14, 80, "#8fc0b5")).join("")}${hill("#fff", 560, 50, 60)}`,
+    night: () => `${rect("#232c6e")}<circle cx="640" cy="130" r="56" fill="#ffeaa0"/><circle cx="615" cy="115" r="48" fill="#232c6e"/><g fill="#fff">${Array.from({length: 26}, (_, i) => `<circle cx="${(i * 173) % 800}" cy="${(i * 97) % 420}" r="${2 + i % 3}"/>`).join("")}</g>${hill("#3f4a9c", 500, 60, 40)}${hill("#2f5b63", 640, 40, 50)}`
+  }[kind]?.() || `${rect("#9adbff")}${sun}${hill("#a6df86", 400, 80, 40)}${hill("#7ccb62", 540, 50, 60)}${hill("#5cb54c", 690, 40, 30)}`;
+  const air = $("air"); if (air.dataset.k === kind) return; air.dataset.k = kind; // drifting clouds or snow, moved by the compositor only
+  air.innerHTML = kind === "snow" ? Array.from({length: 10}, (_, i) => `<i class="flake" style="left:${i * 10 + 3}%;animation-delay:-${i * 1.7 % 9}s;animation-duration:${8 + i % 4}s"></i>`).join("") : ["cave", "night"].includes(kind) ? "" : `<img src="art/cloud.webp" alt="" style="top:9%;width:92px;animation-duration:46s;animation-delay:-12s"><img src="art/cloud.webp" alt="" style="top:22%;width:64px;animation-duration:64s;animation-delay:-44s">`;
 }
 
 /* ---------- 1 dig: rub the sand away ---------- */
@@ -173,7 +191,7 @@ function dig(s, done) {
   let on = false; c.addEventListener("pointerdown", e => { on = true; last = null; try { c.setPointerCapture(e.pointerId); } catch (x) {} sweep(e); }); c.addEventListener("pointermove", e => { if (on) sweep(e); }); ["pointerup", "pointercancel"].forEach(n => c.addEventListener(n, () => { on = false; last = null; }));
   async function meet() { c.style.pointerEvents = "none"; stage.querySelector(".cap").innerHTML = bi("找ㄓㄠˇ 到ㄉㄠˋ 了˙ㄌㄜ", "You found it"); const teach = () => talk({s}, 120, ...P.line.filter(q => q !== "的").map(q => q.s ? {s} : q), 150); earFn = teach; box.addEventListener("pointerdown", () => { anim(box, "hop"); teach(); });
     await teach(); if (box.isConnected) done(); }
-  ask(() => talk("沙子裡有東西!用手指挖一挖!"), () => [[cx - S * .3, cy - S * .2], [cx + S * .3, cy - S * .1], [cx - S * .3, cy + S * .1], [cx + S * .3, cy + S * .25]]);
+  ask(() => talk("沙子裡有東西!用手指挖一挖!"), () => { const o = rnd(-.09, .09); return [0, 1, 2, 3, 4].map(i => [cx + (i % 2 ? .38 : -.38) * S, cy + (-.36 + i * .18 + o) * S]); });
   T.solve = () => { for (let j = 0; j <= 9; j++) for (let i = 0; i <= 9; i++) sweep({clientX: stage.getBoundingClientRect().left + cx - S / 2 + S * i / 9, clientY: stage.getBoundingClientRect().top + cy - S / 2 + S * j / 9}); };
 }
 
@@ -250,7 +268,8 @@ function trace(s, done, round) {
 /* picks for listening games: mostly the new symbol, sometimes an older one he misses most */
 const known = s => ORDER.filter(x => x !== s && db.done[x]);
 const review = s => known(s).sort((a, b) => (db.miss[b] || 0) - (db.miss[a] || 0) + rnd(-.4, .4))[0];
-const wrongs = (t, n) => { const k = known(t), o = mix(ORDER.slice(0, 7).filter(x => x !== t && !k.includes(x))); return mix(k).slice(0, n).concat(o).slice(0, n); };
+// other choices: sounds he knows first, then ones close to this egg; never two he could easily mix up
+const wrongs = (t, n) => { const ok = x => x !== t && !alike(x, t), k = known(t).filter(ok), i = ORDER.indexOf(t), o = mix(ORDER.slice(Math.max(0, i - 4), i + 8).filter(x => ok(x) && !k.includes(x))), out = []; for (const x of mix(k).concat(o)) if (out.length < n && !out.some(y => alike(x, y))) out.push(x); return out; };
 
 /* ---------- 3 feed: hear a sound, drag that cookie into the dino's mouth ---------- */
 function feed(s, done) {
@@ -279,7 +298,7 @@ function katch(s, done) {
     if (spawn <= 0 && n < NEED) { spawn = 1.5; const o = since >= 1 || Math.random() < .55 ? s : w[Math.random() * w.length | 0]; since = o === s ? 0 : since + 1; lane = (lane + 1 + (Math.random() * 2 | 0)) % 3;
       // he has to move for every right egg: none is dropped where the basket already is (wrong ones only when he is playing)
       if (o === s || t - moved > 4000) { const free = [0, 1, 2].filter(q => Math.abs(W * (.2 + q * .3) - bk._x) > B * .56 + 4); if (free.length && !free.includes(lane)) lane = free[Math.random() * free.length | 0]; }
-      const e = add("over", im("e" + (Math.random() * 10 | 0)) + sym(o, "#fff", 15), W * (.2 + lane * .3), 100, Z); e._s = o; e.style.pointerEvents = "none"; eggs.push(e); }
+      const e = add("over", im("e" + (Math.random() * ORDER.length | 0)) + sym(o, "#fff", 15), W * (.2 + lane * .3), 100, Z); e._s = o; e.style.pointerEvents = "none"; eggs.push(e); }
     for (const e of eggs.slice()) { if (e._out) continue; at(e, e._x, e._y + speed * dt); e.style.rotate = Math.sin(t / 300 + e._x) * 8 + "deg";
       if (e._y > by - B * .38 && e._y < by + 10 && Math.abs(e._x - bk._x) < B * .56) { e._out = 1; eggs.splice(eggs.indexOf(e), 1); const ok = e._s === s; track(s + " catch", e._s, s, ok, 1, "zhuyin-listen");
         if (ok) { n++; score(1); show(); KAKit.sfx("ding"); if (n < NEED) playSym(s); bits(e._x, e._y, 10, PARTY, 70); e.remove(); anim(bk, "hop"); if (n >= NEED) { live = false; idleOff(); eggs.forEach(q => q.remove()); KAKit.sfx("win"); reward([{s}], done, 900); } }
@@ -339,40 +358,51 @@ function hatch(s, done) {
   ask(()=>talk({speech:"搖一搖蛋，或點四下！"}),()=>[[cx-E*.30,cy],[cx+E*.30,cy],[cx-E*.30,cy],[cx+E*.30,cy]]);T.solve=tap;
 }
 
-/* ---------- train: hook the second car on and hear the two sounds become one ---------- */
+/* ---------- train: hook the cars on and hear the sounds become one ---------- */
 function train(i, done) {
-  const set = LANDS[i].train; let r = 0;
-  function next() { wipe(); scenery("sand"); const [a, b, y, ch, pic, bad] = set[r], C = Math.min(W * .28, H * .42, 210), ry = Math.min(H * .47, H - C * 1.9), land = W > H, x1 = C * .52 + 4, x2 = x1 + C * .93, x3 = x2 + C * .97;
-    cap("接ㄐㄧㄝ 火ㄏㄨㄛˇ 車ㄔㄜ", "Hook the cars together"); const yy = land ? H * .52 : ry, tr = document.createElement("div"); tr.style.cssText = "position:absolute;inset:0;transition:transform .9s ease-in"; stage.appendChild(tr);
+  const set = LANDS[i].blend; let r = 0;
+  function next() { wipe(); redraw = next; scenery(LANDS[i].bg === "sea" ? "sand" : LANDS[i].bg); const [sy, y, ch, pic, bad] = set[r], S = [...sy], n = S.length, land = W > H, C = land ? Math.min(W * .17, H * .4, 210) : Math.min(W * (n > 2 ? .235 : .28), 210), yy = land ? H * .56 : Math.min(H * .47, H - C * 1.9), X = k => C * .52 + 4 + k * C * .95;
+    const c0 = cap("接ㄐㄧㄝ 火ㄏㄨㄛˇ 車ㄔㄜ", "Hook the cars together"), tr = document.createElement("div"); if (LANDS[i].bg === "night") c0.style.color = "#fff"; tr.style.cssText = "position:absolute;inset:0;transition:transform .9s ease-in"; stage.appendChild(tr);
     const rail = document.createElement("div"); rail.style.cssText = `position:absolute;left:0;right:0;top:${yy + C * .46}px;height:12px;background:repeating-linear-gradient(90deg,#8a5a3c 0 14px,transparent 14px 30px);border-top:5px solid #6b7785`; stage.insertBefore(rail, tr);
-    const carH = s => im("car") + `<div style="position:absolute;left:22%;top:23%;width:56%;height:56%;background:#fff;border-radius:18%;padding:3%">${sym(s, "#e8432e", 14)}</div>`; add("", im("engine"), x1, yy, C, 0, tr); const A = add("", carH(a), x2, yy, C, 0, tr); A.onpointerdown = () => { anim(A, "hop"); playSym(a); };
-    const slot = add("", `<div style="width:100%;height:100%;border:4px dashed #fff;border-radius:22%"></div>`, x3, yy, C * .82); slot.style.pointerEvents = "none";
-    let tryNo = 1, busy = false; const opts = bad ? mix([b, bad]) : [b], cars = opts.map((o, k) => { const x = land ? (opts.length === 1 ? W * .84 : W * (.66 + k * .24)) : W * (opts.length === 1 ? .5 : .28 + k * .44), y0 = land ? yy : H - C * .62, e = add("pop", carH(o), x, y0, C); e._s = o;
-      drag(e, {start() { playSym(o); }, async end() { if (busy) return; if (!near(e, x3, yy, C * .8)) return goHome(e, x, y0); const ok = o === b; track(a + "+" + b, o, b, ok, tryNo, "zhuyin-blend");
-        if (ok) { busy = true; idleOff(); score(tryNo); slot.remove(); goHome(e, x3, yy); KAKit.sfx("ding"); later(() => { tr.appendChild(e); }, 380); cars.forEach(q => q !== e && q.remove());
-          const reveal = () => { const Z = land ? Math.min(H * .5, W * .2) : Math.min(W * .5, H * .3), c = add("card pop", `<img src="art/${pic}.webp" style="position:absolute;left:4%;top:24%;width:36%;height:auto"><div style="position:absolute;right:4%;top:0;bottom:0;display:grid;place-items:center;font-size:${Z * .54}px">${zh(ch)}</div>`, land ? W * .82 : W / 2, land ? yy : H - Z * .62, Z * 1.55, Z); c.style.zIndex = 9; bits(c._x, c._y, 16, PARTY, 120); };
-          A.onpointerdown = null; await talk({s: a}, 60, {s: b}); if (!tr.isConnected) return; reveal(); await talk({y});
-          if (!tr.isConnected) return; r++; tr.style.transform = `translateX(-${W * 1.2}px)`; reward([{y}], r < set.length ? next : done, 950); }
-        else { tryNo++; goHome(e, x, y0); KAKit.sfx("buzz"); anim(A, "no"); if (tryNo > 2) cars.find(q => q._s === b).classList.add("glow"); talk({s: o}, 150, "我們要", {s: a}, 60, {s: b}, 100, {y}); } }}); return e; });
-    ask(() => bad ? talk("哪一節車廂,可以變成", {y}) : talk(r ? "再接一節!" : "把車廂接起來!", {s: a}, 200, {s: b}), () => { const q = cars.find(z => z._s === b); return bad && tryNo === 1 ? [[cars[0]._x, cars[0]._y], [cars[0]._x, cars[0]._y - 12]] : [[q._x, q._y], [x3, yy]]; }); T.solve = () => { if (!busy) fake(cars.find(q => q._s === b), [x3, yy]); }; T.round = r; }
+    const carH = s => im("car") + `<div style="position:absolute;left:22%;top:23%;width:56%;height:56%;background:#fff;border-radius:18%;padding:3%">${sym(s, "#e8432e", 14)}</div>`, hooked = []; add("", im("engine"), X(0), yy, C, 0, tr);
+    const join = (e, s) => { hooked.push(e); e.onpointerdown = () => { anim(e, "hop"); playSym(s); }; }; join(add("", carH(S[0]), X(1), yy, C, 0, tr), S[0]); let k = 1;
+    const hookOne = () => { const b = S[k], last = k === n - 1, x3 = X(k + 1), wrong = last && bad, slot = add("", `<div style="width:100%;height:100%;border:4px dashed #fff;border-radius:22%"></div>`, x3, yy, C * .82); slot.style.pointerEvents = "none";
+      let tryNo = 1, busy = false; const opts = wrong ? mix([b, bad]) : [b], cars = opts.map((o, q) => { const x = land ? W - C * .7 : W * (opts.length === 1 ? .5 : .28 + q * .44), y0 = land ? (opts.length === 1 ? yy : H * (.36 + q * .435)) : H - C * .62, e = add("pop", carH(o), x, y0, C); e._s = o;
+        drag(e, {start() { playSym(o); }, async end() { if (busy) return; if (!near(e, x3, yy, C * .8)) return goHome(e, x, y0); const ok = o === b; track(sy, o, b, ok, tryNo, "zhuyin-blend");
+          if (ok) { busy = true; idleOff(); score(tryNo); slot.remove(); goHome(e, x3, yy); e._lock = 1; e.classList.remove("glow"); KAKit.sfx("ding"); later(() => { tr.appendChild(e); }, 380); cars.forEach(q => q !== e && q.remove()); join(e, b);
+            if (!last) { k++; talk({s: b}); later(hookOne, 420); return; }
+            const reveal = () => { const Z = land ? Math.min(H * .5, W * .2) : Math.min(W * .5, H * .3), c = add("card pop", `<img src="art/${pic}.webp" style="position:absolute;left:4%;top:24%;width:36%;height:auto"><div style="position:absolute;right:4%;top:0;bottom:0;display:grid;place-items:center;font-size:${Z * .54}px">${zh(ch)}</div>`, land ? W * .83 : W / 2, land ? yy : H - Z * .62, Z * 1.55, Z); c.style.zIndex = 9; bits(c._x, c._y, 16, PARTY, 120); };
+            hooked.forEach((h, q) => { h.onpointerdown = null; later(() => anim(h, "hop"), 60 + q * 330); }); await talk(...S.flatMap(s => [{s}, 50])); if (!tr.isConnected) return; reveal(); await talk({y});
+            if (!tr.isConnected) return; r++; tr.style.transform = `translateX(-${W * 1.2}px)`; reward([{y}], r < set.length ? next : done, 950); }
+          else { tryNo++; goHome(e, x, y0); KAKit.sfx("buzz"); anim(hooked[0], "no"); if (tryNo > 2) cars.find(q => q._s === b).classList.add("glow"); talk({s: o}, 150, "我們要", {y}); } }}); return e; });
+      ask(() => wrong ? talk("哪一節車廂,可以變成", {y}) : talk(r || k > 1 ? "再接一節!" : "把車廂接起來!", ...S.flatMap(s => [{s}, 160])), () => { const q = cars.find(z => z._s === b); return wrong && tryNo === 1 ? [[cars[0]._x, cars[0]._y], [cars[0]._x, cars[0]._y - 12]] : [[q._x, q._y], [x3, yy]]; }); T.solve = () => { if (!busy) fake(cars.find(q => q._s === b), [x3, yy]); }; T.round = r; };
+    hookOne(); }
   next();
 }
 
 /* ---------- lesson runner ---------- */
-const STEPS = [dig, trace, feed, katch, cave, parrot, volcano, hatch], NAMES = ["dig", "trace", "feed", "catch", "cave", "parrot", "volcano", "hatch"];
+/* Seven steps per egg: discover, write, listen, words, listen again, say it, hatch. The games rotate, so two eggs in a row never feel the same. */
+const EARS = [["feed", feed], ["catch", katch], ["hop", hop], ["fish", fishing], ["sling", sling]], FIND = [["dig", dig], ["light", light], ["puzzle", puzzle]];
+const plan = s => { const i = ORDER.indexOf(s), a = i % 5, b = (a + 1 + (i / 5 | 0) % 4) % 5; return [FIND[i % 3], ["trace", trace], EARS[a], i % 2 ? ["house", houses] : ["cave", cave], i % 3 === 2 ? ["volcano", volcano] : EARS[b], ["parrot", parrot], ["hatch", hatch]]; }, NSTEP = 7;
 let cur = null, curStep = 0;
 function dots(n, k) { $("dots").innerHTML = Array.from({length: n}, (_, i) => `<i class="${i < k ? "on" : i === k ? "now" : ""}"></i>`).join(""); }
 const once = f => { let d = false; return () => { if (!d) { d = true; f(); } }; };
-function lesson(s, k) { cur = s; curStep = k; music(false); $("top").hidden = false; stars(); dots(STEPS.length, k); wipe(); db.step[s] = k; db.save(); T.screen = NAMES[k]; redraw = () => lesson(s, k);
-  [s, ...wrongs(s, 3)].forEach(x => load("s-" + SYM[x].id)); SYM[s].yes.concat(SYM[s].no).forEach(w => load("w-" + w));
-  STEPS[k](s, once(() => { if (cur !== s) return; if (k + 1 < STEPS.length) lesson(s, k + 1); else { db.step[s] = 0; db.save(); result(s); } })); }
-function ride(i) { cur = "T" + i; music(false); $("top").hidden = false; stars(); dots(1, 0); wipe(); T.screen = "train"; redraw = () => ride(i); LANDS[i].train.forEach(t => load("y-" + t[2])); train(i, once(() => { if (cur !== "T" + i) return; db.done["T" + i] = (db.done["T" + i] || 0) + 1; db.save(); result("T" + i); })); }
-const open = n => { if (!isOpen(n)) return home(); return n[0] === "T" ? ride(+n[1]) : lesson(n, clamp(db.step[n] || 0, 0, STEPS.length - 1)); };
+function lesson(s, k) { cur = s; curStep = k; prepLand(landOf(s)); music(false); $("top").hidden = false; stars(); dots(NSTEP, k); wipe(); db.step[s] = k; db.save(); const [name, play] = plan(s)[k]; T.screen = name; redraw = () => lesson(s, k);
+  [s, ...wrongs(s, 3)].forEach(x => load("s-" + SYM[x].id)); SYM[s].yes.concat(SYM[s].no).forEach(w => { load("w-" + w); prep(w); });
+  play(s, once(() => { if (cur !== s) return; if (k + 1 < NSTEP) lesson(s, k + 1); else { db.step[s] = 0; db.save(); result(s); } })); }
+// blending game, tone stop or story
+function special(n, k) { const i = +n[1], kind = n[0], begin = () => { cur = n; prepLand(landOf(n)); music(false); $("top").hidden = false; stars(); wipe(); }; begin(); curStep = k = k || 0;
+  const fin = once(() => { if (cur !== n) return; db.done[n] = (db.done[n] || 0) + 1; db.step[n] = 0; db.save(); result(n); });
+  if (kind === "S") { const st = toneSteps(i); k = Math.min(k, st.length - 1); const go = q => { begin(); curStep = q; T.screen = "tone"; dots(st.length, q); db.step[n] = q; db.save(); redraw = () => go(q); st[q](once(() => { if (cur !== n) return; q + 1 < st.length ? go(q + 1) : fin(); })); }; return go(k); }
+  T.screen = kind === "T" ? "train" : "story"; dots(1, 0); redraw = () => special(n); kind === "B" ? story(i, fin) : LANDS[i].game === "pot" ? potGame(i, fin) : train(i, fin); }
+const open = n => { if (!isOpen(n)) return home(); return isEgg(n) ? lesson(n, clamp(db.step[n] || 0, 0, NSTEP - 1)) : special(n, db.step[n]); };
 const nextNode = n => NODES[NODES.indexOf(n) + 1], isOpen = n => (KID === "tester" && Q.get("free") === "1") || !!db.done[n] || NODES.indexOf(n) <= frontier(), frontier = () => { const i = NODES.findIndex(n => !db.done[n]); return i < 0 ? NODES.length : i; };
+const nodePic = n => isEgg(n) ? eggOf(n) : n[0] === "T" ? LANDS[+n[1]].game === "pot" ? "potb" : "engine" : n[0] === "S" ? "note" : "storybook";
+const nodeInfo = n => isEgg(n) ? {z: "下ㄒㄧㄚˋ 一ㄧˋ 顆ㄎㄜ 蛋ㄉㄢˋ", e: "Next egg", say: "點下面孵下一顆蛋!", call: "點一下亮亮的蛋!"} : n[0] === "S" ? {z: "玩ㄨㄢˊ 聲ㄕㄥ 調ㄉㄧㄠˋ", e: "Tone hills", say: "點下面,去滑音樂山坡!", call: "音樂山坡來了!點一下!"} : n[0] === "B" ? {z: "聽ㄊㄧㄥ 故ㄍㄨˋ 事ㄕˋ", e: "Story time", say: "點下面聽故事!", call: "說故事時間到了!點一下故事書!"} : LANDS[+n[1]].game === "pot" ? {z: "煮ㄓㄨˇ 魔ㄇㄛˊ 法ㄈㄚˇ 湯ㄊㄤ", e: "Magic soup", say: "點下面,去煮魔法湯!", call: "點一下鍋子,煮魔法湯!"} : {z: "坐ㄗㄨㄛˋ 火ㄏㄨㄛˇ 車ㄔㄜ", e: "Train", say: "點下面搭火車!", call: "火車來了!我們去坐火車!"};
 function result(n) {
-  wipe(); cur = null; T.screen = "result"; redraw = () => result(n); scenery("grass"); $("dots").innerHTML = ""; const isT = n[0] === "T", nx = nextNode(n), land = W > H;
+  wipe(); cur = null; T.screen = "result"; redraw = () => result(n); scenery(LANDS[landOf(n)].bg); $("dots").innerHTML = ""; const isT = !isEgg(n), nx = nextNode(n), land = W > H;
   const D = Math.min(land ? W * .23 : W * .44, H * (land ? .43 : .25), 220), X = land ? W * .73 : W / 2, w = Math.min(land ? W * .45 : W * .88, 480);
-  const d = add("pop idle result-dino", isT ? im("engine") : im(dino(n)), land ? W * .23 : W / 2, land ? H * .52 : H * .28, D); d.style.zIndex = 7;
+  const d = add("pop idle result-dino", isT ? im(nodePic(n)) : im(dino(n)), land ? W * .23 : W / 2, land ? H * .52 : H * .28, D); d.style.zIndex = 7;
   const label = !isT ? add("card result-symbol", sym(n,"#e8432e",13),d._x+D*.32,d._y+D*.30,D*.23) : null;
   if (label) {label.style.pointerEvents="none";label.style.zIndex=8;}
   if (!isT) {
@@ -385,24 +415,30 @@ function result(n) {
   cap(isT?"洛ㄌㄨㄛˋ 明ㄇㄧㄥˊ 好ㄏㄠˇ 棒ㄅㄤˋ":"恐ㄎㄨㄥˇ 龍ㄌㄨㄥˊ 寶ㄅㄠˇ 寶˙ㄅㄠ 出ㄔㄨ 來ㄌㄞˊ 了˙ㄌㄜ",isT?"Great job, Milo!":"Move your baby dinosaur!"); bits(d._x,d._y,32,PARTY,Math.min(W,H)*.45); KAKit.sfx("win");
   const tip = isT ? null : SYM[n].tip;
   if(tip){const c=add("card result-tip",`<div class="result-tip-inner"><img src="art/${tip[0]}.webp"><div>${bi("在ㄗㄞˋ 家ㄐㄧㄚ 找ㄓㄠˇ 一ㄧˋ 找ㄓㄠˇ","Find it at home: "+WORDS[tip[0]][1])}</div></div>`, X,land?H*.36:H*.62,w, Math.min(78,H*.19)); c.onpointerdown=()=>{anim(c,"hop");if(!audioJob)talk({w:tip[0]},{speech:tip[1]});};}
-  const b=document.createElement("button");b.className="go a result-next";const nextTrain=nx?.[0]==="T";
-  b.innerHTML=nx?nextTrain?bi("坐ㄗㄨㄛˋ 火ㄏㄨㄛˇ 車ㄔㄜ","Train ▶"):bi("下ㄒㄧㄚˋ 一ㄧˋ 顆ㄎㄜ 蛋ㄉㄢˋ","Next egg ▶"):bi("回ㄏㄨㄟˊ 家ㄐㄧㄚ","Home ▶");
-  b.setAttribute("aria-label",nx?(nextTrain?"坐火車 Next train":"下一顆蛋 Next egg"):"回家 Home");
+  const b=document.createElement("button");b.className="go a result-next";const N=nx?nodeInfo(nx):{z:"回ㄏㄨㄟˊ 家ㄐㄧㄚ",e:"Home",say:"點下面回家!"};
+  b.innerHTML=(nx?`<img src="art/${nodePic(nx)}.webp" alt="">`:"")+`<span>${bi(N.z,N.e+" ▶")}</span>`;
+  b.setAttribute("aria-label",N.z.replace(/[ㄅ-ㄩˊˇˋ˙ ]/g,"")+" "+N.e);
   at(b,X,land?H*.78:H*.84);b.onclick=()=>nx?open(nx):home();stage.appendChild(b);if(!matchMedia("(prefers-reduced-motion:reduce)").matches)b.classList.add("glow");
-  const nextLine=nx?(nextTrain?"點下面搭火車！":"點下面孵下一顆蛋！"):"點下面回家！";
+  const nextLine=N.say;
   const resultPrompt=()=>talk({speech:(isT?"好棒！":"恐龍寶寶出來了！拖著牠走一走！")+nextLine});
   earFn=resultPrompt;ask(resultPrompt,()=>[[b._x,b._y-12],[b._x,b._y],[b._x,b._y]]);T.solve=()=>b.click();
 }
 
 /* ---------- map ---------- */
-function home() {
-  cur = null; $("top").hidden = false; stars(); wipe(); $("dots").innerHTML = ""; T.screen = "home"; T.solve = null; redraw = home; scenery("grass"); music(true); const land = W > H, c = land ? 6 : 3, r = NODES.length / c, cw = W / c, rh = (H - 8) / r, Z = Math.min(cw * .9, rh * .86, 190), f = frontier(), P = NODES.map((_, i) => { const row = i / c | 0, q = i % c, col = row % 2 ? c - 1 - q : q; return [cw * (col + .5), rh * (row + .5) + (q % 2 ? rh * .06 : -rh * .04)]; });
-  const sv = document.createElementNS(NS, "svg"); sv.style.cssText = "position:absolute;inset:0;width:100%;height:100%;pointer-events:none"; sv.innerHTML = `<polyline points="${P.map(p => [p[0], p[1] + Z * .32]).join(" ")}" fill="none" stroke="#f2dca8" stroke-width="22" stroke-linejoin="round" stroke-linecap="round"/><polyline points="${P.map(p => [p[0], p[1] + Z * .32]).join(" ")}" fill="none" stroke="#fff" stroke-width="4" stroke-dasharray="2 14" stroke-linecap="round"/>`; stage.appendChild(sv);
-  NODES.forEach((n, i) => { const [x, y] = P[i], isT = n[0] === "T", did = db.done[n], ok = isOpen(n), e = add(did && !isT ? "idle" : "", isT ? im("engine") : did ? im(dino(n)) : im(eggOf(n)) + `<div style="position:absolute;left:33%;top:38%;width:34%;height:34%">${sym(n, "#fff", 15)}</div>`, x, y, Z); if (!ok) e.style.filter = "saturate(.35) brightness(.88)"; if (i === f) e.classList.add("glow");
-    if (did && !isT) { const t = add("card", sym(n, "#e8432e", 14), x + Z * .34, y + Z * .3, Z * .34); t.style.pointerEvents = "none"; t.style.zIndex = 6;
+// one page per land; it opens on the land where he is now
+function home(pg) {
+  const f = frontier(), here = f < NODES.length ? landOf(NODES[f]) : LANDS.length - 1; pg = typeof pg === "number" ? pg : here; const L = LANDS[pg], N = LN[pg], q = NODES[f]; prepLand(pg); prepLand(here + 1);
+  cur = null; $("top").hidden = false; stars(); wipe(); dots(LANDS.length, pg); T.screen = "home"; T.solve = null; redraw = () => home(pg); scenery(L.bg); music(true);
+  const land = W > H, c = land ? Math.ceil(N.length / 2) : 3, r = Math.ceil(N.length / c), top = land && H < 430 ? 30 : 62, foot = land ? 4 : 66, side = land ? 64 : 0, cw = (W - side * 2) / c, rh = (H - top - foot) / r, Z = Math.min(cw * .84, rh * .84, 170), P = N.map((_, i) => { const row = i / c | 0, k = i % c, col = row % 2 ? c - 1 - k : k; return [side + cw * (col + .5), top + rh * (row + .5) + (k % 2 ? rh * .05 : -rh * .03)]; });
+  const title = cap(L.zh, L.en); if (["night", "sea"].includes(L.bg) && L.bg === "night") title.style.color = "#fff";
+  const sv = document.createElementNS(NS, "svg"), line = P.map(p => [p[0], p[1] + Z * .32]).join(" "); sv.style.cssText = "position:absolute;inset:0;width:100%;height:100%;pointer-events:none"; sv.innerHTML = `<polyline points="${line}" fill="none" stroke="#f2dca8" stroke-width="22" stroke-linejoin="round" stroke-linecap="round"/><polyline points="${line}" fill="none" stroke="#fff" stroke-width="4" stroke-dasharray="2 14" stroke-linecap="round"/>`; stage.appendChild(sv);
+  N.forEach((n, i) => { const [x, y] = P[i], egg = isEgg(n), did = db.done[n], ok = isOpen(n), e = add(did && egg ? "idle" : "", !egg ? im(nodePic(n)) + (did ? `<img src="art/star.webp" alt="" style="position:absolute;right:-6%;top:-6%;width:36%;height:36%">` : "") : did ? im(dino(n)) : im(eggOf(n)) + `<div style="position:absolute;left:33%;top:38%;width:34%;height:34%">${sym(n, "#fff", 15)}</div>`, x, y, egg ? Z : Z * .86); if (!ok) e.style.filter = "saturate(.35) brightness(.88)"; if (n === q) e.classList.add("glow");
+    if (did && egg) { e.firstChild.style.animationDelay = -i * .37 + "s"; const t = add("card", sym(n, "#e8432e", 14), x + Z * .34, y + Z * .3, Z * .34); t.style.pointerEvents = "none"; t.style.zIndex = 6;
       let mv = 0; drag(e, {start() { mv = 0; t.hidden = true; }, move() { mv++; }, end() { t.hidden = false; goHome(e, x, y); if (mv < 4) { anim(e, "hop"); const o = stage.querySelector(".again"); if (o) o.remove(); const b = document.createElement("button"); b.className = "a rb again"; b.style.zIndex = 21; b.setAttribute("aria-label", "再玩一次 Play again"); b.innerHTML = `<svg viewBox="0 0 24 24" fill="#37b24d"><path d="M7 4v16l13-8z"/></svg>`; at(b, x - Z * .3, y + Z * .3); b.onclick = () => lesson(n, 0); stage.appendChild(b); } playSym(n); }}); }
-    else e.onclick = () => { if (ok) { KAKit.sfx("pop"); open(n); } else { anim(e, "wob"); if (!audioJob) talk("先孵亮亮的這個蛋!", ...(SYM[NODES[f]] ? [{s: NODES[f]}] : [])); } }; });
-  const q = NODES[f]; ask(() => talk(q ? (q[0] === "T" ? "火車來了!我們去坐火車!" : "點一下亮亮的蛋!") : "恐龍寶寶全部都出來了!好棒!", ...(SYM[q] ? [{s: q}] : [])), () => q ? [[P[f][0], P[f][1] + 16], [P[f][0], P[f][1]], [P[f][0], P[f][1]]] : null);
+    else e.onclick = () => { if (ok) { KAKit.sfx("pop"); open(n); } else if (here !== pg) home(here); else { anim(e, "wob"); if (!audioJob) talk("先玩亮亮的這個!", ...(SYM[q] ? [{s: q}] : [])); } }; });
+  const arrow = (d, x, label) => { const b = document.createElement("button"); b.className = "a rb arrow"; b.style.zIndex = 22; b.setAttribute("aria-label", label); b.innerHTML = `<svg viewBox="0 0 24 24" fill="#ff7a1a"><path d="${d < 0 ? "M17 3v18L4 12z" : "M7 3v18l13-9z"}"/></svg>`; at(b, x, land ? H * .55 : H - 34); b.onclick = () => { KAKit.sfx("tap"); home(pg + d); }; stage.appendChild(b); if ((here - pg) * d > 0) b.classList.add("glow"); return b; };
+  const back = pg > 0 && arrow(-1, land ? 34 : 40, "上一站 Back"), fwd = pg < LANDS.length - 1 && arrow(1, W - (land ? 34 : 40), "下一站 Next land"), i = N.indexOf(q);
+  ask(() => !q ? talk("恐龍寶寶全部都出來了!好棒!") : i < 0 ? talk({speech: L.zh.split(" ").map(t => t[0]).join("") + "!"}) : talk(nodeInfo(q).call, ...(SYM[q] ? [{s: q}] : [])), () => { const p = i >= 0 ? P[i] : !q ? null : here > pg ? [fwd._x, fwd._y] : [back._x, back._y]; return p && [[p[0], p[1] + 16], p, p]; });
 }
 
 /* ---------- start and opening ---------- */
@@ -442,11 +478,7 @@ const turn = () => { let seen = 0; try { seen = sessionStorage.getItem("dz-turn"
 
 /* ---------- playtest hook ---------- */
 const fake = (e, to) => { const r = stage.getBoundingClientRect(), ev = (t, x, y) => e.dispatchEvent(new PointerEvent(t, {bubbles: true, pointerId: 9, clientX: x + r.left, clientY: y + r.top})); ev("pointerdown", e._x, e._y); ev("pointermove", to[0], to[1]); ev("pointerup", to[0], to[1]); };
-const T = window.__test = {screen: "", solve: null, state: () => ({screen: T.screen, cur, step: curStep, round: T.round, stars: db.stars, done: Object.keys(db.done)}), go: (s, k) => s[0] === "T" ? ride(+s[1]) : lesson(s, k || 0), home, result, start, db};
-// fetch every picture early so nothing pops in late (and the offline copy is complete)
-[...new Set(["d0", "basket", "volcano", "cookie", "engine", "car", "hand", "broom", "bone", "rock", "star", "parrot", "mic", ...ORDER.flatMap(s => [dino(s), eggOf(s), SYM[s].pic[0], ...SYM[s].yes, ...SYM[s].no])])].forEach(n => { const i = new Image(); i.src = "art/" + n + ".webp"; PRE.push(i); });
+const T = window.__test = {screen: "", solve: null, state: () => ({screen: T.screen, cur, step: curStep, round: T.round, stars: db.stars, done: Object.keys(db.done)}), hint: () => askHand && askHand(), plan: s => plan(s).map(p => p[0]), nodes: NODES, go: (s, k) => isEgg(s) ? lesson(s, clamp(k || 0, 0, NSTEP - 1)) : special(s, k), home, result, start, db};
+["d0", "d1", "basket", "volcano", "cookie", "engine", "car", "hand", "broom", "bone", "rock", "star", "parrot", "robot", "monkey", "bear", "alien", "mic", "torch", "hook", "tfish", "blowfish", "potb", "spoon", "note", "storybook", "cloud", ...FRIENDS].forEach(prep);
 start(); turn();
-// sounds too, a few at a time: nothing should be fetched in the middle of a turn
-(async () => { const all = [...ORDER.map(s => "s-" + SYM[s].id), ...ORDER.flatMap(s => SYM[s].yes.concat(SYM[s].no).map(w => "w-" + w)), ...LANDS.flatMap(l => l.train.map(t => "y-" + t[2]))]; for (let i = 0; i < all.length; i += 6) await Promise.all(all.slice(i, i + 6).map(load)); })();
-
-
+{ const n = NODES[frontier()], i = n ? landOf(n) : 0; prepLand(i).then(() => prepLand(i + 1)); }

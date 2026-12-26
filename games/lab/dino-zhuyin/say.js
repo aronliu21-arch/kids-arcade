@@ -44,13 +44,15 @@ async function listen(st, onLevel, alive) {
   });
 }
 
-/* ---------- parrot step ---------- */
+/* ---------- parrot step (and friends: each one says it back in its own funny voice) ---------- */
+const PALS = [["parrot", "鸚ㄧㄥ 鵡ㄨˇ", "parrot", 1.35], ["robot", "機ㄐㄧ 器ㄑㄧˋ 人ㄖㄣˊ", "robot", .82], ["monkey", "猴ㄏㄡˊ 子˙ㄗ", "monkey", 1.55], ["bear", "大ㄉㄚˋ 熊ㄒㄩㄥˊ", "bear", .74], ["alien", "外ㄨㄞˋ 星ㄒㄧㄥ 人ㄖㄣˊ", "alien", 1.75]];
 function parrot(s, done) {
-  scenery("grass"); cap("教ㄐㄧㄠ 鸚ㄧㄥ 鵡ㄨˇ 說ㄕㄨㄛ 話ㄏㄨㄚˋ", "Teach the parrot: say it out loud");
+  const [pal, palZh, palEn, palRate] = PALS[[0, 1, 0, 2, 0, 3, 0, 4][ORDER.indexOf(s) % 8]], palSay = palZh.split(" ").map(t => t[0]).join("");
+  scenery(pal === "robot" || pal === "alien" ? "sky" : "grass"); cap("教ㄐㄧㄠ " + palZh + " 說ㄕㄨㄛ 話ㄏㄨㄚˋ", `Teach the ${palEn}: say it out loud`);
   // without a microphone he still says it: the parrot waits for him, then copies the correct sound
   let noMic = db.mic === "no" || micSkip || !micOK(); if (!noMic && db.mic !== "yes") return askMic(s, done);
   const land = W > H, Z = land ? Math.min(H * .74, W * .34) : Math.min(W * .7, H * .42), px = land ? W * .3 : W / 2, py = land ? H * .6 : H * .68, bx = land ? W * .7 : W / 2, by = land ? H * .58 : H * .27, BZ = land ? Math.min(H * .6, W * .28) : Math.min(W * .46, H * .27);
-  const p = add("idle", im("parrot"), px, py, Z), ring = add("", `<div style="width:100%;height:100%;border-radius:50%;background:#fff8"></div>`, px, py, Z * 1.05); stage.insertBefore(ring, p); ring.style.visibility = "hidden";
+  const p = add("idle", im(pal), px, py, Z), ring = add("", `<div style="width:100%;height:100%;border-radius:50%;background:#fff8"></div>`, px, py, Z * 1.05); stage.insertBefore(ring, p); ring.style.visibility = "hidden";
   const mic = add("", im("mic"), px + Z * .5, py + Z * .28, Z * .32); mic.style.visibility = "hidden"; mic.style.zIndex = 7; const box = add("card", "", bx, by, BZ); let live = true, hear = false, redo = false, st = null; const shut = () => { if (st) micShut(st); st = null; }; clean.push(() => { live = false; if (stopListen) stopListen(); shut(); }); const wait = ms => new Promise(q => setTimeout(q, ms));
   const skip = document.createElement("button"); skip.className = "rb a"; skip.style.zIndex = 9; skip.setAttribute("aria-label", "跳過 Skip"); skip.innerHTML = `<svg viewBox="0 0 24 24" fill="#37b24d"><path d="M4 5v14l9-7zM13 5v14l8-7z"/></svg>`; at(skip, W - 36, H - 36); skip.onclick = () => { live = false; if (stopListen) stopListen(); shut(); done(); }; stage.appendChild(skip);
   earFn = () => { if (hear) { redo = true; if (stopListen) stopListen(); } }; // while the parrot listens, the speaker button starts the turn again instead of being recorded
@@ -63,7 +65,7 @@ function parrot(s, done) {
     for (let r = 0; r < ROUNDS.length && live; r++) {
       const it = ROUNDS[r]; show(it); let got = null;
       for (let t = 0; t < 2 && !got && live; t++) {
-        if (!await talk(...(t ? ["大聲一點!"] : r ? [150] : ["你教鸚鵡說話!"]), model(it), 80)) { if (!live) return; }
+        if (!await talk(...(t ? ["大聲一點!"] : r ? [150] : ["你教" + palSay + "說話!"]), model(it), 80)) { if (!live) return; }
         if (!live) return;
         KAKit.sfx("pop"); ring.style.visibility = mic.style.visibility = ""; p.classList.replace("idle", "call");
         hear = true; redo = false; if (noMic) { mic.style.visibility = "hidden"; for (let q = 0; q < 24 && live && !redo; q++) { ring.style.scale = 1.1 + Math.sin(q / 2) * .1; await wait(100); } got = {}; } else got = await listen(st, v => { ring.style.scale = 1 + v * .45; }, () => live && !redo); hear = false; if (!live) return;
@@ -71,7 +73,7 @@ function parrot(s, done) {
       }
       if (!live) return;
       if (!got) break; // two quiet turns: he is not in the mood, so move on
-      if (!noMic) VO.add(it, got.pcm, got.rate); hush(); const tk = line; score(1); p.className = "a chew"; bits(px, py - Z * .4, 12, PARTY, 90); if (!noMic) await playTake(got, 1, tk); if (!live) return; anim(p, "hop"); await (noMic ? clip(it[0] === "w" ? "w-" + word : "s-" + SYM[s].id, tk, 1.3) : playTake(got, 1.35, tk)); p.className = "a idle"; if (!live) return;
+      if (!noMic) VO.add(it, got.pcm, got.rate); hush(); const tk = line; score(1); p.className = "a chew"; bits(px, py - Z * .4, 12, PARTY, 90); if (!noMic) await playTake(got, 1, tk); if (!live) return; anim(p, "hop"); await (noMic ? clip(it[0] === "w" ? "w-" + word : "s-" + SYM[s].id, tk, palRate) : playTake(got, palRate, tk)); p.className = "a idle"; if (!live) return;
     }
     if (db.again) { delete db.again[s]; db.save(); } if (live) { shut(); KAKit.sfx("win"); done(); }
   })();
