@@ -7,6 +7,8 @@ If a game is claimed by another AI today, do something else or ask the user. Two
 
 2026-12-26 | ChatGPT | games/lab/voice-blaster/ | enrollment validation/re-record and spoken blending | this session
 
+2026-12-26 | ChatGPT | games/lab/dino-zhuyin/ | audio replay, stale prompts, guided progression | this session
+
 ## Open questions for the parent
 - Wand Academy: Theo's design (round glasses, dark hair) resembles a well-known fictional wizard. Keep, or change glasses/hair? Undecided as of 2026-12-04.
 - Anti-guessing speed gate: only in Lumi for now; the parent has not asked for it in other games.
