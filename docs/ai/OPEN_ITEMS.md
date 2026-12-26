@@ -3,6 +3,8 @@
 ## Active work (claim a game before you start; remove your line when you push)
 Format: `YYYY-MM-DD | AI | game folder | what | expected done`
 
+2026-12-26 | Claude | games/lab/dino-zhuyin | v2.0: all 37 symbols, tones, new games, stories (big change; please don't edit until this line is gone) | 2026-12-27
+
 If a game is claimed by another AI today, do something else or ask the user. Two AIs editing the same game at the same time is the main cause of lost work.
 
 ## Open questions for the parent
