@@ -28,7 +28,7 @@ function okKey(k){return /^[\w.:-]{1,40}$/.test(k)&&k!=="__proto__"&&k!=="constr
 function okVal(v){return v===null||typeof v==="number"&&isFinite(v)||typeof v==="boolean"||typeof v==="string"&&v.length<=60}
 function tgGet(m){var ch={},d,k,a,b;
  if(m.c&&typeof m.c==="object")for(d in m.c)if(/^d\w{3,9}$/.test(d)&&m.c[d]&&typeof m.c[d]==="object"){if(!TG.c[d]&&Object.keys(TG.c).length>40)continue;for(k in m.c[d]){a=m.c[d][k];if(okKey(k)&&typeof a==="number"&&a>0&&a<1e6){b=TG.c[d]=TG.c[d]||{};if(!(b[k]>=a)){b[k]=a|0;ch[k]=1}}}}
- if(m.s&&typeof m.s==="object")for(k in m.s){a=m.s[k];if(!okKey(k)||!Array.isArray(a)||!okVal(a[0])||typeof a[1]!=="number"||!(a[1]>0&&a[1]<1e9)||typeof a[2]!=="string")continue;b=TG.s[k];if(!b&&Object.keys(TG.s).length>600)continue;
+ if(m.s&&typeof m.s==="object")for(k in m.s){a=m.s[k];if(!okKey(k)||!Array.isArray(a)||!okVal(a[0])||typeof a[1]!=="number"||!(a[1]>0&&a[1]<1e9)||typeof a[2]!=="string")continue;b=TG.s[k];if(!b&&Object.keys(TG.s).length>3000)continue;
   if(!b||a[1]>b[1]||a[1]===b[1]&&a[2]>b[2]){TG.s[k]=[a[0],a[1]|0,a[2].slice(0,10)];ch[k]=1}TG.n=Math.max(TG.n,a[1]|0)}
  var L=Object.keys(ch);if(L.length){tgSave();L.forEach(tgTell)}
  if(m.ask)tgAll(false);if(m.mat&&Array.isArray(m.mat))matSync(m.mat)}
@@ -98,8 +98,10 @@ function shade(p){return p[8][(shared.get("col."+p[0])|0)%4]}
 /* clearings: the treehouse, the night market corner and the cave corner */
 var CLEAR=[[HOUSE[0],HOUSE[1],5.6],[-13,13,4.4],[-14,-14,4.8]];
 function clearOf(x,z){return CLEAR.some(function(c){return Math.hypot(x-c[0],z-c[1])<c[2]})}
-trees.slice().forEach(function(g){if(g.parent===scene&&clearOf(g.position.x,g.position.z)){scene.remove(g);trees.splice(trees.indexOf(g),1);for(var i=SOLID.length-1;i>=0;i--)if(Math.hypot(SOLID[i][0]-g.position.x,SOLID[i][1]-g.position.z)<.1)SOLID.splice(i,1)}});
+function clearAll(){trees.slice().forEach(function(g){if(g.parent===scene&&clearOf(g.position.x,g.position.z)){scene.remove(g);trees.splice(trees.indexOf(g),1);for(var i=SOLID.length-1;i>=0;i--)if(Math.hypot(SOLID[i][0]-g.position.x,SOLID[i][1]-g.position.z)<.1)SOLID.splice(i,1)}});
 (function(){var o=new THREE.Matrix4().makeScale(.0001,.0001,.0001);for(var i=0;i<520;i++){var c=BC[i%26];if(clearOf(c[0],c[1]))bush.setMatrixAt(i,o)}bush.instanceMatrix.needsUpdate=true})();
+ scene.children.slice().forEach(function(o){if(o.isMesh&&!o.isInstancedMesh&&!o.material.transparent&&(o.geometry===G.c||o.geometry===G.s||/Icosa/.test(o.geometry.type))&&o.position.y<1&&clearOf(o.position.x,o.position.z))scene.remove(o)})}
+clearAll();
 (function(){var m=new THREE.Mesh(join([limb(0,0,-.2,.15,3.4,-.4,.95),limb(.1,3,-.4,-2.2,5.3,-.6,.42),limb(.1,3,-.4,2.3,5.5,-.9,.42),limb(.1,3.2,-.4,.2,6.4,-1.2,.45),limb(0,.5,0,1.3,-.1,.7,.3),limb(0,.5,0,-1.3,-.1,.5,.3),limb(0,.5,-.4,.2,-.1,-1.6,.3)]),barkM);m.castShadow=m.receiveShadow=true;hG.add(m);
  var f=new THREE.InstancedMesh(bloomG,bloomM,420),T=[[-2.4,5.7,-.8,1.6],[2.4,5.9,-1,1.6],[.2,6.9,-1.3,1.9],[0,6,-2.4,1.5]];for(var i=0;i<420;i++){var t=T[i%4],a=sr(0,6.283),b=sr(-1,1),r=t[3]*sr(.75,1.05),q=Math.sqrt(1-b*b);dum.position.set(t[0]+Math.cos(a)*q*r*1.15,t[1]+b*r*.75,t[2]+Math.sin(a)*q*r);dum.rotation.set(sr(-1,1),sr(0,6.3),sr(-1,1));var s=sr(.7,1.15);dum.scale.set(s,s,s);dum.updateMatrix();f.setMatrixAt(i,dum.matrix);f.setColorAt(i,tint.set(["#ffffff","#ffeaf4","#ffd3e8","#e9ecff"][i%4]))}f.computeBoundingSphere();f.castShadow=true;hG.add(f)})();
 var PY=2.15;
@@ -130,9 +132,11 @@ var hf=HW(-2.4,3.9),ht0=HW(-1.7,4.3);
 FUN.push(["z_ham","敲敲敲","Hammer","",null,3.2,"敲敲敲！","Bang bang bang!",hf[0],hf[1],3,function(){return !!building()}],["z_tea","上樹屋","Go up","",null,13,"我們的家！","Our house!",ht0[0],ht0[1],3,function(){return done("floor")}]);
 TWO.z_ham=[1.7,0];
 var HOMEFUN={z_ham:1,z_tea:1};TWO.z_tea=[0,0];OWNY.z_tea=1;PIC.z_ham="🔨";PIC.z_tea="🏡";PIC.h_plan="🏗️";
-function homeBegin(id){st.h=id==="z_ham"?Math.atan2(HW(-3.1,2.2)[0]-st.x,HW(-3.1,2.2)[1]-st.z):HA}
-function homeEnd(id){var p=id==="z_tea"&&done("slide")&&st.t>=12.6?HW(6.3,1.6):null;st.y=0;if(p){st.x=p[0];st.z=p[1]}}
-function homePose(id,t,dt,now){var w,u,p,two=st.act.two;if(id==="z_tea"&&two)t=Math.max(0,t-.9);
+/* TOY[id] = {b: begin, p: pose, e: end, f: finished} for one-button activities in other files; ALONE = the friend is not pulled in */
+var TOY={},ALONE={};
+function homeBegin(id){if(TOY[id]){TOY[id].b();return}st.h=id==="z_ham"?Math.atan2(HW(-3.1,2.2)[0]-st.x,HW(-3.1,2.2)[1]-st.z):HA}
+function homeEnd(id){if(TOY[id]){st.y=landY(st.x,st.z);if(TOY[id].e)TOY[id].e();return}var p=id==="z_tea"&&done("slide")&&st.t>=12.6?HW(6.3,1.6):null;st.y=0;if(p){st.x=p[0];st.z=p[1]}}
+function homePose(id,t,dt,now){if(TOY[id]){TOY[id].p(t,dt,now);return}var w,u,p,two=st.act.two;if(id==="z_tea"&&two)t=Math.max(0,t-.9);
  if(id==="z_ham"){w=Math.abs(Math.sin(t*6));body.rotation.x=-.28;legs[0].rotation.x=-2+w*1.3;legs[1].rotation.x=-1.6+w*.9;head.rotation.x=.25-w*.15;var n=Math.floor(t*6/3.1416);if(n!==st.act.k){st.act.k=n;note(rnd(170,210),.08,.09,"square");p=HW(-3.1,2.2);for(u=0;u<5;u++)puff(u%2?"#ffe27a":"#e8c79a",p[0],.8,p[1],rnd(-1.4,1.4),rnd(.8,2.2),rnd(-1.4,1.4),.06,.6,6)}}
  else{var A=HW(-1.7,4.3),B=HW(-1.7,3),C=HW(two?1.2:-1.2,1.05),S0=HW(2.6,1.6),S1=HW(6.3,1.6),sl=done("slide");
   if(t<1.6){u=t/1.6;st.x=mix(A[0],B[0],u);st.z=mix(A[1],B[1],u);st.y=PY*ease2(u);st.h=HA+Math.PI;body.rotation.x=-.6*Math.sin(u*3.14);legs.forEach(function(l,i){l.rotation.x=Math.sin(t*12+(i%3?0:3.14))*.6})}

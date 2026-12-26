@@ -1,6 +1,6 @@
 # Handoff (latest chat state; a new chat told "continue <game>" reads this first)
 
-## Nora's Capybara Blossom Forest — games/lab/capy-forest/ — v1.15 (2026-12-26)
+## Nora's Capybara Blossom Forest — games/lab/capy-forest/ — v1.16 (2026-12-26)
 - On Nora's Game Development shelf and in Tester. A capybara version of the hamster sandbox at hamster.manacell.com; cute, blue and light pink, cherry blossom forest, Chinese + English, iPad and phone.
 - v1.1: closer camera, 6 buttons (5 actions + Change), spot hints, tunnel, bridge/treehouse/slide, carry and stash, 26 daily tasks, gems, soft fur.
 - v1.2: realistic pass done (soft shadows, textures, layered fur, blur, blossom trees and bushes, rippling spring).
@@ -12,6 +12,7 @@
 - v1.9: bigger world (ZONES, FUN and FINDS tables hold the places, activities and treasures; friends are sculpted by tools/sculpt-capy-friends.py). Split: edit src/, run build.py. Tests in tools/capy-world-test.
 - v1.10: animal friends are shared between two tablets (palNet, palSend, palGet).
 - v1.15: treehouse, shared save and plug-in points, all in src/js/095-home.js. A new game goes in its own file and uses window.CapyForest. Test: tools/capy-world-test/together.py.
+- v1.16: baby capybara in src/js/096-baby.js. TOY[id] in 095-home.js adds a one-button activity from another file. Test: tools/capy-world-test/baby.py.
 - Running request list (NOT started; wait for "go"): Blender models for pig, ducks, turtle; later cherry trees and rocks.
 - v1.11: joining retries and names the failed step; map tap hops there; picture buttons and a first-visit hand (`mem.tut`).
 - v1.12: joining goes through public MQTT brokers (encrypted), PeerJS last. PeerJS hangs up on non-standard messages. Works on two real iPads.

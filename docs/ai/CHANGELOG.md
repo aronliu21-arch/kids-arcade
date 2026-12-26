@@ -3,6 +3,11 @@
 Format: `YYYY-MM-DD | AI | game (folder) | version | what changed | tested how`
 Entries before 2026-12-08 are a rough reconstruction from Claude chat summaries; the current versions are in GAMES.md and the exact history is in `git log`.
 
+## 2026-12-26 · Capybara Blossom Forest v1.16 · Arcade menu v2.7 · Claude
+- 寶寶 Baby, on the map: a cradle at (14.5, -14.5). One child feeds, the other rocks, and doing both at the same time finishes in one go. One child alone can do both jobs. After a nap the baby gets out and follows whoever is close; it can be cuddled.
+- It grows one step for each day it is cared for, up to ten, shown on a measuring post. The days are in the shared save, so a day on either tablet counts and the same day counts once. A missed day costs nothing.
+- tools/capy-world-test/baby.py with two simulated players, direct and relayed, with the clock moved to another day. Layout at three sizes. Not tested: two real iPads, real touch, sound.
+
 ## 2026-12-26 · Capybara Blossom Forest v1.15 · Arcade menu v2.6 · Claude
 - 樹屋 Treehouse at (14.5, 14.5), on the map. Wood, flowers and lanterns lie around the forest; whatever either child finds goes into one shared pile. Twelve parts to build, four hammerings each, and both can hammer at once. Tap a finished part to change its color. Climb up, sit, and slide down, together or alone.
 - A shared save, separate from each child's own save, which is not touched. Every tablet keeps a full copy; copies are combined on joining. One child can build alone and nothing is lost.

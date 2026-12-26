@@ -63,7 +63,7 @@ function seatTwo(id){ox=oy=oz=0;if(!st.act||!st.act.two)return;var q=TWO[id];if(
 function lockSeat(){var id=st.act&&st.act.id;if(!id||mate.toy!==id||!/boat|sled|swing|jump/.test(id))return;if(st.act.two){mate.x=st.x;mate.y=st.y;mate.z=st.z;mate.h=st.h;return}
  var k=[ox,oy,oz];st.act.two=1;seatTwo(id);st.act.two=0;mate.x=st.x+ox;mate.y=st.y+oy;mate.z=st.z+oz;mate.h=st.h;ox=k[0];oy=k[1];oz=k[2]}
 /* start a toy; a friend who stands close joins in */
-function funStart(id){stop();begin(funOf(id));if(mate&&!mate.busy&&gap()<4.5)NET.send({t:"fun",id:id})}
+function funStart(id){stop();begin(funOf(id));if(!ALONE[id]&&mate&&!mate.busy&&gap()<4.5)NET.send({t:"fun",id:id})}
 /* the other player uses a toy without me: move that toy here too, silently */
 function asMate(fn){var k=[st,body,head,legs,eyes];st=MF.st;body=MF.b;head=MF.h;legs=MF.l;eyes=MF.e;quiet=true;try{fn()}finally{quiet=false;st=k[0];body=k[1];head=k[2];legs=k[3];eyes=k[4]}}
 function mateFun(dt,now){var id=mate&&mate.toy&&!(st.act&&st.act.id===mate.toy)?mate.toy:null;
