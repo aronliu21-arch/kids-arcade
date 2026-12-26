@@ -315,3 +315,5 @@ Append one line per request: `date | AI | game | request | outcome/version`. Dat
 - 2026-12-26 | ChatGPT | Dino Zhuyin Eggs | Fix stuck final egg; improve opening audio, support moving dinosaur and clear next-step instructions.
 
 - 2026-12-26 | ChatGPT | Dino Zhuyin Eggs | Take over both phone-reported fixes: egg immovable, narration delayed/cut, movable dinosaur with clear next action | v1.8 preserved, v1.9 adds post-hatch polish.
+
+- 2026-12-26 | ChatGPT | Whole arcade | Automatic Playwright when the parent says test play; no Terminal scripts or report uploads | GitHub-hosted QA runner and disposable request branch workflow.
