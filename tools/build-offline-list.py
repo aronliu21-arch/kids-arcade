@@ -26,7 +26,7 @@ for p in sorted((root / "games/lab/atlas-quest").rglob("*")):
         files.append(p.relative_to(root).as_posix())
 files.append("games/lab/capy-forest/capy-model.js")
 files.extend("games/lab/dino-zhuyin/"+n for n in ("data.js", "say.js", "game.js", "CREDITS.md"))
-files.extend("games/lab/voice-blaster/"+n for n in ("data.js", "ear.js", "game.js", "CREDITS.md"))
+files.extend("games/lab/voice-blaster/"+n for n in ("data.js", "ear.js", "rig.js", "game.js", "CREDITS.md"))
 files.append("games/lab/character-forest/three.min.js")
 files.append("games/lab/character-forest/ARPHICPL.TXT")
 files.extend("games/lab/tv-party/assets/voice/v"+v+".mp3" for v in ("02", "09", "10", "11", "14", "25"))

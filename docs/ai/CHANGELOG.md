@@ -3,6 +3,12 @@
 Format: `YYYY-MM-DD | AI | game (folder) | version | what changed | tested how`
 Entries before 2026-12-08 are a rough reconstruction from Claude chat summaries; the current versions are in GAMES.md and the exact history is in `git log`.
 
+## 2026-12-26 · Voice Blaster v2.0 · Arcade menu v1.90 · Claude
+- Ten levels instead of two, all unlocked: 1 first sounds, 2 more sounds, 3 vowels (single symbols, Ministry of Education recordings), 4 blending, 5 animals and food, 6 things and actions, 7 characters, 8 easy words, 9 harder words, 10 idioms. A new maze each time with three forks (one side leads to a treasure box), 30 treasures on a shelf, a different boss per level.
+- Monsters are bent as meshes (rig.js) so arms, legs, wings and tails move; plain pictures without WebGL. Some monsters carry a fuse timer; later bosses ask for up to three words at once.
+- Voice mode: single symbols and one-syllable words that are not heard turn into a tap question without costing a try; bosses with single symbols are always tapped.
+- Headless Chrome with a fake recognizer: all ten levels played to the result screen (five by voice, five by tap) with mistakes, five microphone failures, four sizes; no page errors. Not tested: real speech, microphone, touch, sound, iPad speed.
+
 ## 2026-12-25 · Voice Blaster v1.0 (new) · Arcade menu v1.89 · Claude
 - New first-person maze game for Nora and Lucas, Tester shelf only: read the word on a monster out loud and the megaphone fires. Level 1 = 80 words written in zhuyin only, Level 2 = 80 words in characters; 5 missions each, 8 monsters and a boss. Tap mode (hear it, tap the right monster among look-alikes) where voice cannot work.
 - Voice uses the browser's speech recognition (zh-TW): Safari or Chrome tab with internet; not in Home Screen apps. It checks syllables, not tones or ㄓ/ㄗ and ㄣ/ㄥ pairs.

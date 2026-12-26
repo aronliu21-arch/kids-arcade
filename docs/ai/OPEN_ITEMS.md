@@ -56,4 +56,4 @@ If a game is claimed by another AI today, do something else or ask the user. Two
 
 - Dino Zhuyin Eggs v1.2: check the microphone, volume and permission prompts on a real iPhone (Safari and Home Screen). No automatic grading: iPhone speech recognition is unavailable in Home Screen apps (WebKit bug 225298) and published tests show high error rates at this age. Add the other 27 symbols after the parent has seen Milo play; real iPhone touch, silent switch and voice check pending.
 
-- Voice Blaster v1.0: parent to test real speech on iPad/iPhone Safari and the Mac: does it hear each kid, does listening restart by itself between monsters, are the times fair (Nora 13 s, Lucas 19 s per try). Then move it to the kids' shelves. Voice cannot run in Home Screen apps (WebKit bug 225298). Second-AI test pass not done.
+- Voice Blaster v2.0: parent to test real speech on iPad/iPhone Safari and the Mac: does it hear each kid, are the timers fair, does the iPad stay smooth. Then move it to the kids' shelves. Voice cannot run in Home Screen apps (WebKit bug 225298). Second-AI test pass not done.

@@ -1,0 +1,11 @@
+# Session log: Claude - Voice Blaster - 2026-12-26
+
+- **AI / model / tool:** Claude Code
+- **User request (their words, short):** Level 1 just simple ㄅㄆㄇㄈ, 10 levels with different subjects, maze and monsters, treasure boxes, body parts moving, timers, harder bosses with fast and multiple questions.
+- **Games touched (folder + version before -> after):** games/lab/voice-blaster/ v1.0 -> v2.0; arcade menu v1.89 -> v1.90
+- **What I changed:** data.js (10 levels, 30 treasures), ear.js (several words at once), rig.js (new, monster movement), game.js (rewritten tour, forks, chests, timers, bosses), index.html, art/, CREDITS.md; offline list.
+- **What I tested and how:** headless Chrome with a fake recognizer: all ten levels to the end with mistakes, microphone failures, four sizes. Every item matches itself in the hearing check.
+- **What I could NOT test:** real speech recognition, microphone prompts, real touch, sound, iPad speed.
+- **Decisions the user made (also copied to DECISIONS.md):** see DECISIONS.md.
+- **Open items / next steps:** see OPEN_ITEMS.md.
+- **Traps found for the next AI:** recognizers rarely return a lone zhuyin symbol, so never make one voice-only. New words need every syllable in HEAR (data.js). Tap look-alikes must not differ only by 3rd-tone sandhi. Bump `?v=` on the script tags.
