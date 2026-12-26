@@ -3,6 +3,9 @@
 Format: `YYYY-MM-DD | AI | game (folder) | version | what changed | tested how`
 Entries before 2026-12-08 are a rough reconstruction from Claude chat summaries; the current versions are in GAMES.md and the exact history is in `git log`.
 
+## 2026-12-26 · Arcade menu v1.93 · Claude
+- Capybara Blossom Forest is also on Lucas's page, on a new Game Development shelf (parent request). Nora and Tester keep it.
+
 ## 2026-12-25 · Capybara Blossom Forest v1.6 · Arcade menu v1.92 · Claude
 - Stairs to the treehouse now climb by walking onto the bottom steps or tapping the stairs/treehouse; the Bridge button is no longer hidden by a nearby visitor.
 - Headless at four sizes: tap, walk up, walk down, step away, climb again; no page errors. Not tested: real touch.

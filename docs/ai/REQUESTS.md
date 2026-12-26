@@ -280,3 +280,4 @@ Append one line per request: `date | AI | game | request | outcome/version`. Dat
 | 2026-12-25 | Claude | Voice Blaster | A game like the DOOM Chinese-learning reel for Nora and Lucas: Level 1 zhuyin, Level 2 easy characters | Built v1.0 (Tester) |
 | 2026-12-26 | Claude | Voice Blaster | 10 levels starting with simple single symbols, maze, treasure boxes, monsters with moving parts, timers, harder bosses with several questions | Built v2.0 (Tester) |
 | 2026-12-26 | Claude | Voice Blaster | More surprise and fun: celebrations, shocks, special effects, sounds and epic voices | Built v2.1 (Tester) |
+| 2026-12-26 | Claude | Capybara Blossom Forest | Add to Lucas's profile under Game Development now | Menu v1.93 |

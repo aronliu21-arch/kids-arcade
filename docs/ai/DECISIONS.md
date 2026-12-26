@@ -219,6 +219,8 @@ Add a dated line under the right game when the user decides something. Do not fi
 - (2026-12-24) Make the capybara and the environment more realistic; sculpted 3D capybara left out for now.
 - (2026-12-24) Visitors: 1 capybara, 1 pig, ducks, 1 turtle, no names; same build and texture; they chill or roam, come and go, and can be interacted with.
 - (2026-12-25) The stairs in the game must be climbable.
+- (2026-12-26) The game is on Lucas's profile too, under Game Development.
+- (2026-12-26) Make the world bigger, with more things to find and play with and more friends.
 
 ## Nora's Magic Town (`games/lab/magic-town/`, Tester)
 - 2026-12-24: buying asks a change-making question; free coin loops get limits; places should do something visible; people should look closer to the paper-cutout art.
