@@ -366,6 +366,8 @@ h2.h{margin:2px 0 8px;font-size:1.3rem}
 .keys{display:grid;grid-template-columns:repeat(3,minmax(64px,90px));gap:8px;justify-content:center;margin:8px auto}
 .keys .btn{min-height:58px;font-size:1.5rem;font-weight:900}
 .dst{font-weight:800;min-height:1.4em}
+.dinf{font-size:.7rem;color:var(--muted);min-height:1.2em;margin:2px 0}
+.duoag{position:fixed;left:50%;top:max(6px,env(safe-area-inset-top));transform:translateX(-50%);z-index:80;background:#1f2a44;color:#fff;font-weight:800;padding:10px 18px;border-radius:999px;white-space:nowrap;pointer-events:none}
 .spin{font-size:3rem;animation:spin 1.6s linear infinite;display:inline-block}
 .pickgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(110px,1fr));gap:8px}
 .pickgrid .pickc.sel{outline:5px solid #2f9e44;border-radius:12px;transform:translateY(-4px)}
@@ -396,6 +398,25 @@ h2.h{margin:2px 0 8px;font-size:1.3rem}
 @media (max-width:700px){.dbat{grid-template-columns:1fr}.dside{display:grid;grid-template-columns:auto 1fr;align-items:center;gap:6px;text-align:left}.dside .dwho{grid-column:1/3;justify-content:flex-start}.dcard{width:96px;margin:0;grid-row:span 2}.dside.me{order:2}.dmid{order:3}.dside.op{order:1}}
 @media (max-height:420px) and (min-width:701px){.dcard{width:clamp(80px,26vh,120px)}.dctrl .btn{min-height:44px;padding:4px 8px}}
 @media (prefers-reduced-motion:reduce){.hs,.spin{animation:none}}
+/* duo screens: everything fits without scrolling, phones too */
+.duow{padding-bottom:0}.app:has(.duow)~.rot{display:none!important}
+.duoh{text-align:center}.duoh p{font-weight:700;margin:0 0 8px}
+.duopk .pickgrid{justify-content:center;margin-bottom:8px;padding-top:4px}.pgn{display:inline-flex;align-items:center;gap:8px}
+@media (max-width:700px){
+.dbat{grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:8px;padding:4px}.dbat .dside{display:block;text-align:center;padding:5px}.dbat .dside .dwho{justify-content:center;font-size:.95rem;gap:3px}.dbat .dcard{width:min(104px,28vw);margin:5px auto}
+.dbat .dmid{grid-column:1/3}.dbat .dlog{padding:5px;font-size:.95rem}
+.dbat .dctrl{display:grid;grid-template-columns:1fr 1fr}.dbat .dctrl .btn{font-size:.95rem;padding:4px 6px;line-height:1.15}}
+.dbat .dctrl .btn:first-child,.dbat .dctrl .btn:last-child:nth-child(4){grid-column:1/-1}
+@media (max-height:450px){
+.duow .panel{padding:6px 10px}.duow h2.h{font-size:1.15rem;margin:0 0 4px}.duow p{margin:3px 0}.duow .tip{display:none}.duow .btn{min-height:48px;padding:4px 14px}
+.duow .cupb{min-height:96px;padding:6px}.duow .cupb .e{font-size:1.8rem}
+.duow .bigcode{margin:5px 0}.duow .bigcode span{width:52px;height:58px;font-size:2.2rem}.duow .spin{font-size:2.2rem}
+.duopad{display:grid;grid-template-columns:1fr auto;align-items:center;column-gap:14px}.duopad>*{grid-column:1}.duopad .keys{grid-column:2;grid-row:1/5;margin:0;gap:5px;grid-template-columns:repeat(3,78px)}
+.duoh{display:flex;justify-content:center;gap:14px;align-items:baseline}
+.duow .hands{margin:4px 0}.duow .hav{width:66px}.duow .hs{font-size:2.6rem}.duow .gg{font-size:1.9rem;margin:0}.duow .gg .ggz{font-size:.9rem}
+.dbat{grid-template-columns:minmax(0,1fr) minmax(0,2fr) minmax(0,1fr);padding:2px;gap:8px}.dbat .dside{padding:5px}.dbat .dcard{width:88px;margin:4px auto}.dbat .dmid{gap:4px}
+.dbat .dlog{padding:3px 6px;font-size:.85rem;min-height:0}.dbat .dturn{font-size:1rem}
+.dbat .dctrl{display:grid;grid-template-columns:1fr 1fr;gap:5px}.dbat .dctrl .btn{min-height:48px;font-size:.9rem;padding:3px 6px;line-height:1.1}}
 
 </style></head><body>
 <div class="app">
@@ -1976,85 +1997,195 @@ function achRoom(){S.ach=S.ach||{};const got=ACH.filter(a=>S.ach[a.k]).length;
  <div class="achs">${ACH.map(a=>{const g=S.ach[a.k];return `<div class="ach ${g?'got':''}"><span class="ae">${g?a.e:'🔒'}</span><b>${a.n}</b><small>${a.d}</small></div>`;}).join('')}</div>
  <div class="row"><button class="btn ghost" data-a="qb">📜 Quest Book</button><button class="btn ghost" data-a="home">🏠 Home</button></div></div></div>`);
  bindAll({qb:()=>questBook(),home:()=>hub()});}
+/* ---------- Duo battle link: a room with a 4-digit number ----------
+   Copied from games/lab/capy-forest/net.js (v1.12, which joined two real iPads). Only the names below differ,
+   so a joining fix made there should be copied here too, and the other way round.
+   Several free meeting services are tried at the same time, and the first one both tablets can reach is used:
+     B  Eclipse's public MQTT broker (port 443)   C  EMQX's   D  HiveMQ's   A  PeerJS (0.peerjs.com), last resort
+   The service only passes a few setup messages; then the two devices talk directly (WebRTC). If no direct link
+   works within 9 seconds, game messages keep going through that service, a little slower (not on A).
+   A trap (seen on a real iPad, 2026-12-26): 0.peerjs.com hung up (code 1000) on every joining player as soon as we sent
+   our own message shapes. So A only ever gets messages shaped like the PeerJS library's, and is never used for game messages.
+   Anyone can listen on a public MQTT broker, so on B, C and D the tablets first swap one-time keys (ECDH) and
+   everything after that is encrypted (AES-GCM). Only battle moves are sent: first name, cards, no typing, no voice.
+   CQNet.host() / join("1234") / send({...}) / leave();  CQNet.on = function(kind, data)
+   CQNet.info() is a short line such as "A✗1006 B✓ C…" that says how each service is doing
+   kinds: room, waiting, linking, live, msg, retry, noroom, lost,
+     step (still trying: data.n = which try), net (gave up: data.off = this device is offline) */
+(function(){
+"use strict";
+var NS="liukidscq-",MQ=[["B","wss://mqtt.eclipseprojects.io:443/mqtt"],["C","wss://broker.emqx.io:8084/mqtt"],["D","wss://broker.hivemq.com:8884/mqtt"]];
+var N={on:function(){},live:false,relay:false,isHost:false,code:""},R=[],via=null,att="",pc,dc,peer,queue,mine,got,png,t1,t2,t3,t4,seen,epoch=0,tries=0,ever=false,shown=false,born=0;
+function rid(){return Math.random().toString(36).slice(2,12)}
+var TOK=rid();
+function emit(k,d){try{N.on(k,d)}catch(e){if(window.console)console.error(e)}}
+function close(){epoch++;clearInterval(png);clearInterval(t4);[t1,t2,t3].forEach(clearTimeout);[dc,pc].concat(R).forEach(function(o){try{o&&o.close()}catch(e){}});R=[];via=pc=dc=null;peer=queue=mine=null;att="";got=false;N.live=N.relay=false}
+
+/* ---- meeting services. Each has open(), send(dst,type,payload), close() and up / why ---- */
+function route(name,id,start){var me=epoch,r={name:name,up:false,why:"",n:0},stop=null,again=null,slow=null,dead=false;
+ r.close=function(){dead=true;clearTimeout(again);clearTimeout(slow);if(stop)stop()};
+ function go(){r.n++;var over=false;function down(why){if(over||dead||me!==epoch)return;over=true;clearTimeout(slow);if(stop)stop();var was=r.up;r.up=false;r.why=String(why||"?");
+   if(was&&via===r&&N.live&&N.relay)return lost();
+   if(why==="taken"&&N.isHost&&!shown&&!ever)return taken();
+   if(!N.live)again=setTimeout(go,Math.min(6000,800*r.n));settled()}
+  slow=setTimeout(function(){down("slow")},10000);
+  try{stop=start(id,function(){if(over||dead||me!==epoch)return;clearTimeout(slow);r.up=true;r.why="";opened(r)},function(m){if(!over&&!dead&&me===epoch)onSig(m,r)},down,r)}catch(e){stop=null;setTimeout(function(){down("err")},0)}}
+ r.go=go;return r}
+function peerjs(id,ok,msg,down,r){var s=new WebSocket("wss://0.peerjs.com/peerjs?key=peerjs&id="+id+"&token="+TOK+"&version=1.5.4"),hb;
+ s.onmessage=function(e){var m;try{m=JSON.parse(e.data)}catch(x){return}if(m.type==="OPEN")ok();else if(m.type==="ID-TAKEN")down("taken");else if(m.type==="ERROR")down("error");else{var p=m.payload||{};msg({type:m.type,src:m.src,payload:{sdp:p.sdp,c:p.candidate,a:String(p.connectionId||"").slice(3)}})}};
+ s.onerror=function(){setTimeout(function(){down("1006")},50)};s.onclose=function(e){down(e.code)};
+ hb=setInterval(function(){try{s.readyState===1&&s.send('{"type":"HEARTBEAT"}')}catch(e){}},5000);
+ r.send=function(dst,type,p){if(p.g)return;var o={type:"data",connectionId:"dc_"+att};if(p.c)o.candidate=p.c;else{if(!p.sdp)return;o.sdp={type:p.sdp.type,sdp:p.sdp.sdp};if(type==="OFFER"){o.label=o.connectionId;o.reliable=true;o.serialization="json"}}try{s.send(JSON.stringify({type:type,payload:o,dst:dst}))}catch(e){}};
+ return function(){clearInterval(hb);s.onmessage=s.onclose=s.onerror=null;s.close()}}
+function local(id,ok,msg,down,r){var bc=new BroadcastChannel("cqduo");bc.onmessage=function(e){if(e.data.dst===id)msg(e.data)};setTimeout(ok,50);
+ r.send=function(dst,type,p){bc.postMessage(JSON.parse(JSON.stringify({type:type,payload:p,dst:dst,src:id})))};return function(){bc.close()}}
+
+/* a very small MQTT 3.1.1 client: connect, subscribe to one topic, publish (QoS 0), ping */
+var enc=new TextEncoder(),dec=new TextDecoder(),TOP="liukids/cq1/";
+function str(s){var b=enc.encode(s);return [b.length>>8,b.length&255].concat(Array.from(b))}
+function pack(h,body){var n=body.length,l=[];do{var d=n%128;n=n>>7;l.push(n?d|128:d)}while(n);return new Uint8Array([h].concat(l,Array.from(body)))}
+function b64(u){var s="";new Uint8Array(u).forEach(function(c){s+=String.fromCharCode(c)});return btoa(s)}
+function un64(s){return Uint8Array.from(atob(s),function(c){return c.charCodeAt(0)})}
+var EC={name:"ECDH",namedCurve:"P-256"},myKey=null;
+function keys(){return myKey||(myKey=crypto.subtle.generateKey(EC,false,["deriveBits"]).then(function(k){return crypto.subtle.exportKey("raw",k.publicKey).then(function(p){return {k:k.privateKey,pub:b64(p)}})}))}
+function mqtt(url){return function(id,ok,msg,down,r){if(!window.crypto||!crypto.subtle)throw 0;
+ var s=new WebSocket(url,"mqtt"),buf=new Uint8Array(0),hb,know={},box={},chain=Promise.resolve();s.binaryType="arraybuffer";
+ function out(a){try{if(s.readyState===1)s.send(a)}catch(e){}}
+ function pub(dst,o){o.s=id;out(pack(0x30,str(TOP+dst).concat(Array.from(enc.encode(JSON.stringify(o))))))}
+ function hello(dst,t){return keys().then(function(k){pub(dst,{t:t,k:k.pub})})}
+ function learn(src,k){if(know[src]&&know[src].pub===k)return know[src].key;var key=keys().then(function(m){return crypto.subtle.importKey("raw",un64(k),EC,false,[]).then(function(p){return crypto.subtle.deriveBits({name:"ECDH",public:p},m.k,256)}).then(function(b){return crypto.subtle.importKey("raw",b,"AES-GCM",false,["encrypt","decrypt"])})});know[src]={pub:k,key:key};return key}
+ function seal(dst,o){know[dst].key.then(function(key){var iv=crypto.getRandomValues(new Uint8Array(12));return crypto.subtle.encrypt({name:"AES-GCM",iv:iv},key,enc.encode(JSON.stringify(o))).then(function(d){pub(dst,{t:"D",i:b64(iv),d:b64(d)})})}).catch(function(){})}
+ function got(o){var src=o.s;if(typeof src!=="string"||src===id)return;
+  if(o.t==="HI"){if(typeof o.k==="string")return learn(src,o.k).then(function(){return hello(src,"HEY")})}
+  else if(o.t==="HEY"){if(box[src]&&typeof o.k==="string")return learn(src,o.k).then(function(){var q=box[src]||[];delete box[src];q.forEach(function(x){seal(src,x)})})}
+  else if(o.t==="WHO"){if(know[src])delete know[src]}
+  else if(o.t==="D"&&!know[src])pub(src,{t:"WHO"}); /* we reconnected and lost the key: swap keys again */
+  else if(o.t==="D")return know[src].key.then(function(key){return crypto.subtle.decrypt({name:"AES-GCM",iv:un64(o.i)},key,un64(o.d))}).then(function(d){var m=JSON.parse(dec.decode(d));msg({type:m.y,payload:m.p,src:src})})}
+ r.send=function(dst,type,p){var o={y:type,p:p};if(know[dst]&&!box[dst])return seal(dst,o);var q=box[dst]=(box[dst]||[]).filter(function(x){return x.y!==type||type==="CANDIDATE"});q.push(o);hello(dst,"HI").catch(function(){})};
+ s.onopen=function(){out(pack(0x10,str("MQTT").concat([4,2,0,45],str("cq"+rid()+rid()))))};
+ s.onmessage=function(e){var n=new Uint8Array(e.data),b=new Uint8Array(buf.length+n.length);b.set(buf);b.set(n,buf.length);buf=b;
+  while(buf.length>1){var i=1,len=0,mul=1,d;do{if(i>=buf.length)return;d=buf[i++];len+=(d&127)*mul;mul*=128}while(d&128&&i<6);if(buf.length<i+len)return;
+   var h=buf[0]>>4,q=buf[0]>>1&3,p=buf.slice(i,i+len);buf=buf.slice(i+len);
+   if(h===2){if(p[1])return down("no"+p[1]);out(pack(0x82,[0,1].concat(str(TOP+id),[0])));hb=setInterval(function(){out(new Uint8Array([0xC0,0]))},20000)}
+   else if(h===9){if(p[2]===128)return down("sub");ok()}
+   else if(h===3)(function(b){var o;try{o=JSON.parse(dec.decode(b))}catch(x){return}if(o)chain=chain.then(function(){return got(o)}).catch(function(){})})(p.slice(2+(p[0]<<8|p[1])+(q?2:0)))}};
+ s.onerror=function(){setTimeout(function(){down("1006")},50)};s.onclose=function(e){down(e.code)};
+ return function(){clearInterval(hb);s.onmessage=s.onclose=s.onerror=s.onopen=null;if(s.readyState===1)out(new Uint8Array([0xE0,0]));s.close()}}}
+function meet(id){R=window.__duoBC?[route("T",id,local)]:[route("A",id,peerjs)].concat(MQ.map(function(m){return route(m[0],id,mqtt(m[1]))}));if(window.__cqOnly)R=R.filter(function(r){return window.__cqOnly.indexOf(r.name)>=0});born=Date.now();R.forEach(function(r){r.go()})}
+N.info=function(){return R.map(function(r){return r.name+(r.up?"✓":r.why?"✗"+r.why:"…")}).join(" ")};
+function anyUp(){return R.some(function(r){return r.up})}
+
+/* ---- finding each other ---- */
+function opened(r){if(N.live)return;
+ if(N.isHost){if(shown&&!ever)return;var me=epoch,a=R[0];
+  if(a.up||a.why)return room();if(!t3)t3=setTimeout(function(){if(me===epoch)room()},3000)} /* A can say that a number is taken, so give it a moment */
+ else knock(r)}
+function room(){t3=0;if(N.live||(shown&&!ever))return;if(!shown||ever){shown=true;emit(ever?"retry":"room",N.code)}}
+function taken(){if(tries++<6)host();else{close();emit("net",{off:false})}}
+/* nothing is up and everything has failed at least once: say so, and give up after the third round */
+function settled(){if(N.live||pc&&peer&&(got||N.isHost)&&via)return;if(N.isHost&&!shown&&anyUp())return opened(R[0]);
+ if(ever||anyUp()||R.some(function(r){return !r.why}))return;
+ var n=Math.min.apply(null,R.map(function(r){return r.n}));if(N.isHost&&shown)return;
+ if(n>=3&&Date.now()-born>9000){var i=N.info();close();emit("net",{off:navigator.onLine===false,why:i})}else emit("step",{n:Math.min(3,n+1)})}
+function knock(r){if(!got&&mine&&(r.name!=="A"||R.length===1||Date.now()-born>5000))r.send(peer,"OFFER",{sdp:mine.sdp,a:att})}
+function sig(type,p){if(via&&via.send)via.send(peer,type,p);else if(type==="CANDIDATE")mine.c.push(p)}
+function mk(){var p=new RTCPeerConnection({iceServers:[{urls:"stun:stun.l.google.com:19302"},{urls:"stun:stun1.l.google.com:19302"}]}),me=epoch;queue=[];p.onicecandidate=function(e){if(e.candidate&&me===epoch&&p===pc)sig("CANDIDATE",{c:e.candidate.toJSON()})};p.onconnectionstatechange=function(){if(me===epoch&&p===pc&&(p.connectionState==="failed"||p.connectionState==="closed")&&N.live&&!N.relay)lost()};return p}
+function wire(d){var me=epoch;dc=d;d.onopen=function(){if(me===epoch&&d===dc)live(false)};d.onmessage=function(e){if(me!==epoch)return;try{inn(JSON.parse(e.data))}catch(x){}};d.onclose=function(){if(me===epoch&&d===dc&&N.live&&!N.relay)lost()}}
+function flush(){var q=queue||[];queue=null;q.forEach(function(c){pc.addIceCandidate(c).catch(function(){})})}
+function onSig(m,r){var p=m.payload||{};
+ if(m.type==="OFFER"&&N.isHost){if(peer&&peer!==m.src&&N.live)return;if(p.a&&p.a===att&&peer===m.src)return; /* the same knock through another service */
+  if(N.live&&!p.a)return;var o=pc;pc=dc=null;if(o)try{o.close()}catch(e){}clearTimeout(t2);N.live=N.relay=false;clearInterval(png);
+  peer=m.src;att=p.a||"";via=r;mine={c:[]};emit("linking");var me=epoch,at=att;function plain(){if(me!==epoch||at!==att)return;sig("ANSWER",{});fallback(300)}
+  if(window.__duoRelay||!p.sdp)return plain();
+  try{pc=mk()}catch(e){return plain()}
+  var q=pc;q.ondatachannel=function(e){if(q===pc)wire(e.channel)};q.setRemoteDescription(p.sdp).then(function(){flush();return q.createAnswer()}).then(function(a){return q.setLocalDescription(a)}).then(function(){if(q===pc)sig("ANSWER",{sdp:q.localDescription})}).catch(plain);fallback()}
+ else if(m.src!==peer)return;
+ else if(m.type==="ANSWER"&&!N.isHost){if(got)return;got=true;via=r;clearTimeout(t1);clearInterval(t4);emit("linking");
+  if(p.sdp&&pc){mine.c.forEach(function(c){sig("CANDIDATE",c)});pc.setRemoteDescription(p.sdp).then(flush).catch(function(){});fallback()}else fallback(300)}
+ else if(r!==via)return;
+ else if(m.type==="CANDIDATE"){if(p.g){if(!N.live)live(true);inn(p.g);return}if(!p.c||!pc)return;if(queue)queue.push(p.c);else pc.addIceCandidate(p.c).catch(function(){})}
+ else if(m.type==="LEAVE"&&N.live&&N.relay)lost()}
+function fallback(ms){clearTimeout(t2);var me=epoch;t2=setTimeout(function(){if(me!==epoch||N.live)return;if(via&&via.name==="A"){if(N.isHost)return;var i=N.info();close();if(ever)again();else emit("net",{step:3,why:i});return}live(true);N.send({t:"relay"})},window.__duoRelay?300:ms||9000)}
+function live(relay){if(N.live)return;N.live=true;N.relay=relay;ever=true;tries=0;seen=Date.now();clearTimeout(t1);clearTimeout(t2);clearInterval(t4);
+ R.forEach(function(r){if(r!==via)r.close()});R=R.filter(function(r){return r===via});
+ clearInterval(png);png=setInterval(function(){N.send({t:"ping"});if(Date.now()-seen>15000)lost()},3000);emit("live",{relay:relay})}
+function inn(m){seen=Date.now();if(!m||typeof m!=="object"||m.t==="ping")return;if(m.t==="relay"){N.relay=true;return}if(m.t==="bye"){close();ever=false;emit("lost",{bye:true});return}if(N.live)emit("msg",m)}
+/* the link dropped (iPad asleep, Wi-Fi gone): both sides try the same number again for about a minute */
+function lost(){close();again()}
+function again(){if(!ever||tries++>14){ever=false;close();emit("lost",{});return}emit("retry");var me=epoch;t3=setTimeout(function(){if(me===epoch){if(N.isHost)host(N.code);else join(N.code)}},N.isHost?1500:3500)}
+function host(code){close();N.isHost=true;N.code=code||String(1000+Math.floor(Math.random()*9000));t3=0;meet(NS+N.code);
+ if(ever){var me=epoch;t1=setTimeout(function lone(){if(me!==epoch||N.live)return;if(tries++>14){ever=false;close();emit("lost",{})}else t1=setTimeout(lone,4500)},4500)}}
+/* knock on every service that is up, every 2.5 s, until the room answers */
+function join(code){close();N.isHost=false;N.code=code;peer=NS+code;att=rid();if(!ever)emit("waiting");var me=epoch,up=0;
+ function start(sdp){if(me!==epoch||mine.sdp!==undefined)return;mine.sdp=sdp||null;meet(NS+"g"+rid());
+  t4=setInterval(function(){if(got)return;R.forEach(function(r){if(r.up)knock(r)});if(anyUp()&&(up+=2.5)>=10){close();if(ever)again();else emit("noroom")}},2500)}
+ mine={c:[]};t1=setTimeout(function(){if(me===epoch&&mine.sdp===undefined){pc=null;start()}},3000);
+ try{pc=mk();wire(pc.createDataChannel("cq"));pc.createOffer().then(function(o){return pc.setLocalDescription(o)}).then(function(){if(me===epoch)start(pc.localDescription)}).catch(function(){start()})}catch(e){pc=null;start()}}
+N.host=function(){tries=0;ever=shown=false;host()};N.join=function(c){tries=0;ever=false;join(c)};
+N.send=function(o){try{if(dc&&dc.readyState==="open"&&!N.relay)dc.send(JSON.stringify(o));else if(N.live)sig("CANDIDATE",{g:o})}catch(e){}};
+N.leave=function(){if(N.live)N.send({t:"bye"});ever=false;var d=dc,p=pc,q=R;dc=pc=null;R=[];close();setTimeout(function(){[d,p].concat(q).forEach(function(o){try{o&&o.close()}catch(e){}})},400)};
+addEventListener("pagehide",function(){if(N.live)N.send({t:"bye"})});
+window.CQNet=N;
+})();
 /* ---------- Duo battle: Nora vs Lucas on two devices with a 4-digit room code ----------
-   Finding each other: the free public PeerJS relay (0.peerjs.com) passes a few setup messages,
-   then the two devices talk directly (WebRTC). If a direct link can't be made in time, the
-   game messages go through the relay instead. The room maker's device runs the battle
-   (it holds the true state) and sends it to the other device after every move. */
-const DUO_NS='liukidscq-';
+   The link itself (finding each other, dropped connections) is CQNet in 28b-duo-net.js.
+   The room maker's device runs the battle (it holds the true state) and sends it to the other device after
+   every move. After a dropped link both devices rejoin by themselves and the room maker sends the state again. */
 const NET={};
-function netReset(){try{NET.dc&&NET.dc.close();}catch(e){}try{NET.pc&&NET.pc.close();}catch(e){}try{NET.ws&&NET.ws.close();}catch(e){}
- clearInterval(NET.hb);clearInterval(NET.ping);clearTimeout(NET.t1);clearTimeout(NET.t2);
- Object.keys(NET).forEach(k=>delete NET[k]);}
-function sigSend(type,payload){try{NET.ws&&NET.ws.send(JSON.stringify({type,payload,dst:NET.peer}));}catch(e){}}
-/* the relay connection; window.__duoBC swaps in a same-browser stand-in for automated tests */
-function sigOpen(id,onOpen,onFail){NET.id=id;
- if(window.__duoBC){const bc=new BroadcastChannel('cqduo');NET.ws={send:s=>{const o=JSON.parse(s);if(o.type==='HEARTBEAT')return;o.src=id;bc.postMessage(o);},close:()=>bc.close()};
-  bc.onmessage=e=>{if(e.data.dst===id)sigMsg(e.data);};setTimeout(()=>onOpen(),60);NET.onOpen=onOpen;return;}
- let ws;try{ws=new WebSocket(`wss://0.peerjs.com/peerjs?key=peerjs&id=${id}&token=${Math.random().toString(36).slice(2,12)}&version=1.5.4`);}catch(e){return onFail('net');}
- NET.ws=ws;NET.onOpen=onOpen;NET.onFail=onFail;
- ws.onmessage=e=>{let m;try{m=JSON.parse(e.data);}catch(x){return;}if(m.type==='OPEN'){const f=NET.onOpen;NET.onOpen=null;f&&f();}else if(m.type==='ID-TAKEN'){onFail('taken');}else if(m.type==='ERROR'){onFail('net');}else sigMsg(m);};
- ws.onerror=()=>{if(!NET.live)onFail('net');};ws.onclose=()=>{if(!NET.live&&!NET.closing)onFail('net');};
- NET.hb=setInterval(()=>{try{ws.readyState===1&&ws.send('{"type":"HEARTBEAT"}');}catch(e){}},5000);}
-function mkPC(){const pc=new RTCPeerConnection({iceServers:[{urls:'stun:stun.l.google.com:19302'},{urls:'stun:stun1.l.google.com:19302'}]});NET.qc=[];
- pc.onicecandidate=e=>{if(e.candidate)sigSend('CANDIDATE',{c:e.candidate.toJSON?e.candidate.toJSON():e.candidate});};
- pc.onconnectionstatechange=()=>{if(['failed','closed'].includes(pc.connectionState)&&NET.live&&!NET.relay)duoLost();};return pc;}
-function wireDC(dc){NET.dc=dc;dc.onopen=()=>netLive(false);dc.onmessage=e=>{try{netIn(JSON.parse(e.data));}catch(x){}};dc.onclose=()=>{if(NET.live&&!NET.relay&&!NET.closing)duoLost();};}
-async function sigMsg(m){const p=m.payload||{};
- if(m.type==='OFFER'&&NET.host){if(NET.peer&&NET.peer!==m.src)return;NET.peer=m.src;const pc=NET.pc=mkPC();pc.ondatachannel=e=>wireDC(e.channel);
-  try{await pc.setRemoteDescription(p.sdp);for(const c of NET.qc)await pc.addIceCandidate(c).catch(()=>{});NET.qc=null;const a=await pc.createAnswer();await pc.setLocalDescription(a);sigSend('ANSWER',{sdp:pc.localDescription});}catch(e){}
-  netFallbackTimer();duoStatus('🔗 Connecting to the other player…');}
- else if(m.type==='ANSWER'&&!NET.host&&NET.pc){NET.got=true;clearTimeout(NET.t1);try{await NET.pc.setRemoteDescription(p.sdp);for(const c of NET.qc)await NET.pc.addIceCandidate(c).catch(()=>{});NET.qc=null;}catch(e){}netFallbackTimer();}
- else if(m.type==='CANDIDATE'){if(p.g){if(!NET.live)netLive(true);netIn(p.g);return;}if(!p.c||!NET.pc)return;if(NET.qc)NET.qc.push(p.c);else NET.pc.addIceCandidate(p.c).catch(()=>{});}
- else if(m.type==='EXPIRE'&&!NET.host&&!NET.got)duoNoRoom();
- else if(m.type==='LEAVE'&&NET.live)duoLost();}
-/* if the direct link isn't up after 9 seconds, use the relay for game messages */
-function netFallbackTimer(){clearTimeout(NET.t2);NET.t2=setTimeout(()=>{if(!NET.live){netLive(true);netSend({t:'relay'});}},9000);}
-function netLive(relay){if(NET.live)return;NET.live=true;NET.relay=relay;NET.seen=Date.now();
- NET.ping=setInterval(()=>{netSend({t:'ping'});if(Date.now()-NET.seen>20000)duoLost();},4000);
- netSend({t:'hi',kid:KID,n:ME.n,col:ME.col,g:ME.g});}
-function netSend(o){try{if(NET.dc&&NET.dc.readyState==='open'&&!NET.relay)NET.dc.send(JSON.stringify(o));else if(NET.live)sigSend('CANDIDATE',{g:o});}catch(e){}}
-function netIn(m){NET.seen=Date.now();if(m.t==='ping')return;if(m.t==='relay'){if(!NET.relay){NET.relay=true;}return;}duoIn(m);}
+function netReset(){clearInterval(NET.iv);clearTimeout(NET.end);duoAgain(false);Object.keys(NET).forEach(k=>delete NET[k]);CQNet.leave();}
+function netSend(o){CQNet.send(o);}
+function duoAgain(on){let e=$('duoag');if(!on)return void(e&&e.remove());if(!e){e=document.createElement('div');e.id='duoag';e.className='duoag';e.textContent='📶 Reconnecting… keep this page open';document.body.appendChild(e);}}
+CQNet.on=(k,d)=>{
+ if(k==='room'){NET.code=d;duoRoom(d);}
+ else if(k==='linking')duoStatus('🔗 Connecting to the other player…');
+ else if(k==='step')duoStatus(`Still trying… (${d.n} of 3)`);
+ else if(k==='live'){clearInterval(NET.iv);duoAgain(false);netSend({t:'hi',kid:KID,n:ME.n,col:ME.col,g:ME.g});}
+ else if(k==='msg')duoIn(d);
+ else if(k==='retry'){if(DU&&!DU.prized)duoAgain(true);}
+ else if(k==='noroom')duoNoRoom();
+ else if(k==='net')duoNet(d);
+ else if(k==='lost')duoLost(d);};
 
 /* ---------- screens: make a room / join a room ---------- */
 let DU=null; // this device's view of the duo game
-function duoMenu(){netReset();DU=null;const o=ME.otherN;
- setScreen('duo',`<div class="hub"><div class="panel" style="text-align:center"><h2 class="h">👫 Duo Battle ${zh([['雙','ㄕㄨㄤ'],['人','ㄖㄣˊ'],['對','ㄉㄨㄟˋ'],['戰','ㄓㄢˋ']])}</h2>
+function duoMenu(){DU=null;netReset();const o=ME.otherN;
+ setScreen('duo',`<div class="hub duow"><div class="panel" style="text-align:center"><h2 class="h">👫 Duo Battle ${zh([['雙','ㄕㄨㄤ'],['人','ㄖㄣˊ'],['對','ㄉㄨㄟˋ'],['戰','ㄓㄢˋ']])}</h2>
  <p style="font-weight:700">Battle ${o} on another iPad or phone! Both of you need the internet.</p>
  <div class="duob"><button class="cupb" data-a="mk"><span class="e">🏠</span><b>Make a room</b><small>You get a 4-digit code</small></button><button class="cupb" data-a="jn"><span class="e">🔢</span><b>Join a room</b><small>Type ${o}’s code</small></button></div>
  <div class="tip" style="text-align:left">🤝 Shake hands before and after. Say “Good game!” at the end.<br>🎁 You <b>both</b> get a mystery card after the battle!</div>
  <div class="row"><button class="btn ghost" data-a="home">🏠 Home</button></div></div></div>`);
- bindAll({home:()=>hub(),mk:()=>duoHost(0),jn:()=>duoJoinPad('')});}
-function duoWait(h){setScreen('duo',`<div class="hub"><div class="panel" style="text-align:center">${h}<p id="dst" class="dst"></p><div class="row"><button class="btn ghost" data-a="x">✖ Cancel</button></div></div></div>`);bindAll({x:()=>{NET.closing=true;duoMenu();}});}
+ bindAll({home:()=>hub(),mk:()=>duoHost(),jn:()=>duoJoinPad('')});}
+function duoWait(h){setScreen('duo',`<div class="hub duow"><div class="panel" style="text-align:center">${h}<p id="dst" class="dst"></p><p id="dinf" class="dinf"></p><div class="row"><button class="btn ghost" data-a="x">✖ Cancel</button></div></div></div>`);bindAll({x:()=>duoMenu()});
+ /* one letter per meeting service, so a photo of the screen shows what failed */
+ clearInterval(NET.iv);NET.iv=setInterval(()=>{const e=$('dinf');if(e)e.textContent=CQNet.info();},300);}
 function duoStatus(t){const e=$('dst');if(e)e.textContent=t;}
-function duoHost(tries){netReset();const code=String(ri(1000,9999));NET.host=true;NET.code=code;
- duoWait(`<h2 class="h">🏠 Your room</h2><p style="font-weight:700">Tell ${ME.otherN} to tap <b>Join a room</b> and type:</p><div class="bigcode">${code.split('').map(d=>`<span>${d}</span>`).join('')}</div>`);duoStatus('Opening the room…');
- sigOpen(DUO_NS+code,()=>duoStatus(`⏳ Waiting for ${ME.otherN}…`),why=>{if(why==='taken'&&tries<4)return duoHost(tries+1);duoNet();});}
+function duoHost(){netReset();NET.host=true;duoWait(`<h2 class="h">🏠 Your room</h2><div class="spin">🃏</div>`);duoStatus('Opening the room…');CQNet.host();}
+function duoRoom(code){duoWait(`<h2 class="h">🏠 Your room</h2><p style="font-weight:700">Tell ${ME.otherN} to tap <b>Join a room</b> and type:</p><div class="bigcode">${code.split('').map(d=>`<span>${d}</span>`).join('')}</div>`);duoStatus(`⏳ Waiting for ${ME.otherN}…`);}
 function duoJoinPad(v){const o=ME.otherN;
- setScreen('duo',`<div class="hub"><div class="panel" style="text-align:center"><h2 class="h">🔢 Join ${o}’s room</h2><p style="font-weight:700">Type the 4 numbers on ${o}’s screen.</p>
+ setScreen('duo',`<div class="hub duow"><div class="panel duopad" style="text-align:center"><h2 class="h">🔢 Join ${o}’s room</h2><p style="font-weight:700">Type the 4 numbers on ${o}’s screen.</p>
  <div class="bigcode">${[0,1,2,3].map(i=>`<span class="${v[i]?'':'empty'}">${v[i]||''}</span>`).join('')}</div>
  <div class="keys">${[1,2,3,4,5,6,7,8,9,'⌫',0,'✔'].map(k=>`<button class="btn ${k==='✔'?'gold':''}" data-a="k" data-v="${k}" ${k==='✔'&&v.length<4?'disabled':''}>${k}</button>`).join('')}</div>
  <div class="row"><button class="btn ghost" data-a="back">◀ Back</button></div></div></div>`);
  bindAll({back:duoMenu,k(k){if(k==='⌫')return duoJoinPad(v.slice(0,-1));if(k==='✔')return duoJoin(v);if(v.length<4){sfx.pop();duoJoinPad(v+k);}}});}
-function duoJoin(code){netReset();NET.host=false;NET.code=code;NET.peer=DUO_NS+code;
- duoWait(`<h2 class="h">🔢 Room ${code}</h2><div class="spin">🃏</div>`);duoStatus('Looking for the room…');
- sigOpen(DUO_NS+code+'-g'+Math.random().toString(36).slice(2,7),async()=>{const pc=NET.pc=mkPC();wireDC(pc.createDataChannel('cq'));
-  try{const off=await pc.createOffer();await pc.setLocalDescription(off);sigSend('OFFER',{sdp:pc.localDescription});}catch(e){return duoNet();}
-  NET.t1=setTimeout(()=>{if(!NET.got)duoNoRoom();},10000);},()=>duoNet());}
+function duoJoin(code){netReset();NET.code=code;duoWait(`<h2 class="h">🔢 Room ${code}</h2><div class="spin">🃏</div>`);duoStatus('Looking for the room…');CQNet.join(code);}
 function duoNoRoom(){if(SCREEN!=='duo')return;const c=NET.code;netReset();sfx.bad();
  modal(`<div class="big">🤔</div><h2>No room ${c}</h2><p>Check the 4 numbers on ${ME.otherN}’s screen, and make sure ${ME.otherN} made the room first.</p>`,[['Try again',()=>duoJoinPad('')],['Back',duoMenu,'ghost']]);}
-function duoNet(){if(SCREEN!=='duo'&&SCREEN!=='duob')return;netReset();sfx.bad();
- modal(`<div class="big">📶</div><h2>Can’t connect</h2><p>Check that this device is on the internet, then try again.</p>`,[['OK',duoMenu]]);}
-function duoLost(){if(!NET.live||NET.closing)return;NET.closing=true;const st=DU&&DU.st;netReset();
- if(st&&st.phase==='prize')return;toast('📶 Lost the connection to the other player',3000);sfx.bad();setTimeout(()=>{if(['duo','duob'].includes(SCREEN))duoMenu();},400);}
+function duoNet(d){if(SCREEN!=='duo'&&SCREEN!=='duob')return;const why=d&&d.why||'';netReset();sfx.bad();
+ modal(`<div class="big">📶</div><h2>Can’t connect</h2><p>${d&&d.off?'This device is not on the internet.':'Check that both devices are on the internet, then try again.'}</p><p class="dinf">${why}</p>`,[['OK',duoMenu]]);}
+/* the link is gone for good: the other player left, or about a minute of rejoining failed */
+function duoLost(d){const over=DU&&DU.prized;netReset();if(over)return;
+ toast(d&&d.bye?`👋 ${ME.otherN} left the battle`:'📶 Lost the connection to the other player',3000);sfx.bad();setTimeout(()=>{if(['duo','duob','duopick'].includes(SCREEN))duoMenu();},400);}
 
 /* ---------- the game: host holds DU.st and sends it after every change ---------- */
-function duoIn(m){if(m.t==='hi'){DU={me:NET.host?0:1,foe:m,st:null};sfx.good();if(NET.host){DU.st={phase:'pick',turn:0,log:'',fx:null,seq:0,p:[duoP({kid:KID,n:ME.n,col:ME.col,g:ME.g}),duoP(m)]};duoPush();}return;}
+function duoIn(m){if(m.t==='hi'){
+  if(!NET.host){if(DU)DU.foe=m;else{DU={me:1,foe:m,st:null};sfx.good();}return;}
+  if(DU&&DU.st&&DU.st.p[1].kid===m.kid)return netSend({t:'st',st:DU.st}); /* back after a dropped link: carry on */
+  sfx.good();DU={me:0,foe:m,st:{phase:'pick',turn:0,log:'',fx:null,seq:0,p:[duoP({kid:KID,n:ME.n,col:ME.col,g:ME.g}),duoP(m)]}};duoPush();return;}
  if(m.t==='st'){if(NET.host)return;if(!DU)DU={me:1,foe:{},st:null};DU.st=m.st;duoShow();return;}
  if(NET.host&&DU&&DU.st)duoAct(1,m);}
 const duoP=h=>({kid:h.kid,n:h.n,col:h.col,g:!!h.g,team:null,hp:[],ko:[],idx:0,en:0,shook:0});
 function duoPush(){DU.st.seq++;netSend({t:'st',st:DU.st});duoShow();}
-function duoMine(m){if(!DU||!DU.st)return;if(NET.host)duoAct(0,m);else netSend(m);}
+function duoMine(m){if(!DU||!DU.st)return;if(!CQNet.live)return toast('📶 Reconnecting…');if(NET.host)duoAct(0,m);else netSend(m);}
 function duoAct(s,m){const st=DU.st,P=st.p[s],F=st.p[1-s];st.fx=null;
  if(m.t==='team'&&st.phase==='pick'&&!P.team){P.team=m.ids.slice(0,3);P.hp=P.team.map(id=>byId(id).hp);P.ko=[0,0,0];
   if(st.p.every(p=>p.team)){st.phase='shake1';}}
@@ -2079,18 +2210,28 @@ function duoShow(){const st=DU.st;if(!st)return;const me=DU.me,P=st.p[me],F=st.p
  if(phase==='shake1'||phase==='gg')return duoShake(phase,newPhase);
  if(phase==='prize')return duoPrize();
  if(phase==='battle')return duoBattle(newPhase);}
-function duoWait2(t){setScreen('duob',`<div class="hub"><div class="panel" style="text-align:center"><div class="spin">🃏</div><h2 class="h">${t}</h2></div></div>`);}
+function duoWait2(t){setScreen('duob',`<div class="hub duow"><div class="panel" style="text-align:center"><div class="spin">🃏</div><h2 class="h">${t}</h2></div></div>`);}
 function duoPick(){const sel=[],F=DU.st.p[1-DU.me];const mine=Object.keys(S.owned).map(Number).sort((a,b)=>pw(byId(b))-pw(byId(a)));
- setScreen('duopick',`<div class="hub"><div class="panel"><h2 class="h" style="text-align:center">👫 Connected with ${F.n}!</h2><p style="text-align:center;font-weight:700">Pick your 3 best cards (<b id="pc">0</b>/3)</p>
- <div class="pickgrid">${mine.map(id=>`<button class="pickc" data-a="t" data-v="${id}">${cardHTML(byId(id))}</button>`).join('')}</div>
- <div class="row"><button class="btn gold" id="rdy" data-a="go" disabled>✅ Ready!</button><button class="btn ghost" data-a="x">✖ Leave</button></div></div></div>`);
- bindAll({t(id,b){id=+id;const k=sel.indexOf(id);if(k>=0){sel.splice(k,1);b.classList.remove('sel');}else if(sel.length<3){sel.push(id);b.classList.add('sel');}sfx.pop();$('pc').textContent=sel.length;$('rdy').disabled=sel.length!==3;},
-  go:()=>{if(sel.length===3){sfx.good();duoMine({t:'team',ids:sel});if(!NET.host)duoWait2(`✅ Team ready! Waiting for ${F.n} to pick…`);}},x:duoQuit});}
-function duoQuit(){modal(`<h2>Leave the duo battle?</h2>`,[['Leave',()=>{NET.closing=true;duoMenu();}],['Stay',null,'ghost']]);}
+ setScreen('duopick',`<div class="hub duow"><div class="panel duopk"><div class="duoh"><h2 class="h">👫 Connected with ${F.n}!</h2><p>Pick your 3 best cards (<b id="pc">0</b>/3)</p></div>
+ <div class="pickgrid" id="pg"></div>
+ <div class="row"><span class="pgn" id="pgn"><button class="btn ghost" data-a="pv" aria-label="Previous cards">◀</button><b id="pgt"></b><button class="btn ghost" data-a="nx" aria-label="More cards">▶</button></span><button class="btn gold" id="rdy" data-a="go" disabled>✅ Ready!</button><button class="btn ghost" data-a="x">✖ Leave</button></div></div></div>`);
+ /* as many whole cards as fit on this screen, and pages for the rest, so nothing scrolls */
+ const g=$('pg');let pg=0,per=0,cols=0,w=0;
+ function fit(){g.innerHTML='';$('pgn').style.display='';const W=g.clientWidth,H=main.clientHeight-main.firstElementChild.offsetHeight-14;let best=0;
+  for(let rows=1;rows<5;rows++){const cw=Math.floor(Math.min(170,(H-(rows-1)*8)/rows/1.4,(W-16)/3)),n=Math.floor((W+8)/(cw+8));if(rows>1&&cw<92)break;if(n*rows>best){best=n*rows;per=best;cols=n;w=cw;}}
+  if(mine.length<=per)$('pgn').style.display='none';pg=Math.min(pg,Math.ceil(mine.length/per)-1);draw();}
+ function draw(){g.style.gridTemplateColumns=`repeat(${cols},${w}px)`;g.innerHTML=mine.slice(pg*per,pg*per+per).map(id=>`<button class="pickc ${sel.includes(id)?'sel':''}" data-a="t" data-v="${id}">${cardHTML(byId(id))}</button>`).join('');
+  $('pgt').textContent=`${pg+1}/${Math.ceil(mine.length/per)}`;bind();}
+ const turn=d=>{const n=Math.ceil(mine.length/per);pg=(pg+d+n)%n;sfx.pop();draw();};
+ const onSize=()=>{if(!g.isConnected)return removeEventListener('resize',onSize);fit();};addEventListener('resize',onSize);
+ const bind=()=>bindAll({pv:()=>turn(-1),nx:()=>turn(1),t(id,b){id=+id;const k=sel.indexOf(id);if(k>=0){sel.splice(k,1);b.classList.remove('sel');}else if(sel.length<3){sel.push(id);b.classList.add('sel');}sfx.pop();$('pc').textContent=sel.length;$('rdy').disabled=sel.length!==3;},
+  go:()=>{if(sel.length===3&&!CQNet.live)return toast('📶 Reconnecting…');if(sel.length===3){sfx.good();duoMine({t:'team',ids:sel});if(!NET.host)duoWait2(`✅ Team ready! Waiting for ${F.n} to pick…`);}},x:duoQuit});
+ fit();}
+function duoQuit(){modal(`<h2>Leave the duo battle?</h2>`,[['Leave',()=>duoMenu()],['Stay',null,'ghost']]);}
 function duoShake(phase,fresh){const st=DU.st,P=st.p[DU.me],F=st.p[1-DU.me],end=phase==='gg',won=st.win===DU.me;
  if(fresh&&end){if(won){sfx.win();confetti();}else sfx.good();setTimeout(()=>shout('Good game!'),500);}
  const av=p=>p.kid===KID?MEAV:(p.g?NORA:LUCAS);
- setScreen('duob',`<div class="hub"><div class="panel hshake" style="text-align:center">
+ setScreen('duob',`<div class="hub duow"><div class="panel hshake" style="text-align:center">
  ${end?`<div class="gg">Good game! <div class="ggz">${zh([['好','ㄏㄠˇ'],['比','ㄅㄧˇ'],['賽','ㄙㄞˋ']])}</div></div><p style="font-weight:800;font-size:1.15rem">${won?`🏆 You won! Great battle, ${P.n}!`:`${F.n} won this time. Great try, ${P.n}!`}</p>`:`<h2 class="h">Before you battle…</h2>`}
  <div class="hands"><div class="hav">${av(P)}<b>${P.n}</b>${P.shook?'<span class="ok">✅</span>':''}</div><div class="hs ${P.shook&&F.shook?'done':''}">🤝</div><div class="hav">${av(F)}<b>${F.n}</b>${F.shook?'<span class="ok">✅</span>':''}</div></div>
  <p style="font-size:1.2rem;font-weight:800">${end?`Shake hands with ${F.n} and say <b>“Good game!”</b>`:`Shake hands with ${F.n}! 🤝`}</p>
@@ -2098,13 +2239,13 @@ function duoShake(phase,fresh){const st=DU.st,P=st.p[DU.me],F=st.p[1-DU.me],end=
  bindAll({sh:()=>{sfx.good();duoMine({t:'shake'});}});}
 function duoPrize(){if(DU.prized)return;DU.prized=true;const st=DU.st,won=st.win===DU.me,F=st.p[1-DU.me];
  S.duo=S.duo||{games:0,wins:0};S.duo.games++;if(won){S.duo.wins++;S.wins=(S.wins||0)+1;}save();
- NET.closing=true;setTimeout(netReset,1500);
+ duoAgain(false);NET.end=setTimeout(netReset,NET.host?20000:1500); /* the room maker waits, in case the other device still has to hear the result */
  const c=prizeCard([['rare',5],['holo',4],['legend',1]]);
  bigReveal(c,'🎁 Mystery card!',`For a great duo battle with ${F.n}!`,()=>hub());}
 function duoBattle(fresh){const st=DU.st,me=DU.me,P=st.p[me],F=st.p[1-me],my=st.turn===me,c=byId(P.team[P.idx]),foe=byId(F.team[F.idx]);
  const side=(p,cd,isMe)=>`<div class="dside ${isMe?'me':'op'} ${st.turn===(isMe?me:1-me)?'turn':''}"><div class="dwho"><b style="color:${p.col}">${p.n}</b> ${p.team.map((id,i)=>`<i class="dd ${p.ko[i]?'ko':i===p.idx?'on':''}" style="--c:${T[byId(id).type].c}">${p.ko[i]?'✖':''}</i>`).join('')} <span class="den">⚡${p.en}</span></div>
   <div class="dcard" id="dc-${isMe?'me':'op'}">${cardHTML(cd)}</div><div class="hpb"><i style="width:${p.hp[p.idx]/cd.hp*100}%"></i></div><b>${p.hp[p.idx]}/${cd.hp}</b></div>`;
- setScreen('duob',`<div class="dbat">${side(F,foe,false)}<div class="dmid"><div class="dlog">${st.log||''}</div><div class="dturn">${my?`🟢 <b>Your turn, ${P.n}!</b>`:`⏳ ${F.n}’s turn…`}</div>
+ setScreen('duob',`<div class="dbat duow">${side(F,foe,false)}<div class="dmid"><div class="dlog">${st.log||''}</div><div class="dturn">${my?`🟢 <b>Your turn, ${P.n}!</b>`:`⏳ ${F.n}’s turn…`}</div>
  <div class="dctrl"><button class="btn gold" data-a="draw" ${!my||st.drew?'disabled':''}>⚡ Draw energy</button>
  ${c.atk.map((a,i)=>`<button class="btn" data-a="atk" data-v="${i}" ${!my||!st.drew||P.en<a.c?'disabled':''}>${'⚡'.repeat(a.c)} ${a.n} · ${a.d}${WEAK[foe.type]===c.type?' ×2':''}</button>`).join('')}
  ${P.ko.filter(k=>!k).length>1?`<button class="btn ghost" data-a="sw" ${!my||st.sw||P.en<retreatCost(c)?'disabled':''}>🔄 Switch ${'⚡'.repeat(retreatCost(c))}</button>`:''}
@@ -2121,12 +2262,12 @@ function duoBattle(fresh){const st=DU.st,me=DU.me,P=st.p[me],F=st.p[1-me],my=st.
   setTimeout(()=>{FX.emit(x,y,fx.type,fx.weak?40:24,{speed:7});if(fx.weak)FX.flash('#fff');boom();if(tgt){tgt.classList.add('hit');const d=document.createElement('div');d.className='dmgf';d.textContent='-'+fx.dmg+(fx.weak?' ×2!':'');tgt.appendChild(d);}
    if(fx.ko){setTimeout(()=>{FX.ring(x,y,'#ff6b6b',120);sfx.bad();},300);}},250);}}
 /* leaving the duo screens (Home, back) closes the connection; the other player sees "lost connection" */
-function duoLeaveCheck(n){if(!['duo','duob','duopick'].includes(n)&&(NET.ws||NET.pc)&&!(DU&&DU.prized)){NET.closing=true;netReset();}}
+function duoLeaveCheck(n){if(!['duo','duob','duopick'].includes(n)&&(NET.host||NET.code)&&!(DU&&DU.prized)){DU=null;netReset();}}
 try{document.title=ME.title;document.documentElement.style.setProperty('--lucas',ME.col);const tl=document.querySelector('.top .ttl');if(tl)tl.textContent='🃏 '+ME.title;const bk=document.querySelector('.top a');if(bk)bk.href='../../#'+KID;}catch(e){}
 /* ---------- start (keep this file last) ---------- */
 hud();title();
 
 </script><script src="../../tracker.js" data-game="card-quest"></script><!-- version badge: bump data-v on every update -->
-<div id="kaVer" data-v="1.2" data-d="2026-11-26" style="position:fixed;left:8px;bottom:6px;z-index:2147483000;pointer-events:none;font:700 11px/1.2 system-ui,sans-serif;color:#000;opacity:.7;background:#fffc;padding:3px 8px;font-size:12px;border-radius:999px">v1.2 · 2026-11-26</div>
+<div id="kaVer" data-v="1.3" data-d="2026-12-26" style="position:fixed;left:8px;bottom:6px;z-index:2147483000;pointer-events:none;font:700 11px/1.2 system-ui,sans-serif;color:#000;opacity:.7;background:#fffc;padding:3px 8px;font-size:12px;border-radius:999px">v1.3 · 2026-12-26</div>
 <script>(function(){var e=document.getElementById('kaVer');function go(){setTimeout(function(){if(e)e.style.display='none';},400);removeEventListener('pointerdown',go,true);}addEventListener('pointerdown',go,true);})();</script>
 </body></html>

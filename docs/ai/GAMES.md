@@ -7,8 +7,8 @@ Regenerate with `python3 tools/gen-game-registry.py`. Profiles: nora, lucas, mil
 | Animal Safari Detective | `games/animal-safari/` | tester | v1.6 (2026-11-27) | src/ + build.py (edit src/, then rebuild) |
 | Time Expert | `games/calendar-quest/` | nora, lucas, milo | v1.4 (2026-11-28) | src/ + build.py (edit src/, then rebuild) |
 | Card Pack Opener | `games/card-pack/` | nora, lucas, milo, tester | v1.7 (2026-12-04) | single file |
-| Lucas's Card Quest | `games/card-quest/` | lucas | v1.2 (2026-11-26) | src/ + build.py (edit src/, then rebuild) |
-| Nora's Card Shop | `games/card-quest/` | nora | v1.2 (2026-11-26) | src/ + build.py (edit src/, then rebuild) |
+| Lucas's Card Quest | `games/card-quest/` | lucas | v1.3 (2026-12-26) | src/ + build.py (edit src/, then rebuild) |
+| Nora's Card Shop | `games/card-quest/` | nora | v1.3 (2026-12-26) | src/ + build.py (edit src/, then rebuild) |
 | Dragon Heart Quest | `games/dragon-heart/` | nora, lucas, milo | v1.2 (2026-11-25) | single file |
 | Family Zoo | `games/family-zoo/` | nora, milo | v1.4 (2026-12-03) | src/ + build.py (edit src/, then rebuild) |
 | Milo's Animal Workshop | `games/lab/animal-workshop/` | tester | v2.2 (2026-12-22) | single file |
@@ -52,4 +52,4 @@ Regenerate with `python3 tools/gen-game-registry.py`. Profiles: nora, lucas, mil
 | Doodle Dash | external: https://aronliu21-arch.github.io/drawing-game-/ | nora, lucas | - | separate repo |
 | Math Quest | external: https://aronliu21-arch.github.io/math-quest/ | nora, lucas, milo | - | separate repo |
 
-Arcade menu version: v2.2 (2026-12-26)
+Arcade menu version: v2.3 (2026-12-26)

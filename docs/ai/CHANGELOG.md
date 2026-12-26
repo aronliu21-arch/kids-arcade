@@ -3,6 +3,12 @@
 Format: `YYYY-MM-DD | AI | game (folder) | version | what changed | tested how`
 Entries before 2026-12-08 are a rough reconstruction from Claude chat summaries; the current versions are in GAMES.md and the exact history is in `git log`.
 
+## 2026-12-26 · Card Quest v1.3 · Arcade menu v2.3 · Claude
+- Duo battle joining: it sent 0.peerjs.com the same message format that made that service hang up on real iPads in the forest game. It now uses the forest game's joiner (`src/js/28b-duo-net.js`, a copy of `games/lab/capy-forest/net.js` with its own room names): three public MQTT brokers and PeerJS at once, encrypted, one letter per service on screen.
+- A dropped link no longer ends the battle: both devices rejoin by themselves for about a minute and carry on from the same move.
+- No scrolling on the duo screens at all four sizes; the card picker has pages.
+- Headless with local stand-ins (`tools/card-quest-test/`): old version fails to join on a strict PeerJS, new one plays full battles to the prize direct, by PeerJS, relayed, and with the link cut mid-battle; leaving and no-internet messages; no page errors. Not tested: the real services, two real iPads, touch, sound.
+
 ## 2026-12-26 · Capybara Blossom Forest v1.13 · Arcade menu v2.2 · Claude
 - Accidental zoom: a touch whose end was lost stayed in the list, so every later one-finger drag zoomed the camera. Fixed. A resting palm no longer counts as a pinch. Page zoom (pinch, double tap) is blocked.
 - 縮小 Zoom out button appears only while zoomed in (camera, View button or page zoom). If Safari keeps the page zoomed, the game shrinks itself to fit the visible part.

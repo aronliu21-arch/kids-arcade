@@ -294,3 +294,4 @@ Append one line per request: `date | AI | game | request | outcome/version`. Dat
 | 2026-12-26 | Claude | Capybara Blossom Forest | It zooms in by accident and is hard to zoom out: add a way back | Built v1.13 |
 | 2026-12-26 | Claude | Capybara Blossom Forest | Show 10 buttons instead of 6 | Built v1.13 |
 | 2026-12-26 | Claude | Dino Zhuyin Eggs | Not smooth: many weird delays and pauses; test play it | Built v1.3 |
+| 2026-12-26 | Claude | Card Quest | Fix joining in the two-player duo battle, same way as the forest game | Built v1.3 |
