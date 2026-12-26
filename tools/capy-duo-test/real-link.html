@@ -1,0 +1,18 @@
+<!DOCTYPE html><html lang="en"><meta charset="utf-8"><title>Capybara link check</title>
+<body><h1>Capybara link check</h1><p>Two players in one page, over the real public relay. Runs by itself, no game data.</p><ol id="log"></ol><h2 id="end">running</h2>
+<script>
+/* loads net.js twice with separate windows, so host and guest meet through the real internet services */
+(function(){var t0=Date.now(),q=new URLSearchParams(location.search),N=+(q.get("n")||4);
+function log(s){var l=document.createElement("li");l.textContent=((Date.now()-t0)/1000).toFixed(1)+"s "+s;document.getElementById("log").appendChild(l)}
+var W=window.WebSocket;function Spy(who){return function(u){var s=new W(u);s.addEventListener("open",function(){log(who+" socket open")});s.addEventListener("error",function(){log(who+" socket ERROR")});s.addEventListener("close",function(e){log(who+" socket closed "+e.code+" "+e.reason)});s.addEventListener("message",function(e){var m={};try{m=JSON.parse(e.data)}catch(x){}log(who+" got "+m.type+(m.type==="ERROR"?" "+e.data.slice(0,200):""))});return s}}
+var P0=window.RTCPeerConnection;function PSpy(who){return function(c){var p=new P0(c);p.addEventListener("iceconnectionstatechange",function(){log(who+" ice "+p.iceConnectionState)});p.addEventListener("icecandidate",function(e){if(e.candidate)log(who+" candidate "+(e.candidate.type||"?"))});return p}}
+fetch("../../games/lab/capy-forest/net.js",{cache:"no-store"}).then(function(r){return r.text()}).then(function(src){
+ function make(who){var w={__duoRelay:q.has("relay"),console:console};new Function("window","WebSocket","RTCPeerConnection","addEventListener",src)(w,Spy(who),PSpy(who),function(){});return w.CapyNet}
+ var good=0,k=0;function round(){if(k++>=N){document.getElementById("end").textContent="DONE "+good+" of "+N+" joined";return}
+  var A=make("host"+k),B=make("guest"+k),over=false,start=Date.now();
+  function fin(ok,why){if(over)return;over=true;if(ok)good++;log("ROUND "+k+(ok?" JOINED in "+(Date.now()-start)+" ms, ":" FAILED ")+why);B.leave();setTimeout(function(){A.leave();setTimeout(round,600)},500)}
+  A.on=function(e,d){if(e==="msg"&&d.hi)A.send({back:1});else if(e!=="msg")log("host says "+e+" "+JSON.stringify(d||""));if(e==="room")B.join(d);if(e==="net")fin(false,"host net")};
+  B.on=function(e,d){if(e==="msg"&&d.back)fin(true,B.relay?"through the relay":"direct");else if(e!=="msg")log("guest says "+e+" "+JSON.stringify(d||""));if(e==="live")B.send({hi:1});if(e==="net"||e==="noroom")fin(false,"guest "+e)};
+  A.host();setTimeout(function(){fin(false,"nothing after 25 s")},25000)}
+ round()})})();
+</script></body></html>
