@@ -3,6 +3,12 @@
 Format: `YYYY-MM-DD | AI | game (folder) | version | what changed | tested how`
 Entries before 2026-12-08 are a rough reconstruction from Claude chat summaries; the current versions are in GAMES.md and the exact history is in `git log`.
 
+## 2026-12-26 · Capybara Blossom Forest v1.18 · Arcade menu v2.9 · Claude
+- 一起尋寶 Treasure hunt, for two: one tablet has the map with X marks, the other has picture clues (tap one to hear it). Both must stand on the X to dig. Two wrong digs, then the right spot lights up. The chest gives a treasure from the treasure book to both, plus treehouse materials. Roles swap each time; clues get harder after 2 and 5 hunts.
+- 秘密洞穴 Secret cave at (-14, -14), on the map: both stand on the two stones to open it. Three doors inside: one sees the colors and the other steps on them, jump at the same time three times, hold the plate for each other. Then a chest.
+- All of it is in games/lab/capy-forest/quest.js, through window.CapyForest.
+- tools/capy-quest-test (hunt.js, cave.js, look.js) with two simulated players: whole hunt, whole cave direct and relayed, 1200 generated puzzles each with exactly one answer. Layout at four sizes. together.py, baby.py and gifts.py still pass. Not tested: two real iPads, real touch, sound.
+
 ## 2026-12-26 · Capybara Blossom Forest v1.17 · Arcade menu v2.8 · Claude
 - 藏禮物 Hide a gift, a button on the map card: pick one of eight presents, carry it on the head, hide it anywhere in the forest. The other child is told, sees a 🎁 roughly on the map, and opens it by walking up to it, the same day or another day. The one who hid it hears when it was found. Three can wait at a time.
 - Four presents are hats to keep and wear (the friend sees them too); the others are treats and treehouse materials.
