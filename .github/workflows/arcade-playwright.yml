@@ -12,17 +12,53 @@ on:
       - main
       - 'qa/**'
     paths:
-      - 'tools/playwright/request.json'
-      - 'tools/playwright/run.cjs'
+      - 'games/**'
+      - 'tools/playwright/**'
       - '.github/workflows/arcade-playwright.yml'
 
 permissions:
   contents: read
 
 jobs:
+  pick:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    outputs:
+      games: ${{ steps.pick.outputs.games }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+          filter: blob:none
+          sparse-checkout: tools/playwright
+      - id: pick
+        name: Choose the changed or requested games
+        env:
+          EVENT: ${{ github.event_name }}
+          REF: ${{ github.ref }}
+          BEFORE: ${{ github.event.before }}
+          INPUT_GAME: ${{ inputs.game }}
+          TREE_LIST: ${{ runner.temp }}/tree.txt
+        run: |
+          git ls-tree -r --name-only HEAD > "$TREE_LIST"
+          : > "$RUNNER_TEMP/changed.txt"
+          if [ "$REF" = refs/heads/main ] && [ "$EVENT" = push ]; then
+            git fetch --quiet --depth=1 --filter=blob:none origin "$BEFORE"
+            git diff --name-only --no-renames "$BEFORE" HEAD > "$RUNNER_TEMP/changed.txt"
+          fi
+          node tools/playwright/pick.cjs < "$RUNNER_TEMP/changed.txt"
+
   playtest:
+    needs: pick
+    if: needs.pick.outputs.games != '[]'
+    name: ${{ matrix.game }} (${{ matrix.browser }})
     runs-on: ubuntu-24.04
     timeout-minutes: 15
+    strategy:
+      fail-fast: false
+      matrix:
+        game: ${{ fromJSON(needs.pick.outputs.games) }}
+        browser: [chromium, webkit]
     steps:
       - uses: actions/checkout@v4
         with:
@@ -30,10 +66,12 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: '22'
-      - name: Install pinned Playwright and Chromium
+      - name: Install pinned Playwright and browser
+        env:
+          QA_BROWSER: ${{ matrix.browser }}
         run: |
           npm install --prefix "$RUNNER_TEMP/arcade-qa" --no-save --no-package-lock playwright@1.57.0
-          "$RUNNER_TEMP/arcade-qa/node_modules/.bin/playwright" install --with-deps chromium
+          "$RUNNER_TEMP/arcade-qa/node_modules/.bin/playwright" install --with-deps "$QA_BROWSER"
       - name: Serve exact checked-out revision
         run: |
           mkdir -p "$RUNNER_TEMP/qa-web"
@@ -46,17 +84,19 @@ jobs:
           exit 1
       - name: Run isolated tester playtest
         env:
-          INPUT_GAME: ${{ inputs.game }}
+          INPUT_GAME: ${{ matrix.game }}
+          QA_BROWSER: ${{ matrix.browser }}
           NODE_PATH: ${{ runner.temp }}/arcade-qa/node_modules
         run: node tools/playwright/run.cjs
       - name: Publish report
         if: always()
+        env:
+          GAME: ${{ matrix.game }}
         run: |
           if [ -f qa-results/report.md ]; then cat qa-results/report.md >> "$GITHUB_STEP_SUMMARY"; fi
+          echo "SLUG=${GAME//\//-}" >> "$GITHUB_ENV"
       - uses: actions/upload-artifact@v4
         if: always()
         with:
-          name: arcade-playwright-report
+          name: arcade-playwright-report-${{ env.SLUG }}-${{ matrix.browser }}
           path: qa-results/
-          if-no-files-found: warn
-          retention-days: 14

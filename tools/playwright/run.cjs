@@ -1,7 +1,10 @@
 'use strict';
 const fs = require('node:fs');
 const path = require('node:path');
-const {chromium} = require('playwright');
+const playwright = require('playwright');
+// chromium = Chrome's engine; webkit = the engine family Safari uses (Linux build, not a real iPad).
+const engine = (process.env.QA_BROWSER || 'chromium').trim();
+if (!['chromium','webkit'].includes(engine)) throw Error('QA_BROWSER must be chromium or webkit');
 
 const out = path.resolve('qa-results');
 fs.mkdirSync(out, {recursive:true});
@@ -10,6 +13,7 @@ let target = '';
 const sizes = [
   {name:'MacBook',width:1280,height:800,touch:false},
   {name:'iPad landscape',width:1180,height:820,touch:true},
+  {name:'iPad portrait',width:820,height:1180,touch:true},
   {name:'iPhone portrait',width:393,height:660,touch:true},
   {name:'iPhone landscape',width:750,height:340,touch:true},
 ];
@@ -31,7 +35,8 @@ async function layout(page,device,stage) {
   await capture(page,device,stage);
 }
 async function gesture(page,ctx,touch,points) {
-  if(touch) {
+  // Real touch drags need Chromium's CDP. WebKit cannot inject them, so its drags are mouse-driven.
+  if(touch&&engine==='chromium') {
     const cdp=await ctx.newCDPSession(page);
     const point=p=>[{x:Math.round(p[0]),y:Math.round(p[1]),id:1}];
     try {
@@ -61,7 +66,7 @@ async function dino(page,ctx,d) {
   const [x,y]=center(before), dx=Math.min(55,d.width*.18);
   await gesture(page,ctx,d.touch,[[x,y],[x+dx/2,y],[x+dx,y]]);
   const after=await dinosaur.boundingBox();
-  check(name,'Intro drag moves dinosaur',after&&Math.abs(after.x-before.x)>10,'Actual '+(d.touch?'touch':'mouse')+' drag');
+  check(name,'Intro drag moves dinosaur',after&&Math.abs(after.x-before.x)>10,'Actual '+(d.touch&&engine==='chromium'?'touch':'mouse')+' drag');
   await layout(page,name,'intro');
   const hear=page.locator('.intro-hear');
   await click(hear); await click(hear); await click(hear);
@@ -128,7 +133,7 @@ async function run() {
   target=(process.env.INPUT_GAME||req.game||'').trim().replace(/\/$/,'');
   assert(/^games\/(?:lab\/)?[a-z0-9][a-z0-9-]*$/.test(target),'Invalid game folder');
   assert(fs.existsSync(path.join(target,'index.html')),'Game index.html not found');
-  const browser=await chromium.launch({headless:true});
+  const browser=await playwright[engine].launch({headless:true});
   try {
     for(const d of sizes) {
       const ctx=await browser.newContext({viewport:{width:d.width,height:d.height},hasTouch:d.touch,isMobile:d.touch,deviceScaleFactor:1,serviceWorkers:'block',locale:'zh-TW'});
@@ -166,9 +171,9 @@ async function run() {
 function report() {
   const escape=s=>String(s).replace(/\|/g,'\\|');
   const tally=Object.fromEntries(['PASS','FAIL','SKIP','INFO'].map(x=>[x,rows.filter(r=>r.status===x).length]));
-  const md=['# Arcade Playwright QA','Target: '+target,'Revision: '+(process.env.GITHUB_SHA||'local'),'Results: '+Object.entries(tally).map(([k,v])=>v+' '+k).join(', '),'','| Device | Check | Result | Detail |','|---|---|---|---|',...rows.map(r=>'| '+[r.device,r.test,r.status,r.detail].map(escape).join(' | ')+' |'),'','Scope: Chromium emulated viewports and touch, isolated tester data, local exact commit. Not physical iOS/Safari, audio listening, microphone or actual offline caching. Generic games receive smoke and available hook checks, not a full campaign. Game-specific scenarios report their exact steps.'];
+  const md=['# Arcade Playwright QA','Target: '+target,'Browser engine: '+engine,'Revision: '+(process.env.GITHUB_SHA||'local'),'Results: '+Object.entries(tally).map(([k,v])=>v+' '+k).join(', '),'','| Device | Check | Result | Detail |','|---|---|---|---|',...rows.map(r=>'| '+[r.device,r.test,r.status,r.detail].map(escape).join(' | ')+' |'),'','Scope: '+(engine==='webkit'?'WebKit (Safari engine family, Linux build) at emulated sizes; taps are touch, drags are mouse-driven':'Chromium emulated viewports and touch')+', isolated tester data, local exact commit. Not physical iOS/Safari, audio listening, microphone or actual offline caching. Generic games receive smoke and available hook checks, not a full campaign. Game-specific scenarios report their exact steps.'];
   fs.writeFileSync(path.join(out,'report.md'),md.join('\n')+'\n');
-  fs.writeFileSync(path.join(out,'report.json'),JSON.stringify({target,revision:process.env.GITHUB_SHA||null,tally,rows},null,2));
+  fs.writeFileSync(path.join(out,'report.json'),JSON.stringify({target,engine,revision:process.env.GITHUB_SHA||null,tally,rows},null,2));
   console.log(md.join('\n'));
   if(tally.FAIL)process.exitCode=1;
 }
