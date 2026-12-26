@@ -231,6 +231,7 @@ Add a dated line under the right game when the user decides something. Do not fi
 - (2026-12-26) Claude's choice: the treehouse belongs to both children, also when only one plays. Each tablet has a copy, and joining combines them.
 - (2026-12-26) Claude's choice: the baby never gets sick or sad when a day is missed; it only waits. It stops growing after ten days of care.
 - (2026-12-26) Claude's choice: gifts are hidden from a button on the map card, and the map shows only roughly where one is.
+- (2026-12-26) Claude's choice: in the night market only the server sees the orders, so the two have to talk; there is no clock. The photo album stays on each device and is not shared online.
 
 ## Nora's Magic Town (`games/lab/magic-town/`, Tester)
 - 2026-12-24: buying asks a change-making question; free coin loops get limits; places should do something visible; people should look closer to the paper-cutout art.

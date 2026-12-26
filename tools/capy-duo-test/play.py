@@ -1,25 +1,26 @@
-"""Plays all five mini-games with two real copies of duo.js talking to each other, muted.
-   python3 -m http.server 8765  (repo root), then: python3 tools/capy-duo-test/play.py [mac ipad up side] [rps face dance ttt chase]
+"""Plays every mini-game with two real copies of duo.js talking to each other, muted.
+   python3 -m http.server 8765  (repo root), then: python3 tools/capy-duo-test/play.py [mac ipad up side] [rps face dance ttt chase market photo]
    Both players run side by side in one page, because browsers slow down a hidden tab."""
 import sys,os
 from playwright.sync_api import sync_playwright
 SZ={"mac":(1280,800),"ipad":(1180,820),"up":(393,660),"side":(750,340)}
 OUT=os.environ.get("OUT","/tmp/duo");os.makedirs(OUT,exist_ok=True)
-FIT="""()=>{const r=[],W=innerWidth,H=innerHeight;if(document.documentElement.scrollHeight>H+1)r.push('page scroll');const vis=e=>{const b=e.getBoundingClientRect();return b.width&&getComputedStyle(e).visibility!='hidden'&&getComputedStyle(e).opacity!=0};
-const all=[...document.querySelectorAll('#duo button,#duMsg,.duTag,#lane,#brd')].filter(vis);all.forEach(e=>{const b=e.getBoundingClientRect(),n=(e.id||e.className)+' '+e.innerText.replace(/\\s+/g,'').slice(0,14);
+FIT="""()=>{const r=[],W=innerWidth,H=innerHeight;if(document.documentElement.scrollHeight>H+1)r.push('page scroll');const alb=document.getElementById('duAlb'),vis=e=>{if(alb&&!alb.contains(e))return false;const b=e.getBoundingClientRect();return b.width&&getComputedStyle(e).visibility!='hidden'&&getComputedStyle(e).opacity!=0};
+const all=[...document.querySelectorAll('#duo button,#duMsg,.duTag,#lane,#brd,#tray,#duAlb button,#duAlb img')].filter(vis);all.forEach(e=>{const b=e.getBoundingClientRect(),n=(e.id||e.className)+' '+e.innerText.replace(/\\s+/g,'').slice(0,14);
 if(b.left<-1||b.top<-1||b.right>W+1||b.bottom>H+1)r.push('off '+n);if(e.tagName=='BUTTON'){if(b.width<47.5||b.height<47.5)r.push('small '+n);if(e.scrollWidth>e.clientWidth+2||e.scrollHeight>e.clientHeight+2)r.push('overflow '+n)}});
-const top=[...document.querySelectorAll('#duTop>*')].filter(vis),pan=[...document.querySelectorAll('#duPan>*')].filter(vis),tg=[...document.querySelectorAll('body>#duo>.duTag')].filter(vis);
+const top=[...document.querySelectorAll('#duTop>*')].filter(vis),pan=[...document.querySelectorAll('#duPan>*')].filter(vis),tg=[...document.querySelectorAll('body>#duo>.duTag,body>#duo>.duBub')].filter(vis);
 const hit=(a,b)=>{a=a.getBoundingClientRect();b=b.getBoundingClientRect();return a.left<b.right-1&&b.left<a.right-1&&a.top<b.bottom-1&&b.top<a.bottom-1};
-top.forEach((a,i)=>{top.slice(i+1).concat(pan,tg).forEach(b=>{if(hit(a,b))r.push('overlap '+(a.id||'')+'/'+(b.id||b.className))})});tg.forEach(a=>pan.forEach(b=>{if(hit(a,b))r.push('overlap tag/'+(b.id||b.className))}));if(tg.length==2&&hit(tg[0],tg[1]))r.push('overlap tags');return r}"""
+top.forEach((a,i)=>{top.slice(i+1).concat(pan,tg).forEach(b=>{if(hit(a,b))r.push('overlap '+(a.id||'')+'/'+(b.id||b.className))})});tg.forEach(a=>pan.forEach(b=>{if(hit(a,b))r.push('overlap tag/'+(b.id||b.className))}));tg.forEach((a,i)=>tg.slice(i+1).forEach(b=>{if(hit(a,b))r.push('overlap tags')}));return r}"""
 bad=0
+PICS=int(os.environ.get("PICS","5")) # fewer pictures for a quick run
 def main():
   global bad
   with sync_playwright() as p:
     b=p.chromium.launch(executable_path="/opt/pw-browsers/chromium",args=["--use-gl=swiftshader","--enable-unsafe-swiftshader","--mute-audio"])
-    games=[a for a in sys.argv[1:] if a not in SZ] or ["rps","face","dance","ttt","chase"]
+    games=[a for a in sys.argv[1:] if a not in SZ] or ["rps","face","dance","ttt","chase","market","photo"]
     for n in ([a for a in sys.argv[1:] if a in SZ] or SZ):
-      w,h=SZ[n];c=b.new_context(viewport={"width":w*2,"height":h},has_touch=n!="mac");er=[];P=[]
-      top=c.new_page();top.on("pageerror",lambda e:er.append(str(e)[:300]));top.goto("http://localhost:8765/tools/capy-duo-test/harness.html?blank=1")
+      w,h=SZ[n];ctx=b.new_context(viewport={"width":w*2,"height":h},has_touch=n!="mac");er=[];P=[]
+      top=ctx.new_page();top.on("pageerror",lambda e:er.append(str(e)[:300]));top.goto("http://localhost:8765/tools/capy-duo-test/harness.html?blank=1")
       top.evaluate("([w,h])=>{document.body.innerHTML=[0,1].map(m=>`<iframe name=p${m} src='harness.html?me=${m}&relay=" + os.environ.get("RELAY","") + "' style='position:fixed;border:0;top:0;left:${m*w}px;width:${w}px;height:${h}px'></iframe>`).join('')}",[w,h])
       for me in(0,1):top.wait_for_function("m=>frames[m]&&frames[m].CapyDuo&&frames[m].document.readyState=='complete'",arg=me);P.append(top.frame(name=f"p{me}"))
       A,B=P;S=lambda g:g.evaluate("CapyDuo.__test.state()")
@@ -127,8 +128,51 @@ def main():
         for g in P:wait(g,ended,60000)
         expect([g.evaluate("balls")-b for g,b in zip(P,b0)]==[8,8],"both win a bag of 地瓜球");A.wait_for_timeout(2300);chk("chase-end")
         for g in P:g.evaluate("clearInterval(window.bot)")
+      if "market" in games:
+        b0=[g.evaluate("balls") for g in P];begin(5);wait(A,"!!document.querySelector('#tray')");A.wait_for_timeout(1500);chk("market")
+        I=lambda g:g.evaluate("(()=>{const i=CapyDuo.__test.play().info();return {cook:i.cook,slot:i.slot,tray:i.tray,served:i.served,half:i.half}})()")
+        bubs=lambda g:g.evaluate("[...document.querySelectorAll('.duBub')].map(e=>e.innerText.trim())");seen=[]
+        for k in range(6):
+          for g in P:wait(g,f"(()=>{{const i=CapyDuo.__test.play().info();return i.served=={k}&&i.half=={k//3}&&i.slot.some(Boolean)&&!!document.querySelector('#tray')}})()")
+          A.wait_for_timeout(300);c,v=(A,B) if I(A)["cook"] else (B,A);seen.append(c is A)
+          if k==0:
+            expect(I(A)["slot"]==I(B)["slot"],"both tablets have the same customers");expect(all(t=="?" for t in bubs(c)) and all("?" not in t for t in bubs(v)),"only the server sees the orders")
+            click(v,"#mkT");c.wait_for_timeout(300);expect(all("?" not in t for t in bubs(c)),"show the cook works")
+          s=next(i for i,o in enumerate(I(v)["slot"]) if o);o=I(v)["slot"][s]
+          if k==1: # a wrong tray first, sent back and fixed
+            click(c,".mk:nth-child(1)" if o["b"]!=1 or o["c"] else ".mk:nth-child(2)");wait(c,"!document.querySelector('#mkR').disabled");click(c,"#mkR");wait(v,"CapyDuo.__test.play().info().tray.r==1");click(v,f"#duo>.duBub:nth-of-type({s+1})");v.wait_for_timeout(200);chk("market-wrong")
+            expect(I(v)["served"]==1 and "Not what" in S(c)["msg"],"a wrong order is refused, nothing lost");click(v,"#mkB");wait(c,"CapyDuo.__test.play().info().tray.r==0");click(c,"#mkC")
+          for _ in range(o["b"]):click(c,".mk:nth-child(1)")
+          if o["c"]:click(c,f".mk:nth-child({o['c']+1})")
+          if k==3:chk("market-both")
+          wait(c,"!document.querySelector('#mkR').disabled");click(c,"#mkR");wait(v,"CapyDuo.__test.play().info().tray.r==1");click(v,f"#duo>.duBub:nth-of-type({s+1})");c.wait_for_timeout(250)
+          if k==2:chk("market-served")
+        expect(seen==[seen[0]]*3+[not seen[0]]*3,"they swap jobs after three customers")
+        for g in P:wait(g,ended)
+        expect([g.evaluate("balls")-b for g,b in zip(P,b0)]==[8,8],"both win a bag of 地瓜球");expect(not A.evaluate("document.querySelectorAll('.duBub').length"),"the stall is cleared away");A.wait_for_timeout(1500);chk("market-end")
+        click(A,"#duX");wait(B,"!CapyDuo.isOpen()")
+      if "photo" in games:
+        begin(6);wait(A,"!!document.querySelector('#phS')");chk("photo")
+        pick=lambda g,t,o:(click(g,f".tb:nth-child({t})"),click(g,f".op:nth-child({o})"))
+        for k,(a,z,bg) in enumerate([((8,2,2),(2,3,3),4),((5,4,8),(5,2,4),5),((7,3,6),(4,6,5),3),((3,5,7),(1,7,2),2),((1,2,2),(6,8,1),6)][:PICS]):
+          for t in(1,2,3):pick(A,t,a[t-1]);pick(B,t,z[t-1])
+          pick(B if k%2 else A,4,bg);A.wait_for_timeout(700);chk(f"photo-{k}")
+          for g in P:g.evaluate("fast=0")
+          click(A if k%2 else B,"#phS");A.wait_for_timeout(400)
+          if k==0:chk("photo-count")
+          for g in P:g.evaluate("fast=0")
+          for g in P:wait(g,f"CapyDuo.__test.play().info().shots=={k+1}")
+          if k==0:A.wait_for_timeout(700);chk("photo-shot")
+          for g in P:wait(g,"!!document.querySelector('#phS')")
+        click(A,"#phA");wait(A,"!!document.querySelector('#duAlb img')");A.wait_for_timeout(200);expect(f"/ {2*PICS}" in A.evaluate("document.querySelector('#duAlb').innerText"),"every picture from each player in the album (the two test pages share one)");chk("photo-album")
+        from pathlib import Path;import base64
+        for q in range(PICS):
+          Path(f"{OUT}/{n}-pic{q}.jpg").write_bytes(base64.b64decode(A.evaluate("document.querySelector('#duAlb img').src").split(",")[1]))
+          if q<PICS-1:click(A,"#alN");A.wait_for_timeout(100)
+        dark=A.evaluate("(()=>{const i=document.querySelector('#duAlb img'),c=document.createElement('canvas');c.width=c.height=20;const g=c.getContext('2d');g.drawImage(i,0,0,20,20);return Math.max(...g.getImageData(4,4,10,10).data.filter((_,k)=>k%4<3))})()");expect(dark>60,"pictures are not blank")
+        click(A,"#alX");click(A,"#duX");wait(B,"!CapyDuo.isOpen()");A.evaluate("CapyDuo.album()");wait(A,"!!document.querySelector('#duAlb img')");expect(True,"the album opens without a game");click(A,"#alX")
       miss=A.evaluate("CapyDuo.__test.state().missing")+B.evaluate("CapyDuo.__test.state().missing");expect(not miss,f"every character has zhuyin {miss or ''}")
       sp=A.evaluate("spoken")+B.evaluate("spoken");expect(all(not any(ch.isascii() for ch in t) for t in sp),"voice lines are Chinese only");expect(max(A.evaluate("Math.max(...sent.map(o=>JSON.stringify(o).length))"),0)<200,"messages under 200 bytes")
-      expect(not er,f"no page errors {er[:3] or ''}");c.close()
+      expect(not er,f"no page errors {er[:3] or ''}");ctx.close()
   print("PROBLEMS:",bad)
 main()

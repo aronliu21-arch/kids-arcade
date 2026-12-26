@@ -3,6 +3,12 @@
 Format: `YYYY-MM-DD | AI | game (folder) | version | what changed | tested how`
 Entries before 2026-12-08 are a rough reconstruction from Claude chat summaries; the current versions are in GAMES.md and the exact history is in `git log`.
 
+## 2026-12-26 · Capybara Blossom Forest v1.19 · Arcade menu v2.10 · Claude
+- 夜市 Night market, sixth two-player game: animal friends order 地瓜球 and bubble tea. Only the server sees the orders and has to say them; the cook makes them. They swap jobs after three customers; six served and both win a bag. No clock, and a wrong tray is sent back.
+- 拍照 Photo booth, seventh: each child picks a pose, face and outfit, either picks one of six places, and one countdown takes the picture on both tablets. Pictures of capybaras only (no camera). The album is kept on each device, up to 200 pictures.
+- Both stand in a new corner of the forest at (-13, 13), on the map. The album also opens for one player.
+- tools/capy-duo-test/play.py market and photo with two simulated players at four sizes, the market once at relay speed; tools/capy-world-test/market.py for the corner. Not tested: two real iPads, real touch, sound.
+
 ## 2026-12-26 · Capybara Blossom Forest v1.18 · Arcade menu v2.9 · Claude
 - 一起尋寶 Treasure hunt, for two: one tablet has the map with X marks, the other has picture clues (tap one to hear it). Both must stand on the X to dig. Two wrong digs, then the right spot lights up. The chest gives a treasure from the treasure book to both, plus treehouse materials. Roles swap each time; clues get harder after 2 and 5 hunts.
 - 秘密洞穴 Secret cave at (-14, -14), on the map: both stand on the two stones to open it. Three doors inside: one sees the colors and the other steps on them, jump at the same time three times, hold the plate for each other. Then a chest.
