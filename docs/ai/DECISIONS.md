@@ -3,7 +3,6 @@
 Add a dated line under the right game when the user decides something. Do not file your own guesses. Newest first inside each section is fine.
 
 ## Whole arcade
-- 2026-12-26: Parent approved a reusable local automated playtester for Kids Arcade, beginning with Voice Blaster. Keep QA reports local unless deliberately shared; do not change game files for the tool.
 - 2026-12-10: Google Drive is the master game asset library; check reusable assets before generating new artwork, organize by game/category/style/version, preserve originals, save game-ready copies separately and maintain the asset catalog.
 - Games and arcade live on GitHub Pages in this repo; every game update goes here, never to old claude.ai artifact copies.
 - Menu: newest games on top; kids can favorite games; each kid's games are grouped by category.
@@ -247,6 +246,7 @@ Add a dated line under the right game when the user decides something. Do not fi
 - 2026-12-24: Repair missing English narration; keep voice available without depending on the device.
 
 ## Dino Zhuyin Eggs (`games/lab/dino-zhuyin/`, Tester)
+- 2026-12-26: Parent reported writing does not feel smooth; improve tracing responsiveness.
 - 2026-12-26: For the word-containing-target-sound activity, pronounce every option and highlight it while it is spoken.
 - 2026-12-26: Parent reported the opening audio cuts off and skips when another symbol is tapped; replay via speaker is very delayed, 「我還要吃」 plays unexpectedly, and audio sometimes does not start on a new screen. Maintain guided lesson order and keep the parrot repeating the child's own voice (he enjoys it).
 - 2026-12-25: A detailed, interactive zhuyin game for Milo, not just simple clicking; Duolingo Kids style.

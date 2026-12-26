@@ -3,9 +3,9 @@
 Format: `YYYY-MM-DD | AI | game (folder) | version | what changed | tested how`
 Entries before 2026-12-08 are a rough reconstruction from Claude chat summaries; the current versions are in GAMES.md and the exact history is in `git log`.
 
-## 2026-12-26 · Local Arcade Playtester v1.0 · ChatGPT
-- Added reusable Mac Python Playwright QA runner under `tools/arcade-playtester/`. Four viewport opening-screen smoke checks, console/network diagnostics, local report and screenshots, and Voice Blaster v2.5 keyboard/touch-navigation score, guessing and Say-entry assertions. Isolated tester contexts; capture and non-read HTTP methods blocked; no report uploads. No game files modified.
-- Python compile and pure self-test passed; verified report saved even when Chrome cannot launch. Live browser not available in authoring environment; first Mac run pending. Physical iPhone, pronunciation, microphone recognition, and actual enemy speed untested.
+## 2026-12-26 · Dino Zhuyin Eggs v1.7 · ChatGPT
+- Tracing: continuous forward path projection, interpolation between sparse pointer events, coalesced touch samples where supported, frame-batched ink/dino and star updates, exact endpoint sampling, pointer capture/lift/cancel handling and visible smaller non-bouncing walker. Preserve stroke order and progress when briefly off the path. No audio or other activity changes.
+- Tests: syntax; synthetic 19 stroke paths at three sample spacings, fast corner-by-corner events, off-guide/lift/resume/backward/endpoint-only and fast straight movements. Very large chords cutting across tight corners are not accepted as valid tracing. Browser and real iPhone unavailable.
 
 ## 2026-12-26 · Dino Zhuyin Eggs v1.6 · ChatGPT
 - Cave word choices: automatically pronounce both shuffled choices in order and highlight each card for its recorded voice playback. Tap a card to replay it; speaker repeats the question and both choices. Dragging stays enabled; no extra waiting gate. Recording cancellation clears highlights. No asset or parrot changes.

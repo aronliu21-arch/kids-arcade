@@ -160,25 +160,73 @@ function dig(s, done) {
 }
 
 /* ---------- 2 trace: walk the dino along each stroke, then again to eat the stars ---------- */
+// Arc-length progress from a sampled curve. Project continuously onto only the
+// nearby forward portion, so a fast finger cannot jump across a loop or stroke.
+function tracePoint(pts, p) {
+  const j = Math.min(pts.length - 2, Math.floor(p)), f = Math.min(1, p - j);
+  return [pts[j][0] + (pts[j + 1][0] - pts[j][0]) * f, pts[j][1] + (pts[j + 1][1] - pts[j][1]) * f];
+}
+function traceAdvance(pts, progress, u, v, tolerance) {
+  const limit = Math.min(pts.length - 1, progress + 13), first = tracePoint(pts, progress);
+  let best = progress, bd = (first[0] - u) ** 2 + (first[1] - v) ** 2;
+  // Prefer the current position on ties, and never move backward.
+  for (let j = Math.floor(progress); j < limit; j++) {
+    const a = pts[j], b = pts[j + 1], dx = b[0] - a[0], dy = b[1] - a[1], len = dx * dx + dy * dy;
+    if (!len) continue;
+    const t = clamp(((u - a[0]) * dx + (v - a[1]) * dy) / len, Math.max(0, progress - j), Math.min(1, limit - j));
+    const dist = (a[0] + dx * t - u) ** 2 + (a[1] + dy * t - v) ** 2;
+    if (dist < bd - 1e-5) { bd = dist; best = j + t; }
+  }
+  return bd <= tolerance * tolerance ? best : progress;
+}
+// Recover positions between sparse touch events; cap the work for huge jumps.
+function traceSegment(pts, progress, from, to, tolerance) {
+  const count = from ? Math.max(1, Math.min(100, Math.ceil(Math.hypot(to[0] - from[0], to[1] - from[1]) / 2.5))) : 1;
+  for (let j = 1; j <= count; j++) {
+    const t = j / count, u = from ? from[0] + (to[0] - from[0]) * t : to[0], v = from ? from[1] + (to[1] - from[1]) * t : to[1];
+    progress = traceAdvance(pts, progress, u, v, tolerance);
+  }
+  return progress;
+}
 function trace(s, done, round) {
   round = round || 1; scenery("grass"); const S = Math.min(W * .94, H - 66, 540), x0 = (W - S) / 2, y0 = 56 + (H - 56 - S) / 2, strokes = SYM[s].st;
   cap(round === 1 ? "帶ㄉㄞˋ 恐ㄎㄨㄥˇ 龍ㄌㄨㄥˊ 走ㄗㄡˇ" : "吃ㄔ 星ㄒㄧㄥ 星ㄒㄧㄥ", round === 1 ? "Walk the dino along the path" : "Eat the stars");
-  const box = add("card", "", W / 2, y0 + S / 2, S); box.innerHTML = `<svg viewBox="-4 -4 108 108" width="100%" height="100%" fill="none" stroke-linecap="round" stroke-linejoin="round" style="position:absolute;inset:0"></svg>`; const svg = box.firstChild;
+  const box = add("card trace-board", "", W / 2, y0 + S / 2, S); box.innerHTML = `<svg viewBox="-4 -4 108 108" width="100%" height="100%" fill="none" stroke-linecap="round" stroke-linejoin="round" style="position:absolute;inset:0;pointer-events:none"></svg>`; const svg = box.firstChild;
   const path = (d, a) => { const p = document.createElementNS(NS, "path"); p.setAttribute("d", d); for (const k in a) p.setAttribute(k, a[k]); svg.appendChild(p); return p; };
   strokes.forEach(p => path(dPath(p), {stroke: "#ead7b4", "stroke-width": 19})); strokes.forEach(p => path(dPath(p), {stroke: "#fff", "stroke-width": 1.8, "stroke-dasharray": "1 5"}));
-  const k = S / 108, px = p => [x0 + (p[0] + 4) * k, y0 + (p[1] + 4) * k], walker = add("idle", im(dino(s)), 0, 0, S * .2); walker.style.zIndex = 8; walker.style.pointerEvents = "none"; walker.style.marginTop = -S * .05 + "px";
-  let n = 0, pts, ink, i, food = [], on = false, fin = false; const cols = ["#e8432e", "#1c7ed6", "#2f9e44"];
-  function stroke() { const ref = path(dPath(strokes[n]), {stroke: "none"}), L = ref.getTotalLength(); pts = []; for (let q = 0; q <= L; q += 1) { const a = ref.getPointAtLength(q); pts.push([a.x, a.y]); } ink = path(dPath(strokes[n]), {stroke: round === 1 ? cols[n] : "#ffb300", "stroke-width": 13, "stroke-dasharray": `0 ${L + 60}`}); ink._L = L; i = 0;
-    food.forEach(f => f.remove()); food = []; const m = Math.max(1, Math.round(L / 26)); for (let q = 1; q <= m; q++) { const id = Math.min(pts.length - 1, Math.round(q * L / m)); const f = add("", round === 1 ? `<div style="width:100%;height:100%;border-radius:50%;background:${q === m ? "#ffc21a" : "#fff"};border:3px solid ${cols[n]}"></div>` : im("star"), ...px(pts[id]), round === 1 ? (q === m ? S * .07 : S * .035) : S * .1); f._i = id; f.style.pointerEvents = "none"; food.push(f); }
-    at(walker, ...px(pts[0])); anim(walker, "hop");
-    ask(n === 0 ? () => talk(round === 1 ? "帶恐龍走路!用手指跟著線走。" : "再走一次,把星星吃光光!", {s}) : null, () => pts.slice(i).filter((_, q, a) => q % 8 === 0 || q === a.length - 1).map(px).concat([px(pts[pts.length - 1])]), () => talk(round === 1 ? "跟著線走!" : "吃星星!", {s})); }
-  const go = ev => { if (!on || fin) return; const p = pt(ev), u = (p[0] - x0) / k - 4, v = (p[1] - y0) / k - 4; let best = -1, bd = 17; for (let q = i; q < Math.min(pts.length, i + 16); q++) { const d = Math.hypot(pts[q][0] - u, pts[q][1] - v); if (d <= bd) { bd = d; best = q; } }
-    if (best <= i && best !== pts.length - 1) return; i = best; at(walker, ...px(pts[i])); walker.classList.toggle("flip", i > 3 && pts[i][0] > pts[Math.max(0, i - 4)][0]); ink.setAttribute("stroke-dasharray", `${i} ${ink._L + 60}`); rub(700);
-    while (food.length && food[0]._i <= i + 2) { const f = food.shift(); f.remove(); KAKit.sfx("pop"); if (round === 2) bits(f._x, f._y, 5, ["#ffc21a", "#fff"], 50); }
-    if (i >= pts.length - 3) { ink.setAttribute("stroke-dasharray", "none"); KAKit.sfx("ding"); n++; if (n < strokes.length) stroke(); else end(); } };
+  const k = S / 108, tolerance = clamp(28 / k, 15, 21), px = p => [x0 + (p[0] + 4) * k, y0 + (p[1] + 4) * k], walker = add("idle trace-walker", im(dino(s)), 0, 0, S * .18); walker.style.zIndex = 8; walker.style.pointerEvents = "none"; walker.style.marginTop = -S * .06 + "px";
+  let n = 0, pts, ink, i = 0, drawn = 0, food = [], pointer = null, prev = null, frame = null, fin = false; const cols = ["#e8432e", "#1c7ed6", "#2f9e44"];
+  clean.push(() => { fin = true; if (frame !== null) cancelAnimationFrame(frame); });
+  function stroke() { const ref = path(dPath(strokes[n]), {stroke: "none"}), L = ref.getTotalLength(), count = Math.max(1, Math.ceil(L)); pts = []; for (let q = 0; q <= count; q++) { const a = ref.getPointAtLength(q * L / count); pts.push([a.x, a.y]); } ref.remove(); ink = path(dPath(strokes[n]), {stroke: round === 1 ? cols[n] : "#ffb300", "stroke-width": 13, "stroke-dasharray": `0 ${L + 60}`}); ink._L = L; i = drawn = 0; prev = null;
+    food.forEach(f => f.remove()); food = []; const m = Math.max(1, Math.round(L / 26)); for (let q = 1; q <= m; q++) { const id = Math.round(q * count / m); const f = add("", round === 1 ? `<div style="width:100%;height:100%;border-radius:50%;background:${q === m ? "#ffc21a" : "#fff"};border:3px solid ${cols[n]}"></div>` : im("star"), ...px(pts[id]), round === 1 ? (q === m ? S * .07 : S * .035) : S * .1); f._i = id; f.style.pointerEvents = "none"; food.push(f); }
+    at(walker, ...px(pts[0])); walker.classList.remove("flip");
+    ask(n === 0 ? () => talk(round === 1 ? "帶恐龍走路!用手指跟著線走。" : "再走一次,把星星吃光光!", {s}) : null, () => pts.slice(Math.floor(i)).filter((_, q, a) => q % 8 === 0 || q === a.length - 1).map(px).concat([px(pts[pts.length - 1])]), () => talk(round === 1 ? "跟著線走!" : "吃星星!", {s})); if (pointer !== null) clearTimeout(idle); }
+  function render() {
+    frame = null; if (fin || i <= drawn) return;
+    if (i >= pts.length - 1 - 1.5) i = pts.length - 1;
+    const p = tracePoint(pts, i), old = tracePoint(pts, Math.max(0, i - 5)); at(walker, ...px(p)); if (Math.abs(p[0] - old[0]) > 1) walker.classList.toggle("flip", p[0] > old[0]);
+    ink.setAttribute("stroke-dasharray", `${i * ink._L / (pts.length - 1)} ${ink._L + 60}`); drawn = i; rub(700);
+    let eaten = false, spark;
+    while (food.length && food[0]._i <= i + 1) { const f = food.shift(); f.remove(); eaten = true; spark = f; }
+    if (eaten) { KAKit.sfx("pop"); if (round === 2) bits(spark._x, spark._y, 5, ["#ffc21a", "#fff"], 50); }
+    if (i >= pts.length - 1 - 1.5) { ink.setAttribute("stroke-dasharray", "none"); KAKit.sfx("ding"); n++; if (n < strokes.length) stroke(); else end(); }
+  }
+  function sample(p) {
+    if (fin || i >= pts.length - 1 - 1.5) return;
+    i = traceSegment(pts, i, prev, p, tolerance); prev = p;
+    if (i > drawn && frame === null) frame = requestAnimationFrame(render);
+  }
+  const local = ev => { const p = pt(ev); return [(p[0] - x0) / k - 4, (p[1] - y0) / k - 4]; };
+  const go = ev => { if (pointer !== ev.pointerId || fin) return;
+    let events = []; try { events = ev.getCoalescedEvents ? ev.getCoalescedEvents() : []; } catch (e) {}
+    for (const e of events) sample(local(e)); sample(local(ev));
+  };
   function end() { fin = true; idleOff(); score(1); track(s + " trace", s, s, true, 1, "zhuyin-trace"); bits(W / 2, y0 + S / 2, 24, PARTY, S * .55); anim(walker, "hop"); reward([{s}], () => round === 1 ? (wipe(), trace(s, done, 2)) : done(), 750); }
-  box.addEventListener("pointerdown", e => { on = true; try { box.setPointerCapture(e.pointerId); } catch (x) {} go(e); }); box.addEventListener("pointermove", go); ["pointerup", "pointercancel"].forEach(q => box.addEventListener(q, () => on = false));
-  stroke(); T.solve = () => { if (fin) return; on = true; const r = stage.getBoundingClientRect(), p = px(pts[Math.min(pts.length - 1, i + 6)]); go({clientX: p[0] + r.left, clientY: p[1] + r.top}); };
+  box.addEventListener("pointerdown", e => { if (pointer !== null || fin) return; e.preventDefault(); pointer = e.pointerId; prev = null; clearTimeout(idle); try { box.setPointerCapture(pointer); } catch (x) {} go(e); });
+  box.addEventListener("pointermove", go);
+  const release = e => { if (pointer !== e.pointerId) return; if (e.type === "pointerup") go(e); pointer = null; prev = null; if (!fin) arm(3500); };
+  ["pointerup", "pointercancel", "lostpointercapture"].forEach(q => box.addEventListener(q, release));
+  stroke(); T.solve = () => { if (fin || frame !== null) return; sample(tracePoint(pts, Math.min(pts.length - 1, i + 6))); };
 }
 
 /* picks for listening games: mostly the new symbol, sometimes an older one he misses most */

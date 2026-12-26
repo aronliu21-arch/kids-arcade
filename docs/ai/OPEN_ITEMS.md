@@ -5,8 +5,6 @@ Format: `YYYY-MM-DD | AI | game folder | what | expected done`
 
 If a game is claimed by another AI today, do something else or ask the user. Two AIs editing the same game at the same time is the main cause of lost work.
 
-2026-12-26 | ChatGPT | games/lab/dino-zhuyin/ | smoother tracing | today
-
 ## Open questions for the parent
 - Wand Academy: Theo's design (round glasses, dark hair) resembles a well-known fictional wizard. Keep, or change glasses/hair? Undecided as of 2026-12-04.
 - Anti-guessing speed gate: only in Lumi for now; the parent has not asked for it in other games.
@@ -68,3 +66,5 @@ If a game is claimed by another AI today, do something else or ask the user. Two
 - Dino Zhuyin Eggs v1.5: parent to verify opening, rapid replay, screen-entry audio and parrot own-voice playback on Home Screen iPhone. Browser regression at four sizes and actual microphone allowed/denied still pending for this version.
 
 - Dino Zhuyin Eggs v1.6: verify real iPhone word recording audibility and exact highlight synchronization, repeat speaker and individual card tap. Existing v1.5 iOS/parrot and independent browser checks still pending.
+
+- Dino Zhuyin Eggs v1.7: verify actual iPhone tracing at low/high speed, tight turns, finger lift/resume and all four viewport sizes. Prior audio/microphone and independent test items remain.
