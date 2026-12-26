@@ -177,7 +177,7 @@ html.zoomed,html.zoomed body,html.zoomed *{touch-action:auto!important}
   <button id="bCoop2"></button>
   <button id="voice">聲音 Voice</button>
 </div>
-<div id="kaVer" data-v="1.20" data-d="2026-12-26">v1.20 · 2026-12-26</div>
+<div id="kaVer" data-v="1.21" data-d="2026-12-26">v1.21 · 2026-12-26</div>
 <script src="../character-forest/three.min.js"></script>
 <script src="capy-model.js"></script>
 <script src="friends-model.js"></script>
@@ -690,7 +690,11 @@ function hints(){var h=[];
   if(N&&line.indexOf(N)>=0){if(!h.length&&!st.mv)h=[["v_hi","打招呼","Say hi"],["v_play","一起玩","Play"],["v_nap","一起睡","Nap"],["v_bye","再見","Bye"]]}
   else if(N)h=WITH.filter(function(q){return q[0]!=="v_soak"||near(-5.2,-3.2,10)}).map(function(q){return q[0]==="v_share"&&mem.balls?[q[0],"地瓜球","Share ("+mem.balls+")"]:[q[0],q[1],q[2]]}).concat([["v_follow","跟我走","Follow me"]])
   h=plugHints().concat(h)}
- if(!st.act&&!st.ride&&!st.go&&!st.top&&!st.fork&&!seat&&!riding){var dh=duoHints();if(dh.length)h=h.length&&h[0][0]==="v_hi"?dh:h.slice(0,2).concat(dh)}
+ if(!st.act&&!st.ride&&!st.go&&!st.top&&!st.fork&&!seat&&!riding){var dh=duoHints(),rank=function(q){return /^(g_|q_out|q_chest)/.test(q[0])?0:/^z_/.test(q[0])?1:/^v_/.test(q[0])?3:2};
+  h=h.map(function(q,i){return [rank(q),i,q]}).sort(function(a,b){return a[0]-b[0]||a[1]-b[1]}).map(function(q){return q[2]});
+  /* with a friend: what this place offers comes first (up to four), then what two can do anywhere */
+  if(dh.length){var any=function(q){return q[0]==="q_map"},top2=function(q){return q[0]==="w_snow"||q[0]==="d_splash"||q[0]==="games"};
+   dh=dh.filter(top2).concat(h.filter(any),dh.filter(function(q){return !top2(q)}));h=h.filter(function(q){return !any(q)&&!/^v_/.test(q[0])}).slice(0,4).concat(dh)}}
  h=h.slice(0,mate?7:h[0]&&h[0][0]==="v_hi"?6:3);var key=h.map(function(q){return q[0]}).join();if(key===hintKey)return;hintKey=key;
  var box=$("hint");box.innerHTML="";h.forEach(function(q){var b=document.createElement("button");b.dataset.h=q[0];b.innerHTML=pic(q[0])+"<span>"+zy(q[1])+"<small>"+q[2]+"</small></span>";b.onclick=function(){doHint(q[0])};box.appendChild(b)});
  [].forEach.call($("bar").children,function(b){b.classList.toggle("near",h.some(function(q){return q[0]===b.dataset.id}))})}

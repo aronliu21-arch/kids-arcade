@@ -3,6 +3,10 @@
 Format: `YYYY-MM-DD | AI | game (folder) | version | what changed | tested how`
 Entries before 2026-12-08 are a rough reconstruction from Claude chat summaries; the current versions are in GAMES.md and the exact history is in `git log`.
 
+## 2026-12-26 · Capybara Blossom Forest v1.21 · Arcade menu v2.12 · Claude
+- With both children side by side, the new Treasure hunt button pushed away the hammer at the treehouse and one of the two baby jobs. A place's own buttons now come first (up to four), then Games, Treasure hunt and the rest.
+- New test tools/capy-world-test/buttons.py: what two players are offered at seven places, and that the buttons fit at four sizes. The two-player tests were run again. Not tested: two real iPads, real touch, sound.
+
 ## 2026-12-26 · Capybara Blossom Forest v1.20 · Arcade menu v2.11 · Claude
 - In the cave, 出去 Go out no longer disappears when an animal friend is close. Hide and seek can't start inside the cave.
 - A player can't be left outside the world: leaving a room always returns to the last good place.

@@ -304,3 +304,4 @@ Append one line per request: `date | AI | game | request | outcome/version`. Dat
 | 2026-12-26 | Claude | Capybara Blossom Forest | Split treasure map (one iPad shows the map, the other the clues) and two-player doors (both stand on stepping stones to open a secret cave) | Built v1.18 |
 | 2026-12-26 | Claude | Capybara Blossom Forest | A night market stall where one cooks and the other serves, and a photo booth with an album | Built v1.19 |
 | 2026-12-26 | Claude | Capybara Blossom Forest | Build them all; the kids test tomorrow | Built v1.20 |
+| 2026-12-26 | Claude | Capybara Blossom Forest | Build them all; the kids test tomorrow | Built v1.21 |
