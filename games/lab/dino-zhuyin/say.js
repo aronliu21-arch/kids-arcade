@@ -17,27 +17,29 @@ async function playTake(x, rate, tk) {
   return new Promise(r => { if (src) try { src.onended = null; src.stop(); } catch (e) {} src = a.createBufferSource(); src.buffer = b; src.playbackRate.value = rate || 1; src.connect(a.destination); const t = setTimeout(r, b.duration * 1000 / (rate || 1) + 250); src.onended = () => { clearTimeout(t); r(); }; src.start(); });
 }
 
-/* ---------- microphone: open only while the parrot listens ---------- */
+/* ---------- microphone: opened once for the parrot step and closed when it ends (each switch costs the iPhone a pause) ---------- */
 const session = t => { try { if (navigator.audioSession) navigator.audioSession.type = t; } catch (e) {} };
 const micOK = () => !!(navigator.mediaDevices && navigator.mediaDevices.getUserMedia);
 async function micOpen() { session("play-and-record"); try { return await navigator.mediaDevices.getUserMedia({audio: {echoCancellation: false, noiseSuppression: false, autoGainControl: true}}); } catch (e) { session("playback"); throw e; } }
 const micShut = s => { try { s.getTracks().forEach(t => t.stop()); } catch (e) {} session("playback"); };
 // Asks for permission once, inside a tap, then lets go of the microphone at once.
 async function micAsk() { if (!micOK()) return false; try { micShut(await micOpen()); return true; } catch (e) { return false; } }
+// Lets a permission prompt appear at the start, while a grown-up is near. Skipped when already allowed: opening the microphone interrupts the sound.
+async function micEarly() { if (db.mic !== "yes" || !micOK()) return; try { if ((await navigator.permissions.query({name: "microphone"})).state === "granted") return; } catch (e) {} micAsk(); }
 /* Waits for a voice, records until it goes quiet. Resolves {pcm, rate} trimmed to the voice, or null if nobody spoke. */
-async function listen(onLevel, alive) {
-  const st = await micOpen(), a = await KAKit.acReady(); if (!a || !alive()) { micShut(st); return null; }
+async function listen(st, onLevel, alive) {
+  const a = await KAKit.acReady(); if (!a || !alive()) return null;
   return new Promise(res => {
     const inp = a.createMediaStreamSource(st), pr = a.createScriptProcessor(1024, 1, 1), z = a.createGain(), rate = a.sampleRate, ch = []; z.gain.value = 0; inp.connect(pr); pr.connect(z).connect(a.destination);
     const dt = 1024 / rate; let t = 0, floor = .02, quiet = 0, first = -1, last = -1, loud = 0, over = false;
-    const end = ok => { if (over) return; over = true; clearTimeout(guard); pr.onaudioprocess = null; try { inp.disconnect(); pr.disconnect(); z.disconnect(); } catch (e) {} micShut(st); if (!ok) return res(null);
+    const end = ok => { if (over) return; over = true; clearTimeout(guard); pr.onaudioprocess = null; try { inp.disconnect(); pr.disconnect(); z.disconnect(); } catch (e) {} if (!ok) return res(null);
       const from = Math.max(0, first - Math.ceil(.15 / dt)), part = ch.slice(from, Math.min(ch.length, last + Math.ceil(.2 / dt))), n = part.length * 1024, step = Math.max(1, Math.round(rate / 22050)), pcm = new Int16Array(Math.floor(n / step)); let peak = .01; part.forEach(c => c.forEach(v => { peak = Math.max(peak, Math.abs(v)); })); const g = Math.min(12, .85 / peak);
       for (let i = 0; i < pcm.length; i++) { let v = 0; for (let k = 0; k < step; k++) { const q = i * step + k; v += part[q >> 10][q & 1023]; } pcm[i] = clamp(v / step * g, -1, 1) * 32767; } res({pcm, rate: rate / step}); };
     const guard = setTimeout(() => end(first >= 0 && loud > .12), 11000);
     pr.onaudioprocess = e => { if (!alive()) return end(false); const d = new Float32Array(e.inputBuffer.getChannelData(0)); let s = 0; for (const v of d) s += v * v; const lv = Math.sqrt(s / 1024), i = ch.push(d) - 1; t += dt;
       if (t < .3) floor = t < .06 ? lv : Math.min(floor, lv) * .5 + lv * .5; const gate = clamp(floor * 2.6, .010, .06); onLevel(clamp(lv / .2, 0, 1));
       if (lv > gate && t > .1) { if (first < 0) first = i; last = i; loud += dt; quiet = 0; } else if (first >= 0) { quiet += dt; if (loud < .1 && quiet > .3) { first = -1; loud = 0; } }
-      if (first >= 0 && ((quiet > .65 && loud >= .1) || (i - first) * dt > 3.2)) end(true); else if (first < 0 && t > 7) end(false); };
+      if (first >= 0 && ((quiet > .5 && loud >= .1) || (i - first) * dt > 3.2)) end(true); else if (first < 0 && t > 5) end(false); };
   });
 }
 
@@ -48,24 +50,26 @@ function parrot(s, done) {
   if (db.mic !== "yes") return askMic(s, done);
   const land = W > H, Z = land ? Math.min(H * .74, W * .34) : Math.min(W * .7, H * .42), px = land ? W * .3 : W / 2, py = land ? H * .6 : H * .68, bx = land ? W * .7 : W / 2, by = land ? H * .58 : H * .27, BZ = land ? Math.min(H * .6, W * .28) : Math.min(W * .46, H * .27);
   const p = add("idle", im("parrot"), px, py, Z), ring = add("", `<div style="width:100%;height:100%;border-radius:50%;background:#fff8"></div>`, px, py, Z * 1.05); stage.insertBefore(ring, p); ring.style.visibility = "hidden";
-  const mic = add("", im("mic"), px + Z * .5, py + Z * .28, Z * .32); mic.style.visibility = "hidden"; mic.style.zIndex = 7; const box = add("card", "", bx, by, BZ); let live = true, mute = 0; clean.push(() => live = false);
+  const mic = add("", im("mic"), px + Z * .5, py + Z * .28, Z * .32); mic.style.visibility = "hidden"; mic.style.zIndex = 7; const box = add("card", "", bx, by, BZ); let live = true, mute = 0, st = null; const shut = () => { if (st) micShut(st); st = null; }; clean.push(() => { live = false; shut(); });
   const word = SYM[s].yes.find(w => w === SYM[s].pic[0]) || SYM[s].yes[0], ROUNDS = [s, s, "w:" + word]; if (db.again && db.again[s]) ROUNDS.unshift(s);
   const show = it => box.innerHTML = it[0] === "w" ? `<img src="art/${word}.webp" style="position:absolute;left:21%;top:7%;width:58%;height:58%"><div style="position:absolute;left:0;right:0;bottom:6%;text-align:center;font-size:${BZ * .17}px;white-space:nowrap">${zh(WORDS[word][0])}</div>` : `<div style="position:absolute;inset:12%">${sym(s, "#e8432e", 13)}</div>`;
   const model = it => it[0] === "w" ? {w: word} : {s};
   (async () => {
+    const mics = micOpen().then(x => { if (live) st = x; else micShut(x); return true; }, () => false); // opens while the parrot is talking
     for (let r = 0; r < ROUNDS.length && live; r++) {
       const it = ROUNDS[r]; show(it); let got = null;
       for (let t = 0; t < 2 && !got && live; t++) {
-        if (!await talk(r === 0 && t === 0 ? "鸚鵡想學說話。你教牠!" : t ? "再大聲一點,鸚鵡聽不到!" : "再教一個!", model(it), 250, "換你說!")) { if (!live) return; }
+        if (!await talk(...(t ? ["大聲一點!"] : r ? [150] : ["你教鸚鵡說話!"]), model(it), 80)) { if (!live) return; }
+        if (!await mics) { db.mic = "ask"; db.save(); if (live) done(); return; } if (!live) return;
         KAKit.sfx("pop"); ring.style.visibility = mic.style.visibility = ""; p.classList.replace("idle", "call");
-        try { got = await listen(v => { ring.style.scale = 1 + v * .45; }, () => live); } catch (e) { db.mic = "ask"; db.save(); if (live) done(); return; }
+        got = await listen(st, v => { ring.style.scale = 1 + v * .45; }, () => live);
         ring.style.visibility = mic.style.visibility = "hidden"; p.classList.replace("call", "idle");
       }
       if (!live) return;
       if (!got) { if (++mute >= 2) break; continue; }
-      VO.add(it, got.pcm, got.rate); hush(); const tk = line; score(1); p.className = "a chew"; bits(px, py - Z * .4, 12, PARTY, 90); await playTake(got, 1, tk); await new Promise(q => setTimeout(q, 250)); if (!live) return; anim(p, "hop"); await playTake(got, 1.35, tk); p.className = "a idle"; if (!live) return; await talk(200, r === ROUNDS.length - 1 ? "鸚鵡學會了!謝謝你!" : "鸚鵡會說了!");
+      VO.add(it, got.pcm, got.rate); hush(); const tk = line; score(1); p.className = "a chew"; bits(px, py - Z * .4, 12, PARTY, 90); await playTake(got, 1, tk); if (!live) return; anim(p, "hop"); await playTake(got, 1.35, tk); p.className = "a idle"; if (!live) return;
     }
-    if (db.again) { delete db.again[s]; db.save(); } if (live) done();
+    if (db.again) { delete db.again[s]; db.save(); } if (live) { shut(); KAKit.sfx("win"); done(); }
   })();
   T.solve = null;
 }

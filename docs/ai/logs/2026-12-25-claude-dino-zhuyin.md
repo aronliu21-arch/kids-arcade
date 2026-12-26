@@ -12,3 +12,7 @@
 
 ## v1.2 (same day)
 - say.js: microphone capture, IndexedDB storage, parrot step, Listen page. iPhone needs audioSession "play-and-record" while recording and "playback" after; the microphone is open only while the parrot listens.
+
+## v1.3 (2026-12-26)
+- Rule for this game: never make a turn wait for speech. Use reward(parts, next, ms); the next question queues behind the reward sound.
+- Position lives in the CSS `translate` property (at()), so animations must use `transform` or `scale`/`rotate`, never `translate`.

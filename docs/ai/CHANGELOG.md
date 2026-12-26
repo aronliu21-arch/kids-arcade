@@ -9,6 +9,11 @@ Entries before 2026-12-08 are a rough reconstruction from Claude chat summaries;
 - Treasure boxes ask 要打開嗎？ (打開 or 不要, tapped or spoken) and hold a treasure, coins, nothing, or a chest monster that eats 2 stars. It rattles, and walking away from it earns 2 stars. The gift from the sky can be empty.
 - Headless Chrome, sped up, fake recognizer: Levels 1, 2, 4, 5, 6, 8, 9, 10 played to the end; microphone never on while the announcer talks; all four box contents, opened and refused; all four sizes fit; every word has a clip; the pitch of every word ending in a third tone was measured to rise. Not tested: real iPhone delay, real speech, sound by ear.
 
+## 2026-12-26 · Dino Zhuyin Eggs v1.3 · Claude
+- Parent played v1.2 from a Home Screen icon: "not smooth, many weird delays and pauses". The next turn waited for spoken sentences to finish. Now the reward sound plays at once and the next turn is on screen about 0.7 s later (was 2.4 to 4.8 s); trains 3.3 to 4.1 s (was about 7).
+- Fewer and shorter spoken sentences; all recordings load at the start; things move with `translate` only; no animated shadows. The parrot step opens the microphone once instead of once per turn.
+- Tested: three eggs and both trains start to finish in headless Chromium with simulated phone voice delays and a fake microphone, one with the processor slowed 4x; layout at four sizes; no page errors. Not tested: a real iPhone, or parrot volume while the microphone is open.
+
 ## 2026-12-26 · Capybara Blossom Forest v1.12 · Arcade menu v2.0 · Claude
 - Joining failed on two real iPads. The log from a real iPad shows 0.peerjs.com closing (code 1000) every joining player right after our first setup message. That service now only gets messages in the PeerJS library's own format and is a last resort.
 - Joining now tries three public MQTT brokers at once (Eclipse, EMQX, HiveMQ). Setup messages and relayed game messages on them are encrypted with one-time keys. The box shows a line like "A✗1006 B✓ C✓ D✓", one letter per service.
