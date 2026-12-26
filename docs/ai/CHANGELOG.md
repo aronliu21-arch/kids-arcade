@@ -3,6 +3,14 @@
 Format: `YYYY-MM-DD | AI | game (folder) | version | what changed | tested how`
 Entries before 2026-12-08 are a rough reconstruction from Claude chat summaries; the current versions are in GAMES.md and the exact history is in `git log`.
 
+## 2026-12-26 · Capybara Blossom Forest v1.7 · Arcade menu v1.94 · Claude
+- Two tablets in the same forest: 一起玩 Together makes a room with a 4-digit number (net.js: PeerJS relay for setup, then WebRTC, relay fallback after 9 s, auto-reconnect for about a minute). Each capybara has a name tag; every activity shows on the other tablet because the whole pose is sent. No typing, no voice, only preset actions.
+- For two: seesaw, ride on top, splash in the hot spring, nose boop, pass the ball, hide-and-seek (the hider turns into a blossom bush when still).
+- Jump button (and Space); a second tap in the air flips. Stand moved from Space to R. New daily task: jump (32 total).
+- Voice is Mandarin only. voice.js has KAVoice.mandarinOnly(true): never uses or lists zh-HK/yue voices, even if one was picked in another game. Other games are unchanged.
+- Each kid keeps a separate save (Nora keeps the old one); Lucas starts with the blue coat.
+- Headless with two pages: joining, wrong number, all two-player actions, dropped link and rejoin, relay mode, all single-player activities, four sizes; no page errors. Not tested: the real PeerJS relay, two real tablets, touch, sound, iPad speed.
+
 ## 2026-12-26 · Arcade menu v1.93 · Claude
 - Capybara Blossom Forest is also on Lucas's page, on a new Game Development shelf (parent request). Nora and Tester keep it.
 

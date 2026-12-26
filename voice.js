@@ -11,26 +11,30 @@
      KAVoice.say('你好!', {pitch:1.5})           // higher voice for a small character
      KAVoice.sayParts([['Hello','en-US'],['你好','zh-TW']], {onEnd(){...}})   // read both languages in turn
      KAVoice.stop()
+     KAVoice.mandarinOnly(true)                  // this game never uses a Cantonese voice, even if one was picked elsewhere
      KAVoice.picker()                            // opens the "Chinese voice" chooser (put a 🗣 button on the start screen)
 */
 (function () {
   if (window.KAVoice) return;
   const KEY = 'dinoworld.zhvoice', cache = {};
+  // Cantonese voices (zh-HK, yue) read Chinese in Cantonese. A game that calls KAVoice.mandarinOnly(true) never uses or lists them.
+  let mandarin = false; const isYue = v => /^(zh[-_]hk|yue|zh[-_]hant[-_]hk|zh[-_]mo)/i.test(v.lang || '');
   const hasTTS = () => 'speechSynthesis' in window;
   function score(v, l) {
     const lang = (v.lang || '').replace('_', '-'), id = ((v.name || '') + ' ' + (v.voiceURI || '')).toLowerCase(); let sc = 0;
+    if (mandarin && l === 'zh-TW' && isYue(v)) return -1;
     if (lang === l) sc += 100; else if (l === 'zh-TW' && /^zh-(hk|hant)/i.test(lang)) sc += 60; else if (lang.slice(0, 2) === l.slice(0, 2)) sc += 40; else return -1;
     if (/premium/.test(id)) sc += 30; else if (/enhanced|neural|natural|online/.test(id)) sc += 20; if (/compact/.test(id)) sc -= 15; if (/eloquence|novelty|synthesis\.voice\.|\b(albert|bad news|bahh|bells|boing|bubbles|cellos|good news|jester|organ|superstar|trinoids|whisper|wobble|zarvox|fred|junior|kathy|ralph|grandma|grandpa|rocko|shelley|sandy|reed|eddy|flo)\b/.test(id)) sc -= 90;
     if (l === 'zh-TW' && /lilian/.test(id)) sc += 200; if (l === 'zh-TW' && /mei-?jia/.test(id)) sc += 5;
     if (l === 'en-US' && /samantha|ava|zoe|allison|google us/.test(id)) sc += 5; if (v.localService) sc += 1; return sc;
   }
   const picked = () => { try { return localStorage.getItem(KEY) || ''; } catch (e) { return ''; } };
-  function zhVoices() { try { return speechSynthesis.getVoices().filter(v => /^(zh|yue)/i.test(v.lang || '')).sort((a, b) => score(b, 'zh-TW') - score(a, 'zh-TW')); } catch (e) { return []; } }
+  function zhVoices() { try { return speechSynthesis.getVoices().filter(v => /^(zh|yue)/i.test(v.lang || '') && !(mandarin && isYue(v))).sort((a, b) => score(b, 'zh-TW') - score(a, 'zh-TW')); } catch (e) { return []; } }
   function voiceFor(l) {
     if (cache[l] !== undefined) return cache[l];
     try {
       const vs = speechSynthesis.getVoices();
-      if (l === 'zh-TW' && picked()) { const v = vs.find(v => v.voiceURI === picked()); if (v) return (cache[l] = v); }
+      if (l === 'zh-TW' && picked()) { const v = vs.find(v => v.voiceURI === picked()); if (v && !(mandarin && isYue(v))) return (cache[l] = v); }
       let best = null, bs = -1; for (const v of vs) { const s = score(v, l); if (s > bs) { bs = s; best = v; } }
       if (vs.length) cache[l] = best; return best;
     } catch (e) { return null; }
@@ -147,7 +151,7 @@
     };
     draw(); document.body.appendChild(m);
   }
-  window.KAVoice = { say, sayParts, stop, picker, voiceFor, zhVoices, langOf, castVoice };
+  window.KAVoice = { mandarinOnly: on => { mandarin = !!on; for (const k in cache) delete cache[k]; }, say, sayParts, stop, picker, voiceFor, zhVoices, langOf, castVoice };
   // Older games call speechSynthesis.speak() themselves: give every utterance the shared voice too
   // (their own speed and character pitch stay as they are; quotes/symbols are not read aloud).
   if (hasTTS() && !speechSynthesis.__ka) {

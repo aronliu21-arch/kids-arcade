@@ -220,7 +220,10 @@ Add a dated line under the right game when the user decides something. Do not fi
 - (2026-12-24) Visitors: 1 capybara, 1 pig, ducks, 1 turtle, no names; same build and texture; they chill or roam, come and go, and can be interacted with.
 - (2026-12-25) The stairs in the game must be climbable.
 - (2026-12-26) The game is on Lucas's profile too, under Game Development.
-- (2026-12-26) Make the world bigger, with more things to find and play with and more friends.
+- (2026-12-26) Make the world bigger, with more things to find and play with and more friends. Each section needs its own feeling: cozy, spooky and silly, each in a different section.
+- (2026-12-26) Two tablets, two players, explore and play the same world together, with fun interactions between them. Order: two-tablet play, then two-player mini-games (猜拳, funny faces, dance battle, tic-tac-toe), then the bigger world.
+- (2026-12-26) Spoken voice is Mandarin only: no Cantonese, no English. English text on screen stays.
+- (2026-12-26) The capybara can jump.
 
 ## Nora's Magic Town (`games/lab/magic-town/`, Tester)
 - 2026-12-24: buying asks a change-making question; free coin loops get limits; places should do something visible; people should look closer to the paper-cutout art.

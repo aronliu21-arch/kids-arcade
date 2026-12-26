@@ -25,6 +25,7 @@ for p in sorted((root / "games/lab/atlas-quest").rglob("*")):
     if p.is_file() and p.suffix.lower() in (".webp", ".js", ".css", ".mp3", ".wav"):
         files.append(p.relative_to(root).as_posix())
 files.append("games/lab/capy-forest/capy-model.js")
+files.append("games/lab/capy-forest/net.js")
 files.extend("games/lab/dino-zhuyin/"+n for n in ("data.js", "say.js", "game.js", "CREDITS.md"))
 files.extend("games/lab/voice-blaster/"+n for n in ("data.js", "ear.js", "rig.js", "show.js", "game.js", "CREDITS.md"))
 files.append("games/lab/character-forest/three.min.js")

@@ -1,12 +1,14 @@
 # Handoff (latest chat state; a new chat told "continue <game>" reads this first)
 
-## Nora's Capybara Blossom Forest — games/lab/capy-forest/ — v1.6 (2026-12-25)
+## Nora's Capybara Blossom Forest — games/lab/capy-forest/ — v1.7 (2026-12-26)
 - Single file, on Nora's Game Development shelf and in Tester. A capybara version of the hamster sandbox at hamster.manacell.com; cute, blue and light pink, cherry blossom forest, Chinese + English, iPad and phone.
 - v1.1: closer camera, 6 buttons (5 actions + Change), spot hints, tunnel, bridge/treehouse/slide, carry and stash, 26 daily tasks, gems, soft fur.
 - v1.2: realistic pass done (soft shadows, textures, layered fur, blur, blossom trees and bushes, rippling spring).
 - v1.3: visitors (capybara, pig, 2 ducks, turtle; no names) with five interactions; 31 daily tasks; bunny removed.
 - v1.4: capybara sculpted in Blender (capy-model.js; source in the Mac Downloads/capy-models folder).
 - v1.6: stairs climb by walking onto the foot or tapping them.
+- v1.7: two-tablet play (net.js + the "two players" block in index.html), jump, Mandarin-only voice, on Lucas's page too. Test two players in one browser with window.__duoBC=1 (add window.__duoRelay=1 for relay mode).
+- In progress: two-player mini-games in duo.js on branch capy-duo (hooks already in index.html, they wake up when window.CapyDuo exists), then the bigger world (lily pond, snow hill, mushroom woods, orange orchard, 8 sculpted friends; draft not in the repo).
 - Running request list (NOT started; wait for "go"): Blender models for pig, ducks, turtle; later cherry trees and rocks.
 - Next: parent tries it on the iPad (speed matters). Possible later: sculpted 3D capybara (Blender on the Mac or Meshy).
 - Not tested: real touch, sound, voice, iPad speed. The hamster game never loads in the cloud browser; use the parent's screen recording.

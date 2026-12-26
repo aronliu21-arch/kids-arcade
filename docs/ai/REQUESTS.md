@@ -281,3 +281,8 @@ Append one line per request: `date | AI | game | request | outcome/version`. Dat
 | 2026-12-26 | Claude | Voice Blaster | 10 levels starting with simple single symbols, maze, treasure boxes, monsters with moving parts, timers, harder bosses with several questions | Built v2.0 (Tester) |
 | 2026-12-26 | Claude | Voice Blaster | More surprise and fun: celebrations, shocks, special effects, sounds and epic voices | Built v2.1 (Tester) |
 | 2026-12-26 | Claude | Capybara Blossom Forest | Add to Lucas's profile under Game Development now | Menu v1.93 |
+| 2026-12-26 | Claude | Capybara Blossom Forest | Same world from two tablets, with fun interactions; explore together | Built v1.7 |
+| 2026-12-26 | Claude | Capybara Blossom Forest | Mandarin-only voice | Built v1.7 |
+| 2026-12-26 | Claude | Capybara Blossom Forest | Add jump | Built v1.7 |
+| 2026-12-26 | Claude | Capybara Blossom Forest | 猜拳, tic-tac-toe, funny faces, dance battles for two | In progress |
+| 2026-12-26 | Claude | Capybara Blossom Forest | Bigger world, more things to find, more friends, each section with its own feeling | After the mini-games |
