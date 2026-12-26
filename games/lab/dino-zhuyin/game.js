@@ -330,13 +330,13 @@ function hatch(s, done) {
   const art=e.firstElementChild, paths=art.lastElementChild, meter=add("hatch-meter",Array.from({length:4},()=>'<i></i>').join(''),cx,Math.min(H-22,cy+E*.60));
   let energy=hatchMemo?.s===s?hatchMemo.energy:0, marks=Math.floor(energy), fin=false,last=null,origin=null,travel=0;
   function paint(){paths.innerHTML=crack.slice(0,Math.min(3,marks)).map(c=>`<path d="${c}"/>`).join("");Array.from(meter.children).forEach((dot,i)=>dot.classList.toggle("on",i<marks));}
-  function advance(amount){if(fin)return; energy=Math.min(4,energy+amount);hatchMemo={s,energy};const next=Math.floor(energy); if(next>marks){marks=next;paint();if(marks===4){out();return;}KAKit.sfx("pop");bits(cx,cy,8,["#fff","#ffe9b8"],85);if(!audioJob)playSym(s);}}
+  function advance(amount){if(fin)return; energy=Math.min(4,energy+amount);hatchMemo={s,energy};const next=Math.floor(energy); if(next>marks){marks=next;paint();if(marks===4){out();return;}KAKit.sfx("pop");bits(cx,cy,8,["#fff","#ffe9b8"],85);}}
   function rest(){art.style.transform="";art.classList.remove("moving");}
   function tap(){if(fin)return;anim(art,"wob");advance(1.01);}
   paint();sceneGesture({start(ev){if(fin)return false;const p=pt(ev);if(Math.abs(p[0]-cx)>E*.66||Math.abs(p[1]-cy)>E*.66)return false;origin=last=p;travel=0;art.classList.add("moving");},move(ev){if(fin||!last)return;const p=pt(ev), dist=Math.hypot(p[0]-last[0],p[1]-last[1]);if(dist<3)return;travel+=dist;last=p;const x=clamp((p[0]-origin[0])*.32,-E*.13,E*.13),y=clamp((p[1]-origin[1])*.25,-E*.10,E*.10);art.style.transform=`translate(${x}px,${y}px) rotate(${clamp(x/E*110,-18,18)}deg)`;advance(dist/Math.max(44,E*.47));},end(ev){if(!last)return;const wasTap=travel<8&&ev.type==="pointerup";last=origin=null;rest();if(wasTap)tap();}});
   e.addEventListener("keydown",ev=>{if(ev.key==="Enter"||ev.key===" "){ev.preventDefault();tap();}});
-  function out(){if(fin)return;fin=true;hatchMemo=null;redraw=()=>result(s);idleOff();e.remove();meter.remove();KAKit.sfx("win");bits(cx,cy,44,PARTY,Math.min(W,H)*.6);const d=add("pop idle",im(dino(s)),cx,cy,E);d.style.zIndex=7;d.onpointerdown=()=>{anim(d,"hop");if(!audioJob)playSym(s);};const b=add("card pop",sym(s,"#e8432e",13),cx+E*.42,cy+E*.3,E*.3);b.style.zIndex=8;b.style.pointerEvents="none";db.done[s]=(db.done[s]||0)+1;db.step[s]=0;db.save();reward([300,{s},100,"恐龍寶寶出來了!"],done,2600);}
-  ask(()=>talk({s},"左右搖一搖蛋，或點四下！"),()=>[[cx-E*.30,cy],[cx+E*.30,cy],[cx-E*.30,cy],[cx+E*.30,cy]]);T.solve=tap;
+  function out(){if(fin)return;fin=true;hatchMemo=null;idleOff();db.done[s]=(db.done[s]||0)+1;db.step[s]=0;db.save();done();}
+  ask(()=>talk({speech:"搖一搖蛋，或點四下！"}),()=>[[cx-E*.30,cy],[cx+E*.30,cy],[cx-E*.30,cy],[cx+E*.30,cy]]);T.solve=tap;
 }
 
 /* ---------- train: hook the second car on and hear the two sounds become one ---------- */
@@ -370,13 +370,28 @@ function ride(i) { cur = "T" + i; music(false); $("top").hidden = false; stars()
 const open = n => { if (!isOpen(n)) return home(); return n[0] === "T" ? ride(+n[1]) : lesson(n, clamp(db.step[n] || 0, 0, STEPS.length - 1)); };
 const nextNode = n => NODES[NODES.indexOf(n) + 1], isOpen = n => (KID === "tester" && Q.get("free") === "1") || !!db.done[n] || NODES.indexOf(n) <= frontier(), frontier = () => { const i = NODES.findIndex(n => !db.done[n]); return i < 0 ? NODES.length : i; };
 function result(n) {
-  wipe(); cur = null; T.screen = "result"; redraw = () => result(n); scenery("grass"); $("dots").innerHTML = ""; const isT = n[0] === "T", nx = nextNode(n), land = W > H, D = land ? Math.min(H * .7, W * .3) : Math.min(W * .56, H * .32);
-  const d = add("idle", isT ? im("engine") : im(dino(n)), land ? W * .22 : W / 2, land ? H * .55 : H * .3, D); d.onpointerdown = () => { anim(d, "hop"); isT ? KAKit.sfx("win") : playSym(n); };
-  cap("洛ㄌㄨㄛˋ 明ㄇㄧㄥˊ 好ㄏㄠˇ 棒ㄅㄤˋ", "Great job, Milo!"); bits(W / 2, H * .3, 40, PARTY, Math.min(W, H) * .6); KAKit.sfx("win");
-  const tip = isT ? null : SYM[n].tip, X = land ? W * .68 : W / 2, w = Math.min(land ? W * .5 : W * .88, 480);
-  if (tip) { const c = add("card", `<div style="display:flex;align-items:center;height:100%;gap:12px;padding:6px 16px"><img src="art/${tip[0]}.webp" style="width:64px"><div style="font-size:24px">${bi("在ㄗㄞˋ 家ㄐㄧㄚ 找ㄓㄠˇ 一ㄧˋ 找ㄓㄠˇ", "Find it at home: " + WORDS[tip[0]][1])}</div></div>`, X, land ? H * .38 : H * .59, w, 88); c.onpointerdown = () => talk(tip[1], {w: tip[0]}, {s: n}); }
-  const b = document.createElement("button"); b.className = "go a"; b.style.whiteSpace = "nowrap"; b.innerHTML = nx ? bi("下ㄒㄧㄚˋ 一ㄧˊ 個ㄍㄜ˙", nx[0] === "T" ? "Next: train ▶" : "Next: new egg ▶") : bi("回ㄏㄨㄟˊ 家ㄐㄧㄚ", "Home ▶"); at(b, X, land ? H * .8 : H * .83); b.onclick = () => nx ? open(nx) : home(); stage.appendChild(b); if (!matchMedia("(prefers-reduced-motion:reduce)").matches) b.classList.add("glow");
-  const resultPrompt = () => tip ? talk({s: n}, yay(), tip[1], {w: tip[0]}) : talk("火車開走了!你會拼音了!"); earFn = resultPrompt; resultPrompt(); T.solve = () => b.click();
+  wipe(); cur = null; T.screen = "result"; redraw = () => result(n); scenery("grass"); $("dots").innerHTML = ""; const isT = n[0] === "T", nx = nextNode(n), land = W > H;
+  const D = Math.min(land ? W * .23 : W * .44, H * (land ? .43 : .25), 220), X = land ? W * .73 : W / 2, w = Math.min(land ? W * .45 : W * .88, 480);
+  const d = add("pop idle result-dino", isT ? im("engine") : im(dino(n)), land ? W * .23 : W / 2, land ? H * .52 : H * .28, D); d.style.zIndex = 7;
+  const label = !isT ? add("card result-symbol", sym(n,"#e8432e",13),d._x+D*.32,d._y+D*.30,D*.23) : null;
+  if (label) {label.style.pointerEvents="none";label.style.zIndex=8;}
+  if (!isT) {
+    const maxX = land ? W*.49-D*.45 : W-D*.46, minX=D*.46, minY=48+D*.40, maxY=Math.max(minY,(land?H-10:H*.49)-D*.42);
+    const moveDino=(x,y)=>{const nx=clamp(x,minX,Math.max(minX,maxX)),ny=clamp(y,minY,maxY);if(Math.abs(nx-d._x)>3)d.firstElementChild.style.scale=nx>d._x?"-1 1":"1 1";at(d,nx,ny);at(label,nx+D*.32,ny+D*.30);};
+    let origin=null,travel=0,previous=null;
+    sceneGesture({start(ev){if(ev.target.closest?.("button,.result-tip"))return false;const p=pt(ev);if(p[0]<0||p[0]>(land?W*.49:W)||p[1]<45||p[1]>(land?H-5:H*.49))return false;origin=previous=p;travel=0;d.classList.add("walking");moveDino(...p);},move(ev){if(!origin)return;const p=pt(ev);travel+=Math.hypot(p[0]-previous[0],p[1]-previous[1]);previous=p;moveDino(...p);},end(ev){if(!origin)return;origin=previous=null;d.classList.remove("walking");if(ev.type==="pointerup"&&travel<8){anim(d,"hop");if(!audioJob)playSym(n);}}});
+    moveDino(d._x,d._y);
+  } else d.onpointerdown=()=>{anim(d,"hop");KAKit.sfx("win");};
+  cap(isT?"洛ㄌㄨㄛˋ 明ㄇㄧㄥˊ 好ㄏㄠˇ 棒ㄅㄤˋ":"恐ㄎㄨㄥˇ 龍ㄌㄨㄥˊ 寶ㄅㄠˇ 寶˙ㄅㄠ 出ㄔㄨ 來ㄌㄞˊ 了˙ㄌㄜ",isT?"Great job, Milo!":"Move your baby dinosaur!"); bits(d._x,d._y,32,PARTY,Math.min(W,H)*.45); KAKit.sfx("win");
+  const tip = isT ? null : SYM[n].tip;
+  if(tip){const c=add("card result-tip",`<div class="result-tip-inner"><img src="art/${tip[0]}.webp"><div>${bi("在ㄗㄞˋ 家ㄐㄧㄚ 找ㄓㄠˇ 一ㄧˋ 找ㄓㄠˇ","Find it at home: "+WORDS[tip[0]][1])}</div></div>`, X,land?H*.36:H*.62,w, Math.min(78,H*.19)); c.onpointerdown=()=>{anim(c,"hop");if(!audioJob)talk({w:tip[0]},{speech:tip[1]});};}
+  const b=document.createElement("button");b.className="go a result-next";const nextTrain=nx?.[0]==="T";
+  b.innerHTML=nx?nextTrain?bi("坐ㄗㄨㄛˋ 火ㄏㄨㄛˇ 車ㄔㄜ","Train ▶"):bi("下ㄒㄧㄚˋ 一ㄧˋ 顆ㄎㄜ 蛋ㄉㄢˋ","Next egg ▶"):bi("回ㄏㄨㄟˊ 家ㄐㄧㄚ","Home ▶");
+  b.setAttribute("aria-label",nx?(nextTrain?"坐火車 Next train":"下一顆蛋 Next egg"):"回家 Home");
+  at(b,X,land?H*.78:H*.84);b.onclick=()=>nx?open(nx):home();stage.appendChild(b);if(!matchMedia("(prefers-reduced-motion:reduce)").matches)b.classList.add("glow");
+  const nextLine=nx?(nextTrain?"點下面搭火車！":"點下面孵下一顆蛋！"):"點下面回家！";
+  const resultPrompt=()=>talk({speech:(isT?"好棒！":"恐龍寶寶出來了！拖著牠走一走！")+nextLine});
+  earFn=resultPrompt;ask(resultPrompt,()=>[[b._x,b._y-12],[b._x,b._y],[b._x,b._y]]);T.solve=()=>b.click();
 }
 
 /* ---------- map ---------- */
