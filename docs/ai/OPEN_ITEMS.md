@@ -5,8 +5,6 @@ Format: `YYYY-MM-DD | AI | game folder | what | expected done`
 
 If a game is claimed by another AI today, do something else or ask the user. Two AIs editing the same game at the same time is the main cause of lost work.
 
-2026-12-26 | ChatGPT | games/lab/voice-blaster/ | enrollment validation/re-record and spoken blending | this session
-
 2026-12-26 | ChatGPT | games/lab/dino-zhuyin/ | audio replay, stale prompts, guided progression | this session
 
 ## Open questions for the parent
@@ -64,3 +62,5 @@ If a game is claimed by another AI today, do something else or ask the user. Two
 
 - Voice Blaster recognition research (separate `tools/zhuyin-voice-lab/`, v0.1): collect supervised, newly recorded positives and hard negatives; evaluate same-person different-session and truly unseen speakers separately. Measure per-symbol false accepts/rejects, confusion pairs and physical iPhone Safari/Home Screen end-of-speech latency; verify offline cold launch and listen by ear to ㄐㄑㄒ and connected third-tone sandhi. Do not merge into live game before independent validation; no child voice upload.
 - Voice Blaster v2.4: try Levels 1 to 3 with the kids' voices on the iPhone: is it fast enough, which symbols get mixed up (likely ㄛㄡ, ㄣㄢ, ㄅㄆ, ㄒㄑ), and is the volume still fine while the microphone is on.
+
+- Voice Blaster v2.5: real iPhone test pending for enrollment confirmation/back/review, Say-mode Safari word recognition, Home Screen explicit fallback, wrong-tap penalty, enemy pacing, and new 鱷魚 pronunciation by ear. No offline whole-word recognition model exists; current word SR still requires supported browser service. Strict full-37 enrollment margin is provisional and may require tuning for children. Headless browser unavailable on the execution host; independent second-AI playtest pending.

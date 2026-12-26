@@ -21,9 +21,9 @@ const KD = () => { const k = KAKit.kidData(db, kid); k.settings.v2 = k.settings.
 const TUNE = {nora: {slow: 1, hint: false, near: 2}, lucas: {slow: 1.6, hint: true, near: 1}};
 const NAME = {nora: "Nora", lucas: "Lucas"}, BADGE = {nora: "#7048e8", lucas: "#f76707"};
 if (!db.mode) db.mode = Ear.can || Sym.can ? "say" : "tap";
-const mode = () => Ear.can || Sym.can ? db.mode : "tap";
-// Speech recognition cannot hear a lone ㄅ (tried on a real device), so the single-symbol levels are always tapped.
-const isSym = L => LEVELS[L].show === "sym", modeOf = L => (isSym(L) ? Sym.can : Ear.can) ? mode() : "tap"; // single symbols need the symbol ear (sym.js)
+const mode = () => db.mode === "say" ? "say" : "tap";
+// Never silently substitute tapping for the selected mode. Single symbols use the on-device ear; words use browser SR.
+const isSym = L => LEVELS[L].show === "sym", canSpeak = L => isSym(L) ? Sym.can : Ear.can;
 const deaf = () => { Ear.stop(); Sym.stop(); };
 
 /* ---------- the ten levels: monsters, boss, how many timer monsters, boss rounds x words at once, seconds per word ---------- */
@@ -131,7 +131,7 @@ const micMsg = h => `<img src="art/mic.webp" alt=""><span>${h}</span>`;
    is only the fallback: it says the third tone as a falling tone, and on iPhone it can start late or never report its end. */
 const CLIP = {}; let node = null;
 async function clip(id) { if (CLIP[id]) return CLIP[id]; const a = KAKit.ac(); if (!a) return null; try { const b = await (await fetch(`art/${id}.mp3`)).arrayBuffer(); return CLIP[id] = await new Promise((y, n) => a.decodeAudioData(b, y, n)); } catch (e) { return null; } }
-const sound = it => it[4] ? "s-" + it[4].clip : "w-" + [...it[0]].map(c => c.codePointAt(0).toString(16)).join("-");
+const sound = it => it[0] === "鱷魚" ? "w-9c77-9b5a-v25" : it[4] ? "s-" + it[4].clip : "w-" + [...it[0]].map(c => c.codePointAt(0).toString(16)).join("-");
 let speakNo = 0;
 function hush() { speakNo++; KAVoice.stop(); if (node) { try { node.onended = null; node.stop(); } catch (e) {} node = null; } }
 function speak(items) { // says them one after another; resolves when done, or never if something newer spoke
@@ -145,7 +145,7 @@ function log(it, given, ok, tryNo, tap) { const r = run; try { if (window.KA) KA
    q.signs = what is on screen: {it or text, ok, foe, done, out}. Two mistakes (wrong word, wrong tap or time up) and the answers are shown. */
 function ask(kind, items, sec, pics, gold) {
   const r = run, q = r.q = {kind, items: items.map(it => ({it, done: false})), tryNo: 1, sec: sec && sec * (.45 + .55 * items.length) * TUNE[kid].slow, clock: 0, lock: true, hold: true, hint: false, pics, right: 0, gold, el: 0};
-  q.tap = modeOf(r.L) === "tap";
+  q.tap = r.mode === "tap"; q.tapAt = 0; q.guessed = false;
   return new Promise(y => { q.end = y; deal(q); });
 }
 function deal(q) { // puts the signs up
@@ -162,7 +162,7 @@ function deal(q) { // puts the signs up
 function open(q) { const r = run; q.lock = q.hold = q.wait = true; if (!q.note) msg("…"); Show.quiet(q.tap ? 350 : 700).then(live(r, () => { if (r.q === q) ready(q); })); }
 function ready(q) {
   const r = run; q.lock = q.wait = false; q.hold = true; q.clock = 0; $("say").hidden = !q.tap && !(TUNE[kid].hint && q.tryNo > 1);
-  if (q.tap) { const n = q.items.filter(o => !o.done); msg(n.length > 1 ? zh("點ㄉㄧㄢˇ") + n.length + zh("個˙ㄍㄜ") + `<span class="en">Tap all ${n.length}</span>` : q.kind === "chest" ? bi("找ㄓㄠˇ對ㄉㄨㄟˋ的˙ㄉㄜ寶ㄅㄠˇ箱ㄒㄧㄤ", "Find the right chest") : bi("聽ㄊㄧㄥ，點ㄉㄧㄢˇ對ㄉㄨㄟˋ的˙ㄉㄜ", "Tap what you hear")); speak(n.map(o => o.it)).then(live(r, () => { if (r.q === q) q.hold = false; })); }
+  if (q.tap) { const n = q.items.filter(o => !o.done); msg(n.length > 1 ? zh("點ㄉㄧㄢˇ") + n.length + zh("個˙ㄍㄜ") + `<span class="en">Tap all ${n.length}</span>` : q.kind === "chest" ? bi("找ㄓㄠˇ對ㄉㄨㄟˋ的˙ㄉㄜ寶ㄅㄠˇ箱ㄒㄧㄤ", "Find the right chest") : bi("聽ㄊㄧㄥ，點ㄉㄧㄢˇ對ㄉㄨㄟˋ的˙ㄉㄜ", "Tap what you hear")); speak(n.map(o => o.it)).then(live(r, () => { if (r.q === q) { q.hold = false; q.tapAt = performance.now() + 200; } })); }
   else hear(q);
 }
 function hear(q) {
@@ -176,26 +176,29 @@ function hear(q) {
   });
 }
 function right(q, s, given) {
-  const r = run; if (!s || s.done || q.lock) return; s.done = s.o.done = true; const p = KAKit.score(q.tryNo), dbl = q.gold || r.power > 0, soft = !q.tap && q.items.some(o => !o.done); if (r.power) r.power--; r.base += p; r.pts += dbl ? p * 2 : p; r.asked++; q.right++; if (q.tryNo === 1) { r.streak++; q.quick = q.el < (q.tap ? 1.6 : 2.5); } log(s.o.it, given, true, q.tryNo, q.tap); if (q.tryNo > 1) r.missed.push(s.o.it);
-  const over = q.items.every(o => o.done); if (over) { q.lock = true; deaf(); hush(); } if (q.kind === "chest") KAKit.sfx("ding"); else shoot(s, p, dbl, soft); hud(); if (!over) return;
+  const r = run; if (!s || s.done || q.lock) return; s.done = s.o.done = true; const p = KAKit.score(q.tryNo), award = q.tap && q.guessed ? 0 : p, dbl = award > 0 && (q.gold || r.power > 0), soft = !q.tap && q.items.some(o => !o.done); if (r.power && award) r.power--; r.base += p; r.pts += dbl ? award * 2 : award; r.asked++; q.right++; if (q.tryNo === 1) { r.streak++; q.quick = q.el < (q.tap ? 1.6 : 2.5); } log(s.o.it, given, true, q.tryNo, q.tap); if (q.tryNo > 1) r.missed.push(s.o.it);
+  const over = q.items.every(o => o.done); if (over) { q.lock = true; deaf(); hush(); } if (q.kind === "chest") KAKit.sfx("ding"); else shoot(s, award, dbl, soft); hud(); if (!over) return;
   if (q.kind === "boss") return void setTimeout(live(r, () => finishQ(q)), 900);
-  setTimeout(live(r, () => { r.card = {it: s.o.it, p}; msg(q.kind === "chest" ? bi("開ㄎㄞ了˙ㄌㄜ！", "It opens! +" + p) : bi("打ㄉㄚˇ中ㄓㄨㄥˋ了˙ㄌㄜ！", "Hit! +" + p)); Promise.race([speak([s.o.it]), wait(1500)]).then(() => wait(300)).then(live(r, () => { if (r.q === q) finishQ(q); })); }), 260);
+  setTimeout(live(r, () => { r.card = {it: s.o.it, p: award}; msg(q.kind === "chest" ? bi("開ㄎㄞ了˙ㄌㄜ！", "It opens! +" + award) : bi("打ㄉㄚˇ中ㄓㄨㄥˋ了˙ㄌㄜ！", "Hit! +" + award)); Promise.race([speak([s.o.it]), wait(1500)]).then(() => wait(300)).then(live(r, () => { if (r.q === q) finishQ(q); })); }), 260);
 }
 const finishQ = q => { const r = run; r.card = null; r.q = null; q.end({right: q.right, first: q.tryNo === 1, quick: q.quick}); };
 function wrong(q, given, s) {
   const r = run; if (q.lock) return; deaf(); hush(); const time = given === "(time)", left = q.items.filter(o => !o.done);
   // A lone syllable is often misheard by the recognizer, so the first miss is not counted: it becomes a tap question.
-  if (!q.tap && !time && q.items.length === 1 && short(q.items[0].it)) { if (isSym(r.L) && !q.again) { q.again = true; q.lock = true; q.note = given; KAKit.sfx("pop"); return void setTimeout(live(r, () => { if (r.q === q) open(q); }), 200); } return toTap(q, given); }
-  q.lock = true; r.streak = r.said = 0; KAKit.sfx("buzz"); shake = 1; if (s) { s.out = true; if (s.foe) s.foe.out = true; } if (time && r.boss) r.boss.hit = 1; left.forEach(o => log(o.it, given, false, q.tryNo, q.tap));
+  if (!q.tap && !time && q.items.length === 1 && short(q.items[0].it)) { if (!q.again) { q.again = true; q.lock = true; q.note = given; KAKit.sfx("pop"); return void setTimeout(live(r, () => { if (r.q === q) open(q); }), 200); } return toTap(q, given); }
+  q.lock = true; r.streak = r.said = 0; const lost = q.tap && s ? Math.min(1, r.pts) : 0; if (q.tap && s) { q.guessed = true; r.pts -= lost; hud(); if (lost) Show.text("-1 ★", W / 2, PH * .3, "#ff8787"); } KAKit.sfx("buzz"); shake = 1; if (s) { s.out = true; if (s.foe) s.foe.out = true; } if (time && r.boss) r.boss.hit = 1; left.forEach(o => log(o.it, given, false, q.tryNo, q.tap));
   if (q.tryNo === 1) {
-    q.tryNo = 2; q.hint = TUNE[kid].hint; msg(time ? bi("時ㄕˊ間ㄐㄧㄢ到ㄉㄠˋ！再ㄗㄞˋ來ㄌㄞˊ", "Time is up. Try again") : s ? bi("再ㄗㄞˋ聽ㄊㄧㄥ一ㄧ次ㄘˋ！", "Not that one. Listen again") : `「${given.slice(0, 8)}」<span class="en">I heard this. Try again</span>`); q.note = s || time ? "" : given.slice(0, 6); r.foes.forEach(f => f.push = 1);
+    q.tryNo = 2; q.hint = TUNE[kid].hint; msg(time ? bi("時ㄕˊ間ㄐㄧㄢ到ㄉㄠˋ！再ㄗㄞˋ來ㄌㄞˊ", "Time is up. Try again") : s ? bi("再ㄗㄞˋ聽ㄊㄧㄥ一ㄧ次ㄘˋ！", lost ? "-1 ★ · Listen again, no hit reward" : "Listen again · No hit reward") : `「${given.slice(0, 8)}」<span class="en">I heard this. Try again</span>`); q.note = s || time ? "" : given.slice(0, 6); r.foes.forEach(f => f.push = 1);
     setTimeout(live(r, () => { if (r.q === q) open(q); }), 350); return; // the second try starts at once
   }
   reveal(q, left, s);
 }
-// The ear is not sure: the same question goes on as a tap question, and nothing is lost.
+// A voice miss is uncertainty, not a forced switch to tapping. Keep this question paused until the player chooses.
 function toTap(q, given) {
-  const r = run; deaf(); q.lock = true; msg(micMsg(`「${given.slice(0, 6)}」？<span class="en">Not sure I heard you. Tap it!</span>`)); setTimeout(live(r, () => { if (r.q !== q) return; q.tap = true; const d = r.foes[0] ? r.foes[0].d : FAR; deal(q); if (q.kind === "mon") r.foes.forEach(f => f.d = Math.max(d, 3)); }), 500);
+  const r = run; if (!r || r.q !== q) return; deaf(); hush(); q.lock = q.hold = true;
+  const resume = () => { $("ui").hidden = true; $("ui").innerHTML = ""; scr = "play"; };
+  page("voiceChoice", `<h2>${bi("再ㄗㄞˋ說ㄕㄨㄛ一ㄧˊ次ㄘˋ？", "Try your voice again?")}</h2><p class="note">${bi("我ㄨㄛˇ還ㄏㄞˊ沒ㄇㄟˊ聽ㄊㄧㄥ清ㄑㄧㄥ楚ㄔㄨˇ。", "I was not sure. No points lost.")}</p><div class="row" style="margin-top:10px"><button class="b go" id="vr">${bi("再ㄗㄞˋ說ㄕㄨㄛ", "Try voice")}</button><button class="b" id="vt">${bi("改ㄍㄞˇ用ㄩㄥˋ點ㄉㄧㄢˇ", "Tap this question")}</button><button class="b" id="vb">${bi("地ㄉㄧˋ圖ㄊㄨˊ", "Map")}</button></div>`,
+    {"#vr": () => { resume(); q.again = false; q.off = 0; q.note = ""; open(q); }, "#vt": () => { resume(); q.tap = true; q.note = ""; const d = r.foes[0] ? r.foes[0].d : FAR; deal(q); if (q.kind === "mon") r.foes.forEach(f => f.d = Math.max(d, 3)); }, "#vb": () => { leave(); mapPage(); }});
 }
 async function reveal(q, left, s) { // second miss: show and say each answer, then the monster goes anyway
   const r = run; q.signs.forEach(x => { if (!x.ok) { x.out = true; if (x.foe) x.foe.out = true; } }); msg(bi("答ㄉㄚˊ案ㄢˋ在ㄗㄞˋ這ㄓㄜˋ裡ㄌㄧˇ", s ? isZy() ? "Check each sound and tone" : "Check each character" : "This is how it reads"));
@@ -221,10 +224,10 @@ const burst = (x, y, n) => { for (let i = 0; i < n; i++) { const a = Math.random
 /* ---------- the tour of a level ---------- */
 function move(to, sec) { return new Promise(y => { tween = {r: run, from: {...cam}, to, t: 0, sec, end: y, walk: to.x !== undefined}; }); }
 const turn = d => { let a = d * Math.PI / 2 - cam.a; a = ((a + Math.PI) % (2 * Math.PI) + 2 * Math.PI) % (2 * Math.PI) - Math.PI; return Math.abs(a) < .01 ? Promise.resolve() : move({a: cam.a + a}, .25 + Math.abs(a) * .22); };
-async function start(L) {
+async function start(L, selected = mode()) {
   music(false); hush(); $("ui").hidden = true; $("ui").innerHTML = ""; await loadLevel(L); const k = KD(), S = LEVELS[L], P = PLAN[L], need = FIGHTS + CHESTS + P.rounds.reduce((a, b) => a + b, 0);
   let bank = []; const pool = S.items.map(it => ({id: (L + 1) + ":" + it[0], it})); while (bank.length < need) bank = bank.concat(KAKit.pickUnseen(pool, bank.length ? [] : k.seen, Math.min(pool.length, need - bank.length))); bank = bank.map(b => b.it);
-  $("bar").hidden = $("prog").hidden = false; theme = L; maze(L); size(); const r = run = {L, bank, pts: 0, base: 0, streak: 0, said: 0, power: 0, asked: 0, missed: [], foes: [], step: 0, boss: null, card: null, q: null, found: [], chest: null, dots: []};
+  $("bar").hidden = $("prog").hidden = false; theme = L; maze(L); size(); const r = run = {L, mode: selected, bank, pts: 0, base: 0, streak: 0, said: 0, power: 0, asked: 0, missed: [], foes: [], step: 0, boss: null, card: null, q: null, found: [], chest: null, dots: []};
   $("face").innerHTML = `<img src="art/f-${kid}.webp" alt="">`; $("nm").textContent = NAME[kid]; $("nm").style.background = BADGE[kid]; $("say").hidden = true; msg(bi("出ㄔㄨ發ㄈㄚ！", "Let's go!")); hud(); Show.clear(); Show.load(Object.keys(LINES).filter(k => k[0] !== "b" || k.length > 2 || k === "b" + L)); Show.sfx("power"); Show.call("start");
   if (S.show === "sym") S.items.forEach(it => clip(sound(it))); else bank.forEach((it, i) => setTimeout(live(r, () => clip(sound(it))), i * 60)); // load the recordings now
   [0, 1, 2].forEach(n => clip(sound(TREASURES[L * 3 + n]))); r.boxes = mix(["treas", mix(["treas", "coin"])[0], mix(["empty", "mimic"])[0]]);
@@ -277,7 +280,7 @@ function take(r) { const it = r.bank.shift(), id = (r.L + 1) + ":" + it[0], k = 
 /* Two big buttons. In voice mode the kid can also say it; words[0] and words[1] list the readings. Resolves -1 (left) or 1 (right). */
 function choose(id, words) {
   const r = run; return new Promise(y => { r.go = s => { if (r.go) { r.go = null; deaf(); $(id).hidden = true; KAKit.sfx("tap"); y(s); } }; $(id).hidden = false;
-    if (modeOf(r.L) === "say" && !isSym(r.L)) Show.quiet().then(live(r, () => { if (r.go) Ear.listen(words, {live() {}, partial() {}, miss() {}, tap() {}, fail() {}, hit: live(r, ids => { if (r.go) r.go(ids.includes(1) ? 1 : -1); })}, true); })); });
+    if (r.mode === "say" && !isSym(r.L) && Ear.can) Show.quiet().then(live(r, () => { if (r.go) Ear.listen(words, {live() {}, partial() {}, miss() {}, tap() {}, fail() {}, hit: live(r, ids => { if (r.go) r.go(ids.includes(1) ? 1 : -1); })}, true); })); });
 }
 /* A fork: gold sparkles drift out of the side that hides a treasure box. */
 async function fork(i, n) {
@@ -310,10 +313,10 @@ function hud() { const r = run; $("pts").textContent = "★ " + r.pts; $("prog")
 function leave() { deaf(); Sym.close(); hush(); Show.cut(); Show.dark(0); Show.red(0); run = null; tween = null; fx = []; $("bar").hidden = $("prog").hidden = $("fork").hidden = $("dec").hidden = true; $("ui").hidden = false; size(); }
 $("dy").innerHTML = `<span>${zh("打ㄉㄚˇ開ㄎㄞ")}</span><span class="en">Open</span>`; $("dn").innerHTML = `<span>${zh("不ㄅㄨˊ要ㄧㄠˋ")}</span><span class="en">No thanks</span>`;
 $("quit").onclick = () => { if (run) { leave(); Show.clear(); mapPage(); } };
-$("say").onclick = () => { const r = run, q = r && r.q; if (!q || q.lock) return; const n = q.items.filter(o => !o.done).map(o => o.it); if (q.tap) return void speak(n).then(live(r, () => { if (r.q === q) q.hold = false; })); deaf(); q.hold = true; msg("…"); speak(n).then(live(r, () => { if (r.q === q && !q.lock) hear(q); })); };
+$("say").onclick = () => { const r = run, q = r && r.q; if (!q || q.lock) return; const n = q.items.filter(o => !o.done).map(o => o.it); if (q.tap) { q.hold = true; return void speak(n).then(live(r, () => { if (r.q === q) { q.hold = false; q.tapAt = performance.now() + 200; } })); } deaf(); q.hold = true; msg("…"); speak(n).then(live(r, () => { if (r.q === q && !q.lock) hear(q); })); };
 $("fl").onclick = $("dy").onclick = () => run && run.go && run.go(-1); $("fr").onclick = $("dn").onclick = () => run && run.go && run.go(1);
 function finish() {
-  const r = run, max = r.asked * 2, s = r.base >= max * .9 ? 3 : r.base >= max * .6 ? 2 : 1, k = KD(), v = V2(), key = r.L + ":" + modeOf(r.L); v.st[key] = Math.max(s, v.st[key] || 0); k.stars = Object.values(v.st).reduce((a, b) => a + b, 0); db.save(); leave(); result(r, s, max); Show.fireworks(4); Show.cannons(50); for (let i = 0; i < s; i++) setTimeout(() => Show.sfx("star"), 350 + i * 380); setTimeout(() => { if (scr === "result" && !run) Show.call(r.base === max ? "perfect" : "done", "gold low"); }, 1700);
+  const r = run, max = r.asked * 2, s = r.base >= max * .9 ? 3 : r.base >= max * .6 ? 2 : 1, k = KD(), v = V2(), key = r.L + ":" + r.mode; v.st[key] = Math.max(s, v.st[key] || 0); k.stars = Object.values(v.st).reduce((a, b) => a + b, 0); db.save(); leave(); result(r, s, max); Show.fireworks(4); Show.cannons(50); for (let i = 0; i < s; i++) setTimeout(() => Show.sfx("star"), 350 + i * 380); setTimeout(() => { if (scr === "result" && !run) Show.call(r.base === max ? "perfect" : "done", "gold low"); }, 1700);
 }
 
 /* ---------- drawing ---------- */
@@ -357,7 +360,7 @@ function frame(now) {
   if (tween && tween.r === r) { const w = tween, o = w.from, g = w.to; w.t += dt / w.sec; const k = Math.min(1, w.t), e = k * k * (3 - 2 * k); if (g.a !== undefined) cam.a = o.a + (g.a - o.a) * e; else { cam.x = o.x + (g.x - o.x) * e; cam.y = o.y + (g.y - o.y) * e; cam.bob = Math.sin(k * w.sec * 11) * (k < 1 ? 1 : 0); if (t - stepAt > .29) { stepAt = t; Show.sfx("step"); } } if (k >= 1) { tween = null; w.end(); } }
   if (r.rattle && r.foes[0]) r.foes[0].k = Math.sin(t * 40) * .035 * (Math.sin(t * 2.6) > .3 ? 1 : 0); if (r.chest) r.chest.d = Math.max(1.5, Math.hypot(r.chest.at.x - cam.x, r.chest.at.y - cam.y));
   if (dt > .03) { if (++slow > 45 && fine > 1) { fine = 1; slow = 0; size(); } } else slow = Math.max(0, slow - .5); // a slow phone gets a coarser picture
-  const q = r.q; for (const f of r.foes) { if (f.dead) f.dead += dt; if (f.hurt) f.hurt = Math.max(0, f.hurt - dt * 2.2); if (f.hit) f.hit = Math.max(0, f.hit - dt * 1.5); if (f.still) continue; const timed = q && q.sec && !q.hold && !q.lock && !f.home, goal = f.home ? f.home - (f.hit || 0) * 1.2 : timed ? FAR - (FAR - NEAR) * clamp(q.clock / q.sec, 0, 1) : f.push ? FAR : q && q.sec ? Math.min(f.d, FAR) : 3.7, v = f.d > FAR ? 5 : 3, was = f.d; f.d += clamp(goal - f.d, -v * dt, v * dt); if (f.push && Math.abs(f.d - FAR) < .05) f.push = 0; f.walk = clamp((f.walk || 0) + (Math.abs(f.d - was) > .001 ? dt * 5 : -dt * 3), 0, 1); }
+  const q = r.q; for (const f of r.foes) { if (f.dead) f.dead += dt; if (f.hurt) f.hurt = Math.max(0, f.hurt - dt * 2.2); if (f.hit) f.hit = Math.max(0, f.hit - dt * 1.5); if (f.still) continue; const timed = q && q.sec && !q.hold && !q.lock && !f.home, goal = f.home ? f.home - (f.hit || 0) * 1.2 : timed ? FAR - (FAR - NEAR) * clamp(q.clock / q.sec, 0, 1) : f.push ? FAR : q && q.sec ? Math.min(f.d, FAR) : 3.7, v = Math.min(f.push ? 1.8 : timed ? 1.25 : 1.6, Math.max(.55, f.d * .48)), was = f.d; f.d += clamp(goal - f.d, -v * dt, v * dt); if (f.push && Math.abs(f.d - FAR) < .05) f.push = 0; f.walk = clamp((f.walk || 0) + (Math.abs(f.d - was) > .001 ? dt * 5 : -dt * 3), 0, 1); }
   if (q && !q.lock && !q.hold) q.el += dt; if (q && q.sec && !q.lock && !q.hold && !document.hidden) { q.clock += dt; if (q.tap && q.sec - q.clock < 3 && t - tickAt > .45) { tickAt = t; tick2(); } if (q.clock >= q.sec) wrong(q, "(time)"); }
   cx.setTransform(D, 0, 0, D, 0, 0); if (shake > 0) { shake = Math.max(0, shake - dt * 3); if (!Show.calm) cx.translate(Math.sin(t * 60) * 7 * shake, Math.cos(t * 47) * 4 * shake); } world();
   if (r.spark && Math.random() < dt * 34) fx.push({k: "star", x: W / 2 + r.spark * W * .5, y: PH * (.4 + Math.random() * .35), vx: -r.spark * (60 + Math.random() * 190), vy: -30 + Math.random() * 60, g: 20, t: 0, c: ["#ffd43b", "#fff3bf", "#fab005"][Math.random() * 3 | 0], s: 4 + Math.random() * 8});
@@ -374,8 +377,8 @@ function effects(dt) {
   fx = fx.filter(p => { p.t += dt; if (p.k === "ring") { const k = p.t / .3; if (k > 1) return false; const s = p.at(); for (let i = 0; i < 3; i++) { const q = k - i * .13; if (q < 0) continue; cx.beginPath(); cx.ellipse(W / 2 + (s.x - W / 2) * q, gy + (s.y - s.h / 2 - gy) * q, 46 - 22 * q, 24 - 10 * q, 0, 0, 7); cx.lineWidth = 9 - i * 2; cx.strokeStyle = ["#fff", "#ffd43b", "#ff922b"][i]; cx.stroke(); } return true; }
     if (p.t > .9) return false; p.vy += (p.g || 520) * dt; p.x += p.vx * dt; p.y += p.vy * dt; cx.globalAlpha = 1 - p.t / .9; cx.fillStyle = p.c; cx.beginPath(); for (let i = 0; i < 10; i++) { const a = i * Math.PI / 5 + p.t * 5, q = i % 2 ? p.s * .45 : p.s; cx.lineTo(p.x + Math.cos(a) * q, p.y + Math.sin(a) * q); } cx.fill(); cx.globalAlpha = 1; return true; });
 }
-const hitSign = s => { const q = run.q; if (s.ok) right(q, s, s.text); else wrong(q, s.text, s); };
-cv.addEventListener("pointerdown", e => { const r = run, q = r && r.q; if (!q || !q.tap || q.lock) return; const x = e.clientX, y = e.clientY, inn = b => b && x > b.x - 8 && x < b.x + b.w + 8 && y > b.y - 8 && y < b.y + b.h + 8, can = q.signs.filter(s => !s.out && !s.done), s = can.find(s => inn(s.box)) || can.find(s => inn(s.hit)); if (s) hitSign(s); });
+const hitSign = s => { const q = run.q; if (q.hold || q.lock || performance.now() < (q.tapAt || 0)) return; q.tapAt = performance.now() + 400; if (s.ok) right(q, s, s.text); else wrong(q, s.text, s); };
+cv.addEventListener("pointerdown", e => { const r = run, q = r && r.q; if (!q || !q.tap || q.lock || q.hold) return; const x = e.clientX, y = e.clientY, inn = b => b && x > b.x - 8 && x < b.x + b.w + 8 && y > b.y - 8 && y < b.y + b.h + 8, can = q.signs.filter(s => !s.out && !s.done), s = can.find(s => inn(s.box)) || can.find(s => inn(s.hit)); if (s) hitSign(s); });
 addEventListener("keydown", e => { const r = run; if (!r) return; if (r.go && e.key === "ArrowLeft") return r.go(-1); if (r.go && e.key === "ArrowRight") return r.go(1); const q = r.q, s = q && q.tap && !q.lock && q.signs[+e.key - 1]; if (s && !s.out && !s.done) hitSign(s); });
 
 /* ---------- sound ---------- */
@@ -406,7 +409,7 @@ function home() {
 }
 function mapPage() { Show.cut();
   const st = V2().st, tr = V2().tr; music(true);
-  page("map", `<div class="grid ten">${LEVELS.map((m, i) => `<button class="ms" data-i="${i}"><b class="no">${i + 1}</b><img src="art/b-${PLAN[i].boss}.webp" alt=""><span class="zt">${zh(m.zh)}</span><span class="en">${m.en}</span><span class="ln">${(mode() === "say" && modeOf(i) === "tap" ? "👆" : "") + stars(m.show === "sym" ? Math.max(st[i + ":tap"] || 0, st[i + ":say"] || 0) : st[i + ":" + mode()] || 0)}<span class="tc">◆${[0, 1, 2].filter(k => tr.includes(i * 3 + k)).length}/3</span></span></button>`).join("")}</div>
+  page("map", `<div class="grid ten">${LEVELS.map((m, i) => `<button class="ms" data-i="${i}"><b class="no">${i + 1}</b><img src="art/b-${PLAN[i].boss}.webp" alt=""><span class="zt">${zh(m.zh)}</span><span class="en">${m.en}</span><span class="ln">${(mode() === "say" && !canSpeak(i) ? "⚠ " : "") + stars(m.show === "sym" ? Math.max(st[i + ":tap"] || 0, st[i + ":say"] || 0) : st[i + ":" + mode()] || 0)}<span class="tc">◆${[0, 1, 2].filter(k => tr.includes(i * 3 + k)).length}/3</span></span></button>`).join("")}</div>
   <div class="row"><button class="b sm md${mode() === "say" ? " on" : ""}" data-m="say">${bi("用ㄩㄥˋ說ㄕㄨㄛ的˙ㄉㄜ", "Say it")}</button><button class="b sm md${mode() === "tap" ? " on" : ""}" data-m="tap">${bi("用ㄩㄥˋ點ㄉㄧㄢˇ的˙ㄉㄜ", "Listen, tap")}</button><button class="b sm" id="tb">${bi("寶ㄅㄠˇ物ㄨˋ", `${tr.length}/30`)}</button><button class="b sm" id="bk">${bi("回ㄏㄨㄟˊ去ㄑㄩˋ", "Back")}</button></div>`,
   {".ms": b => begin(+b.dataset.i), "#bk": home, "#tb": shelf, ".md": b => { if (b.dataset.m === "say" && !Ear.can && !Sym.can) return micDoor(-1, Ear.home ? "home" : "none"); db.mode = b.dataset.m; db.save(); mapPage(); }});
 }
@@ -414,31 +417,63 @@ function shelf() { // every treasure found so far; tap one to hear its name
   const tr = V2().tr; page("shelf", `<h2>${bi("我ㄨㄛˇ的˙ㄉㄜ寶ㄅㄠˇ物ㄨˋ", `My treasures: ${tr.length} / 30`)}</h2><div class="grid tre">${TREASURES.map((T, i) => tr.includes(i) ? `<button class="tr" data-i="${i}" aria-label="${T[2]}"><img src="art/tr${i}.webp" alt=""></button>` : `<div class="tr no">?</div>`).join("")}</div><div id="tn" class="note">${tr.length ? "Tap a treasure to hear its name." : "Find them in the mazes: follow the gold sparkles."}</div><div class="row" style="margin-top:8px"><button class="b" id="mp">${bi("地ㄉㄧˋ圖ㄊㄨˊ", "Map")}</button></div>`,
   {"button.tr": b => { const T = TREASURES[+b.dataset.i]; music(false); $("tn").innerHTML = `<span style="font-size:24px">${wordZ(T)}</span> ${T[2]}`; speak([T]); }, "#mp": () => { hush(); mapPage(); }});
 }
-function begin(L) { db.lv = L; db.save(); if (modeOf(L) !== "say") return void start(L); if (isSym(L)) return void (Sym.works && known(L) ? start(L) : symDoor(L, "")); Ear.works ? start(L) : micDoor(L, Ear.home ? "home" : Ear.can ? "" : "none"); }
+function begin(L) { db.lv = L; db.save(); if (mode() !== "say") return void start(L, "tap"); if (isSym(L)) return void (Sym.can && Sym.works && known(L) ? start(L, "say") : symDoor(L, Sym.can ? "" : "nomic")); Sym.close(); if (!Ear.can) return micDoor(L, Ear.home ? "home" : "none"); Ear.works ? start(L, "say") : micDoor(L, ""); }
 /* Teaching the megaphone a kid's own voice, one level's symbols at a time. Only a print of each sound is kept, in this kid's
    records on this device (V2().vo), so resetting a kid's records also forgets the voice. */
-const known = L => { const v = Sym.taught(V2().vo); return !!v && LEVELS[L].items.every(it => v[it[1]] || v.no && v.no.includes(it[1])); };
+const known = L => { const v = Sym.taught(V2().vo); return !!v && LEVELS[L].items.every(it => v.reviewed?.includes(it[1]) && (v[it[1]] || v.no?.includes(it[1]))); };
 function symDoor(L, why) {
   music(false); Sym.load().catch(() => {}); const k = known(L), n = LEVELS[L].items.length;
   page("sym", `<h2>${bi("教ㄐㄧㄠ大ㄉㄚˋ砲ㄆㄠˋ聽ㄊㄧㄥ你ㄋㄧˇ的˙ㄉㄜ聲ㄕㄥ音ㄧㄣ！", "Teach the cannon your voice!")}</h2><div class="row"><img src="art/mega.webp" alt="" style="width:92px;height:92px;object-fit:contain"></div>
-  <p class="note" id="mw">${WHY[why] || (k ? "The cannon knows your voice. Turn on the microphone and play." : `Say each of the ${n} symbols once. It takes less than a minute.`)}</p><p class="note">Grown-ups: the sound never leaves this device, and no recording is kept.</p>
+  <p class="note" id="mw">${WHY[why] || (k ? "The cannon knows your voice. Turn on the microphone and play." : `Say and confirm each of the ${n} symbols. You can redo any recording.`)}</p><p class="note">Grown-ups: the sound never leaves this device, and no recording is kept.</p>
   <div class="row" style="margin-top:12px"><button class="b go" id="so">${k ? bi("開ㄎㄞ始ㄕˇ", "Play") : bi("開ㄎㄞ始ㄕˇ教ㄐㄧㄠ", "Start")}</button>${k ? `<button class="b" id="sa">${bi("重ㄔㄨㄥˊ新ㄒㄧㄣ教ㄐㄧㄠ", "Teach again")}</button>` : ""}<button class="b" id="mt">${bi("用ㄩㄥˋ點ㄉㄧㄢˇ的˙ㄉㄜ", "Tap instead")}</button></div>`,
-  {"#mt": () => { Sym.close(); db.mode = "tap"; db.save(); start(L); }, "#sa": () => teach(L, true), "#so": () => k ? wake(L) : teach(L, false)});
+  {"#mt": () => { Sym.close(); start(L, "tap"); }, "#sa": () => teach(L, true), "#so": () => k ? wake(L) : teach(L, false)});
 }
 const say_ = t => { const e = $("mw"); if (e) e.textContent = t; };
-function wake(L) { say_("One moment…"); KAKit.ac(); Sym.hear(() => {}, () => { Sym.stop(); if (scr === "sym") start(L); }, w => symDoor(L, w)); }
+function wake(L) { say_("One moment…"); KAKit.ac(); Sym.hear(() => {}, () => { Sym.stop(); if (scr === "sym") start(L, "say"); }, w => symDoor(L, w)); }
 function teach(L, again) {
-  Show.cut(); KAKit.ac(); say_("Getting ready…"); let vo = Sym.taught(V2().vo) || {ver: Sym.VER, no: []}; const all = LEVELS[L].items, group = all.map(it => it[1]); if (again) group.forEach(c => { delete vo[c]; }); vo.no = (vo.no || []).filter(c => !group.includes(c)); const todo = all.filter(it => !vo[it[1]]); let i = 0, tries = 0;
-  const draw = () => { const it = todo[i]; page("teach", `<h2>${bi("大ㄉㄚˋ聲ㄕㄥ說ㄕㄨㄛ！", "Say it out loud!")}</h2><div id="tc">${it[1]}</div><div id="tb2"><i style="width:${(all.length - todo.length + i) / all.length * 100}%"></i></div><img src="art/mega.webp" alt="" id="tm" style="width:${64 + i * 5}px"><p class="note" id="mw">&nbsp;</p><div class="row"><button class="b" id="th">🔊 ${bi("聽ㄊㄧㄥ", "Hear it")}</button><button class="b" id="tn">${bi("跳ㄊㄧㄠˋ過ㄍㄨㄛˋ", "Skip")}</button></div>`,
-    {"#th": () => play(it), "#tn": () => next(null)}); };
-  const play = it => { Sym.mute(9); speak([it]).then(() => Sym.mute(.15)); };
-  const next = e => { const c = todo[i][1]; if (e) vo[c] = Sym.pack(e.z); else vo.no.push(c); tries = 0; if (++i < todo.length) return draw(); V2().vo = vo; db.save(); Sym.stop(); hush(); Show.confetti(120); Show.sfx("fanfare"); page("teach", `<h2>${bi("大ㄉㄚˋ砲ㄆㄠˋ認ㄖㄣˋ得˙ㄉㄜ你ㄋㄧˇ了˙ㄌㄜ！", "The cannon knows your voice!")}</h2><img src="art/mega.webp" alt="" style="width:150px;margin:auto">`, {}); setTimeout(() => { if (scr === "teach" && !run) start(L); }, 1700); };
-  Sym.hear(e => { if (scr !== "teach") return Sym.stop(); const c = todo[i][1], s = Sym.scores(e, group, null), gap = s[0].s - s.find(q => q.c === c).s; if (gap < (tries ? 5 : 3)) { Sym.mute(.45); KAKit.sfx("ding"); Show.burst(innerWidth / 2, innerHeight * .4, 26, Show.PARTY); return next(e); }
-    if (++tries > 2) return next(null); say_(`I heard ${s[0].c}. Listen, then say it again.`); play(todo[i]); }, () => { if (scr === "sym") draw(); }, w => symDoor(L, w));
+  Show.cut(); KAKit.ac(); const old = Sym.taught(V2().vo), vo = old ? {...old, no: [...(old.no || [])], reviewed: [...(old.reviewed || [])]} : {ver: Sym.VER, no: [], reviewed: []};
+  const all = LEVELS[L].items, group = all.map(it => it[1]); let i = 0, round = 0, candidate = null, phase = "ready", reviewing = false;
+  // Legacy v2.4 templates were accepted using a loose second-choice test. They must be re-confirmed before use.
+  for (const c of group) if (again || !vo.reviewed.includes(c)) { delete vo[c]; vo.no = vo.no.filter(x => x !== c); vo.reviewed = vo.reviewed.filter(x => x !== c); }
+  const checked = c => vo.reviewed.includes(c) && (vo[c] || vo.no.includes(c));
+  i = all.findIndex(it => !checked(it[1])); if (i < 0) i = 0;
+  function stopTake() { round++; Sym.stop(); hush(); candidate = null; }
+  function draw(note = "") {
+    const it = all[i], c = it[1], saved = checked(c), match = phase === "match", ready = phase === "ready";
+    const status = note || (match ? "辨識相符！請確認念法正確。 / Match — confirm before saving." : phase === "retry" ? "再念一次。 / Try again." : saved && ready ? "已確認，可重錄。 / Previously confirmed." : "請念畫面上的注音。 / Say the symbol.");
+    page("teach", `<h2>${bi("教ㄐㄧㄠ大ㄉㄚˋ砲ㄆㄠˋ", "Teach your cannon")}</h2><div id="tc">${c}</div><div class="note">${i + 1}/${all.length} · ${group.filter(checked).length}/${all.length} 確認 confirmed</div><div id="tb2"><i style="width:${group.filter(checked).length / all.length * 100}%"></i></div><p class="note teachStatus" id="mw" role="status">${status}</p><div class="row teachButtons"><button class="b" id="tp">${reviewing ? bi("回ㄏㄨㄟˊ去ㄑㄩˋ", "Review") : i ? bi("上ㄕㄤˋ一ㄧ個˙ㄍㄜ", "Back") : bi("地ㄉㄧˋ圖ㄊㄨˊ", "Map")}</button><button class="b" id="th">🔊 ${bi("聽ㄊㄧㄥ", "Hear")}</button><button class="b" id="trr">${bi("重ㄔㄨㄥˊ錄ㄌㄨˋ", "Re-record")}</button>${match || (ready && saved) ? `<button class="b teachKeep" id="tk">${bi("確ㄑㄩㄝˋ認ㄖㄣˋ", "Confirm / next")}</button>` : `<button class="b" id="tn">${bi("跳ㄊㄧㄠˋ過ㄍㄨㄛˋ", "Skip")}</button>`}</div>`,
+      {"#tp": () => { stopTake(); if (reviewing) { reviewing = false; return review(); } if (!i) { Sym.close(); return mapPage(); } i--; visit(); }, "#th": () => demo(it), "#trr": () => record(), "#tn": () => advance(false), "#tk": () => advance(true)});
+  }
+  function record(note = "") {
+    stopTake(); phase = "listening"; draw(note || "準備麥克風… / Getting ready…"); const me = round, it = all[i], c = it[1]; Sym.mute(.28);
+    Sym.hear(e => { if (scr !== "teach" || round !== me || phase !== "listening") return;
+      // Check all 37 symbols, not merely this level. Only the highest-ranked sound with a margin may be saved.
+      const ranked = Sym.scores(e, Sym.ORDER, null), best = ranked[0], gap = best.s - ranked[1].s;
+      Sym.stop(); if (best.c === c && Number.isFinite(gap) && gap >= .5) { candidate = e; phase = "match"; draw(`辨識：${best.c} ✓ / Match. Confirm or re-record.`); }
+      else { candidate = null; phase = "retry"; draw(`聽到：${best.c}，請再念 ${c}。 / Not sure. Re-record.`); }
+    }, () => { if (round === me && scr === "teach") say_(note || "請念！ / Listening…"); }, w => { if (round === me && scr === "teach") { phase = "retry"; draw(WHY[w] || "Microphone unavailable. Try again."); } });
+  }
+  function demo(it) { stopTake(); phase = "ready"; draw("聽示範… / Listen first…"); const me = round; speak([it]).then(() => { if (round === me && scr === "teach") record(); }); }
+  function visit() { stopTake(); phase = "ready"; if (checked(all[i][1])) draw(); else record(); }
+  function advance(keep) {
+    const c = all[i][1]; if (keep && !candidate && !checked(c)) return;
+    if (keep && candidate) { vo[c] = Sym.pack(candidate.z); vo.no = vo.no.filter(x => x !== c); }
+    if (!keep) { delete vo[c]; if (!vo.no.includes(c)) vo.no.push(c); }
+    if (!vo.reviewed.includes(c)) vo.reviewed.push(c);
+    stopTake(); if (reviewing) { reviewing = false; return review(); } if (++i < all.length) return visit();
+    const missing = all.findIndex(it => !checked(it[1])); if (missing >= 0) { i = missing; return visit(); }
+    review();
+  }
+  function review() {
+    stopTake(); const n = group.filter(c => vo[c] && vo.reviewed.includes(c)).length;
+    page("teachReview", `<h2>${bi("錄ㄌㄨˋ音ㄧㄣ完ㄨㄢˊ成ㄔㄥˊ", "Review your voice")}</h2><p class="note">${n}/${all.length} 確認 confirmed · ${all.length - n} 跳過 skipped</p><div class="row teachReview">${all.map((it,j) => `<button class="b" data-review="${j}">${it[1]} ${vo[it[1]] ? "✓" : "—"}</button>`).join("")}</div><div class="row" style="margin-top:8px"><button class="b go" id="tf">${bi("儲ㄔㄨˇ存ㄘㄨㄣˊ並ㄅㄧㄥˋ玩ㄨㄢˊ", "Save & play")}</button><button class="b" id="tmap">${bi("地ㄉㄧˋ圖ㄊㄨˊ", "Map")}</button></div>`,
+      {"[data-review]": b => { reviewing = true; i = +b.dataset.review; record(); }, "#tf": () => { V2().vo = vo; db.save(); Sym.stop(); hush(); start(L, "say"); }, "#tmap": () => { Sym.close(); mapPage(); }});
+  }
+  visit();
 }
 const WHY = {
   tap: "Tap the button again to turn the microphone on.", model: "The listening part could not load. Check the internet and try again, or play by tapping.",
-  home: "Voice does not work from the Home Screen icon on iPhone and iPad. Open aronliu21-arch.github.io/kids-arcade in Safari to play with your voice.",
+  home: "單音可以在主畫面版辨識；拼音與詞語需要 Safari 瀏覽器。請在 Safari 開啟本遊戲，或自行選擇點選。 / Single symbols work here. Blending and words need a Safari tab; open this game in Safari or choose tapping.",
   none: "This browser cannot listen to speech. Use Safari or Chrome to play with your voice.",
   blocked: "The microphone or speech recognition is blocked. Allow both for this page (words also need Siri or Dictation). Or play by tapping.",
   nomic: "No microphone was found. Play by tapping instead.", network: "Listening needs the internet. Play by tapping instead."};
@@ -446,9 +481,9 @@ const WHY = {
 function micDoor(L, why) {
   music(false); const ok = Ear.can && why !== "none" && why !== "home";
   page("mic", `<h2>${bi("說ㄕㄨㄛ「你ㄋㄧˇ好ㄏㄠˇ」開ㄎㄞ門ㄇㄣˊ！", "Say 你好 to open the door!")}</h2><div class="row"><img src="art/mic.webp" alt="" style="width:78px;height:78px"></div><p class="note" id="mw">${WHY[why] || "Grown-ups: the browser asks for the microphone. It sends the sound to Apple or Google to turn it into words."}</p>
-  <div class="row" style="margin-top:12px">${ok ? `<button class="b go" id="mo">${bi("開ㄎㄞ始ㄕˇ說ㄕㄨㄛ", "Turn on and talk")}</button>` : ""}<button class="b" id="mt">${bi("用ㄩㄥˋ點ㄉㄧㄢˇ的˙ㄉㄜ", "Tap instead")}</button></div>`,
-  {"#mt": () => { deaf(); db.mode = "tap"; db.save(); L >= 0 ? start(L) : mapPage(); }, "#mo": () => { Show.cut(); const say = t => { const e = $("mw"); if (e) e.textContent = t; };
-    Ear.listen([["ㄋㄧˇ ㄏㄠˇ"]], {live: () => say("Listening… 你好!"), partial: t => say("I hear: " + t), hit: () => { KAKit.sfx("win"); setTimeout(() => { if (scr === "mic") L >= 0 ? start(L) : mapPage(); }, 500); }, miss: t => say(`I heard 「${t}」. The microphone works. Tap the button and say 你好 again.`), tap: () => say("Tap the button again, then say 你好."), fail: w => micDoor(L, w)}); }});
+  <div class="row" style="margin-top:12px">${ok ? `<button class="b go" id="mo">${bi("開ㄎㄞ始ㄕˇ說ㄕㄨㄛ", "Turn on and talk")}</button>` : ""}<button class="b" id="mt">${bi("用ㄩㄥˋ點ㄉㄧㄢˇ的˙ㄉㄜ", "Tap this level")}</button>${Ear.home ? `<button class="b" id="mc">${bi("複ㄈㄨˋ製ㄓˋ連ㄌㄧㄢˊ結ㄐㄧㄝˊ", "Copy Safari link")}</button>` : ""}<button class="b" id="mb">${bi("地ㄉㄧˋ圖ㄊㄨˊ", "Map")}</button></div>`,
+  {"#mt": () => { deaf(); L >= 0 ? start(L, "tap") : mapPage(); }, "#mb": () => { deaf(); mapPage(); }, "#mc": () => { const url = location.href; if (navigator.clipboard?.writeText) navigator.clipboard.writeText(url).then(() => say_("已複製！在 Safari 貼上。 / Copied. Paste into Safari.")).catch(() => prompt("Copy this URL into Safari",url)); else prompt("Copy this URL into Safari",url); }, "#mo": () => { Show.cut(); const say = t => { const e = $("mw"); if (e) e.textContent = t; };
+    Ear.listen([["ㄋㄧˇ ㄏㄠˇ"]], {live: () => say("Listening… 你好!"), partial: t => say("I hear: " + t), hit: () => { KAKit.sfx("win"); setTimeout(() => { if (scr === "mic") L >= 0 ? start(L, "say") : mapPage(); }, 500); }, miss: t => say(`I heard 「${t}」. The microphone works. Tap the button and say 你好 again.`), tap: () => say("Tap the button again, then say 你好."), fail: w => micDoor(L, w)}); }});
 }
 function result(r, s, max) {
   const nx = (r.L + 1) % LEVELS.length, rest = [...new Set(r.missed)].slice(0, 3), tip = rest[0] || r.bankTip || LEVELS[r.L].items[Math.random() * LEVELS[r.L].items.length | 0], real = tip[4] ? tip[4].ex : tip;
@@ -465,3 +500,4 @@ window.__test = {
   solve: () => { const q = run && run.q; if (q && !q.lock) { const s = q.signs.find(s => s.ok && !s.done); if (s) right(q, s, "test"); } }, miss: () => { const q = run && run.q; if (q && !q.lock) { const s = q.tap && q.signs.find(s => !s.ok && !s.out); wrong(q, s ? s.text : "測試", s || undefined); } },
   go: () => run && run.go && run.go(run.spark), start, page: n => ({home, map: mapPage, shelf, mic: () => micDoor(0, "home")})[n]()
 };
+

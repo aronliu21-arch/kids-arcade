@@ -1,0 +1,8 @@
+const fs=require('fs'),vm=require('vm'),assert=require('assert');
+const s=fs.readFileSync(require('path').join(__dirname,'../../games/lab/voice-blaster/game.js'),'utf8');const sec=(a,b)=>s.slice(s.indexOf(a),s.indexOf(b,s.indexOf(a)));
+const it=['ㄅ','ㄅ'];let got={it,done:false};const q={tap:true,lock:false,hold:false,items:[got],tryNo:1,el:1,kind:'mon',gold:false,right:0,clock:0},r={L:0,q,pts:4,base:0,streak:0,power:0,asked:0,foes:[],missed:[]}, ctx={run:r,document:{hidden:false},deaf(){},hush(){},KAKit:{score:n=>n===1?2:1,sfx(){}},Show:{text(){}},hud(){},log(){},shake:0,live:(r,f)=>f,setTimeout(){},bi:(a,b)=>b,msg(){},W:400,PH:600,TUNE:{nora:{hint:true}},kid:'nora',shoot(){},short:()=>true,isSym:()=>true,open(){},Number,performance:{now:()=>1000}};
+vm.createContext(ctx);vm.runInContext(sec('function right(q, s, given)','const finishQ')+'\n'+sec('function wrong(q, given, s)','// A voice miss')+'\n'+sec('const hitSign =','cv.addEventListener'),ctx);
+ctx.bad={ok:false,text:'ㄆ'};ctx.good={ok:true,text:'ㄅ',o:got};
+vm.runInContext('wrong(run.q,"ㄆ",bad)',ctx);assert.equal(r.pts,3);assert.equal(q.guessed,true);assert.equal(q.tryNo,2);q.lock=false;vm.runInContext('right(run.q,good,"ㄅ")',ctx);assert.equal(r.pts,3);assert.equal(r.base,1);assert(got.done);
+let n=0;ctx.q0=q;r.q=q;q.hold=true;q.lock=false;q.tapAt=0;vm.runInContext('hitSign(bad)',ctx);assert.equal(r.pts,3);q.hold=false;q.tapAt=1100;vm.runInContext('hitSign(bad)',ctx);assert.equal(r.pts,3);
+console.log('PASS: wrong tap deducts point, corrected guess awards no points, mastery still logs second try; narration and cooldown block taps.');

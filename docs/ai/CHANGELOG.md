@@ -3,6 +3,13 @@
 Format: `YYYY-MM-DD | AI | game (folder) | version | what changed | tested how`
 Entries before 2026-12-08 are a rough reconstruction from Claude chat summaries; the current versions are in GAMES.md and the exact history is in `git log`.
 
+## 2026-12-26 · Voice Blaster v2.5 · ChatGPT
+- Symbol enrollment checks the best match across all 37 symbols (not merely this level) with a provisional 0.5 score margin; a wrong/uncertain take stays on the same symbol. Confirm, re-record, previous, explicit skip and per-symbol review before save/play. Old v2.4 loosely accepted templates must be reviewed again; no audio upload or waveform storage.
+- Say mode no longer silently becomes tap mode on 拼音 and later levels. Safari tab uses the existing word speech recognizer; Home Screen/unsupported browsers get an explicit explanation, copy Safari link, or tap this level without changing the global Say preference. Single-symbol recognition remains local. Uncertain single-syllable questions get a voice retry and then a choice, not forced taps or wrong grades.
+- Tap choices ignore input while the prompt speaks and for a brief cooldown; wrong choice deducts up to 1 star, no hit points for a corrected guess that round, and mastery still records a second try. Voice uncertainty is not penalized. Monster approach is capped at 1.6 distance units/s (1.25 timed, 1.8 pushback) and slows nearer the camera; existing timer lengths unchanged.
+- 鱷魚 uses a new versioned clip, rebuilt from original Audio-CMN human è/yú syllables with preserved onset/tails, matched level and a short join. Official reading ㄜˋ ㄩˊ confirmed. Old clip retained. QC measured duration/peak and confirmed falling then rising source pitch; not listened to by ear or verified as native Taiwan whole-word audio.
+- Node syntax and mocked tests: wrong/low-margin enrollment, manual confirmation, back/retake/review, Safari Say vs Home Screen explicit choice, wrong-tap deduction and no hit reward, cooldown during narration. Registry generated from latest menu and actual game index snapshots. Headless browser could not start (missing Chromium executable); no physical iPhone, real speech/playback or four-view layout test.
+
 ## 2026-12-26 · Capybara Blossom Forest v1.21 · Arcade menu v2.12 · Claude
 - With both children side by side, the new Treasure hunt button pushed away the hammer at the treehouse and one of the two baby jobs. A place's own buttons now come first (up to four), then Games, Treasure hunt and the rest.
 - New test tools/capy-world-test/buttons.py: what two players are offered at seven places, and that the buttons fit at four sizes. The two-player tests were run again. Not tested: two real iPads, real touch, sound.
