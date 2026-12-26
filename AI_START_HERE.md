@@ -22,6 +22,10 @@ This repo is the "Kids Arcade": learning and play games for three kids (Nora, Lu
 
 If you cannot push, give the user the full text of the files above so they can paste them in, and say clearly that nothing is saved until they do.
 
+## Automatic playtesting (when the parent says "test play")
+
+Use `tools/playwright/README.md` to run the GitHub-hosted Playwright QA for the current game. Trigger it via a disposable QA request branch and retrieve the result/logs yourself. Do not ask the parent to paste Terminal commands or upload reports. Report exact tested version, failures, skipped checks, and device limitations; add game-specific scenarios for deeper tests. No merging the request branch into main.
+
 ## Privacy: this repo is PUBLIC
 
 Never write into this repo: surnames, kids' ages or birthdays, school names, email addresses, phone numbers, addresses, PINs or passwords, API keys, private Drive/Sheet/Apps Script links, or photos of the kids. First names only. If unsure, leave it out.
