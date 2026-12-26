@@ -76,6 +76,7 @@ button{font:inherit;color:inherit;border:0;cursor:pointer;touch-action:manipulat
 #hsbar{position:fixed;left:50%;transform:translateX(-50%);top:calc(122px + env(safe-area-inset-top));background:#fffe;border-radius:16px;padding:4px 16px;font-size:20px;text-align:center;pointer-events:none}#hsbar small{display:block;font-size:13px;font-weight:800}
 @media (max-height:430px){#cbox{gap:5px;padding:8px 14px;width:min(94vw,520px)}#cbox h2{font-size:20px}#cbox h2 small{font-size:12px}.cb{min-height:52px;font-size:20px}.digits b{width:46px;height:50px;line-height:50px;font-size:34px}.keys button{height:48px}#bCoop{width:86px;height:50px;font-size:14px}#bJump{right:200px;bottom:8px!important;width:76px;height:58px}#hsbar{top:104px}#bCoop2{min-height:48px;padding:2px 22px;font-size:17px}}
 @media (max-width:430px){.keys{gap:5px}.keys button{width:49px}}
+body.duo-on #bCoop,body.duo-on #bJump,body.duo-on #hsbar,body.duo-on #cpanel{display:none!important}
 </style>
 </head>
 <body>
@@ -103,20 +104,21 @@ button{font:inherit;color:inherit;border:0;cursor:pointer;touch-action:manipulat
   <button id="bCoop2"></button>
   <button id="voice">聲音 Voice</button>
 </div>
-<div id="kaVer" data-v="1.7" data-d="2026-12-26">v1.7 · 2026-12-26</div>
+<div id="kaVer" data-v="1.8" data-d="2026-12-26">v1.8 · 2026-12-26</div>
 <script src="../character-forest/three.min.js"></script>
 <script src="capy-model.js"></script>
 <script src="../../../kit.js"></script>
 <script src="../../../voice.js"></script>
 <script src="../../../tracker.js" data-game="capy-forest"></script>
 <script src="net.js"></script>
+<script src="duo.js"></script>
 <script>
 (function(){
 "use strict";
 var $=function(id){return document.getElementById(id)};
 /* spoken voice: Mandarin only (no Cantonese, no English); English stays on screen */
 KAVoice.mandarinOnly(true);
-var ZY={換:"ㄏㄨㄢˋ",選:"ㄒㄩㄢˇ",五:"ㄨˇ",撿:"ㄐㄧㄢˇ",起:"ㄑㄧˇ",藏:"ㄘㄤˊ",直:"ㄓˊ",轉:"ㄓㄨㄢˇ",彎:"ㄨㄢ",橋:"ㄑㄧㄠˊ",溜:"ㄌㄧㄡ",滑:"ㄏㄨㄚˊ",梯:"ㄊㄧ",下:"ㄒㄧㄚˋ",完:"ㄨㄢˊ",成:"ㄔㄥˊ",隧:"ㄙㄨㄟˋ",道:"ㄉㄠˋ",果:"ㄍㄨㄛˇ",屋:"ㄨ",顆:"ㄎㄜ",集:"ㄐㄧˊ",全:"ㄑㄩㄢˊ",部:"ㄅㄨˋ",籃:"ㄌㄢˊ",裡:"ㄌㄧˇ",滿:"ㄇㄢˇ",哇:"ㄨㄚ",找:"ㄓㄠˇ",樹:"ㄕㄨˋ",收:"ㄕㄡ",的:"ㄉㄜ˙",小:"ㄒㄧㄠˇ",點:"ㄉㄧㄢˇ",地:"ㄉㄧˋ",上:"ㄕㄤˋ",走:"ㄗㄡˇ",路:"ㄌㄨˋ",按:"ㄢˋ",一:"ㄧˊ",個:"ㄍㄜ˙",鈕:"ㄋㄧㄡˇ",做:"ㄗㄨㄛˋ",事:"ㄕˋ",今:"ㄐㄧㄣ",天:"ㄊㄧㄢ",好:"ㄏㄠˇ",咕:"ㄍㄨ",嚕:"ㄌㄨ",暖:"ㄋㄨㄢˇ",香:"ㄒㄧㄤ",噓:"ㄒㄩ",嗯:"ㄣ˙",晚:"ㄨㄢˇ",安:"ㄢ",呀:"ㄧㄚ˙",到:"ㄉㄠˋ",寶:"ㄅㄠˇ",石:"ㄕˊ",看:"ㄎㄢˋ",我:"ㄨㄛˇ",鬆:"ㄙㄨㄥ",頭:"ㄊㄡˊ",有:"ㄧㄡˇ",來:"ㄌㄞˊ",喔:"ㄛ˙",歡:"ㄏㄨㄢ",迎:"ㄧㄥˊ",太:"ㄊㄞˋ",慢:"ㄇㄢˋ",嘿:"ㄏㄟ",癢:"ㄧㄤˇ",水:"ㄕㄨㄟˇ",豚:"ㄊㄨㄣˊ",櫻:"ㄧㄥ",花:"ㄏㄨㄚ",森:"ㄙㄣ",林:"ㄌㄧㄣˊ",開:"ㄎㄞ",始:"ㄕˇ",吃:"ㄔ",飯:"ㄈㄢˋ",喝:"ㄏㄜ",溫:"ㄨㄣ",泉:"ㄑㄩㄢˊ",沖:"ㄔㄨㄥ",澡:"ㄗㄠˇ",尿:"ㄋㄧㄠˋ",便:"ㄅㄧㄢˋ",玩:"ㄨㄢˊ",球:"ㄑㄧㄡˊ",睡:"ㄕㄨㄟˋ",覺:"ㄐㄧㄠˋ",打:"ㄉㄚˇ",滾:"ㄍㄨㄣˇ",挖:"ㄨㄚ",土:"ㄊㄨˇ",站:"ㄓㄢˋ",立:"ㄌㄧˋ",洗:"ㄒㄧˇ",臉:"ㄌㄧㄢˇ",甩:"ㄕㄨㄞˇ",毛:"ㄇㄠˊ",趴:"ㄆㄚ",平:"ㄆㄧㄥˊ",橘:"ㄐㄩˊ",子:"ㄗ˙",朋:"ㄆㄥˊ",友:"ㄧㄡˇ",爬:"ㄆㄚˊ",高:"ㄍㄠ",快:"ㄎㄨㄞˋ",跑:"ㄆㄠˇ",視:"ㄕˋ",角:"ㄐㄧㄠˇ",顏:"ㄧㄢˊ",色:"ㄙㄜˋ",聲:"ㄕㄥ",音:"ㄧㄣ",靜:"ㄐㄧㄥˋ",棒:"ㄅㄤˋ",你:"ㄋㄧˇ",招:"ㄓㄠ",呼:"ㄏㄨ",分:"ㄈㄣ",享:"ㄒㄧㄤˇ",食:"ㄕˊ",物:"ㄨˋ",泡:"ㄆㄠˋ",跟:"ㄍㄣ",了:"ㄌㄜ˙",蹺:"ㄑㄧㄠ",板:"ㄅㄢˇ",疊:"ㄉㄧㄝˊ",潑:"ㄆㄛ",躲:"ㄉㄨㄛˇ",貓:"ㄇㄠ",鼻:"ㄅㄧˊ",碰:"ㄆㄥˋ",房:"ㄈㄤˊ",間:"ㄐㄧㄢ",遊:"ㄧㄡˊ",戲:"ㄒㄧˋ",加:"ㄐㄧㄚ",入:"ㄖㄨˋ",等:"ㄉㄥˇ",號:"ㄏㄠˋ",碼:"ㄇㄚˇ",兩:"ㄌㄧㄤˇ",要:"ㄧㄠˋ",傳:"ㄔㄨㄢˊ",離:"ㄌㄧˊ",連:"ㄌㄧㄢˊ",線:"ㄒㄧㄢˋ",在:"ㄗㄞˋ",哪:"ㄋㄚˇ",數:"ㄕㄨˇ",十:"ㄕˊ",被:"ㄅㄟˋ",沒:"ㄇㄟˊ",得:"ㄉㄜ˙",不:"ㄅㄨˊ",動:"ㄉㄨㄥˋ",推:"ㄊㄨㄟ",跳:"ㄊㄧㄠˋ",人:"ㄖㄣˊ",再:"ㄗㄞˋ",見:"ㄐㄧㄢˋ"};
+var ZY={換:"ㄏㄨㄢˋ",選:"ㄒㄩㄢˇ",五:"ㄨˇ",撿:"ㄐㄧㄢˇ",起:"ㄑㄧˇ",藏:"ㄘㄤˊ",直:"ㄓˊ",轉:"ㄓㄨㄢˇ",彎:"ㄨㄢ",橋:"ㄑㄧㄠˊ",溜:"ㄌㄧㄡ",滑:"ㄏㄨㄚˊ",梯:"ㄊㄧ",下:"ㄒㄧㄚˋ",完:"ㄨㄢˊ",成:"ㄔㄥˊ",隧:"ㄙㄨㄟˋ",道:"ㄉㄠˋ",果:"ㄍㄨㄛˇ",屋:"ㄨ",顆:"ㄎㄜ",集:"ㄐㄧˊ",全:"ㄑㄩㄢˊ",部:"ㄅㄨˋ",籃:"ㄌㄢˊ",裡:"ㄌㄧˇ",滿:"ㄇㄢˇ",哇:"ㄨㄚ",找:"ㄓㄠˇ",樹:"ㄕㄨˋ",收:"ㄕㄡ",的:"ㄉㄜ˙",小:"ㄒㄧㄠˇ",點:"ㄉㄧㄢˇ",地:"ㄉㄧˋ",瓜:"ㄍㄨㄚ",上:"ㄕㄤˋ",走:"ㄗㄡˇ",路:"ㄌㄨˋ",按:"ㄢˋ",一:"ㄧˊ",個:"ㄍㄜ˙",鈕:"ㄋㄧㄡˇ",做:"ㄗㄨㄛˋ",事:"ㄕˋ",今:"ㄐㄧㄣ",天:"ㄊㄧㄢ",好:"ㄏㄠˇ",咕:"ㄍㄨ",嚕:"ㄌㄨ",暖:"ㄋㄨㄢˇ",香:"ㄒㄧㄤ",噓:"ㄒㄩ",嗯:"ㄣ˙",晚:"ㄨㄢˇ",安:"ㄢ",呀:"ㄧㄚ˙",到:"ㄉㄠˋ",寶:"ㄅㄠˇ",石:"ㄕˊ",看:"ㄎㄢˋ",我:"ㄨㄛˇ",鬆:"ㄙㄨㄥ",頭:"ㄊㄡˊ",有:"ㄧㄡˇ",來:"ㄌㄞˊ",喔:"ㄛ˙",歡:"ㄏㄨㄢ",迎:"ㄧㄥˊ",太:"ㄊㄞˋ",慢:"ㄇㄢˋ",嘿:"ㄏㄟ",癢:"ㄧㄤˇ",水:"ㄕㄨㄟˇ",豚:"ㄊㄨㄣˊ",櫻:"ㄧㄥ",花:"ㄏㄨㄚ",森:"ㄙㄣ",林:"ㄌㄧㄣˊ",開:"ㄎㄞ",始:"ㄕˇ",吃:"ㄔ",飯:"ㄈㄢˋ",喝:"ㄏㄜ",溫:"ㄨㄣ",泉:"ㄑㄩㄢˊ",沖:"ㄔㄨㄥ",澡:"ㄗㄠˇ",尿:"ㄋㄧㄠˋ",便:"ㄅㄧㄢˋ",玩:"ㄨㄢˊ",球:"ㄑㄧㄡˊ",睡:"ㄕㄨㄟˋ",覺:"ㄐㄧㄠˋ",打:"ㄉㄚˇ",滾:"ㄍㄨㄣˇ",挖:"ㄨㄚ",土:"ㄊㄨˇ",站:"ㄓㄢˋ",立:"ㄌㄧˋ",洗:"ㄒㄧˇ",臉:"ㄌㄧㄢˇ",甩:"ㄕㄨㄞˇ",毛:"ㄇㄠˊ",趴:"ㄆㄚ",平:"ㄆㄧㄥˊ",橘:"ㄐㄩˊ",子:"ㄗ˙",朋:"ㄆㄥˊ",友:"ㄧㄡˇ",爬:"ㄆㄚˊ",高:"ㄍㄠ",快:"ㄎㄨㄞˋ",跑:"ㄆㄠˇ",視:"ㄕˋ",角:"ㄐㄧㄠˇ",顏:"ㄧㄢˊ",色:"ㄙㄜˋ",聲:"ㄕㄥ",音:"ㄧㄣ",靜:"ㄐㄧㄥˋ",棒:"ㄅㄤˋ",你:"ㄋㄧˇ",招:"ㄓㄠ",呼:"ㄏㄨ",分:"ㄈㄣ",享:"ㄒㄧㄤˇ",食:"ㄕˊ",物:"ㄨˋ",泡:"ㄆㄠˋ",跟:"ㄍㄣ",了:"ㄌㄜ˙",蹺:"ㄑㄧㄠ",板:"ㄅㄢˇ",疊:"ㄉㄧㄝˊ",潑:"ㄆㄛ",躲:"ㄉㄨㄛˇ",貓:"ㄇㄠ",鼻:"ㄅㄧˊ",碰:"ㄆㄥˋ",房:"ㄈㄤˊ",間:"ㄐㄧㄢ",遊:"ㄧㄡˊ",戲:"ㄒㄧˋ",加:"ㄐㄧㄚ",入:"ㄖㄨˋ",等:"ㄉㄥˇ",號:"ㄏㄠˋ",碼:"ㄇㄚˇ",兩:"ㄌㄧㄤˇ",要:"ㄧㄠˋ",傳:"ㄔㄨㄢˊ",離:"ㄌㄧˊ",連:"ㄌㄧㄢˊ",線:"ㄒㄧㄢˋ",在:"ㄗㄞˋ",哪:"ㄋㄚˇ",數:"ㄕㄨˇ",十:"ㄕˊ",被:"ㄅㄟˋ",沒:"ㄇㄟˊ",得:"ㄉㄜ˙",不:"ㄅㄨˊ",動:"ㄉㄨㄥˋ",推:"ㄊㄨㄟ",跳:"ㄊㄧㄠˋ",人:"ㄖㄣˊ",再:"ㄗㄞˋ",見:"ㄐㄧㄢˋ"};
 function zy(s){return '<span class="z">'+s.split("").map(function(c,i){var p=c==="一"&&s[i+1]==="起"?"ㄧˋ":c==="一"&&(s[i+1]==="下"||s[i+1]==="跳")?"ㄧˊ":ZY[c];if(!p)return c;var m=p.match(/[ˊˇˋ˙]/),t=m?m[0]:"",b=p.replace(/[ˊˇˋ˙]/,"");
  var col=(t==="˙"?"<i>˙</i>":"")+b.split("").map(function(x){return "<i>"+x+"</i>"}).join("");
  return '<span class="ch">'+c+'<span class="y">'+col+'</span><span class="t">'+(t==="˙"?"":t)+'</span></span>'}).join("")+'</span>'}
@@ -576,7 +578,7 @@ function duoHint(id){if(id==="see"){if(!mate){say("要兩個人","The seesaw nee
 function playing(){return !!(window.CapyDuo&&CapyDuo.isOpen())}
 var duoReady=false;
 function duoInit(){if(!window.CapyDuo||duoReady||!mate)return;duoReady=true;var mineC=COATS[mem.color],hisC=COATS[mate.color]||COATS[0],nm=function(w){var n=NAMES[w]||NAMES.friend;return {zh:n[0],en:n[0]==="朋友"?"Friend":n[0],color:n[1]}},h=NET.isHost;
- CapyDuo.init({R:R,me:h?0:1,coats:h?[mineC,hisC]:[hisC,mineC],names:h?[nm(KID),nm(mate.who)]:[nm(mate.who),nm(KID)],send:function(o){NET.send(o)},speak:function(t){try{if(!KAKit.muted())KAVoice.sayParts([[t,"zh-TW"]])}catch(e){}},note:note,onClose:function(){size();last=performance.now()}})}
+ CapyDuo.init({R:R,me:h?0:1,coats:h?[mineC,hisC]:[hisC,mineC],names:h?[nm(KID),nm(mate.who)]:[nm(mate.who),nm(KID)],send:function(o){NET.send(o)},speak:function(t){try{if(!KAKit.muted())KAVoice.sayParts([[t,"zh-TW"]])}catch(e){}},note:note,onPrize:function(n){mem.balls=Math.max(0,(mem.balls||0)+(n|0));save();hintKey=null},onClose:function(){size();last=performance.now()}})}
 function duoMsg(m){if(m.duo){duoInit();if(duoReady)CapyDuo.receive(m);return}if(m.t==="s"){if(!Array.isArray(m.p)||m.p.length!==25||!m.p.every(function(v){return typeof v==="number"&&isFinite(v)&&Math.abs(v)<100}))return;
   if(!mate){if(!MT)MT=makeMate();mate=MT;mate.p=m.p.slice();mate.seat=0;mate.g.visible=true;$("cpanel").classList.add("hide");coopBtn();KAKit.sfx("win");st.meet=1}
   mate.to=m.p;var f=m.f||{};if(!mate.named||mate.who!==f.w){mate.named=1;label(f.w);if(st.meet){st.meet=0;say("朋友來了",NAMES[MT.who][0]==="朋友"?"Your friend is here!":NAMES[MT.who][0]+" is here!")}}

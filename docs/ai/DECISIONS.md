@@ -223,6 +223,7 @@ Add a dated line under the right game when the user decides something. Do not fi
 - (2026-12-26) Make the world bigger, with more things to find and play with and more friends. Each section needs its own feeling: cozy, spooky and silly, each in a different section.
 - (2026-12-26) Two tablets, two players, explore and play the same world together, with fun interactions between them. Order: two-tablet play, then two-player mini-games (猜拳, funny faces, dance battle, tic-tac-toe), then the bigger world.
 - (2026-12-26) Spoken voice is Mandarin only: no Cantonese, no English. English text on screen stays.
+- (2026-12-26) The mini-game winner gets a bag of 地瓜球 and can share one with the other player.
 - (2026-12-26) The capybara can jump.
 
 ## Nora's Magic Town (`games/lab/magic-town/`, Tester)

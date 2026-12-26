@@ -3,6 +3,11 @@
 Format: `YYYY-MM-DD | AI | game (folder) | version | what changed | tested how`
 Entries before 2026-12-08 are a rough reconstruction from Claude chat summaries; the current versions are in GAMES.md and the exact history is in `git log`.
 
+## 2026-12-26 · Capybara Blossom Forest v1.8 · Arcade menu v1.95 · Claude
+- Two-player mini-games (duo.js): 猜拳, 鬼臉 funny faces (team memory game), 跳舞 dance battle (each player picks slow or fast), 圈叉 tic-tac-toe (optional Help). Open with 小遊戲 Games when the two capybaras are close.
+- The winner gets a bag of 地瓜球 and can share one. The number is kept in the save (`balls`) for later use in the forest.
+- Headless with two pages over the real connection code: invite, play a full 猜拳, prize, one player leaving, on both the direct link and the relay; four sizes. Not tested: two real tablets, touch, sound.
+
 ## 2026-12-26 · Capybara Blossom Forest v1.7 · Arcade menu v1.94 · Claude
 - Two tablets in the same forest: 一起玩 Together makes a room with a 4-digit number (net.js: PeerJS relay for setup, then WebRTC, relay fallback after 9 s, auto-reconnect for about a minute). Each capybara has a name tag; every activity shows on the other tablet because the whole pose is sent. No typing, no voice, only preset actions.
 - For two: seesaw, ride on top, splash in the hot spring, nose boop, pass the ball, hide-and-seek (the hider turns into a blossom bush when still).

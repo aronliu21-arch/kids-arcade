@@ -13,7 +13,7 @@ Regenerate with `python3 tools/gen-game-registry.py`. Profiles: nora, lucas, mil
 | Family Zoo | `games/family-zoo/` | nora, milo | v1.4 (2026-12-03) | src/ + build.py (edit src/, then rebuild) |
 | Milo's Animal Workshop | `games/lab/animal-workshop/` | tester | v2.2 (2026-12-22) | single file |
 | Atlas Quest | `games/lab/atlas-quest/` | tester | v0.16 (2026-12-24) | single file |
-| Capybara Blossom Forest | `games/lab/capy-forest/` | nora, lucas, tester | v1.7 (2026-12-26) | single file |
+| Capybara Blossom Forest | `games/lab/capy-forest/` | nora, lucas, tester | v1.8 (2026-12-26) | single file |
 | Dino Adventure | `games/lab/character-forest/` | tester | v2.4 (2026-12-20) | single file |
 | Christmas Family Party | `games/lab/christmas-family-party/` | tester | - | single file |
 | Captain Capybara | `games/lab/detective-reader/` | tester | v6.0 (2026-12-09) | single file |
@@ -52,4 +52,4 @@ Regenerate with `python3 tools/gen-game-registry.py`. Profiles: nora, lucas, mil
 | Doodle Dash | external: https://aronliu21-arch.github.io/drawing-game-/ | nora, lucas | - | separate repo |
 | Math Quest | external: https://aronliu21-arch.github.io/math-quest/ | nora, lucas, milo | - | separate repo |
 
-Arcade menu version: v1.94 (2026-12-26)
+Arcade menu version: v1.95 (2026-12-26)
