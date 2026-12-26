@@ -23,3 +23,9 @@
 - **User request (their words, short):** All third tones and ㄒ sound wrong, delays on iPhone, second try too slow, let them decide to open the box in Chinese, don't always give rewards.
 - **What I changed:** art/w-*.mp3 (new), art/s-j, s-q, s-x, new announcer lines, chest2.webp, game.js `choose()` and `chest()`, ear.js timers, data.js (羊, 東南西北, HEAR ㄋㄢ and ㄎㄞ).
 - **Traps:** text-to-speech voices say an isolated third tone as a low fall, so use human clips and measure the pitch. A new word needs an art/w-<code points>.mp3 clip. Announcer lines must not end in a third tone. 帆船 and 星期日 are joined from syllables because the whole-word recordings use mainland readings.
+
+## v2.3 -> v2.4
+- **User request (their words, short):** Find a way to recognize ㄅㄆㄇㄈ.
+- **What I changed:** sym.js and sym/ (new), game.js (`isSym`, `symDoor`, `teach`, `toTap`), index.html, CREDITS.md, tools/build-offline-list.py.
+- **How the model was made:** encoder = sherpa-onnx keyword spotting zipformer (wenetspeech 3.3M, int8, not changed), frames and 80 log-mel bands go into a 2-net pooled classifier. Trained on synthetic voices plus Audio-CMN and davinfifield syllables with pitch, room, noise and microphone changes. Other speakers were used only for testing.
+- **Traps:** a taught voice only fits one version of head.bin: raise `VER` in sym.js when head.bin changes. mic() must not call stop(), or listening cancels itself. Traditional recitation order is ㄗㄘㄙ ㄧㄨㄩ ㄚㄛㄜㄝ.

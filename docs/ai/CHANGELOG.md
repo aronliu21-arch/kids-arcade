@@ -3,6 +3,12 @@
 Format: `YYYY-MM-DD | AI | game (folder) | version | what changed | tested how`
 Entries before 2026-12-08 are a rough reconstruction from Claude chat summaries; the current versions are in GAMES.md and the exact history is in `git log`.
 
+## 2026-12-26 · Voice Blaster v2.4 · Arcade menu v2.4 · Claude
+- Levels 1 to 3 now hear spoken single symbols (ㄅㄆㄇㄈ) on the device: `sym.js` with a small open speech model and a 0.8 MB network trained for the 37 symbols. Before a level, the kid says each of its symbols once ("teach the cannon your voice"). Nothing is uploaded and no recording is kept, only a list of numbers per symbol in that kid's records. A symbol it is not sure about is asked once more, then becomes a tap question, never a wrong answer.
+- Accuracy offline on 14 or fewer real adult speakers per level who were not used for training, choosing among the level's symbols, first guess, not taught: L1 90%, L2 91%, L3 83%. After one taught take: 95%, 93%, 90%. Same recordings with the pitch raised by a third to imitate children, taught: 93%, 87%, 81%. The game also accepts a close second guess: 97%, 96%, 95% (raised pitch 97%, 96%, 91%), and then a different symbol passes about 2 to 3% of the time.
+- Whole levels played in headless Chrome with real recordings fed into the microphone: L1 (2 speakers), L2 (2) and L3 (1) finished, median 0.3 s after the clip; with one wrong symbol on purpose per monster, 6 of 7 were refused. Denied microphone, no microphone and missing model all lead to a message and tapping. All four sizes fit. Not tested: real children, iPhone or iPad microphone and speed.
+- Separate from the ChatGPT Zhuyin Voice Lab in `tools/zhuyin-voice-lab/`, which is unchanged.
+
 ## 2026-12-26 · Dino Zhuyin Eggs v1.4 · Claude
 - From an outside playtest of v1.2, checked against v1.3. Still true and fixed: a tap during narration could freeze a step for up to 9 s (dig 9.6 to 1.0 s); the parrot waited 29 s for a silent child (now 14 s, with a skip button) and forever on a blocked or unanswered microphone (now it continues without recording); the egg-catching game won itself with a still basket.
 - Volcano fills in 2.6 s and keeps its progress when he lets go. The speaker button restarts the turn while the parrot listens.

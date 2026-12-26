@@ -249,3 +249,4 @@ Add a dated line under the right game when the user decides something. Do not fi
 - 2026-12-26: Parent asked for more surprise and fun: celebrations, shocks, special effects, sounds and epic voices.
 - 2026-12-26: Parent tested on a real device: speaking single symbols (ㄅㄆㄇㄈ) is not recognized, drop it. Those levels are tap only.
 - 2026-12-26: Parent: every third tone and ㄒ sounded wrong; the game must respond faster (iPhone) and accept the second try sooner; at a treasure box the kid decides in Chinese whether to open it; do not always give rewards.
+- 2026-12-26: Parent asked to find a way to recognize spoken single symbols in the game, and agreed that the kids record for a few minutes if it feels like part of the game.

@@ -9,3 +9,5 @@
 - Sound effects and fanfares: synthesized in the browser (show.js).
 - Word recordings (`art/w-*.mp3`) and ㄐㄑㄒ (`art/s-j.mp3`, `s-q.mp3`, `s-x.mp3`): Audio-CMN (https://github.com/hugolpz/audio-cmn), Chen Wang, Yue Tan, Nicolas Vion, Hugo Pierre Lopez, CC BY-SA 4.0 (https://creativecommons.org/licenses/by-sa/4.0/). Changes: silence trimmed, loudness evened out, some words joined from single syllables and shortened. The edited clips stay under CC BY-SA 4.0.
 - Chest monster (`art/chest2.webp`): the treasure chest picture with a face drawn on it for this game.
+- Symbol listener: `sym/encoder.onnx` is the encoder of the sherpa-onnx keyword spotting model zipformer-wenetspeech-3.3M (https://github.com/k2-fsa/sherpa-onnx), Apache License 2.0 (https://www.apache.org/licenses/LICENSE-2.0), unchanged. `sym/head.bin` was trained for this game on Audio-CMN syllables (credited above, CC BY-SA 4.0), public domain (Unlicense) syllables by davinfifield, and synthetic voices from Kokoro v1.1-zh and the AISHELL-3 VITS model.
+- `sym/ort*`: ONNX Runtime Web 1.20.1 (https://github.com/microsoft/onnxruntime), MIT License, Copyright (c) Microsoft Corporation.
