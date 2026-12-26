@@ -64,15 +64,18 @@ function book(){var I=$("items"),h="";I.className="p"+page;
 
 /* ---------- input ---------- */
 var keys={},joy={x:0,y:0},ptr={},pinch=0,down=null,ray=new THREE.Raycaster(),mark2=M("t","#ff8fc2",scene,0,.08,0,.35);mark2.rotation.x=1.5708;mark2.visible=false;
-var cv=$("c");
-cv.addEventListener("pointerdown",function(e){try{cv.setPointerCapture(e.pointerId)}catch(x){}ptr[e.pointerId]={x:e.clientX,y:e.clientY};down=Object.keys(ptr).length===1?{x:e.clientX,y:e.clientY,t:Date.now(),moved:false}:null});
+var cv=$("c"),NEAR=4.2,FAR0=5.6,pinOn=false;
+/* e.isPrimary = no other finger is down, so anything still listed is a touch whose end never reached us.
+   Left there, it turned every one-finger drag into a pinch: zoomed in and stuck. */
+cv.addEventListener("pointerdown",function(e){if(e.isPrimary){ptr={};pinch=0}try{cv.setPointerCapture(e.pointerId)}catch(x){}ptr[e.pointerId]={x:e.clientX,y:e.clientY};down=Object.keys(ptr).length===1?{x:e.clientX,y:e.clientY,t:Date.now(),moved:false}:null});
 cv.addEventListener("pointermove",function(e){var p=ptr[e.pointerId];if(!p)return;var dx=e.clientX-p.x,dy=e.clientY-p.y;p.x=e.clientX;p.y=e.clientY;var ids=Object.keys(ptr);
- if(ids.length===2){var A=ptr[ids[0]],B=ptr[ids[1]],d=Math.hypot(A.x-B.x,A.y-B.y);if(pinch)st.dist=Math.max(3.8,Math.min(14,st.dist*pinch/d));pinch=d;return}
+ if(ids.length>1){var A=ptr[ids[0]],B=ptr[ids[1]],d=Math.max(20,Math.hypot(A.x-B.x,A.y-B.y));if(!pinch){pinch=d;pinOn=false}if(!pinOn&&Math.abs(d/pinch-1)<.2)return; /* a resting palm is not a pinch */
+  if(pinOn)st.dist=Math.max(NEAR,Math.min(14,st.dist*pinch/d));pinOn=true;pinch=d;return}
  if(down&&Math.hypot(e.clientX-down.x,e.clientY-down.y)>10)down.moved=true;
  if(down&&down.moved){st.yaw-=dx*.007;st.pitch=Math.max(.2,Math.min(1.15,st.pitch+dy*.004))}});
 function up(e){delete ptr[e.pointerId];pinch=0;
  if(e.type==="pointerup"&&down&&!down.moved&&Date.now()-down.t<500&&st.started){
-  ray.setFromCamera({x:e.clientX/innerWidth*2-1,y:-(e.clientY/innerHeight)*2+1},cam);
+  ray.setFromCamera({x:(e.clientX-(fit?vv.offsetLeft:0))*(fit?vv.scale:1)/innerWidth*2-1,y:-(e.clientY-(fit?vv.offsetTop:0))*(fit?vv.scale:1)/innerHeight*2+1},cam);
   if(ray.intersectObject(capy,true).length){say("嘿嘿，好癢！","Hee hee, that tickles!");body.scale.y=.8;setTimeout(function(){if(!st.act)body.scale.y=1},200)}
   else if(st.top)doHint("down");
   else if(!st.ride&&!st.fork&&pals.some(function(P){return P.g.visible&&ray.intersectObject(P.g,true).length&&(stop(),P.mode="chill",P.t=12,P.hold=6,st.go={x:P.x-Math.sin(Math.atan2(P.x-st.x,P.z-st.z))*1.7,z:P.z-Math.cos(Math.atan2(P.x-st.x,P.z-st.z))*1.7},true)})){}
@@ -80,4 +83,23 @@ function up(e){delete ptr[e.pointerId];pinch=0;
   else if(!st.ride&&!st.fork){var h=ray.intersectObjects([ground,hillM])[0];if(h){stop();var q=h.point,l=Math.hypot(q.x,q.z),m=l>LIMIT?LIMIT/l:1;st.go={x:q.x*m,z:q.z*m};mark2.position.set(st.go.x,.08,st.go.z);mark2.visible=true}}}
  down=null}
 cv.addEventListener("pointerup",up);cv.addEventListener("pointercancel",up);
-cv.addEventListener("wheel",function(e){e.preventDefault();st.dist=Math.max(3.8,Math.min(14,st.dist+e.deltaY*.01))},{passive:false});
+cv.addEventListener("wheel",function(e){e.preventDefault();st.dist=Math.max(NEAR,Math.min(14,st.dist+e.deltaY*.01))},{passive:false});
+/* Two kinds of zoom: the game's camera (pinch on the forest, or the View button) and Safari's page zoom (pinch or double tap anywhere).
+   Page zoom is blocked while the page is at normal size. If it gets zoomed anyway, pinching is allowed again so it can be undone.
+   The button shows for either kind, and stays inside the part of the page that is still visible. */
+var vv=window.visualViewport,zb=$("bOut");zb.innerHTML="<i class='em'>🔍</i><span>"+zy("縮小")+"<small>Zoom out</small></span>";
+function pageZ(){return vv&&vv.scale>1.04?vv.scale:1}
+function noZoom(e){if(pageZ()===1&&e.cancelable)e.preventDefault()}
+["gesturestart","gesturechange","dblclick"].forEach(function(n){document.addEventListener(n,noZoom,{passive:false})});
+document.addEventListener("touchmove",function(e){if(e.touches.length>1)noZoom(e)},{passive:false});
+/* a page can't always undo Safari's zoom from code; then shrink everything by the same amount, so the game fills the visible part again */
+var fit=false;
+function fitPage(z){if(z===1)fit=false;var b=document.body.style;if(fit){b.transformOrigin="0 0";b.transform="translate("+vv.offsetLeft+"px,"+vv.offsetTop+"px) scale("+1/z+")"}else if(b.transform)b.transform=""}
+function zoomBtn(){var z=pageZ();fitPage(z);if(fit)z=1;var on=z>1||st.started&&(st.first||st.dist<5)&&!playing();document.documentElement.classList.toggle("zoomed",z>1);zb.classList.toggle("hide",!on);if(!on)return;
+ var s=zb.style;if(z>1){s.right=s.bottom="auto";s.left=(vv.offsetLeft+vv.width-(zb.offsetWidth+10)/z)+"px";s.top=(vv.offsetTop+70/z)+"px";s.transform="scale("+1/z+")"}
+ else{s.left=s.top="auto";s.right="6px";s.bottom=outB+"px";s.transform="none"}}
+var outB=0;if(vv)["resize","scroll"].forEach(function(n){vv.addEventListener(n,zoomBtn)});setInterval(zoomBtn,250);
+zb.onclick=function(){st.first=false;head.visible=true;st.dist=Math.max(st.dist,FAR0);ptr={};pinch=0;KAKit.sfx("pop");
+ if(pageZ()>1){var m=document.querySelector("meta[name=viewport]"),c=m.content;m.content="width=device-width,initial-scale=1,minimum-scale=1,maximum-scale=1,viewport-fit=cover,user-scalable=no";
+  setTimeout(function(){m.content=c;if(pageZ()>1)fit=true;zoomBtn()},350)}
+ zoomBtn()};

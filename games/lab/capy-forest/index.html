@@ -108,6 +108,16 @@ body.duo-on #hand{display:none!important}
 @media (max-width:520px){#bar .em{font-size:18px}#bar button{font-size:15px}#hint .em{font-size:18px}#hint button{gap:3px}.mz .em{font-size:16px}#grid .em{font-size:13px}}
 @media (prefers-reduced-motion:reduce){#hand{animation:none}}
 .svc{font-size:11px;opacity:.6;margin:4px 0 0;font-weight:600}
+/* no pinch or double-tap page zoom; allowed again (.zoomed) when the page is already zoomed, so it can be undone */
+html,body{touch-action:pan-x pan-y}
+html.zoomed,html.zoomed body,html.zoomed *{touch-action:auto!important}
+#bOut{position:fixed;z-index:7;min-width:84px;height:52px;border-radius:26px;background:#fff;white-space:nowrap;box-shadow:0 3px 0 #d9cfe6;display:flex;align-items:center;justify-content:center;gap:4px;font-size:17px;padding:0 10px;transform-origin:0 0}#bOut>span{display:flex;flex-direction:column;align-items:center}#bOut small{font-size:10px;font-weight:700}#bOut .em{font-size:20px}
+#bOut.hide{display:none}
+/* 10 buttons */
+#bar{grid-template-columns:repeat(5,70px)}
+@media (max-height:430px){#bar{grid-template-columns:repeat(5,58px)}#bJump{right:326px}}
+@media (orientation:portrait) and (max-width:600px){#bar{grid-template-columns:repeat(4,62px);gap:5px;direction:rtl}#bar button{width:62px;height:62px;direction:ltr}}
+@media (orientation:portrait) and (max-width:388px){#bar{grid-template-columns:repeat(4,56px)}#bar button{width:56px;height:56px}#bar small{font-size:8px}}
 </style>
 </head>
 <body>
@@ -124,6 +134,7 @@ body.duo-on #hand{display:none!important}
 <div id="list" class="hide"><div id="card"><div id="ltitle"></div><div id="items"></div><div id="lnav"><button class="pg" id="lprev" aria-label="Previous page">◀</button><button id="close">OK 好</button><button class="pg" id="lnext" aria-label="Next page">▶</button></div></div></div>
 <button id="bCoop" class="hide"></button>
 <button id="bJump" class="hide"></button>
+<button id="bOut" class="hide"></button>
 <div id="hsover" class="hide"><div id="hsnum"></div><b id="hszh"></b><b style="font-size:20px">Close your eyes and count…</b></div><div id="hsbar" class="hide"></div>
 <div id="cpanel" class="hide"><div id="cbox"></div></div>
 <div id="map" class="hide"><div id="mapcard"><div id="mapbox"></div><div id="mrow"><button id="mfind" class="hide"></button><button id="mclose">OK 好</button></div></div></div>
@@ -138,7 +149,7 @@ body.duo-on #hand{display:none!important}
   <button id="bCoop2"></button>
   <button id="voice">聲音 Voice</button>
 </div>
-<div id="kaVer" data-v="1.12" data-d="2026-12-26">v1.12 · 2026-12-26</div>
+<div id="kaVer" data-v="1.13" data-d="2026-12-26">v1.13 · 2026-12-26</div>
 <script src="../character-forest/three.min.js"></script>
 <script src="capy-model.js"></script>
 <script src="friends-model.js"></script>
@@ -153,7 +164,7 @@ body.duo-on #hand{display:none!important}
 var $=function(id){return document.getElementById(id)};
 /* spoken voice: Mandarin only (no Cantonese, no English); English stays on screen */
 KAVoice.mandarinOnly(true);
-var ZY={次:"ㄘˋ",試:"ㄕˋ",這:"ㄓㄜˋ",換:"ㄏㄨㄢˋ",選:"ㄒㄩㄢˇ",五:"ㄨˇ",撿:"ㄐㄧㄢˇ",起:"ㄑㄧˇ",藏:"ㄘㄤˊ",直:"ㄓˊ",轉:"ㄓㄨㄢˇ",彎:"ㄨㄢ",橋:"ㄑㄧㄠˊ",溜:"ㄌㄧㄡ",滑:"ㄏㄨㄚˊ",梯:"ㄊㄧ",下:"ㄒㄧㄚˋ",完:"ㄨㄢˊ",成:"ㄔㄥˊ",隧:"ㄙㄨㄟˋ",道:"ㄉㄠˋ",果:"ㄍㄨㄛˇ",屋:"ㄨ",顆:"ㄎㄜ",集:"ㄐㄧˊ",全:"ㄑㄩㄢˊ",部:"ㄅㄨˋ",籃:"ㄌㄢˊ",裡:"ㄌㄧˇ",滿:"ㄇㄢˇ",哇:"ㄨㄚ",找:"ㄓㄠˇ",樹:"ㄕㄨˋ",收:"ㄕㄡ",的:"ㄉㄜ˙",小:"ㄒㄧㄠˇ",點:"ㄉㄧㄢˇ",地:"ㄉㄧˋ",瓜:"ㄍㄨㄚ",上:"ㄕㄤˋ",走:"ㄗㄡˇ",路:"ㄌㄨˋ",按:"ㄢˋ",一:"ㄧˊ",個:"ㄍㄜ˙",鈕:"ㄋㄧㄡˇ",做:"ㄗㄨㄛˋ",事:"ㄕˋ",今:"ㄐㄧㄣ",天:"ㄊㄧㄢ",好:"ㄏㄠˇ",咕:"ㄍㄨ",嚕:"ㄌㄨ",暖:"ㄋㄨㄢˇ",香:"ㄒㄧㄤ",噓:"ㄒㄩ",嗯:"ㄣ˙",晚:"ㄨㄢˇ",安:"ㄢ",呀:"ㄧㄚ˙",到:"ㄉㄠˋ",寶:"ㄅㄠˇ",石:"ㄕˊ",看:"ㄎㄢˋ",我:"ㄨㄛˇ",鬆:"ㄙㄨㄥ",頭:"ㄊㄡˊ",有:"ㄧㄡˇ",來:"ㄌㄞˊ",喔:"ㄛ˙",歡:"ㄏㄨㄢ",迎:"ㄧㄥˊ",太:"ㄊㄞˋ",慢:"ㄇㄢˋ",嘿:"ㄏㄟ",癢:"ㄧㄤˇ",水:"ㄕㄨㄟˇ",豚:"ㄊㄨㄣˊ",櫻:"ㄧㄥ",花:"ㄏㄨㄚ",森:"ㄙㄣ",林:"ㄌㄧㄣˊ",開:"ㄎㄞ",始:"ㄕˇ",吃:"ㄔ",飯:"ㄈㄢˋ",喝:"ㄏㄜ",溫:"ㄨㄣ",泉:"ㄑㄩㄢˊ",沖:"ㄔㄨㄥ",澡:"ㄗㄠˇ",尿:"ㄋㄧㄠˋ",便:"ㄅㄧㄢˋ",玩:"ㄨㄢˊ",球:"ㄑㄧㄡˊ",睡:"ㄕㄨㄟˋ",覺:"ㄐㄧㄠˋ",打:"ㄉㄚˇ",滾:"ㄍㄨㄣˇ",挖:"ㄨㄚ",土:"ㄊㄨˇ",站:"ㄓㄢˋ",立:"ㄌㄧˋ",洗:"ㄒㄧˇ",臉:"ㄌㄧㄢˇ",甩:"ㄕㄨㄞˇ",毛:"ㄇㄠˊ",趴:"ㄆㄚ",平:"ㄆㄧㄥˊ",橘:"ㄐㄩˊ",子:"ㄗ˙",朋:"ㄆㄥˊ",友:"ㄧㄡˇ",爬:"ㄆㄚˊ",高:"ㄍㄠ",快:"ㄎㄨㄞˋ",跑:"ㄆㄠˇ",視:"ㄕˋ",角:"ㄐㄧㄠˇ",顏:"ㄧㄢˊ",色:"ㄙㄜˋ",聲:"ㄕㄥ",音:"ㄧㄣ",靜:"ㄐㄧㄥˋ",棒:"ㄅㄤˋ",你:"ㄋㄧˇ",招:"ㄓㄠ",呼:"ㄏㄨ",分:"ㄈㄣ",享:"ㄒㄧㄤˇ",食:"ㄕˊ",物:"ㄨˋ",泡:"ㄆㄠˋ",跟:"ㄍㄣ",了:"ㄌㄜ˙",蹺:"ㄑㄧㄠ",板:"ㄅㄢˇ",疊:"ㄉㄧㄝˊ",潑:"ㄆㄛ",躲:"ㄉㄨㄛˇ",貓:"ㄇㄠ",鼻:"ㄅㄧˊ",碰:"ㄆㄥˋ",房:"ㄈㄤˊ",間:"ㄐㄧㄢ",遊:"ㄧㄡˊ",戲:"ㄒㄧˋ",加:"ㄐㄧㄚ",入:"ㄖㄨˋ",等:"ㄉㄥˇ",號:"ㄏㄠˋ",碼:"ㄇㄚˇ",兩:"ㄌㄧㄤˇ",要:"ㄧㄠˋ",傳:"ㄔㄨㄢˊ",離:"ㄌㄧˊ",連:"ㄌㄧㄢˊ",線:"ㄒㄧㄢˋ",在:"ㄗㄞˋ",哪:"ㄋㄚˇ",數:"ㄕㄨˇ",十:"ㄕˊ",被:"ㄅㄟˋ",沒:"ㄇㄟˊ",得:"ㄉㄜ˙",不:"ㄅㄨˊ",動:"ㄉㄨㄥˋ",推:"ㄊㄨㄟ",跳:"ㄊㄧㄠˋ",人:"ㄖㄣˊ",再:"ㄗㄞˋ",見:"ㄐㄧㄢˋ",蓮:"ㄌㄧㄢˊ",池:"ㄔˊ",草:"ㄘㄠˇ",雪:"ㄒㄩㄝˇ",山:"ㄕㄢ",蘑:"ㄇㄛˊ",菇:"ㄍㄨ",園:"ㄩㄢˊ",圖:"ㄊㄨˊ",鵝:"ㄜˊ",船:"ㄔㄨㄢˊ",荷:"ㄏㄜˊ",葉:"ㄧㄝˋ",餵:"ㄨㄟˋ",魚:"ㄩˊ",堆:"ㄉㄨㄟ",冰:"ㄅㄧㄥ",彈:"ㄊㄢˊ",樂:"ㄩㄝˋ",燈:"ㄉㄥ",盪:"ㄉㄤˋ",鞦:"ㄑㄧㄡ",韆:"ㄑㄧㄢ",搖:"ㄧㄠˊ",放:"ㄈㄤˋ",風:"ㄈㄥ",箏:"ㄓㄥ",四:"ㄙˋ",去:"ㄑㄩˋ",方:"ㄈㄤ",認:"ㄖㄣˋ",識:"ㄕˋ",三:"ㄙㄢ",位:"ㄨㄟˋ",熊:"ㄒㄩㄥˊ",鹿:"ㄌㄨˋ",企:"ㄑㄧˋ",青:"ㄑㄧㄥ",蛙:"ㄨㄚ",獺:"ㄊㄚˋ",狐:"ㄏㄨˊ",狸:"ㄌㄧˊ",刺:"ㄘˋ",蝟:"ㄨㄟˋ",豬:"ㄓㄨ",鴨:"ㄧㄚ",白:"ㄅㄞˊ",烏:"ㄨ",龜:"ㄍㄨㄟ",貝:"ㄅㄟˋ",殼:"ㄎㄜˊ",羽:"ㄩˇ",幸:"ㄒㄧㄥˋ",運:"ㄩㄣˋ",星:"ㄒㄧㄥ",橡:"ㄒㄧㄤˋ",鑰:"ㄧㄠˋ",匙:"ㄕ˙",鈴:"ㄌㄧㄥˊ",鐺:"ㄉㄤ",楓:"ㄈㄥ",珍:"ㄓㄣ",珠:"ㄓㄨ",松:"ㄙㄨㄥ",愛:"ㄞˋ",心:"ㄒㄧㄣ",亮:"ㄌㄧㄤˋ",飛:"ㄈㄟ",新:"ㄒㄧㄣ",烤:"ㄎㄠˇ",火:"ㄏㄨㄛˇ",鬼:"ㄍㄨㄟˇ",嚇:"ㄒㄧㄚˋ",凍:"ㄉㄨㄥˋ",丟:"ㄉㄧㄡ",住:"ㄓㄨˋ",啊:"ㄚ˙",圈:"ㄑㄩㄢ",坐:"ㄗㄨㄛˋ",掉:"ㄉㄧㄠˋ",接:"ㄐㄧㄝ",衝:"ㄔㄨㄥ"};
+var ZY={九:"ㄐㄧㄡˇ",縮:"ㄙㄨㄛ",次:"ㄘˋ",試:"ㄕˋ",這:"ㄓㄜˋ",換:"ㄏㄨㄢˋ",選:"ㄒㄩㄢˇ",五:"ㄨˇ",撿:"ㄐㄧㄢˇ",起:"ㄑㄧˇ",藏:"ㄘㄤˊ",直:"ㄓˊ",轉:"ㄓㄨㄢˇ",彎:"ㄨㄢ",橋:"ㄑㄧㄠˊ",溜:"ㄌㄧㄡ",滑:"ㄏㄨㄚˊ",梯:"ㄊㄧ",下:"ㄒㄧㄚˋ",完:"ㄨㄢˊ",成:"ㄔㄥˊ",隧:"ㄙㄨㄟˋ",道:"ㄉㄠˋ",果:"ㄍㄨㄛˇ",屋:"ㄨ",顆:"ㄎㄜ",集:"ㄐㄧˊ",全:"ㄑㄩㄢˊ",部:"ㄅㄨˋ",籃:"ㄌㄢˊ",裡:"ㄌㄧˇ",滿:"ㄇㄢˇ",哇:"ㄨㄚ",找:"ㄓㄠˇ",樹:"ㄕㄨˋ",收:"ㄕㄡ",的:"ㄉㄜ˙",小:"ㄒㄧㄠˇ",點:"ㄉㄧㄢˇ",地:"ㄉㄧˋ",瓜:"ㄍㄨㄚ",上:"ㄕㄤˋ",走:"ㄗㄡˇ",路:"ㄌㄨˋ",按:"ㄢˋ",一:"ㄧˊ",個:"ㄍㄜ˙",鈕:"ㄋㄧㄡˇ",做:"ㄗㄨㄛˋ",事:"ㄕˋ",今:"ㄐㄧㄣ",天:"ㄊㄧㄢ",好:"ㄏㄠˇ",咕:"ㄍㄨ",嚕:"ㄌㄨ",暖:"ㄋㄨㄢˇ",香:"ㄒㄧㄤ",噓:"ㄒㄩ",嗯:"ㄣ˙",晚:"ㄨㄢˇ",安:"ㄢ",呀:"ㄧㄚ˙",到:"ㄉㄠˋ",寶:"ㄅㄠˇ",石:"ㄕˊ",看:"ㄎㄢˋ",我:"ㄨㄛˇ",鬆:"ㄙㄨㄥ",頭:"ㄊㄡˊ",有:"ㄧㄡˇ",來:"ㄌㄞˊ",喔:"ㄛ˙",歡:"ㄏㄨㄢ",迎:"ㄧㄥˊ",太:"ㄊㄞˋ",慢:"ㄇㄢˋ",嘿:"ㄏㄟ",癢:"ㄧㄤˇ",水:"ㄕㄨㄟˇ",豚:"ㄊㄨㄣˊ",櫻:"ㄧㄥ",花:"ㄏㄨㄚ",森:"ㄙㄣ",林:"ㄌㄧㄣˊ",開:"ㄎㄞ",始:"ㄕˇ",吃:"ㄔ",飯:"ㄈㄢˋ",喝:"ㄏㄜ",溫:"ㄨㄣ",泉:"ㄑㄩㄢˊ",沖:"ㄔㄨㄥ",澡:"ㄗㄠˇ",尿:"ㄋㄧㄠˋ",便:"ㄅㄧㄢˋ",玩:"ㄨㄢˊ",球:"ㄑㄧㄡˊ",睡:"ㄕㄨㄟˋ",覺:"ㄐㄧㄠˋ",打:"ㄉㄚˇ",滾:"ㄍㄨㄣˇ",挖:"ㄨㄚ",土:"ㄊㄨˇ",站:"ㄓㄢˋ",立:"ㄌㄧˋ",洗:"ㄒㄧˇ",臉:"ㄌㄧㄢˇ",甩:"ㄕㄨㄞˇ",毛:"ㄇㄠˊ",趴:"ㄆㄚ",平:"ㄆㄧㄥˊ",橘:"ㄐㄩˊ",子:"ㄗ˙",朋:"ㄆㄥˊ",友:"ㄧㄡˇ",爬:"ㄆㄚˊ",高:"ㄍㄠ",快:"ㄎㄨㄞˋ",跑:"ㄆㄠˇ",視:"ㄕˋ",角:"ㄐㄧㄠˇ",顏:"ㄧㄢˊ",色:"ㄙㄜˋ",聲:"ㄕㄥ",音:"ㄧㄣ",靜:"ㄐㄧㄥˋ",棒:"ㄅㄤˋ",你:"ㄋㄧˇ",招:"ㄓㄠ",呼:"ㄏㄨ",分:"ㄈㄣ",享:"ㄒㄧㄤˇ",食:"ㄕˊ",物:"ㄨˋ",泡:"ㄆㄠˋ",跟:"ㄍㄣ",了:"ㄌㄜ˙",蹺:"ㄑㄧㄠ",板:"ㄅㄢˇ",疊:"ㄉㄧㄝˊ",潑:"ㄆㄛ",躲:"ㄉㄨㄛˇ",貓:"ㄇㄠ",鼻:"ㄅㄧˊ",碰:"ㄆㄥˋ",房:"ㄈㄤˊ",間:"ㄐㄧㄢ",遊:"ㄧㄡˊ",戲:"ㄒㄧˋ",加:"ㄐㄧㄚ",入:"ㄖㄨˋ",等:"ㄉㄥˇ",號:"ㄏㄠˋ",碼:"ㄇㄚˇ",兩:"ㄌㄧㄤˇ",要:"ㄧㄠˋ",傳:"ㄔㄨㄢˊ",離:"ㄌㄧˊ",連:"ㄌㄧㄢˊ",線:"ㄒㄧㄢˋ",在:"ㄗㄞˋ",哪:"ㄋㄚˇ",數:"ㄕㄨˇ",十:"ㄕˊ",被:"ㄅㄟˋ",沒:"ㄇㄟˊ",得:"ㄉㄜ˙",不:"ㄅㄨˊ",動:"ㄉㄨㄥˋ",推:"ㄊㄨㄟ",跳:"ㄊㄧㄠˋ",人:"ㄖㄣˊ",再:"ㄗㄞˋ",見:"ㄐㄧㄢˋ",蓮:"ㄌㄧㄢˊ",池:"ㄔˊ",草:"ㄘㄠˇ",雪:"ㄒㄩㄝˇ",山:"ㄕㄢ",蘑:"ㄇㄛˊ",菇:"ㄍㄨ",園:"ㄩㄢˊ",圖:"ㄊㄨˊ",鵝:"ㄜˊ",船:"ㄔㄨㄢˊ",荷:"ㄏㄜˊ",葉:"ㄧㄝˋ",餵:"ㄨㄟˋ",魚:"ㄩˊ",堆:"ㄉㄨㄟ",冰:"ㄅㄧㄥ",彈:"ㄊㄢˊ",樂:"ㄩㄝˋ",燈:"ㄉㄥ",盪:"ㄉㄤˋ",鞦:"ㄑㄧㄡ",韆:"ㄑㄧㄢ",搖:"ㄧㄠˊ",放:"ㄈㄤˋ",風:"ㄈㄥ",箏:"ㄓㄥ",四:"ㄙˋ",去:"ㄑㄩˋ",方:"ㄈㄤ",認:"ㄖㄣˋ",識:"ㄕˋ",三:"ㄙㄢ",位:"ㄨㄟˋ",熊:"ㄒㄩㄥˊ",鹿:"ㄌㄨˋ",企:"ㄑㄧˋ",青:"ㄑㄧㄥ",蛙:"ㄨㄚ",獺:"ㄊㄚˋ",狐:"ㄏㄨˊ",狸:"ㄌㄧˊ",刺:"ㄘˋ",蝟:"ㄨㄟˋ",豬:"ㄓㄨ",鴨:"ㄧㄚ",白:"ㄅㄞˊ",烏:"ㄨ",龜:"ㄍㄨㄟ",貝:"ㄅㄟˋ",殼:"ㄎㄜˊ",羽:"ㄩˇ",幸:"ㄒㄧㄥˋ",運:"ㄩㄣˋ",星:"ㄒㄧㄥ",橡:"ㄒㄧㄤˋ",鑰:"ㄧㄠˋ",匙:"ㄕ˙",鈴:"ㄌㄧㄥˊ",鐺:"ㄉㄤ",楓:"ㄈㄥ",珍:"ㄓㄣ",珠:"ㄓㄨ",松:"ㄙㄨㄥ",愛:"ㄞˋ",心:"ㄒㄧㄣ",亮:"ㄌㄧㄤˋ",飛:"ㄈㄟ",新:"ㄒㄧㄣ",烤:"ㄎㄠˇ",火:"ㄏㄨㄛˇ",鬼:"ㄍㄨㄟˇ",嚇:"ㄒㄧㄚˋ",凍:"ㄉㄨㄥˋ",丟:"ㄉㄧㄡ",住:"ㄓㄨˋ",啊:"ㄚ˙",圈:"ㄑㄩㄢ",坐:"ㄗㄨㄛˋ",掉:"ㄉㄧㄠˋ",接:"ㄐㄧㄝ",衝:"ㄔㄨㄥ"};
 function zy(s){return '<span class="z">'+s.split("").map(function(c,i){var p=c==="一"&&s[i+1]==="起"?"ㄧˋ":c==="一"&&(s[i+1]==="下"||s[i+1]==="跳")?"ㄧˊ":ZY[c];if(!p)return c;var m=p.match(/[ˊˇˋ˙]/),t=m?m[0]:"",b=p.replace(/[ˊˇˋ˙]/,"");
  var col=(t==="˙"?"<i>˙</i>":"")+b.split("").map(function(x){return "<i>"+x+"</i>"}).join("");
  return '<span class="ch">'+c+'<span class="y">'+col+'</span><span class="t">'+(t==="˙"?"":t)+'</span></span>'}).join("")+'</span>'}
@@ -982,15 +993,18 @@ function book(){var I=$("items"),h="";I.className="p"+page;
 
 /* ---------- input ---------- */
 var keys={},joy={x:0,y:0},ptr={},pinch=0,down=null,ray=new THREE.Raycaster(),mark2=M("t","#ff8fc2",scene,0,.08,0,.35);mark2.rotation.x=1.5708;mark2.visible=false;
-var cv=$("c");
-cv.addEventListener("pointerdown",function(e){try{cv.setPointerCapture(e.pointerId)}catch(x){}ptr[e.pointerId]={x:e.clientX,y:e.clientY};down=Object.keys(ptr).length===1?{x:e.clientX,y:e.clientY,t:Date.now(),moved:false}:null});
+var cv=$("c"),NEAR=4.2,FAR0=5.6,pinOn=false;
+/* e.isPrimary = no other finger is down, so anything still listed is a touch whose end never reached us.
+   Left there, it turned every one-finger drag into a pinch: zoomed in and stuck. */
+cv.addEventListener("pointerdown",function(e){if(e.isPrimary){ptr={};pinch=0}try{cv.setPointerCapture(e.pointerId)}catch(x){}ptr[e.pointerId]={x:e.clientX,y:e.clientY};down=Object.keys(ptr).length===1?{x:e.clientX,y:e.clientY,t:Date.now(),moved:false}:null});
 cv.addEventListener("pointermove",function(e){var p=ptr[e.pointerId];if(!p)return;var dx=e.clientX-p.x,dy=e.clientY-p.y;p.x=e.clientX;p.y=e.clientY;var ids=Object.keys(ptr);
- if(ids.length===2){var A=ptr[ids[0]],B=ptr[ids[1]],d=Math.hypot(A.x-B.x,A.y-B.y);if(pinch)st.dist=Math.max(3.8,Math.min(14,st.dist*pinch/d));pinch=d;return}
+ if(ids.length>1){var A=ptr[ids[0]],B=ptr[ids[1]],d=Math.max(20,Math.hypot(A.x-B.x,A.y-B.y));if(!pinch){pinch=d;pinOn=false}if(!pinOn&&Math.abs(d/pinch-1)<.2)return; /* a resting palm is not a pinch */
+  if(pinOn)st.dist=Math.max(NEAR,Math.min(14,st.dist*pinch/d));pinOn=true;pinch=d;return}
  if(down&&Math.hypot(e.clientX-down.x,e.clientY-down.y)>10)down.moved=true;
  if(down&&down.moved){st.yaw-=dx*.007;st.pitch=Math.max(.2,Math.min(1.15,st.pitch+dy*.004))}});
 function up(e){delete ptr[e.pointerId];pinch=0;
  if(e.type==="pointerup"&&down&&!down.moved&&Date.now()-down.t<500&&st.started){
-  ray.setFromCamera({x:e.clientX/innerWidth*2-1,y:-(e.clientY/innerHeight)*2+1},cam);
+  ray.setFromCamera({x:(e.clientX-(fit?vv.offsetLeft:0))*(fit?vv.scale:1)/innerWidth*2-1,y:-(e.clientY-(fit?vv.offsetTop:0))*(fit?vv.scale:1)/innerHeight*2+1},cam);
   if(ray.intersectObject(capy,true).length){say("嘿嘿，好癢！","Hee hee, that tickles!");body.scale.y=.8;setTimeout(function(){if(!st.act)body.scale.y=1},200)}
   else if(st.top)doHint("down");
   else if(!st.ride&&!st.fork&&pals.some(function(P){return P.g.visible&&ray.intersectObject(P.g,true).length&&(stop(),P.mode="chill",P.t=12,P.hold=6,st.go={x:P.x-Math.sin(Math.atan2(P.x-st.x,P.z-st.z))*1.7,z:P.z-Math.cos(Math.atan2(P.x-st.x,P.z-st.z))*1.7},true)})){}
@@ -998,7 +1012,26 @@ function up(e){delete ptr[e.pointerId];pinch=0;
   else if(!st.ride&&!st.fork){var h=ray.intersectObjects([ground,hillM])[0];if(h){stop();var q=h.point,l=Math.hypot(q.x,q.z),m=l>LIMIT?LIMIT/l:1;st.go={x:q.x*m,z:q.z*m};mark2.position.set(st.go.x,.08,st.go.z);mark2.visible=true}}}
  down=null}
 cv.addEventListener("pointerup",up);cv.addEventListener("pointercancel",up);
-cv.addEventListener("wheel",function(e){e.preventDefault();st.dist=Math.max(3.8,Math.min(14,st.dist+e.deltaY*.01))},{passive:false});
+cv.addEventListener("wheel",function(e){e.preventDefault();st.dist=Math.max(NEAR,Math.min(14,st.dist+e.deltaY*.01))},{passive:false});
+/* Two kinds of zoom: the game's camera (pinch on the forest, or the View button) and Safari's page zoom (pinch or double tap anywhere).
+   Page zoom is blocked while the page is at normal size. If it gets zoomed anyway, pinching is allowed again so it can be undone.
+   The button shows for either kind, and stays inside the part of the page that is still visible. */
+var vv=window.visualViewport,zb=$("bOut");zb.innerHTML="<i class='em'>🔍</i><span>"+zy("縮小")+"<small>Zoom out</small></span>";
+function pageZ(){return vv&&vv.scale>1.04?vv.scale:1}
+function noZoom(e){if(pageZ()===1&&e.cancelable)e.preventDefault()}
+["gesturestart","gesturechange","dblclick"].forEach(function(n){document.addEventListener(n,noZoom,{passive:false})});
+document.addEventListener("touchmove",function(e){if(e.touches.length>1)noZoom(e)},{passive:false});
+/* a page can't always undo Safari's zoom from code; then shrink everything by the same amount, so the game fills the visible part again */
+var fit=false;
+function fitPage(z){if(z===1)fit=false;var b=document.body.style;if(fit){b.transformOrigin="0 0";b.transform="translate("+vv.offsetLeft+"px,"+vv.offsetTop+"px) scale("+1/z+")"}else if(b.transform)b.transform=""}
+function zoomBtn(){var z=pageZ();fitPage(z);if(fit)z=1;var on=z>1||st.started&&(st.first||st.dist<5)&&!playing();document.documentElement.classList.toggle("zoomed",z>1);zb.classList.toggle("hide",!on);if(!on)return;
+ var s=zb.style;if(z>1){s.right=s.bottom="auto";s.left=(vv.offsetLeft+vv.width-(zb.offsetWidth+10)/z)+"px";s.top=(vv.offsetTop+70/z)+"px";s.transform="scale("+1/z+")"}
+ else{s.left=s.top="auto";s.right="6px";s.bottom=outB+"px";s.transform="none"}}
+var outB=0;if(vv)["resize","scroll"].forEach(function(n){vv.addEventListener(n,zoomBtn)});setInterval(zoomBtn,250);
+zb.onclick=function(){st.first=false;head.visible=true;st.dist=Math.max(st.dist,FAR0);ptr={};pinch=0;KAKit.sfx("pop");
+ if(pageZ()>1){var m=document.querySelector("meta[name=viewport]"),c=m.content;m.content="width=device-width,initial-scale=1,minimum-scale=1,maximum-scale=1,viewport-fit=cover,user-scalable=no";
+  setTimeout(function(){m.content=c;if(pageZ()>1)fit=true;zoomBtn()},350)}
+ zoomBtn()};
 var J=$("joy"),jid=null;
 function jmove(e){var b=J.getBoundingClientRect(),m=b.width/2,x=(e.clientX-b.left-m)/m,y=(e.clientY-b.top-m)/m,l=Math.hypot(x,y);if(l>1){x/=l;y/=l}joy.x=x;joy.y=y;$("knob").style.transform="translate("+x*m*.6+"px,"+y*m*.6+"px)"}
 J.addEventListener("pointerdown",function(e){jid=e.pointerId;try{J.setPointerCapture(jid)}catch(x){}jmove(e)});
@@ -1063,7 +1096,7 @@ function guide(dt){var n=mem.tut||0,H=$("hand");if(n>=GUIDE.length||!st.started|
 var shift=0;
 function size(){var w=innerWidth,h=innerHeight;R.setSize(w,h,false);cam.aspect=w/h;
  var bh=$("bar").offsetHeight||0;shift=h<430?20:bh*.45;cam.setViewOffset(w,h,0,shift,w,h);cam.updateProjectionMatrix();
- J.style.bottom="16px";$("bJump").style.bottom=(bh+18)+"px";$("bCoop").style.bottom=(16+(h<430?96:104)+12)+"px";$("bMap").style.bottom=(16+(h<430?96:104)+(h<430?72:78))+"px"}
+ J.style.bottom="16px";$("bJump").style.bottom=(bh+18)+"px";outB=h<430?bh+14:bh+92;$("bCoop").style.bottom=(16+(h<430?96:104)+12)+"px";$("bMap").style.bottom=(16+(h<430?96:104)+(h<430?72:78))+"px"}
 addEventListener("resize",size);
 
 /* ---------- screens ---------- */
@@ -1071,10 +1104,11 @@ $("title").innerHTML=zy("水豚櫻花森林");$("sub").innerHTML=OWNER+" "+zy("�
 $("go").innerHTML=zy("開始")+"<small style='font-size:14px;font-weight:700'>Start</small>";
 ACTS.forEach(function(a){var b=document.createElement("button");b.dataset.id=a[0];b.setAttribute("aria-label",a[2]);b.innerHTML=pic(a[0])+zy(a[1])+"<small>"+a[2]+"</small>";b.onclick=function(){act(a[0])};$("bar").appendChild(b)});
 function tool(id,zh,en){$(id).innerHTML=zy(zh)+"<small>"+en+"</small>"}
-if(!mem.slots||mem.slots.length!==5)mem.slots=["eat","bath","play","sleep","poop"];
+/* nine actions + Change = 10 buttons; an older save keeps its own picks and gets the rest filled in */
+var SLOTS=9;mem.slots=(mem.slots||[]).slice(0,SLOTS);["eat","bath","play","sleep","poop","drink","roll","shake","dig","shower","wash","stand","flop","orange"].forEach(function(i){if(mem.slots.length<SLOTS&&mem.slots.indexOf(i)<0)mem.slots.push(i)});
 var swap=document.createElement("button");swap.id="swap";swap.setAttribute("aria-label","Change buttons");swap.innerHTML=zy("換")+"<small>Change</small>";$("bar").appendChild(swap);
 function slots(){[].forEach.call($("bar").children,function(b){var i=mem.slots.indexOf(b.dataset.id);if(b===swap)return;b.classList.toggle("off",i<0);b.style.order=i})}
-function picker(){$("ptitle").innerHTML=zy("選五個")+" Pick 5 buttons";var g=$("grid");g.innerHTML="";
+function picker(){$("ptitle").innerHTML=zy("選九個")+" Pick 9 buttons";var g=$("grid");g.innerHTML="";
  ACTS.forEach(function(a){var b=document.createElement("button"),sel=mem.slots.indexOf(a[0])>=0;b.dataset.p=a[0];b.className=sel?"sel":"";b.innerHTML=pic(a[0])+zy(a[1])+"<small>"+a[2]+"</small>";
   b.onclick=function(){var i=mem.slots.indexOf(a[0]);if(i>=0)return;var old=mem.slots.shift();mem.slots.push(a[0]);save();KAKit.sfx("pop");picker();slots()};g.appendChild(b)});
  $("pick").classList.remove("hide")}
@@ -1093,7 +1127,7 @@ var music;
 $("go").onclick=function(){st.started=true;st.yaw=0;$("start").classList.add("hide");["top","bar","joy","bCoop","bJump","bMap"].forEach(function(i){$(i).classList.remove("hide")});$("kaVer").style.display="none";size();say("歡迎！","Welcome to the forest!");
  if(!music){music=1;band()}};
 size();requestAnimationFrame(frame);
-window.__test={info:function(){return {calls:R.info.render.calls,tris:R.info.render.triangles,geos:R.info.memory.geometries}},finds:function(){return finds.map(function(f){return [f.id,+f.x.toFixed(1),+f.z.toFixed(1),f.g.visible]})},solid:SOLID,place:goPlace,mem:mem,page:function(n){page=n;book();$("list").classList.remove("hide")},duo:function(){return {mate:!!mate,name:mate&&mate.who,gap:+gap().toFixed(2),seat:seat,mseat:mate&&mate.seat,riding:riding,carrying:!!carrying,hs:hs&&hs.me+":"+hs.ph,seeN:seeN,relay:NET.relay,live:NET.live,mpos:mate&&[+mate.x.toFixed(2),+mate.y.toFixed(2),+mate.z.toFixed(2)],bush:mateBush.visible,code:NET.code}},view:function(y,p,d){st.yaw=y;st.pitch=p;st.dist=d},walk:function(x,z){stop();st.go={x:x,z:z}},screen:function(x,y,z){cam.updateMatrixWorld();var v=new THREE.Vector3(x,y,z).project(cam);return[(v.x+1)/2*innerWidth,(1-v.y)/2*innerHeight]},pals:function(){return pals.map(function(P){return [P.type,P.g.visible?P.mode:"away",+P.x.toFixed(1),+P.z.toFixed(1)]})},hint:function(i){doHint(i)},jump:jump,jy:function(){return +jy.toFixed(2)},go:function(x,z,y){stop();st.x=x;st.z=z;st.y=y||0},state:function(){return{ride:!!st.ride,fork:!!st.fork,top:!!st.top,y:st.y,held:held,screen:st.started?"play":"start",zone:mood.z.id,line:line.length,act:st.act&&st.act.id,going:!!st.go,done:count(),x:st.x,z:st.z}},act:act,
+window.__test={cam:function(){return +st.dist.toFixed(2)+(st.first?" eye":"")},info:function(){return {calls:R.info.render.calls,tris:R.info.render.triangles,geos:R.info.memory.geometries}},finds:function(){return finds.map(function(f){return [f.id,+f.x.toFixed(1),+f.z.toFixed(1),f.g.visible]})},solid:SOLID,place:goPlace,mem:mem,page:function(n){page=n;book();$("list").classList.remove("hide")},duo:function(){return {mate:!!mate,name:mate&&mate.who,gap:+gap().toFixed(2),seat:seat,mseat:mate&&mate.seat,riding:riding,carrying:!!carrying,hs:hs&&hs.me+":"+hs.ph,seeN:seeN,relay:NET.relay,live:NET.live,mpos:mate&&[+mate.x.toFixed(2),+mate.y.toFixed(2),+mate.z.toFixed(2)],bush:mateBush.visible,code:NET.code}},view:function(y,p,d){st.yaw=y;st.pitch=p;st.dist=d},walk:function(x,z){stop();st.go={x:x,z:z}},screen:function(x,y,z){cam.updateMatrixWorld();var v=new THREE.Vector3(x,y,z).project(cam);return[(v.x+1)/2*innerWidth,(1-v.y)/2*innerHeight]},pals:function(){return pals.map(function(P){return [P.type,P.g.visible?P.mode:"away",+P.x.toFixed(1),+P.z.toFixed(1)]})},hint:function(i){doHint(i)},jump:jump,jy:function(){return +jy.toFixed(2)},go:function(x,z,y){stop();st.x=x;st.z=z;st.y=y||0},state:function(){return{ride:!!st.ride,fork:!!st.fork,top:!!st.top,y:st.y,held:held,screen:st.started?"play":"start",zone:mood.z.id,line:line.length,act:st.act&&st.act.id,going:!!st.go,done:count(),x:st.x,z:st.z}},act:act,
  solve:function(){if(!st.started)$("go").click();var a=ACTS.filter(function(q){return !mem.done[q[0]]})[0];if(a)act(a[0])},
  pause:function(){paused=true},run:function(sec){var n=Math.round(sec*30);for(var i=0;i<n;i++)step(1/30,performance.now()/1000+i/30,i<n-1)}};
 })();

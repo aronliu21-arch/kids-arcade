@@ -3,6 +3,13 @@
 Format: `YYYY-MM-DD | AI | game (folder) | version | what changed | tested how`
 Entries before 2026-12-08 are a rough reconstruction from Claude chat summaries; the current versions are in GAMES.md and the exact history is in `git log`.
 
+## 2026-12-26 · Capybara Blossom Forest v1.13 · Arcade menu v2.2 · Claude
+- Accidental zoom: a touch whose end was lost stayed in the list, so every later one-finger drag zoomed the camera. Fixed. A resting palm no longer counts as a pinch. Page zoom (pinch, double tap) is blocked.
+- 縮小 Zoom out button appears only while zoomed in (camera, View button or page zoom). If Safari keeps the page zoomed, the game shrinks itself to fit the visible part.
+- 10 buttons instead of 6: nine actions and Change. Old picks are kept.
+- Two real iPads joined with v1.12 (reported by the parent).
+- Headless: four sizes, camera pinch, lost touch, forced page zoom; no page errors. Not tested: real Safari page zoom.
+
 ## 2026-12-26 · Voice Blaster v2.3 · Arcade menu v2.1 · Claude
 - Words are now human recordings (`art/w-*.mp3`, Audio-CMN) instead of the device voice, whose third tone fell like a fourth. ㄐㄑㄒ use the same speakers, because the old clips hissed through the vowel. Fixed two wrong readings: 羊 (ㄧㄤˊ) and 東南西北 (ㄋㄢˊ).
 - Faster: the second try opens after about 0.4 s (was 1.2 s or more), speech that stops changing counts as finished, a silent recognizer is restarted, the announcer is cut off instead of waited for, shorter walks, and a coarser picture on slow devices.

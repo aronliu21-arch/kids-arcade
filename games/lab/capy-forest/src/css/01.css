@@ -101,3 +101,13 @@ body.duo-on #hand{display:none!important}
 @media (max-width:520px){#bar .em{font-size:18px}#bar button{font-size:15px}#hint .em{font-size:18px}#hint button{gap:3px}.mz .em{font-size:16px}#grid .em{font-size:13px}}
 @media (prefers-reduced-motion:reduce){#hand{animation:none}}
 .svc{font-size:11px;opacity:.6;margin:4px 0 0;font-weight:600}
+/* no pinch or double-tap page zoom; allowed again (.zoomed) when the page is already zoomed, so it can be undone */
+html,body{touch-action:pan-x pan-y}
+html.zoomed,html.zoomed body,html.zoomed *{touch-action:auto!important}
+#bOut{position:fixed;z-index:7;min-width:84px;height:52px;border-radius:26px;background:#fff;white-space:nowrap;box-shadow:0 3px 0 #d9cfe6;display:flex;align-items:center;justify-content:center;gap:4px;font-size:17px;padding:0 10px;transform-origin:0 0}#bOut>span{display:flex;flex-direction:column;align-items:center}#bOut small{font-size:10px;font-weight:700}#bOut .em{font-size:20px}
+#bOut.hide{display:none}
+/* 10 buttons */
+#bar{grid-template-columns:repeat(5,70px)}
+@media (max-height:430px){#bar{grid-template-columns:repeat(5,58px)}#bJump{right:326px}}
+@media (orientation:portrait) and (max-width:600px){#bar{grid-template-columns:repeat(4,62px);gap:5px;direction:rtl}#bar button{width:62px;height:62px;direction:ltr}}
+@media (orientation:portrait) and (max-width:388px){#bar{grid-template-columns:repeat(4,56px)}#bar button{width:56px;height:56px}#bar small{font-size:8px}}

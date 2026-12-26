@@ -291,4 +291,6 @@ Append one line per request: `date | AI | game | request | outcome/version`. Dat
 | 2026-12-26 | Claude | Voice Blaster | Find a way to recognize spoken single symbols ㄅㄆㄇㄈ | In progress: on-device recognizer plus a short voice-teaching game |
 | 2026-12-26 | Claude | Capybara Blossom Forest | Fix what another AI found in a playtest: joining, map, weak feedback, no guidance for non-readers | Built v1.11 |
 | 2026-12-26 | Claude | Capybara Blossom Forest | Two iPads didn't connect | Built v1.12 |
+| 2026-12-26 | Claude | Capybara Blossom Forest | It zooms in by accident and is hard to zoom out: add a way back | Built v1.13 |
+| 2026-12-26 | Claude | Capybara Blossom Forest | Show 10 buttons instead of 6 | Built v1.13 |
 | 2026-12-26 | Claude | Dino Zhuyin Eggs | Not smooth: many weird delays and pauses; test play it | Built v1.3 |
