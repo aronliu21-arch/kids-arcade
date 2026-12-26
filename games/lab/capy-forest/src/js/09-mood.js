@@ -37,13 +37,17 @@ var tuneN=0;function band(){var z=mood.z;if(st.started&&!document.hidden&&!playi
 
 /* ---------- map ---------- */
 var MAPTO={meadow:[0,1.5],pond:[16,4],snow:[0,-17],grove:[-16.6,0],orchard:[0,17.4]};
-function mapOpen(){var b=$("mapbox"),h="";ZONES.forEach(function(z){h+="<button data-z='"+z.id+"' class='mz"+(mood.z===z?" here":"")+"' style='left:"+(50+z.x*1.5)+"%;top:"+(50+z.z*1.5)+"%'>"+zy(z.zh)+"<small>"+z.en+"</small></button>"});
+function mapOpen(){var b=$("mapbox"),h="";ZONES.forEach(function(z){h+="<button data-z='"+z.id+"' class='mz"+(mood.z===z?" here":"")+"' style='left:"+(50+z.x*1.5)+"%;top:"+(50+z.z*1.5)+"%'>"+pic(z.id)+zy(z.zh)+"<small>"+z.en+"</small></button>"});
  function dot(x,z,c,s,t){h+="<i class='dot' style='left:"+(50+x*1.45)+"%;top:"+(50+z*1.45)+"%;background:"+c+";width:"+s+"px;height:"+s+"px"+(s===18?";z-index:2":"")+"'>"+(t||"")+"</i>"}
  finds.forEach(function(f){if(f.g.visible)dot(Math.round(f.x/3)*3,Math.round(f.z/3)*3,"#ffd34d",17,"?")});pals.forEach(function(P){if(P.g.visible)dot(P.x,P.z,"#ff8fc2",9)});dot(st.x,st.z,"#8a5a3a",18);if(mate)dot(mate.x,mate.z,(NAMES[mate.who]||NAMES.friend)[1],18,(NAMES[mate.who]||NAMES.friend)[0][0]);$("mfind").classList.toggle("hide",!mate);
  b.innerHTML=h;[].forEach.call(b.querySelectorAll("button"),function(q){q.onclick=function(){$("map").classList.add("hide");goPlace(q.dataset.z)}});$("map").classList.remove("hide")}
-function goPlace(id){if(st.ride||st.fork)return;stop();if(st.top){st.top=false;st.x=7.1;st.z=-2.2;st.y=0;st.lock=true}var m=MAPTO[id];st.go={x:m[0],z:m[1],far:1};mark2.visible=false}
+/* a tap on the map takes you straight there behind a quick curtain; friends who follow come too */
+var hopping=false;
+function hopTo(x,z,look,then){if(hopping||hs)return;hopping=true;$("fade").classList.add("on");KAKit.sfx("pop");slide(300,900,.4,.04);setTimeout(function(){clearTimeout(forkT);st.fork=false;st.ride=null;stop();st.top=false;st.lock=true;jy=jv=jn=0;st.x=x;st.z=z;st.y=landY(x,z);st.h=Math.atan2(look[0]-x,look[1]-z);st.yaw=st.h+Math.PI;mark2.visible=false;reset();camT.set(x,st.y+.8,z);
+  line.forEach(function(P,i){P.x=x-Math.sin(st.h)*1.8*(i+1);P.z=z-Math.cos(st.h)*1.8*(i+1)});hopping=false;hintKey=null;$("fade").classList.remove("on");for(var i=0;i<14;i++)puff(i%2?"#ffd34d":"#ff8fc2",x,.8+st.y,z,rnd(-1.6,1.6),rnd(1,2.6),rnd(-1.6,1.6),.1,1,4);if(then)then()},280)}
+function goPlace(id){var m=MAPTO[id],z=ZONES.filter(function(q){return q.id===id})[0];if(m&&z)hopTo(m[0],m[1],id==="meadow"?[0,-4]:[z.x,z.z],function(){if(mood.z===z)say(z.zh,z.en)})}
 
-function goMate(){if(!mate||st.ride||st.fork||busy())return;$("map").classList.add("hide");stop();var d=gap();st.go={x:mate.x+(st.x-mate.x)/(d||1)*2.2,z:mate.z+(st.z-mate.z)/(d||1)*2.2,far:1};mark2.visible=false}
+function goMate(){if(!mate)return;$("map").classList.add("hide");var d=gap()||1;hopTo(mate.x+(st.x-mate.x)/d*2.4,mate.z+(st.z-mate.z)/d*2.4,[mate.x,mate.z])}
 
 /* ---------- books: friends met, treasures found ---------- */
 var shots={},stage=null;

@@ -86,3 +86,17 @@ body.duo-on #bMap,body.duo-on #map{display:none!important}
 .dot{position:absolute;transform:translate(-50%,-50%);border-radius:50%;border:2px solid #fff;font:800 11px/13px system-ui;text-align:center;pointer-events:none}
 @media (max-width:520px){.mz{font-size:14px;padding:2px 5px}.mz small{font-size:9px}#items.p2,#items.p3{grid-template-columns:repeat(4,1fr)}}
 @media (max-height:430px){#items.p2,#items.p3{grid-template-columns:repeat(7,1fr)}#items .pic{min-height:74px;font-size:13px}#items .pic img{width:42px;height:42px}#items .pic small{line-height:1.1}#ltitle{margin-bottom:0;font-size:14px}#card{padding:5px}#items.p0 div{line-height:22px}#bMap{height:48px}#mapcard{padding:5px}#mapbox{height:calc(100vh - 66px);width:min(80vw,600px)}#map #mclose{min-height:48px}}
+/* pictures for children who can't read */
+.em{font-style:normal;font-weight:400;line-height:1;font-family:"Apple Color Emoji","Noto Color Emoji",sans-serif}
+#bar .em{font-size:21px}#grid .em{font-size:16px}#bar button{font-size:16px}
+#hint button{flex-direction:row;gap:6px}#hint button>span:last-child{display:flex;flex-direction:column;align-items:center}#hint .em{font-size:24px}
+#bMap,#bCoop{flex-direction:row;gap:3px}#bMap>span,#bCoop>span{display:flex;flex-direction:column;align-items:center}#bMap .em{font-size:22px}#bCoop{font-size:12px}#bCoop .em{font-size:18px}
+#bJump{flex-direction:column}#bJump .em{font-size:17px}
+.mz .em{font-size:20px}
+#fade{position:fixed;inset:0;background:radial-gradient(#fff,#ffd6ea);opacity:0;pointer-events:none;transition:opacity .22s;z-index:4}#fade.on{opacity:1}
+#hand{position:fixed;font-size:58px;line-height:1;pointer-events:none;z-index:4;transform:translate(-40%,0);animation:tapme 1s ease-in-out infinite;filter:drop-shadow(0 3px 4px #0006)}
+@keyframes tapme{50%{transform:translate(-40%,22%) scale(.88)}}
+body.duo-on #hand{display:none!important}
+@media (max-height:430px){#hint{max-width:calc(100vw - 212px);gap:5px}#hint button{padding:2px 10px;font-size:16px;min-height:48px;gap:3px}#bar .em{font-size:16px}#bar button{font-size:14px}#hint .em{font-size:17px}.mz .em{font-size:15px}#hand{font-size:46px}#bJump .em{display:none}#grid .em{font-size:13px}}
+@media (max-width:520px){#bar .em{font-size:18px}#bar button{font-size:15px}#hint .em{font-size:18px}#hint button{gap:3px}.mz .em{font-size:16px}#grid .em{font-size:13px}}
+@media (prefers-reduced-motion:reduce){#hand{animation:none}}

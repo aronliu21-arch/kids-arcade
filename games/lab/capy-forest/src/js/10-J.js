@@ -37,7 +37,7 @@ function step(dt,now,skip){
  if(!st.act||st.act.id!=="sleep")ears.forEach(function(e,i){e.rotation.z=Math.sin(now*2+i*2)>.96?Math.sin(now*30)*.25:0});
  if(!st.act&&!st.go){var bl=(now%4)<.12?.12:1;eyes.forEach(function(e){e.scale.y=bl})}
  pals.forEach(function(P){palStep(P,dt,now)});
- jumpStep(dt);duoStep(dt,now);mateFun(dt,now);ballStep(dt);palSend(dt);
+ jumpStep(dt);duoStep(dt,now);mateFun(dt,now);ballStep(dt);palSend(dt);bubStep(dt);guide(dt);
  capy.position.set(st.x+ox,st.y+jy+oy,st.z+oz);capy.rotation.y=st.h;shadow.position.set(st.x,.03,st.z);shadow.rotation.y=st.h;
  if(st.started){hints();gems.forEach(function(g,i){g.rotation.y+=dt*2;if(g.visible&&Math.hypot(st.x-g.position.x,st.z-g.position.z)<.9&&Math.abs(st.y+.45-g.position.y)<.6){g.visible=false;mem.gems[i]=1;save();KAKit.sfx("win");say("找到寶石","You found a gem!");mark("gem1");if(Object.keys(mem.gems).length===GEMS.length)mark("gems")}})}
  waterT.offset.set(now*.02,Math.sin(now*.4)*.05);rings.forEach(function(m,i){var u=(now*.35+i/3)%1;m.scale.setScalar(.25+u*1.5);m.material.opacity=(1-u)*.5});
@@ -53,6 +53,12 @@ function step(dt,now,skip){
  else{var d=st.started?st.dist*(cam.aspect<.8?1.2:1):6.5,cp=Math.cos(st.pitch);cam.position.set(camT.x+Math.sin(st.yaw)*cp*d,camT.y+Math.sin(st.pitch)*d,camT.z+Math.cos(st.yaw)*cp*d);cam.lookAt(camT)}
  trees.forEach(function(g){var d=Math.hypot(g.position.x-cam.position.x,g.position.z-cam.position.z);g.visible=d>6&&d<40});
  if(!skip)R.render(scene,cam)}
+/* first visit: a hand points at walk, then jump, then the map. No reading needed. */
+var GUIDE=[["joy","推這裡走路","Push here to walk",function(){return Math.hypot(st.x,st.z-1)>1.6}],["bJump","按這裡跳","Tap here to jump",function(){return jy>.2}],["bMap","看地圖","Open the map",function(){return !$("map").classList.contains("hide")||mood.z!==ZONES[0]}]],gT=0,gN=0,gS=-1;
+function guide(dt){var n=mem.tut||0,H=$("hand");if(n>=GUIDE.length||!st.started||playing()||hs){if(gS>=0){gS=-1;H.classList.add("hide")}return}
+ var g=GUIDE[n];if(gS!==n){gS=n;gT=2.8;gN=0;H.classList.add("hide")}
+ gT-=dt;if(g[3]()){mem.tut=n+1;save();H.classList.add("hide");KAKit.sfx("ding");return}
+ if(gT<=0){if(gN++>=3){mem.tut=n+1;save();H.classList.add("hide");return}gT=9;H.classList.remove("hide");var r=$(g[0]).getBoundingClientRect();H.style.left=(r.left+r.width/2)+"px";H.style.top=(r.top+r.height*.45)+"px";if(!st.act)say(g[1],g[2])}}
 var shift=0;
 function size(){var w=innerWidth,h=innerHeight;R.setSize(w,h,false);cam.aspect=w/h;
  var bh=$("bar").offsetHeight||0;shift=h<430?20:bh*.45;cam.setViewOffset(w,h,0,shift,w,h);cam.updateProjectionMatrix();
@@ -62,13 +68,13 @@ addEventListener("resize",size);
 /* ---------- screens ---------- */
 $("title").innerHTML=zy("水豚櫻花森林");$("sub").innerHTML=OWNER+" "+zy("的小水豚");$("own").textContent=OWNER+"’s capybara";$("how").innerHTML=zy("點地上走路，按一個按鈕做事。");
 $("go").innerHTML=zy("開始")+"<small style='font-size:14px;font-weight:700'>Start</small>";
-ACTS.forEach(function(a){var b=document.createElement("button");b.dataset.id=a[0];b.setAttribute("aria-label",a[2]);b.innerHTML=zy(a[1])+"<small>"+a[2]+"</small>";b.onclick=function(){act(a[0])};$("bar").appendChild(b)});
+ACTS.forEach(function(a){var b=document.createElement("button");b.dataset.id=a[0];b.setAttribute("aria-label",a[2]);b.innerHTML=pic(a[0])+zy(a[1])+"<small>"+a[2]+"</small>";b.onclick=function(){act(a[0])};$("bar").appendChild(b)});
 function tool(id,zh,en){$(id).innerHTML=zy(zh)+"<small>"+en+"</small>"}
 if(!mem.slots||mem.slots.length!==5)mem.slots=["eat","bath","play","sleep","poop"];
 var swap=document.createElement("button");swap.id="swap";swap.setAttribute("aria-label","Change buttons");swap.innerHTML=zy("換")+"<small>Change</small>";$("bar").appendChild(swap);
 function slots(){[].forEach.call($("bar").children,function(b){var i=mem.slots.indexOf(b.dataset.id);if(b===swap)return;b.classList.toggle("off",i<0);b.style.order=i})}
 function picker(){$("ptitle").innerHTML=zy("選五個")+" Pick 5 buttons";var g=$("grid");g.innerHTML="";
- ACTS.forEach(function(a){var b=document.createElement("button"),sel=mem.slots.indexOf(a[0])>=0;b.dataset.p=a[0];b.className=sel?"sel":"";b.innerHTML=zy(a[1])+"<small>"+a[2]+"</small>";
+ ACTS.forEach(function(a){var b=document.createElement("button"),sel=mem.slots.indexOf(a[0])>=0;b.dataset.p=a[0];b.className=sel?"sel":"";b.innerHTML=pic(a[0])+zy(a[1])+"<small>"+a[2]+"</small>";
   b.onclick=function(){var i=mem.slots.indexOf(a[0]);if(i>=0)return;var old=mem.slots.shift();mem.slots.push(a[0]);save();KAKit.sfx("pop");picker();slots()};g.appendChild(b)});
  $("pick").classList.remove("hide")}
 swap.onclick=picker;$("pdone").onclick=function(){$("pick").classList.add("hide")};slots();
@@ -76,7 +82,7 @@ function sound(){tool("bSound",KAKit.muted()?"靜音":"聲音",KAKit.muted()?"Mu
 tool("bView","視角","View");
 $("score").onclick=function(){book();$("list").classList.remove("hide")};
 $("lprev").onclick=function(){page=(page+3)%4;book()};$("lnext").onclick=function(){page=(page+1)%4;book()};
-$("bMap").innerHTML=zy("地圖")+"<small>Map</small>";$("bMap").onclick=mapOpen;$("mclose").onclick=function(){$("map").classList.add("hide")};$("mfind").innerHTML=zy("找朋友")+"<small>Go to my friend</small>";$("mfind").onclick=goMate;
+$("bMap").innerHTML="<i class='em'>🗺️</i><span>"+zy("地圖")+"<small>Map</small></span>";$("bMap").onclick=mapOpen;$("mclose").onclick=function(){$("map").classList.add("hide")};$("mfind").innerHTML=zy("找朋友")+"<small>Go to my friend</small>";$("mfind").onclick=goMate;
 $("close").onclick=function(){$("list").classList.add("hide")};tool("bColor","顏色","Color");sound();score();
 $("bView").onclick=function(){st.first=!st.first;head.visible=!st.first};
 $("bColor").onclick=function(){mem.color=(mem.color+1)%COATS.length;paint();save();KAKit.sfx("pop")};

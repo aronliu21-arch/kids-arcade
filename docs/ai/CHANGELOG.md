@@ -3,6 +3,13 @@
 Format: `YYYY-MM-DD | AI | game (folder) | version | what changed | tested how`
 Entries before 2026-12-08 are a rough reconstruction from Claude chat summaries; the current versions are in GAMES.md and the exact history is in `git log`.
 
+## 2026-12-26 · Capybara Blossom Forest v1.11 · Arcade menu v1.99 · Claude
+- From an outside playtest. Joining: one refused or dropped connection to the public PeerJS service used to end it with "Could not connect". Now four tries, the host keeps its number, and a missing or failing WebRTC goes to the relay. Messages say which of 3 steps failed, with Try again.
+- Map: a tap takes you straight there (was a long walk that was slow on slow devices and gave up after 14 s). Same for Go to my friend. Following friends come too.
+- Eat: food shrinks bite by bite, crumbs, sound. A picture bubble shows the current action; confetti when one is done.
+- For children who can't read: pictures on the buttons; on the first visit a hand points at walk, jump, then map.
+- Headless: ten join-failure cases on a local PeerJS server, all places at four sizes, all actions, two pages on both links; no page errors. Not tested: the public PeerJS service itself, real tablets, touch, sound.
+
 ## 2026-12-26 · Voice Blaster v2.2 · Arcade menu v1.98 · Claude
 - Levels 1 to 3 (single zhuyin symbols) are tap only, marked 👆 on the map, and never open the microphone, even with "Say it" chosen. Speaking starts at Level 4. Parent's real-device test: recognition does not hear ㄅㄆㄇㄈ.
 - Headless Chrome with a fake recognizer in "Say it" mode: Levels 1 to 4 played to the end, microphone never on in 1 to 3; map and play screens fit upright and sideways phone.

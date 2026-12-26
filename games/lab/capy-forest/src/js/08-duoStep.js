@@ -21,7 +21,7 @@ function jumpStep(dt){if(!jn)return;if(st.ride||st.act){jy=jv=jn=0;body.rotation
  legs.forEach(function(l,i){l.rotation.x=(i<2?-1:1)*Math.min(1,jy*1.3)});
  if(jn===2){st.flip=Math.min(1,(st.flip||0)+dt*1.75);var a=-6.2832*st.flip;body.rotation.x=a;body.position.y=.72*(1-Math.cos(a));body.position.z=-.72*Math.sin(a)}
  if(jy<=0){jy=jv=jn=0;st.flip=0;body.rotation.x=0;body.position.set(0,0,0);if(!st.mv)legs.forEach(function(l){l.rotation.x=0});for(var i=0;i<7;i++)puff(i%2?"#ffc2dd":"#ffffff",st.x,st.y+.1,st.z,rnd(-1.2,1.2),rnd(.4,1),rnd(-1.2,1.2),.06,.5,3);note(180,.12,.06)}}
-$("bJump").innerHTML=zy("跳")+"<small>Jump</small>";$("bJump").addEventListener("pointerdown",function(e){e.preventDefault();jump()});$("bJump").addEventListener("click",function(e){if(!e.detail)jump()});
+$("bJump").innerHTML="<i class='em'>⬆️</i>"+zy("跳")+"<small>Jump</small>";$("bJump").addEventListener("pointerdown",function(e){e.preventDefault();jump()});$("bJump").addEventListener("click",function(e){if(!e.detail)jump()});
 
 /* ---------- the "play together" panel ---------- */
 var typed="";
@@ -30,19 +30,22 @@ function panel(h){$("cbox").innerHTML=h+"<button class='cx'>"+(NET.live||NET.cod
 function digits(v){return "<div class='digits'>"+[0,1,2,3].map(function(i){return "<b>"+(v[i]||"")+"</b>"}).join("")+"</div>"}
 function coopMenu(){if(NET.live){panel("<h2>"+zy("一起玩")+"<small>Playing together · "+NET.code+"</small></h2><button class='cb' id='cleave'>"+zy("離開")+"<small>Stop playing together</small></button>");$("cleave").onclick=function(){NET.leave();mateGone();$("cpanel").classList.add("hide");say("再見","Bye bye!")};return}
  panel("<h2>"+zy("一起玩")+"<small>Two tablets, one forest. Both need internet.</small></h2><button class='cb' id='chost'>"+zy("開房間")+"<small>Make a room, get a number</small></button><button class='cb b2' id='cjoin'>"+zy("加入")+"<small>Join: type the number</small></button>");
- $("chost").onclick=function(){panel("<h2>"+zy("等一下")+"<small>Opening the room…</small></h2>");NET.host()};$("cjoin").onclick=function(){typed="";pad()}}
+ $("chost").onclick=function(){roomUp=false;tryN=1;panel("<h2>"+zy("等一下")+"<small>Opening the room…</small></h2>");NET.host()};$("cjoin").onclick=function(){typed="";pad()}}
 function pad(msg){panel("<h2>"+zy("號碼")+"<small>"+(msg||"Type the 4 numbers from the other tablet")+"</small></h2>"+digits(typed)+"<div class='keys'>"+[1,2,3,4,5,6,7,8,9,"⌫",0].map(function(k){return "<button data-k='"+k+"'>"+k+"</button>"}).join("")+"</div>");
  [].forEach.call($("cbox").querySelectorAll("[data-k]"),function(b){b.onclick=function(){var k=b.dataset.k;if(k==="⌫")typed=typed.slice(0,-1);else if(typed.length<4)typed+=k;if(typed.length===4){var c=typed;typed="";NET.join(c)}else pad()}})}
-NET.on=function(k,d){
- if(k==="room"){panel("<h2>"+zy("房間號碼")+"<small>Type this on the other tablet</small></h2>"+digits(d)+"<p class='wait'>"+zy("等朋友來")+"<small>Waiting for your friend…</small></p>")}
- else if(k==="waiting"||k==="linking")panel("<h2>"+zy("連線")+"<small>Connecting…</small></h2>");
- else if(k==="live"){sendT=0;$("cpanel").classList.add("hide");if(!st.started)$("go").click()}
+var roomUp=false,tryN=1,linkT;
+function trouble(step,why,again){panel("<h2>"+zy("沒有連上")+"<small>"+(step?"Step "+step+" of 3. ":"")+why+"</small></h2>"+(again?"<button class='cb' id='cagain'>"+zy("再試一次")+"<small>Try again</small></button>":""));if(again)$("cagain").onclick=again}
+NET.on=function(k,d){clearTimeout(linkT);
+ if(k==="room"){roomUp=true;panel("<h2>"+zy("房間號碼")+"<small>Type this on the other tablet</small></h2>"+digits(d)+"<p class='wait'>"+zy("等朋友來")+"<small>Waiting for your friend…</small></p>")}
+ else if(k==="waiting"||k==="linking")panel("<h2>"+zy("連線")+"<small>"+(k==="linking"?"Step 3 of 3. Found your friend! Joining…":tryN>1?"Step 1 of 3. Trying again ("+tryN+" of 4)…":"Step 2 of 3. Looking for the room…")+"</small></h2>");
+ else if(k==="step"){tryN=d.n;if(!(NET.isHost&&roomUp))panel("<h2>"+zy("連線")+"<small>Step 1 of 3. Trying again ("+d.n+" of 4)…</small></h2>")}
+ else if(k==="live"){sendT=0;tryN=1;linkT=setTimeout(function(){if(NET.live&&!mate)trouble(3,"The other tablet was found but is not answering. Keep the game open and awake on both tablets.")},15000);$("cpanel").classList.add("hide");if(!st.started)$("go").click()}
  else if(k==="msg")duoMsg(d);
- else if(k==="noroom")pad("No room with that number. Try again!");
- else if(k==="net")panel("<h2>"+zy("沒有連上")+"<small>Could not connect. Check the internet and try again.</small></h2>");
+ else if(k==="noroom")pad("Step 2 of 3. No room with that number. Is it still on the other tablet’s screen?");
+ else if(k==="net"){tryN=1;var h=NET.isHost,c=NET.code;trouble(1,d&&d.off?"This tablet is offline. Turn on Wi-Fi first.":"The free meeting service did not answer after 4 tries. This internet may block it, so try other Wi-Fi.",function(){if(h){roomUp=false;NET.host()}else NET.join(c)})}
  else if(k==="retry"){if(mate){mateGone();say("連線","Connecting again…")}}
  else if(k==="lost"){mateGone();say("朋友離開了",d&&d.bye?"Your friend went home.":"Your friend is not connected.")}};
-$("hszh").innerHTML=zy("數到十五");$("bCoop").innerHTML=$("bCoop2").innerHTML=zy("一起玩")+"<small>Together</small>";$("bCoop").onclick=$("bCoop2").onclick=coopMenu;
+$("hszh").innerHTML=zy("數到十五");$("bCoop2").innerHTML=zy("一起玩")+"<small>Together</small>";$("bCoop").innerHTML="<i class='em'>👫</i><span>"+zy("一起玩")+"<small>Together</small></span>";$("bCoop").onclick=$("bCoop2").onclick=coopMenu;
 
 /* ---------- the new places on two tablets ---------- */
 /* where the second player sits or stands when both use one toy: [sideways, forward] */
