@@ -3,6 +3,11 @@
 Format: `YYYY-MM-DD | AI | game (folder) | version | what changed | tested how`
 Entries before 2026-12-08 are a rough reconstruction from Claude chat summaries; the current versions are in GAMES.md and the exact history is in `git log`.
 
+## 2026-12-26 · Capybara Blossom Forest v1.20 · Arcade menu v2.11 · Claude
+- In the cave, 出去 Go out no longer disappears when an animal friend is close. Hide and seek can't start inside the cave.
+- A player can't be left outside the world: leaving a room always returns to the last good place.
+- New test tools/capy-world-test/mixed.py: friends following, a carried present, the baby, the map and a lost friend, in and out of the cave, direct and relayed. Everything else was run again with v1.18 and v1.19 in: treehouse, baby, gifts, treasure map, cave, market, old activities, joining, all screens. Not tested: two real iPads, real touch, sound.
+
 ## 2026-12-26 · Capybara Blossom Forest v1.19 · Arcade menu v2.10 · Claude
 - 夜市 Night market, sixth two-player game: animal friends order 地瓜球 and bubble tea. Only the server sees the orders and has to say them; the cook makes them. They swap jobs after three customers; six served and both win a bag. No clock, and a wrong tray is sent back.
 - 拍照 Photo booth, seventh: each child picks a pose, face and outfit, either picks one of six places, and one countdown takes the picture on both tablets. Pictures of capybaras only (no camera). The album is kept on each device, up to 200 pictures.

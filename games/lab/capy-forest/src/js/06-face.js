@@ -89,7 +89,7 @@ function hints(){var h=[];
   var N=near(7.1,-2.2,1.2)||(h.length&&h[0][0].indexOf("z_")===0)?null:nearest(2.3);
   if(N&&line.indexOf(N)>=0){if(!h.length&&!st.mv)h=[["v_hi","打招呼","Say hi"],["v_play","一起玩","Play"],["v_nap","一起睡","Nap"],["v_bye","再見","Bye"]]}
   else if(N)h=WITH.filter(function(q){return q[0]!=="v_soak"||near(-5.2,-3.2,10)}).map(function(q){return q[0]==="v_share"&&mem.balls?[q[0],"地瓜球","Share ("+mem.balls+")"]:[q[0],q[1],q[2]]}).concat([["v_follow","跟我走","Follow me"]])
-  if(h.length<4)h=plugHints().concat(h)}
+  h=plugHints().concat(h)}
  if(!st.act&&!st.ride&&!st.go&&!st.top&&!st.fork&&!seat&&!riding){var dh=duoHints();if(dh.length)h=h.length&&h[0][0]==="v_hi"?dh:h.slice(0,2).concat(dh)}
  h=h.slice(0,mate?7:h[0]&&h[0][0]==="v_hi"?6:3);var key=h.map(function(q){return q[0]}).join();if(key===hintKey)return;hintKey=key;
  var box=$("hint");box.innerHTML="";h.forEach(function(q){var b=document.createElement("button");b.dataset.h=q[0];b.innerHTML=pic(q[0])+"<span>"+zy(q[1])+"<small>"+q[2]+"</small></span>";b.onclick=function(){doHint(q[0])};box.appendChild(b)});

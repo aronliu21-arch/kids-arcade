@@ -58,7 +58,7 @@ function hsStep(dt){hs.t-=dt;if(hs.ph==="count"&&hs.t<=0){hs.ph="seek";hs.t=75;i
 /* buttons that show when the two capybaras are close */
 function duoHints(){if(seat)return mate&&mate.seat===-seat?(seeT*seat<0?[["push","推","Push off!"],["off","下來","Get off"]]:[["off","下來","Get off"]]):[["off","下來","Get off"]];
  if(riding)return [["off","下來","Hop off"]];if(!mate||hs)return [];if(carrying)return [];var h=[];if(mood.z.id==="snow"&&gap()<11)h.push(["w_snow","丟雪球","Snowball"]);
- if(gap()<3.4&&!mate.seat){if(near(-5.2,-3.2,3)&&Math.hypot(mate.x+5.2,mate.z+3.2)<3||landY(st.x,st.z)<-.2&&landY(mate.x,mate.z)<-.2)h.push(["d_splash","潑水","Splash"]);h.push(["d_boop","碰碰鼻","Nose boop"],["d_ball","傳球","Pass ball"],["stack","疊高高","Ride on top"],["hs","躲貓貓","I count, you hide"]);if(window.CapyDuo)h.push(["games","小遊戲","Games"])}return h}
+ if(gap()<3.4&&!mate.seat){if(near(-5.2,-3.2,3)&&Math.hypot(mate.x+5.2,mate.z+3.2)<3||landY(st.x,st.z)<-.2&&landY(mate.x,mate.z)<-.2)h.push(["d_splash","潑水","Splash"]);h.push(["d_boop","碰碰鼻","Nose boop"],["d_ball","傳球","Pass ball"],["stack","疊高高","Ride on top"]);if(!room)h.push(["hs","躲貓貓","I count, you hide"]);if(window.CapyDuo)h.push(["games","小遊戲","Games"])}return h}
 function duoHint(id){if(id==="see"){if(!mate){say("要兩個人","The seesaw needs two players!");return true}var s=mate.seat?-mate.seat:(st.x>7.2?1:-1);sit(s);return true}
  if(id==="push"){pushOff();return true}if(id==="off"){getOff();return true}
  if(!mate)return id.indexOf("d_")===0||id==="stack"||id==="hs";
@@ -82,4 +82,4 @@ function duoMsg(m){if(m.duo){duoInit();if(duoReady)CapyDuo.receive(m);return}if(
  else if(m.t==="up"){if(riding&&NET.isHost)return;if(riding)getOff();if(seat||hs||st.top||st.ride){NET.send({t:"no"});return}carrying=1;say("疊高高","A capybara on your back!");KAKit.sfx("pop")}
  else if(m.t==="no"){if(riding){riding=false;st.y=0;reset()}}
  else if(m.t==="off")carrying=false;
- else if(m.t==="hs"){if(m.a==="go"&&!hs)hsStart("hide");else if(hs&&hs.me==="hide"){if(m.a==="seek"){hs.ph="seek";hs.t=75;hsDraw()}else if(m.a==="found")hsEnd(true);else if(m.a==="time")hsEnd(false)}}}
+ else if(m.t==="hs"){if(m.a==="go"&&!hs&&!room)hsStart("hide");else if(hs&&hs.me==="hide"){if(m.a==="seek"){hs.ph="seek";hs.t=75;hsDraw()}else if(m.a==="found")hsEnd(true);else if(m.a==="time")hsEnd(false)}}}

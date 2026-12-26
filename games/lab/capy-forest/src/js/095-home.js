@@ -34,13 +34,15 @@ function tgGet(m){var ch={},d,k,a,b;
  if(m.ask)tgAll(false);if(m.mat&&Array.isArray(m.mat))matSync(m.mat)}
 
 /* a separate room far outside the forest, such as a cave; the ground, the tap and the mood of the room come from the room itself */
-var roomBack=null;
-function setRoom(r){if(r&&!room)roomBack=[st.x,st.z,st.h];room=r||null;st.go=null;mark2.visible=false;if(!r&&roomBack){st.x=roomBack[0];st.z=roomBack[1];st.h=roomBack[2]+Math.PI;st.yaw=st.h+Math.PI;st.y=landY(st.x,st.z);camT.set(st.x,st.y+.8,st.z);roomBack=null}hintKey=null}
+var roomBack=null,lastOut=[0,1,0],lost=0;
+function setRoom(r){if(r&&!room)roomBack=lastOut.slice();room=r||null;st.go=null;mark2.visible=false;if(!r&&roomBack){st.x=roomBack[0];st.z=roomBack[1];st.h=roomBack[2]+Math.PI;st.yaw=st.h+Math.PI;st.y=landY(st.x,st.z);camT.set(st.x,st.y+.8,st.z);roomBack=null}hintKey=null}
 /* ---------- plug-in points for other files (quest.js and friends) ---------- */
 var plugStep=[],plugHint=[],plugDo={},plugMsg={},plugJoin=[],plugLeave=[],hadMate=false,tgWait=40;
 function safe(f,a,b){try{return f(a,b)}catch(e){if(window.console)console.error(e)}}
 function plugHints(){var h=[];plugHint.forEach(function(f){var q=safe(f);if(Array.isArray(q))h=h.concat(q)});h.forEach(function(q){if(q[3])PIC[q[0]]=q[3]});return h}
-function plugFrame(dt,now){if(room&&Math.hypot(st.x,st.z)<40){room=null;roomBack=null}if((tgWait-=dt)<0){tgWait=40;if(mate&&NET.live)tgAll(false)}var on=!!(mate&&NET.live);if(on!==hadMate){hadMate=on;if(on){tgAll(true);matHello()}(on?plugJoin:plugLeave).forEach(function(f){safe(f)})}plugStep.forEach(function(f){safe(f,dt,now)});tgFlush()}
+function plugFrame(dt,now){var fr=Math.hypot(st.x,st.z);if(room&&fr<40){room=null;roomBack=null}
+ if(!room&&fr<40){lastOut=[st.x,st.z,st.h];lost=0}else if(!room&&(lost+=dt)>3){/* outside the world with no room around: go back to the last good place */roomBack=lastOut.slice();lost=0;setRoom(null)}
+ if((tgWait-=dt)<0){tgWait=40;if(mate&&NET.live)tgAll(false)}var on=!!(mate&&NET.live);if(on!==hadMate){hadMate=on;if(on){tgAll(true);matHello()}(on?plugJoin:plugLeave).forEach(function(f){safe(f)})}plugStep.forEach(function(f){safe(f,dt,now)});tgFlush()}
 window.CapyForest={v:1,THREE:THREE,scene:scene,cam:cam,kid:KID,shared:shared,group:function(x,z,y){return grp(x,y||0,z)},model:function(l,m,p){return model(l,m,p)},glow:glowM,
  solid:function(x,z,r){var o=[x,z,r];SOLID.push(o);return function(){var i=SOLID.indexOf(o);if(i>=0)SOLID.splice(i,1)}},
  me:function(){return {x:st.x,y:st.y+jy,z:st.z,h:st.h,busy:busy()||!!st.act||playing()||!st.started,zone:mood.z.id,act:st.act&&st.act.id}},
