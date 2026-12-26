@@ -3,6 +3,15 @@
 Format: `YYYY-MM-DD | AI | game (folder) | version | what changed | tested how`
 Entries before 2026-12-08 are a rough reconstruction from Claude chat summaries; the current versions are in GAMES.md and the exact history is in `git log`.
 
+## 2026-12-26 · Capybara Blossom Forest v1.9 · Arcade menu v1.96 · Claude
+- Bigger world: four new places around the meadow, each with its own sky, light, tune and falling things. Lily pond (dreamy), snow hill (cozy), mushroom woods (spooky but friendly), orange orchard (silly).
+- 11 one-button activities (swan boat, lily hop, feed the fish, sled, snowman, ice skate, campfire, jelly bounce, swing, shake tree, kite), 8 music stones, 6 lanterns, 3 shy ghosts, 12 treasures that hide somewhere new every day.
+- 8 new sculpted friends (frog, otter, penguin, baby penguin, panda, fawn, fox, hedgehog; friends-model.js). Friends can follow the capybara. Map button, friends book and treasure book. 50 daily tasks.
+- Two tablets: both can use the same boat, sled, swings, jelly, rink and more; snowball throwing; splash in the pond; lanterns, stones, ghosts and treasures count for both; the map shows the friend and has a button to walk there; hide-and-seek stays inside one place.
+- 地瓜球 won in the mini-games can be shared with animal friends.
+- The game is now split into src/ + build.py.
+- Headless: all activities, four sizes, two pages over the direct link (part also on the relay), all older features again; no page errors. Not tested: real tablets, touch, sound, iPad speed (about as many draw calls as v1.8, up to 1.6 times the triangles).
+
 ## 2026-12-26 · Capybara Blossom Forest v1.8 · Arcade menu v1.95 · Claude
 - Two-player mini-games (duo.js): 猜拳, 鬼臉 funny faces (team memory game), 跳舞 dance battle (each player picks slow or fast), 圈叉 tic-tac-toe (optional Help). Open with 小遊戲 Games when the two capybaras are close.
 - The winner gets a bag of 地瓜球 and can share one. The number is kept in the save (`balls`) for later use in the forest.

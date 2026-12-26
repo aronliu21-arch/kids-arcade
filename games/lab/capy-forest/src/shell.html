@@ -1,0 +1,48 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<title>水豚櫻花森林 Capybara Blossom Forest</title>
+<style>/*@inc css/01.css*/</style>
+</head>
+<body>
+<canvas id="c"></canvas><div id="dof"></div>
+<div id="top" class="hide">
+  <button class="pill" id="score"></button>
+  <div id="tools"><button class="pill" id="bView"></button><button class="pill" id="bColor"></button><button class="pill" id="bSound"></button></div>
+</div>
+<div id="say"></div>
+<div id="hint"></div>
+<div id="toast"></div>
+<div id="pick" class="hide"><div id="pbox"><p id="ptitle"></p><div id="grid"></div><button id="pdone">OK 好</button></div></div>
+<div id="list" class="hide"><div id="card"><div id="ltitle"></div><div id="items"></div><div id="lnav"><button class="pg" id="lprev" aria-label="Previous page">◀</button><button id="close">OK 好</button><button class="pg" id="lnext" aria-label="Next page">▶</button></div></div></div>
+<button id="bCoop" class="hide"></button>
+<button id="bJump" class="hide"></button>
+<div id="hsover" class="hide"><div id="hsnum"></div><b id="hszh"></b><b style="font-size:20px">Close your eyes and count…</b></div><div id="hsbar" class="hide"></div>
+<div id="cpanel" class="hide"><div id="cbox"></div></div>
+<div id="map" class="hide"><div id="mapcard"><div id="mapbox"></div><div id="mrow"><button id="mfind" class="hide"></button><button id="mclose">OK 好</button></div></div></div>
+<button id="bMap" class="hide"></button>
+<div id="joy" class="hide"><div id="knob"></div></div>
+<div id="bar" class="hide"></div>
+<div id="start">
+  <h1 id="title"></h1>
+  <p>Capybara Blossom Forest<br><span id="sub"></span> · <span id="own"></span></p>
+  <button id="go"></button>
+  <p><span id="how"></span><br>Tap the ground to walk. One button does one thing.</p>
+  <button id="bCoop2"></button>
+  <button id="voice">聲音 Voice</button>
+</div>
+<div id="kaVer" data-v="1.9" data-d="2026-12-26">v1.9 · 2026-12-26</div>
+<script src="../character-forest/three.min.js"></script>
+<script src="capy-model.js"></script>
+<script src="friends-model.js"></script>
+<script src="../../../kit.js"></script>
+<script src="../../../voice.js"></script>
+<script src="../../../tracker.js" data-game="capy-forest"></script>
+<script src="net.js"></script>
+<script src="duo.js"></script>
+<script>/*@inc js/01-part.js js/02-rockT.js js/03-stash.js js/04-glowT.js js/05-under.js js/06-face.js js/07-NAMES.js js/08-duoStep.js js/09-mood.js js/10-J.js*/</script>
+</body>
+</html>
