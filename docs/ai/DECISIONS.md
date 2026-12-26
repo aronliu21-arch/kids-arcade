@@ -246,6 +246,7 @@ Add a dated line under the right game when the user decides something. Do not fi
 - 2026-12-24: Repair missing English narration; keep voice available without depending on the device.
 
 ## Dino Zhuyin Eggs (`games/lab/dino-zhuyin/`, Tester)
+- 2026-12-26: Parent reported final egg could no longer shake/move; opening audio delayed and cut off. Allow moving the dinosaur around the opening scene and clearly instruct the next action.
 - 2026-12-26: Parent reported writing does not feel smooth; improve tracing responsiveness.
 - 2026-12-26: For the word-containing-target-sound activity, pronounce every option and highlight it while it is spoken.
 - 2026-12-26: Parent reported the opening audio cuts off and skips when another symbol is tapped; replay via speaker is very delayed, 「我還要吃」 plays unexpectedly, and audio sometimes does not start on a new screen. Maintain guided lesson order and keep the parrot repeating the child's own voice (he enjoys it).

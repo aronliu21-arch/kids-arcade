@@ -3,6 +3,11 @@
 Format: `YYYY-MM-DD | AI | game (folder) | version | what changed | tested how`
 Entries before 2026-12-08 are a rough reconstruction from Claude chat summaries; the current versions are in GAMES.md and the exact history is in `git log`.
 
+## 2026-12-26 · Dino Zhuyin Eggs v1.8 · ChatGPT
+- Final hatch: a stable stage-owned pointer gesture with capture-loss/cancel/blur recovery and bounded artwork motion; drag horizontally or vertically, or tap the egg four times. Visible four-stage progress, retained on scene redraw, saved completion before reward; no motion sensor permission required. Opening: move the dinosaur by dragging/tapping the field; explicit egg-shaped Find eggs action and replay button. Removed forced intro auto-advance and timed SFX, use a single concise local TTS instruction and wait for it to settle before intentional next action.
+- Syntax + VM simulated pointer tests passed for tap/shake, lost capture and exactly-once completion, intro movement and next waiting for narration. Physical iPhone touch, actual TTS timing/pronunciation and browser layouts still need testing. Existing manifest already includes all touched files; no new assets.
+- Voice Blaster v2.5 Mac retest with playtester v1.1 passed every executed assertion: +2 correct, -1 wrong, rapid repeat earns no points, corrected guess earns no extra stars; 22 ms correct and 5 ms wrong score feedback; no browser errors. Real voice/audio/physical Safari not tested.
+
 ## 2026-12-26 · Local Arcade Playtester v1.1 · ChatGPT
 - First real Mac Chrome run against Voice Blaster v2.5: 25 assertions passed, one gameplay sequence blocked, five manual-only items untested. All four initial layouts fit; HTTP loads 984–1238 ms with the runner's fixed 850 ms settle; no browser errors observed. Both Say-mode doors displayed. Correct-answer verification stopped before score change; source inspection identified the 200 ms post-prompt input guard as the likely reason.
 - Runner now waits 260 ms after ready before normal answer input, including retries, and reports last observed state on assertion timeouts. Compile/self-test passed; second Mac run pending. Game unchanged.

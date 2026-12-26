@@ -59,6 +59,11 @@ function talk(...parts) {
           const ok = await waitAudio(tk, 2500 + p.length * 350, end => KAVoice.say(p, {fastLocal: true, startTimeout: 700, onEnd: end}));
           if (!ok && tk === line) KAVoice.stop();
         }
+      } else if (p.speech) {
+        if (!KAKit.muted() && !muteTalk) {
+          const ok = await waitAudio(tk, 14000, end => KAVoice.say(p.speech,{fastLocal:true,startTimeout:1200,onEnd:end}));
+          if (!ok && tk===line) KAVoice.stop();
+        }
       } else await clip(p.s ? "s-" + SYM[p.s].id : p.y ? "y-" + p.y : "w-" + p.w, tk, 1, p.onPlay);
     }
     return tk === line;
@@ -106,6 +111,19 @@ function drag(e, o) { // o.move(x,y) o.end(x,y) o.start()
   e.addEventListener("pointermove", ev => { if (ev.pointerId !== on) return; const p = pt(ev); at(e, clamp(p[0] + dx, 0, W), clamp(p[1] + dy, 0, H)); o.move && o.move(e._x, e._y); });
   const up = ev => { if (ev.pointerId !== on) return; on = null; e.classList.remove("held"); o.end && o.end(e._x, e._y); };
   e.addEventListener("pointerup", up); e.addEventListener("pointercancel", up);
+}
+// Scene-owned pointer tracking: never leave a stale pointer locked after iOS cancels capture.
+function sceneGesture(o) {
+  let active = null;
+  const begin = ev => { if (active !== null || ev.button > 0 || o.start(ev) === false) return; active = ev.pointerId; ev.preventDefault(); try { stage.setPointerCapture(active); } catch (_) {} };
+  const move = ev => { if (ev.pointerId !== active) return; ev.preventDefault(); o.move(ev); };
+  const finish = ev => { if (active === null || (ev.pointerId != null && ev.pointerId !== active)) return; const id = active; active = null; o.end(ev); try { if (stage.hasPointerCapture(id)) stage.releasePointerCapture(id); } catch (_) {} };
+  const interrupt = () => finish({type:"pointercancel"});
+  const hidden = () => { if (document.hidden) interrupt(); };
+  stage.addEventListener("pointerdown", begin); addEventListener("pointermove", move, {passive:false});
+  addEventListener("pointerup", finish); addEventListener("pointercancel", finish); stage.addEventListener("lostpointercapture", finish);
+  addEventListener("blur", interrupt); document.addEventListener("visibilitychange", hidden);
+  clean.push(() => { interrupt(); stage.removeEventListener("pointerdown", begin); removeEventListener("pointermove", move); removeEventListener("pointerup", finish); removeEventListener("pointercancel", finish); stage.removeEventListener("lostpointercapture", finish); removeEventListener("blur", interrupt); document.removeEventListener("visibilitychange", hidden); });
 }
 const goHome = (e, x, y) => { e.classList.add("back"); at(e, x, y); };
 const near = (a, x, y, r) => Math.hypot(a._x - x, a._y - y) < r;
@@ -301,14 +319,24 @@ function volcano(s, done) {
 }
 
 /* ---------- 7 hatch: shake the egg ---------- */
+let hatchMemo = null;
 function hatch(s, done) {
-  scenery("grass"); cap("搖ㄧㄠˊ 一ㄧˋ 搖ㄧㄠˊ", "Shake the egg"); const E = Math.min(W * .72, H * .66, 380), cx = W / 2, cy = 60 + (H - 60) / 2, crack = [`M20 45l12 9 8-11 11 12 9-10 12 9 9-8`, `M50 55l-7 14 10 7-5 12`, `M38 48l4-15-9-7 6-10M66 52l3-14 9-5`], cr = `<svg viewBox="0 0 100 100" style="position:absolute;inset:0" fill="none" stroke="#5b3a1a" stroke-width="2.600" stroke-linejoin="round"></svg>`;
-  const nest = add("", `<svg viewBox="0 0 200 50" width="100%" height="100%"><ellipse cx="100" cy="28" rx="96" ry="20" fill="#9c6b3b"/><ellipse cx="100" cy="22" rx="80" ry="13" fill="#6e4722"/><path d="M8 30q40 22 92 20t92-20" fill="none" stroke="#c48a50" stroke-width="6" stroke-linecap="round"/></svg>`, cx, cy + E * .4, E * .95, E * .24);
-  const e = add("", im(eggOf(s)) + `<div style="position:absolute;left:35%;top:42%;width:30%;height:30%">${sym(s, "#fff", 14)}</div>` + cr, cx, cy, E); e.style.zIndex = 6; let en = 0, stg = 0, dir = 0, lx = null, fin = false;
-  const shake = x => { if (lx !== null) { const d = x - lx; en += Math.abs(d) / W; const nd = Math.sign(d); if (nd && nd !== dir) { dir = nd; en += .12; rub(420); } e.style.rotate = clamp((x - cx) / W * 60, -24, 24) + "deg"; } lx = x; const need = [.9, 1.9, 3, 4.2][stg]; if (!fin && en > need) { stg++; if (stg < 4) { KAKit.sfx("pop"); e.lastElementChild.innerHTML = crack.slice(0, stg).map(c => `<path d="${c}"/>`).join(""); bits(e._x, e._y, 8, ["#fff", "#ffe9b8"], 90); playSym(s); } else out(); } };
-  drag(e, {start() { lx = null; }, move(x) { shake(x); }, end() { e.style.rotate = ""; goHome(e, cx, cy); }});
-  function out() { fin = true; e._lock = 1; idleOff(); e.remove(); KAKit.sfx("win"); bits(cx, cy, 44, PARTY, Math.min(W, H) * .6); const d = add("pop idle", im(dino(s)), cx, cy, E); d.style.zIndex = 7; d.onpointerdown = () => { anim(d, "hop"); playSym(s); }; const b = add("card pop", sym(s, "#e8432e", 13), cx + E * .42, cy + E * .3, E * .3); b.style.zIndex = 8; b.style.pointerEvents = "none"; db.done[s] = (db.done[s] || 0) + 1; db.save(); reward([300, {s}, 100, "恐龍寶寶出來了!"], done, 2600); }
-  ask(() => talk({s}, "恐龍寶寶要出來了!搖一搖蛋!"), () => [[cx - E * .4, cy], [cx + E * .4, cy], [cx - E * .4, cy], [cx + E * .4, cy]]); let f = 1; T.solve = () => { f = -f; if (!fin) { at(e, cx + f * W * .3, cy); shake(e._x); } };
+  scenery("grass"); cap("搖ㄧㄠˊ 一ㄧˋ 搖ㄧㄠˊ", "Drag or tap the egg");
+  const land=W>H, E=Math.min(W*.65,H*.54,340), cx=W/2, cy=land?H*.53:H*.56;
+  const crack=[`M20 45l12 9 8-11 11 12 9-10 12 9 9-8`,`M50 55l-7 14 10 7-5 12`,`M38 48l4-15-9-7 6-10M66 52l3-14 9-5`];
+  add("", `<svg viewBox="0 0 200 50" width="100%" height="100%"><ellipse cx="100" cy="28" rx="96" ry="20" fill="#9c6b3b"/><ellipse cx="100" cy="22" rx="80" ry="13" fill="#6e4722"/><path d="M8 30q40 22 92 20t92-20" fill="none" stroke="#c48a50" stroke-width="6" stroke-linecap="round"/></svg>`,cx,cy+E*.36,E*.95,E*.24);
+  const e=add("hatch-target",`<div class="hatch-art">${im(eggOf(s))}<div style="position:absolute;left:35%;top:42%;width:30%;height:30%">${sym(s,"#fff",14)}</div><svg class="hatch-crack" viewBox="0 0 100 100" style="position:absolute;inset:0;width:100%;height:100%" fill="none" stroke="#5b3a1a" stroke-width="2.6" stroke-linejoin="round"></svg></div>`,cx,cy,E);
+  e.setAttribute("role","button");e.tabIndex=0;e.setAttribute("aria-label","搖一搖或點蛋 Shake or tap the egg");
+  const art=e.firstElementChild, paths=art.lastElementChild, meter=add("hatch-meter",Array.from({length:4},()=>'<i></i>').join(''),cx,Math.min(H-22,cy+E*.60));
+  let energy=hatchMemo?.s===s?hatchMemo.energy:0, marks=Math.floor(energy), fin=false,last=null,origin=null,travel=0;
+  function paint(){paths.innerHTML=crack.slice(0,Math.min(3,marks)).map(c=>`<path d="${c}"/>`).join("");Array.from(meter.children).forEach((dot,i)=>dot.classList.toggle("on",i<marks));}
+  function advance(amount){if(fin)return; energy=Math.min(4,energy+amount);hatchMemo={s,energy};const next=Math.floor(energy); if(next>marks){marks=next;paint();if(marks===4){out();return;}KAKit.sfx("pop");bits(cx,cy,8,["#fff","#ffe9b8"],85);if(!audioJob)playSym(s);}}
+  function rest(){art.style.transform="";art.classList.remove("moving");}
+  function tap(){if(fin)return;anim(art,"wob");advance(1.01);}
+  paint();sceneGesture({start(ev){if(fin)return false;const p=pt(ev);if(Math.abs(p[0]-cx)>E*.66||Math.abs(p[1]-cy)>E*.66)return false;origin=last=p;travel=0;art.classList.add("moving");},move(ev){if(fin||!last)return;const p=pt(ev), dist=Math.hypot(p[0]-last[0],p[1]-last[1]);if(dist<3)return;travel+=dist;last=p;const x=clamp((p[0]-origin[0])*.32,-E*.13,E*.13),y=clamp((p[1]-origin[1])*.25,-E*.10,E*.10);art.style.transform=`translate(${x}px,${y}px) rotate(${clamp(x/E*110,-18,18)}deg)`;advance(dist/Math.max(44,E*.47));},end(ev){if(!last)return;const wasTap=travel<8&&ev.type==="pointerup";last=origin=null;rest();if(wasTap)tap();}});
+  e.addEventListener("keydown",ev=>{if(ev.key==="Enter"||ev.key===" "){ev.preventDefault();tap();}});
+  function out(){if(fin)return;fin=true;hatchMemo=null;redraw=()=>result(s);idleOff();e.remove();meter.remove();KAKit.sfx("win");bits(cx,cy,44,PARTY,Math.min(W,H)*.6);const d=add("pop idle",im(dino(s)),cx,cy,E);d.style.zIndex=7;d.onpointerdown=()=>{anim(d,"hop");if(!audioJob)playSym(s);};const b=add("card pop",sym(s,"#e8432e",13),cx+E*.42,cy+E*.3,E*.3);b.style.zIndex=8;b.style.pointerEvents="none";db.done[s]=(db.done[s]||0)+1;db.step[s]=0;db.save();reward([300,{s},100,"恐龍寶寶出來了!"],done,2600);}
+  ask(()=>talk({s},"左右搖一搖蛋，或點四下！"),()=>[[cx-E*.30,cy],[cx+E*.30,cy],[cx-E*.30,cy],[cx+E*.30,cy]]);T.solve=tap;
 }
 
 /* ---------- train: hook the second car on and hear the two sounds become one ---------- */
@@ -374,12 +402,20 @@ function start() {
 }
 const CREDIT = "Symbol sounds: 教育部《國語注音符號手冊》(CC BY 4.0). Words: Audio-CMN, Chen Wang, Yue Tan, Nicolas Vion, Hugo Lopez (CC BY-SA 4.0). Strokes: 教育部. Art: Microsoft Fluent Emoji (MIT).";
 function intro() {
-  wipe(); T.screen = "intro"; const t0 = performance.now(); scenery("grass"); music(false); redraw = intro; const Z = Math.min(W * .4, H * .5, 280), gy = H * .66, go = once(() => { if (T.screen === "intro") home(); });
-  const mv = (e, x, y, t) => { e.style.transition = `translate ${t}s linear,rotate ${t}s linear`; requestAnimationFrame(() => requestAnimationFrame(() => at(e, x, y))); };
-  ORDER.slice(0, 6).forEach((s, i) => { const e = add("over", im("e" + i) + sym(s, "#fff", 15), W * (i + .7) / 6.4, -80 - i * 40, Z * .5); mv(e, e._x, gy - (i % 2) * 26 - Z * .1, .8 + i * .16); later(() => KAKit.sfx("pop"), 800 + i * 160); later(() => anim(e, "wob"), 2300 + i * 90); });
-  const d = add("call flip", im("d0"), -Z, gy + Z * .25, Z); d.style.zIndex = 5; later(() => mv(d, W * .5, gy + Z * .25, 1.8), 700);
-  const skip = document.createElement("button"); skip.className = "sm a"; skip.textContent = "跳過 Skip"; skip.setAttribute("aria-label", "跳過開場 Skip intro"); at(skip, W - 65, H - 32); skip.onclick = go; stage.appendChild(skip);
-  const introEpoch = sceneEpoch; talk("嗨,洛明!我們把恐龍寶寶孵出來!").then(() => { if (introEpoch === sceneEpoch) later(go, Math.max(100, 1900 - (performance.now() - t0))); }); later(go, 13000); T.solve = go;
+  wipe();T.screen="intro";scenery("grass");music(false);redraw=intro;
+  const land=W>H,Z=Math.min(W*.35,H*.43,240), gy=H*.44, bottom=H-42;
+  cap("拖ㄊㄨㄛ 著˙ㄓㄜ 恐ㄎㄨㄥˇ 龍ㄌㄨㄥˊ 走ㄗㄡˇ", "Move the dinosaur, then tap the egg");
+  ORDER.slice(0,6).forEach((s,i)=>{const x=W*(i+.5)/6,y=gy-Z*.16+(i%2?Z*.10:0);const e=add("over",im("e"+i)+sym(s,"#fff",15),x,y,Math.min(Z*.42,W*.148));e.style.pointerEvents="none";});
+  const d=add("intro-dino",im("d0"),W*.5,Math.min(land?H*.56:H*.63,H-86-Z*.42),Z);d.style.zIndex=7;
+  const minX=Z*.44,maxX=W-Z*.44,minY=Math.max(52,Z*.43),maxY=Math.max(minY,H-86-Z*.42);
+  const walk=(x,y)=>{const nx=clamp(x,minX,maxX),ny=clamp(y,minY,maxY);if(Math.abs(nx-d._x)>3)d.firstElementChild.style.scale=nx<d._x?"-1 1":"1 1";at(d,nx,ny);};
+  sceneGesture({start(ev){if(ev.target.closest?.("button"))return false;const p=pt(ev);if(p[1]<45||p[1]>H-64)return false;walk(...p);},move(ev){walk(...pt(ev));},end(){}});
+  const next=document.createElement("button");next.className="go a intro-next";next.innerHTML=im("e0")+`<span>${bi("去ㄑㄩˋ 孵ㄈㄨ 蛋ㄉㄢˋ", "Find eggs ▶")}</span>`;next.setAttribute("aria-label","去孵蛋 Find eggs");at(next,W/2,bottom);stage.appendChild(next);
+  const hear=document.createElement("button");hear.className="rb a intro-hear";hear.innerHTML=$("bEar").innerHTML;hear.setAttribute("aria-label","再聽一次 Hear again");at(hear,33,bottom);stage.appendChild(hear);
+  const epoch=sceneEpoch;let leaving=false;
+  const prompt=()=>talk({speech:"拖著恐龍走一走！想孵蛋，就點下面的蛋！"});
+  const go=()=>{if(leaving)return;leaving=true;next.disabled=true;const pending=audioJob?.promise||Promise.resolve();Promise.resolve(pending).catch(()=>false).then(()=>{if(epoch===sceneEpoch&&T.screen==="intro")home();});};
+  hear.onclick=()=>{if(!leaving){KAKit.ac();prompt();}};next.onclick=go;ask(prompt,()=>[[W/2,bottom-20],[W/2,bottom],[W/2,bottom]]);T.solve=go;
 }
 
 $("bHome").onclick = () => { KAKit.sfx("tap"); if (T.screen === "home" || T.screen === "listen") start(); else home(); };
@@ -396,4 +432,5 @@ const T = window.__test = {screen: "", solve: null, state: () => ({screen: T.scr
 start(); turn();
 // sounds too, a few at a time: nothing should be fetched in the middle of a turn
 (async () => { const all = [...ORDER.map(s => "s-" + SYM[s].id), ...ORDER.flatMap(s => SYM[s].yes.concat(SYM[s].no).map(w => "w-" + w)), ...LANDS.flatMap(l => l.train.map(t => "y-" + t[2]))]; for (let i = 0; i < all.length; i += 6) await Promise.all(all.slice(i, i + 6).map(load)); })();
+
 

@@ -312,3 +312,4 @@ Append one line per request: `date | AI | game | request | outcome/version`. Dat
 - 2026-12-26 | ChatGPT | Dino Zhuyin Eggs | Sound out and highlight each word option in the target-sound activity | v1.6.
 
 - 2026-12-26 | ChatGPT | Dino Zhuyin Eggs | Writing does not feel smooth | v1.7 tracing input and rendering improvements.
+- 2026-12-26 | ChatGPT | Dino Zhuyin Eggs | Fix stuck final egg; improve opening audio, support moving dinosaur and clear next-step instructions.
