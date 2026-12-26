@@ -226,6 +226,7 @@ Add a dated line under the right game when the user decides something. Do not fi
 - (2026-12-26) Both tablets explore the new places together, not only the meadow.
 - (2026-12-26) The mini-game winner gets a bag of 地瓜球 and can share one with the other player.
 - (2026-12-26) The capybara can jump.
+- (2026-12-26) A two-player chasing game where the players catch something together.
 
 ## Nora's Magic Town (`games/lab/magic-town/`, Tester)
 - 2026-12-24: buying asks a change-making question; free coin loops get limits; places should do something visible; people should look closer to the paper-cutout art.

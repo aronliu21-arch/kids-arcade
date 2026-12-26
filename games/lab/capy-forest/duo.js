@@ -1,4 +1,5 @@
-/* Two-player mini-games for Capybara Blossom Forest: 猜拳, 鬼臉 funny faces, 跳舞 dance battle, 圈叉 tic-tac-toe.
+/* Two-player mini-games for Capybara Blossom Forest: 猜拳, 鬼臉 funny faces, 跳舞 dance battle, 圈叉 tic-tac-toe,
+   一起抓 catch together (a team game).
    Needs THREE, CAPY_MODEL (capy-model.js) and KAKit (kit.js). Host page:
      CapyDuo.init({R, me, coats, names, send, speak, note, onClose})  each time two players are joined
        R renderer · me 0 or 1 · coats [[main,soft],[main,soft]] for player 0 and 1 · send(obj) reliable, in order, once
@@ -10,11 +11,11 @@
      CapyDuo.left()        the other player disconnected
      CapyDuo.isOpen()      while true the host skips its own step/render, movement keys and tune
    Messages: {duo:1,t,s,n,...}  s = session number, n = which game in the session (rematch adds 1).
-     inv g · yes · no · bye · ag (again) · sh (share a 地瓜球) · and per game: p (猜拳 pick), f/d/c (face change/done/copied), sp/h/end (dance), x (tic-tac-toe) */
+     inv g · yes · no · bye · ag (again) · sh (share a 地瓜球) · and per game: p (猜拳 pick), f/d/c (face change/done/copied), sp/h/end (dance), x (tic-tac-toe), mv/got (一起抓: positions about 7 times a second, caught) */
 (function(){
 "use strict";
 var shared=0,O=null,ui=null,open=false,mode="",sid=0,num=0,game=null,G=null,pend=null,inv=null,again=[0,0],carry={},timers=[];
-var ZY={一:"ㄧˋ",起:"ㄑㄧˇ",玩:"ㄨㄢˊ",猜:"ㄘㄞ",拳:"ㄑㄩㄢˊ",鬼:"ㄍㄨㄟˇ",臉:"ㄌㄧㄢˇ",跳:"ㄊㄧㄠˋ",舞:"ㄨˇ",圈:"ㄑㄩㄢ",叉:"ㄔㄚ",離:"ㄌㄧˊ",開:"ㄎㄞ",朋:"ㄆㄥˊ",友:"ㄧㄡˇ",想:"ㄒㄧㄤˇ",好:"ㄏㄠˇ",不:"ㄅㄨˊ",要:"ㄧㄠˋ",等:"ㄉㄥˇ",在:"ㄗㄞˋ",忙:"ㄇㄤˊ",走:"ㄗㄡˇ",了:"ㄌㄜ˙",石:"ㄕˊ",頭:"ㄊㄡ˙",剪:"ㄐㄧㄢˇ",刀:"ㄉㄠ",布:"ㄅㄨˋ",選:"ㄒㄩㄢˇ",個:"ㄍㄜ˙",你:"ㄋㄧˇ",們:"ㄇㄣ˙",贏:"ㄧㄥˊ",平:"ㄆㄧㄥˊ",手:"ㄕㄡˇ",再:"ㄗㄞˋ",換:"ㄏㄨㄢˋ",遊:"ㄧㄡˊ",戲:"ㄒㄧˋ",做:"ㄗㄨㄛˋ",看:"ㄎㄢˋ",記:"ㄐㄧˋ",住:"ㄓㄨˋ",學:"ㄒㄩㄝˊ",的:"ㄉㄜ˙",樣:"ㄧㄤˋ",差:"ㄔㄚ",點:"ㄉㄧㄢˇ",對:"ㄉㄨㄟˋ",眼:"ㄧㄢˇ",大:"ㄉㄚˋ",瞇:"ㄇㄧ",眨:"ㄓㄚˇ",吐:"ㄊㄨˇ",舌:"ㄕㄜˊ",親:"ㄑㄧㄣ",笑:"ㄒㄧㄠˋ",鼓:"ㄍㄨˇ",豎:"ㄕㄨˋ",耳:"ㄦˇ",垂:"ㄔㄨㄟˊ",轉:"ㄓㄨㄢˇ",橘:"ㄐㄩˊ",子:"ㄗ˙",慢:"ㄇㄢˋ",快:"ㄎㄨㄞˋ",速:"ㄙㄨˋ",度:"ㄉㄨˋ",扭:"ㄋㄧㄡˇ",跟:"ㄍㄣ",著:"ㄓㄜ˙",拍:"ㄆㄞ",地:"ㄉㄧˋ",瓜:"ㄍㄨㄚ",球:"ㄑㄧㄡˊ",分:"ㄈㄣ",吃:"ㄔ",包:"ㄅㄠ",棒:"ㄅㄤˋ",太:"ㄊㄞˋ",連:"ㄌㄧㄢˊ",線:"ㄒㄧㄢˋ",幫:"ㄅㄤ",顆:"ㄎㄜ",星:"ㄒㄧㄥ",拿:"ㄋㄚˊ",到:"ㄉㄠˋ",都:"ㄉㄡ",來:"ㄌㄞˊ",哈:"ㄏㄚ",準:"ㄓㄨㄣˇ",備:"ㄅㄟˋ"};
+var ZY={一:"ㄧˋ",起:"ㄑㄧˇ",玩:"ㄨㄢˊ",猜:"ㄘㄞ",拳:"ㄑㄩㄢˊ",鬼:"ㄍㄨㄟˇ",臉:"ㄌㄧㄢˇ",跳:"ㄊㄧㄠˋ",舞:"ㄨˇ",圈:"ㄑㄩㄢ",叉:"ㄔㄚ",離:"ㄌㄧˊ",開:"ㄎㄞ",朋:"ㄆㄥˊ",友:"ㄧㄡˇ",想:"ㄒㄧㄤˇ",好:"ㄏㄠˇ",不:"ㄅㄨˊ",要:"ㄧㄠˋ",等:"ㄉㄥˇ",在:"ㄗㄞˋ",忙:"ㄇㄤˊ",走:"ㄗㄡˇ",了:"ㄌㄜ˙",石:"ㄕˊ",頭:"ㄊㄡ˙",剪:"ㄐㄧㄢˇ",刀:"ㄉㄠ",布:"ㄅㄨˋ",選:"ㄒㄩㄢˇ",個:"ㄍㄜ˙",你:"ㄋㄧˇ",們:"ㄇㄣ˙",贏:"ㄧㄥˊ",平:"ㄆㄧㄥˊ",手:"ㄕㄡˇ",再:"ㄗㄞˋ",換:"ㄏㄨㄢˋ",遊:"ㄧㄡˊ",戲:"ㄒㄧˋ",做:"ㄗㄨㄛˋ",看:"ㄎㄢˋ",記:"ㄐㄧˋ",住:"ㄓㄨˋ",學:"ㄒㄩㄝˊ",的:"ㄉㄜ˙",樣:"ㄧㄤˋ",差:"ㄔㄚ",點:"ㄉㄧㄢˇ",對:"ㄉㄨㄟˋ",眼:"ㄧㄢˇ",大:"ㄉㄚˋ",瞇:"ㄇㄧ",眨:"ㄓㄚˇ",吐:"ㄊㄨˇ",舌:"ㄕㄜˊ",親:"ㄑㄧㄣ",笑:"ㄒㄧㄠˋ",鼓:"ㄍㄨˇ",豎:"ㄕㄨˋ",耳:"ㄦˇ",垂:"ㄔㄨㄟˊ",轉:"ㄓㄨㄢˇ",橘:"ㄐㄩˊ",子:"ㄗ˙",慢:"ㄇㄢˋ",快:"ㄎㄨㄞˋ",速:"ㄙㄨˋ",度:"ㄉㄨˋ",扭:"ㄋㄧㄡˇ",跟:"ㄍㄣ",著:"ㄓㄜ˙",拍:"ㄆㄞ",地:"ㄉㄧˋ",瓜:"ㄍㄨㄚ",球:"ㄑㄧㄡˊ",分:"ㄈㄣ",吃:"ㄔ",包:"ㄅㄠ",抓:"ㄓㄨㄚ",從:"ㄘㄨㄥˊ",兩:"ㄌㄧㄤˇ",邊:"ㄅㄧㄢ",圍:"ㄨㄟˊ",棒:"ㄅㄤˋ",太:"ㄊㄞˋ",連:"ㄌㄧㄢˊ",線:"ㄒㄧㄢˋ",幫:"ㄅㄤ",顆:"ㄎㄜ",星:"ㄒㄧㄥ",拿:"ㄋㄚˊ",到:"ㄉㄠˋ",都:"ㄉㄡ",來:"ㄌㄞˊ",哈:"ㄏㄚ",準:"ㄓㄨㄣˇ",備:"ㄅㄟˋ"};
 var missing={};
 function zy(s){return '<span class="z">'+s.split("").map(function(c,i){var p=ZY[c],nx=s[i+1];if(c==="一"&&(nx==="個"||nx==="樣"))p="ㄧˊ";if(c==="轉"&&nx==="圈")p="ㄓㄨㄢˋ";if(!p){if(/[\u4e00-\u9fff]/.test(c))missing[c]=1;return c}var m=p.match(/[ˊˇˋ˙]/),t=m?m[0]:"",b=p.replace(/[ˊˇˋ˙]/,"");
  return '<span class="ch">'+c+'<span class="y">'+(t==="˙"?"<i>˙</i>":"")+b.split("").map(function(x){return "<i>"+x+"</i>"}).join("")+'</span><span class="t">'+(t==="˙"?"":t)+"</span></span>"}).join("")+"</span>"}
@@ -52,7 +53,7 @@ body.duo-on #top,body.duo-on #bar,body.duo-on #joy,body.duo-on #hint,body.duo-on
 .duTag.me{background:#4a8fe0;color:#fff}
 .duTag b{font-size:22px;line-height:1.1}
 .row{display:flex;gap:8px;justify-content:center;align-items:center}
-.games{display:grid;grid-template-columns:repeat(4,132px);gap:10px}
+.games{display:grid;grid-template-columns:repeat(5,132px);gap:10px}
 #duo .games button{min-height:96px;font-size:26px}#duo .games small{font-size:12px}
 #duo .hand{width:112px;height:112px;font-size:18px}.hand svg{width:58px;height:58px}
 .faces{display:grid;grid-template-columns:repeat(4,82px);gap:6px}
@@ -70,8 +71,8 @@ body.duo-on #top,body.duo-on #bar,body.duo-on #joy,body.duo-on #hint,body.duo-on
 #duo #brd button.win{background:#fff0a0}#duo #brd button.tip{background:#d8f5e2;outline:3px dashed #45ad78}
 #brd svg{width:76%;height:76%}
 #stars{display:flex;gap:2px}#stars svg{width:26px;height:26px}
-@media (max-width:620px){.games{grid-template-columns:repeat(2,140px)}#duo .hand{width:104px;height:104px}#duTop button{font-size:14px;padding:2px 8px}#duMsg{font-size:17px;padding:4px 10px}#duMsg small{font-size:11px}}
-@media (max-height:430px){.games{grid-template-columns:repeat(4,120px)}#duo .games button{min-height:78px;font-size:22px}
+@media (max-width:620px){.games{grid-template-columns:repeat(2,140px)}.games button:nth-child(5){grid-column:1/3}#duo .hand{width:104px;height:104px}#duTop button{font-size:14px;padding:2px 8px}#duMsg{font-size:17px;padding:4px 10px}#duMsg small{font-size:11px}}
+@media (max-height:430px){.games{grid-template-columns:repeat(5,120px)}.games button:nth-child(5){grid-column:auto}#duo .games button{min-height:78px;font-size:22px}
  #duMsg{font-size:17px;padding:2px 12px}#duo .hand{width:92px;height:84px}.hand svg{width:42px;height:42px}
  #duPan.side{left:auto;right:8px;transform:none}.faces{grid-template-columns:repeat(4,72px)}#duo .faces button{min-height:50px;font-size:16px}
  #lane{height:50px;width:min(94vw,520px)}#ring{width:42px;height:42px;left:18px}.nt{top:7px;width:36px;height:36px}#duo .pad{width:112px;height:56px;flex-direction:row;gap:6px}.duTag{font-size:12px}.duTag b{font-size:17px}}`;
@@ -93,7 +94,11 @@ function build(){if(ui)return;var s=document.createElement("style");s.textConten
  document.body.appendChild(ui);el("duX").onclick=function(){sfx("tap");quit()};
  addEventListener("resize",function(){if(open)layout()});
  /* keyboard: 1-9 press the panel's buttons in order; nothing reaches the forest while a game is open */
- addEventListener("keydown",function(e){if(!open)return;e.stopImmediatePropagation();if(e.repeat)return;var n=+e.key;if(n>0){var b=el("duPan").querySelectorAll("button")[n-1];if(b&&!b.disabled)tap(b)}else if(e.key==="Escape")quit()},true)}
+ addEventListener("keydown",function(e){if(!open)return;e.stopImmediatePropagation();if(e.repeat)return;var n=+e.key;if(n>0){var b=el("duPan").querySelectorAll("button")[n-1];if(b&&!b.disabled)tap(b)}else if(e.key==="Escape")quit();else if(G&&G.key)G.key(e.key.toLowerCase(),1)},true);
+ addEventListener("keyup",function(e){if(open&&G&&G.key)G.key(e.key.toLowerCase(),0)});
+ var held=null;ui.addEventListener("pointerdown",function(e){if(!G||!G.point||e.target.closest("button"))return;held=e.pointerId;G.point(e.clientX,e.clientY)});
+ ui.addEventListener("pointermove",function(e){if(G&&G.point&&e.pointerId===held)G.point(e.clientX,e.clientY)});
+ ["pointerup","pointercancel"].forEach(function(n){ui.addEventListener(n,function(e){if(e.pointerId===held)held=null})})}
 function tap(b){if(b.onpointerdown)b.onpointerdown({preventDefault:function(){}});else b.click()}
 function msg(zh,en,quiet){el("duMsg").innerHTML=zh?lab(zh,en):"";if(zh&&!quiet)try{O.speak(zh)}catch(e){}}
 function panel(html,side){var p=el("duPan");p.className=side?"side":"";p.innerHTML=html;layout()}
@@ -172,7 +177,7 @@ function pose(C,i,dt,now){var b=C.b,h=C.head,t=C.at+=dt,a=C.act,s=i?-1:1,up=C.up
  if(a==="wig"){b.rotation.z+=Math.sin(q*Math.PI*4)*.34;h.rotation.z=-Math.sin(q*Math.PI*4)*.25;C.legs[0].rotation.x=-1+Math.sin(q*12);C.legs[1].rotation.x=-1-Math.sin(q*12)}
  if(a==="jump"){y+=Math.sin(q*Math.PI)*.75;C.legs[0].rotation.z=-1.2*Math.sin(q*Math.PI);C.legs[1].rotation.z=1.2*Math.sin(q*Math.PI)}
  if(a==="spin"){ry+=e*Math.PI*2;y+=Math.sin(q*Math.PI)*.15}
- C.g.position.y=.06+y;C.g.rotation.y=ry;/* a standing capybara leans back from its feet, so turn it about its middle */C.g.position.x=(i?1:-1)*spread+U*(Math.sin(ry)-Math.sin(r0));C.g.position.z=U*(Math.cos(ry)-Math.cos(r0));drawFace(C,now);
+ C.g.position.y=.06+y;C.g.rotation.y=ry;/* a standing capybara leans back from its feet, so turn it about its middle */C.g.position.x=(i?1:-1)*spread+U*(Math.sin(ry)-Math.sin(r0));C.g.position.z=U*(Math.cos(ry)-Math.cos(r0));if(C.free){var F=C.free,w=F.go?Math.sin(now*14)*.7:0;C.g.position.set(F.x,.06+y+(F.go?Math.abs(w)*.09:0),F.z);C.g.rotation.y=F.h;if(F.go)C.legs.forEach(function(l,k){l.rotation.x=k===0||k===3?w:-w})}drawFace(C,now);
  C.sign.position.set(C.g.position.x,2.42+Math.sin(now*3+i)*.03,1.1)}
 /* prize: a paper bag of 地瓜球 (sweet potato balls) in front of the winner */
 var bags=[],fly=[];
@@ -187,8 +192,10 @@ function munch(from,to){var b=bags[from],m=b&&b.balls.pop();if(!m)return;b.remov
 function prizeStep(dt){bags.forEach(function(b){if(b){b.t+=dt;var q=Math.min(1,b.t*2.5);b.scale.setScalar(Math.max(.01,q+Math.sin(q*Math.PI)*.3))}});
  for(var i=fly.length-1;i>=0;i--){var f=fly[i],C=rig[f.to],q=Math.min(1,(f.t+=dt)/.8),v=C.mouth||(C.mouth=new THREE.Vector3());v.set(0,-.2,.72);C.head.localToWorld(v);f.m.position.lerpVectors(f.p,v,q);f.m.position.y+=Math.sin(q*Math.PI)*.7;if(q>=1){S.remove(f.m);fly.splice(i,1);C.f=[3,3,C.f[2]];doAct(f.to,"munch");note(300,.08,.05)}}}
 function sign(i,k){var s=rig[i].sign;s.visible=k!==null&&!!sprites[k];if(s.visible){s.material.map=sprites[k];s.material.needsUpdate=true}}
-function burst(i,col){for(var k=0;k<(col?5:14);k++){var m=new THREE.Mesh(burst.g||(burst.g=new THREE.SphereGeometry(1,8,6)),new THREE.MeshBasicMaterial({color:col||["#ff8fc2","#6fb0ff","#ffd95a","#8fd6a8"][k%4]}));m.position.set((i?1:-1)*spread,1.5,.9);m.scale.setScalar(rn(.035,.065));S.add(m);bits.push({m:m,v:[rn(-1.6,1.6),rn(1.4,3.4),rn(-.4,.8)],l:1.4})}}
-function layout(){if(!open||!T3)return;var W=innerWidth,H=innerHeight,p=el("duPan"),top=62,x0=0,x1=W,y1=H;
+function burst(i,col){for(var k=0;k<(col?5:14);k++){var m=new THREE.Mesh(burst.g||(burst.g=new THREE.SphereGeometry(1,8,6)),new THREE.MeshBasicMaterial({color:col||["#ff8fc2","#6fb0ff","#ffd95a","#8fd6a8"][k%4]}));var at=burst.at;m.position.set(at?at.x:(i?1:-1)*spread,at?.8:1.5,at?at.z:.9);m.scale.setScalar(rn(.035,.065));S.add(m);bits.push({m:m,v:[rn(-1.6,1.6),rn(1.4,3.4),rn(-.4,.8)],l:1.4})}if(i)burst.at=null}
+function meadow(W,H){var p=W<H?1.12:.94,t=Math.tan(Math.PI/12)*2,w=2*(FIELD+.75),d=Math.max(w/(t*W/H)+FIELD*Math.cos(p)*.45,(w*Math.sin(p)+.9)/(t*(H-66)/H)+FIELD*Math.cos(p)*.45);
+ T3.aspect=W/H;T3.position.set(0,Math.sin(p)*d,Math.cos(p)*d);T3.lookAt(0,.2,0);T3.setViewOffset(W,H,0,-30,W,H);T3.updateProjectionMatrix();T3.updateMatrixWorld();S.fog.near=d+6;S.fog.far=d+32;S.getObjectByName("stage").scale.set(FIELD+.5,1,FIELD+.5)}
+function layout(){if(!open||!T3)return;if(mode==="play"&&game==="chase"){meadow(innerWidth,innerHeight);return}S.fog.near=14;S.fog.far=34;var W=innerWidth,H=innerHeight,p=el("duPan"),top=62,x0=0,x1=W,y1=H;
  var wide=mode==="play"&&game==="ttt"&&W>H;if(mode==="play"&&game==="ttt"){var bs=Math.floor(wide?Math.min(H-86,W*.46):Math.min(W-28,H*.5));p.style.setProperty("--b",bs+"px");if(wide)spread=null}
  var r=p.getBoundingClientRect();
  if(!wide&&p.innerHTML){if(p.className&&H<=430)x1=r.left-6;else y1=r.top-6}
@@ -204,10 +211,10 @@ function loop(now){if(!open)return;raf=requestAnimationFrame(loop);var dt=Math.m
  prizeStep(dt);
  for(var i=bits.length-1;i>=0;i--){var q=bits[i];q.l-=dt;q.v[1]-=dt*5;q.m.position.x+=q.v[0]*dt;q.m.position.y+=q.v[1]*dt;q.m.position.z+=q.v[2]*dt;if(q.l<=0){S.remove(q.m);q.m.material.dispose();bits.splice(i,1)}}
  O.R.render(S,T3)}
-function calm(){rig.forEach(function(C,i){C.f=[0,0,0];C.act="";C.back=0;C.up=0;C.groove=0;C.at0=i*1.7;sign(i,null)})}
+function calm(){if(foe){foe.visible=foe.shown=false;foe.p.forEach(function(m){m.visible=false})}[0,1].forEach(function(i){el("tg"+i).style.opacity=1});rig.forEach(function(C,i){C.f=[0,0,0];C.act="";C.back=0;C.up=0;C.groove=0;C.free=null;C.g.scale.setScalar(1);C.at0=i*1.7;sign(i,null)})}
 
 /* ---------- open, invite, play, leave ---------- */
-var GAMES=[["rps","猜拳","Rock paper scissors"],["face","鬼臉","Funny faces"],["dance","跳舞","Dance battle"],["ttt","圈叉","Tic-tac-toe"]];
+var GAMES=[["rps","猜拳","Rock paper scissors"],["face","鬼臉","Funny faces"],["dance","跳舞","Dance battle"],["ttt","圈叉","Tic-tac-toe"],["chase","一起抓","Catch together"]];
 function info(id){return GAMES.filter(function(g){return g[0]===id})[0]}
 function show(){build();mk3();if(!open){open=true;document.body.classList.add("duo-on");[0,1].forEach(function(i){rig[i].paint(O.coats[i?1-O.me:O.me])});last=performance.now();raf=requestAnimationFrame(loop)}}
 function hide(){if(!open)return;open=false;clearTimers();noBags();cancelAnimationFrame(raf);G=null;game=null;mode="";pend=inv=null;el("duPan").innerHTML="";bits.forEach(function(b){S.remove(b.m)});bits=[];document.body.classList.remove("duo-on");try{O.onClose&&O.onClose()}catch(e){}}
@@ -246,7 +253,7 @@ function receive(m){if(!O||!m||!m.duo)return;var t=m.t;
  if(G&&G.on)G.on(m)}
 
 /* ---------- the games ---------- */
-var PLAY={},BEAT=.6;
+var PLAY={},BEAT=.6,FIELD=4.3,foe=null;
 /* 猜拳: both pick in secret, then show together. First to 3. */
 PLAY.rps=function(){var r=0,pk=[{},{}],sc=[0,0],busy=false,N=["石頭","剪刀","布"],E=["Rock","Scissors","Paper"];
  function ask(){busy=false;sign(0,null);sign(1,null);calm();msg("選一個","Pick one");panel('<div class="row">'+[0,1,2].map(function(i){return '<button class="hand">'+hand(i)+lab(N[i],E[i])+"</button>"}).join("")+"</div>");
@@ -320,7 +327,59 @@ PLAY.ttt=function(){var b=[-1,-1,-1,-1,-1,-1,-1,-1,-1],first=(carry.first+O.me)%
    el("duR").innerHTML='<button id="duH">'+lab("幫忙","Help")+"</button>";el("duH").classList.toggle("on",!!carry.help);el("duH").onclick=function(){carry.help=!carry.help;sfx("tap");el("duH").classList.toggle("on",carry.help);draw()};
    panel('<div id="brd">'+b.map(function(){return "<button></button>"}).join("")+"</div>");on("#brd button",function(i){if(over||b[i]>=0||turn()!==0)return;send("x",{i:n,c:i});put(i,0)});draw();say()},
   on:function(m){if(m.t==="x"&&!over&&m.i===n&&turn()===1&&b[m.c]===-1)put(m.c,1)}}};
+/* 一起抓: a giant 地瓜球 runs away faster than one capybara can run. It is caught only when both are beside it,
+   and it slows down when they come from two sides. No clock and no losing; it tires after a few seconds, so two small children who both run straight at it still get it.
+   Player 0's tablet moves the ball. Both tablets use the same meadow and directions (player 0 starts on the left). */
+function mkFoe(){if(foe)return;var T=THREE,L=function(c){return new T.MeshLambertMaterial({color:c})},sp=new T.SphereGeometry(1,24,16);foe=new T.Group();foe.b=new T.Group();foe.add(foe.b);
+ function b(p,c,x,y,z,a,e,f){var m=new T.Mesh(sp,L(c));m.position.set(x,y,z);m.scale.set(a,e||a,f||a);m.castShadow=true;p.add(m);return m}
+ b(foe.b,"#f2a63a",0,.62,0,.46,.43,.46);[[.2,.85,.2],[-.25,.8,-.1],[.1,.6,-.42],[-.38,.6,.12],[.36,.55,-.12]].forEach(function(q){b(foe.b,"#f9bd5c",q[0],q[1],q[2],.1)});
+ foe.e=[-1,1].map(function(s){b(foe.b,"#ffffff",s*.16,.74,.36,.12,.14,.1);return b(foe.b,"#2a1b25",s*.15,.74,.44,.06,.08,.04)});foe.m=b(foe.b,"#8a2f48",0,.52,.43,.08,.05,.04);
+ foe.l=[-1,1].map(function(s){var g=new T.Group();g.position.set(s*.2,.28,0);b(g,"#c9772a",0,-.12,.03,.09,.15,.12);foe.add(g);return g});
+ foe.r=[0,1].map(function(i){var m=new T.Mesh(new T.RingGeometry(.72,.92,28,1,-1.35,2.7),new T.MeshBasicMaterial({color:"#ffffff",transparent:true,opacity:.7,depthWrite:false}));m.rotation.x=-Math.PI/2;m.position.y=.09+i*.005;foe.add(m);return m});
+ foe.p=[0,1].map(function(i){var m=new T.Mesh(new T.RingGeometry(.86,1,40),new T.MeshBasicMaterial({color:i?"#ffffff":"#2f7fe0",transparent:true,opacity:i?.8:1,depthWrite:false}));m.rotation.x=-Math.PI/2;m.visible=false;S.add(m);return m});
+ S.add(foe)}
+PLAY.chase=function(){var NEAR=1.85,RUN=3.1,got=0,me,he,want=null,keys={},ht=null,b={x:0,z:-1.6,h:0,go:0},bt=null,sent=0,tired=0,rest=1.2,alone=0,told=0,age=0,v3=null,ray=null,done=false,wob=Math.random()*6;
+ function d(p,q){return Math.hypot(p.x-q.x,p.z-q.z)}
+ function keep(p,m){var l=Math.hypot(p.x,p.z);if(l>m){p.x*=m/l;p.z*=m/l}}
+ function turn(p,x,z,dt){var a=Math.atan2(x,z)-p.h;p.h+=Math.atan2(Math.sin(a),Math.cos(a))*Math.min(1,dt*11)}
+ /* fewer messages when they go through the public relay */
+ function slow(){return !!(window.CapyNet&&CapyNet.relay)}
+ function count(){el("duR").innerHTML='<div class="duTag" style="position:static;transform:none"><b>'+got+" / 3</b></div>"}
+ /* the ball's own thinking, only on player 0's tablet */
+ function flee(dt){var P=[me,he],fx=0,fz=0,n=0,ang,sp;tired+=dt;P.forEach(function(p){var q=d(p,b);if(q<3.1){n++;var k=1/Math.max(.3,q*q);fx+=(b.x-p.x)/q*k||0;fz+=(b.z-p.z)/q*k||0}});
+  if(!n){wob+=dt*.9;fx=Math.cos(wob)*.5;fz=Math.sin(wob*1.3)*.5;sp=.9}
+  else{ang=Math.abs(Math.atan2(Math.sin(Math.atan2(me.x-b.x,me.z-b.z)-Math.atan2(he.x-b.x,he.z-b.z)),Math.cos(Math.atan2(me.x-b.x,me.z-b.z)-Math.atan2(he.x-b.x,he.z-b.z))));sp=Math.max(2,3.7-Math.max(0,tired-4)*.2);if(n===2&&ang>1.15)sp*=.3}
+  var l=Math.hypot(fx,fz)||1,r=Math.hypot(b.x,b.z);fx/=l;fz/=l;
+  /* at the edge it slides along the fence instead of stopping there */
+  if(r>FIELD-.9){var ox=b.x/r,oz=b.z/r,o=fx*ox+fz*oz;if(o>0){var tx=-oz,tz=ox,s=fx*tx+fz*tz>=0?1:-1,k=Math.min(1,(r-FIELD+.9)/.6);fx+=(tx*s-ox*.35-fx)*k;fz+=(tz*s-oz*.35-fz)*k}}
+  b.x+=fx*sp*dt;b.z+=fz*sp*dt;keep(b,FIELD-.25);b.go=sp>1.5;b.slow=n===2&&sp<1.5;turn(b,n?fx:me.x-b.x,n?fz:me.z-b.z,dt)}
+ function caught(){got++;rest=2.4;tired=0;alone=0;count();foe.visible=false;burst.at=b;[0,1].forEach(function(i){burst(i);doAct(i,"hop");rig[i].f=[0,3,0]});sfx(got<3?"ding":"win");
+  if(got<3){msg("抓到了","Caught it together! "+got+" of 3");later(1500,function(){rig[0].f=[0,0,0];rig[1].f=[0,0,0]})}
+  else{done=true;msg("抓到了","Caught all three together!");later(1600,function(){calm();rig[0].f=rig[1].f=[0,3,0];el("duR").innerHTML="";result("你們太棒了","You two caught them all together!",2)})}}
+ function fresh(){var a=Math.atan2(-(me.x+he.x),-(me.z+he.z));b.x=Math.sin(a)*2.2;b.z=Math.cos(a)*2.2;bt=null}
+ /* one arc points at each player and turns green when that player is near enough */
+ function rings(){foe.r.forEach(function(m,i){var p=i?he:me,on=d(p,b)<NEAR;m.rotation.z=Math.atan2(b.z-p.z,p.x-b.x);m.material.color.set(on?"#35b56a":"#ffffff");m.material.opacity=on?1:.65})}
+ /* name tags show for the first seconds, then only the ring on the ground, so nothing hides the ball */
+ function put(){[0,1].forEach(function(i){var p=i?he:me,t=el("tg"+i),R=foe.p[i];R.visible=true;R.position.set(p.x,.085,p.z);R.scale.setScalar(i?1:1+Math.sin(performance.now()/250)*.05);t.style.opacity=age<6?1:0;v3.set(p.x,1.75,p.z).project(T3);t.style.left=(v3.x+1)/2*innerWidth+"px";t.style.top=Math.max(96,(1-v3.y)/2*innerHeight)+"px"})}
+ return{start:function(){mkFoe();v3=new THREE.Vector3();ray=new THREE.Raycaster();var s=O.me?1:-1;me={x:s*2.6,z:2,h:Math.PI,go:0};he={x:-s*2.6,z:2,h:Math.PI,go:0};[me,he].forEach(function(p,i){rig[i].free=p;rig[i].g.scale.setScalar(.78)});count();msg("一起抓地瓜球","Catch it together! Tap where to run");panel("")},
+  point:function(x,y){var o=new THREE.Vector3(x/innerWidth*2-1,1-y/innerHeight*2,.5);ray.setFromCamera(o,T3);var t=-ray.ray.origin.y/ray.ray.direction.y;if(t>0){want={x:ray.ray.origin.x+ray.ray.direction.x*t,z:ray.ray.origin.z+ray.ray.direction.z*t};keep(want,FIELD)}},
+  aim:function(x,z){want={x:x,z:z};keep(want,FIELD)},info:function(){return{me:me,he:he,b:b,got:got,vis:foe.visible,slow:!!b.slow}},
+  key:function(k,on){k={arrowup:"u",w:"u",arrowdown:"d",s:"d",arrowleft:"l",a:"l",arrowright:"r",d:"r"}[k];if(k)keys[k]=on},
+  on:function(m){function ok(v){return typeof v==="number"&&isFinite(v)&&Math.abs(v)<9}
+   if(m.t==="mv"&&ok(m.x)&&ok(m.z)){ht={x:m.x,z:m.z};if(O.me&&ok(m.bx)&&ok(m.bz)){if(!bt&&!foe.visible){b.x=m.bx;b.z=m.bz}bt={x:m.bx,z:m.bz};b.slow=!!m.w;foe.shown=1}else if(O.me)foe.shown=0}
+   if(m.t==="got"&&O.me&&!done&&m.c===got+1)caught()},
+  tick:function(dt){if(done){foe.visible=false;return}age+=dt;
+   var kx=(keys.r?1:0)-(keys.l?1:0),kz=(keys.d?1:0)-(keys.u?1:0);if(kx||kz)want={x:me.x+kx,z:me.z+kz};
+   me.go=0;if(want){var q=d(want,me);if(q<.08)want=null;else{var s=Math.min(q,RUN*dt),x=(want.x-me.x)/q,z=(want.z-me.z)/q;me.x+=x*s;me.z+=z*s;turn(me,x,z,dt);me.go=1;keep(me,FIELD);if(kx||kz)want=null}}
+   if(ht){var g=d(ht,he);he.go=g>.12;if(g>.02){turn(he,ht.x-he.x,ht.z-he.z,dt*(g>.1?1:0));var e=Math.min(1,dt*(slow()?5:9));he.x+=(ht.x-he.x)*e;he.z+=(ht.z-he.z)*e}}
+   /* nobody stands inside the ball or the other player */
+   if(foe.visible){var c=d(me,b);if(c<.95&&c>.01){me.x=b.x+(me.x-b.x)/c*.95;me.z=b.z+(me.z-b.z)/c*.95}}c=d(me,he);if(c<.9&&c>.01){var X=(me.x-he.x)/c,Z=(me.z-he.z)/c;me.x+=(X*.6-Z*.5)*(.9-c);me.z+=(Z*.6+X*.5)*(.9-c)}keep(me,FIELD);
+   if(!O.me){if(rest>0){rest-=dt;if(rest<=0){fresh();foe.visible=true}}else{flee(dt);var far=slow()?NEAR+.4:NEAR;if(d(me,b)<NEAR&&d(he,b)<far){send("got",{c:got+1});caught()}}}
+   else{if(rest>0)rest-=dt;foe.visible=!!(foe.shown&&bt&&rest<=1.6);if(bt){var u=Math.min(1,dt*(slow()?6:10)),ux=bt.x-b.x,uz=bt.z-b.z,ul=Math.hypot(ux,uz);b.go=ul>.12;if(ul>.05)turn(b,ux,uz,dt);b.x+=ux*u;b.z+=uz*u}}
+   if(foe.visible){rings();var n=performance.now()/1000,w=Math.sin(n*(b.go?20:6));foe.position.set(b.x+(b.slow?Math.sin(n*50)*.03:0),.03,b.z);foe.b.rotation.set(-.45,Math.sin(b.h)*.7,0);foe.b.position.y=Math.abs(w)*(b.go?.12:.03);foe.b.rotation.z=b.go?w*.12:0;foe.l.forEach(function(l,i){l.rotation.x=b.go?(i?w:-w)*.9:0;l.position.x=Math.cos(b.h)*(i?.2:-.2);l.position.z=-Math.sin(b.h)*(i?.2:-.2);l.rotation.y=b.h});foe.m.scale.y=b.go||b.slow?.09:.03;
+    var a=d(me,b)<NEAR+.5,h=d(he,b)<NEAR+.5;alone=a!==h?alone+dt:Math.max(0,alone-dt);told-=dt;if(alone>2.5&&told<=0){told=14;alone=0;msg("從兩邊圍住","One on each side!")}}
+   put();sent+=dt;if(sent>(slow()?.25:.14)){sent=0;var o={x:+me.x.toFixed(2),z:+me.z.toFixed(2)};if(!O.me&&foe.visible){o.bx=+b.x.toFixed(2);o.bz=+b.z.toFixed(2);if(b.slow)o.w=1}send("mv",o)}}}};
 
 window.CapyDuo={init:function(o){O=o;build()},receive:receive,menu:menu,left:function(){if(!open)return;if(mode==="play"||mode==="end"||mode==="wait"||mode==="menu")gone();else hide()},isOpen:function(){return open},
- __test:{state:function(){return{open:open,mode:mode,game:game,num:num,sid:sid,msg:ui&&el("duMsg").innerText,faces:rig.map(function(r){return r.f}),missing:Object.keys(missing)}},notes:function(){return G},tip:null}};
+ __test:{state:function(){return{open:open,mode:mode,game:game,num:num,sid:sid,msg:ui&&el("duMsg").innerText,faces:rig.map(function(r){return r.f}),missing:Object.keys(missing)}},play:function(){return G}}};
 })();

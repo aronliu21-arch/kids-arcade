@@ -10,6 +10,7 @@ if(!/blank/.test(location.search)){
 var q=new URLSearchParams(location.search),me=+q.get("me")||0,bc=new BroadcastChannel("capy"+(q.get("room")||"")),spoken=[],sent=[],balls=0;
 var R=new THREE.WebGLRenderer({canvas:document.getElementById("c"),antialias:true});R.shadowMap.enabled=true;R.shadowMap.type=THREE.PCFSoftShadowMap;
 /* fast=1 draws 1 frame in 15, so a slow test machine still runs the games at real speed */
+if(q.get("relay"))window.CapyNet={relay:true};
 var draw=R.render.bind(R),nf=0,fast=0;R.render=function(a,b){if(!fast||nf++%15===0)draw(a,b)};
 function size(){R.setSize(innerWidth,innerHeight,false)}size();addEventListener("resize",size);
 CapyDuo.init({R:R,me:me,coats:[["#c99470","#e6c3a2"],["#a9c8f0","#dcebff"]],names:[{zh:"朋友",en:"Nora",color:"#7048e8"},{zh:"朋友",en:"Lucas",color:"#f76707"}],send:function(o){sent.push(o);bc.postMessage(o)},speak:function(t){spoken.push(t)},note:function(){},onPrize:function(n){balls+=n}});

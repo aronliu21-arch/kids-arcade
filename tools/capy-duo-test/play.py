@@ -1,11 +1,11 @@
-"""Plays all four mini-games with two real copies of duo.js talking to each other, muted.
-   python3 -m http.server 8765  (repo root), then: python3 tools/capy-duo-test/play.py [mac ipad up side] [rps face dance ttt]
+"""Plays all five mini-games with two real copies of duo.js talking to each other, muted.
+   python3 -m http.server 8765  (repo root), then: python3 tools/capy-duo-test/play.py [mac ipad up side] [rps face dance ttt chase]
    Both players run side by side in one page, because browsers slow down a hidden tab."""
 import sys,os
 from playwright.sync_api import sync_playwright
 SZ={"mac":(1280,800),"ipad":(1180,820),"up":(393,660),"side":(750,340)}
 OUT=os.environ.get("OUT","/tmp/duo");os.makedirs(OUT,exist_ok=True)
-FIT="""()=>{const r=[],W=innerWidth,H=innerHeight;if(document.documentElement.scrollHeight>H+1)r.push('page scroll');const vis=e=>{const b=e.getBoundingClientRect();return b.width&&getComputedStyle(e).visibility!='hidden'};
+FIT="""()=>{const r=[],W=innerWidth,H=innerHeight;if(document.documentElement.scrollHeight>H+1)r.push('page scroll');const vis=e=>{const b=e.getBoundingClientRect();return b.width&&getComputedStyle(e).visibility!='hidden'&&getComputedStyle(e).opacity!=0};
 const all=[...document.querySelectorAll('#duo button,#duMsg,.duTag,#lane,#brd')].filter(vis);all.forEach(e=>{const b=e.getBoundingClientRect(),n=(e.id||e.className)+' '+e.innerText.replace(/\\s+/g,'').slice(0,14);
 if(b.left<-1||b.top<-1||b.right>W+1||b.bottom>H+1)r.push('off '+n);if(e.tagName=='BUTTON'){if(b.width<47.5||b.height<47.5)r.push('small '+n);if(e.scrollWidth>e.clientWidth+2||e.scrollHeight>e.clientHeight+2)r.push('overflow '+n)}});
 const top=[...document.querySelectorAll('#duTop>*')].filter(vis),pan=[...document.querySelectorAll('#duPan>*')].filter(vis),tg=[...document.querySelectorAll('body>#duo>.duTag')].filter(vis);
@@ -16,11 +16,11 @@ def main():
   global bad
   with sync_playwright() as p:
     b=p.chromium.launch(executable_path="/opt/pw-browsers/chromium",args=["--use-gl=swiftshader","--enable-unsafe-swiftshader","--mute-audio"])
-    games=[a for a in sys.argv[1:] if a not in SZ] or ["rps","face","dance","ttt"]
+    games=[a for a in sys.argv[1:] if a not in SZ] or ["rps","face","dance","ttt","chase"]
     for n in ([a for a in sys.argv[1:] if a in SZ] or SZ):
       w,h=SZ[n];c=b.new_context(viewport={"width":w*2,"height":h},has_touch=n!="mac");er=[];P=[]
       top=c.new_page();top.on("pageerror",lambda e:er.append(str(e)[:300]));top.goto("http://localhost:8765/tools/capy-duo-test/harness.html?blank=1")
-      top.evaluate("([w,h])=>{document.body.innerHTML=[0,1].map(m=>`<iframe name=p${m} src='harness.html?me=${m}' style='position:fixed;border:0;top:0;left:${m*w}px;width:${w}px;height:${h}px'></iframe>`).join('')}",[w,h])
+      top.evaluate("([w,h])=>{document.body.innerHTML=[0,1].map(m=>`<iframe name=p${m} src='harness.html?me=${m}&relay=" + os.environ.get("RELAY","") + "' style='position:fixed;border:0;top:0;left:${m*w}px;width:${w}px;height:${h}px'></iframe>`).join('')}",[w,h])
       for me in(0,1):top.wait_for_function("m=>frames[m]&&frames[m].CapyDuo&&frames[m].document.readyState=='complete'",arg=me);P.append(top.frame(name=f"p{me}"))
       A,B=P;S=lambda g:g.evaluate("CapyDuo.__test.state()")
       def chk(k,shot=True):
@@ -111,6 +111,22 @@ def main():
         top.evaluate("[0,3].forEach((g,i)=>frames[i].document.querySelectorAll('.games button')[g].click())")
         for g in P:wait(g,"CapyDuo.__test.state().mode=='play'")
         expect(S(A)["game"]==S(B)["game"] and S(A)["sid"]==S(B)["sid"],"both inviting at once ends in the same game")
+      if "chase" in games:
+        b0=[g.evaluate("balls") for g in P];begin(4);wait(A,"CapyDuo.__test.play().info().vis");wait(B,"CapyDuo.__test.play().info().vis")
+        I=lambda g:g.evaluate("CapyDuo.__test.play().info()")
+        # one player alone runs at the ball for 9 s and must not catch it
+        # (B keeps away from the ball meanwhile, because two together can always catch it)
+        B.evaluate("window.bot=setInterval(()=>{const g=CapyDuo.__test.play();if(g&&g.info){const i=g.info();g.aim(-i.b.x*9,-i.b.z*9)}},60)")
+        A.evaluate("window.bot=setInterval(()=>{const g=CapyDuo.__test.play();if(g&&g.info){const i=g.info();g.aim(i.b.x,i.b.z)}},60)");A.wait_for_timeout(5000);chk("chase");A.wait_for_timeout(4000)
+        a,z=I(A),I(B);expect(a["got"]==0,"one player alone cannot catch it");expect(abs(a["me"]["x"]-z["he"]["x"])<1 and abs(a["b"]["x"]-z["b"]["x"])<1.3,"both tablets agree where everyone is")
+        expect(A.evaluate("sent.filter(o=>o.t=='mv').length/sent.length")>0.5,"positions are sent")
+        # real touch: a tap in the meadow moves the capybara there. B then closes in from the other side
+        B.evaluate("clearInterval(window.bot)");x0=I(B)["me"]["x"];box=[B.evaluate("innerWidth"),B.evaluate("innerHeight")];top.mouse.click(w+box[0]*.42,box[1]*.8);B.wait_for_timeout(900);expect(abs(I(B)["me"]["x"]-x0)>.4,"tapping the meadow runs there")
+        B.evaluate("window.bot=setInterval(()=>{const g=CapyDuo.__test.play();if(g&&g.info){const i=g.info(),dx=i.b.x-i.he.x,dz=i.b.z-i.he.z,l=Math.hypot(dx,dz)||1;g.aim(i.b.x+dx/l*1.3,i.b.z+dz/l*1.3)}},60)")
+        wait(A,"CapyDuo.__test.play().info().got>=1",60000);A.wait_for_timeout(200);chk("chase-got")
+        for g in P:wait(g,ended,60000)
+        expect([g.evaluate("balls")-b for g,b in zip(P,b0)]==[8,8],"both win a bag of 地瓜球");A.wait_for_timeout(2300);chk("chase-end")
+        for g in P:g.evaluate("clearInterval(window.bot)")
       miss=A.evaluate("CapyDuo.__test.state().missing")+B.evaluate("CapyDuo.__test.state().missing");expect(not miss,f"every character has zhuyin {miss or ''}")
       sp=A.evaluate("spoken")+B.evaluate("spoken");expect(all(not any(ch.isascii() for ch in t) for t in sp),"voice lines are Chinese only");expect(max(A.evaluate("Math.max(...sent.map(o=>JSON.stringify(o).length))"),0)<200,"messages under 200 bytes")
       expect(not er,f"no page errors {er[:3] or ''}");c.close()

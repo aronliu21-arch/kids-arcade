@@ -3,6 +3,11 @@
 Format: `YYYY-MM-DD | AI | game (folder) | version | what changed | tested how`
 Entries before 2026-12-08 are a rough reconstruction from Claude chat summaries; the current versions are in GAMES.md and the exact history is in `git log`.
 
+## 2026-12-26 · Capybara Blossom Forest v1.14 · Arcade menu v2.5 · Claude
+- Fifth two-player game, 一起抓 Catch together: a giant runaway 地瓜球 that is faster than one capybara and is only caught when both players are beside it. It slows when they come from two sides and tires after a few seconds. Three catches, no clock, no losing; both win a bag.
+- Runs in its own small meadow inside duo.js. Player 0's tablet moves the ball. Positions go about 7 times a second, 4 through the relay.
+- tools/capy-duo-test/play.py chase, with two simulated players at four sizes and once at relay speed: one player alone can't catch it, both tablets agree, a tap moves the capybara, both get the prize, no page errors. Not tested: two real iPads, real touch, sound.
+
 ## 2026-12-26 · Voice Blaster v2.4 · Arcade menu v2.4 · Claude
 - Levels 1 to 3 now hear spoken single symbols (ㄅㄆㄇㄈ) on the device: `sym.js` with a small open speech model and a 0.8 MB network trained for the 37 symbols. Before a level, the kid says each of its symbols once ("teach the cannon your voice"). Nothing is uploaded and no recording is kept, only a list of numbers per symbol in that kid's records. A symbol it is not sure about is asked once more, then becomes a tap question, never a wrong answer.
 - Accuracy offline on 14 or fewer real adult speakers per level who were not used for training, choosing among the level's symbols, first guess, not taught: L1 90%, L2 91%, L3 83%. After one taught take: 95%, 93%, 90%. Same recordings with the pitch raised by a third to imitate children, taught: 93%, 87%, 81%. The game also accepts a close second guess: 97%, 96%, 95% (raised pitch 97%, 96%, 91%), and then a different symbol passes about 2 to 3% of the time.
