@@ -52,6 +52,8 @@ async function screen(page,s) {
 async function dino(page,ctx,d) {
   const name=d.name, click=async locator=>d.touch?locator.tap({timeout:7000}):locator.click({timeout:7000});
   await screen(page,'start');
+  // Reproduce an iOS narration that never reports completion, without waiting for real speech.
+  await page.evaluate(()=>{const voice=window.KAVoice,original=voice.say;voice.say=function(text,options){if(String(text).includes('拖著恐龍')){window.__qaIntroStalled=true;return;}return original.call(voice,text,options);};});
   await click(page.getByRole('button',{name:/tap to start/i}));
   await screen(page,'intro');
   const dinosaur=page.locator('.intro-dino');
@@ -63,9 +65,13 @@ async function dino(page,ctx,d) {
   await layout(page,name,'intro');
   const hear=page.locator('.intro-hear');
   await click(hear); await click(hear); await click(hear);
+  assert(await page.evaluate(()=>window.__qaIntroStalled===true),'Stalled intro narration was not injected');
+  const navStart=Date.now();
   await click(page.locator('.intro-next'));
-  await screen(page,'home');
-  row(name,'Rapid replay then Find Eggs','PASS','Map reached; this does not establish audio quality');
+  await page.waitForFunction(()=>window.__test.state().screen==='home',null,{timeout:1500});
+  const navMs=Date.now()-navStart;
+  check(name,'Find Eggs while narration stalls',navMs<1000,navMs+' ms (click to observed map; narration callback deliberately withheld)');
+  row(name,'Rapid replay then Find Eggs','PASS','Map reached without waiting for speech completion; this does not establish audio quality');
   await layout(page,name,'map');
   // The glowing egg continuously animates; a real coordinate tap does not wait for CSS stability.
   const glow=page.locator('#stage .glow').first();

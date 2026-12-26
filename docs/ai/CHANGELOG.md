@@ -3,6 +3,9 @@
 Format: `YYYY-MM-DD | AI | game (folder) | version | what changed | tested how`
 Entries before 2026-12-08 are a rough reconstruction from Claude chat summaries; the current versions are in GAMES.md and the exact history is in `git log`.
 
+## 2026-12-26 · Dino Zhuyin Eggs v1.10 · ChatGPT
+- Opening 去孵蛋 button no longer awaits an audio promise, which could remain pending for 14 seconds. Explicit navigation synchronously opens map and cancels obsolete narration via wipe; duplicate taps ignored. Shortened intro prompt. Added deterministic hung-narration latency regression to Dino's hosted Playwright scenario. JS syntax and mocked synchronous navigation across four sizes passed; hosted run pending.
+
 ## 2026-12-26 · Whole arcade · Automated Playwright QA · ChatGPT
 - Added GitHub Actions on Ubuntu 24.04 with pinned Playwright/Chromium, four required viewport sizes, isolated tester, asset/JS checks, screenshots and Markdown/JSON reports. Disposable QA request branches enable AI-triggered tests and retrieval with no Terminal/report upload.
 - Dino Zhuyin v1.8 dedicated interaction regression (intro drag, rapid replay and map, first egg, hatch gestures, reload persistence): hosted run 52006163527 passed all 60 checks. Generic games get smoke/supporting game hooks until custom scenarios are added. Physical iOS, listening, microphone and offline caching are outside current test scope. No gameplay/menu version changes or registry changes.

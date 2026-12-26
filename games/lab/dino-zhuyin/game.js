@@ -428,8 +428,9 @@ function intro() {
   const next=document.createElement("button");next.className="go a intro-next";next.innerHTML=im("e0")+`<span>${bi("去ㄑㄩˋ 孵ㄈㄨ 蛋ㄉㄢˋ", "Find eggs ▶")}</span>`;next.setAttribute("aria-label","去孵蛋 Find eggs");at(next,W/2,bottom);stage.appendChild(next);
   const hear=document.createElement("button");hear.className="rb a intro-hear";hear.innerHTML=$("bEar").innerHTML;hear.setAttribute("aria-label","再聽一次 Hear again");at(hear,33,bottom);stage.appendChild(hear);
   const epoch=sceneEpoch;let leaving=false;
-  const prompt=()=>talk({speech:"拖著恐龍走一走！想孵蛋，就點下面的蛋！"});
-  const go=()=>{if(leaving)return;leaving=true;next.disabled=true;const pending=audioJob?.promise||Promise.resolve();Promise.resolve(pending).catch(()=>false).then(()=>{if(epoch===sceneEpoch&&T.screen==="intro")home();});};
+  const prompt=()=>talk({speech:"拖著恐龍走！點下面的蛋去孵蛋！"});
+  // Explicit navigation never waits for the speech watchdog. home() wipes/cancels the old audio before its own prompt.
+  const go=()=>{if(leaving||epoch!==sceneEpoch||T.screen!=="intro")return;leaving=true;next.disabled=true;KAKit.ac();home();};
   hear.onclick=()=>{if(!leaving){KAKit.ac();prompt();}};next.onclick=go;ask(prompt,()=>[[W/2,bottom-20],[W/2,bottom],[W/2,bottom]]);T.solve=go;
 }
 
