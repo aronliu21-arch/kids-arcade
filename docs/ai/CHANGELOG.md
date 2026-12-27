@@ -3,6 +3,12 @@
 Format: `YYYY-MM-DD | AI | game (folder) | version | what changed | tested how`
 Entries before 2026-12-08 are a rough reconstruction from Claude chat summaries; the current versions are in GAMES.md and the exact history is in `git log`.
 
+## 2026-12-26 · Arcade menu v2.14 + parent dashboard · Sign out all devices · Claude
+- New shared `session.js`: every device compares its own sign-out time with the one kept by the Apps Script (on load, on return to the page, every minute). When the server's is newer it drops the saved code hash, relocks other kids' profiles and closes an open dashboard. A signed-out iPad keeps its owner and checks the next code online once, then works offline again.
+- Dashboard has a "Sign out all devices" button (two taps). Changing the code in the Apps Script and deploying also signs everyone out.
+- `tools/weekly-report/Code.gs` has new `session`, `check` and `signout` views; it must be pasted and deployed as a new version on the same link before the button works. The real code is never in this repo: the value in Code.gs is a placeholder, so never paste it over the live one.
+- Tested headless with a mocked server (sign-out, wrong code, old code refused, button at four sizes) and the Google-side logic in Node. Not tested: real iPads.
+
 ## 2026-12-26 · Spell Battle v5.35 · TV Party v4.18 · sharper camera on the TV · Claude
 - New shared `camera.js` (window.KACam). It opens 640x480 (known full view), then tries 1440x1080 and 1280x960 and keeps a sharper mode only if the picture shows the same full view (no cropped knees). The choice is remembered on the device. If the page stays under 22 fps for 5 seconds it steps down one level.
 - Body tracking still gets a 640x480 copy, so a sharper picture does not slow tracking or TV Party's masks. TV Party cut-outs are drawn at 960x720. The camera size shows beside the fps (Spell Battle) and in the camera status line (TV Party).

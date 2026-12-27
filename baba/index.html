@@ -109,6 +109,7 @@ body{height:auto;padding:max(12px,env(safe-area-inset-top)) 12px 36px}
       <div class="seg" id="range"><button data-m="day">Day</button><button data-m="week" class="on">Week</button><button data-m="month">Month</button></div>
       <div class="seg" id="nav"><button id="prev" aria-label="Earlier">‹</button><button id="plabel" style="font-weight:700;min-width:120px">This week</button><button id="next" aria-label="Later">›</button></div>
       <select id="ipad" aria-label="Whose iPad is this?"><option value="">This iPad: anyone</option><option value="nora">This iPad: Nora’s</option><option value="lucas">This iPad: Lucas’s</option></select>
+      <button id="kick" type="button" class="dash-btn">Sign out all devices 全部登出</button>
       <a href="../" class="small muted">Arcade ↩</a>
     </div>
   </div>
@@ -140,6 +141,7 @@ body{height:auto;padding:max(12px,env(safe-area-inset-top)) 12px 36px}
 </div>
 <div id="gd" hidden><div class="panel" role="dialog" aria-modal="true" aria-labelledby="gdT"><div class="ph"><div><h2 id="gdT"></h2><div class="small muted" id="gdS"></div></div><button class="x" id="gdX" type="button" aria-label="Close">×</button></div><div class="pb" id="gdB"></div></div></div>
 </div>
+<script src="../session.js"></script>
 <script>
 (function(){
 "use strict";
@@ -161,12 +163,28 @@ $("gf").onsubmit=function(e){e.preventDefault();var pin=$("pin").value.trim();$(
   load(pin,function(d){
     if(!d||!d.ok){$("gerr").textContent=d&&d.error==="pin"?"Wrong code.":d&&d.error==="slow"?"Couldn't load. Check you're online, then try again.":"Couldn't reach the Sheet. Are you online?";
       if(d&&d.error!=="pin"&&!d.ok&&!d.error)$("gerr").textContent="The dashboard isn't set up on the Google side yet.";return;}
-    activeBabaPin=pin;$("pin").value="";
+    activeBabaPin=pin;$("pin").value="";$("gerr").textContent="";
+    if(d.signoutAt&&window.KASession){KASession.apply(d.signoutAt);activeBabaPin=pin;}
+    try{if(localStorage.getItem("ka-owner")&&!localStorage.getItem("ka-owner-pin"))sha(pin).then(function(hx){localStorage.setItem("ka-owner-pin",hx);});}catch(e){}
     D=prep(d);$("gate").hidden=true;$("app").hidden=false;render();});
 };
 var activeBabaPin="";
 function clearBabaPassword(){if(typeof moneyRefreshRequest==="number")moneyRefreshRequest++;$("refreshMoney").disabled=false;$("moneyStatus").textContent="";activeBabaPin="";$("pin").value="";try{sessionStorage.removeItem("babaPin");localStorage.removeItem("babaPin");}catch(e){}$("gate").hidden=false;$("app").hidden=true;}
 clearBabaPassword();
+window.addEventListener("ka-signout",function(){if(!$("app").hidden){clearBabaPassword();$("gerr").textContent="Signed out. Enter the code again. 已登出";}});
+var kickArmed=0;
+function kickReset(){kickArmed=0;$("kick").disabled=false;$("kick").textContent="Sign out all devices 全部登出";}
+$("kick").onclick=function(){
+  if(!activeBabaPin||!window.KASession)return;
+  if(!kickArmed){$("kick").textContent="Tap again to sign out everyone 再按一次";kickArmed=setTimeout(kickReset,4000);return;}
+  clearTimeout(kickArmed);$("kick").disabled=true;$("kick").textContent="Signing out… 登出中";
+  KASession.call("signout",activeBabaPin,function(d){
+    kickReset();
+    if(d&&d.ok){KASession.apply(d.signoutAt);clearBabaPassword();$("gerr").textContent="Everyone is signed out. 全部已登出";return;}
+    $("kick").textContent=d&&d.error==="old"?"Update the Google script first":"Didn't work. Try again 再試一次";
+    kickArmed=0;setTimeout(function(){if(!kickArmed)kickReset();},4000);
+  });
+};
 window.addEventListener("pagehide",clearBabaPassword);
 window.addEventListener("pageshow",function(e){if(e.persisted)clearBabaPassword();});
 document.addEventListener("visibilitychange",function(){if(document.hidden)clearBabaPassword();});

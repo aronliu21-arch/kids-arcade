@@ -99,18 +99,30 @@ function sheet_() {
 /* The Baba dashboard (arcade front page) asks for its data here: ?view=dash&pin=…&days=90
    The PIN is checked here, so it is not written in the public arcade code. */
 var DASH_PIN = "1234";
+/* Remote sign-out. Every device compares signoutAt with its own copy and drops the old code when this one is newer.
+   Changing DASH_PIN (and deploying) moves it forward by itself, so a new code signs everyone out. */
+function signoutAt_(force) {
+  var ps = PropertiesService.getScriptProperties(), at = Number(ps.getProperty("signoutAt")) || 0;
+  if (force || ps.getProperty("dashPinSeen") !== DASH_PIN) {
+    at = Date.now();
+    ps.setProperties({ signoutAt: String(at), dashPinSeen: DASH_PIN });
+  }
+  return at;
+}
 function doGet(e) {
   var p = (e && e.parameter) || {};
-  if (p.view !== "dash") return ContentService.createTextOutput("Kids Arcade tracker is running.");
+  if (["dash", "session", "check", "signout"].indexOf(p.view) < 0) return ContentService.createTextOutput("Kids Arcade tracker is running.");
   var out;
-  if (String(p.pin || "") !== DASH_PIN) out = { ok: false, error: "pin" };
+  if (p.view === "session") out = { ok: true, signoutAt: signoutAt_(false) };
+  else if (String(p.pin || "") !== DASH_PIN) out = { ok: false, error: "pin" };
+  else if (p.view === "check" || p.view === "signout") out = { ok: true, signoutAt: signoutAt_(p.view === "signout") };
   else {
     var days = Math.max(1, Math.min(180, Number(p.days) || 90)), now = new Date();
     var from = ymd_(new Date(now.getTime() - days * 864e5)), ss = sheet_();
     var pick = function (rows, cols) { return rows.filter(function (r) { return r.kid !== "tester" && String(r.ldate) >= from; })
       .map(function (r) { return cols.map(function (c) { return r[c]; }); }); };
     var ans = readTable_(ss.getSheetByName("Answers")), tm = readTable_(ss.getSheetByName("Time"));
-    out = { ok: true, now: now.toISOString(), from: from, games: GAME_NAMES, goals: weeklyGoals_(ans, now),
+    out = { ok: true, signoutAt: signoutAt_(false), now: now.toISOString(), from: from, games: GAME_NAMES, goals: weeklyGoals_(ans, now),
       aCols: ["ldate", "lhour", "kid", "game", "session", "correct", "tryNo", "topic", "ms", "q", "expected", "given", "ts", "device"],
       tCols: ["ldate", "lhour", "kid", "game", "session", "secs", "device"] };
     out.a = pick(ans, out.aCols); out.t = pick(tm, out.tCols);
