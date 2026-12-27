@@ -3,6 +3,13 @@
 Format: `YYYY-MM-DD | AI | game (folder) | version | what changed | tested how`
 Entries before 2026-12-08 are a rough reconstruction from Claude chat summaries; the current versions are in GAMES.md and the exact history is in `git log`.
 
+## 2026-12-26 · Spell Battle v5.35 · TV Party v4.18 · sharper camera on the TV · Claude
+- New shared `camera.js` (window.KACam). It opens 640x480 (known full view), then tries 1440x1080 and 1280x960 and keeps a sharper mode only if the picture shows the same full view (no cropped knees). The choice is remembered on the device. If the page stays under 22 fps for 5 seconds it steps down one level.
+- Body tracking still gets a 640x480 copy, so a sharper picture does not slow tracking or TV Party's masks. TV Party cut-outs are drawn at 960x720. The camera size shows beside the fps (Spell Battle) and in the camera status line (TV Party).
+- Fixed an older bug: on a sideways phone the Spell Battle menu stayed on top of the game.
+- Spell Battle is now split: edit `src/`, run `build.py`.
+- Tested headless with simulated cameras (`tools/camera-test/test.py`): full view, cropped, low only, dark, portrait, slow computer, leaving mid-start; both games at four sizes, no page errors, no scrolling. Not tested: the real MacBook camera (it did not answer from Chrome that day), Chromecast, a real TV.
+
 ## 2026-12-26 · Whole arcade · Playwright QA: Safari engine, iPad portrait, automatic runs · Claude
 - Every tested game now runs in Chromium and WebKit, at five sizes (iPad portrait added). Pushes to main that change a game test it automatically (max 6 games). QA requests can list several games. Fixed false failures: pulsing start buttons, throwing solve() hooks, rotate-device screens. No game or version changes.
 - Tested: hosted run 52022249598 (Dino Zhuyin, 80/80 in each engine) and 52023226283 (6 games, 12 jobs, no failures). Local Chromium sweep of all 60 games: 21 have real findings, listed in OPEN_ITEMS.md.

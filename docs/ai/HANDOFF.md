@@ -1,5 +1,12 @@
 # Handoff (latest chat state; a new chat told "continue <game>" reads this first)
 
+## Spell Battle — games/lab/move-party/ — v5.35 (2026-12-26), with TV Party v4.18
+- Just done: sharper camera through the shared camera.js (see CHANGELOG). Split: edit src/, run build.py. Test: python3 tools/camera-test/test.py.
+- Next: parent checks on the TV which camera size shows beside the fps, and that knees are visible. No other requests on the list.
+- Trap: 640x360 and other wide modes crop the MacBook view; never pick a mode without the view check.
+
+Saved 2026-12-26 16:05 PST
+
 ## Nora's Capybara Blossom Forest — games/lab/capy-forest/ — v1.21 (2026-12-26)
 - On Nora's Game Development shelf and in Tester. A capybara version of the hamster sandbox at hamster.manacell.com; cute, blue and light pink, cherry blossom forest, Chinese + English, iPad and phone.
 - v1.1: closer camera, 6 buttons (5 actions + Change), spot hints, tunnel, bridge/treehouse/slide, carry and stash, 26 daily tasks, gems, soft fur.

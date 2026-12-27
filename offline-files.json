@@ -1,6 +1,7 @@
 [
 "./",
 "bilingual.js",
+"camera.js",
 "games/animal-safari/",
 "games/animal-safari/art/apple.webp",
 "games/animal-safari/art/banana.webp",

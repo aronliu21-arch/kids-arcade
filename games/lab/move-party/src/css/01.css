@@ -107,7 +107,7 @@ h1{margin:0;font-size:clamp(26px,8vh,64px);display:flex;gap:.08em;align-items:ce
   #start .pg b{font-size:clamp(13px,1.45vw,19px)}
 }
 @media (max-width:500px){.pg small{display:none}.pg b{font-size:10px}.pg svg{height:50px}#posegrid{gap:4px}}
-@media (max-height:420px) and (min-width:501px){#start{display:grid;grid-template-columns:1fr 1.3fr;column-gap:10px;align-content:center;justify-items:center}#start>*{grid-column:1}#start #posegrid{grid-column:2;grid-row:1/9;align-self:center}#start .tips small{display:none}.pg small{display:none}.pg svg{height:48px}.pg b{font-size:11px}}
+@media (max-height:420px) and (min-width:501px){#start.on{display:grid;grid-template-columns:1fr 1.3fr;column-gap:10px;align-content:center;justify-items:center}#start>*{grid-column:1}#start #posegrid{grid-column:2;grid-row:1/9;align-self:center}#start .tips small{display:none}.pg small{display:none}.pg svg{height:48px}.pg b{font-size:11px}}
 @media (max-height:420px) and (min-width:501px){#start{gap:3px;padding:4px}#start .tips{font-size:11px;line-height:1.2}#start .go,#start .alt{min-height:44px}}
 @media (max-width:500px){
   #mv{inset:93px 4px 12px}.mvc{width:75px;gap:4px}

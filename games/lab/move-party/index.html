@@ -113,7 +113,7 @@ h1{margin:0;font-size:clamp(26px,8vh,64px);display:flex;gap:.08em;align-items:ce
   #start .pg b{font-size:clamp(13px,1.45vw,19px)}
 }
 @media (max-width:500px){.pg small{display:none}.pg b{font-size:10px}.pg svg{height:50px}#posegrid{gap:4px}}
-@media (max-height:420px) and (min-width:501px){#start{display:grid;grid-template-columns:1fr 1.3fr;column-gap:10px;align-content:center;justify-items:center}#start>*{grid-column:1}#start #posegrid{grid-column:2;grid-row:1/9;align-self:center}#start .tips small{display:none}.pg small{display:none}.pg svg{height:48px}.pg b{font-size:11px}}
+@media (max-height:420px) and (min-width:501px){#start.on{display:grid;grid-template-columns:1fr 1.3fr;column-gap:10px;align-content:center;justify-items:center}#start>*{grid-column:1}#start #posegrid{grid-column:2;grid-row:1/9;align-self:center}#start .tips small{display:none}.pg small{display:none}.pg svg{height:48px}.pg b{font-size:11px}}
 @media (max-height:420px) and (min-width:501px){#start{gap:3px;padding:4px}#start .tips{font-size:11px;line-height:1.2}#start .go,#start .alt{min-height:44px}}
 @media (max-width:500px){
   #mv{inset:93px 4px 12px}.mvc{width:75px;gap:4px}
@@ -205,10 +205,11 @@ button.handTarget{outline:4px solid #ffe066;outline-offset:3px}
 <button class="alt" id="handToggle" type="button" hidden>✋ 手勢選單 · Hand controls</button>
 <div id="handHint" hidden>舉一隻手，停在按鈕上；選完放下手<br>Raise one hand and hold over a button. Lower it after selecting.</div>
 <div id="handCursor" aria-hidden="true" hidden>✋</div>
-<div id="kaVer" data-v="5.34" data-d="2026-12-14">v5.34 · 2026-12-14</div>
+<div id="kaVer" data-v="5.35" data-d="2026-12-26">v5.35 · 2026-12-26</div>
 <script>(function(){var e=document.getElementById('kaVer');function go(){setTimeout(function(){if(e)e.style.display='none';},400);removeEventListener('pointerdown',go,true);}addEventListener('pointerdown',go,true);})();</script>
 <script src="../../../kit.js"></script>
 <script src="../../../voice.js"></script>
+<script src="../../../camera.js"></script>
 <script src="../../../tracker.js" data-game="move-party"></script>
 <script>
 "use strict";
@@ -263,7 +264,7 @@ function pct(a,b){return b?Math.round(100*a/b)+"%":"-";}
 function buildReport(){
   var d=new Date(),pad=function(n){return(n<10?"0":"")+n;},ts=d.getFullYear()+"-"+pad(d.getMonth()+1)+"-"+pad(d.getDate())+" "+pad(d.getHours())+":"+pad(d.getMinutes());
   var L=["MovePartyTest v"+$("kaVer").dataset.v+" "+ts,"Device: "+devShort(),
-   "Mode: "+T.mode+(T.mode==="camera"?" "+T.camRes+" "+T.delegate+" model "+T.modelS+" | body mask "+(S.seg?(T.segN?"on "+Math.round(T.segMs/T.segN)+"ms":"on (no samples)"):"OFF"):""),
+   "Mode: "+T.mode+(T.mode==="camera"?" "+T.camRes+(window.KACam?" now "+KACam.info.size+" ("+KACam.info.why+")":"")+" "+T.delegate+" model "+T.modelS+" | body mask "+(S.seg?(T.segN?"on "+Math.round(T.segMs/T.segN)+"ms":"on (no samples)"):"OFF"):""),
    "Round: "+(T.stopped?"stopped early | ":"")+"score "+S.score];
   if(T.kind==="battle"){
     var b=T.bt, boss=S.bt&&S.bt.boss;
@@ -532,9 +533,11 @@ function handMenuFrame(raw,now){
 // ---------- camera + pose + body mask ----------
 async function startCamera(generation){
   status("Loading camera… 載入攝影機…");
-  var stream=await navigator.mediaDevices.getUserMedia({video:{facingMode:"user",width:{ideal:640},height:{ideal:480}},audio:false});
+  var fresh=function(){return generation===handMenu.generation;};
+  var stream=window.KACam?await KACam.open(vid,fresh):await navigator.mediaDevices.getUserMedia({video:{facingMode:"user",width:{ideal:640},height:{ideal:480}},audio:false});
+  if(!stream)return false;
   if(generation!==handMenu.generation){stream.getTracks().forEach(function(t){t.stop();});return false;}
-  vid.srcObject=stream;await vid.play();T.camRes=vid.videoWidth+"x"+vid.videoHeight;try{var tk=stream.getVideoTracks()[0],cp=tk.getCapabilities?tk.getCapabilities():{},st=tk.getSettings?tk.getSettings():{};T.camInfo=(tk.label||"cam").slice(0,30)+" "+(st.width||"?")+"x"+(st.height||"?")+(cp.zoom?" zoom"+cp.zoom.min+"-"+cp.zoom.max+" now"+st.zoom:" nozoomctl");T.camRz=0;vid.onresize=function(){T.camRz++;};if(cp.zoom&&st.zoom>cp.zoom.min)tk.applyConstraints({advanced:[{zoom:cp.zoom.min}]}).catch(function(){});}catch(e){}var tm0=performance.now();
+  if(vid.srcObject!==stream){vid.srcObject=stream;await vid.play();}T.camRes=vid.videoWidth+"x"+vid.videoHeight;try{var tk=stream.getVideoTracks()[0],cp=tk.getCapabilities?tk.getCapabilities():{},st=tk.getSettings?tk.getSettings():{};T.camInfo=(tk.label||"cam").slice(0,30)+" "+(st.width||"?")+"x"+(st.height||"?")+(cp.zoom?" zoom"+cp.zoom.min+"-"+cp.zoom.max+" now"+st.zoom:" nozoomctl");T.camRz=0;vid.onresize=function(){T.camRz++;};if(cp.zoom&&st.zoom>cp.zoom.min)tk.applyConstraints({advanced:[{zoom:cp.zoom.min}]}).catch(function(){});}catch(e){}var tm0=performance.now();
   status("Loading pose model… 載入動作偵測…");
   var mod=await import(MP_URL+"/vision_bundle.mjs");
   var fs=await mod.FilesetResolver.forVisionTasks(MP_URL+"/wasm");
@@ -565,12 +568,12 @@ function detect(){
   if(!landmarker||!S.camOK||vid.readyState<2||vid.currentTime===S.lastVT)return;
   S.lastVT=vid.currentTime;
   var t0=performance.now(),dtd=Math.max(.01,Math.min(.2,(t0-S.lastDetT)/1000));S.lastDetT=t0;
-  try{landmarker.detectForVideo(vid,t0,function(r){onResult(r,dtd);});}
+  try{landmarker.detectForVideo(window.KACam?KACam.input(vid):vid,t0,function(r){onResult(r,dtd);});}
   catch(e){if(T.errs.length<5)T.errs.push("detect:"+String(e.message||e).slice(0,50));return;}
   if(S.mode==="play"){var n=S.players.length;T.frames++;T.detMs+=performance.now()-t0;T.detN++;T.plSum+=n;if(n)T.withP++;if(n>T.maxPl)T.maxPl=n;
     var pp=S.players[0];if(pp){["hand","head","knee"].forEach(function(k){if(KINDS[k].lm.some(function(i){return pp[i]&&pp[i].v>.4;}))T.body[k]++;});}}
   fpsN++;var tn=performance.now();if(tn-fpsT>1000){fps=Math.round(fpsN*1000/(tn-fpsT));fpsN=0;fpsT=tn;if(S.mode==="play"){T.fpsSum+=fps;T.fpsN++;if(fps<T.fpsMin)T.fpsMin=fps;}}
-  $("pl").innerHTML="👥 "+S.players.length+'<span class="fpsn"> · '+fps+"fps</span>";
+  $("pl").innerHTML="👥 "+S.players.length+'<span class="fpsn"> · '+fps+"fps · "+vid.videoWidth+"x"+vid.videoHeight+"</span>";
 }
 function onResult(r,dtd){
   if(S.mode!=="play"){handMenuFrame(r.landmarks||[],performance.now());return;}
@@ -2554,7 +2557,7 @@ $("mv").innerHTML='<div class="mvc">'+lifeCard(0)+KEYS.slice(0,5).map(mvCard).jo
 var last=performance.now();
 function frame(now){
   var dt=Math.min(.05,(now-last)/1000),t=now/1000;last=now;DT=dt;
-  handUI();detect();
+  handUI();if(window.KACam&&S.camOK)KACam.tick(vid);detect();
   S.flash=Math.max(0,S.flash-dt*2);S.shake=Math.max(0,S.shake-dt);
   S.bossShake=Math.max(0,(S.bossShake||0)-dt*2.7);
   var recoil=S.bossShake*S.bossShake, rumble=S.shake*(BOSS_REDUCED_MOTION?2:9);

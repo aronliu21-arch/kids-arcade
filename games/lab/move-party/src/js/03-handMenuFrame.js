@@ -48,9 +48,11 @@ function handMenuFrame(raw,now){
 // ---------- camera + pose + body mask ----------
 async function startCamera(generation){
   status("Loading camera… 載入攝影機…");
-  var stream=await navigator.mediaDevices.getUserMedia({video:{facingMode:"user",width:{ideal:640},height:{ideal:480}},audio:false});
+  var fresh=function(){return generation===handMenu.generation;};
+  var stream=window.KACam?await KACam.open(vid,fresh):await navigator.mediaDevices.getUserMedia({video:{facingMode:"user",width:{ideal:640},height:{ideal:480}},audio:false});
+  if(!stream)return false;
   if(generation!==handMenu.generation){stream.getTracks().forEach(function(t){t.stop();});return false;}
-  vid.srcObject=stream;await vid.play();T.camRes=vid.videoWidth+"x"+vid.videoHeight;try{var tk=stream.getVideoTracks()[0],cp=tk.getCapabilities?tk.getCapabilities():{},st=tk.getSettings?tk.getSettings():{};T.camInfo=(tk.label||"cam").slice(0,30)+" "+(st.width||"?")+"x"+(st.height||"?")+(cp.zoom?" zoom"+cp.zoom.min+"-"+cp.zoom.max+" now"+st.zoom:" nozoomctl");T.camRz=0;vid.onresize=function(){T.camRz++;};if(cp.zoom&&st.zoom>cp.zoom.min)tk.applyConstraints({advanced:[{zoom:cp.zoom.min}]}).catch(function(){});}catch(e){}var tm0=performance.now();
+  if(vid.srcObject!==stream){vid.srcObject=stream;await vid.play();}T.camRes=vid.videoWidth+"x"+vid.videoHeight;try{var tk=stream.getVideoTracks()[0],cp=tk.getCapabilities?tk.getCapabilities():{},st=tk.getSettings?tk.getSettings():{};T.camInfo=(tk.label||"cam").slice(0,30)+" "+(st.width||"?")+"x"+(st.height||"?")+(cp.zoom?" zoom"+cp.zoom.min+"-"+cp.zoom.max+" now"+st.zoom:" nozoomctl");T.camRz=0;vid.onresize=function(){T.camRz++;};if(cp.zoom&&st.zoom>cp.zoom.min)tk.applyConstraints({advanced:[{zoom:cp.zoom.min}]}).catch(function(){});}catch(e){}var tm0=performance.now();
   status("Loading pose model… 載入動作偵測…");
   var mod=await import(MP_URL+"/vision_bundle.mjs");
   var fs=await mod.FilesetResolver.forVisionTasks(MP_URL+"/wasm");
@@ -81,12 +83,12 @@ function detect(){
   if(!landmarker||!S.camOK||vid.readyState<2||vid.currentTime===S.lastVT)return;
   S.lastVT=vid.currentTime;
   var t0=performance.now(),dtd=Math.max(.01,Math.min(.2,(t0-S.lastDetT)/1000));S.lastDetT=t0;
-  try{landmarker.detectForVideo(vid,t0,function(r){onResult(r,dtd);});}
+  try{landmarker.detectForVideo(window.KACam?KACam.input(vid):vid,t0,function(r){onResult(r,dtd);});}
   catch(e){if(T.errs.length<5)T.errs.push("detect:"+String(e.message||e).slice(0,50));return;}
   if(S.mode==="play"){var n=S.players.length;T.frames++;T.detMs+=performance.now()-t0;T.detN++;T.plSum+=n;if(n)T.withP++;if(n>T.maxPl)T.maxPl=n;
     var pp=S.players[0];if(pp){["hand","head","knee"].forEach(function(k){if(KINDS[k].lm.some(function(i){return pp[i]&&pp[i].v>.4;}))T.body[k]++;});}}
   fpsN++;var tn=performance.now();if(tn-fpsT>1000){fps=Math.round(fpsN*1000/(tn-fpsT));fpsN=0;fpsT=tn;if(S.mode==="play"){T.fpsSum+=fps;T.fpsN++;if(fps<T.fpsMin)T.fpsMin=fps;}}
-  $("pl").innerHTML="👥 "+S.players.length+'<span class="fpsn"> · '+fps+"fps</span>";
+  $("pl").innerHTML="👥 "+S.players.length+'<span class="fpsn"> · '+fps+"fps · "+vid.videoWidth+"x"+vid.videoHeight+"</span>";
 }
 function onResult(r,dtd){
   if(S.mode!=="play"){handMenuFrame(r.landmarks||[],performance.now());return;}

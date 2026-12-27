@@ -32,7 +32,7 @@ $("mv").innerHTML='<div class="mvc">'+lifeCard(0)+KEYS.slice(0,5).map(mvCard).jo
 var last=performance.now();
 function frame(now){
   var dt=Math.min(.05,(now-last)/1000),t=now/1000;last=now;DT=dt;
-  handUI();detect();
+  handUI();if(window.KACam&&S.camOK)KACam.tick(vid);detect();
   S.flash=Math.max(0,S.flash-dt*2);S.shake=Math.max(0,S.shake-dt);
   S.bossShake=Math.max(0,(S.bossShake||0)-dt*2.7);
   var recoil=S.bossShake*S.bossShake, rumble=S.shake*(BOSS_REDUCED_MOTION?2:9);

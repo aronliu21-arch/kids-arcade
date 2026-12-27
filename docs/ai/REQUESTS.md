@@ -1,4 +1,5 @@
 # Request history (what the parent asked for, oldest first)
+- 2026-12-26 · Spell Battle, TV Party: the camera picture is very low resolution on the TV (v5.35, v4.18).
 - 2026-12-26 · Dino Zhuyin Eggs: build out all the zhuyin and tones, more variety in learning and games, short stories using learned zhuyin, cute animations (v2.0).
 - 2026-12-26 · Dino Zhuyin Eggs: fix opening audio cutoff/skipping, slow volume replay and unexpected feeding narration, missing audio on screen entry; keep own-voice parrot playback (v1.5).
 

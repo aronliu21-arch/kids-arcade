@@ -414,9 +414,10 @@
     var generation = ++camGeneration;
     TV.camState = 'loading';
     try {
-      var stream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: 'user', width: { ideal: 640 }, height: { ideal: 480 } }, audio: false });
+      var stream = window.KACam ? await KACam.open(vid, function () { return generation === camGeneration; }) : await navigator.mediaDevices.getUserMedia({ video: { facingMode: 'user', width: { ideal: 640 }, height: { ideal: 480 } }, audio: false });
+      if (!stream) return;
       if (generation !== camGeneration) { stream.getTracks().forEach(function (t) { t.stop(); }); return; }
-      vid.srcObject = stream; await vid.play();
+      if (vid.srcObject !== stream) { vid.srcObject = stream; await vid.play(); }
       var mod = await import(MP_URL + '/vision_bundle.mjs'), fs = await mod.FilesetResolver.forVisionTasks(MP_URL + '/wasm');
       if (generation !== camGeneration) return;
       var opts = { baseOptions: { modelAssetPath: MODEL, delegate: 'GPU' }, runningMode: 'VIDEO', numPoses: 3, minPoseDetectionConfidence: .4, minPosePresenceConfidence: .4, minTrackingConfidence: .4, outputSegmentationMasks: !!TV.wantMask };
@@ -455,7 +456,7 @@
   function detect(dt) {
     if (!landmarker || !TV.camOK || vid.readyState < 2 || vid.currentTime === lastVT) return; lastVT = vid.currentTime;
     try {
-      landmarker.detectForVideo(vid, performance.now(), function (r) {
+      landmarker.detectForVideo(window.KACam ? KACam.input(vid) : vid, performance.now(), function (r) {
         var W = TV.W, H = TV.H, list = (r.landmarks || []).map(function (p) { return p.map(function (l) { return { x: (1 - l.x) * W, y: l.y * H, v: l.visibility == null ? 1 : l.visibility }; }); });
         var masks = null;
         if (r.segmentationMasks && r.segmentationMasks.length) { masks = r.segmentationMasks.map(function (m, k) { var c = maskToCanvas(m, k); try { m.close(); } catch (e) { } return c; }); }
@@ -474,8 +475,9 @@
   /* v1.5: the kids themselves (camera cut-out through the segmentation mask, or a cartoon kid when there is no camera) wearing a costume, never a stick figure */
   var cutC = [null, null];
   function cutout(p, i) {
-    var m = p.mask, w = 480, h = 360, k = cutC[i];
-    if (!k) { k = cutC[i] = document.createElement('canvas'); k.width = w; k.height = h; k._x = k.getContext('2d'); }
+    var m = p.mask, hd = vid.videoHeight > 600, w = hd ? 960 : 480, h = hd ? 720 : 360, k = cutC[i];
+    if (!k) { k = cutC[i] = document.createElement('canvas'); k._x = k.getContext('2d'); }
+    if (k.width !== w || k.height !== h) { k.width = w; k.height = h; }
     var x = k._x; x.globalCompositeOperation = 'source-over'; x.clearRect(0, 0, w, h);
     if (vid.readyState < 2) return null;
     /* v3.1: measure how much of the mask is filled (twice a second); an empty mask means no cut-out, so the caller shows the live picture instead */
@@ -707,7 +709,7 @@
   }
   TV.step = function (dt) {
     TV.t += dt; var gdt = TV.hitstop > 0 ? dt * .04 : dt; TV.hitstop = Math.max(0, TV.hitstop - dt);
-    if (TV.camOK && !TV.forceSim) detect(dt); else if (TV.simOn || TV.forceSim) simPlayers(dt);
+    if (TV.camOK && !TV.forceSim) { if (window.KACam) KACam.tick(vid); detect(dt); } else if (TV.simOn || TV.forceSim) simPlayers(dt);
     TV.players.forEach(function (p) { if (p.present && TV.t - p.seen > .7 && !p.dummy) { p.present = false; p.mask = null; } });
     updateDwell(dt); updateExit(dt);
     TV.handSparkles(dt); TV.updateParts(gdt);

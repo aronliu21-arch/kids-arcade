@@ -51,7 +51,7 @@ function pct(a,b){return b?Math.round(100*a/b)+"%":"-";}
 function buildReport(){
   var d=new Date(),pad=function(n){return(n<10?"0":"")+n;},ts=d.getFullYear()+"-"+pad(d.getMonth()+1)+"-"+pad(d.getDate())+" "+pad(d.getHours())+":"+pad(d.getMinutes());
   var L=["MovePartyTest v"+$("kaVer").dataset.v+" "+ts,"Device: "+devShort(),
-   "Mode: "+T.mode+(T.mode==="camera"?" "+T.camRes+" "+T.delegate+" model "+T.modelS+" | body mask "+(S.seg?(T.segN?"on "+Math.round(T.segMs/T.segN)+"ms":"on (no samples)"):"OFF"):""),
+   "Mode: "+T.mode+(T.mode==="camera"?" "+T.camRes+(window.KACam?" now "+KACam.info.size+" ("+KACam.info.why+")":"")+" "+T.delegate+" model "+T.modelS+" | body mask "+(S.seg?(T.segN?"on "+Math.round(T.segMs/T.segN)+"ms":"on (no samples)"):"OFF"):""),
    "Round: "+(T.stopped?"stopped early | ":"")+"score "+S.score];
   if(T.kind==="battle"){
     var b=T.bt, boss=S.bt&&S.bt.boss;
