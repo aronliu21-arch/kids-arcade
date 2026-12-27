@@ -24,7 +24,7 @@ wallets are inspected. The current local paths are
    this works. Keep binder data and assets intact.
 5. Replace cp.earned cumulative query transfer with authenticated/reconciled unique
    reward event IDs across devices, deduplicated by server. Ignore untrusted earned
-   query values in the new wallet. Preserve the existing $1-per-correct rule.
+   query values in the new wallet. Preserve the rule: $1 per question answered right on the first try, nothing after a wrong first answer.
 6. Only after local tests and migration, link the Baba dashboard to the local
    parent page and display offline status when MacBook is closed.
 7. Verify Nora/Lucas/Milo/Tester isolation, earn from two devices, simultaneous

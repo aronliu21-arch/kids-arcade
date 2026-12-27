@@ -9,6 +9,12 @@ Entries before 2026-12-08 are a rough reconstruction from Claude chat summaries;
 - $1 only for a right first answer, once per question. Questions do not repeat until a stage has run out.
 - Tested headless: wrong and right password, every stage, the money and no-repeat rules, reload without the stroke server, layouts at MacBook, iPad and phone sizes. Not tested: a real iPad (finger writing, voice, Home Screen app).
 
+## 2026-12-27 · Card-pack dollars for first tries only · tracker.js `first-try-pay-4` · Arcade menu v2.18 · Doodle Dash v1.3 (separate repo) · Claude
+- `KA.answer` adds $1 only when the question was right on the first try. Lumi's half pay for a second try is gone; its speed gate is unchanged. Money already saved is not touched.
+- Some games ask a missed question again and call it try 1 (Times Tables, Spelling Bees). The tracker now remembers missed questions for the visit (sessionStorage `ka-missed-v1`), so the comeback is unpaid once. Pitch Smarts, Card Quest and Dino World are left out of that memory because one label there covers many questions; their own try numbers are right.
+- Doodle Dash never sent a try number. It now counts the player's wrong guesses in the turn.
+- Tested: Node checks of old and new tracker; real pages in headless Chrome (Kangaroo Quest, Zhuyin Spell-It, Spelling Bees, Time Expert, Pitch Smarts, Times Tables, Lumi; Doodle Dash with two players). Other games checked by reading their code. Not tested: real iPads.
+
 ## 2026-12-26 · Nora's Dance Studio v1.2 · Claude
 - YouTube is gone from the whole game. The 3D trainer shows everything: she performs each part and each move with the whole stage, then dances larger than the camera picture. Smoother movement between poses.
 - Real songs come from the family's own files, picked on the song screen and kept only in that browser (IndexedDB). The game finds the tempo and beat itself; "Fix the beat" is the backup. Without a file the studio beat plays.

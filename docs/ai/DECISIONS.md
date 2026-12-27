@@ -12,7 +12,8 @@ Add a dated line under the right game when the user decides something. Do not fi
 - Shelves: "Student to Master" (goals, accuracy) and "Baba's games" (free play: only position, play time, progress to completion).
 - Progress tracking: every answer (right/wrong) and play time go to a Google Sheet through an Apps Script; weekly report emailed Sundays 7 PM; Tester excluded. Parent dashboard is behind a small Baba icon with a PIN (PIN never in code or docs).
 - Weekly goals (Week 1 started 2026-11-28) are played on each kid's iPad and count correct answers: Nora = Time Expert, Times Tables, Spelling Bees, Kanga Hop; Lucas = Time Expert, Spelling Bees, Zhuyin Spell-It. Difficulty by age.
-- Kids earn money (Baba Bank wallet) for right answers in most games. Lucas clicked random answers hoping to get lucky, so anti-guessing was added: a speed gate (no coin for an answer faster than reading time), **Lumi game only for now**; a correct 2nd try after a wrong one earns half (Lumi only).
+- Kids earn money (Baba Bank wallet) for right answers in most games. Lucas clicked random answers hoping to get lucky, so anti-guessing was added: a speed gate (no coin for an answer faster than reading time), **Lumi game only for now**. (The old Lumi-only half pay for a 2nd try ended 2026-12-27, see next line.)
+- 2026-12-27: Each question answered right on the first try earns $1 for card packs. If the first answer was wrong, it earns nothing. Same rule in every game that already earns card-pack dollars; games that do not earn stay that way.
 - Default read-aloud voice for all games: the Dino World voices.
 - Creative games (Doodle Studio, Song Blocks, Idea Studio) save the kids' creations (autosave about every minute and on leaving; kid names each piece; date added) to the iPad's Photos.
 

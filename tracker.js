@@ -177,8 +177,21 @@
   function minReadMs(q) { return Math.min(2500, 800 + 25 * String(q || "").length); }
   var toastEl = null, toastTimer = 0;
   var MSG_FAST = "\u6162\u4e00\u9ede\uff0c\u5148\u8b80\u984c\u76ee \uD83D\uDC40 \u9019\u984c\u6c92\u6709\u91d1\u5e63<br>Slow down \u2014 read the question first! No coin this time.";
-  var MSG_HALF = "\u7b2c\u4e8c\u6b21\u7b54\u5c0d\u53ea\u62ff\u4e00\u534a\u91d1\u5e63 \u00bd<br>Second try: half a coin. Read first, then answer!";
-  var MSG_HALF0 = "\u7b2c\u4e09\u6b21\u624d\u7b54\u5c0d\u6c92\u6709\u91d1\u5e63<br>Third try or later: no coin. Read first, then answer!";
+  var MSG_RETRY = "\u7b2c\u4e00\u6b21\u5c31\u7b54\u5c0d\u624d\u6709\u91d1\u5e63<br>Only a right first try earns the coin. Read first, then answer!";
+  /* ---- first try only: a question missed on this visit earns nothing when it comes back, even if the game calls it try 1 ---- */
+  var MISSKEY = "ka-missed-v1";
+  var OWN_TRIES = { "pitch-smarts": 1, "card-quest": 1, "dino-world": 1 }; // one label covers many different questions here, so trust their tryNo alone
+  function missKey(r) { return [r.kid, r.game, r.qid, r.q.replace(/^\[\d+\/\d+\] /, ""), r.expected].join("\u0001"); }
+  function firstTry(r) { // also keeps the list of missed questions up to date
+    if (OWN_TRIES[r.game]) return r.tryNo === 1;
+    var a = []; try { a = JSON.parse(sstore(MISSKEY) || "[]"); } catch (e) {}
+    if (!Array.isArray(a)) a = [];
+    var k = missKey(r), at = a.indexOf(k);
+    if (r.correct) { if (at >= 0) a.splice(at, 1); }
+    else if (at < 0) { a.push(k); if (a.length > 300) a.shift(); }
+    sstore(MISSKEY, JSON.stringify(a));
+    return r.tryNo === 1 && at < 0;
+  }
   var toast = safe(function (html) {
     if (!document.body) return;
     if (!toastEl) {
@@ -197,7 +210,7 @@
 
   window.KA = {
     game: game,
-    version: "speed-gate-3-lumi-half-pay",
+    version: "first-try-pay-4",
     get kid() { return kid; },
     setKid: safe(function (k) { if (kid === "tester") return; /* opened from the Tester page: picking a kid inside the game must not record as that kid */ k = String(k || "").toLowerCase(); if (KIDS[k]) { kid = k; sstore(KIDKEY, k); } }),
     shown: safe(function () { lastShownAt = Date.now(); }),
@@ -214,25 +227,18 @@
       lastAnswerAt = now; poke();
       push(r);
       if (r.correct && r.tryNo === 1) tally(r);
-      // Virtual Card Pack rewards: one dollar per correct learning answer.
-      // Games in SPEED_GATED: a too-fast answer earns nothing; correct on the 2nd try earns half; 3rd try or later earns nothing.
+      // Virtual Card Pack rewards: one dollar per question answered right on the first try, in every game.
+      // Games in SPEED_GATED: a too-fast answer also earns nothing. (An old 'cp.half.<kid>' value may remain; it is no longer used.)
+      var first = firstTry(r);
       if (r.correct && kid && kid !== 'tester' && game !== 'unknown' && /^[A-Za-z0-9_.-]{1,80}$/.test(game)) {
-        var halves = 2; // 2 halves = $1
+        var pay = first;
         if (SPEED_GATED[game]) {
-          if (r.ms < minReadMs(r.q)) { halves = 0; toast(MSG_FAST); }
-          else if (r.tryNo === 2) { halves = 1; toast(MSG_HALF); }
-          else if (r.tryNo > 2) { halves = 0; toast(MSG_HALF0); }
+          if (r.ms < minReadMs(r.q)) { pay = false; toast(MSG_FAST); }
+          else if (!first) toast(MSG_RETRY);
         }
-        if (halves) {
+        if (pay) {
           var key='cp.earned.'+kid, amount=Number(store(key)||0);
-          if (Number.isSafeInteger(amount)&&amount>=0&&amount<Number.MAX_SAFE_INTEGER) {
-            if (halves === 2) store(key,String(amount+1));
-            else { // half a dollar: keep the odd half on the side; every 2nd half adds $1 so cp.earned stays whole dollars
-              var hk='cp.half.'+kid, h=Number(store(hk)||0); h=(Number.isInteger(h)&&h>=0&&h<2)?h+1:1;
-              if (h>=2) { h=0; store(key,String(amount+1)); }
-              store(hk,String(h));
-            }
-          }
+          if (Number.isSafeInteger(amount)&&amount>=0&&amount<Number.MAX_SAFE_INTEGER) store(key,String(amount+1));
         }
       }
       if (readQ().length >= 20) flush();
