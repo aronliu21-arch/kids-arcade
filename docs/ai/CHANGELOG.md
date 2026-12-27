@@ -3,6 +3,10 @@
 Format: `YYYY-MM-DD | AI | game (folder) | version | what changed | tested how`
 Entries before 2026-12-08 are a rough reconstruction from Claude chat summaries; the current versions are in GAMES.md and the exact history is in `git log`.
 
+## 2026-12-26 · Capybara Blossom Forest v1.22 · Arcade menu v2.15 · Claude
+- Try-out only: adding ?look=real to the address turns on a more real look (grass, bark, wood grain, stone, moving pond water with a muddy shore, shade where things touch the ground, stronger sun). Without it the game looks and draws as before.
+- No downloads: one small noise picture and one ground-shade picture are made at start (src/js/099-real.js).
+
 ## 2026-12-26 · Arcade menu v2.14 + parent dashboard · Sign out all devices · Claude
 - New shared `session.js`: every device compares its own sign-out time with the one kept by the Apps Script (on load, on return to the page, every minute). When the server's is newer it drops the saved code hash, relocks other kids' profiles and closes an open dashboard. A signed-out iPad keeps its owner and checks the next code online once, then works offline again.
 - Dashboard has a "Sign out all devices" button (two taps). Changing the code in the Apps Script and deploying also signs everyone out.

@@ -5,7 +5,7 @@ function print1(){var s=mood.z.id,p;if(s!=="snow"&&s!=="grove"||landY(st.x,st.z)
 function enter(z){mood.z=z;if(st.started&&!st.ride&&!st.act&&!hs)say(z.zh,z.en);if((z.x||z.z)&&z!==room){mem.vis[z.id]=1;save();if(Object.keys(mem.vis).length>=4)mark("places")}}
 function giggle(){[0,.09,.18,.27].forEach(function(q,k){setTimeout(function(){note(900+(k%2)*220,.1,.04)},q*1000)})}
 function worldStep(dt,now){var z=where(st.x,st.z),k=Math.min(1,dt*1.6),q,d;if(z!==mood.z)enter(z);z=mood.z;
- scene.background.lerp(C1.set(z.sky),k);scene.fog.color.lerp(C1.set(z.fog),k);sun.color.lerp(C1.set(z.sun),k);hemi.color.lerp(C1.set(z.hemi),k);hemi.groundColor.lerp(C1.set(z.low),k);sun.intensity+=((z.id==="grove"?1.1:1.9)-sun.intensity)*k;hemi.intensity+=((z.id==="snow"?1.45:1.75)-hemi.intensity)*k;mood.fv+=(z.fv-mood.fv)*k;fallM[0].color.lerp(C1.set(z.fall[0]),k);fallM[1].color.lerp(C1.set(z.fall[1]),k);
+ scene.background.lerp(C1.set(z.sky),k);scene.fog.color.lerp(C1.set(z.fog),k);sun.color.lerp(C1.set(z.sun),k);hemi.color.lerp(C1.set(z.hemi),k);hemi.groundColor.lerp(C1.set(z.low),k);sun.intensity+=((z.id==="grove"?1.1:1.9)*realSun[0]-sun.intensity)*k;hemi.intensity+=((z.id==="snow"?1.45:1.75)*realSun[1]-hemi.intensity)*k;mood.fv+=(z.fv-mood.fv)*k;fallM[0].color.lerp(C1.set(z.fall[0]),k);fallM[1].color.lerp(C1.set(z.fall[1]),k);
  fallM.forEach(function(m){m.emissive.lerp(C1.set(z.id==="grove"?"#6fd8c8":"#000000"),k)});
  farG.position.set(st.x,0,st.z);farM.color.lerp(C1.set({meadow:"#ffffff",pond:"#a8ffe8",snow:"#dbe8ff",grove:"#7a6bd0",orchard:"#ffd08a"}[z.id]||z.fog),k);farG.visible=z!==room;
  ZONES.forEach(function(q){ZG[q.id].visible=z!==room&&q.id==="meadow"||Math.hypot(q.x-cam.position.x,q.z-cam.position.z)<48});

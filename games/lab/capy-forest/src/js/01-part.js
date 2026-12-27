@@ -77,6 +77,7 @@ cam=new THREE.PerspectiveCamera(45,1,.1,100);
 var hemi=new THREE.HemisphereLight("#e8f1ff","#c79fc0",1.75);scene.add(hemi);
 var sun=new THREE.DirectionalLight("#ffdfb8",1.9);sun.position.set(6,9,4);scene.add(sun,sun.target);
 sun.castShadow=true;sun.shadow.mapSize.set(1024,1024);var sc=sun.shadow.camera;sc.left=sc.bottom=-10;sc.right=sc.top=10;sc.near=1;sc.far=34;sc.updateProjectionMatrix();sun.shadow.bias=-.0006;sun.shadow.normalBias=.03;sun.shadow.radius=4;
+var REAL=/[?&]look=real/.test(location.search),realSun=[1,1];
 var MC={};function mat(c,o){var k=c+(o||1);return MC[k]||(MC[k]=new THREE.MeshLambertMaterial({color:c,transparent:!!o,opacity:o||1}))}
 var G={s:new THREE.SphereGeometry(1,20,14),c:new THREE.CylinderGeometry(1,1,1,16),b:new THREE.BoxGeometry(1,1,1),n:new THREE.ConeGeometry(1,1,16),t:new THREE.TorusGeometry(1,.09,8,28),thin:new THREE.TorusGeometry(1,.035,8,32)};
 function M(geo,color,p,x,y,z,sx,sy,sz,op){var m=new THREE.Mesh(G[geo],mat(color,op));m.position.set(x,y,z);m.scale.set(sx,sy===undefined?sx:sy,sz===undefined?sx:sz);(p||scene).add(m);return m}
