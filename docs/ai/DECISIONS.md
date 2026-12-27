@@ -16,6 +16,14 @@ Add a dated line under the right game when the user decides something. Do not fi
 - Default read-aloud voice for all games: the Dino World voices.
 - Creative games (Doodle Studio, Song Blocks, Idea Studio) save the kids' creations (autosave about every minute and on leaving; kid names each piece; date added) to the iPad's Photos.
 
+## BabalyNotes (Nora: `games/babalynotes-nora/`, Lucas: `games/babalynotes-lucas/`)
+- 2026-12-27: one game per child, each only in that child's profile, straight to the profiles (not Tester first).
+- 2026-12-27: lessons stay encrypted with a password; no readable lesson text in this repo.
+- 2026-12-27: $1 for each question right the first time, nothing if the first answer was wrong; second try gives points only.
+- 2026-12-27: do not show the same questions over and over.
+- 2026-12-27: speaking: the child records, then an adult listens and gives the points (next update).
+- Manga look; the same six stages for both children with different content.
+
 ## Wand Academy (Nora: `games/lab/wand-art/`, Lucas: `games/lucas-wand/`)
 - Nora writes cursive to cast spells; story in English, cursive only, no word practiced twice, defensive magic, at least 5 practices per session, no break screen. Art = storybook watercolor plus cozy pixel; JRPG dialogue with expressive characters; deeper, book-like story. Teach joining letters step by step (she cannot join yet).
 - Lucas's copy is print writing and spelling, starring Lucas with a mix of boy and girl friends.

@@ -78,3 +78,5 @@ If a game is claimed by another AI today, do something else or ask the user. Two
 - Voice Blaster v2.6: parent to check on the iPhone that the cannon sounds are fun, that the round cannon button is easy to reach, and that the poop and sock cannons are welcome.
 - Dino Zhuyin Eggs v2.0: check on a real iPhone (touch in the new games, story voice timing); nobody has listened to the new recordings (Audio-CMN words, joined words) for accent or mistakes.
 - Spell Battle v5.35 / TV Party v4.18: check on the real MacBook + TV which camera size shows in the corner and that knees are still visible. If it says 640x480, read the reason in the Spell Battle test report ("Mode:" line).
+
+- BabalyNotes v1.0 (Claude is working on it): recording in the speaking stage is next. Real iPad touch, voice and Home Screen use pending.

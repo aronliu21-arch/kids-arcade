@@ -1,0 +1,150 @@
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;height:100%;overflow:hidden;background:#111;color:#111;font-family:Bangers,"Noto Sans TC",sans-serif;touch-action:manipulation;user-select:none;-webkit-user-select:none}
+button{font:inherit;color:inherit;cursor:pointer;margin:0;padding:0;touch-action:manipulation}
+button:focus-visible{outline:4px solid #4dabf7;outline-offset:3px}
+p,h1,h2{margin:0}
+#stage{position:absolute;left:0;top:0;width:1180px;height:820px;overflow:hidden;transform-origin:0 0}
+.abs,.scene,.top,.ask,.act,.fb,.modal{position:absolute}
+.scene{inset:0}
+.zh{white-space:nowrap}
+.top{display:flex;align-items:center;gap:14px;z-index:3}
+.top .back{height:56px;padding:0 20px;font-size:21px;white-space:nowrap}
+.top .t{font-size:25px;line-height:1.2;white-space:nowrap}.top .t small{font-size:19px;margin-left:8px}
+.ask,.act,.fb{z-index:2}
+.ask .ln{display:inline-block;white-space:nowrap}
+.en{font-size:20px;line-height:1.3}
+.blank{display:inline-flex;align-items:center;justify-content:center;vertical-align:middle;min-width:6.2em;height:1.25em;margin:0 .15em;border:4px dashed currentColor;border-radius:8px}
+.blank.one{min-width:1.7em}.blank.full{border-style:solid}
+.opts{display:flex;gap:20px;width:100%;height:100%}
+.opt{flex:1;font-size:42px;line-height:1;white-space:nowrap;transition:transform .15s,opacity .2s}
+.opt.no{opacity:.38;text-decoration:line-through}
+.cues{display:grid;grid-template-columns:1fr 1fr;gap:16px;width:100%;height:100%}
+.cue{display:flex;flex-direction:column;align-items:flex-start;justify-content:center;gap:4px;padding:6px 20px;text-align:left;position:relative}
+.cue .zc{font-size:28px;line-height:1.25;white-space:nowrap}.cue .en{font-size:18px}
+.cue svg{position:absolute;right:12px;top:12px;width:34px;height:34px;opacity:0}.cue.on svg{opacity:1}
+.btn{min-height:58px;padding:0 24px;font-size:23px;display:inline-flex;align-items:center;justify-content:center;gap:10px;white-space:nowrap}
+.btns{display:flex;gap:14px;flex-wrap:wrap;margin-top:16px}
+.fb{display:flex;align-items:center;justify-content:space-between;gap:18px;padding:0 22px}
+.fb .m{font-size:27px;line-height:1.25}.fb .m .en{display:block;font-size:19px}
+.stars{display:flex;gap:10px}.stars button{width:62px;height:62px;border:0;background:none}
+.ttl{font-size:42px;line-height:1.35}
+.big{font-size:104px;line-height:1.1}
+.pad{width:100%;height:100%;display:block;touch-action:none}
+.modal{inset:0;display:flex;align-items:center;justify-content:center;background:rgba(10,12,20,.62);z-index:9}
+.card{width:700px;padding:38px 44px;text-align:center;display:flex;flex-direction:column;gap:16px;align-items:center}
+.card .h{font-size:46px;line-height:1.25}.card .p{font-size:24px;line-height:1.45;text-wrap:balance}
+.card .btns{justify-content:center}
+.timer{font-variant-numeric:tabular-nums;font-size:30px;font-weight:700;min-width:3em;text-align:center}
+@keyframes shake{25%{transform:translateX(-9px)}75%{transform:translateX(9px)}}
+@keyframes pop{0%{transform:scale(.7);opacity:0}70%{transform:scale(1.05)}}
+@keyframes bob{50%{transform:translateY(-12px)}}
+.shake{animation:shake .14s 3}.pop{animation:pop .28s}.bob{animation:bob 2.6s ease-in-out infinite}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+
+/* ---------- B manga ---------- */
+.B{font-family:Bangers,'Noto Sans TC',sans-serif;letter-spacing:.03em;color:#111;background:#fff}
+.B .zh{font-family:'OFP Patch 2','Bpmf Huninn',sans-serif;letter-spacing:0}.B .k{font-family:'Noto Sans TC',sans-serif;font-weight:900;letter-spacing:0}
+.B .en{font-size:22px}
+.B .top{left:36px;top:36px}.B .top .back{background:#fff;border:5px solid #111}.B .top .t{background:#111;color:#fff;padding:11px 18px}
+.B .opt,.B .cue,.B .btn{border:5px solid #111;background:#fff;box-shadow:7px 7px 0 #111}
+.B .opt:nth-child(2){transform:rotate(1deg)}.B .opt:nth-child(odd){transform:rotate(-1deg)}
+.B .btn.go,.B .opt.ok,.B .cue.on{background:#ffd400}
+.B .fb{background:#111;color:#fff}.B .fb .btn{box-shadow:none;color:#111}
+.B .card{background:#fff;border:7px solid #111;box-shadow:14px 14px 0 #ffd400;transform:rotate(-1deg)}
+.B.read .ask{left:560px;top:96px;width:520px;height:270px;font-size:33px;line-height:1.55;text-align:center;display:flex;flex-direction:column;align-items:center;justify-content:center}
+.B .blank{background:#ffd400}
+.B.read .act{left:36px;top:532px;width:1100px;height:120px}
+.B.read .fb{left:36px;top:696px;width:1108px;height:96px}
+.B.write .ask{left:56px;top:130px;width:420px;height:400px}
+.B.write .act{left:610px;top:44px;width:500px;height:500px;background:#fff;border:6px solid #111}
+.B.write .fb{left:36px;top:696px;width:1108px;height:96px}
+.B.speak .ask{left:566px;top:66px;width:510px;height:310px;text-align:center;display:flex;flex-direction:column;align-items:center;justify-content:center}
+.B.speak .act{left:36px;top:494px;width:1098px;height:190px}
+.B.speak .cue{padding:2px 20px}
+.B.speak .fb{left:36px;top:712px;width:1108px;height:88px}
+.B.speak .btns{justify-content:center}
+
+
+/* ---------- full game ---------- */
+.B .hud{position:absolute;right:36px;top:36px;z-index:3;display:flex;gap:10px;align-items:center}
+.pips{display:flex;gap:7px}.pips i{width:20px;height:20px;border:4px solid #111;background:#fff;transform:rotate(45deg)}.pips i.y{background:#ffd400}.pips i.n{background:#111}
+.pipbox{background:#fff;border:5px solid #111;height:56px;display:flex;align-items:center;padding:0 18px}
+.home .cnt{position:absolute;background:#ffd400;color:#111;border:4px solid #111;font-size:21px;line-height:1;padding:5px 9px 2px}
+.ver{position:absolute;left:28px;bottom:24px;font-size:24px;background:#111;color:#fff;padding:6px 12px 3px;z-index:4}
+.B.train .ask{left:56px;top:120px;width:1070px;height:300px}
+.B.train .act{left:36px;top:516px;width:1100px;height:140px}
+.B.train .fb,.B.lab .fb,.B.say .fb{left:36px;top:696px;width:1108px;height:96px}
+.track{position:absolute;left:0;right:0;bottom:26px;display:flex;align-items:flex-end;gap:10px}
+.car{position:relative;border:6px solid #111;background:#fff;height:104px;flex:1 1 auto;padding:0 12px;display:flex;align-items:center;justify-content:center;font-size:36px;white-space:nowrap}
+.car::before,.car::after{content:"";position:absolute;bottom:-24px;width:30px;height:30px;border-radius:50%;background:#fff;border:7px solid #111}
+.car::before{left:18px}.car::after{right:18px}
+.car.empty{border-style:dashed;color:#767676}.car.ok{background:#ffd400}
+.cargo{display:flex;gap:20px;width:100%;height:100%;justify-content:center}
+.cargo .opt{flex:0 1 auto;padding:0 26px;font-size:38px;height:112px}.cargo .opt.used{visibility:hidden}
+.B.lab .exp{position:absolute;left:566px;top:46px;width:560px;height:400px;background:#fff;border:6px solid #111;z-index:2}
+.B.lab .ask{left:60px;top:128px;width:480px;height:270px;font-size:34px;line-height:1.5;display:flex;flex-direction:column;justify-content:center;gap:10px}
+.B.lab .act{left:36px;top:532px;width:1100px;height:120px}
+.B.lab .why{display:flex;align-items:center;justify-content:center;height:100%;border:5px solid #111;background:#fff;font-size:33px;padding:0 20px}
+.B.say .ask{left:560px;top:96px;width:520px;height:270px;text-align:center;display:flex;flex-direction:column;align-items:center;justify-content:center}
+.B.say .act{left:36px;top:532px;width:1100px;height:120px}
+.B .btn{min-height:60px}
+.hp{display:flex;gap:6px}.hp i{width:40px;height:22px;border:4px solid #111;background:#ffd400}.hp i.x{background:#fff}
+.hit{animation:hit .5s}
+@keyframes hit{20%{transform:translate(-16px,6px) rotate(-5deg)}50%{transform:translate(14px,-6px) rotate(4deg)}}
+@keyframes zoom{from{transform:scale(1.12);opacity:0}}
+.zoom{animation:zoom .35s}
+@keyframes go{to{transform:translateX(1300px)}}.track.go{animation:go 1.3s .5s ease-in forwards}
+.credit{position:absolute;right:28px;bottom:26px;font:500 14px/1.3 system-ui,sans-serif;letter-spacing:0;background:#fff;padding:4px 8px;z-index:4;color:#111}
+.blank.two{min-width:3.4em}.B .btn{min-height:64px}.B .top .back{height:62px}.B .top .t{padding:14px 18px}
+
+.gap{white-space:normal;font-size:34px;line-height:1.6;text-align:center;text-wrap:balance;line-break:strict}
+.gap.long{font-size:31px;line-height:1.55}
+.zh.small{font-size:24px}
+.fb .m .zh{white-space:normal}
+
+/* ---------- parent report: normal page text, sized for a phone as well as the iPad ---------- */
+[hidden]{display:none!important}
+#report{position:fixed;inset:0;z-index:20;background:#fff;color:#111;font:400 15px/1.35 system-ui,-apple-system,sans-serif;display:flex;flex-direction:column;gap:12px;padding:calc(12px + env(safe-area-inset-top)) calc(16px + env(safe-area-inset-right)) calc(10px + env(safe-area-inset-bottom)) calc(16px + env(safe-area-inset-left));overflow:hidden}
+#report header{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+#report h1{font:400 32px/1 Bangers;letter-spacing:.03em;background:#ffd400;border:4px solid #111;padding:8px 12px 3px;margin-right:auto}
+#report button{min-height:48px;padding:0 16px;border:3px solid #111;background:#fff;font-weight:700;font-size:16px}
+#report button[aria-pressed=true]{background:#111;color:#fff}#report button:disabled{opacity:.3}
+#report .kids,#report nav{display:flex}#report .kids button+button,#report nav button+button{border-left:0}
+#report nav button{flex:1;padding:0 4px}#report .kids button{flex:1}
+#report .body{flex:1;min-height:0;display:flex}#report section{flex:1;min-width:0;display:flex;flex-direction:column;min-height:0}
+#report h2{font-size:20px;line-height:1.2;margin-bottom:8px}#report h2 em{font-style:normal;font-weight:400;font-size:15px;color:#555;margin-left:4px}
+#report small,#report .note,#report footer{font-size:13px;color:#444}#report .note{margin-top:8px}
+.sk{display:grid;grid-template-columns:1fr auto;column-gap:10px;row-gap:3px;padding:6px 0;border-top:2px solid #111}.sk b,.sk .v{font-size:16px}.sk .v{font-weight:700;font-variant-numeric:tabular-nums}.sk small{grid-column:1/-1}
+.bar{grid-column:1/-1;height:12px;border:2px solid #111;background:#fff;display:block}.bar i{display:block;height:100%;background:#ffd400}
+#report ul{list-style:none;margin:0;padding:0;flex:1;min-height:0}
+#report li{height:74px;border-top:2px solid #111;display:grid;grid-template-columns:minmax(0,1fr) auto;column-gap:12px;align-content:center}
+#report li .zh{font:400 27px/1.25 'OFP Patch 2','Bpmf Huninn',sans-serif}#report li .zh.long{font-size:17px;line-height:1.3;white-space:normal}
+#report li .e{grid-row:2;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#report li .tag{grid-column:2;grid-row:1/3;align-self:center;text-align:right;font-size:13px}#report li .tag b{font-size:16px}
+#report li.none{display:block;padding-top:12px;height:auto}
+.pg span{white-space:nowrap}.pg{display:flex;align-items:center;gap:12px;min-height:48px}
+.days{flex:1;min-height:110px;max-height:420px;display:flex;gap:4px;margin-top:10px}
+.days div{flex:1;min-width:0;display:flex;flex-direction:column;justify-content:flex-end;align-items:center;text-align:center}
+.days div>i{width:100%;max-width:24px;background:#ffd400;border:2px solid #111;border-bottom:0;border-radius:4px 4px 0 0;flex:0 1 auto}
+.days div>i[style="height:0%"]{border:0}.days span{font-size:13px;font-weight:700}.days small{width:100%;border-top:2px solid #111;padding-top:3px;flex:none;font-size:12px!important;line-height:1.25}.days small.now{background:#111;color:#fff!important}
+#report.wide{padding:22px 30px 16px;gap:18px}#report.wide .body{gap:34px}#report.wide header{gap:16px}#report.wide .kids button{min-width:120px}
+#report.low{gap:6px;padding-top:calc(6px + env(safe-area-inset-top));padding-bottom:4px}#report.low header{flex-wrap:nowrap}#report.low h1{font-size:22px}#report.low h2{font-size:16px;margin-bottom:3px}
+#report.low nav button{min-height:44px}#report.low nav{position:static}#report.low .sks{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));column-gap:18px}#report.low .note{margin-top:0;font-size:12px}#report.low .sk{padding:2px 0;row-gap:1px}#report.low .bar{height:9px}
+#report.low ul{display:grid;grid-template-columns:1fr 1fr;column-gap:18px;align-content:start}#report.low li{height:52px;overflow:hidden}#report.low li .zh{font-size:20px}#report.low li .zh.long{font-size:14px;line-height:1.2}
+#report.low .days{min-height:80px;margin-top:0}#report.low .pg{min-height:44px}#report.low .pg button{min-height:44px}
+#report.low footer{font-size:12px}
+@media(max-width:600px){#report:not(.low) .kids{order:3;width:100%}}
+#reportTap{position:fixed;z-index:10;left:24px;right:24px;bottom:calc(28px + env(safe-area-inset-bottom));height:60px;border:5px solid #111;background:#ffd400;color:#111;font:400 26px/1 Bangers;letter-spacing:.03em;outline:3px solid #fff}
+@media(orientation:landscape){#reportTap{left:auto;right:8px;bottom:12px;width:100px;height:76px;font-size:22px}}
+@media(max-width:599px),(max-height:599px){.who [data-goal=report]{display:none}}
+
+/* ---------- password screen ---------- */
+#lock{position:fixed;inset:0;z-index:30;background:#ffd400;display:flex;align-items:center;justify-content:center;gap:clamp(10px,4vw,56px);padding:calc(12px + env(safe-area-inset-top)) 20px calc(36px + env(safe-area-inset-bottom));overflow:hidden}
+#lock img{height:min(68vh,560px);max-width:44vw;object-fit:contain;flex:0 1 auto;min-width:0}
+#lock form{display:flex;flex-direction:column;gap:12px;width:min(440px,100%);flex:0 1 440px;min-width:0;font:600 16px/1.4 system-ui,sans-serif}
+#lock h1{font:400 clamp(28px,4.4vw,52px)/1 Bangers,sans-serif;background:#111;color:#fff;padding:12px 18px 5px;align-self:flex-start;transform:rotate(-2deg)}
+#lock input,#lock button{min-height:54px;border:4px solid #111;font:700 20px/1 system-ui,sans-serif;padding:0 14px;width:100%;border-radius:0;background:#fff;color:#111;user-select:text;-webkit-user-select:text}
+#lock button{background:#111;color:#fff}#lock button:disabled{opacity:.6}#lockMsg{min-height:2.8em}
+@media(orientation:portrait) and (max-width:700px){#lock{flex-direction:column}#lock img{height:32vh;max-width:80vw}#lock form{flex:0 0 auto}}
+@media(max-height:480px){#lock form{gap:6px}#lock input,#lock button{min-height:48px}#lockMsg{min-height:1.4em;font-size:14px}#lock h1{font-size:28px}}
+.cash{align-self:center;background:#ffd400;color:#111;font-size:34px;line-height:1;padding:10px 14px 4px;transform:rotate(-4deg)}

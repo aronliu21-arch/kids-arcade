@@ -229,6 +229,8 @@ footer{text-align:center;color:var(--muted);font-weight:700;font-size:.9rem;padd
 // To add a game: add one line to the END of this list (newest last). The menu shows newest first,
 // inside Uncategorized until added to MENU. kids = whose page it appears on.
 const GAMES = [
+  {zh:[["複","ㄈㄨˋ"],["習","ㄒㄧˊ"],["筆","ㄅㄧˇ"],["記","ㄐㄧˋ"]], en:"Nora’s BabalyNotes", url:"games/babalynotes-nora/", release:"1.0", kids:["nora"], color:"#7048e8", icon:"notes"},
+  {zh:[["複","ㄈㄨˋ"],["習","ㄒㄧˊ"],["筆","ㄅㄧˇ"],["記","ㄐㄧˋ"]], en:"Lucas’s BabalyNotes", url:"games/babalynotes-lucas/", release:"1.0", kids:["lucas"], color:"#f76707", icon:"notes"},
   {zh:[["聲","ㄕㄥ"],["音","ㄧㄣ"],["大","ㄉㄚˋ"],["砲","ㄆㄠˋ"]], en:"Voice Blaster", url:"games/lab/voice-blaster/", release:"2.6", kids:["tester"], color:"#e8590c", icon:"lab"},
   {zh:[["魔","ㄇㄛˊ"],["法","ㄈㄚˇ"],["小","ㄒㄧㄠˇ"],["鎮","ㄓㄣˋ"]], en:"Nora’s Magic Town", url:"games/lab/magic-town/", release:"1.10", kids:["nora","tester"], color:"#7048e8", icon:"lab"},
   {zh:[["水","ㄕㄨㄟˇ"],["豚","ㄊㄨㄣˊ"],["森","ㄙㄣ"],["林","ㄌㄧㄣˊ"]], en:"Capybara Blossom Forest", url:"games/lab/capy-forest/", release:"1.22", kids:["nora","lucas","tester"], color:"#d6498f", icon:"lab"},
@@ -280,6 +282,7 @@ const GAMES = [
 const NAMES = {nora:"Nora", lucas:"Lucas", milo:"Milo", tester:"Tester"};
 const S = 'stroke="#1b1f3b" stroke-width="3.5" stroke-linejoin="round" stroke-linecap="round"';
 const ICONS = {
+  notes:`<svg viewBox="0 0 64 64"><rect x="12" y="6" width="44" height="52" rx="4" fill="#ffd400" ${S}/><path d="M20 6v52M8 16h9M8 28h9M8 40h9M8 50h9" fill="none" ${S}/><rect x="26" y="15" width="23" height="14" fill="#fff" ${S}/><path d="M27 39h21M27 48h14" ${S}/></svg>`,
   piano:`<svg viewBox="0 0 64 64"><rect x="4" y="10" width="56" height="46" rx="7" fill="#f3e8ff" ${S}/><rect x="8" y="19" width="48" height="32" rx="3" fill="#fff" ${S}/><path d="M16 19v32M24 19v32M32 19v32M40 19v32M48 19v32" stroke="#35283d" stroke-width="1.5"/><path d="M13 19h6v19h-6zM21 19h6v19h-6zM37 19h6v19h-6zM45 19h6v19h-6z" fill="#35283d"/><path d="M12 15h8" stroke="#b89ce8" stroke-width="2" stroke-linecap="round"/></svg>`,
   car:`<svg viewBox="0 0 64 64"><rect x="8" y="26" width="48" height="14" rx="5" fill="#1c7ed6" ${S}/><path d="M18 26l8-10h14l8 10z" fill="#fff" ${S}/><path d="M12 33h40" stroke="#ffd43b" stroke-width="3"/><circle cx="18" cy="44" r="7" fill="#212529" ${S}/><circle cx="46" cy="44" r="7" fill="#212529" ${S}/><circle cx="18" cy="44" r="2.5" fill="#4dabf7"/><circle cx="46" cy="44" r="2.5" fill="#4dabf7"/></svg>`,
   cards:`<svg viewBox="0 0 64 64"><rect x="10" y="12" width="28" height="40" rx="4" transform="rotate(-12 24 32)" fill="#4dabf7" ${S}/><rect x="24" y="10" width="28" height="40" rx="4" transform="rotate(10 38 30)" fill="#ffd43b" ${S}/><path d="M40 20l3 7 7 1-5 5 1 7-6-3-6 3 1-7-5-5 7-1z" fill="#f76707" ${S}/></svg>`,
@@ -452,13 +455,13 @@ document.addEventListener("visibilitychange", () => { const k = location.hash.sl
 const MENU = {
   nora: [
     ["遊戲開發 Game Development", ["games/lab/capy-forest/", "games/lab/magic-town/"]],
-    ["練習變大師 Student to Master", ["games/lab/kangaroo-nora/", "games/magic-academy/", "games/question-beasts/", "games/spelling-bees/", "games/calendar-quest/", "games/times-tables/", "https://aronliu21-arch.github.io/math-quest/", "games/zhuyin/"]],
+    ["練習變大師 Student to Master", ["games/babalynotes-nora/", "games/lab/kangaroo-nora/", "games/magic-academy/", "games/question-beasts/", "games/spelling-bees/", "games/calendar-quest/", "games/times-tables/", "https://aronliu21-arch.github.io/math-quest/", "games/zhuyin/"]],
     ["爸爸的遊戲", ["games/card-pack/", "games/lab/piano/", "games/lab/story-maker/", "games/lab/lumi-chatgpt/", "games/lab/wand-art/", "games/runway-sketch/", "https://aronliu21-arch.github.io/drawing-game-/", "games/card-quest/"]],
     ["Uncategorized", ["games/dragon-heart/", "games/pitch-smarts/", "games/family-zoo/"]],
   ],
   lucas: [
     ["遊戲開發 Game Development", ["games/lab/capy-forest/"]],
-    ["練習變大師 Student to Master", ["games/lab/kangaroo-lucas/", "games/question-beasts/", "games/calendar-quest/", "games/sports-stars/", "games/zhuyin/", "games/spelling-bees/"]],
+    ["練習變大師 Student to Master", ["games/babalynotes-lucas/", "games/lab/kangaroo-lucas/", "games/question-beasts/", "games/calendar-quest/", "games/sports-stars/", "games/zhuyin/", "games/spelling-bees/"]],
     ["爸爸的遊戲", ["games/card-pack/", "games/lab/piano/", "games/lab/story-maker/", "games/lucas-wand/", "games/runway-lucas/", "https://aronliu21-arch.github.io/drawing-game-/", "games/lab/lumi-chatgpt/", "games/card-quest/"]],
     ["Uncategorized", ["games/dragon-heart/", "https://aronliu21-arch.github.io/math-quest/", "games/pitch-smarts/"]],
   ],
@@ -555,7 +558,7 @@ setTimeout(check,1500);})();
 </html>
 
 <!-- version badge: bump data-v on every update -->
-<div id="kaVer" data-v="2.16" data-d="2026-12-26" style="position:fixed;left:8px;bottom:6px;z-index:2147483000;pointer-events:none;font:700 11px/1.2 system-ui,sans-serif;color:#000;opacity:.7;background:#fffc;padding:3px 8px;font-size:12px;border-radius:999px">v2.16 · 2026-12-26</div>
+<div id="kaVer" data-v="2.17" data-d="2026-12-27" style="position:fixed;left:8px;bottom:6px;z-index:2147483000;pointer-events:none;font:700 11px/1.2 system-ui,sans-serif;color:#000;opacity:.7;background:#fffc;padding:3px 8px;font-size:12px;border-radius:999px">v2.17 · 2026-12-27</div>
 <!-- update check: the Home Screen app has no reload button, so look for a newer menu and offer it -->
 <button id="kaRefresh" type="button" aria-label="Check for updates" style="position:fixed;right:10px;bottom:8px;z-index:2147483000;width:44px;height:44px;border-radius:50%;border:2px solid #1b1f3b;background:#fff;color:#1b1f3b;font-size:22px;line-height:1;box-shadow:0 2px 0 #1b1f3b;cursor:pointer">↻</button>
 <div id="kaNew" hidden style="position:fixed;left:50%;transform:translateX(-50%);bottom:12px;z-index:2147483001;background:#2b8a3e;color:#fff;font:800 15px/1.3 system-ui,sans-serif;padding:12px 18px;border-radius:999px;box-shadow:0 4px 0 #1b1f3b;cursor:pointer">新版本!點這裡更新 · New version — tap to update</div>
