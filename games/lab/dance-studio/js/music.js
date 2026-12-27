@@ -27,14 +27,18 @@
   Y.open = async function (box, song) {
     Y.close(); Y.ready = false; Y.fail = ""; samples = []; await api(); box.innerHTML = "<div></div>";
     return new Promise(function (ok, no) { var t = setTimeout(function () { Y.fail = "slow"; no(new Error("slow")); }, 12000);
-      pl = Y.player = new YT.Player(box.firstChild, { width: "100%", height: "100%", videoId: song.yt, playerVars: { playsinline: 1, rel: 0, controls: 1, origin: location.origin }, events: { onReady: function () { clearTimeout(t); Y.ready = true; ok(); }, onStateChange: function (e) { Y.state = e.data; }, onError: function (e) { clearTimeout(t); Y.fail = "video " + e.data; no(new Error(Y.fail)); if (Y.onfail) Y.onfail(); } } }); });
+      pl = Y.player = new YT.Player(box.firstChild, { width: "100%", height: "100%", videoId: song.yt, playerVars: { playsinline: 1, rel: 0, controls: 1, origin: location.origin }, events: { onReady: function () { clearTimeout(t); Y.ready = true; ok(); }, onStateChange: function (e) { Y.state = e.data; if (e.data === 1 && Y.want) { try { pl.setPlaybackRate(Y.want); } catch (x) { } Y.want = 0; } }, onError: function (e) { clearTimeout(t); Y.fail = "video " + e.data; no(new Error(Y.fail)); if (Y.onfail) Y.onfail(); } } }); });
   };
-  Y.play = function (sec) { samples = []; Y.off = null; pl.seekTo(Math.max(0, sec), true); pl.playVideo(); };
+  /* rate: 1 = song speed; YouTube also offers .75 for slow practice. The player's own rate is read back in tick, so an unsupported rate just plays at song speed. */
+  Y.rate = 1; Y.play = function (sec, rate, vol) { samples = []; Y.off = null; Y.began = false; Y.live = false; Y.want = rate || 1; try { pl.setPlaybackRate(rate || 1); pl.setVolume(vol || 100); } catch (e) { } pl.seekTo(Math.max(0, sec), true); pl.playVideo(); };
   Y.pause = function () { try { pl.pauseVideo(); } catch (e) { } };
   Y.close = function () { try { if (pl) pl.destroy(); } catch (e) { } pl = Y.player = null; Y.state = -1; Y.onfail = null; };
   /* The player reports its time in steps, always a little old: the smallest (now - time) of the last second is the true one. */
-  Y.tick = function () { if (!pl || !pl.getCurrentTime) return; if (Y.state !== 1) { samples = []; Y.live = false; return; } var n = performance.now(), v = pl.getCurrentTime(); if (Y._v === v) { return; } Y._v = v; samples.push([n, n - v * 1000]); while (samples.length > 1 && n - samples[0][0] > 1500) samples.shift(); var m = Math.min.apply(0, samples.map(function (s) { return s[1]; })); Y.off = Y.off == null || Math.abs(m - Y.off) > 180 ? m : Y.off + (m - Y.off) * .15; Y.live = samples.length > 1; };
-  Y.clock = function (song, phase) { var spb = 60 / song.bpm, s0 = song.start + phase; return { spb: spb, beatAt: function (n) { return Y.off == null ? -99 : ((n - Y.off) / 1000 - s0) / spb; }, timeOf: function (b) { return Y.off == null ? Infinity : Y.off + (s0 + b * spb) * 1000; } }; };
+  Y.tick = function () { if (!pl || !pl.getCurrentTime) return; var n = performance.now(), gap = n - (Y._n || n), rt = pl.getPlaybackRate && pl.getPlaybackRate() || 1; Y._n = n;
+    if (Y.state !== 1) { samples = []; Y.live = false; if (Y.off != null && Y.state !== 0) Y.off += gap; return; } /* paused or loading: the dance waits too */
+    if (rt !== Y.rate) { Y.rate = rt; samples = []; Y.off = null; } var v = pl.getCurrentTime(); Y.began = true; if (Y._v === v) { return; } Y._v = v; samples.push([n, n - v * 1000 / rt]); while (samples.length > 1 && n - samples[0][0] > 1500) samples.shift(); var m = Math.min.apply(0, samples.map(function (s) { return s[1]; })); Y.off = Y.off == null || Math.abs(m - Y.off) > 180 ? m : Y.off + (m - Y.off) * .15; Y.live = samples.length > 1; };
+  /* from = the beat of the show where this dance starts */
+  Y.clock = function (song, phase, from) { var spb = 60 / song.bpm, s0 = song.start + phase + (from || 0) * spb; return { get spb() { return spb / Y.rate; }, beatAt: function (n) { return Y.off == null ? -99 : ((n - Y.off) / 1000 * Y.rate - s0) / spb; }, timeOf: function (b) { return Y.off == null ? Infinity : Y.off + (s0 + b * spb) * 1000 / Y.rate; } }; };
   /* taps: video seconds of each tap -> phase shift in seconds that puts beat 1 on the tapped beat grid */
   Y.phase = function (song, taps) { var spb = 60 / song.bpm, x = 0, y = 0; taps.forEach(function (t) { var a = (t - song.start) / spb * 2 * Math.PI; x += Math.cos(a); y += Math.sin(a); }); return { phase: Math.atan2(y, x) / 2 / Math.PI * spb, sure: Math.hypot(x, y) / taps.length }; };
 })();

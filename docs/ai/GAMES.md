@@ -16,7 +16,7 @@ Regenerate with `python3 tools/gen-game-registry.py`. Profiles: nora, lucas, mil
 | Capybara Blossom Forest | `games/lab/capy-forest/` | nora, lucas, tester | v1.22 (2026-12-26) | src/ + build.py (edit src/, then rebuild) |
 | Dino Adventure | `games/lab/character-forest/` | tester | v2.4 (2026-12-20) | single file |
 | Christmas Family Party | `games/lab/christmas-family-party/` | tester | - | single file |
-| Nora's Dance Studio | `games/lab/dance-studio/` | tester | v1.0 (2026-12-26) | single file |
+| Nora's Dance Studio | `games/lab/dance-studio/` | tester | v1.1 (2026-12-26) | single file |
 | Captain Capybara | `games/lab/detective-reader/` | tester | v6.0 (2026-12-09) | single file |
 | Dino Chinese | `games/lab/dino-chinese/` | tester | v1.1 (2026-12-03) | single file |
 | Milo's Dino World | `games/lab/dino-world/` | milo | v2.4 (2026-11-30) | src/ + build.py (edit src/, then rebuild) |

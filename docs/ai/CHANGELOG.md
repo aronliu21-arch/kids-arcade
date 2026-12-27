@@ -3,6 +3,13 @@
 Format: `YYYY-MM-DD | AI | game (folder) | version | what changed | tested how`
 Entries before 2026-12-08 are a rough reconstruction from Claude chat summaries; the current versions are in GAMES.md and the exact history is in `git log`.
 
+## 2026-12-26 · Nora's Dance Studio v1.1 · Claude
+- Lessons are now parts of 2 or 3 moves: learn each move, then dance just those moves to the real song (YouTube at 0.75x, then full speed) before the next part. Each part dances to its own spot in the song.
+- All together also uses the real song at 0.75x, and the coach now calls the moves out, as she promised. The beat tap moved to the first lesson of each song.
+- Pausing or a loading video now holds the dance, and if the video fails or does not start within a minute the lesson goes on with studio music.
+- Stars from single-move lessons in v1.0 no longer count; steps are now parts, all together and Showtime.
+- Tested headless with simulated dancers and a stand-in YouTube player (parts, paused, blocked and never-starting video) and layouts at five sizes. Not tested: the real YouTube player, sound, a real child or TV.
+
 ## 2026-12-26 · Nora's Dance Studio v1.0 (new, Tester) · Arcade menu v2.16 · Claude
 - New camera dance game in games/lab/dance-studio/: a 3D coach teaches 15 moves for Lush Life, APT. and Shivers, and the webcam checks each pose. Per song: move lessons, all together, then Showtime with the YouTube video.
 - One pose table (js/data.js) drives both the coach and the camera check. The picture delay to the TV is learned while dancing.

@@ -22,11 +22,12 @@
   function show(s) { token++; scr = s; body.dataset.scr = s; body.className = (/start|home|song|result/.test(s) ? "menu" : "play"); run = null; Beat.stop(); Tube.close(); $("tube").innerHTML = ""; KAVoice.stop(); Coach.shut(); ["say", "big", "warn", "hint", "cards", "score", "title", "panel"].forEach(function (i) { html(i, ""); }); dwell = { el: null, t: 0, hold: now() + 1100 }; happy = 0; var t = document.querySelector(".tap"); if (t) t.remove(); }
   function theme(s) { document.documentElement.style.setProperty("--c", s ? s.color : "#7048e8"); }
   function key(s, i) { return s.id + "." + i; }
-  function steps(s) { return s.moves.concat(["mix", "show"]); }
+  function steps(s) { return s.parts.map(function (x, i) { return "p" + (i + 1); }).concat(["mix", "show"]); }
+  function partOf(s, k) { return /^p\d/.test(k) ? s.parts[+k.slice(1) - 1] : [k]; }
   function got(s, i) { return me.steps[key(s, i)] || 0; }
   function nextOf(s) { var a = steps(s); for (var i = 0; i < a.length; i++) if (!got(s, a[i])) return a[i]; return null; }
   function today() { for (var i = 0; i < SONGS.length; i++) { var n = nextOf(SONGS[i]); if (n) return [SONGS[i], n]; } return [SONGS[0], "show"]; }
-  function nameOf(st) { return st === "mix" ? ["All together", "全部連起來"] : st === "show" ? ["Showtime", "表演時間"] : [M[st].en, M[st].zh]; }
+  function nameOf(st) { return /^p\d/.test(st) ? ["Part " + st.slice(1), "第" + "一二三"[st.slice(1) - 1] + "段"] : st === "mix" ? ["All together", "全部連起來"] : st === "show" ? ["Showtime", "表演時間"] : [M[st].en, M[st].zh]; }
 
   function start() {
     show("start"); theme(null);
@@ -45,10 +46,10 @@
     $("voi").onclick = function () { KAVoice.picker(); }; $("snd").onclick = function () { KAKit.muted(!KAKit.muted()); $("snd").textContent = KAKit.muted() ? "🔇" : "🔊"; };
     $("rst").onclick = function () { KAKit.resetGate({ kids: [kid === "tester" ? "nora" : kid], onReset: function () { me.steps = {}; me.stars = 0; db.phase = {}; db.lag = 180; Eye.resetLag(); db.save(); home(); } }); };
   }
-  function total() { return Object.keys(me.steps).reduce(function (a, k) { return a + me.steps[k]; }, 0); }
+  function total() { return SONGS.reduce(function (a, s) { return a + steps(s).reduce(function (b, k) { return b + got(s, k); }, 0); }, 0); }
   function songScr(s) {
     song = s; show("song"); theme(s); html("title", s.en + " <small>" + s.by + "</small>"); $("backT").textContent = "Songs"; var nx = nextOf(s) || "show";
-    html("panel", '<div class="steps">' + steps(s).map(function (k, i) { var n = nameOf(k); return '<button class="step dw' + (k === nx ? " next" : "") + (k === "show" ? " show" : "") + '" data-k="' + k + '"><span class="n">' + (k === "show" ? "🎤" : k === "mix" ? "∞" : i + 1) + '</span><span class="t">' + n[0] + "<br>" + zh(n[1]) + "</span>" + stars(got(s, k)) + "</button>"; }).join("") + "</div>");
+    html("panel", '<div class="steps">' + steps(s).map(function (k, i) { var n = nameOf(k); return '<button class="step dw' + (k === nx ? " next" : "") + (k === "show" ? " show" : "") + '" data-k="' + k + '"><span class="n">' + (k === "show" ? "🎤" : k === "mix" ? "∞" : i + 1) + '</span><span class="t">' + n[0] + " " + zh(n[1]) + (/^p/.test(k) ? "<small>" + partOf(s, k).map(function (m) { return M[m].en; }).join(" + ") + "</small>" : "") + "</span>" + stars(got(s, k)) + "</button>"; }).join("") + "</div>");
     document.querySelectorAll(".step").forEach(function (b) { b.onclick = function () { open(s, b.dataset.k); }; });
   }
   function open(s, k) { song = s; theme(s); KAKit.sfx("tap"); var p = k === "show" ? showtime(s) : k === "mix" ? mix(s) : lesson(s, k); p.catch(function (e) { if (e !== "left") { console.error(e); G.err = String(e && e.stack || e); } }); }
@@ -95,18 +96,52 @@
   }
   function repeat(ids, beats) { var a = [], n = Math.max(1, Math.ceil(beats / DATA.build(ids).beats)); while (n--) a = a.concat(ids); return DATA.build(a); }
 
-  /* ---------- lesson: watch, freeze, with the beat (slow, then song speed) ---------- */
-  async function lesson(s, id) {
-    show("play"); var tk = token, mv = M[id], seq = [], held = [], seen = {}; mv.seq.forEach(function (x) { if (!seen[x[0]]) { seen[x[0]] = 1; seq.push(P[x[0]]); } });
-    $("backT").textContent = "Stop"; html("title", mv.en + " " + zh(mv.zh)); cards(seq.slice(0, 5)); go(P.ready);
-    var slow = Math.min(.8, 60 * 2 / 1.7 / s.bpm);
+  /* ---------- lesson: teach each move of the part (watch, freeze, slowly with the beat), then dance only those moves to the real song ---------- */
+  async function lesson(s, k) {
+    show("play"); var tk = token, ids = partOf(s, k), runs = [], held = [], yt = { ok: true };
+    $("backT").textContent = "Stop"; html("title", s.en + " · " + nameOf(k)[0]); go(P.ready); cards(DATA.build(ids).slice(0, 5).map(function (x) { return x.pose; }));
+    if (db.phase[s.id] == null && !skipTap[s.id]) { html("say", bub("Getting your song ready", "音樂準備中")); if (await openTube(s, yt, tk)) await sync(s, tk); closeTube(); }
+    if (ids.length > 1) await say("Let's learn " + ids.length + " moves. Then you dance them to the song.", "先學" + "兩三"[ids.length - 2] + "個動作，再跟著歌跳。", tk);
+    for (var i = 0; i < ids.length; i++) await teach(s, ids[i], ids.length > 1 ? " · " + (i + 1) + " / " + ids.length : "", runs, held, tk);
+    html("title", s.en + " · " + nameOf(k)[0]); html("score", ""); go(P.ready);
+    var from = s.show.slice(0, s.show.indexOf(ids[0])), start = from.length ? DATA.build(from).beats : 0;
+    runs.push(await songDance(s, repeat(ids, 32), { rate: .75, from: start, call: true, en: "With the real song, slowly", zh: "跟著真的歌，慢慢跳", say: "Now dance " + (ids.length > 1 ? "those moves" : "it") + " with the real song, a little slower." }, yt, tk));
+    runs.push(await songDance(s, repeat(ids, 32), { rate: 1, from: start, call: true, en: "Real song, real speed", zh: "正常速度", say: "You've got it! Now at full speed." }, yt, tk));
+    var hs = held.filter(function (x) { return x != null; }), h = hs.length ? hs.reduce(function (a, b) { return a + b; }, 0) / hs.length : 0; finish(s, k, runs, hs.length ? h : null, yt.ok);
+  }
+  async function teach(s, id, count, runs, held, tk) {
+    var mv = M[id], seq = [], seen = {}, slow = Math.min(.8, 60 * 2 / 1.7 / s.bpm); mv.seq.forEach(function (x) { if (!seen[x[0]]) { seen[x[0]] = 1; seq.push(P[x[0]]); } });
+    html("title", mv.en + " " + zh(mv.zh) + count); html("score", ""); cards(seq.slice(0, 5)); go(P.ready);
     html("say", bub("Watch me first", "看教練")); await say(mv.tip, mv.tipZh, tk); await wait(200, tk);
     Beat.start(s, slow, -4); await dance(DATA.build([id]), Beat, { call: true }); Beat.stop();
-    html("say", bub("Now you! Copy and hold", "停住")); html("score", ""); await say("Now you. Copy each pose and hold it.", "換你了。跟我做，然後停住。", tk);
+    html("say", bub("Now you! Copy and hold", "停住")); await say("Now you. Copy each pose and hold it.", "換你了。跟我做，然後停住。", tk);
     for (var i = 0; i < seq.length; i++) held.push(await freeze(seq[i], seq.slice(i, i + 5), tk));
-    go(P.ready); var res = [], sp = [slow, 1], lab = [["With the beat, slowly", "跟著節拍，慢慢跳", "Now with the beat, nice and slow."], ["Now at song speed", "正常速度", "Great! Now at real song speed."]];
-    for (i = 0; i < 2; i++) { html("say", bub(lab[i][0], lab[i][1])); await say(lab[i][2], lab[i][1], tk); Beat.start(s, sp[i], -8); res.push(await dance(repeat([id], 16), Beat, { score: true })); Beat.stop(); await wait(300, tk); }
-    var hs = held.filter(function (x) { return x != null; }), h = hs.length ? hs.reduce(function (a, b) { return a + b; }, 0) / hs.length : 0; finish(s, id, res, h);
+    go(P.ready); html("say", bub("With the beat, slowly", "跟著節拍，慢慢跳")); await say("Now with the beat, nice and slow.", "跟著節拍，慢慢跳", tk);
+    Beat.start(s, slow, -8); runs.push(await dance(repeat([id], 16), Beat, { score: true, call: true })); Beat.stop(); await wait(300, tk);
+  }
+
+  /* ---------- the real song: YouTube at any offered speed, studio music when it fails ---------- */
+  var skipTap = {};
+  async function openTube(s, yt, tk) {
+    if (!yt.ok) return false; body.classList.add("tube"); if (Tube.player && Tube.ready) return true;
+    try { await Tube.open($("tube"), s); } catch (e) { yt.ok = false; } if (tk !== token) { if (!yt.ok) throw "left"; Tube.close(); throw "left"; }
+    if (!yt.ok) closeTube(); return yt.ok;
+  }
+  function closeTube() { body.classList.remove("tube"); Tube.close(); $("tube").innerHTML = ""; }
+  /* o: rate, from (beat of the show), call, en/zh label, say. Resolves with the scored run. */
+  async function songDance(s, items, o, yt, tk) {
+    go(P.ready); html("say", bub(o.en, o.zh)); if (o.say) await say(o.say, o.zh, tk);
+    if (await openTube(s, yt, tk)) {
+      if (db.phase[s.id] == null && !skipTap[s.id]) await sync(s, tk);
+      try {
+        var ph = db.phase[s.id] || 0, spb = 60 / s.bpm, t0 = now(); G.from = o.from; G.clock = Tube.clock(s, ph, o.from); Tube.play(s.start + ph + (o.from - 8) * spb - 1.2 * o.rate, o.rate, o.call ? 60 : 100);
+        var fail = function () { if (run) { var r = run; run = null; r.no("tube"); } }; Tube.onfail = fail;
+        (function watch() { if (tk !== token || Tube.began) return; var w = now() - t0; if (w > 60000) return fail(); if (w > 5000) html("say", bub("Press play on the video, or wait for the ad to end", "按一下開始")); setTimeout(watch, 500); })();
+        var res = await dance(items, G.clock, { score: true, call: o.call }); Tube.pause(); return res;
+      } catch (e) { if (e !== "tube") throw e; yt.ok = false; closeTube(); }
+    }
+    if (!yt.told) { yt.told = true; html("warn", bub("YouTube did not play, so we are using studio music.")); setTimeout(function () { if (tk === token) html("warn", ""); }, 6000); }
+    html("say", bub(o.en, o.zh)); Beat.start(s, o.rate, -8); var r = await dance(items, Beat, { score: true, call: o.call }); Beat.stop(); return r;
   }
   function freeze(p, list, tk) {
     return new Promise(function (ok, no) {
@@ -124,25 +159,21 @@
     });
   }
   async function mix(s) {
-    show("play"); var tk = token; $("backT").textContent = "Stop"; html("title", s.en + " · All together " + zh("全部連起來")); go(P.ready); await say("Let's put every move together. I will call them out.", "把所有動作連起來。我會提醒你。", tk);
-    Beat.start(s, .8, -8); var r = await dance(DATA.build(s.moves), Beat, { score: true }); Beat.stop(); finish(s, "mix", [r], null);
+    show("play"); var tk = token, yt = { ok: true }; $("backT").textContent = "Stop"; html("title", s.en + " · All together " + zh("全部連起來"));
+    var r = await songDance(s, DATA.build(s.moves), { rate: .75, from: 0, call: true, en: "All together, a little slower", zh: "全部連起來", say: "Let's put every move together with the song. I will call them out." }, yt, tk); finish(s, "mix", [r], null, yt.ok);
   }
   async function showtime(s) {
-    show("play"); var tk = token, clock, tube = true; body.classList.add("tube"); $("backT").textContent = "Stop"; html("title", s.en + " · Showtime " + zh("表演時間")); go(P.ready); html("say", bub("Getting your song ready", "音樂準備中"));
-    try { await Tube.open($("tube"), s); } catch (e) { tube = false; } if (tk !== token) { Tube.close(); return; }
-    if (tube && db.phase[s.id] == null) await sync(s, tk);
-    if (tube) { var ph = db.phase[s.id] || 0, spb = 60 / s.bpm; G.clock = clock = Tube.clock(s, ph); Tube.onfail = function () { if (run) { var r = run; run = null; r.no("tube"); } }; Tube.play(s.start + ph - 8 * spb - 1.2); html("say", bub("Watch for the count", "準備")); setTimeout(function () { if (tk === token && Tube.state !== 1) html("say", bub("Press play on the video", "按一下開始")); }, 5000); }
-    else { body.classList.remove("tube"); Tube.close(); $("tube").innerHTML = ""; html("warn", bub("YouTube did not load, so we are using studio music.")); Beat.start(s, 1, -8); clock = Beat; setTimeout(function () { if (tk === token) html("warn", ""); }, 6000); }
-    var r = await dance(DATA.build(s.show), clock, { score: true }); if (tube) Tube.pause(); Beat.stop(); finish(s, "show", [r], null, tube);
+    show("play"); var tk = token, yt = { ok: true }; $("backT").textContent = "Stop"; html("title", s.en + " · Showtime " + zh("表演時間"));
+    var r = await songDance(s, DATA.build(s.show), { rate: 1, from: 0, en: "Watch for the count", zh: "準備" }, yt, tk); finish(s, "show", [r], null, yt.ok);
   }
-  /* first show of a song: tap along so the coach lands exactly on the beat */
+  /* first time a song plays: tap along so the coach lands exactly on the beat */
   function sync(s, tk) {
     return new Promise(function (ok, no) {
       var taps = [], d = document.createElement("div"); d.className = "tap"; d.innerHTML = '<div>First time only: tap the beat 12 times.<br>Press the space bar or the button each time you would clap.</div><button id="tapb">12</button><button class="sm dw" id="skip">Skip this</button>'; $("coachBox").appendChild(d); Tube.play(s.start); html("say", "");
       function end(v) { removeEventListener("keydown", kd, true); d.remove(); if (tk !== token) return no("left"); if (v != null) { db.phase[s.id] = v; db.save(); } Tube.pause(); ok(); }
-      function tap() { if (tk !== token) return end(null); if (!Tube.live) return; taps.push((now() - Tube.off) / 1000); KAKit.sfx("tap"); $("tapb").textContent = 12 - taps.length; if (taps.length >= 12) { var r = Tube.phase(s, taps.slice(2)); if (r.sure > .55) end(r.phase); else { taps = []; $("tapb").textContent = 12; d.firstChild.innerHTML = "Those taps were not even. Listen for the drum and try again."; } } }
+      function tap() { if (tk !== token) return end(null); if (!Tube.live) return; taps.push((now() - Tube.off) / 1000 * Tube.rate); KAKit.sfx("tap"); $("tapb").textContent = 12 - taps.length; if (taps.length >= 12) { var r = Tube.phase(s, taps.slice(2)); if (r.sure > .55) end(r.phase); else { taps = []; $("tapb").textContent = 12; d.firstChild.innerHTML = "Those taps were not even. Listen for the drum and try again."; } } }
       function kd(e) { if (e.code === "Space") { e.preventDefault(); e.stopPropagation(); if (!e.repeat) tap(); } }
-      addEventListener("keydown", kd, true); $("tapb").onpointerdown = tap; $("skip").onclick = function () { end(null); };
+      addEventListener("keydown", kd, true); $("tapb").onpointerdown = tap; $("skip").onclick = function () { skipTap[s.id] = 1; end(null); };
       (function w() { if (tk !== token) return end(null); if (d.isConnected) setTimeout(w, 300); })();
     });
   }
@@ -153,7 +184,7 @@
     var checked = n > 0 && skip <= n, v = n ? sum / n : 0; if (held != null) v = v * .75 + held * .25; var st = !checked ? 0 : v >= .7 ? 3 : v >= .5 ? 2 : v >= .33 ? 1 : 0, old = got(s, k), weak = null; Object.keys(by).forEach(function (m) { var a = by[m][0] / by[m][1]; if (a < .7 && (!weak || a < weak[1])) weak = [m, a]; }); if (weak && weak[0] === k) weak = null;
     if (st > old) me.steps[key(s, k)] = st; me.stars = total(); db.save();
     if (checked) { KA && KA.answer && KA.answer({ q: "Dance: " + s.en + " · " + nameOf(k)[0], qid: key(s, k), given: Math.round(v * 100) + "%", expected: "50%", correct: v >= .5, tryNo: 1, topic: "dance" }); KA && KA.progress && KA.progress({ where: s.en + " · " + nameOf(k)[0], pct: Math.round(total() / SONGS.reduce(function (a, x) { return a + steps(x).length * 3; }, 0) * 100), detail: total() + " stars, last " + Math.round(v * 100) + "%, delay " + Math.round(Eye.lag) + " ms" }); }
-    show("result"); theme(s); $("backT").textContent = "Steps"; html("title", s.en + " · " + nameOf(k)[0]); go(st > 1 ? P.star : P.vUp, 400); happy = now() + 6000; var a = steps(s), nx = a[a.indexOf(k) + 1];
+    show("result"); theme(s); $("backT").textContent = "Steps"; html("title", s.en + " · " + nameOf(k)[0]); go(st > 1 ? P.star : P.vUp, 400); happy = now() + 6000; var a = steps(s), at = a.indexOf(k), nx = at < 0 ? "p" + (s.parts.findIndex(function (x) { return x.indexOf(k) >= 0; }) + 1) : a[at + 1]; /* after practicing one move, go back to its part */
     var line = !checked ? (cam ? "I could not see you well enough to give stars. Step back so your knees show, and add more light." : "Practice finished! Turn on the camera next time to earn stars.") : st === 3 ? "Amazing dancing, " + NAME + "!" : st === 2 ? "Great work, " + NAME + "! One more go could make it three stars." : st === 0 ? "Nice try, " + NAME + "! Let's do that one again. Copy my arms." : "Good start, " + NAME + "! Try it again and watch my arms.";
     html("panel", '<div class="res">' + (checked ? stars(st) + "<p>" + Math.round(v * 100) + "% match · best streak " + best + "</p>" : "") + "<p>" + line + "</p>" + (weak ? "<p>Practice next: " + M[weak[0]].en + "</p>" : "") + '</div><button class="big dw" id="nx">▶ ' + (nx ? "Next: " + nameOf(nx)[0] : "Pick another song") + '</button><div class="row"><button class="sm dw" id="ag">🔁 Again ' + zh("再一次") + "</button>" + (weak ? '<button class="sm dw" id="wk">Practice ' + M[weak[0]].en + "</button>" : "") + "</div>");
     $("nx").onclick = function () { nx ? open(s, nx) : home(); }; $("ag").onclick = function () { open(s, k); }; if (weak) $("wk").onclick = function () { open(s, weak[0]); };
@@ -165,7 +196,7 @@
   addEventListener("keydown", function (e) {
     if (e.key === "Escape" && scr !== "start" && scr !== "home") back();
     if (e.code === "Space" && !/BUTTON|INPUT/.test((document.activeElement || {}).tagName || "")) { var b = document.querySelector("#go,#tod,#nx,.step.next"); if (b) { e.preventDefault(); b.click(); } }
-    if ((e.key === "[" || e.key === "]") && run && run.clock === G.clock && song) { db.phase[song.id] = (db.phase[song.id] || 0) + (e.key === "[" ? -.03 : .03); db.save(); run.clock = G.clock = Tube.clock(song, db.phase[song.id]); html("say", bub("Beat moved " + Math.round(db.phase[song.id] * 1000) + " ms")); }
+    if ((e.key === "[" || e.key === "]") && run && run.clock === G.clock && song) { db.phase[song.id] = (db.phase[song.id] || 0) + (e.key === "[" ? -.03 : .03); db.save(); run.clock = G.clock = Tube.clock(song, db.phase[song.id], G.from); html("say", bub("Beat moved " + Math.round(db.phase[song.id] * 1000) + " ms")); }
   });
 
   /* ---------- hands-free buttons: raise a hand, hover, wait for the ring ---------- */
@@ -202,5 +233,7 @@
   var G = window.G = { pose: function () { return pose; }, fast: false, err: "", open: open, home: home, song: songScr, finish: finish, db: db, setCam: function (v) { cam = v; }, thumbs: thumbs };
   window.__test = { state: function () { return { screen: scr, step: G.last && G.last.step, done: scr === "result", pose: pose.to.id, beat: run ? run.clock.beatAt(now()) : null }; }, solve: function () { Eye.sim = Eye.sim || G.robot; } };
   start(); frame();
-  html("say", bub("Coach is on her way…")); Coach.load($("coach")).then(function (ok) { html("say", ok ? "" : bub("The 3D coach could not load. Try Chrome on the MacBook.")); if (!ok) return; Object.keys(P).forEach(function (k) { thumbs[k] = Coach.thumb(P[k], 180, 220); }); G.ready = true; });
+  html("say", bub("Coach is on her way…")); Coach.load($("coach")).then(function (ok) { html("say", ok ? "" : bub("The 3D coach could not load. Try Chrome on the MacBook.")); if (!ok) return; 
+    /* one card picture at a time, with a pause between them, so the start button works right away */
+    var ks = Object.keys(P); (function next() { var k = ks.shift(); if (!k) { G.ready = true; return; } thumbs[k] = Coach.thumb(P[k], 180, 220); setTimeout(next, 0); })(); });
 })();

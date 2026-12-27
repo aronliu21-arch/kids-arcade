@@ -1,9 +1,10 @@
 # Handoff (latest chat state; a new chat told "continue <game>" reads this first)
 
-## Nora's Dance Studio — games/lab/dance-studio/ — v1.0 (2026-12-26)
+## Nora's Dance Studio — games/lab/dance-studio/ — v1.1 (2026-12-26)
 - New, on Tester. No build step: js/data.js (poses, moves, songs), eye.js (camera check, delay finder), coach.js (3D coach), music.js (practice music, YouTube clock), game.js (screens and lessons). vendor/coach3d.js is three.js + three-vrm bundled.
 - To add a song: one line in SONGS with bpm, the video id and the second where beat 1 falls, plus moves in M.
 - Next: parent plays it on the MacBook and TV, then fix what feels wrong. Move to Nora's page only when asked.
+- v1.1: SONGS[].parts groups the moves taught together; songDance() in game.js plays the real song at any YouTube speed and falls back to studio music.
 - Trap: strict left-right swaps cannot teach the delay finder (see swaps() in game.js).
 
 Saved 2026-12-26 19:20 PST

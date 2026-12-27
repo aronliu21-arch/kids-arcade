@@ -57,10 +57,10 @@ h1 .zhs{display:block;font-size:.62em;margin-top:.25em}
 .set li{display:flex;gap:.6em;align-items:center}.set b{flex:0 0 1.9em;height:1.9em;border-radius:50%;background:#fff2;display:grid;place-items:center}
 .song{display:flex;align-items:center;gap:.8em;text-align:left;background:linear-gradient(100deg,var(--k),color-mix(in srgb,var(--k) 55%,#150c38));border-radius:.9em;padding:.4em 1em;font-weight:900;min-height:64px}
 .song big{font-size:1.45em;line-height:1.05;display:block}.song small{font-weight:700;opacity:.9}.song .r{margin-left:auto;white-space:nowrap}
-.steps{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:.5em}
+.steps{display:grid;grid-template-columns:minmax(0,1fr);gap:.5em}
 .step{display:flex;align-items:center;gap:.6em;text-align:left;background:#fff2;border-radius:.8em;padding:.3em .7em;font-weight:800;line-height:1.15;min-height:56px;min-width:0}
 .step .n{flex:0 0 1.9em;height:1.9em;border-radius:50%;background:#150c3888;display:grid;place-items:center}
-.step .t{min-width:0;flex:1}.step .zhs{font-size:1em}
+.step .t{min-width:0;flex:1}.step small{display:block;font-size:.72em;font-weight:700;opacity:.9;margin-top:.1em}.step .zhs{font-size:1em}
 .step.next{background:#ffd43b;color:#2b1a63}.step.next .n{background:#fff}.step.show{grid-column:1/-1;background:var(--c);font-size:1.15em;justify-content:center;outline:.14em solid #fff6}
 .stars{color:#ffd43b;white-space:nowrap;letter-spacing:-.04em}.step.next .stars{color:#7048e8}
 .res{text-align:center}.res .stars{font-size:3em;line-height:1}.res p{margin:.15em 0;font-weight:700}
@@ -87,7 +87,7 @@ body:not([data-scr=start]) #kaVer{display:none}
 /* sideways phone */
 @media(max-height:430px){
   :root{--u:12.5px} body{gap:4px;padding-top:4px;padding-bottom:4px}
-  .play #cards{height:72px}.menu #panel{gap:5px}.menu #mirBox{flex:0 0 62px}.big{min-height:48px;padding:.2em 1em}.song,.step{min-height:48px;padding:0 .7em}.steps{grid-template-columns:repeat(3,minmax(0,1fr))}
+  .play #cards{height:72px}.menu #panel{gap:5px}.menu #mirBox{flex:0 0 62px}.big{min-height:48px;padding:.2em 1em}.song,.step{min-height:48px;padding:0 .7em}.steps{grid-template-columns:repeat(2,minmax(0,1fr))}
   .tap{gap:2px}.tap #tapb{width:4.4em;height:4.4em} h1{font-size:1.8em}.set{gap:2px}
   [data-scr=home] #mirBox{display:none}[data-scr=song] #stage{grid-template-columns:minmax(0,.4fr) minmax(0,1.6fr)}[data-scr=start]{padding-bottom:32px}.res .stars{font-size:2em}
 }

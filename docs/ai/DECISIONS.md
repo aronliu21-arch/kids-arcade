@@ -276,3 +276,4 @@ Add a dated line under the right game when the user decides something. Do not fi
 - 2026-12-26: Find YouTube videos that teach kids to dance to pop music, then build a training program with an instructor who teaches the moves and a camera that verifies them, like TV dance games. MacBook under the TV with its camera on.
 - 2026-12-26: HDMI from the MacBook to the TV instead of Chromecast.
 - 2026-12-26: Start with three songs: Lush Life, APT., Shivers.
+- 2026-12-26: Teach a few moves first, then dance just those moves with the song to practice, before moving on to the next moves.
