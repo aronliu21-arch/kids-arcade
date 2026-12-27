@@ -16,3 +16,8 @@
 ## Later the same day: v1.1
 - Request: teach a few moves first, then dance with the song for those moves before the next ones.
 - Lessons are parts with the real song at 0.75x and full speed; see CHANGELOG for details and tests.
+
+## Later the same day: v1.2
+- Requests: no YouTube video in the app, the trainer shows the moves; a music preview when a song is picked.
+- Song files stay in the browser. See CHANGELOG for details and tests.
+- Trap: Song.open can be overtaken by a newer open; the seq check in music.js makes the old one fail as stale.

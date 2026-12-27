@@ -277,3 +277,5 @@ Add a dated line under the right game when the user decides something. Do not fi
 - 2026-12-26: HDMI from the MacBook to the TV instead of Chromecast.
 - 2026-12-26: Start with three songs: Lush Life, APT., Shivers.
 - 2026-12-26: Teach a few moves first, then dance just those moves with the song to practice, before moving on to the next moves.
+- 2026-12-26: No YouTube video in the app. The trainer does the moves as animations to show them.
+- 2026-12-26: Play music as a preview when a song is selected.

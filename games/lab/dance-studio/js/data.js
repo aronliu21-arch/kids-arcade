@@ -65,15 +65,15 @@
   };
   Object.keys(M).forEach(function (k) { M[k].id = k; });
 
-  /* Tempo and start times come from the caption timing of each video (they fit 98 / 149 / 141 bpm); the beat tap on the first show fixes the last bit.
+  /* file = how to recognise a family's own song file by its name.
      parts = the moves taught together before dancing them to the song, in the same order as the show.
-     show = [move ids or "free"], start = second in the video where beat 1 of the show falls. */
+     show = [move ids or "free"]; the beat position in a song file is found by Song.analyse (music.js). */
   var SONGS = [
-    { id: "lush", en: "Lush Life", by: "Zara Larsson", bpm: 98, color: "#e8590c", color2: "#ffd43b", yt: "5xjhNvbSkNU", ytBy: "Sarah Reilly Dance", start: 4.16,
+    { id: "lush", file: /lush/i, en: "Lush Life", by: "Zara Larsson", bpm: 98, color: "#e8590c", color2: "#ffd43b",
       parts: [["ll1", "ll2"], ["ll3", "ll4"]], show: ["ll1", "ll2", "ll3", "ll4", "ll1", "ll2", "ll3", "ll4", "free", "ll1", "ll2", "ll3", "ll4"], chords: [57, 65, 60, 67] },
-    { id: "apt", en: "APT.", by: "ROSÉ & Bruno Mars", bpm: 149, color: "#d6336c", color2: "#ff8fab", yt: "LPdrNeH05SQ", ytBy: "KIDZ BOP", start: 27.04,
+    { id: "apt", file: /\bapt\b|apateu|아파트/i, en: "APT.", by: "ROSÉ & Bruno Mars", bpm: 149, color: "#d6336c", color2: "#ff8fab",
       parts: [["ap1", "ap2"], ["ap3", "ap4"], ["ap5", "ap6", "ap7"]], show: ["ap1", "ap2", "ap3", "ap4", "ap5", "ap6", "ap7", "free", "free", "free", "free", "ap1", "ap2", "ap3", "ap4", "ap5", "ap6", "ap7"], chords: [60, 65, 57, 67] },
-    { id: "shivers", en: "Shivers", by: "Ed Sheeran", bpm: 141, color: "#1c7ed6", color2: "#74c0fc", yt: "d3u1UokDo_o", ytBy: "KIDZ BOP", start: 28.19,
+    { id: "shivers", file: /shiver/i, en: "Shivers", by: "Ed Sheeran", bpm: 141, color: "#1c7ed6", color2: "#74c0fc",
       parts: [["sh1", "sh2"], ["sh3", "sh4"]], show: ["sh1", "sh2", "sh3", "sh4", "sh1", "sh2", "sh3", "sh4", "sh1", "sh2", "sh3", "sh4", "sh1", "sh2", "sh3", "sh4"], chords: [59, 67, 62, 57] }
   ];
   /* one flat list of timed poses: [{pose, beat, len, move}] */

@@ -15,6 +15,8 @@ button{font:inherit;color:inherit;border:0;cursor:pointer;touch-action:manipulat
 #score{font-weight:900;font-size:1.25em;white-space:nowrap}
 #score .st{color:#ffd43b}
 #stage{display:grid;grid-template-columns:minmax(0,1.05fr) minmax(0,1fr);gap:.8em;min-height:0}
+/* the coach leads: she has the larger side while dancing, and the whole stage while showing a move */
+.play #stage{grid-template-columns:minmax(0,1.6fr) minmax(0,1fr)}.play.demo #stage{grid-template-columns:minmax(0,1fr)}.demo #side{display:none}
 #coachBox,#mirBox{position:relative;min-height:0;min-width:0}
 #coach{position:absolute;inset:0;width:100%;height:100%}
 #say{position:absolute;left:0;right:0;top:0;text-align:center;font-weight:800;line-height:1.25;pointer-events:none}
@@ -24,10 +26,6 @@ button{font:inherit;color:inherit;border:0;cursor:pointer;touch-action:manipulat
 @keyframes pop{0%{transform:scale(.5)}60%{transform:scale(1.15)}100%{transform:scale(1)}}
 #big .p{color:#8ce99a}#big .g{color:#ffe066}#big .m{color:#ffc9c9}
 #side{display:flex;flex-direction:column;gap:.6em;min-height:0;min-width:0;justify-content:center}
-#tube{display:none;aspect-ratio:16/9;min-height:0;max-height:52%;max-width:100%;margin:0 auto;border-radius:.6em;overflow:hidden;background:#000}
-#tube iframe{width:100%;height:100%;display:block;border:0}
-.tube #tube{display:block}
-@media (min-width:900px){.tube #tube{width:min(56%,72vh);flex:none}}
 #mirBox{flex:1;border-radius:1em;overflow:hidden;background:#0006}
 #mir{position:absolute;inset:0;width:100%;height:100%}
 #warn,#hint{position:absolute;left:4%;right:4%;text-align:center;font-weight:900;pointer-events:none;line-height:1.2}
@@ -81,7 +79,7 @@ body:not([data-scr=start]) #kaVer{display:none}
   #stage{grid-template-columns:minmax(0,1fr);grid-template-rows:minmax(0,1fr) minmax(0,1fr)}
   .menu #stage{grid-template-rows:minmax(0,.5fr) minmax(0,1.5fr)}
   [data-scr=song] #stage{grid-template-rows:minmax(0,.35fr) minmax(0,1.65fr)}
-  .play #side{flex-direction:row}.play.tube #tube{flex:1;aspect-ratio:auto;max-height:none}
+  .play #stage{grid-template-columns:minmax(0,1fr);grid-template-rows:minmax(0,1.5fr) minmax(0,1fr)}.play.demo #stage{grid-template-rows:minmax(0,1fr)}
   .play #cards{height:15vh;min-height:78px}.card{flex-basis:20%}.card:nth-child(n+5){display:none}
 }
 /* sideways phone */
@@ -91,3 +89,4 @@ body:not([data-scr=start]) #kaVer{display:none}
   .tap{gap:2px}.tap #tapb{width:4.4em;height:4.4em} h1{font-size:1.8em}.set{gap:2px}
   [data-scr=home] #mirBox{display:none}[data-scr=song] #stage{grid-template-columns:minmax(0,.4fr) minmax(0,1.6fr)}[data-scr=start]{padding-bottom:32px}.res .stars{font-size:2em}
 }
+.music{margin-top:.1em}#mnote{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}

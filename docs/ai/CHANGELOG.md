@@ -3,6 +3,12 @@
 Format: `YYYY-MM-DD | AI | game (folder) | version | what changed | tested how`
 Entries before 2026-12-08 are a rough reconstruction from Claude chat summaries; the current versions are in GAMES.md and the exact history is in `git log`.
 
+## 2026-12-26 · Nora's Dance Studio v1.2 · Claude
+- YouTube is gone from the whole game. The 3D trainer shows everything: she performs each part and each move with the whole stage, then dances larger than the camera picture. Smoother movement between poses.
+- Real songs come from the family's own files, picked on the song screen and kept only in that browser (IndexedDB). The game finds the tempo and beat itself; "Fix the beat" is the backup. Without a file the studio beat plays.
+- Picking a song plays about 12 seconds of it while the trainer dances along.
+- Tested headless: made-up song files with known tempo and start (found within 0.02 s), simulated dancers with, without and with a broken file, starting a lesson during the preview, layouts at five sizes. Not tested: a bought song file, sound, a real child or TV.
+
 ## 2026-12-26 · Nora's Dance Studio v1.1 · Claude
 - Lessons are now parts of 2 or 3 moves: learn each move, then dance just those moves to the real song (YouTube at 0.75x, then full speed) before the next part. Each part dances to its own spot in the song.
 - All together also uses the real song at 0.75x, and the coach now calls the moves out, as she promised. The beat tap moved to the first lesson of each song.

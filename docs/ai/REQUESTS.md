@@ -326,3 +326,4 @@ Append one line per request: `date | AI | game | request | outcome/version`. Dat
 | 2026-12-26 | Claude | Capybara Blossom Forest | Is there any visual improvement you can do, more realistic with texture and shading | Built v1.22 |
 | 2026-12-26 | Claude | Nora's Dance Studio | Find kids' pop dance videos and build a camera-checked training game with an instructor for the TV; start with Lush Life, APT., Shivers | Built v1.0 (Tester) |
 | 2026-12-26 | Claude | Nora's Dance Studio | Teach a few moves first, then dance with the song for those moves before the next ones | Built v1.1 |
+| 2026-12-26 | Claude | Nora's Dance Studio | No YouTube video in the app, the trainer shows the moves as animations; play a music preview when a song is selected | Built v1.2 |

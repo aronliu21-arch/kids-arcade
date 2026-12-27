@@ -12,7 +12,7 @@ If a game is claimed by another AI today, do something else or ask the user. Two
 - Card Pack Opener: Kids Arcade button that says "card store closed" when the parent's Mac is off. Not confirmed built.
 
 ## Known gaps
-- Nora's Dance Studio v1.1: never played with a real child, camera, TV or the live YouTube player. The moves come from the tutorials' spoken instructions, not from watching the videos. A wrong-side dancer still gets 2 stars on Shivers because many of its moves are the same on both sides.
+- Nora's Dance Studio v1.2: never played with a real child, camera, TV or a bought song file (the beat finder was tested on made-up files only). The moves come from the tutorials' spoken instructions, not from watching the videos. A wrong-side dancer still gets 2 stars on Shivers because many of its moves are the same on both sides.
 - Playwright sweep of all 60 games, 2026-12-26 (Chromium). Opening page scrolls on MacBook, iPad landscape and phone: critter-grove, game-room, kanga-hop, christmas-family-party, magic-academy, sports-stars. Scrolls on phone only: dragon-heart, dragon-heart-en, bridge, cross-street, team-door, dino-kitchen, life-skills, detective-reader, doodle-studio, idea-studio, song-blocks, story-maker-classic, times-challenge, times-tables. None scroll in iPad portrait. Also: christmas-family-party has no version badge (#kaVer); animal-workshop requests forest.jpg, which does not exist. The automatic run will be red for these until they are fixed.
 - Lumi Quest has no production art pack yet; Mini 4WD's 20 new car bodies lack rear-view sprites.
 - Wand Academy Year 4 finale videos had Flow clips made on free credits (about 50 credits per day); regenerating them takes days.
