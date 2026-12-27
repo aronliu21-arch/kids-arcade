@@ -1,0 +1,71 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<title>Spell Battle 法術大戰</title>
+<style>/*@inc css/01.css*/</style>
+</head>
+<body>
+<canvas id="cv"></canvas>
+<video id="vid" playsinline muted autoplay style="display:none"></video>
+
+<div id="hud">
+  <button id="back" type="button" aria-label="遊戲選單 · Game menu">←</button>
+  <span class="pill">⭐ <span id="sc">0</span></span>
+  <span class="pill" id="tmp">⏱ <span id="tm">60</span></span>
+  <span class="sp"></span>
+  <span class="pill" id="pl">👥 0</span>
+  <button id="stopb" type="button" aria-label="Stop">⏹</button>
+  <button id="bgb" type="button" aria-label="Camera background">🎥</button>
+  <button id="mute" type="button" aria-label="Sound">🔊</button>
+</div>
+<div id="says"></div>
+<div id="msg"></div>
+<div id="cb"></div>
+<div id="mv"></div>
+<div id="reviveCue" hidden aria-label="Revive pose"></div>
+<button class="alt" id="skipT" type="button" style="display:none;position:fixed;z-index:6">⏭ Skip tutorial</button>
+
+<div class="scr on" id="start">
+  <h1><span class="zh">法<span class="zy">ㄈㄚˇ</span></span><span class="zh">術<span class="zy">ㄕㄨˋ</span></span><span class="zh">大<span class="zy">ㄉㄚˋ</span></span><span class="zh">戰<span class="zy">ㄓㄢˋ</span></span></h1>
+  <div class="sub">⚔️ Spell Battle</div>
+  <div class="tips" id="battleTips">站遠一點，讓全身都在畫面裡！擺姿勢放法術，打敗小妖怪和魔王！<br>Step back so the camera sees your whole body. Strike poses to cast spells and beat the boss!<br><small>🙆 Revive = hands beside ears 2.5 s (or shoot the ❤️) · Hold a pose longer = charged +25%<br>Chromecast: Chrome menu → Cast → Cast tab</small></div>
+  <div id="posegrid" aria-label="Spell poses"></div>
+  <div class="phonetip">📱 Phone: lean it against something at kid height, step back about 6 ft, whole body in view. 手機靠穩，退後約兩公尺。</div>
+  <div id="status"></div>
+  <button class="alt" id="copy0" type="button" style="display:none">📋 Copy test report</button>
+  <div class="mode-choices">
+    <button class="go" id="goOne" type="button">單人 · 1 Player</button>
+    <button class="go" id="goBat" type="button">雙人 · 2 Players</button>
+    <button class="go" id="goThree" type="button">三人 · 3 Players</button>
+    <button class="go" id="goSolo" type="button">Milo</button>
+    <button class="go" id="levelJump" type="button" hidden aria-pressed="false">第二關 · Level 2</button>
+  </div>
+</div>
+
+<div id="soloTap" aria-label="單人法術 · Solo spells"></div>
+<div class="scr" id="end">
+  <h1 id="endT">太棒了！ Great!</h1>
+  <div class="sub">⭐ <span id="endS">0</span></div>
+  <pre id="rep"></pre>
+  <div class="row">
+    <button class="go" id="again" type="button">▶ 再玩 Again</button>
+    <button class="go go2" id="nextStage" type="button" hidden>第二關 · Next stage</button>
+    <button class="alt" id="copy" type="button">📋 Copy test report</button>
+    <button class="alt" id="gameMenu" type="button">⌂ 遊戲選單 · Menu</button>
+    <button class="alt" id="home" type="button">遊戲大廳 · Arcade</button>
+  </div>
+</div>
+
+<button class="alt" id="handToggle" type="button" hidden>✋ 手勢選單 · Hand controls</button>
+<div id="handHint" hidden>舉一隻手，停在按鈕上；選完放下手<br>Raise one hand and hold over a button. Lower it after selecting.</div>
+<div id="handCursor" aria-hidden="true" hidden>✋</div>
+<div id="kaVer" data-v="5.34" data-d="2026-12-14">v5.34 · 2026-12-14</div>
+<script>(function(){var e=document.getElementById('kaVer');function go(){setTimeout(function(){if(e)e.style.display='none';},400);removeEventListener('pointerdown',go,true);}addEventListener('pointerdown',go,true);})();</script>
+<script src="../../../kit.js"></script>
+<script src="../../../voice.js"></script>
+<script src="../../../tracker.js" data-game="move-party"></script>
+<script>/*@inc js/01-part.js js/02-BATTLE-MUSIC.js js/03-handMenuFrame.js js/04-newGame.js js/05-directLevel.js js/06-tutNext.js js/07-nearestEnemy.js js/08-applySummonHit.js js/09-FORCE.js js/10-endBattle.js js/11-drawBossIntro.js js/12-mvCard.js js/13-startFromResults.js*/</script>
+</body>
+</html>
