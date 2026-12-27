@@ -148,3 +148,4 @@ p,h1,h2{margin:0}
 @media(orientation:portrait) and (max-width:700px){#lock{flex-direction:column}#lock img{height:32vh;max-width:80vw}#lock form{flex:0 0 auto}}
 @media(max-height:480px){#lock form{gap:6px}#lock input,#lock button{min-height:48px}#lockMsg{min-height:1.4em;font-size:14px}#lock h1{font-size:28px}}
 .cash{align-self:center;background:#ffd400;color:#111;font-size:34px;line-height:1;padding:10px 14px 4px;transform:rotate(-4deg)}
+#stage:empty{display:none}

@@ -3,6 +3,9 @@
 Format: `YYYY-MM-DD | AI | game (folder) | version | what changed | tested how`
 Entries before 2026-12-08 are a rough reconstruction from Claude chat summaries; the current versions are in GAMES.md and the exact history is in `git log`.
 
+## 2026-12-27 · BabalyNotes v1.1 (both) · Claude
+- The password screen no longer leaves a taller empty page behind it (found by the arcade QA run).
+
 ## 2026-12-27 · Nora's BabalyNotes v1.0, Lucas's BabalyNotes v1.0 (new) · Arcade menu v2.17 · Claude
 - Two review games, one in each child's own profile (games/babalynotes-nora/, games/babalynotes-lucas/; shared code in games/babalynotes/). Six stages: reading words, writing characters, building sentences, science, speaking, and a boss with missed questions.
 - The lessons are encrypted; a parent types a password once per device. See games/babalynotes/README.md before touching anything.
