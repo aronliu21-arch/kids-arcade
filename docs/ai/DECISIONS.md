@@ -22,7 +22,7 @@ Add a dated line under the right game when the user decides something. Do not fi
 - 2026-12-27: lessons stay encrypted with a password; no readable lesson text in this repo.
 - 2026-12-27: $1 for each question right the first time, nothing if the first answer was wrong; second try gives points only.
 - 2026-12-27: do not show the same questions over and over.
-- 2026-12-27: speaking: the child records, then an adult listens and gives the points (next update).
+- 2026-12-27: speaking: the child records, then an adult listens and gives the points (built in v1.2: 1 to 3 points, no dollars, recordings never leave the device).
 - Manga look; the same six stages for both children with different content.
 
 ## Wand Academy (Nora: `games/lab/wand-art/`, Lucas: `games/lucas-wand/`)

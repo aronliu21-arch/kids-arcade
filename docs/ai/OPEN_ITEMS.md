@@ -79,4 +79,4 @@ If a game is claimed by another AI today, do something else or ask the user. Two
 - Dino Zhuyin Eggs v2.0: check on a real iPhone (touch in the new games, story voice timing); nobody has listened to the new recordings (Audio-CMN words, joined words) for accent or mistakes.
 - Spell Battle v5.35 / TV Party v4.18: check on the real MacBook + TV which camera size shows in the corner and that knees are still visible. If it says 640x480, read the reason in the Spell Battle test report ("Mode:" line).
 
-- BabalyNotes v1.0 (Claude is working on it): recording in the speaking stage is next. Real iPad touch, voice and Home Screen use pending.
+- BabalyNotes v1.2: real iPad touch, voice, microphone and Home Screen use not tested yet.

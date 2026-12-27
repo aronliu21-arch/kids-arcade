@@ -2,7 +2,7 @@
    Every answer is kept on this device first, then copied to the artifact's private database, so another device
    signed in to the same account can read it. One document per child, day and device:
    log/<kid>-<yyyymmdd>-<dev> = { kid, a: ["<epoch seconds>|<result>|<1 in the boss stage>|<item id>"] }
-   result: 2 right first try, 1 right second try, 0 missed; speaking: 1-3 stars from a grown-up; boss sentence: 1 said, 0 not yet.
+   result: 2 right first try, 1 right second try, 0 missed; speaking and boss sentences: 1-3 points from a grown-up.
    old/<kid>-<dev> = progress saved before the log existed (no dates, no counts); reset/<kid> = { at }. */
 const Report = (() => {
   const ONE = Object.keys(KIDS)[0], KEY = `babalynotes.${ONE}.log`, DAY = 86400, now = () => Math.floor(Date.now() / 1000);
@@ -112,11 +112,11 @@ const Report = (() => {
     return `<div class="sk"><b>${name}</b><span class="v">${s.n ? few ? `${s.ok} of ${s.n}` : p + '%' : 'None yet'}</span><i class="bar"><i style="width:${s.n && !few ? p : 0}%"></i></i><small>${how}${s.n ? `, ${few ? 'too few to judge' : `${s.ok} of ${s.n}`}` : ''}. Tried ${s.tried} of ${s.of}.</small></div>`;
   }
   function skills(R) {
-    const s = R.skill('speak'), said = R.said.filter(x => x.r).length;
+    const s = R.skill('speak'), b = R.said.filter(x => x.r);
     return `<h2>How well <em>last 14 days</em></h2><div class="sks">
       ${row('Reading words', 'Right first try', R.skill('read'))}${row('Reading sentences', 'Right first try', R.skill('train'))}${row('Science questions', 'Right first guess', R.skill('lab'))}
       ${row('Writing characters', 'From memory', R.skill('write'))}
-      <div class="sk"><b>Speaking</b><span class="v">${s.n ? (s.sum / s.n).toFixed(1) + ' / 3 ★' : 'None yet'}</span><i class="bar"><i style="width:${s.n ? s.sum / s.n / 3 * 100 : 0}%"></i></i><small>Stars you gave${s.n ? `, ${s.n} talk${s.n > 1 ? 's' : ''}` : ''}. Boss sentences said: ${said} of ${R.said.length}.</small></div></div>
+      <div class="sk"><b>Speaking</b><span class="v">${s.n ? (s.sum / s.n).toFixed(1) + ' / 3 ★' : 'None yet'}</span><i class="bar"><i style="width:${s.n ? s.sum / s.n / 3 * 100 : 0}%"></i></i><small>Points you gave${s.n ? `, ${s.n} talk${s.n > 1 ? 's' : ''}` : ''}. Boss sentences: ${b.length ? `${(b.reduce((n, x) => n + x.r, 0) / b.length).toFixed(1)} / 3` : 'none yet'}.</small></div></div>
       <p class="note">Word questions have 3 choices, so guessing alone gets about 33%.</p>`;
   }
   function days(R) {

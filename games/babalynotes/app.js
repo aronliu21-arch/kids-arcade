@@ -1,7 +1,7 @@
 {
   const ONE = Object.keys(KIDS)[0], KEY = `babalynotes.${ONE}.v1` /* one child per game */;
   const $ = s => document.querySelector(s), stage = $('#stage');
-  const ROUND = { read: 5, write: 3, train: 4, lab: 3, speak: 1, boss: 5 };
+  const ROUND = { read: 5, write: 3, train: 4, lab: 3, speak: 3, boss: 5 };
   try { if (window.KA && !KA.kid) KA.setKid(ONE); } catch (e) {} // opened without the arcade menu
   let save = { [ONE]: {}, ...(window.SEED || {}) }; // save[kid][itemId] = { n: times answered, m: 1 when missed }
   try { save = Object.assign(save, JSON.parse(localStorage.getItem(KEY) || '{}')); } catch (e) {}
@@ -111,17 +111,68 @@
     speak(s) {
       const tick = '<svg viewBox="0 0 40 40" aria-hidden="true"><path d="M7 21l9 9L34 9" fill="none" stroke="currentColor" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/></svg>';
       const cues = s.c.map(([c, e], i) => `<button class="cue${S.cues.includes(i) ? ' on' : ''}" data-cue="${i}"><span class="zh zc">${z(c)}</span><span class="en">${e}</span>${tick}</button>`).join('');
-      const ctl = S.done ? btn('talk', '再說一次 Again') : S.run ? `<span class="timer" id="clock">${S.left}</span>${btn('stop', '說完了 Done', 'go')}` : btn('talk', '開始說 Start', 'go') + btn('hear', '聽題目 Listen');
-      const star = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2l3 7 7 .6-5.4 4.700 1.700 7.200L12 17.600 5.700 21.500l1.700-7.200L2 9.600 9 9z" fill="#ffd400" stroke="#111" stroke-width="1.300" stroke-linejoin="round"/></svg>';
-      const f = S.done ? fb('請爸爸媽媽打分數！', 'A grown-up gives 1, 2 or 3 stars.', `<div class="stars">${[1, 2, 3].map(n => `<button data-star="${n}" aria-label="${n} stars">${star}</button>`).join('')}</div>`) : fb('說到了就點一下。', 'Tap a card when you have said it.');
-      return `<div class="ask"><p class="zh ttl">${z(s.t)}</p><p class="en">${s.e}. Talk for 30 seconds.</p><div class="btns">${ctl}</div></div><div class="act"><div class="cues">${cues}</div></div>${f}`;
+      return `<div class="ask"><p class="zh ttl">${z(s.t)}</p><p class="en">${s.e}. Talk for up to 30 seconds.</p><div class="btns">${micBtns(btn('hear', '聽題目 Listen'))}</div></div><div class="act"><div class="cues">${cues}</div></div>${micText('說到了就點一下。', 'Tap a card when you have said it.')}`;
     },
     // Boss finisher: say a sentence with a word that was missed.
     say(w) {
-      return `<div class="ask"><p class="en">Say a sentence with</p><p class="zh" style="font-size:${w.length > 2 ? 56 : 96}px;line-height:1.4">${z(w)}</p></div><div class="act"><div class="opts"><button class="opt k" style="font-size:30px" data-said="1">說出來了 I said it!</button><button class="opt k" style="font-size:30px" data-said="0">還不會 Not yet</button></div></div>${fb('最後一擊！大聲說一句話。', 'Final hit! Say it to a grown-up.', listen)}`;
+      const no = !S.done && !S.run ? `<button class="opt k" style="font-size:30px" data-said="0">還不會 Not yet</button>` : '';
+      return `<div class="ask"><p class="en">Say a sentence with</p><p class="zh" style="font-size:${w.length > 2 ? 56 : 96}px;line-height:1.4">${z(w)}</p></div><div class="act"><div class="opts mic">${micBtns(listen)}${no}</div></div>${micText('最後一擊！大聲說一句話。', 'Final hit! Record one sentence.')}`;
     },
   };
   const options = q => S.opts.map(o => `<button class="opt zh${S.done && o === q.a ? ' ok' : S.picked.includes(o) ? ' no' : ''}" data-pick="${o}">${z(o)}</button>`).join('');
+
+  /* ---- recording: takes wait on this device (IndexedDB) until a grown-up scores them, and are never uploaded ---- */
+  const micBtns = extra => S.done ? (S.take ? btn('play', '▶ 聽錄音 Play') : '') + btn('talk', S.take ? '再錄一次 Redo' : '再說一次 Again')
+    : S.asking ? '<span class="en">請按「允許」 Tap Allow</span>'
+    : S.run ? `<span class="timer${S.live ? ' rec' : ''}" id="clock">${S.left}</span>${btn('stop', '說完了 Done', 'go')}`
+    : btn('talk', '● 開始錄音 Record', 'go') + extra;
+  const micText = (m, e) => S.done ? (S.take ? fb('錄好了！聽聽看。', 'Recorded! Listen back, redo it, or go on.', nextBtn()) : fb('說得好！', 'The microphone is off, so a grown-up will ask you to say it again.', nextBtn())) : fb(m, e);
+  const Takes = (() => {
+    let p = null, list = [];
+    const db = () => p = p || new Promise((yes, no) => { const r = indexedDB.open('babalynotes-' + ONE, 1); r.onupgradeneeded = () => r.result.createObjectStore('takes', { keyPath: 'id' }); r.onsuccess = () => yes(r.result); r.onerror = () => { p = null; no(r.error); }; });
+    const run = async (mode, f) => { const d = await db(); return new Promise((yes, no) => { const t = d.transaction('takes', mode), q = f(t.objectStore('takes')); t.oncomplete = () => yes(q && q.result); t.onerror = t.onabort = () => no(t.error); }); };
+    return {
+      list: () => list,
+      load: async () => { try { list = (await run('readonly', s => s.getAll())).sort((a, b) => a.t - b.t); } catch (e) {} },
+      save: t => { list = [...list.filter(x => x.id !== t.id), t]; return run('readwrite', s => s.put(t)).catch(() => {}); }, // one waiting take per topic; a redo replaces it
+      drop: id => { list = list.filter(x => x.id !== id); return run('readwrite', s => s.delete(id)).catch(() => {}); },
+      clear: () => { list = []; return run('readwrite', s => s.clear()).catch(() => {}); },
+    };
+  })();
+  const Mic = (() => {
+    let rec = null, stream = null, player = null, url = '', turn = 0;
+    const mode = t => { try { if (navigator.audioSession) navigator.audioSession.type = t; } catch (e) {} };
+    const shut = () => { if (stream) stream.getTracks().forEach(t => t.stop()); stream = null; mode('playback'); };
+    return {
+      // true: recording; false: no microphone, so the child just talks; null: the child left meanwhile
+      async start() {
+        const my = ++turn;
+        try {
+          if (!window.MediaRecorder || !navigator.mediaDevices) return false;
+          mode('play-and-record'); const st = await navigator.mediaDevices.getUserMedia({ audio: true });
+          if (my !== turn) { st.getTracks().forEach(t => t.stop()); return null; }
+          stream = st; rec = new MediaRecorder(st, { audioBitsPerSecond: 64000 }); rec.parts = []; rec.ondataavailable = e => { if (e.data.size) rec && rec.parts.push(e.data); }; rec.start(); return true;
+        } catch (e) { if (my !== turn) return null; rec = null; shut(); return false; }
+      },
+      stop: () => new Promise(yes => {
+        const r = rec; rec = null; if (!r) return yes(null);
+        const parts = r.parts; r.ondataavailable = e => { if (e.data.size) parts.push(e.data); };
+        r.onstop = async () => { shut(); const b = new Blob(parts, { type: r.mimeType }); yes(b.size > 200 ? { buf: await b.arrayBuffer(), type: r.mimeType } : null); };
+        try { r.stop(); } catch (e) { shut(); yes(null); }
+      }),
+      cancel() { turn++; const r = rec; rec = null; if (r) { r.onstop = null; try { r.stop(); } catch (e) {} } shut(); this.quiet(); },
+      play(t) { this.quiet(); hush(); url = URL.createObjectURL(new Blob([t.buf], { type: t.type })); player = new Audio(url); player.play().catch(() => {}); },
+      quiet() { if (player) { player.pause(); URL.revokeObjectURL(url); player = null; } },
+    };
+  })();
+  const starSvg = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2l3 7 7 .6-5.4 4.700 1.700 7.200L12 17.600 5.700 21.500l1.700-7.200L2 9.600 9 9z" fill="#ffd400" stroke="#111" stroke-width="1.300" stroke-linejoin="round"/></svg>';
+  function scoreCard() {
+    const t = Takes.list()[0], it = t.word ? null : bank(ONE, 'speak').find(x => x.id === t.id), n = S.scored.length;
+    return `<div class="modal"><div class="card" role="dialog" aria-label="Score"><p class="p">Recording ${n + 1} of ${n + Takes.list().length} · ${new Date(t.t).toLocaleDateString('en-US', { month: 'short', day: 'numeric' })}</p>
+      <p class="h zh">${z(t.word || (it ? it.d.t : ''))}</p><p class="p">${t.word ? 'One sentence with this word' : it ? it.d.c.map(c => c[1]).join(' ') : ''}</p>
+      <div class="btns">${t.buf ? btn('hearTake', '▶ 聽錄音 Play', 'go') : '<span class="p">No recording. Ask for it out loud.</span>'}</div>
+      <div class="stars">${[1, 2, 3].map(k => `<button data-star="${k}" aria-label="${k} point${k > 1 ? 's' : ''}">${starSvg.repeat(k)}</button>`).join('')}</div><p class="p">1, 2 or 3 points</p>${btn('home', 'Score later')}</div></div>`;
+  }
 
   /* ---- scenes ---- */
   function scene() {
@@ -159,18 +210,21 @@
     ${panel(570, 478, 290, 322, [[0, 0], [290, 0], [240, 322], [50, 322]], '#111', `${svg(290, 200, `<circle cx="112" cy="110" r="32" fill="#fff"/><g fill="none" stroke="#fff" stroke-width="7"><path d="M160 66q32 44 0 88M188 44q52 66 0 132M216 24q70 86 0 172"/></g>`, at(0, 0))}${t(56, 214, sp, '#fff', '#111', 44)}${cnt('speak', 34, 18)}`, a(sp))}
     ${panel(824, 478, 336, 322, [[52, 0], [336, 0], [336, 322], [0, 322]], rays('55%', '35%'), `${svg(400, 400, BOSS, at(92, 12, 200, 200))}${t(40, 214, bo, '#111', '#fff', 46)}${m ? `<span class="cnt" style="right:24px;top:18px">${m} to beat</span>` : ''}`, a(bo))}
     <div style="${at(44, 44)}display:flex;gap:12px;align-items:flex-start"><h1 style="font:400 56px/1 Bangers;background:#ffd400;border:5px solid #111;padding:10px 18px 2px;transform:rotate(-3deg)">BabalyNotes</h1></div>
-    <div style="${at(0, 0, 1180, 0)}"><button class="btn" data-act="who" style="${at(950, 392, 190)}box-shadow:none;font-size:24px">◀ Start</button></div></div>`;
+    <div style="${at(0, 0, 1180, 0)}">${Takes.list().length ? `<button class="btn go" data-act="gate" data-goal="score" style="${at(870, 30, 280)}box-shadow:none;font-size:22px">大人打分數 Score ${Takes.list().length}</button>` : ''}<button class="btn" data-act="who" style="${at(950, 392, 190)}box-shadow:none;font-size:24px">◀ Start</button></div></div>`;
   }
 
   function modal() {
     if (S.modal === 'result') {
-      const n = nextStage(), max = S.items.length * (S.screen === 'speak' ? 3 : 2), win = S.screen === 'boss';
+      const n = nextStage(), max = S.items.length * 2, win = S.screen === 'boss';
       const miss = S.items.filter((x, i) => S.log[i] === false && x.kind !== 'say');
       const words = miss.map(x => x.kind === 'write' ? x.d.c : x.kind === 'train' ? x.d.w[x.d.w.length - 1].replace(/[。！？]/, '') : x.d.a);
-      return `<div class="modal"><div class="card pop" role="dialog" aria-label="Result">${win ? svg(400, 400, BOSS, 'width:120px;height:120px;transform:rotate(160deg)') : ''}<p class="h">${kid().name}，${zh(win ? '你打敗大魔王了！' : '你好棒！')}</p><p class="p">${S.pts} / ${max} ${S.screen === 'speak' ? 'stars' : 'points'}</p>${words.length ? `<p class="p">Coming back in the boss stage</p><p class="zh" style="font-size:32px;line-height:1.3">${words.map(z).join('　')}</p>` : ''}<div class="btns">${btn('chain', `Next: ${n.en} ▶`, 'go')}${btn('home', 'Home')}</div></div></div>`;
+      return `<div class="modal"><div class="card pop" role="dialog" aria-label="Result">${win ? svg(400, 400, BOSS, 'width:120px;height:120px;transform:rotate(160deg)') : ''}<p class="h">${kid().name}，${zh(win ? '你打敗大魔王了！' : '你好棒！')}</p><p class="p">${S.pts} / ${max} points</p>${words.length ? `<p class="p">Coming back in the boss stage</p><p class="zh" style="font-size:32px;line-height:1.3">${words.map(z).join('　')}</p>` : ''}<div class="btns">${btn('chain', `Next: ${n.en} ▶`, 'go')}${btn('home', 'Home')}</div></div></div>`;
     }
     if (S.modal === 'gate') return `<div class="modal"><div class="card pop" role="dialog" aria-label="Grown-ups only"><p class="h">Grown-ups only</p><p class="p">${S.sum[0]} × ${S.sum[1]} = ?</p><div class="btns">${S.sum[2].map(n => `<button class="btn" data-sum="${n}">${n}</button>`).join('')}</div>${btn('close', 'Cancel')}</div></div>`;
     if (S.modal === 'wipe') return `<div class="modal"><div class="card pop" role="dialog" aria-label="Reset"><p class="h">Clear ${KIDS[ONE].name}’s progress?</p><p class="p">This clears the game on this iPad and the parent report. It can't be undone.</p><div class="btns"><button class="btn" data-wipe="${ONE}">Clear it</button>${btn('close', 'Keep it', 'go')}</div></div></div>`;
+    if (S.modal === 'score') return scoreCard();
+    if (S.modal === 'adult') return `<div class="modal"><div class="card pop" role="dialog" aria-label="Get a grown-up"><p class="h">${zh('去找大人來聽！')}</p><p class="p">Go get a grown-up to listen and give you points. No one free? Your recordings will wait here.</p><div class="btns">${btn('gate" data-goal="score', '我是大人 I’m a grown-up', 'go')}${btn('chain', `Next: ${nextStage('speak').en} ▶`)}${btn('close', 'Home')}</div></div></div>`;
+    if (S.modal === 'scored') { const p = S.scored.reduce((a, b) => a + b, 0); return `<div class="modal"><div class="card pop" role="dialog" aria-label="Points"><p class="h">${KIDS[ONE].name}，${zh('你好棒！')}</p><p class="p">${p} / ${S.scored.length * 3} points</p><div class="btns">${btn('chain', `Next: ${nextStage('speak').en} ▶`, 'go')}${btn('close', 'Home')}</div></div></div>`; }
     if (S.modal === 'empty') { const s = stageOf(S.empty); return `<div class="modal"><div class="card pop" role="dialog" aria-label="All done"><p class="h">${zh('新題目全部完成了！')}</p><p class="p">You finished every new question in ${s.en}. Playing again repeats them and earns no money.</p><div class="btns">${btn('chain', `Next: ${nextStage(S.empty).en} ▶`, 'go')}${btn('lap', '再玩一次 Play again')}${btn('close', 'Home')}</div></div></div>`; }
     if (S.modal === 'clear') return `<div class="modal"><div class="card pop" role="dialog" aria-label="Boss"><p class="h">${zh('大魔王不在！')}</p><p class="p">No missed questions right now. The boss comes back when you miss one.</p><div class="btns">${btn('chain', `Next: ${nextStage('boss').en} ▶`, 'go')}${btn('close', 'Home')}</div></div></div>`;
     return `<div class="modal"><div class="card pop" role="dialog" aria-label="Boss"><p class="h">${zh('先去別關練習！')}</p><p class="p">The boss uses words from the other stages. Play one of them first.</p><div class="btns">${btn('close', 'OK', 'go')}</div></div></div>`;
@@ -232,14 +286,14 @@
   function stopClock() { clearInterval(clock); S.run = false; }
   function fresh() {
     const it = item();
-    Object.assign(S, { paid: false, tries: 0, picked: [], done: false, right: false, phase: 0, slip: 0, placed: [], cues: [], left: 30, run: false });
+    Object.assign(S, { paid: false, tries: 0, picked: [], take: null, kept: false, asking: false, live: false, done: false, right: false, phase: 0, slip: 0, placed: [], cues: [], left: 30, run: false });
     if (it.kind === 'read' || it.kind === 'lab') S.opts = shuffle([it.d.a, ...it.d.o]);
     if (it.kind === 'train') do S.cars = shuffle(it.d.w); while (S.cars.join() === it.d.w.join());
     if (it.kind === 'train') { const read = zs(it.d.w); S.carz = S.cars.map(c => read[it.d.w.indexOf(c)]); }
     if (S.screen === 'boss' && it.kind === 'write') S.phase = 1;
   }
   function open(screen) {
-    stopClock(); hush(); S.modal = null;
+    stopClock(); hush(); Mic.cancel(); S.modal = null;
     if (screen === 'home' || screen === 'who') { S.screen = screen; return render(); }
     let items;
     if (screen === 'boss') {
@@ -282,33 +336,54 @@
     gate: d => { if (d) S.goal = d.goal; const a = 112 + Math.floor(Math.random() * 700), b = 12 + Math.floor(Math.random() * 80), p = a * b; S.sum = [a, b, shuffle([p, p + 10, p - 100, p + 90])]; S.modal = 'gate'; render(); },
     hear: () => say(spoken(item())),
     why: () => { S.phase = 1; say(item().d.w); render(); },
-    next: () => { hush(); if (S.i < S.items.length - 1) { S.i++; fresh(); } else S.modal = 'result'; render(); },
+    next: () => { hush(); Mic.quiet(); if (S.screen === 'speak' && S.i === S.items.length - 1) { S.screen = 'home'; S.empty = 'speak'; S.modal = 'adult'; } else if (S.i < S.items.length - 1) { S.i++; fresh(); } else S.modal = 'result'; render(); },
     demo: () => { if (S.done) return; const it = item(); if (S.phase) { S.slip = 9; seal(it, true); } writer.cancelQuiz(); writer.animateCharacter({ onComplete: () => setTimeout(() => { if (item() === it && !S.done) { writer.hideCharacter(); quiz(); } }, 500) }); },
     again: () => { if (S.done) return; S.phase = S.screen === 'boss' ? 1 : 0; render(); },
-    talk: () => { hush(); stopClock(); Object.assign(S, { run: true, left: 30, done: false }); render(); clock = setInterval(() => { S.left--; const c = $('#clock'); if (c) c.textContent = S.left; if (S.left <= 0) acts.stop(); }, 1000); },
-    stop: () => { stopClock(); S.done = true; good(); render(); },
+    talk: async () => {
+      if (S.asking || S.run) return;
+      const it = item(); hush(); stopClock(); Mic.quiet(); Object.assign(S, { asking: true, left: 30, done: false }); render();
+      const live = await Mic.start(); if (live === null || item() !== it) return;
+      Object.assign(S, { asking: false, live, run: true }); render();
+      clock = setInterval(() => { S.left--; const c = $('#clock'); if (c) c.textContent = S.left; if (S.left <= 0) acts.stop(); }, 1000);
+    },
+    stop: async () => {
+      if (!S.run) return; stopClock(); const it = item(), a = await Mic.stop(); if (item() !== it) return;
+      const t = { id: it.kind === 'say' ? 'say:' + it.d : it.id, t: Date.now(), ...(it.kind === 'say' ? { word: it.d } : {}), ...(a || {}) };
+      S.take = a ? t : null; S.done = true; Takes.save(t);
+      if (!S.kept) { S.kept = true; if (it.kind === 'say') { S.log[S.i] = true; S.pts += 2; } else { put(it, 0); S.log[S.i] = true; } }
+      good(); render();
+    },
+    play: () => { if (S.take) Mic.play(S.take); },
+    hearTake: () => Mic.play(Takes.list()[0]),
   };
   stage.addEventListener('click', e => {
     const b = e.target.closest('button'); if (!b) return;
     const d = b.dataset;
     if (d.act) acts[d.act](d);
-    else if (d.sum) { if (+d.sum === S.sum[0] * S.sum[1]) { S.modal = S.goal === 'report' ? null : 'wipe'; render(); if (S.goal === 'report') Report.open(); } else { bad(); acts.gate(); } }
-    else if (d.wipe) { save[d.wipe] = {}; store(); laps = {}; try { localStorage.removeItem(LAPS); } catch (e) {} Report.reset(d.wipe); S.modal = null; render(); }
+    else if (d.sum) { if (+d.sum === S.sum[0] * S.sum[1]) { S.modal = S.goal === 'report' ? null : S.goal === 'score' ? 'score' : 'wipe'; S.scored = []; S.empty = 'speak'; render(); if (S.goal === 'report') Report.open(); } else { bad(); acts.gate(); } }
+    else if (d.wipe) { save[d.wipe] = {}; store(); laps = {}; try { localStorage.removeItem(LAPS); } catch (e) {} Report.reset(d.wipe); Takes.clear(); S.modal = null; render(); }
     else if (d.kid) { S.kid = d.kid; open('home'); }
     else if (d.stage) open(d.stage);
     else if (d.pick) pick(d.pick);
     else if (d.car) place(+d.car);
     else if (d.back) { if (!S.done && S.placed.length < item().d.w.length) { S.placed.splice(+d.back, 1); render(); } }
     else if (d.cue) { const i = +d.cue; S.cues = S.cues.includes(i) ? S.cues.filter(x => x !== i) : [...S.cues, i]; beep([660]); render(); }
-    else if (d.star) { const it = item(), n = +d.star; put(it, n > 1 ? 0 : 1); Report.add(S.kid, it.id, n, false); try { KA.progress({ where: 'Feelings Radio', pct: Math.round(n / 3 * 100), detail: `Talk ${bank(ONE, 'speak').findIndex(x => x.id === it.id) + 1}: ${n} of 3 stars` }); } catch (e) {} S.pts = n; S.modal = 'result'; good(); render(); }
-    else if (d.said) { Report.add(S.kid, 'say', +d.said, true); S.log[S.i] = d.said === '1'; S.pts += d.said === '1' ? 2 : 0; S.modal = 'result'; good(); render(); }
+    else if (d.star) {
+      const t = Takes.list()[0], n = +d.star; if (!t || S.modal !== 'score') return;
+      Mic.quiet(); S.scored.push(n); Report.add(ONE, t.word ? 'say' : t.id, n, !!t.word);
+      try { KA.progress({ where: 'Feelings Radio', pct: Math.round(n / 3 * 100), detail: `${t.word ? 'Boss sentence' : `Talk ${bank(ONE, 'speak').findIndex(x => x.id === t.id) + 1}`}: ${n} of 3 points` }); } catch (e) {}
+      Takes.drop(t.id); good(); if (!Takes.list().length) S.modal = 'scored'; render();
+    }
+    else if (d.said) { S.log[S.i] = false; S.modal = 'result'; render(); }
   });
   function fit() { const s = Math.min(innerWidth / 1180, innerHeight / 820); stage.style.transform = `translate(${(innerWidth - 1180 * s) / 2}px,${(innerHeight - 820 * s) / 2}px) scale(${s})`; }
   addEventListener('resize', fit); fit();
+  document.addEventListener('visibilitychange', () => { if (document.hidden && S.run) acts.stop(); });
   Report.bank = bank; Report.start(save, seen => { // progress saved on another device or link
     let add = 0; for (const id in seen) if (!save[ONE][id]) { save[ONE][id] = seen[id]; add++; }
     if (add) { store(); if (S.screen === 'who' || S.screen === 'home') render(); }
   }); render();
+  Takes.load().then(() => { if (S.screen === 'home') render(); });
   if (location.hash === '#report' && Report.small()) Report.open();
-  window.__test = { S, open, render, item, save: () => save, bank };
+  window.__test = { Takes, S, open, render, item, save: () => save, bank };
 }

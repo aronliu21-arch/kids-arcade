@@ -5,8 +5,8 @@ Regenerate with `python3 tools/gen-game-registry.py`. Profiles: nora, lucas, mil
 | Game | Folder | Profiles | Version (date) | Build |
 |---|---|---|---|---|
 | Animal Safari Detective | `games/animal-safari/` | tester | v1.6 (2026-11-27) | src/ + build.py (edit src/, then rebuild) |
-| Lucas's BabalyNotes | `games/babalynotes-lucas/` | lucas | v1.1 (2026-12-27) | single file |
-| Nora's BabalyNotes | `games/babalynotes-nora/` | nora | v1.1 (2026-12-27) | single file |
+| Lucas's BabalyNotes | `games/babalynotes-lucas/` | lucas | v1.2 (2026-12-27) | single file |
+| Nora's BabalyNotes | `games/babalynotes-nora/` | nora | v1.2 (2026-12-27) | single file |
 | Time Expert | `games/calendar-quest/` | nora, lucas, milo | v1.4 (2026-11-28) | src/ + build.py (edit src/, then rebuild) |
 | Card Pack Opener | `games/card-pack/` | nora, lucas, milo, tester | v1.7 (2026-12-04) | single file |
 | Lucas's Card Quest | `games/card-quest/` | lucas | v1.3 (2026-12-26) | src/ + build.py (edit src/, then rebuild) |
@@ -55,4 +55,4 @@ Regenerate with `python3 tools/gen-game-registry.py`. Profiles: nora, lucas, mil
 | Doodle Dash | external: https://aronliu21-arch.github.io/drawing-game-/ | nora, lucas | - | separate repo |
 | Math Quest | external: https://aronliu21-arch.github.io/math-quest/ | nora, lucas, milo | - | separate repo |
 
-Arcade menu version: v2.18 (2026-12-27)
+Arcade menu version: v2.19 (2026-12-27)

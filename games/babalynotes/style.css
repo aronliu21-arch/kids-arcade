@@ -149,3 +149,6 @@ p,h1,h2{margin:0}
 @media(max-height:480px){#lock form{gap:6px}#lock input,#lock button{min-height:48px}#lockMsg{min-height:1.4em;font-size:14px}#lock h1{font-size:28px}}
 .cash{align-self:center;background:#ffd400;color:#111;font-size:34px;line-height:1;padding:10px 14px 4px;transform:rotate(-4deg)}
 #stage:empty{display:none}
+.timer.rec::before{content:"";display:inline-block;width:18px;height:18px;border-radius:50%;background:#e03131;margin-right:8px;animation:blink 1s infinite}@keyframes blink{50%{opacity:.25}}
+.opts.mic{align-items:center;justify-content:center}.opts.mic .opt{flex:0 0 auto;padding:0 24px;height:64px}
+.card .stars{gap:22px}.card .stars button{width:auto;height:74px;display:flex;align-items:center;border:5px solid #111;background:#fff;padding:0 12px}.card .stars svg{width:42px;height:42px;pointer-events:none}

@@ -7,6 +7,7 @@ A manga-style review game with six stages, one game per child. This folder holds
 - Lessons, science drawings and zhuyin corrections are built from the private source with Claude. Code here can be changed directly, except anything inside `lessons.json`.
 - Money: $1 when a question is right on its very first answer, once per question. Later tries, replays, the boss, speaking and "I said it" earn nothing. `app.js` puts the balance back when `tracker.js` pays for one of those.
 - Points: 2 for a first try, 1 for a second try, 0 when missed.
+- Speaking: recordings stay on the device (IndexedDB `babalynotes-<kid>`), are deleted once a grown-up gives 1 to 3 points, and must never be uploaded. Only the points go to the Baba page. No dollars.
 - No repeats: a stage serves only unseen questions, then says it is finished and repeats only if the child asks. Missed questions come back only in the boss.
 - The Baba page gets single words, characters and question numbers, never lesson sentences.
 - Stroke order: 中華民國教育部《國字標準字體筆順學習網》 https://stroke-order.learningweb.moe.edu.tw/ (CC BY-NC-ND 3.0 TW). Fetched unmodified from the npm package taiwan-strokes 1.0.0 and kept on the device. It is not encrypted or changed here. Non-commercial use only; keep the credit on the start screen.

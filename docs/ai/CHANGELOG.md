@@ -3,6 +3,11 @@
 Format: `YYYY-MM-DD | AI | game (folder) | version | what changed | tested how`
 Entries before 2026-12-08 are a rough reconstruction from Claude chat summaries; the current versions are in GAMES.md and the exact history is in `git log`.
 
+## 2026-12-27 · BabalyNotes v1.2 (both) · Arcade menu v2.19 · Claude
+- Speaking: the child records three topics (listen back, redo), then fetches a grown-up, who passes a math gate, plays each one and gives 1 to 3 points. The boss's spoken sentence joins the same list. Unscored recordings wait on the home screen.
+- Recordings stay in the browser on that device (IndexedDB), are deleted once scored and are never uploaded. Without a microphone the child can still finish.
+- Tested headless with a fake microphone and with the microphone refused, both games. Not tested: a real iPad microphone.
+
 ## 2026-12-27 · BabalyNotes v1.1 (both) · Claude
 - The password screen no longer leaves a taller empty page behind it (found by the arcade QA run).
 
