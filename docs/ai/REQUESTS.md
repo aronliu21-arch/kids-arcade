@@ -324,3 +324,4 @@ Append one line per request: `date | AI | game | request | outcome/version`. Dat
 - 2026-12-26 | Claude | Voice Blaster | Some treasures are new cannons or other fun things that shoot; change any time; same power | v2.6
 | 2026-12-26 | Claude | Whole arcade | Add WebKit, iPad portrait and automatic runs to the Playwright test | Done, no game changes |
 | 2026-12-26 | Claude | Capybara Blossom Forest | Is there any visual improvement you can do, more realistic with texture and shading | Built v1.22 |
+| 2026-12-26 | Claude | Nora's Dance Studio | Find kids' pop dance videos and build a camera-checked training game with an instructor for the TV; start with Lush Life, APT., Shivers | Built v1.0 (Tester) |

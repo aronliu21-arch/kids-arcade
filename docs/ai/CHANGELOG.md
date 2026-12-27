@@ -3,6 +3,11 @@
 Format: `YYYY-MM-DD | AI | game (folder) | version | what changed | tested how`
 Entries before 2026-12-08 are a rough reconstruction from Claude chat summaries; the current versions are in GAMES.md and the exact history is in `git log`.
 
+## 2026-12-26 · Nora's Dance Studio v1.0 (new, Tester) · Arcade menu v2.16 · Claude
+- New camera dance game in games/lab/dance-studio/: a 3D coach teaches 15 moves for Lush Life, APT. and Shivers, and the webcam checks each pose. Per song: move lessons, all together, then Showtime with the YouTube video.
+- One pose table (js/data.js) drives both the coach and the camera check. The picture delay to the TV is learned while dancing.
+- Tested headless: simulated dancers (right, sloppy, wrong side, still, 900 ms late), one full routine through the real body tracker, camera refused, all screens at MacBook, iPad, phone both ways and 1920x1080. Not tested: a real child, camera or TV, sound, and the real YouTube player.
+
 ## 2026-12-26 · Capybara Blossom Forest v1.22 · Arcade menu v2.15 · Claude
 - Try-out only: adding ?look=real to the address turns on a more real look (grass, bark, wood grain, stone, moving pond water with a muddy shore, shade where things touch the ground, stronger sun). Without it the game looks and draws as before.
 - No downloads: one small noise picture and one ground-shade picture are made at start (src/js/099-real.js).

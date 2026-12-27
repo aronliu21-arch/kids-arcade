@@ -271,3 +271,8 @@ Add a dated line under the right game when the user decides something. Do not fi
 - 2026-12-26: Parent: every third tone and ㄒ sounded wrong; the game must respond faster (iPhone) and accept the second try sooner; at a treasure box the kid decides in Chinese whether to open it; do not always give rewards.
 - 2026-12-26: Parent asked to find a way to recognize spoken single symbols in the game, and agreed that the kids record for a few minutes if it feels like part of the game.
 - 2026-12-26: Parent: some treasures are new cannons that shoot other things, fun ones too. Kids can change cannon whenever they want. Same power level, only the appearance differs.
+
+## Nora's Dance Studio (`games/lab/dance-studio/`, Tester)
+- 2026-12-26: Find YouTube videos that teach kids to dance to pop music, then build a training program with an instructor who teaches the moves and a camera that verifies them, like TV dance games. MacBook under the TV with its camera on.
+- 2026-12-26: HDMI from the MacBook to the TV instead of Chromecast.
+- 2026-12-26: Start with three songs: Lush Life, APT., Shivers.
