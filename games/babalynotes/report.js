@@ -121,7 +121,7 @@ const Report = (() => {
   }
   function days(R) {
     const top = Math.max(1, ...R.days.map(d => d.n)), on = R.days.filter(d => d.n).length, last = R.all[R.all.length - 1];
-    return `<h2>Practice <em>last 14 days</em></h2><p class="sum">${R.recent.length} answer${R.recent.length === 1 ? "" : "s"} on ${on} day${on === 1 ? '' : 's'}.${last ? ` Last: ${date(last.t)}, ${new Date(last.t * 1000).toLocaleTimeString('en-US', { hour: 'numeric', minute: '2-digit' })}.` : ''}</p>
+    return `<h2>Practice <em>last 14 days</em></h2><p class="sum">${R.recent.length} answer${R.recent.length === 1 ? "" : "s"} on ${on} day${on === 1 ? '' : 's'}.${last ? ` Last: ${date(last.t)}, ${new Date(last.t * 1000).toLocaleTimeString('en-US', { hour: 'numeric', minute: '2-digit' })}.` : ''} ${api.extra ? api.extra() : ''}</p>
       <div class="days" role="img" aria-label="Answers per day: ${R.days.map(d => `${d.key % 100}: ${d.n}`).join(', ')}">${R.days.map((d, i) => `<div><span>${d.n || ''}</span><i style="height:${d.n ? Math.max(3, d.n / top * 100) : 0}%"></i><small class="${i === 13 ? 'now' : ''}">${'SMTWTFS'[d.d.getDay()]}<br>${d.d.getDate()}</small></div>`).join('')}</div>
       <p class="note">${R.oldN ? `${R.oldN} questions were done before ${date(R.oldAt)}. Those have no dates or scores, so they are not in this chart or the percentages.` : 'Counts every question answered, repeats included.'}</p>`;
   }

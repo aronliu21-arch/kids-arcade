@@ -3,6 +3,13 @@
 Format: `YYYY-MM-DD | AI | game (folder) | version | what changed | tested how`
 Entries before 2026-12-08 are a rough reconstruction from Claude chat summaries; the current versions are in GAMES.md and the exact history is in `git log`.
 
+## 2026-12-28 · BabalyNotes v1.6 (both) · Arcade menu v2.26 · Claude
+- New Preview before class: meet up to 10 words, hear 3 sentences, make one guess. Next appears only after a card has been read aloud. No scores.
+- A new lesson is a Preview until its class day ends, then its questions join the six stages by themselves, newest class first. A lesson added late goes straight to the stages.
+- Finishing a preview pays $25: each lesson once, one paid preview a day. Review pay is unchanged.
+- The stage map shows minutes played today out of 30. It never stops the game.
+- Tested in headless Chromium with sample lessons and a moving clock. Not tested on a real iPad. No new lessons are loaded yet, so the Preview button does not show.
+
 ## 2026-12-27 · Capybara Blossom Forest v1.23 · Arcade menu v2.25 · Claude
 - While two play, the 一起玩 button becomes the friend's face (找朋友 Find): one tap brings you next to them, from any place. The friend hears a chime and is told you are coming.
 - An arrow in the friend's color circles your capybara and points to them when they are far; a name flag stands over a far friend. If the friend is in the cave, the arrow points to its entrance.

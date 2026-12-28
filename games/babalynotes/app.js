@@ -11,7 +11,14 @@
 
   /* ---- items: every question in the game has a stable id, so misses can come back in the boss ---- */
   const key = { read: d => d.a, write: d => d.c, train: d => d.w.join(''), lab: d => d.f + d.q.join(''), speak: d => d.id };
-  const bank = (kid, kind) => (KIDS[kid][kind] || []).map(d => ({ kind, d, id: `${kind}:${key[kind](d)}` }));
+  /* New lessons arrive as packs, one per class. Until its class is over a pack is only a Preview; after that its questions join the stages.
+     A pack added late is over already, so it goes straight to the stages. */
+  const PACKS = KIDS[ONE].packs || [], over = p => Date.now() >= new Date(p.class.length > 10 ? p.class : p.class + 'T23:59:59').getTime();
+  const ALL = Object.fromEntries(Object.keys(key).map(kind => {
+    const used = new Set(), list = [], add = (d, p) => { let id = `${kind}:${key[kind](d)}`; if (p && used.has(id)) id += '@' + p.id; used.add(id); list.push({ kind, d, id, p, n: list.length + 1 }); };
+    (KIDS[ONE][kind] || []).forEach(d => add(d)); PACKS.forEach(p => (p[kind] || []).forEach(d => add(d, p))); return [kind, list];
+  }));
+  const bank = (kid, kind) => (ALL[kind] || []).filter(x => !x.p || over(x.p));
   const rec = id => save[S.kid][id] || { n: 0, m: 0 };
   const shuffle = a => a.map(x => [Math.random(), x]).sort((p, q) => p[0] - q[0]).map(p => p[1]);
   /* No repeats: a stage serves only questions not yet seen in the current lap (rec.l = the lap a question was last served in its own stage).
@@ -19,7 +26,7 @@
   const LAPS = `babalynotes.${ONE}.laps`; let laps = {};
   try { laps = JSON.parse(localStorage.getItem(LAPS) || '{}') || {}; } catch (e) {}
   const lap = kind => laps[kind] || 1, seenIn = r => r.l || (r.n ? 1 : 0);
-  const choose = (kind, n) => bank(S.kid, kind).filter(x => seenIn(rec(x.id)) < lap(kind)).slice(0, n);
+  const choose = (kind, n) => bank(S.kid, kind).filter(x => seenIn(rec(x.id)) < lap(kind)).sort((a, b) => (b.p ? b.p.class : '') > (a.p ? a.p.class : '') ? 1 : (b.p ? b.p.class : '') < (a.p ? a.p.class : '') ? -1 : 0).slice(0, n); // the newest class first, last quarter after that
   const again = kind => { laps[kind] = lap(kind) + 1; try { localStorage.setItem(LAPS, JSON.stringify(laps)); } catch (e) {} };
   const put = (item, m) => { const r = rec(item.id); save[S.kid][item.id] = { n: r.n + 1, m, l: S.screen === 'boss' ? seenIn(r) : lap(item.kind) }; store(); };
   const played = () => ['read', 'write', 'train', 'lab'].flatMap(k => bank(S.kid, k)).filter(x => rec(x.id).n);
@@ -45,7 +52,7 @@
   const TOPIC = { read: 'Reading words', train: 'Reading sentences', lab: 'Science questions', write: 'Writing characters' };
   function tell(it, given, ok, tryNo) {
     if (!window.KA) return;
-    const n = bank(ONE, it.kind).findIndex(x => x.id === it.id) + 1, one = it.kind === 'read' ? it.d.a : it.kind === 'write' ? it.d.c : '';
+    const n = it.n, one = it.kind === 'read' ? it.d.a : it.kind === 'write' ? it.d.c : '';
     answer(it, { q: one ? `${it.kind === 'read' ? 'Word' : 'Write'}: ${one}` : `${it.kind === 'train' ? 'Sentence' : 'Science'} ${n}`, qid: `${it.kind}-${n}`, given, expected: one, correct: ok, tryNo, topic: TOPIC[it.kind] });
   }
   function mark(item, ok) { // ok: right on the first try
@@ -54,7 +61,30 @@
     put(item, ok ? 0 : 1);
     S.log[S.i] = ok; S.pts += ok ? 2 : item.kind === 'write' ? 1 : second; // 2 first try, 1 second try or written with help, 0 missed
   }
-  const kid = () => KIDS[S.kid], item = () => S.items[S.i], stageOf = id => STAGES.find(s => s.id === id);
+  /* ---- preview before class: meet the words, hear a few sentences, guess the topic. No scores. ---- */
+  const PREVIEW_PAY = { dollars: 25, perDay: 1 }; // fixed pay for finishing a preview: each lesson once, at most this many a day
+  const DAILY = 30; // minutes a day, preview and review together. Shown on the stage map; it never stops the game
+  const recall = (k, or) => { try { return JSON.parse(localStorage.getItem(`babalynotes.${ONE}.${k}`)) || or; } catch (e) { return or; } }, retain = (k, v) => { try { localStorage.setItem(`babalynotes.${ONE}.${k}`, JSON.stringify(v)); } catch (e) {} };
+  let seenPre = recall('preview', {}); // pack id -> { i: next card, done: time finished }
+  const toPreview = () => PACKS.filter(p => !over(p) && !(seenPre[p.id] || {}).done);
+  const cardsOf = p => [
+    ...[...p.read.map(d => ({ t: d.a, w: d.w, e: d.e })), ...p.write.map(d => ({ t: d.p, w: '', e: d.e, c: d.c }))].slice(0, 10).map(d => ({ kind: 'meet', d })),
+    ...p.train.slice(0, 3).map(d => ({ kind: 'line', d })), { kind: 'guess', d: p.guess },
+  ].map((x, i) => ({ ...x, id: `preview:${p.id}:${i}` }));
+  const dayOf = p => new Date(p.class.slice(0, 10) + 'T12:00'), dayText = p => dayOf(p).toLocaleDateString('en-US', { weekday: 'short', month: 'short', day: 'numeric' }), dayZh = p => '星期' + '日一二三四五六'[dayOf(p).getDay()];
+  // `paid` remembers which lessons were paid and on what day, also after a reset. Returns the dollars paid.
+  const paidToday = () => Object.values(recall('previewPaid', {})).filter(d => d === new Date().toDateString()).length >= PREVIEW_PAY.perDay;
+  function payPreview(p) {
+    const paid = recall('previewPaid', {}), at = 'cp.earned.' + ONE;
+    if (paid[p.id] || paidToday()) return 0;
+    try { const have = Number(localStorage.getItem(at) || 0); if (!Number.isSafeInteger(have) || have < 0) return 0; paid[p.id] = new Date().toDateString(); retain('previewPaid', paid); localStorage.setItem(at, String(have + PREVIEW_PAY.dollars)); return PREVIEW_PAY.dollars; } catch (e) { return 0; }
+  }
+  /* Minutes played today: only while the game is on screen and in use. */
+  const today = () => new Date().toDateString(), spent = () => { const t = recall('time', {}); return t.d === today() ? t : { d: today(), preview: 0, review: 0 }; }, minutes = () => { const t = spent(); return Math.floor((t.preview + t.review) / 60); };
+  let touched = 0; for (const e of ['pointerdown', 'keydown']) addEventListener(e, () => { touched = Date.now(); }, true);
+  setInterval(() => { if (document.hidden || S.screen === 'who' || S.screen === 'home' || !(S.run || Date.now() - touched < 90000)) return; const t = spent(); t[S.screen === 'preview' ? 'preview' : 'review'] += 5; retain('time', t); }, 5000);
+
+  const kid = () => KIDS[S.kid], item = () => S.items[S.i], stageOf = id => id === 'preview' ? { id, zh: '課前預習', en: 'Preview' } : STAGES.find(s => s.id === id);
 
   /* ---- sound ---- */
   const TALK = 45; // seconds for one recording
@@ -62,10 +92,10 @@
   // The lessons are Mandarin: never a Cantonese voice, even one saved by another game. With no Mandarin voice, stay silent and say how to add one.
   try { KAVoice.mandarinOnly(true); } catch (e) {}
   const noMandarin = () => { try { return speechSynthesis.getVoices().length > 0 && !KAVoice.zhVoices().length; } catch (e) { return false; } };
-  const say = t => {
+  const say = (t, onEnd) => {
     if (S.asking || S.run) return; // never over a recording
     if (noMandarin()) { if (!S.modal && !S.toldVoice) { S.toldVoice = true; S.modal = 'voice'; render(); } return; }
-    clearTimeout(later); try { if (Array.isArray(t)) KAVoice.sayParts(t); else KAVoice.say(t); } catch (e) {}
+    clearTimeout(later); try { if (Array.isArray(t)) KAVoice.sayParts(t); else KAVoice.say(t, onEnd ? { onEnd } : undefined); } catch (e) {}
   };
   // Read the explanation once the right or wrong sound has finished. Anything else that speaks, or leaving, cancels it.
   let later = 0;
@@ -97,6 +127,8 @@
     return `<div class="top"><button class="back" data-act="home">◀ Back</button><div class="t">${zh(s.zh)}<small>${s.en}</small></div></div>${S.kind === 'write' || S.kind === 'lab' ? `<div class="hud" style="right:auto;left:${S.kind === 'lab' ? 60 : 56}px;top:${S.kind === 'lab' ? 414 : 560}px">${right}</div>` : `<div class="hud">${right}</div>`}`;
   }
 
+  const heardFb = (m, e) => fb(m, e, listen + (S.heard ? nextBtn() : ''));
+
   /* ---- question types ---- */
   const Q = {
     read(q) {
@@ -123,6 +155,15 @@
       const tick = '<svg viewBox="0 0 40 40" aria-hidden="true"><path d="M7 21l9 9L34 9" fill="none" stroke="currentColor" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/></svg>';
       const cues = s.c.map(([c, e], i) => `<button class="cue${S.cues.includes(i) ? ' on' : ''}" data-cue="${i}"><span class="zh zc">${z(c)}</span><span class="en">${e}</span>${tick}</button>`).join('');
       return `<div class="ask"><p class="zh ttl">${z(s.t)}</p><p class="en">${s.e}. Talk for up to ${TALK} seconds.</p><div class="btns">${micBtns(btn('hear', '聽題目 Listen'))}</div></div><div class="act"><div class="cues">${cues}</div></div>${micText('說到了就點一下。', 'Tap a card when you have said it.')}`;
+    },
+    // Preview cards. Next appears after the card has been read aloud, so finishing means listening.
+    meet(w) {
+      return `<div class="ask"><p class="zh" style="font-size:${w.t.length > 4 ? 52 : w.t.length > 2 ? 66 : 92}px;line-height:1.35">${z(w.t)}</p><p class="en">${w.e}</p></div><div class="act"><div class="why">${zh(w.w || `「${w.t}」的「${w.c}」。`)}</div></div>${heardFb('跟著唸一次！', 'Listen, then say it out loud.')}`;
+    },
+    line(t) { return `<div class="ask"><p class="zh gap">${z(t.w.join(''))}</p></div><div class="act"><div class="why en">${t.e}</div></div>${heardFb('聽一聽，再跟著唸。', 'Listen, then read it out loud.')}`; },
+    guess(q) {
+      const f = S.done ? fb('上課的時候找答案！', 'Look for the answer in class.', nextBtn()) : fb('猜猜看！', 'Guess. There is no wrong answer today.', listen);
+      return `<div class="ask"><p class="zh gap">${z(q.q)}</p><p class="en">${q.e}</p></div><div class="act"><div class="opts">${q.o.map(([c, e], i) => `<button class="opt two${S.guess === i ? ' ok' : ''}" data-guess="${i}"><span class="zh">${z(c)}</span><span class="en">${e}</span></button>`).join('')}</div></div>${f}`;
     },
     // Boss finisher: say a sentence with a word that was missed.
     say(w) {
@@ -212,17 +253,19 @@
     const t = (x, y, s, c = '#111', bg = '#fff', f = 58) => `<span style="${at(x, y)}display:flex;flex-direction:column;align-items:flex-start;gap:8px"><span class="k" style="font-size:${f}px;line-height:1;white-space:nowrap;color:${c};-webkit-text-stroke:10px ${bg};paint-order:stroke fill">${s.zh}</span><span style="font-size:${f < 50 ? 18 : 23}px;line-height:1;background:${c};color:${bg};padding:7px 12px 5px;white-space:nowrap">${s.en} · ${s.ske}</span></span>`;
     const a = s => `data-stage="${s.id}" aria-label="${s.zh} ${s.en}"`;
     const cnt = (k, x, y) => { const b = bank(S.kid, k), n = b.filter(q => rec(q.id).n && !rec(q.id).m).length; return `<span class="cnt" style="left:${x}px;top:${y}px">${n}/${b.length}</span>`; };
+    const pre = toPreview(), min = minutes(), full = min >= DAILY;
     const [r, w, tr, lab, sp, bo] = STAGES, m = missed().length;
     const face = img(kid().face, S.kid === 'nora' ? at(200, 40, 440) : at(262, 26, 340));
     return `<div class="scene">
     ${panel(20, 20, 690, 440, [[0, 0], [690, 0], [600, 440], [0, 440]], rays('62%', '55%'), `<span style="${at(150, 0, 520, 440)}background:radial-gradient(closest-side,#fff 62%,transparent)"></span>${face}${t(28, 316, r)}${cnt('read', 28, 274)}`, a(r))}
-    ${panel(630, 20, 530, 440, [[90, 0], [530, 0], [530, 440], [0, 440]], '#fff', `<span class="k" style="${at(124, -4)}font-size:260px;line-height:1.1">字</span>${t(56, 322, w, '#111', '#fff', 50)}${cnt('write', 60, 274)}`, a(w))}
+    ${panel(630, 20, 530, 440, [[90, 0], [530, 0], [530, 440], [0, 440]], '#fff', `${pre.length ? '' : `<span class="k" style="${at(124, -4)}font-size:260px;line-height:1.1">字</span>`}${t(56, 322, w, '#111', '#fff', 50)}${cnt('write', 60, 274)}`, a(w))}
     ${panel(20, 478, 300, 322, [[0, 0], [300, 0], [250, 322], [0, 322]], dots, `${svg(300, 200, `<path d="M40 90h110v60H40zM150 40h70v110h-70z" fill="#fff" ${L}/><path d="M165 56h40v34h-40zM60 50h22v40H60z" fill="#111"/><circle cx="70" cy="156" r="20" fill="#fff" ${L}/><circle cx="126" cy="156" r="20" fill="#fff" ${L}/><circle cx="190" cy="156" r="20" fill="#fff" ${L}/>`, at(0, 0))}${t(18, 222, tr, '#111', '#fff', 37)}${cnt('train', 18, 18)}`, a(tr))}
     ${panel(284, 478, 320, 322, [[52, 0], [270, 0], [320, 322], [0, 322]], '#ffd400', `${svg(320, 200, `<path d="M130 24h60M142 24v58L92 176q-6 16 12 16h112q18 0 12-16L178 82V24" fill="#fff" stroke="#111" stroke-width="8" stroke-linejoin="round"/><path d="M118 142h84l20 40q2 6-6 6H104q-8 0-6-6z" fill="#111"/>`, at(0, 0))}${t(36, 222, lab, '#111', '#ffd400', 33)}${cnt('lab', 196, 18)}`, a(lab))}
     ${panel(570, 478, 290, 322, [[0, 0], [290, 0], [240, 322], [50, 322]], '#111', `${svg(290, 200, `<circle cx="112" cy="110" r="32" fill="#fff"/><g fill="none" stroke="#fff" stroke-width="7"><path d="M160 66q32 44 0 88M188 44q52 66 0 132M216 24q70 86 0 172"/></g>`, at(0, 0))}${t(54, 222, sp, '#fff', '#111', 32)}${cnt('speak', 34, 18)}`, a(sp))}
     ${panel(824, 478, 336, 322, [[52, 0], [336, 0], [336, 322], [0, 322]], rays('55%', '35%'), `${svg(400, 400, BOSS, at(92, 12, 200, 200))}${t(32, 222, bo, '#111', '#fff', 38)}${m ? `<span class="cnt" style="right:24px;top:18px">${m} to beat</span>` : ''}`, a(bo))}
     <div style="${at(44, 44)}display:flex;gap:12px;align-items:flex-start"><h1 style="font:400 56px/1 Bangers;background:#ffd400;border:5px solid #111;padding:10px 18px 2px;transform:rotate(-3deg)">BabalyNotes</h1></div>
-    <div style="${at(0, 0, 1180, 0)}">${Takes.list().length ? `<button class="btn go" data-act="gate" data-goal="score" style="${at(870, 30, 280)}box-shadow:none;font-size:22px">大人打分數 Score ${Takes.list().length}</button>` : ''}<button class="btn" data-act="who" style="${at(950, 392, 190)}box-shadow:none;font-size:24px">◀ Start</button></div></div>`;
+    <span class="mins${full ? ' full' : ''}" style="${at(44, 140)}">${full ? '✓ ' : ''}今天 ${min} / ${DAILY} 分</span>
+    <div style="${at(0, 0, 1180, 0)}">${pre.length ? `<button class="btn go pre" data-act="preview" style="${at(752, 104, 388, 156)}"><span class="zh">${z('課前預習')}</span><span>Preview · ${dayText(pre[0])}${paidToday() || recall('previewPaid', {})[pre[0].id] ? '' : ` · $${PREVIEW_PAY.dollars}`}</span>${pre.length > 1 ? `<i>${pre.length}</i>` : ''}</button>` : ''}${Takes.list().length ? `<button class="btn go" data-act="gate" data-goal="score" style="${at(870, 30, 280)}box-shadow:none;font-size:22px">大人打分數 Score ${Takes.list().length}</button>` : ''}<button class="btn" data-act="who" style="${at(950, 392, 190)}box-shadow:none;font-size:24px">◀ Start</button></div></div>`;
   }
 
   function modal() {
@@ -235,6 +278,7 @@
     if (S.modal === 'gate') return `<div class="modal"><div class="card pop" role="dialog" aria-label="Grown-ups only"><p class="h">Grown-ups only</p><p class="p">${S.sum[0]} × ${S.sum[1]} = ?</p><div class="btns">${S.sum[2].map(n => `<button class="btn" data-sum="${n}">${n}</button>`).join('')}</div>${btn('close', 'Cancel')}</div></div>`;
     if (S.modal === 'wipe') return `<div class="modal"><div class="card pop" role="dialog" aria-label="Reset"><p class="h">Clear ${KIDS[ONE].name}’s progress?</p><p class="p">This clears the game on this iPad and the parent report. It can't be undone.</p><div class="btns"><button class="btn" data-wipe="${ONE}">Clear it</button>${btn('close', 'Keep it', 'go')}</div></div></div>`;
     if (S.modal === 'score') return scoreCard();
+    if (S.modal === 'previewed') { const n = toPreview()[0]; return `<div class="modal"><div class="card pop" role="dialog" aria-label="Preview finished"><p class="h">${kid().name}，${zh('預習完成！')}</p>${S.bonus ? `<span class="cash big">+$${S.bonus}</span>` : ''}<p class="p">You are ready for ${dayText(S.pack)}. Listen for these words in class.${n && paidToday() ? ` Do the next preview tomorrow to earn $${PREVIEW_PAY.dollars} again.` : ''}</p><p class="zh" style="font-size:32px;line-height:1.4;white-space:normal">${cardsOf(S.pack).filter(x => x.kind === 'meet').slice(0, 5).map(x => `<span style="white-space:nowrap">${z(x.d.t)}</span>`).join('　')}</p><div class="btns">${btn('chain', `Next: ${STAGES[0].en} ▶`, 'go')}${n ? btn('preview', `Preview ${dayText(n)}`) : ''}${btn('close', 'Home')}</div></div></div>`; }
     if (S.modal === 'adult') return `<div class="modal"><div class="card pop" role="dialog" aria-label="Get a grown-up"><p class="h">${zh('去找大人來聽！')}</p><p class="p">Go get a grown-up to listen and give you points. No one free? Your recordings will wait here.</p><div class="btns">${btn('gate" data-goal="score', '我是大人 I’m a grown-up', 'go')}${btn('chain', `Next: ${nextStage('speak').en} ▶`)}${btn('close', 'Home')}</div></div></div>`;
     if (S.modal === 'scored') { const p = S.scored.reduce((a, b) => a + b, 0); return `<div class="modal"><div class="card pop" role="dialog" aria-label="Points"><p class="h">${KIDS[ONE].name}，${zh('你好棒！')}</p><p class="p">${p} / ${S.scored.length * 3} points</p><div class="btns">${btn('chain', `Next: ${nextStage('speak').en} ▶`, 'go')}${btn('close', 'Home')}</div></div></div>`; }
     if (S.modal === 'empty') { const s = stageOf(S.empty); return `<div class="modal"><div class="card pop" role="dialog" aria-label="All done"><p class="h">${zh('新題目全部完成了！')}</p><p class="p">You finished every new question in ${s.en}. Playing again repeats them and earns no money.</p><div class="btns">${btn('chain', `Next: ${nextStage(S.empty).en} ▶`, 'go')}${btn('lap', '再玩一次 Play again')}${btn('close', 'Home')}</div></div></div>`; }
@@ -248,7 +292,7 @@
   function render() {
     const play = S.screen !== 'who' && S.screen !== 'home';
     S.kind = play ? item().kind : '';
-    stage.className = `B ${play ? S.kind : S.screen}`;
+    stage.className = `B ${{ meet: 'read meet', line: 'read line', guess: 'read guess' }[S.kind] || (play ? S.kind : S.screen)}`;
     stage.innerHTML = (S.screen === 'who' ? who() : S.screen === 'home' ? home() : scene() + top() + Q[S.kind](item().d)) + (S.modal ? modal() : '');
     Zh.mark(stage);
     if (S.kind === 'write' && !S.modal) startPad();
@@ -300,7 +344,7 @@
   function stopClock() { clearInterval(clock); S.run = false; }
   function fresh() {
     const it = item();
-    Object.assign(S, { paid: false, tries: 0, picked: [], take: null, kept: false, asking: false, live: false, done: false, right: false, phase: 0, slip: 0, placed: [], cues: [], left: TALK, run: false });
+    Object.assign(S, { heard: false, guess: -1, paid: false, tries: 0, picked: [], take: null, kept: false, asking: false, live: false, done: false, right: false, phase: 0, slip: 0, placed: [], cues: [], left: TALK, run: false });
     if (it.kind === 'read' || it.kind === 'lab') S.opts = shuffle([it.d.a, ...it.d.o]);
     if (it.kind === 'train') do S.cars = shuffle(it.d.w); while (S.cars.join() === it.d.w.join());
     if (it.kind === 'train') { const read = zs(it.d.w); S.carz = S.cars.map(c => read[it.d.w.indexOf(c)]); }
@@ -321,6 +365,23 @@
       if (!items.length) { S.screen = 'home'; S.empty = screen; S.modal = 'empty'; return render(); }
     }
     Object.assign(S, { screen, items, i: 0, pts: 0, log: [] }); fresh(); render(); say(spoken(item()));
+  }
+  function startPreview() {
+    const p = toPreview()[0]; if (!p) return open('home');
+    stopClock(); hush(); Mic.cancel(); S.modal = null;
+    const items = cardsOf(p), i = Math.min((seenPre[p.id] || {}).i || 0, items.length - 1);
+    Object.assign(S, { screen: 'preview', pack: p, items, i, pts: 0, log: items.slice(0, i).map(() => true), bonus: 0 }); fresh(); render(); present(item());
+  }
+  // Read a preview card aloud. Next is offered when the reading ends, or after about the same time when the device cannot speak.
+  function present(it) {
+    if (it.kind === 'guess') return say(spoken(it));
+    const t0 = Date.now(), text = spoken(it), done = () => { if (item() !== it || S.heard) return; const w = 4000 - (Date.now() - t0); if (w > 0) return void setTimeout(done, w); S.heard = true; render(); };
+    setTimeout(done, 3000 + text.length * 450); say(text, done);
+  }
+  function endPreview() {
+    const p = S.pack; seenPre[p.id] = { i: 0, done: Date.now() }; retain('preview', seenPre); S.bonus = payPreview(p); S.empty = 'boss';
+    try { KA.progress({ where: 'Preview', pct: 100, detail: `Class ${dayText(p)}: preview finished` }); } catch (e) {}
+    S.screen = 'home'; S.modal = 'previewed'; good(); render();
   }
   function settle(ok) { S.done = true; S.right = ok; if (ok) good(); else bad(); }
   function hitBoss() { if (S.screen === 'boss') { const f = $('#face'); if (f) f.classList.add('hit'); } }
@@ -352,7 +413,7 @@
     train: () => [[(S.right ? '' : '正確的句子是：') + it.d.w.join('')]],
     lab: () => [[S.phase ? it.d.w : (S.right ? '你猜對了！' : `原來是「${it.d.a}」。`) + '為什麼？大聲說說看！']],
   })[it.kind]();
-  const spoken = it => ({ read: () => it.d.s.replace('▢', '，什麼，'), write: () => it.d.p, train: () => '把車廂排成一句話。' + S.cars.map(w => w.replace(/[，。！？、；：]+$/, '')).join('，'), lab: () => it.d.q.join(''), say: () => '用這個詞說一句話：' + it.d, speak: () => it.d.t + '。' + it.d.c.map(c => c[0]).join('') })[it.kind]();
+  const spoken = it => ({ meet: () => it.d.w ? `${it.d.t}。${it.d.w}${it.d.t}。` : `${it.d.t}。${it.d.t}的${it.d.c}。${it.d.t}。`, line: () => `${it.d.w.join('')}${it.d.w.join('')}`, guess: () => it.d.q + it.d.o.map(o => o[0]).join('，') + '。', read: () => it.d.s.replace('▢', '，什麼，'), write: () => it.d.p, train: () => '把車廂排成一句話。' + S.cars.map(w => w.replace(/[，。！？、；：]+$/, '')).join('，'), lab: () => it.d.q.join(''), say: () => '用這個詞說一句話：' + it.d, speak: () => it.d.t + '。' + it.d.c.map(c => c[0]).join('') })[it.kind]();
   const acts = {
     home: () => open('home'), who: () => open('who'), chain: () => open(nextStage(S.modal === 'result' ? S.screen : S.empty).id), lap: () => { again(S.empty); open(S.empty); },
     close: () => { S.modal = null; render(); },
@@ -360,7 +421,11 @@
     hear: () => { S.toldVoice = false; say(spoken(item())); },
     voice: () => { if (noMandarin()) { S.modal = 'voice'; render(); } else KAVoice.picker(); },
     why: () => { S.phase = 1; say(explain(item())); render(); },
-    next: () => { hush(); Mic.quiet(); if (S.screen === 'speak' && S.i === S.items.length - 1) { S.screen = 'home'; S.empty = 'speak'; S.modal = 'adult'; } else if (S.i < S.items.length - 1) { S.i++; fresh(); render(); return say(spoken(item())); } else S.modal = 'result'; render(); },
+    preview: () => startPreview(),
+    next: () => {
+      hush(); Mic.quiet();
+      if (S.screen === 'preview') { S.log[S.i] = true; if (S.i === S.items.length - 1) return endPreview(); S.i++; seenPre[S.pack.id] = { i: S.i }; retain('preview', seenPre); fresh(); render(); return present(item()); }
+      if (S.screen === 'speak' && S.i === S.items.length - 1) { S.screen = 'home'; S.empty = 'speak'; S.modal = 'adult'; } else if (S.i < S.items.length - 1) { S.i++; fresh(); render(); return say(spoken(item())); } else S.modal = 'result'; render(); },
     demo: () => { if (S.done) return; const it = item(); if (S.phase) { S.slip = 9; seal(it, true); } writer.cancelQuiz(); writer.animateCharacter({ onComplete: () => setTimeout(() => { if (item() === it && !S.done) { writer.hideCharacter(); quiz(); } }, 500) }); },
     again: () => { if (S.done) return; S.phase = S.screen === 'boss' ? 1 : 0; render(); },
     talk: async () => {
@@ -385,9 +450,10 @@
     const d = b.dataset;
     if (d.act) acts[d.act](d);
     else if (d.sum) { if (+d.sum === S.sum[0] * S.sum[1]) { S.modal = S.goal === 'report' ? null : S.goal === 'score' ? 'score' : 'wipe'; S.scored = []; S.empty = 'speak'; render(); if (S.goal === 'report') Report.open(); } else { bad(); acts.gate(); } }
-    else if (d.wipe) { save[d.wipe] = {}; store(); laps = {}; try { localStorage.removeItem(LAPS); } catch (e) {} Report.reset(d.wipe); Takes.clear(); S.modal = null; render(); }
+    else if (d.wipe) { save[d.wipe] = {}; store(); laps = {}; seenPre = {}; retain('preview', seenPre); try { localStorage.removeItem(LAPS); } catch (e) {} Report.reset(d.wipe); Takes.clear(); S.modal = null; render(); }
     else if (d.kid) { S.kid = d.kid; open('home'); }
     else if (d.stage) open(d.stage);
+    else if (d.guess) { if (S.done) return; S.guess = +d.guess; S.done = true; good(); render(); }
     else if (d.pick) pick(d.pick);
     else if (d.car) place(+d.car);
     else if (d.back) { if (!S.done && S.placed.length < item().d.w.length) { S.placed.splice(+d.back, 1); render(); } }
@@ -403,11 +469,12 @@
   function fit() { const s = Math.min(innerWidth / 1180, innerHeight / 820); stage.style.transform = `translate(${(innerWidth - 1180 * s) / 2}px,${(innerHeight - 820 * s) / 2}px) scale(${s})`; }
   addEventListener('resize', fit); fit();
   document.addEventListener('visibilitychange', () => { if (!document.hidden) return; hush(); if (S.run) acts.stop(); });
+  Report.extra = () => { const m = minutes(), n = PACKS.filter(p => (seenPre[p.id] || {}).done).length; return `${m} of ${DAILY} minutes today.${PACKS.length ? ` Previews finished: ${n} of ${PACKS.length}.` : ''}`; };
   Report.bank = bank; Report.start(save, seen => { // progress saved on another device or link
     let add = 0; for (const id in seen) if (!save[ONE][id]) { save[ONE][id] = seen[id]; add++; }
     if (add) { store(); if (S.screen === 'who' || S.screen === 'home') render(); }
   }); render();
   Takes.load().then(() => { if (S.screen === 'home') render(); });
   if (location.hash === '#report' && Report.small()) Report.open();
-  window.__test = { say, spoken, Takes, S, open, render, item, save: () => save, bank };
+  window.__test = { say, spoken, Takes, S, open, render, item, save: () => save, bank, toPreview };
 }

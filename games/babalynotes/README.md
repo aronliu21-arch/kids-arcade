@@ -9,6 +9,7 @@ A manga-style review game with six stages, one game per child. This folder holds
 - Points: 2 for a first try, 1 for a second try, 0 when missed.
 - Speaking: recordings stay on the device (IndexedDB `babalynotes-<kid>`), are deleted once a grown-up gives 1 to 3 points, and must never be uploaded. Only the points go to the Baba page. No dollars.
 - Questions read themselves aloud (`spoken()` in app.js). Never let that text contain the answer.
+- New lessons are packs inside the locked file, one per class. `over()` decides whether a pack is a Preview or part of the stages, from its class date. `PREVIEW_PAY` and `DAILY` are at the top of app.js.
 - The explanation (`explain()`) is read once a question is finished, never after a first miss.
 - Every Chinese character needs zhuyin. `zhuyin.js` marks text the screens did not; characters missing from the font go in the hand-set list in the locked source.
 - `font/`: Bpmf Huninn and Bangers, unmodified web files, both SIL Open Font License (licence texts beside them).
