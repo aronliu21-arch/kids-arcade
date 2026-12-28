@@ -1,0 +1,35 @@
+"""Finding each other: the face button, the arrow, both tapping at once, the cave, hide and seek (muted). Same setup as two-players.py.
+   python3 tools/capy-world-test/find-friend.py [relay]"""
+import sys,re,os
+src=open(os.path.join(os.path.dirname(os.path.abspath(__file__)),"two-players.py")).read()
+src=src.replace('part=sys.argv[1]','part="friend"').replace('"width":320,"height":240','"width":1180,"height":820')
+i=src.index('    if part.startswith("z_")')
+src=src[:i]+'''    tap=lambda g:g.evaluate("document.getElementById('bCoop').click()")
+    sayt=lambda g:g.evaluate("document.querySelector('#say small').textContent")
+    F=lambda g:g.evaluate("__test.find()")
+    at((0,2),(3,2));f=F(A);ck("near: no arrow, face button",not f["arrow"] and f["face"] and not f["far"],f)
+    tap(A);go(.5);ck("near: tap says right here","right here" in sayt(A),sayt(A));ck("nobody moved",S(A)["d"]["gap"]<3.5)
+    for y,want in((0,3.14),(3.14,0),(1.57,1.57),(-1.57,-1.57)):
+        at((0,-9),(0,9),(y,.3,8));f=F(A);ck(f"far: arrow right for camera {y}",f["arrow"] and abs(abs(f["a"])-abs(want))<.1 and (want in(0,3.14) or f["a"]*want<0),f)
+    at((0,2),(9,9),(3.6,.3,8));f=F(A);ck("flag over the friend",f["flag"],f);A.screenshot(path="/tmp/ff-near.jpg",type="jpeg",quality=80)
+    for n,q in(("pond",(22,8)),("snow",(-3,-17)),("woods",(-20,6)),("orchard",(3,18))):
+        at((0,2),q);ck(n+": far",F(A)["far"]);tap(A);A.wait_for_timeout(400);go(1);ck(n+": tap brings me there",S(A)["d"]["gap"]<4.5,S(A)["d"]["gap"]);ck(n+": friend is told","is coming" in sayt(L),sayt(L))
+    A.screenshot(path="/tmp/ff-there.jpg",type="jpeg",quality=80)
+    at((-20,6),(22,8));A.evaluate("__test.view(-.9,.3,8)");go(.5);A.screenshot(path="/tmp/ff-far.jpg",type="jpeg",quality=80)
+    tap(A);tap(L);A.wait_for_timeout(400);go(3);A.wait_for_timeout(400);go(2);ck("both tap at once: end up together",S(A)["d"]["gap"]<5 and S(L)["d"]["gap"]<5,S(A)["d"]["gap"])
+    for g in P:g.evaluate("CapyNet._s=CapyNet.send")
+    at((-20,6),(22,8));go(2)
+    for g in P:g.evaluate("window.__q=[];CapyNet.send=function(m){if(m&&m.t==='here')__q.push(m);else CapyNet._s(m)}")
+    tap(A);tap(L)
+    for g in P:g.evaluate("CapyNet.send=CapyNet._s;__q.forEach(function(m){CapyNet.send(m)})")
+    A.wait_for_timeout(400);go(3);A.wait_for_timeout(400);go(2);ck("both tap, messages cross: end up together",S(A)["d"]["gap"]<5 and S(L)["d"]["gap"]<5,S(A)["d"]["gap"])
+    at((0,2),(3,2));A.evaluate("__test.hint('hs')");go(1);ck("hide and seek: no arrow, no tag, no dot",not F(A)["arrow"] and not F(A)["tag"]);L.evaluate("__test.go(9,-9)");go(1);x=S(A)["x"];tap(A);A.wait_for_timeout(400);go(.5)
+    ck("hide and seek: button does not move me",abs(S(A)["x"]-x)<.1 and "peeking" in sayt(A),sayt(A));ck("no arrow while seeking",not F(A)["arrow"] and not F(A)["far"],F(A))
+    d0=A.evaluate("document.getElementById('bMap').click(),[...document.querySelectorAll('#mapbox .dot')].filter(e=>e.textContent==='L').length");ck("map hides the hider",d0==0,d0);A.evaluate("document.getElementById('mclose').click()")
+    go(16);ck("still hidden after counting",not F(A)["arrow"] and not F(A)["tag"]);A.evaluate("__test.go(9,-8)");go(1);ck("game over, arrow and tag are back",S(A)["d"]["hs"] is None and F(A)["tag"])
+    d0=A.evaluate("document.getElementById('bMap').click(),[...document.querySelectorAll('#mapbox .dot')].filter(e=>e.textContent==='L').length");ck("map shows the friend again",d0==1)
+    A.evaluate("document.getElementById('mfind').click()");ck("leave is behind the map",A.evaluate("!!document.getElementById('cleave')"));A.screenshot(path="/tmp/ff-panel.jpg",type="jpeg",quality=60)
+    A.evaluate("document.getElementById('cleave').click()");go(1);A.wait_for_timeout(500);go(1);ck("after leaving the button is Together again",A.evaluate("document.getElementById('bCoop').textContent").find("Together")>0 and not F(A)["arrow"])
+    print("errors",er);b.close()
+'''
+exec(compile(src,"find-friend","exec"))

@@ -43,7 +43,7 @@ with sync_playwright() as p:
         go(.5);ck("lanterns shared",all(g.evaluate("!!__test.mem.done.z_lamp") for g in P))
         for x,z in[(-26.4,-5.6),(-28.6,9.2),(-17.4,9.6)]:A.evaluate(f"__test.go({x+1.4},{z})");go(.5)
         ck("ghosts shared",all(g.evaluate("!!__test.mem.done.z_boo") for g in P))
-        L.evaluate("__test.go(20,20)");go(1);A.evaluate("__test.go(-20,-10)");go(1);A.evaluate("document.getElementById('bMap').click()");ck("find-friend button",A.evaluate("document.getElementById('mfind').offsetWidth")>40);A.evaluate("document.getElementById('mfind').click()");go(12);ck("walks to friend",S(A)["d"]["gap"]<4,S(A))
+        L.evaluate("__test.go(20,20)");go(1);A.evaluate("__test.go(-20,-10)");go(1);A.evaluate("document.getElementById('bMap').click()");ck("find-friend button",A.evaluate("document.getElementById('bCoop').offsetWidth")>40);A.evaluate("document.getElementById('mclose').click();document.getElementById('bCoop').click()");go(12);ck("walks to friend",S(A)["d"]["gap"]<4,S(A))
     if part=="snow":
         at((0,-17),(3.5,-15.5));ck("snowball offered","w_snow" in hints(A),hints(A));A.evaluate("__test.hint('w_snow')");go(.25);shot("snow");go(1);print("  ",L.evaluate("document.getElementById('say').innerText.replace(/\\s+/g,' ')"))
         A.evaluate("__test.hint('w_snow')");A.wait_for_timeout(60);L.evaluate("__test.run(.1);__test.go(6,-13)");go(1.25);print("  ",L.evaluate("document.getElementById('say').innerText.replace(/\\s+/g,' ')"))

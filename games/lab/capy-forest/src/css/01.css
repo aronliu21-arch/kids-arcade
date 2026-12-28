@@ -137,3 +137,10 @@ html.zoomed,html.zoomed body,html.zoomed *{touch-action:auto!important}
 @media (max-width:640px){.gg{grid-template-columns:repeat(4,84px);gap:6px}.gg button{font-size:15px}.gg small{font-size:10px}#mgift{padding:0 10px;font-size:15px}#mrow #mclose{padding:0 18px}}
 @media (max-height:430px){.gbox{padding:6px;display:grid;grid-template-columns:auto auto;gap:4px 14px;align-items:center}.gt{margin:0;font-size:15px}.gt small{font-size:10px}.gg{grid-column:1/-1;grid-template-columns:repeat(8,82px);gap:5px;margin:0}.gg button{min-height:86px;font-size:14px}.gg small{font-size:10px}.gw{margin:0}.gx{grid-column:1/-1;justify-self:center}.gt:first-child{grid-column:1/-1}}
 #home,#gift{z-index:8}
+/* the friend button: their face, bouncing while they are far away */
+.fface{width:25px;height:23px;flex:none}#bCoop.live{background:#fff;font-size:11px;gap:1px}#bCoop.live small{white-space:nowrap}#bCoop.far .fface{animation:fbob .8s ease-in-out infinite}#bCoop.seek{opacity:.5}
+@keyframes fbob{50%{transform:translateY(-4px) scale(1.12)}}
+@media (prefers-reduced-motion:reduce){#bCoop.far .fface{animation:none}}
+#fflag{position:fixed;left:0;top:0;background:var(--c);color:#fff;font:800 17px/1 system-ui,"PingFang TC",sans-serif;padding:6px 12px;border-radius:999px;box-shadow:0 0 0 3px #fff;pointer-events:none;white-space:nowrap;margin-top:-10px}#fflag:after{content:"";position:absolute;left:50%;top:100%;margin-left:-8px;border:8px solid transparent;border-top-color:var(--c)}
+#farr{position:fixed;left:-32px;top:-32px;width:64px;height:64px;pointer-events:none;fill:var(--c);filter:drop-shadow(0 2px 3px #0005)}#farr.hide{display:none}
+body.duo-on #farr,body.duo-on #fflag{display:none!important}

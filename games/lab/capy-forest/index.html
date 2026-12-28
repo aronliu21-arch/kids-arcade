@@ -144,10 +144,17 @@ html.zoomed,html.zoomed body,html.zoomed *{touch-action:auto!important}
 @media (max-width:640px){.gg{grid-template-columns:repeat(4,84px);gap:6px}.gg button{font-size:15px}.gg small{font-size:10px}#mgift{padding:0 10px;font-size:15px}#mrow #mclose{padding:0 18px}}
 @media (max-height:430px){.gbox{padding:6px;display:grid;grid-template-columns:auto auto;gap:4px 14px;align-items:center}.gt{margin:0;font-size:15px}.gt small{font-size:10px}.gg{grid-column:1/-1;grid-template-columns:repeat(8,82px);gap:5px;margin:0}.gg button{min-height:86px;font-size:14px}.gg small{font-size:10px}.gw{margin:0}.gx{grid-column:1/-1;justify-self:center}.gt:first-child{grid-column:1/-1}}
 #home,#gift{z-index:8}
+/* the friend button: their face, bouncing while they are far away */
+.fface{width:25px;height:23px;flex:none}#bCoop.live{background:#fff;font-size:11px;gap:1px}#bCoop.live small{white-space:nowrap}#bCoop.far .fface{animation:fbob .8s ease-in-out infinite}#bCoop.seek{opacity:.5}
+@keyframes fbob{50%{transform:translateY(-4px) scale(1.12)}}
+@media (prefers-reduced-motion:reduce){#bCoop.far .fface{animation:none}}
+#fflag{position:fixed;left:0;top:0;background:var(--c);color:#fff;font:800 17px/1 system-ui,"PingFang TC",sans-serif;padding:6px 12px;border-radius:999px;box-shadow:0 0 0 3px #fff;pointer-events:none;white-space:nowrap;margin-top:-10px}#fflag:after{content:"";position:absolute;left:50%;top:100%;margin-left:-8px;border:8px solid transparent;border-top-color:var(--c)}
+#farr{position:fixed;left:-32px;top:-32px;width:64px;height:64px;pointer-events:none;fill:var(--c);filter:drop-shadow(0 2px 3px #0005)}#farr.hide{display:none}
+body.duo-on #farr,body.duo-on #fflag{display:none!important}
 </style>
 </head>
 <body>
-<canvas id="c"></canvas><div id="dof"></div>
+<canvas id="c"></canvas><div id="dof"></div><div id="farr" class="hide" aria-hidden="true"><svg viewBox="-30 -30 60 60"><path d="M0-24 22 2H9V22H-9V2H-22Z" stroke="#fff" stroke-width="7" stroke-linejoin="round" paint-order="stroke"/></svg></div><div id="fflag" class="hide" aria-hidden="true"></div>
 <div id="top" class="hide">
   <button class="pill" id="score"></button>
   <div id="tools"><button class="pill" id="bView"></button><button class="pill" id="bColor"></button><button class="pill" id="bSound"></button></div>
@@ -177,7 +184,7 @@ html.zoomed,html.zoomed body,html.zoomed *{touch-action:auto!important}
   <button id="bCoop2"></button>
   <button id="voice">聲音 Voice</button>
 </div>
-<div id="kaVer" data-v="1.22" data-d="2026-12-26">v1.22 · 2026-12-26</div>
+<div id="kaVer" data-v="1.23" data-d="2026-12-27">v1.23 · 2026-12-27</div>
 <script src="../character-forest/three.min.js"></script>
 <script src="capy-model.js"></script>
 <script src="friends-model.js"></script>
@@ -774,7 +781,7 @@ function makeMate(){var g=grp(0,0,0),b=grp(0,0,0,g),G1={t:capyGeo("torso"),h:cap
  meshFur(b,G1.t,3600,under,fm);meshFur(hd,G1.h,1700,under,fm,noFace);lg.forEach(function(l){meshFur(l,G1.l,240,under,fm)});
  var or=grp(0,.55,-.05,hd);M("s","#ff9f2e",or,0,0,0,.2,.18,.2);M("s","#5fb86a",or,.05,.19,0,.12,.03,.07);or.visible=false;
  g.traverse(function(o){if(o.isMesh&&!o.isInstancedMesh)o.castShadow=o.receiveShadow=true});
- var tag=new THREE.Sprite(new THREE.SpriteMaterial({transparent:true,depthTest:false}));tag.scale.set(1.05,.33,1);g.add(tag);g.visible=false;
+ var tag=new THREE.Sprite(new THREE.SpriteMaterial({transparent:true,depthTest:false,fog:false}));tag.scale.set(1.05,.33,1);g.add(tag);g.visible=false;
  return {g:g,b:b,head:hd,legs:lg,eyes:ey,mouth:mo,orange:or,tag:tag,fm:fm,geos:G1,color:-1,p:null,to:null,who:"friend",x:0,z:0,y:0,h:0,bush:false}}
 var MT=null;
 function label(w){var n=NAMES[w]||NAMES.friend;MT.who=NAMES[w]?w:"friend";MT.tag.material.map=tex(192,60,function(g){g.fillStyle=n[1];g.beginPath();if(g.roundRect)g.roundRect(2,2,188,56,28);else g.rect(2,2,188,56);g.fill();g.fillStyle="#fff";g.font="800 36px system-ui,'PingFang TC'";g.textAlign="center";g.textBaseline="middle";g.fillText(n[0],96,32)});MT.tag.material.needsUpdate=true}
@@ -895,7 +902,7 @@ NET.on=function(k,d){clearTimeout(linkT);
  else if(k==="net"){tryN=1;var h=NET.isHost,c=NET.code;trouble(d&&d.step||1,d&&d.step?"The tablets found each other but could not link. Try the same Wi-Fi on both.":d&&d.off?"This tablet is offline. Turn on Wi-Fi first.":"None of the free meeting services answered on this tablet. Something here may block them: Screen Time limits, a VPN or this Wi-Fi."+svc(d&&d.why),function(){if(h){roomUp=false;NET.host()}else NET.join(c)})}
  else if(k==="retry"){if(mate){mateGone();say("連線","Connecting again…")}}
  else if(k==="lost"){mateGone();say("朋友離開了",d&&d.bye?"Your friend went home.":"Your friend is not connected.")}};
-$("hszh").innerHTML=zy("數到十五");$("bCoop2").innerHTML=zy("一起玩")+"<small>Together</small>";$("bCoop").innerHTML="<i class='em'>👫</i><span>"+zy("一起玩")+"<small>Together</small></span>";$("bCoop").onclick=$("bCoop2").onclick=coopMenu;
+$("hszh").innerHTML=zy("數到十五");$("bCoop2").innerHTML=zy("一起玩")+"<small>Together</small>";$("bCoop").innerHTML="<i class='em'>👫</i><span>"+zy("一起玩")+"<small>Together</small></span>";$("bCoop2").onclick=coopMenu;
 
 /* ---------- the new places on two tablets ---------- */
 /* where the second player sits or stands when both use one toy: [sideways, forward] */
@@ -924,7 +931,7 @@ function snowThrow(){if(!mate||st.act)return;st.go=null;aim(mate.x,mate.z);throw
 function ballStep(dt){for(var i=balls2.length-1;i>=0;i--){var b=balls2[i],u;b.t+=dt;u=Math.min(1,b.t/b.T);b.m.position.set(mix(b.a[0],b.b[0],u),mix(b.a[1],b.b[1],u)+Math.sin(u*3.14)*1.1,mix(b.a[2],b.b[2],u));
  if(u>=1){scene.remove(b.m);balls2.splice(i,1);for(var n=0;n<9;n++)puff("#ffffff",b.b[0],b.b[1],b.b[2],rnd(-1.6,1.6),rnd(.4,1.8),rnd(-1.6,1.6),.09,.6,5);note(240,.12,.06);if(!b.mine){if(Math.hypot(st.x-b.b[0],st.z-b.b[2])<1){wob=.7;say("雪球打到你","Snowball! Throw one back!")}else say("躲開了","You dodged it!")}}}}
 /* the other player lit a lantern, rang a stone, found a ghost or a treasure */
-function worldMsg(m){var i=m.i|0;if(m.t==="pals"){palGet(m.p);return true}
+function worldMsg(m){var i=m.i|0;if(m.t==="here"){mateHere();return true}if(m.t==="pals"){palGet(m.p);return true}
  if(m.t==="x"){if(m.o&&typeof m.o==="object"&&plugMsg[m.o.k])safe(plugMsg[m.o.k],m.o);return true}if(m.t==="mat"){matTake(i,true);return true}
  if(m.t==="fun"){var f=funOf(m.id);if(f&&!busy()&&!st.act&&gap()<7&&!playing()){stop();begin(f);st.act.two=1}return true}
  if(m.t==="snow"){if(typeof m.x==="number"&&typeof m.z==="number"&&Math.abs(m.x)<40&&Math.abs(m.z)<40)throwBall(mate.x,mate.y+1.2,mate.z,m.x,m.z,false);return true}
@@ -1006,7 +1013,7 @@ var MAPTO={meadow:[0,1.5],pond:[16,4],snow:[0,-17],grove:[-16.6,0],orchard:[0,17
 function mapOpen(){var b=$("mapbox"),h="";ZONES.forEach(function(z){h+="<button data-z='"+z.id+"' class='mz"+(mood.z===z?" here":"")+"' style='left:"+(50+z.x*1.5)+"%;top:"+(50+z.z*1.5)+"%'>"+pic(z.id)+zy(z.zh)+"<small>"+z.en+"</small></button>"});
  PLACES.forEach(function(P,i){h+="<button data-p='"+i+"' class='mz mp' style='left:"+(50+P.x*1.5)+"%;top:"+(50+P.z*1.5)+"%'><i class='em'>"+P.emoji+"</i>"+zy(P.zh)+"<small>"+P.en+"</small></button>"});
  function dot(x,z,c,s,t){x=Math.max(-33,Math.min(33,x));z=Math.max(-33,Math.min(33,z));h+="<i class='dot' style='left:"+(50+x*1.45)+"%;top:"+(50+z*1.45)+"%;background:"+c+";width:"+s+"px;height:"+s+"px"+(s===18?";z-index:2":"")+"'>"+(t||"")+"</i>"}
- gAll().forEach(function(g){if(!g.o&&!g.mine)dot(Math.round(g.x/4)*4,Math.round(g.z/4)*4,"#ff6f91",24,"🎁")});finds.forEach(function(f){if(f.g.visible)dot(Math.round(f.x/3)*3,Math.round(f.z/3)*3,"#ffd34d",17,"?")});pals.forEach(function(P){if(P.g.visible)dot(P.x,P.z,"#ff8fc2",9)});dot(st.x,st.z,"#8a5a3a",18);if(mate)dot(mate.x,mate.z,(NAMES[mate.who]||NAMES.friend)[1],18,(NAMES[mate.who]||NAMES.friend)[0][0]);$("mfind").classList.toggle("hide",!mate);
+ gAll().forEach(function(g){if(!g.o&&!g.mine)dot(Math.round(g.x/4)*4,Math.round(g.z/4)*4,"#ff6f91",24,"🎁")});finds.forEach(function(f){if(f.g.visible)dot(Math.round(f.x/3)*3,Math.round(f.z/3)*3,"#ffd34d",17,"?")});pals.forEach(function(P){if(P.g.visible)dot(P.x,P.z,"#ff8fc2",9)});dot(st.x,st.z,"#8a5a3a",18);if(mate&&!hs)dot(mateIn()&&!room?-14:mate.x,mateIn()&&!room?-14:mate.z,(NAMES[mate.who]||NAMES.friend)[1],18,(NAMES[mate.who]||NAMES.friend)[0][0]);$("mfind").classList.toggle("hide",!mate);
  b.innerHTML=h;[].forEach.call(b.querySelectorAll("button"),function(q){q.onclick=function(){$("map").classList.add("hide");var P=PLACES[q.dataset.p];if(P)hopTo(P.hop[0],P.hop[1],[P.x,P.z]);else goPlace(q.dataset.z)}});$("map").classList.remove("hide")}
 /* a tap on the map takes you straight there behind a quick curtain; friends who follow come too */
 var hopping=false;
@@ -1451,6 +1458,41 @@ function realInit(){rU.uN.value=noiseTex();rU.uG.value=groundTex();
 /* stronger sun and less all-round light, so round things look round */
 function realSet(on){realSun[0]=on?1.45:1;realSun[1]=on?.72:1;realOn=on;rMats.forEach(function(f){f(on)})}
 if(REAL)realInit();
+/* ---------- finding each other when two play ----------
+   1. the 一起玩 button turns into the friend's face: one tap brings me to the friend, wherever they are
+   2. an arrow in the friend's color circles my capybara on the screen and points the way while they are far
+   3. a name flag stands over a far friend, so they can be seen through fog and trees
+   All three are off during hide and seek. Playing-together settings (leave) moved to the map. */
+var fv=new THREE.Vector3(),fArr=false,fAng=0;/* arrow shown, and its angle on the screen: 0 = straight ahead, clockwise */
+var fKey="",fGo=-9,fCame=-9,fFix=0,fNow=0;
+function mateIn(){return Math.hypot(mate.x,mate.z)>40}
+function mateName(){return NAMES[mate.who]||NAMES.friend}
+function faceSvg(c){var a=COATS[c]||COATS[0];return "<svg class='fface' viewBox='0 0 40 36' aria-hidden='true'><g fill='"+a[0]+"' stroke='#6b4a3a' stroke-width='1.6'><circle cx='9' cy='8' r='5'/><circle cx='31' cy='8' r='5'/><rect x='4' y='5' width='32' height='29' rx='14'/></g><ellipse cx='20' cy='25' rx='10' ry='7.5' fill='"+a[1]+"'/><g fill='#2a1b25'><circle cx='11.5' cy='16' r='2.6'/><circle cx='28.5' cy='16' r='2.6'/><circle cx='17' cy='22' r='1.3'/><circle cx='23' cy='22' r='1.3'/></g></svg>"}
+coopBtn=function(){var b=$("bCoop"),k=mate?[mate.who,mate.color,!!hs].join():"";b.classList.toggle("live",!!mate);if(k===fKey)return;fKey=k;b.classList.toggle("seek",!!(mate&&hs));if(!mate)b.classList.remove("far");b.style.boxShadow=mate?"0 0 0 3px "+mateName()[1]:"";
+ b.innerHTML=mate?faceSvg(mate.color)+"<span>"+zy("找朋友")+"<small>Find "+(mate.who==="friend"?"friend":mateName()[0])+"</small></span>":"<i class='em'>👫</i><span>"+zy("一起玩")+"<small>Together</small></span>"};
+function findMate(){if(!mate){coopMenu();return}if(hs){say("不可以偷看","No peeking! This is hide and seek.");return}if(hopping)return;
+ if(gap()<4&&!room===!mateIn()){NET.send({t:"here"});if(!st.act&&!busy())st.h=Math.atan2(mate.x-st.x,mate.z-st.z);hearts(mate.x,mate.z);KAKit.sfx("ding");say("朋友在這裡","Your friend is right here!");return}
+ if(fNow-fCame<1.5){say("朋友來了","Your friend is coming to you!");return}/* already on the way here: stay, or we swap places */
+ fGo=fNow;NET.send({t:"here"});goMate()}
+$("bCoop").onclick=findMate;
+$("mfind").innerHTML=zy("一起玩")+"<small>Together</small>";$("mfind").onclick=function(){$("map").classList.add("hide");coopMenu()};
+ZY["偷"]=ZY["偷"]||"ㄊㄡ";
+function hearts(x,z){for(var i=0;i<12;i++)puff(i%2?"#ff6f91":"#ffd34d",x,1.6,z,rnd(-1,1),rnd(1,2.2),rnd(-1,1),.1,1.2,2)}
+/* the friend is on the way to me. If both tapped at the same moment we swapped places, so the guest goes once more. */
+function mateHere(){if(hs)return;fCame=fNow;KAKit.sfx("ding");hearts(st.x,st.z);say("朋友來了",(mate.who==="friend"?"Your friend":mateName()[0])+" is coming to you!");if(fNow-fGo<2&&!NET.isHost)fFix=.9}
+plugStep.push(function(dt){fNow+=dt;coopBtn();if(!mate){fArr=false;$("farr").classList.add("hide");$("fflag").classList.add("hide");return}
+ if(fFix>0&&(fFix-=dt)<=0&&!hs&&!busy()&&gap()>4)goMate();
+ var inn=mateIn(),far=!hs&&(inn!==!!room||gap()>7);$("bCoop").classList.toggle("far",far&&(inn!==!!room||gap()>14));
+ fArr=far&&!(room&&!inn)&&!st.act&&!st.ride&&!seat&&!riding&&!carrying;$("farr").classList.toggle("hide",!fArr);
+ if(fArr){var x=(inn&&!room?-14:mate.x)-st.x,z=(inn&&!room?-14:mate.z)-st.z,y=st.first?st.h+Math.PI:st.yaw,e=$("farr"),r=1+Math.sin(fNow*5)*.05;fAng=Math.atan2(x*Math.cos(y)-z*Math.sin(y),-x*Math.sin(y)-z*Math.cos(y));
+  cam.updateMatrixWorld();fv.set(st.x,st.y+.9,st.z).project(cam);if(st.first)fv.set(0,-.1,0);e.style.setProperty("--c",mateName()[1]);
+  e.style.transform="translate("+((fv.x+1)/2*innerWidth+Math.sin(fAng)*Math.min(170,innerWidth*.3)*r).toFixed(1)+"px,"+((1-fv.y)/2*innerHeight-Math.cos(fAng)*Math.min(130,innerHeight*.25)*r).toFixed(1)+"px) rotate("+fAng.toFixed(3)+"rad)"}
+ fFlag(far&&inn===!!room)});
+/* the flag over a far friend: drawn on the page, not in the scene, so fog, trees and distance never hide it */
+var fTag="";
+function fFlag(on){var e=$("fflag");mate.tag.visible=!hs&&!on;if(on){cam.updateMatrixWorld();fv.set(mate.x,mate.y+1.9,mate.z).project(cam);on=fv.z<1&&Math.abs(fv.x)<.97&&Math.abs(fv.y)<.97}
+ e.classList.toggle("hide",!on);if(!on)return;var n=mateName();if(fTag!==n[0]){fTag=n[0];e.textContent=n[0];e.style.setProperty("--c",n[1])}
+ e.style.transform="translate("+((fv.x+1)/2*innerWidth).toFixed(1)+"px,"+Math.max(50,(1-fv.y)/2*innerHeight).toFixed(1)+"px) translate(-50%,-100%)"}
 var J=$("joy"),jid=null;
 function jmove(e){var b=J.getBoundingClientRect(),m=b.width/2,x=(e.clientX-b.left-m)/m,y=(e.clientY-b.top-m)/m,l=Math.hypot(x,y);if(l>1){x/=l;y/=l}joy.x=x;joy.y=y;$("knob").style.transform="translate("+x*m*.6+"px,"+y*m*.6+"px)"}
 J.addEventListener("pointerdown",function(e){jid=e.pointerId;try{J.setPointerCapture(jid)}catch(x){}jmove(e)});
@@ -1536,7 +1578,7 @@ function sound(){tool("bSound",KAKit.muted()?"靜音":"聲音",KAKit.muted()?"Mu
 tool("bView","視角","View");
 $("score").onclick=function(){book();$("list").classList.remove("hide")};
 $("lprev").onclick=function(){page=(page+3)%4;book()};$("lnext").onclick=function(){page=(page+1)%4;book()};
-$("bMap").innerHTML="<i class='em'>🗺️</i><span>"+zy("地圖")+"<small>Map</small></span>";$("bMap").onclick=mapOpen;$("mclose").onclick=function(){$("map").classList.add("hide")};$("mfind").innerHTML=zy("找朋友")+"<small>Go to my friend</small>";$("mfind").onclick=goMate;
+$("bMap").innerHTML="<i class='em'>🗺️</i><span>"+zy("地圖")+"<small>Map</small></span>";$("bMap").onclick=mapOpen;$("mclose").onclick=function(){$("map").classList.add("hide")};
 $("close").onclick=function(){$("list").classList.add("hide")};tool("bColor","顏色","Color");sound();score();
 $("bView").onclick=function(){st.first=!st.first;head.visible=!st.first};
 $("bColor").onclick=function(){mem.color=(mem.color+1)%COATS.length;paint();save();KAKit.sfx("pop")};
@@ -1546,7 +1588,7 @@ var music;
 $("go").onclick=function(){st.started=true;st.yaw=0;$("start").classList.add("hide");["top","bar","joy","bCoop","bJump","bMap","bag"].forEach(function(i){$(i).classList.remove("hide")});$("kaVer").style.display="none";size();say("歡迎！","Welcome to the forest!");
  if(!music){music=1;band()}};
 if(REAL)realSet(true);size();requestAnimationFrame(frame);
-window.__test={real:function(on){realSet(on)},gifts:function(){return gAll()},hat:function(){return [wearing(),mate&&mate.hat]},baby:function(){return {x:+baby.x.toFixed(2),z:+baby.z.toFixed(2),out:baby.out,nap:baby.nap,days:babyDays(),fed:fed(),rocked:rocked(),size:+baby.s.toFixed(3),icon:bIcon}},mats:function(){return mats.map(function(m){return [m.k,+m.x.toFixed(2),+m.z.toFixed(2),m.wait>0?0:1]})},cam:function(){return +st.dist.toFixed(2)+(st.first?" eye":"")},info:function(){return {calls:R.info.render.calls,tris:R.info.render.triangles,geos:R.info.memory.geometries}},finds:function(){return finds.map(function(f){return [f.id,+f.x.toFixed(1),+f.z.toFixed(1),f.g.visible]})},solid:SOLID,place:goPlace,mem:mem,page:function(n){page=n;book();$("list").classList.remove("hide")},duo:function(){return {mate:!!mate,name:mate&&mate.who,gap:+gap().toFixed(2),seat:seat,mseat:mate&&mate.seat,riding:riding,carrying:!!carrying,hs:hs&&hs.me+":"+hs.ph,seeN:seeN,relay:NET.relay,live:NET.live,mpos:mate&&[+mate.x.toFixed(2),+mate.y.toFixed(2),+mate.z.toFixed(2)],bush:mateBush.visible,code:NET.code}},view:function(y,p,d){st.yaw=y;st.pitch=p;st.dist=d},walk:function(x,z){stop();st.go={x:x,z:z}},screen:function(x,y,z){cam.updateMatrixWorld();var v=new THREE.Vector3(x,y,z).project(cam);return[(v.x+1)/2*innerWidth,(1-v.y)/2*innerHeight]},pals:function(){return pals.map(function(P){return [P.type,P.g.visible?P.mode:"away",+P.x.toFixed(1),+P.z.toFixed(1)]})},hint:function(i){doHint(i)},jump:jump,jy:function(){return +jy.toFixed(2)},go:function(x,z,y){stop();st.x=x;st.z=z;st.y=y||0},state:function(){return{ride:!!st.ride,fork:!!st.fork,top:!!st.top,y:st.y,held:held,screen:st.started?"play":"start",zone:mood.z.id,line:line.length,act:st.act&&st.act.id,going:!!st.go,done:count(),x:st.x,z:st.z}},act:act,
+window.__test={find:function(){var b=$("bCoop");return {arrow:fArr,a:fAng,face:!!b.querySelector(".fface"),far:b.classList.contains("far"),flag:!$("fflag").classList.contains("hide"),tag:!!(mate&&(mate.tag.visible||!$("fflag").classList.contains("hide")))}},real:function(on){realSet(on)},gifts:function(){return gAll()},hat:function(){return [wearing(),mate&&mate.hat]},baby:function(){return {x:+baby.x.toFixed(2),z:+baby.z.toFixed(2),out:baby.out,nap:baby.nap,days:babyDays(),fed:fed(),rocked:rocked(),size:+baby.s.toFixed(3),icon:bIcon}},mats:function(){return mats.map(function(m){return [m.k,+m.x.toFixed(2),+m.z.toFixed(2),m.wait>0?0:1]})},cam:function(){return +st.dist.toFixed(2)+(st.first?" eye":"")},info:function(){return {calls:R.info.render.calls,tris:R.info.render.triangles,geos:R.info.memory.geometries}},finds:function(){return finds.map(function(f){return [f.id,+f.x.toFixed(1),+f.z.toFixed(1),f.g.visible]})},solid:SOLID,place:goPlace,mem:mem,page:function(n){page=n;book();$("list").classList.remove("hide")},duo:function(){return {mate:!!mate,name:mate&&mate.who,gap:+gap().toFixed(2),seat:seat,mseat:mate&&mate.seat,riding:riding,carrying:!!carrying,hs:hs&&hs.me+":"+hs.ph,seeN:seeN,relay:NET.relay,live:NET.live,mpos:mate&&[+mate.x.toFixed(2),+mate.y.toFixed(2),+mate.z.toFixed(2)],bush:mateBush.visible,code:NET.code}},view:function(y,p,d){st.yaw=y;st.pitch=p;st.dist=d},walk:function(x,z){stop();st.go={x:x,z:z}},screen:function(x,y,z){cam.updateMatrixWorld();var v=new THREE.Vector3(x,y,z).project(cam);return[(v.x+1)/2*innerWidth,(1-v.y)/2*innerHeight]},pals:function(){return pals.map(function(P){return [P.type,P.g.visible?P.mode:"away",+P.x.toFixed(1),+P.z.toFixed(1)]})},hint:function(i){doHint(i)},jump:jump,jy:function(){return +jy.toFixed(2)},go:function(x,z,y){stop();st.x=x;st.z=z;st.y=y||0},state:function(){return{ride:!!st.ride,fork:!!st.fork,top:!!st.top,y:st.y,held:held,screen:st.started?"play":"start",zone:mood.z.id,line:line.length,act:st.act&&st.act.id,going:!!st.go,done:count(),x:st.x,z:st.z}},act:act,
  solve:function(){if(!st.started)$("go").click();var a=ACTS.filter(function(q){return !mem.done[q[0]]})[0];if(a)act(a[0])},
  pause:function(){paused=true},run:function(sec){var n=Math.round(sec*30);for(var i=0;i<n;i++)step(1/30,performance.now()/1000+i/30,i<n-1)}};
 })();

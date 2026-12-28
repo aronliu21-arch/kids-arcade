@@ -12,7 +12,7 @@ function makeMate(){var g=grp(0,0,0),b=grp(0,0,0,g),G1={t:capyGeo("torso"),h:cap
  meshFur(b,G1.t,3600,under,fm);meshFur(hd,G1.h,1700,under,fm,noFace);lg.forEach(function(l){meshFur(l,G1.l,240,under,fm)});
  var or=grp(0,.55,-.05,hd);M("s","#ff9f2e",or,0,0,0,.2,.18,.2);M("s","#5fb86a",or,.05,.19,0,.12,.03,.07);or.visible=false;
  g.traverse(function(o){if(o.isMesh&&!o.isInstancedMesh)o.castShadow=o.receiveShadow=true});
- var tag=new THREE.Sprite(new THREE.SpriteMaterial({transparent:true,depthTest:false}));tag.scale.set(1.05,.33,1);g.add(tag);g.visible=false;
+ var tag=new THREE.Sprite(new THREE.SpriteMaterial({transparent:true,depthTest:false,fog:false}));tag.scale.set(1.05,.33,1);g.add(tag);g.visible=false;
  return {g:g,b:b,head:hd,legs:lg,eyes:ey,mouth:mo,orange:or,tag:tag,fm:fm,geos:G1,color:-1,p:null,to:null,who:"friend",x:0,z:0,y:0,h:0,bush:false}}
 var MT=null;
 function label(w){var n=NAMES[w]||NAMES.friend;MT.who=NAMES[w]?w:"friend";MT.tag.material.map=tex(192,60,function(g){g.fillStyle=n[1];g.beginPath();if(g.roundRect)g.roundRect(2,2,188,56,28);else g.rect(2,2,188,56);g.fill();g.fillStyle="#fff";g.font="800 36px system-ui,'PingFang TC'";g.textAlign="center";g.textBaseline="middle";g.fillText(n[0],96,32)});MT.tag.material.needsUpdate=true}

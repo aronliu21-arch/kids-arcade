@@ -48,7 +48,7 @@ NET.on=function(k,d){clearTimeout(linkT);
  else if(k==="net"){tryN=1;var h=NET.isHost,c=NET.code;trouble(d&&d.step||1,d&&d.step?"The tablets found each other but could not link. Try the same Wi-Fi on both.":d&&d.off?"This tablet is offline. Turn on Wi-Fi first.":"None of the free meeting services answered on this tablet. Something here may block them: Screen Time limits, a VPN or this Wi-Fi."+svc(d&&d.why),function(){if(h){roomUp=false;NET.host()}else NET.join(c)})}
  else if(k==="retry"){if(mate){mateGone();say("連線","Connecting again…")}}
  else if(k==="lost"){mateGone();say("朋友離開了",d&&d.bye?"Your friend went home.":"Your friend is not connected.")}};
-$("hszh").innerHTML=zy("數到十五");$("bCoop2").innerHTML=zy("一起玩")+"<small>Together</small>";$("bCoop").innerHTML="<i class='em'>👫</i><span>"+zy("一起玩")+"<small>Together</small></span>";$("bCoop").onclick=$("bCoop2").onclick=coopMenu;
+$("hszh").innerHTML=zy("數到十五");$("bCoop2").innerHTML=zy("一起玩")+"<small>Together</small>";$("bCoop").innerHTML="<i class='em'>👫</i><span>"+zy("一起玩")+"<small>Together</small></span>";$("bCoop2").onclick=coopMenu;
 
 /* ---------- the new places on two tablets ---------- */
 /* where the second player sits or stands when both use one toy: [sideways, forward] */
@@ -77,7 +77,7 @@ function snowThrow(){if(!mate||st.act)return;st.go=null;aim(mate.x,mate.z);throw
 function ballStep(dt){for(var i=balls2.length-1;i>=0;i--){var b=balls2[i],u;b.t+=dt;u=Math.min(1,b.t/b.T);b.m.position.set(mix(b.a[0],b.b[0],u),mix(b.a[1],b.b[1],u)+Math.sin(u*3.14)*1.1,mix(b.a[2],b.b[2],u));
  if(u>=1){scene.remove(b.m);balls2.splice(i,1);for(var n=0;n<9;n++)puff("#ffffff",b.b[0],b.b[1],b.b[2],rnd(-1.6,1.6),rnd(.4,1.8),rnd(-1.6,1.6),.09,.6,5);note(240,.12,.06);if(!b.mine){if(Math.hypot(st.x-b.b[0],st.z-b.b[2])<1){wob=.7;say("雪球打到你","Snowball! Throw one back!")}else say("躲開了","You dodged it!")}}}}
 /* the other player lit a lantern, rang a stone, found a ghost or a treasure */
-function worldMsg(m){var i=m.i|0;if(m.t==="pals"){palGet(m.p);return true}
+function worldMsg(m){var i=m.i|0;if(m.t==="here"){mateHere();return true}if(m.t==="pals"){palGet(m.p);return true}
  if(m.t==="x"){if(m.o&&typeof m.o==="object"&&plugMsg[m.o.k])safe(plugMsg[m.o.k],m.o);return true}if(m.t==="mat"){matTake(i,true);return true}
  if(m.t==="fun"){var f=funOf(m.id);if(f&&!busy()&&!st.act&&gap()<7&&!playing()){stop();begin(f);st.act.two=1}return true}
  if(m.t==="snow"){if(typeof m.x==="number"&&typeof m.z==="number"&&Math.abs(m.x)<40&&Math.abs(m.z)<40)throwBall(mate.x,mate.y+1.2,mate.z,m.x,m.z,false);return true}

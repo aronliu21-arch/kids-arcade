@@ -250,6 +250,7 @@ Add a dated line under the right game when the user decides something. Do not fi
 - (2026-12-26) Aron asked for all seven ideas to be live for the kids' test the next morning.
 - (2026-12-26) Claude's choice: at most seven pink buttons with a friend, the place's own first.
 - (2026-12-26) User asked whether the visuals can be more realistic with texture and shading. Built as a try-out behind ?look=real; the normal game stays as it was until the user chooses.
+- (2026-12-27) When playing together the kids sometimes cannot find each other: the friend must be easy to see and reach, also for a child who cannot read. Hide and seek must not give the hider away.
 
 ## Nora's Magic Town (`games/lab/magic-town/`, Tester)
 - 2026-12-24: buying asks a change-making question; free coin loops get limits; places should do something visible; people should look closer to the paper-cutout art.

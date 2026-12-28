@@ -3,6 +3,13 @@
 Format: `YYYY-MM-DD | AI | game (folder) | version | what changed | tested how`
 Entries before 2026-12-08 are a rough reconstruction from Claude chat summaries; the current versions are in GAMES.md and the exact history is in `git log`.
 
+## 2026-12-27 · Capybara Blossom Forest v1.23 · Arcade menu v2.25 · Claude
+- While two play, the 一起玩 button becomes the friend's face (找朋友 Find): one tap brings you next to them, from any place. The friend hears a chime and is told you are coming.
+- An arrow in the friend's color circles your capybara and points to them when they are far; a name flag stands over a far friend. If the friend is in the cave, the arrow points to its entrance.
+- If both tap at once, one of them waits, so they do not swap places.
+- Hide and seek: button, arrow and flag are off, and the map no longer shows where the hider is.
+- Leaving a two-player game is now behind the map: 地圖, then 一起玩 Together.
+
 ## 2026-12-28 · BabalyNotes v1.5 (both) · Arcade menu v2.24 · Claude
 - Zhuyin beside every Chinese character on every screen: stage names, buttons, pictures, pop-ups, password screen, voice chooser. New shared `zhuyin.js` marks any Chinese that a screen forgot to mark.
 - The zhuyin font (Bpmf Huninn, SIL OFL) now lives in `games/babalynotes/font/` instead of being fetched from Google, so zhuyin also shows offline. Two characters the font does not have are set by hand.
