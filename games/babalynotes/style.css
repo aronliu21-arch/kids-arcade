@@ -93,7 +93,8 @@ p,h1,h2{margin:0}
 @keyframes hit{20%{transform:translate(-16px,6px) rotate(-5deg)}50%{transform:translate(14px,-6px) rotate(4deg)}}
 @keyframes zoom{from{transform:scale(1.12);opacity:0}}
 .zoom{animation:zoom .35s}
-@keyframes go{to{transform:translateX(1300px)}}.track.go{animation:go 1.3s .5s ease-in forwards}
+@keyframes go{to{transform:translateX(-1300px)}} /* the engine faces left, so the train leaves to the left */
+.track.go{animation:go 1.3s .5s ease-in forwards}
 .credit{position:absolute;right:28px;bottom:26px;font:500 14px/1.3 system-ui,sans-serif;letter-spacing:0;background:#fff;padding:4px 8px;z-index:4;color:#111}
 .blank.two{min-width:3.4em}.B .btn{min-height:64px}.B .top .back{height:62px}.B .top .t{padding:14px 18px}
 

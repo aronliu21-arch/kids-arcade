@@ -328,6 +328,7 @@ Append one line per request: `date | AI | game | request | outcome/version`. Dat
 | 2026-12-26 | Claude | Nora's Dance Studio | Teach a few moves first, then dance with the song for those moves before the next ones | Built v1.1 |
 | 2026-12-26 | Claude | Nora's Dance Studio | No YouTube video in the app, the trainer shows the moves as animations; play a music preview when a song is selected | Built v1.2 |
 - 2026-12-27 · BabalyNotes: separate games for Nora and Lucas, each in their own profile, password protected; $1 per first-try right answer; no repeated questions (v1.0).
+- 2026-12-27 · BabalyNotes: the train goes backwards; auto read the questions; recording 45 seconds (v1.4).
 - 2026-12-27 · All games: never Cantonese, always use Mandarin (BabalyNotes v1.3 first, then every game through voice.js, menu v2.21).
 - 2026-12-27 · BabalyNotes: speaking is recorded, then an adult listens and gives points (v1.2).
 | 2026-12-27 | Claude | Whole arcade | Each right question earns a card-pack dollar; wrong the first time earns none; same in all games that earn | tracker.js first-try-pay-4, menu v2.18, Doodle Dash v1.3 |

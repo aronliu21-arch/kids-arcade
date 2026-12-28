@@ -57,11 +57,13 @@
   const kid = () => KIDS[S.kid], item = () => S.items[S.i], stageOf = id => STAGES.find(s => s.id === id);
 
   /* ---- sound ---- */
+  const TALK = 45; // seconds for one recording
   const zh = (t, c = '') => `<span class="zh ${c}">${z(t)}</span>`;
   // The lessons are Mandarin: never a Cantonese voice, even one saved by another game. With no Mandarin voice, stay silent and say how to add one.
   try { KAVoice.mandarinOnly(true); } catch (e) {}
   const noMandarin = () => { try { return speechSynthesis.getVoices().length > 0 && !KAVoice.zhVoices().length; } catch (e) { return false; } };
   const say = t => {
+    if (S.asking || S.run) return; // never over a recording
     if (noMandarin()) { if (!S.modal && !S.toldVoice) { S.toldVoice = true; S.modal = 'voice'; render(); } return; }
     try { KAVoice.say(t); } catch (e) {}
   };
@@ -106,7 +108,7 @@
     },
     train(t) {
       const cars = t.w.map((_, i) => { const w = S.placed[i]; return w === undefined ? `<button class="car empty" disabled aria-label="Empty car">${i + 1}</button>` : `<button class="car zh${S.done ? ' ok' : ''}" data-back="${i}">${S.carz[w]}</button>`; }).join('');
-      const f = S.done ? fb(S.right ? '火車出發！' : '正確的句子在這裡。', t.e, nextBtn()) : S.tries ? fb('順序不對，再試一次。', 'Not that order. One more try.') : fb('把車廂排成一句話。', 'Tap the cars in order to build the sentence.');
+      const f = S.done ? fb(S.right ? '火車出發！' : '正確的句子在這裡。', t.e, nextBtn()) : S.tries ? fb('順序不對，再試一次。', 'Not that order. One more try.', listen) : fb('把車廂排成一句話。', 'Tap the cars in order to build the sentence.', listen);
       return `<div class="ask"><div class="track${S.done && S.right ? ' go' : ''}">${ENGINE}${cars}</div></div><div class="act"><div class="cargo">${S.cars.map((w, i) => `<button class="opt zh${S.placed.includes(i) || S.done ? ' used' : ''}" data-car="${i}">${S.carz[i]}</button>`).join('')}</div></div>${f}`;
     },
     lab(q) {
@@ -117,7 +119,7 @@
     speak(s) {
       const tick = '<svg viewBox="0 0 40 40" aria-hidden="true"><path d="M7 21l9 9L34 9" fill="none" stroke="currentColor" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/></svg>';
       const cues = s.c.map(([c, e], i) => `<button class="cue${S.cues.includes(i) ? ' on' : ''}" data-cue="${i}"><span class="zh zc">${z(c)}</span><span class="en">${e}</span>${tick}</button>`).join('');
-      return `<div class="ask"><p class="zh ttl">${z(s.t)}</p><p class="en">${s.e}. Talk for up to 30 seconds.</p><div class="btns">${micBtns(btn('hear', '聽題目 Listen'))}</div></div><div class="act"><div class="cues">${cues}</div></div>${micText('說到了就點一下。', 'Tap a card when you have said it.')}`;
+      return `<div class="ask"><p class="zh ttl">${z(s.t)}</p><p class="en">${s.e}. Talk for up to ${TALK} seconds.</p><div class="btns">${micBtns(btn('hear', '聽題目 Listen'))}</div></div><div class="act"><div class="cues">${cues}</div></div>${micText('說到了就點一下。', 'Tap a card when you have said it.')}`;
     },
     // Boss finisher: say a sentence with a word that was missed.
     say(w) {
@@ -294,7 +296,7 @@
   function stopClock() { clearInterval(clock); S.run = false; }
   function fresh() {
     const it = item();
-    Object.assign(S, { paid: false, tries: 0, picked: [], take: null, kept: false, asking: false, live: false, done: false, right: false, phase: 0, slip: 0, placed: [], cues: [], left: 30, run: false });
+    Object.assign(S, { paid: false, tries: 0, picked: [], take: null, kept: false, asking: false, live: false, done: false, right: false, phase: 0, slip: 0, placed: [], cues: [], left: TALK, run: false });
     if (it.kind === 'read' || it.kind === 'lab') S.opts = shuffle([it.d.a, ...it.d.o]);
     if (it.kind === 'train') do S.cars = shuffle(it.d.w); while (S.cars.join() === it.d.w.join());
     if (it.kind === 'train') { const read = zs(it.d.w); S.carz = S.cars.map(c => read[it.d.w.indexOf(c)]); }
@@ -314,7 +316,7 @@
       items = choose(screen, ROUND[screen]);
       if (!items.length) { S.screen = 'home'; S.empty = screen; S.modal = 'empty'; return render(); }
     }
-    Object.assign(S, { screen, items, i: 0, pts: 0, log: [] }); fresh(); render();
+    Object.assign(S, { screen, items, i: 0, pts: 0, log: [] }); fresh(); render(); say(spoken(item()));
   }
   function settle(ok) { S.done = true; S.right = ok; if (ok) good(); else bad(); }
   function hitBoss() { if (S.screen === 'boss') { const f = $('#face'); if (f) f.classList.add('hit'); } }
@@ -337,7 +339,9 @@
     }
     render();
   }
-  const spoken = it => ({ read: () => it.d.s.replace('▢', '，什麼，'), write: () => it.d.p, train: () => it.d.w.join(''), lab: () => it.d.q.join(''), say: () => it.d, speak: () => it.d.t + '。' + it.d.c.map(c => c[0]).join('') })[it.kind]();
+  // What is read aloud when a question appears, and again by Listen. It must never give the answer away: the gap stays a gap,
+  // and the train's words are read in the mixed order on screen.
+  const spoken = it => ({ read: () => it.d.s.replace('▢', '，什麼，'), write: () => it.d.p, train: () => '把車廂排成一句話。' + S.cars.map(w => w.replace(/[，。！？、；：]+$/, '')).join('，'), lab: () => it.d.q.join(''), say: () => '用這個詞說一句話：' + it.d, speak: () => it.d.t + '。' + it.d.c.map(c => c[0]).join('') })[it.kind]();
   const acts = {
     home: () => open('home'), who: () => open('who'), chain: () => open(nextStage(S.modal === 'result' ? S.screen : S.empty).id), lap: () => { again(S.empty); open(S.empty); },
     close: () => { S.modal = null; render(); },
@@ -345,12 +349,12 @@
     hear: () => { S.toldVoice = false; say(spoken(item())); },
     voice: () => { if (noMandarin()) { S.modal = 'voice'; render(); } else KAVoice.picker(); },
     why: () => { S.phase = 1; say(item().d.w); render(); },
-    next: () => { hush(); Mic.quiet(); if (S.screen === 'speak' && S.i === S.items.length - 1) { S.screen = 'home'; S.empty = 'speak'; S.modal = 'adult'; } else if (S.i < S.items.length - 1) { S.i++; fresh(); } else S.modal = 'result'; render(); },
+    next: () => { hush(); Mic.quiet(); if (S.screen === 'speak' && S.i === S.items.length - 1) { S.screen = 'home'; S.empty = 'speak'; S.modal = 'adult'; } else if (S.i < S.items.length - 1) { S.i++; fresh(); render(); return say(spoken(item())); } else S.modal = 'result'; render(); },
     demo: () => { if (S.done) return; const it = item(); if (S.phase) { S.slip = 9; seal(it, true); } writer.cancelQuiz(); writer.animateCharacter({ onComplete: () => setTimeout(() => { if (item() === it && !S.done) { writer.hideCharacter(); quiz(); } }, 500) }); },
     again: () => { if (S.done) return; S.phase = S.screen === 'boss' ? 1 : 0; render(); },
     talk: async () => {
       if (S.asking || S.run) return;
-      const it = item(); hush(); stopClock(); Mic.quiet(); Object.assign(S, { asking: true, left: 30, done: false }); render();
+      const it = item(); hush(); stopClock(); Mic.quiet(); Object.assign(S, { asking: true, left: TALK, done: false }); render();
       const live = await Mic.start(); if (live === null || item() !== it) return;
       Object.assign(S, { asking: false, live, run: true }); render();
       clock = setInterval(() => { S.left--; const c = $('#clock'); if (c) c.textContent = S.left; if (S.left <= 0) acts.stop(); }, 1000);
@@ -387,12 +391,12 @@
   });
   function fit() { const s = Math.min(innerWidth / 1180, innerHeight / 820); stage.style.transform = `translate(${(innerWidth - 1180 * s) / 2}px,${(innerHeight - 820 * s) / 2}px) scale(${s})`; }
   addEventListener('resize', fit); fit();
-  document.addEventListener('visibilitychange', () => { if (document.hidden && S.run) acts.stop(); });
+  document.addEventListener('visibilitychange', () => { if (!document.hidden) return; hush(); if (S.run) acts.stop(); });
   Report.bank = bank; Report.start(save, seen => { // progress saved on another device or link
     let add = 0; for (const id in seen) if (!save[ONE][id]) { save[ONE][id] = seen[id]; add++; }
     if (add) { store(); if (S.screen === 'who' || S.screen === 'home') render(); }
   }); render();
   Takes.load().then(() => { if (S.screen === 'home') render(); });
   if (location.hash === '#report' && Report.small()) Report.open();
-  window.__test = { Takes, S, open, render, item, save: () => save, bank };
+  window.__test = { say, spoken, Takes, S, open, render, item, save: () => save, bank };
 }

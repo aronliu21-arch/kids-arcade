@@ -3,6 +3,12 @@
 Format: `YYYY-MM-DD | AI | game (folder) | version | what changed | tested how`
 Entries before 2026-12-08 are a rough reconstruction from Claude chat summaries; the current versions are in GAMES.md and the exact history is in `git log`.
 
+## 2026-12-27 · BabalyNotes v1.4 (both) · Arcade menu v2.22 · Claude
+- Sentence Train: the train now drives the way its engine faces.
+- Every question reads itself aloud in Mandarin when it appears, inside the tap that opens it; Listen repeats it. It never says the answer: the gap stays a gap, and the train's words are read in the mixed order. Silent while recording.
+- Speaking recordings can run 45 seconds (was 30).
+- Tested headless in both games, including every reading, science and train question for spoken answers. Not tested: a real iPad.
+
 ## 2026-12-27 · All games: Mandarin only (voice.js) · Arcade menu v2.21 · Claude
 - voice.js now hides Cantonese voices (zh-HK, zh-MO, yue) from every game and never speaks one, even if it was saved on the device. Taiwan first, then any other Mandarin voice. With no Mandarin voice, Chinese stays silent, a note says how to add one, and the game carries on.
 - Story Maker Classic v1.15 and Christmas Family Party v2.2 now load voice.js; before, they chose voices themselves.
