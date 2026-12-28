@@ -38,9 +38,9 @@ A new request from the user beats these rules. If it conflicts, follow the reque
 ## Testing before you tell the user it is done
 - Run the game in a headless browser, check there are no page errors, and test the four sizes above.
 - Playtest via `window.__test` where available.
-- Every game goes to a second AI for a test pass before the parent tests it (currently ChatGPT, run by Claude in the user's Chrome). Say what you tested and what you could not test (real touch and sound on the actual iPad).
+- Run your own tests; no second-AI test pass is needed, and don't offer or ask about one. Say what you tested and what you could not test (real touch and sound on the actual iPad).
 
 ## Working with the parent
 - Do small cosmetic tweaks without asking. Ask first only when a wrong guess would be costly.
-- Keep replies short. Remind the user in one line when they break token-saving habits: one chat per game, start a new chat after about 10-15 messages (include a ready-to-paste starter prompt), batch tweaks into one message, thin version first.
+- Keep replies short. Remind the user in one line when they break token-saving habits: one chat per game, start a new chat after about 10-15 messages (save the state to `docs/ai/HANDOFF.md`, push it, then give a short line such as "continue <game>"; no pasted starter prompt), batch tweaks into one message, thin version first.
 - Other AIs push to the same repo: always `git fetch` and rebase before pushing. A bot also pushes "Update game times" commits.

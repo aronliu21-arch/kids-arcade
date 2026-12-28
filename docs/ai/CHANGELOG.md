@@ -3,6 +3,10 @@
 Format: `YYYY-MM-DD | AI | game (folder) | version | what changed | tested how`
 Entries before 2026-12-08 are a rough reconstruction from Claude chat summaries; the current versions are in GAMES.md and the exact history is in `git log`.
 
+## 2026-12-28 · Shared rules (docs only) · Claude
+- RULES.md: removed the second-AI test pass and the pasted starter prompt, which the parent had already dropped. AIs run their own tests, and new chats start from HANDOFF.md.
+- No game or menu changes.
+
 ## 2026-12-28 · BabalyNotes v1.6 (both) · Arcade menu v2.26 · Claude
 - New Preview before class: meet up to 10 words, hear 3 sentences, make one guess. Next appears only after a card has been read aloud. No scores.
 - A new lesson is a Preview until its class day ends, then its questions join the six stages by themselves, newest class first. A lesson added late goes straight to the stages.
