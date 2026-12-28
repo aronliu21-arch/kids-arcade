@@ -1,25 +1,80 @@
 /* Kids Arcade offline helper.
    Open the arcade once on Wi-Fi: every game in offline-files.json is saved on this device.
    Online: always loads the newest version (falls back to the saved copy if the network is slow or gone).
-   Offline: plays the saved copy. Web fonts used while online are kept too; without them the games use system fonts. */
-// Changing this line makes every device save all games again: 2026-12-27, Mandarin-only voice.js
+   Offline: plays the saved copy. Web fonts used while online are kept too; without them the games use system fonts.
+   Saving is gentle on GitHub Pages: 4 files at a time, a short pause between files, a wait-and-retry when GitHub says
+   "too many requests" (429), and only files that are missing or changed (offline-hashes.json) are downloaded.
+   Do NOT change CACHE for small edits: a new name makes every device download all ~2,700 files again (that caused a
+   rate-limit block on 2026-12-27). Any change to this file only re-checks the list; unchanged files are skipped. */
 const CACHE = "ka-offline-v4";
+const META = "ka-meta"; // remembers each saved file's hash (not cleaned up with the game cache)
 const NET_TIMEOUT_MS = 4000;
+const POOL = 4, PACE_MS = 100, MAX_TRIES = 4;
 const NO_CACHE = /script\.google\.com|googleusercontent|photoslibrary|googleapis\.com\/(upload|v1)/;
 
-async function precache() {
-  const c = await caches.open(CACHE);
-  let list = [];
-  try { list = await (await fetch("offline-files.json", { cache: "no-store" })).json(); } catch (e) { return; }
-  const base = self.registration.scope;
-  await Promise.all(list.map(async (u) => {
+const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
+let pauseUntil = 0, running = null;
+
+async function readHashes() {
+  try { const r = await (await caches.open(META)).match("hashes"); return r ? await r.json() : {}; } catch (e) { return {}; }
+}
+async function writeHashes(h) {
+  try { await (await caches.open(META)).put("hashes", new Response(JSON.stringify(h))); } catch (e) {}
+}
+
+// One download with wait-and-retry on 429/503. Returns the response, or null if it could not be saved.
+async function grab(make) {
+  for (let t = 0; t < MAX_TRIES; t++) {
+    const wait = pauseUntil - Date.now();
+    if (wait > 0) await sleep(wait);
     try {
+      const res = await fetch(make());
+      if (res.ok || res.type === "opaque") return res;
+      if (res.status === 429 || res.status === 503) {
+        const ra = Number(res.headers.get("Retry-After")) || 0;
+        pauseUntil = Math.max(pauseUntil, Date.now() + Math.min(30000, Math.max(ra * 1000, 2000 * Math.pow(2, t))));
+        continue;
+      }
+      return null; // 404 and the like: skip this file
+    } catch (e) { await sleep(500 * (t + 1)); }
+  }
+  return null;
+}
+
+function precache() {
+  if (running) return running;
+  running = (async () => {
+    const c = await caches.open(CACHE);
+    let list = [], want = {};
+    try { list = await (await fetch("offline-files.json", { cache: "no-store" })).json(); } catch (e) { return; }
+    try { want = await (await fetch("offline-hashes.json", { cache: "no-store" })).json(); } catch (e) {}
+    const have = await readHashes();
+    const base = self.registration.scope;
+    const todo = [];
+    for (const u of list) {
       const abs = /^https?:/.test(u) ? u : new URL(u, base).href;
-      const req = /^https?:/.test(u) && !abs.startsWith(base) ? new Request(abs, { mode: "no-cors" }) : new Request(abs, { cache: "no-cache" });
-      const res = await fetch(req);
-      if (res.ok || res.type === "opaque") await c.put(abs, res);
-    } catch (e) {}
-  }));
+      const ext = /^https?:/.test(u) && !abs.startsWith(base);
+      const hit = await c.match(abs);
+      if (hit) {
+        if (ext || !want[u]) continue;                       // saved, and nothing to compare: keep
+        if (!have[u]) { have[u] = want[u]; continue; }        // saved by an older helper: trust it once
+        if (have[u] === want[u]) continue;                    // unchanged
+      }
+      todo.push({ u, abs, ext, make: () => ext ? new Request(abs, { mode: "no-cors" }) : new Request(abs, { cache: "no-cache" }) });
+    }
+    let i = 0;
+    async function worker() {
+      while (i < todo.length) {
+        const t = todo[i++];
+        const res = await grab(t.make);
+        if (res) { try { await c.put(t.abs, res); if (want[t.u]) have[t.u] = want[t.u]; } catch (e) {} }
+        await sleep(PACE_MS);
+      }
+    }
+    await Promise.all(Array.from({ length: POOL }, worker));
+    await writeHashes(have);
+  })().finally(() => { running = null; });
+  return running;
 }
 
 self.addEventListener("install", (e) => { e.waitUntil(precache().then(() => self.skipWaiting())); });

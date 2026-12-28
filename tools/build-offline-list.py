@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Write offline-files.json: every file the service worker (sw.js) saves for offline play.
 Run on every push by the GitHub Action, so new games are included automatically."""
-import json, pathlib, re
+import hashlib, json, pathlib, re
 root = pathlib.Path(__file__).resolve().parent.parent
 files = ["./", "index.html", "goals.js", "tracker.js", "session.js", "voice.js", "camera.js", "bilingual.js", "house.js", "kit.js", "sw.js", "updated.json", "versions.json"]
 ext = set()
@@ -43,4 +43,12 @@ files.extend("games/lab/tv-party/assets/voice/v"+v+".mp3" for v in ("02", "09", 
 files = [f for f in files if (root / f.rstrip("/")).exists() or f == "./" or f.endswith("/")]
 out = sorted(set(files)) + sorted(ext)
 (root / "offline-files.json").write_text(json.dumps(out, indent=0) + "\n", encoding="utf-8")
-print(len(out), "files listed for offline play")
+hashes = {}
+for f in out:
+    if f.startswith("https:") or f == "./":
+        continue
+    p = root / (f + "index.html" if f.endswith("/") else f)
+    if p.is_file():
+        hashes[f] = hashlib.sha1(p.read_bytes()).hexdigest()[:10]
+(root / "offline-hashes.json").write_text(json.dumps(hashes, sort_keys=True, separators=(",", ":")) + "\n", encoding="utf-8")
+print(len(out), "files listed for offline play;", len(hashes), "hashes written")
