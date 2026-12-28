@@ -36,7 +36,7 @@ Regenerate with `python3 tools/gen-game-registry.py`. Profiles: nora, lucas, mil
 | Piano Pals | `games/lab/piano/` | nora, lucas, tester | v3.36 (2026-12-03) | src/ + build.py (edit src/, then rebuild) |
 | Shrimp Life | `games/lab/shrimp-life/` | tester | v4.2 (2026-12-11) | single file |
 | Song Blocks | `games/lab/song-blocks/` | tester | v1.0 (2026-11-24) | single file |
-| Story Maker Classic | `games/lab/story-maker-classic/` | tester | v1.14 (2026-11-29) | src/ + build.py (edit src/, then rebuild) |
+| Story Maker Classic | `games/lab/story-maker-classic/` | tester | v1.15 (2026-12-27) | src/ + build.py (edit src/, then rebuild) |
 | Story Maker | `games/lab/story-maker/` | nora, lucas, milo | v3.19 (2026-12-08) | src/ + build.py (edit src/, then rebuild) |
 | TV Party | `games/lab/tv-party/` | tester | v4.18 (2026-12-26) | single file |
 | Voice Blaster | `games/lab/voice-blaster/` | tester | v2.6 (2026-12-26) | single file |
@@ -55,4 +55,4 @@ Regenerate with `python3 tools/gen-game-registry.py`. Profiles: nora, lucas, mil
 | Doodle Dash | external: https://aronliu21-arch.github.io/drawing-game-/ | nora, lucas | - | separate repo |
 | Math Quest | external: https://aronliu21-arch.github.io/math-quest/ | nora, lucas, milo | - | separate repo |
 
-Arcade menu version: v2.20 (2026-12-27)
+Arcade menu version: v2.21 (2026-12-27)

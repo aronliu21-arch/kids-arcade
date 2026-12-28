@@ -3,6 +3,14 @@
 Format: `YYYY-MM-DD | AI | game (folder) | version | what changed | tested how`
 Entries before 2026-12-08 are a rough reconstruction from Claude chat summaries; the current versions are in GAMES.md and the exact history is in `git log`.
 
+## 2026-12-27 · All games: Mandarin only (voice.js) · Arcade menu v2.21 · Claude
+- voice.js now hides Cantonese voices (zh-HK, zh-MO, yue) from every game and never speaks one, even if it was saved on the device. Taiwan first, then any other Mandarin voice. With no Mandarin voice, Chinese stays silent, a note says how to add one, and the game carries on.
+- Story Maker Classic v1.15 and Christmas Family Party v2.2 now load voice.js; before, they chose voices themselves.
+- bilingual.js: fixed an endless loop (frozen page) when new text had a character with no zhuyin in the game's table. Times Tables uses it.
+- sw.js: touched so devices save the new files for offline play.
+- New tools/mandarin-check.mjs opens every page that speaks with fake voices. All 50 pages passed. Recorded Chinese clips were run through a speech recognizer (SenseVoice): no Cantonese narration found.
+- Not tested: a real iPad.
+
 ## 2026-12-27 · BabalyNotes v1.3 (both) · Arcade menu v2.20 · Claude
 - Reads in Mandarin only: never a Cantonese voice, even one saved by another game. Taiwan first, then mainland. With no Mandarin voice it stays silent and says how to add one. New 🗣 Voice button on the start screen.
 - Tested headless with five fake voice lists, both games.

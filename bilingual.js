@@ -7,6 +7,8 @@
   var SKIP = { SCRIPT: 1, STYLE: 1, RUBY: 1, RT: 1, TEXTAREA: 1, INPUT: 1, SVG: 1, CANVAS: 1, TITLE: 1, OPTION: 1 };
   var ZY = {}, EN = {}, RX = [], busy = false;
   function skip(el) { for (; el && el.nodeType === 1; el = el.parentNode) { if (SKIP[el.tagName.toUpperCase()] || el.hasAttribute("data-no-zy") || el.classList.contains("ka-en")) return true; } return false; }
+  // Only rewrite text that has a character with known zhuyin. Rewriting the rest would trigger the observer again, forever.
+  function known(text) { for (var i = 0; i < text.length; i++) if (ZY[text[i]]) return true; return false; }
   function ruby(text) {
     var f = document.createDocumentFragment(), buf = "";
     function flush() { if (buf) { f.appendChild(document.createTextNode(buf)); buf = ""; } }
@@ -27,14 +29,14 @@
   }
   function walk(root) {
     if (!root) return;
-    if (root.nodeType === 3) { if (CJK.test(root.nodeValue) && !skip(root.parentNode)) { var p = root.parentNode; english(p); p.replaceChild(ruby(root.nodeValue), root); } return; }
+    if (root.nodeType === 3) { if (CJK.test(root.nodeValue) && !skip(root.parentNode)) { var p = root.parentNode; english(p); if (known(root.nodeValue)) p.replaceChild(ruby(root.nodeValue), root); } return; }
     if (root.nodeType !== 1 || skip(root)) return;
     var list = [], tw = document.createTreeWalker(root, NodeFilter.SHOW_TEXT, null);
     for (var n; (n = tw.nextNode());) if (CJK.test(n.nodeValue) && !skip(n.parentNode)) list.push(n);
     var parents = [];
     list.forEach(function (t) { if (parents.indexOf(t.parentNode) < 0) parents.push(t.parentNode); });
     parents.forEach(english);
-    list.forEach(function (t) { if (t.parentNode) t.parentNode.replaceChild(ruby(t.nodeValue), t); });
+    list.forEach(function (t) { if (t.parentNode && known(t.nodeValue)) t.parentNode.replaceChild(ruby(t.nodeValue), t); });
   }
   var KAbi = {
     init: function (o) {
