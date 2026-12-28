@@ -58,7 +58,13 @@
 
   /* ---- sound ---- */
   const zh = (t, c = '') => `<span class="zh ${c}">${z(t)}</span>`;
-  const say = t => { try { KAVoice.say(t); } catch (e) {} };
+  // The lessons are Mandarin: never a Cantonese voice, even one saved by another game. With no Mandarin voice, stay silent and say how to add one.
+  try { KAVoice.mandarinOnly(true); } catch (e) {}
+  const noMandarin = () => { try { return speechSynthesis.getVoices().length > 0 && !KAVoice.zhVoices().length; } catch (e) { return false; } };
+  const say = t => {
+    if (noMandarin()) { if (!S.modal && !S.toldVoice) { S.toldVoice = true; S.modal = 'voice'; render(); } return; }
+    try { KAVoice.say(t); } catch (e) {}
+  };
   const hush = () => { try { KAVoice.stop(); } catch (e) {} };
   function beep(notes) {
     try {
@@ -193,7 +199,8 @@
     <div style="${at(690, 236, 430)}pointer-events:none;text-align:center;display:flex;flex-direction:column;align-items:center;gap:34px"><span style="font:400 108px/1 Bangers;background:#111;color:#fff;padding:16px 34px 4px;transform:rotate(-3deg)">${name}</span><span style="font:400 78px/1 Bangers;background:#ffd400;border:7px solid #111;padding:14px 24px 4px;transform:rotate(2deg)">BabalyNotes</span><span class="btn go" style="border:6px solid #111;box-shadow:9px 9px 0 #111;font-size:40px;min-height:96px;padding:0 44px">開始 Start ▶</span></div></div>
     <div class="credit" style="right:36px;bottom:36px;text-align:right">筆順：中華民國教育部《國字標準字體筆順學習網》 stroke-order.learningweb.moe.edu.tw<br>注音：教育部《國語辭典簡編本》</div>
     <button class="btn" data-act="gate" style="${at(980, 44, 150)}box-shadow:none;font-size:20px">Reset ⟲</button>
-    <button class="btn go" data-act="gate" data-goal="report" style="${at(726, 44, 230)}box-shadow:none;font-size:24px">Parent report</button>`;
+    <button class="btn go" data-act="gate" data-goal="report" style="${at(726, 44, 230)}box-shadow:none;font-size:24px">Parent report</button>
+    <button class="btn" data-act="voice" style="${at(726, 116, 230)}box-shadow:none;font-size:22px">🗣 聲音 Voice</button>`;
   }
 
   function home() {
@@ -226,6 +233,7 @@
     if (S.modal === 'adult') return `<div class="modal"><div class="card pop" role="dialog" aria-label="Get a grown-up"><p class="h">${zh('去找大人來聽！')}</p><p class="p">Go get a grown-up to listen and give you points. No one free? Your recordings will wait here.</p><div class="btns">${btn('gate" data-goal="score', '我是大人 I’m a grown-up', 'go')}${btn('chain', `Next: ${nextStage('speak').en} ▶`)}${btn('close', 'Home')}</div></div></div>`;
     if (S.modal === 'scored') { const p = S.scored.reduce((a, b) => a + b, 0); return `<div class="modal"><div class="card pop" role="dialog" aria-label="Points"><p class="h">${KIDS[ONE].name}，${zh('你好棒！')}</p><p class="p">${p} / ${S.scored.length * 3} points</p><div class="btns">${btn('chain', `Next: ${nextStage('speak').en} ▶`, 'go')}${btn('close', 'Home')}</div></div></div>`; }
     if (S.modal === 'empty') { const s = stageOf(S.empty); return `<div class="modal"><div class="card pop" role="dialog" aria-label="All done"><p class="h">${zh('新題目全部完成了！')}</p><p class="p">You finished every new question in ${s.en}. Playing again repeats them and earns no money.</p><div class="btns">${btn('chain', `Next: ${nextStage(S.empty).en} ▶`, 'go')}${btn('lap', '再玩一次 Play again')}${btn('close', 'Home')}</div></div></div>`; }
+    if (S.modal === 'voice') return `<div class="modal"><div class="card" role="dialog" aria-label="Voice"><p class="h">${zh('找不到中文聲音')}</p><p class="p">This device has no Mandarin voice, so the game stays silent instead of reading in Cantonese.</p><p class="p">Grown-ups: open Settings, then Accessibility, then Read &amp; Speak (or Spoken Content), then Voices, then Chinese. Download a Taiwan voice and open the game again.</p><div class="btns">${btn('close', 'OK', 'go')}</div></div></div>`;
     if (S.modal === 'clear') return `<div class="modal"><div class="card pop" role="dialog" aria-label="Boss"><p class="h">${zh('大魔王不在！')}</p><p class="p">No missed questions right now. The boss comes back when you miss one.</p><div class="btns">${btn('chain', `Next: ${nextStage('boss').en} ▶`, 'go')}${btn('close', 'Home')}</div></div></div>`;
     return `<div class="modal"><div class="card pop" role="dialog" aria-label="Boss"><p class="h">${zh('先去別關練習！')}</p><p class="p">The boss uses words from the other stages. Play one of them first.</p><div class="btns">${btn('close', 'OK', 'go')}</div></div></div>`;
   }
@@ -334,7 +342,8 @@
     home: () => open('home'), who: () => open('who'), chain: () => open(nextStage(S.modal === 'result' ? S.screen : S.empty).id), lap: () => { again(S.empty); open(S.empty); },
     close: () => { S.modal = null; render(); },
     gate: d => { if (d) S.goal = d.goal; const a = 112 + Math.floor(Math.random() * 700), b = 12 + Math.floor(Math.random() * 80), p = a * b; S.sum = [a, b, shuffle([p, p + 10, p - 100, p + 90])]; S.modal = 'gate'; render(); },
-    hear: () => say(spoken(item())),
+    hear: () => { S.toldVoice = false; say(spoken(item())); },
+    voice: () => { if (noMandarin()) { S.modal = 'voice'; render(); } else KAVoice.picker(); },
     why: () => { S.phase = 1; say(item().d.w); render(); },
     next: () => { hush(); Mic.quiet(); if (S.screen === 'speak' && S.i === S.items.length - 1) { S.screen = 'home'; S.empty = 'speak'; S.modal = 'adult'; } else if (S.i < S.items.length - 1) { S.i++; fresh(); } else S.modal = 'result'; render(); },
     demo: () => { if (S.done) return; const it = item(); if (S.phase) { S.slip = 9; seal(it, true); } writer.cancelQuiz(); writer.animateCharacter({ onComplete: () => setTimeout(() => { if (item() === it && !S.done) { writer.hideCharacter(); quiz(); } }, 500) }); },
