@@ -26,6 +26,7 @@ Add a dated line under the right game when the user decides something. Do not fi
 - 2026-12-27: speaking: the child records, then an adult listens and gives the points (built in v1.2: 1 to 3 points, no dollars, recordings never leave the device).
 - 2026-12-27: Mandarin only; never a Cantonese voice.
 - 2026-12-27: questions read themselves aloud; recordings up to 45 seconds; the train drives forward.
+- 2026-12-28: zhuyin beside every Chinese character everywhere; the explanation is read aloud when a question is finished.
 - Manga look; the same six stages for both children with different content.
 
 ## Wand Academy (Nora: `games/lab/wand-art/`, Lucas: `games/lucas-wand/`)

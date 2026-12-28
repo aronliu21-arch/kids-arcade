@@ -1,12 +1,13 @@
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
-html,body{margin:0;height:100%;overflow:hidden;background:#111;color:#111;font-family:Bangers,"Noto Sans TC",sans-serif;touch-action:manipulation;user-select:none;-webkit-user-select:none}
+html,body{margin:0;height:100%;overflow:hidden;background:#111;color:#111;font-family:Bangers,sans-serif;touch-action:manipulation;user-select:none;-webkit-user-select:none}
 button{font:inherit;color:inherit;cursor:pointer;margin:0;padding:0;touch-action:manipulation}
 button:focus-visible{outline:4px solid #4dabf7;outline-offset:3px}
 p,h1,h2{margin:0}
 #stage{position:absolute;left:0;top:0;width:1180px;height:820px;overflow:hidden;transform-origin:0 0}
 .abs,.scene,.top,.ask,.act,.fb,.modal{position:absolute}
 .scene{inset:0}
-.zh{white-space:nowrap}
+.zh{white-space:nowrap;font-family:'OFP Patch 2','Bpmf Huninn',sans-serif;letter-spacing:0}.zh.auto{white-space:inherit}
+.byhand{display:inline-block;position:relative;padding-right:.5em}.byhand i{position:absolute;right:.1em;top:50%;transform:translateY(-50%);font:400 .27em/1 'Bpmf Huninn',sans-serif}.byhand b{position:absolute;left:100%;bottom:.45em;font-weight:400}
 .top{display:flex;align-items:center;gap:14px;z-index:3}
 .top .back{height:56px;padding:0 20px;font-size:21px;white-space:nowrap}
 .top .t{font-size:25px;line-height:1.2;white-space:nowrap}.top .t small{font-size:19px;margin-left:8px}
@@ -42,8 +43,8 @@ p,h1,h2{margin:0}
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 
 /* ---------- B manga ---------- */
-.B{font-family:Bangers,'Noto Sans TC',sans-serif;letter-spacing:.03em;color:#111;background:#fff}
-.B .zh{font-family:'OFP Patch 2','Bpmf Huninn',sans-serif;letter-spacing:0}.B .k{font-family:'Noto Sans TC',sans-serif;font-weight:900;letter-spacing:0}
+.B{font-family:Bangers,sans-serif;letter-spacing:.03em;color:#111;background:#fff}
+.B .zh{font-family:'OFP Patch 2','Bpmf Huninn',sans-serif;letter-spacing:0}.B .k{font-weight:900;letter-spacing:0}
 .B .en{font-size:22px}
 .B .top{left:36px;top:36px}.B .top .back{background:#fff;border:5px solid #111}.B .top .t{background:#111;color:#fff;padding:11px 18px}
 .B .opt,.B .cue,.B .btn{border:5px solid #111;background:#fff;box-shadow:7px 7px 0 #111}

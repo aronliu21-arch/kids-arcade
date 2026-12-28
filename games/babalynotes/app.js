@@ -65,9 +65,12 @@
   const say = t => {
     if (S.asking || S.run) return; // never over a recording
     if (noMandarin()) { if (!S.modal && !S.toldVoice) { S.toldVoice = true; S.modal = 'voice'; render(); } return; }
-    try { KAVoice.say(t); } catch (e) {}
+    clearTimeout(later); try { if (Array.isArray(t)) KAVoice.sayParts(t); else KAVoice.say(t); } catch (e) {}
   };
-  const hush = () => { try { KAVoice.stop(); } catch (e) {} };
+  // Read the explanation once the right or wrong sound has finished. Anything else that speaks, or leaving, cancels it.
+  let later = 0;
+  const teach = it => { hush(); later = setTimeout(() => { if (item() === it) say(explain(it)); }, 500); };
+  const hush = () => { clearTimeout(later); try { KAVoice.stop(); } catch (e) {} };
   function beep(notes) {
     try {
       audio = audio || new (window.AudioContext || window.webkitAudioContext)();
@@ -213,11 +216,11 @@
     const face = img(kid().face, S.kid === 'nora' ? at(200, 40, 440) : at(262, 26, 340));
     return `<div class="scene">
     ${panel(20, 20, 690, 440, [[0, 0], [690, 0], [600, 440], [0, 440]], rays('62%', '55%'), `<span style="${at(150, 0, 520, 440)}background:radial-gradient(closest-side,#fff 62%,transparent)"></span>${face}${t(28, 316, r)}${cnt('read', 28, 274)}`, a(r))}
-    ${panel(630, 20, 530, 440, [[90, 0], [530, 0], [530, 440], [0, 440]], '#fff', `<span class="k" style="${at(170, -30)}font-size:400px;line-height:1">字</span>${t(56, 316, w)}${cnt('write', 60, 274)}`, a(w))}
-    ${panel(20, 478, 300, 322, [[0, 0], [300, 0], [250, 322], [0, 322]], dots, `${svg(300, 200, `<path d="M40 90h110v60H40zM150 40h70v110h-70z" fill="#fff" ${L}/><path d="M165 56h40v34h-40zM60 50h22v40H60z" fill="#111"/><circle cx="70" cy="156" r="20" fill="#fff" ${L}/><circle cx="126" cy="156" r="20" fill="#fff" ${L}/><circle cx="190" cy="156" r="20" fill="#fff" ${L}/>`, at(0, 0))}${t(18, 214, tr, '#111', '#fff', 46)}${cnt('train', 18, 18)}`, a(tr))}
-    ${panel(284, 478, 320, 322, [[52, 0], [270, 0], [320, 322], [0, 322]], '#ffd400', `${svg(320, 200, `<path d="M130 24h60M142 24v58L92 176q-6 16 12 16h112q18 0 12-16L178 82V24" fill="#fff" stroke="#111" stroke-width="8" stroke-linejoin="round"/><path d="M118 142h84l20 40q2 6-6 6H104q-8 0-6-6z" fill="#111"/>`, at(0, 0))}${t(38, 214, lab, '#111', '#ffd400', 46)}${cnt('lab', 196, 18)}`, a(lab))}
-    ${panel(570, 478, 290, 322, [[0, 0], [290, 0], [240, 322], [50, 322]], '#111', `${svg(290, 200, `<circle cx="112" cy="110" r="32" fill="#fff"/><g fill="none" stroke="#fff" stroke-width="7"><path d="M160 66q32 44 0 88M188 44q52 66 0 132M216 24q70 86 0 172"/></g>`, at(0, 0))}${t(56, 214, sp, '#fff', '#111', 44)}${cnt('speak', 34, 18)}`, a(sp))}
-    ${panel(824, 478, 336, 322, [[52, 0], [336, 0], [336, 322], [0, 322]], rays('55%', '35%'), `${svg(400, 400, BOSS, at(92, 12, 200, 200))}${t(40, 214, bo, '#111', '#fff', 46)}${m ? `<span class="cnt" style="right:24px;top:18px">${m} to beat</span>` : ''}`, a(bo))}
+    ${panel(630, 20, 530, 440, [[90, 0], [530, 0], [530, 440], [0, 440]], '#fff', `<span class="k" style="${at(124, -4)}font-size:260px;line-height:1.1">字</span>${t(56, 322, w, '#111', '#fff', 50)}${cnt('write', 60, 274)}`, a(w))}
+    ${panel(20, 478, 300, 322, [[0, 0], [300, 0], [250, 322], [0, 322]], dots, `${svg(300, 200, `<path d="M40 90h110v60H40zM150 40h70v110h-70z" fill="#fff" ${L}/><path d="M165 56h40v34h-40zM60 50h22v40H60z" fill="#111"/><circle cx="70" cy="156" r="20" fill="#fff" ${L}/><circle cx="126" cy="156" r="20" fill="#fff" ${L}/><circle cx="190" cy="156" r="20" fill="#fff" ${L}/>`, at(0, 0))}${t(18, 222, tr, '#111', '#fff', 37)}${cnt('train', 18, 18)}`, a(tr))}
+    ${panel(284, 478, 320, 322, [[52, 0], [270, 0], [320, 322], [0, 322]], '#ffd400', `${svg(320, 200, `<path d="M130 24h60M142 24v58L92 176q-6 16 12 16h112q18 0 12-16L178 82V24" fill="#fff" stroke="#111" stroke-width="8" stroke-linejoin="round"/><path d="M118 142h84l20 40q2 6-6 6H104q-8 0-6-6z" fill="#111"/>`, at(0, 0))}${t(36, 222, lab, '#111', '#ffd400', 33)}${cnt('lab', 196, 18)}`, a(lab))}
+    ${panel(570, 478, 290, 322, [[0, 0], [290, 0], [240, 322], [50, 322]], '#111', `${svg(290, 200, `<circle cx="112" cy="110" r="32" fill="#fff"/><g fill="none" stroke="#fff" stroke-width="7"><path d="M160 66q32 44 0 88M188 44q52 66 0 132M216 24q70 86 0 172"/></g>`, at(0, 0))}${t(54, 222, sp, '#fff', '#111', 32)}${cnt('speak', 34, 18)}`, a(sp))}
+    ${panel(824, 478, 336, 322, [[52, 0], [336, 0], [336, 322], [0, 322]], rays('55%', '35%'), `${svg(400, 400, BOSS, at(92, 12, 200, 200))}${t(32, 222, bo, '#111', '#fff', 38)}${m ? `<span class="cnt" style="right:24px;top:18px">${m} to beat</span>` : ''}`, a(bo))}
     <div style="${at(44, 44)}display:flex;gap:12px;align-items:flex-start"><h1 style="font:400 56px/1 Bangers;background:#ffd400;border:5px solid #111;padding:10px 18px 2px;transform:rotate(-3deg)">BabalyNotes</h1></div>
     <div style="${at(0, 0, 1180, 0)}">${Takes.list().length ? `<button class="btn go" data-act="gate" data-goal="score" style="${at(870, 30, 280)}box-shadow:none;font-size:22px">大人打分數 Score ${Takes.list().length}</button>` : ''}<button class="btn" data-act="who" style="${at(950, 392, 190)}box-shadow:none;font-size:24px">◀ Start</button></div></div>`;
   }
@@ -247,6 +250,7 @@
     S.kind = play ? item().kind : '';
     stage.className = `B ${play ? S.kind : S.screen}`;
     stage.innerHTML = (S.screen === 'who' ? who() : S.screen === 'home' ? home() : scene() + top() + Q[S.kind](item().d)) + (S.modal ? modal() : '');
+    Zh.mark(stage);
     if (S.kind === 'write' && !S.modal) startPad();
     squeeze(); Report.draw();
   }
@@ -287,7 +291,7 @@
       onComplete: () => {
         good();
         if (S.phase) { tell(it, S.slip < 3 ? 'From memory' : 'Needed help', S.slip < 3, 1); mark(it, S.slip < 3); }
-        setTimeout(() => { if (item() !== it) return; if (S.phase) S.done = true; else S.phase = 1; render(); }, 650);
+        setTimeout(() => { if (item() !== it) return; if (S.phase) S.done = true; else S.phase = 1; render(); if (S.done) teach(it); }, 650);
       },
     });
   }
@@ -324,23 +328,30 @@
     if (S.done || S.picked.includes(o)) return;
     const it = item(), ok = o === it.d.a; S.picked.push(o); S.tries++;
     tell(it, it.kind === 'read' ? o : ok ? 'Right guess' : 'Wrong guess', ok, S.tries);
-    if (it.kind === 'lab') { settle(ok); mark(it, ok); return render(); }
+    if (it.kind === 'lab') { settle(ok); mark(it, ok); render(); return teach(it); }
     if (ok || S.tries === 2) { settle(ok); mark(it, ok && S.tries === 1); } else bad();
     render();
-    if (S.done) { hitBoss(); say(it.d.s.replace('▢', it.d.a)); } else $('.opt.no').classList.add('shake');
+    if (S.done) { hitBoss(); teach(it); } else $('.opt.no').classList.add('shake');
   }
   function place(i) {
     if (S.done || S.placed.includes(i)) return;
     const it = item(), W = it.d.w; S.placed.push(i); beep([440]);
     if (S.placed.length === W.length) {
       const ok = S.placed.every((c, k) => S.cars[c] === W[k]); S.tries++; tell(it, ok ? 'Right order' : 'Wrong order', ok, S.tries);
-      if (ok || S.tries === 2) { settle(ok); mark(it, ok && S.tries === 1); S.placed = W.map(w => S.cars.indexOf(w)); render(); say(W.join('')); return; }
+      if (ok || S.tries === 2) { settle(ok); mark(it, ok && S.tries === 1); S.placed = W.map(w => S.cars.indexOf(w)); render(); teach(it); return; }
       bad(); render(); $('.track').classList.add('shake'); S.lock = setTimeout(() => { if (item() === it && !S.done) { S.placed = []; render(); } }, 700); return;
     }
     render();
   }
   // What is read aloud when a question appears, and again by Listen. It must never give the answer away: the gap stays a gap,
   // and the train's words are read in the mixed order on screen.
+  // The explanation, read once the question is finished. Never after a first miss: that would give away the second try.
+  const explain = it => ({
+    read: () => [[`${it.d.s.replace('▢', it.d.a)} ${it.d.a}的意思是：${it.d.w}`]],
+    write: () => [[it.d.p], [it.d.e, 'en-US']],
+    train: () => [[(S.right ? '' : '正確的句子是：') + it.d.w.join('')]],
+    lab: () => [[S.phase ? it.d.w : (S.right ? '你猜對了！' : `原來是「${it.d.a}」。`) + '為什麼？大聲說說看！']],
+  })[it.kind]();
   const spoken = it => ({ read: () => it.d.s.replace('▢', '，什麼，'), write: () => it.d.p, train: () => '把車廂排成一句話。' + S.cars.map(w => w.replace(/[，。！？、；：]+$/, '')).join('，'), lab: () => it.d.q.join(''), say: () => '用這個詞說一句話：' + it.d, speak: () => it.d.t + '。' + it.d.c.map(c => c[0]).join('') })[it.kind]();
   const acts = {
     home: () => open('home'), who: () => open('who'), chain: () => open(nextStage(S.modal === 'result' ? S.screen : S.empty).id), lap: () => { again(S.empty); open(S.empty); },
@@ -348,7 +359,7 @@
     gate: d => { if (d) S.goal = d.goal; const a = 112 + Math.floor(Math.random() * 700), b = 12 + Math.floor(Math.random() * 80), p = a * b; S.sum = [a, b, shuffle([p, p + 10, p - 100, p + 90])]; S.modal = 'gate'; render(); },
     hear: () => { S.toldVoice = false; say(spoken(item())); },
     voice: () => { if (noMandarin()) { S.modal = 'voice'; render(); } else KAVoice.picker(); },
-    why: () => { S.phase = 1; say(item().d.w); render(); },
+    why: () => { S.phase = 1; say(explain(item())); render(); },
     next: () => { hush(); Mic.quiet(); if (S.screen === 'speak' && S.i === S.items.length - 1) { S.screen = 'home'; S.empty = 'speak'; S.modal = 'adult'; } else if (S.i < S.items.length - 1) { S.i++; fresh(); render(); return say(spoken(item())); } else S.modal = 'result'; render(); },
     demo: () => { if (S.done) return; const it = item(); if (S.phase) { S.slip = 9; seal(it, true); } writer.cancelQuiz(); writer.animateCharacter({ onComplete: () => setTimeout(() => { if (item() === it && !S.done) { writer.hideCharacter(); quiz(); } }, 500) }); },
     again: () => { if (S.done) return; S.phase = S.screen === 'boss' ? 1 : 0; render(); },

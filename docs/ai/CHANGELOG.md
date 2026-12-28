@@ -3,6 +3,12 @@
 Format: `YYYY-MM-DD | AI | game (folder) | version | what changed | tested how`
 Entries before 2026-12-08 are a rough reconstruction from Claude chat summaries; the current versions are in GAMES.md and the exact history is in `git log`.
 
+## 2026-12-28 · BabalyNotes v1.5 (both) · Arcade menu v2.24 · Claude
+- Zhuyin beside every Chinese character on every screen: stage names, buttons, pictures, pop-ups, password screen, voice chooser. New shared `zhuyin.js` marks any Chinese that a screen forgot to mark.
+- The zhuyin font (Bpmf Huninn, SIL OFL) now lives in `games/babalynotes/font/` instead of being fetched from Google, so zhuyin also shows offline. Two characters the font does not have are set by hand.
+- The explanation is read aloud when a question is finished, right or wrong, after the sound effect. Nothing is read after a first miss. Next, Back or leaving stops it.
+- Tested in headless Chromium: every question of both games checked for characters without zhuyin and for text running over; speech order, Mandarin only, recording and money rules replayed. Not tested on a real iPad.
+
 ## 2026-12-27 · Arcade menu v2.23 (offline helper) · Claude
 - Fixed the GitHub Pages "Rate limit exceeded" block the parent hit on iPad and Mac. `sw.js` used to download all ~2,700 offline files at once on every device whenever its version line changed (it was changed that day), and the menu's progress check polled `offline-files.json` every 2.5 s forever because it read the old cache name `ka-offline-v1`.
 - `sw.js` now saves 4 files at a time with a short pause, waits and retries on 429/503, downloads only files that are missing or changed (`offline-hashes.json`, written by `tools/build-offline-list.py` and the stamp workflow), and never re-downloads everything for a small edit. The menu progress check reads the right cache, polls every 5 s at most 60 times, and nudges the helper to finish.

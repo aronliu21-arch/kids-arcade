@@ -9,6 +9,9 @@ A manga-style review game with six stages, one game per child. This folder holds
 - Points: 2 for a first try, 1 for a second try, 0 when missed.
 - Speaking: recordings stay on the device (IndexedDB `babalynotes-<kid>`), are deleted once a grown-up gives 1 to 3 points, and must never be uploaded. Only the points go to the Baba page. No dollars.
 - Questions read themselves aloud (`spoken()` in app.js). Never let that text contain the answer.
+- The explanation (`explain()`) is read once a question is finished, never after a first miss.
+- Every Chinese character needs zhuyin. `zhuyin.js` marks text the screens did not; characters missing from the font go in the hand-set list in the locked source.
+- `font/`: Bpmf Huninn and Bangers, unmodified web files, both SIL Open Font License (licence texts beside them).
 - No repeats: a stage serves only unseen questions, then says it is finished and repeats only if the child asks. Missed questions come back only in the boss.
 - The Baba page gets single words, characters and question numbers, never lesson sentences.
 - Stroke order: 中華民國教育部《國字標準字體筆順學習網》 https://stroke-order.learningweb.moe.edu.tw/ (CC BY-NC-ND 3.0 TW). Fetched unmodified from the npm package taiwan-strokes 1.0.0 and kept on the device. It is not encrypted or changed here. Non-commercial use only; keep the credit on the start screen.

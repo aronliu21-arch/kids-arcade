@@ -16,7 +16,7 @@ const BOSS = `<path d="M52 366C10 300 30 190 84 150L70 62l66 48L200 20l64 90 66-
 const ENGINE = svg(200, 170, `<path d="M20 66h96v70H20zM108 14h70v122h-70z" fill="#fff" ${L}/><path d="M124 32h38v40h-38zM36 26h26v40H36zM4 136h20v14z" fill="#111"/><circle cx="50" cy="142" r="21" fill="#ffd400" ${L}/><circle cx="98" cy="142" r="21" fill="#ffd400" ${L}/><circle cx="152" cy="142" r="21" fill="#ffd400" ${L}/>`, 'flex:none;margin-bottom:-26px');
 
 // Experiments: drawn before (on = false) and after (on = true) the child guesses.
-const T = (x, y, s, t, a = '') => `<text x="${x}" y="${y}" font-size="${s}" text-anchor="middle" font-weight="900" font-family="'Noto Sans TC',sans-serif" ${a}>${t}</text>`;
+const T = (x, y, s, t, a = '') => `<text x="${x}" y="${y}" font-size="${s}" text-anchor="middle" font-weight="900" font-family="Bangers,sans-serif" ${a}>${t}</text>`;
 const FIG = {
   magnet(on) {
     const m = (x, a, b, ca, cb) => `<g transform="translate(${x} 150)"><path d="M0 0h96v84H0z" fill="${ca}" ${L}/><path d="M96 0h96v84H96z" fill="${cb}" ${L}/>${T(48, 58, 46, a, `fill="${ca === '#111' ? '#fff' : '#111'}"`)}${T(144, 58, 46, b, `fill="${cb === '#111' ? '#fff' : '#111'}"`)}</g>`;
