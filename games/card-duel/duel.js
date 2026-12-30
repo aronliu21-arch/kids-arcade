@@ -1,0 +1,224 @@
+'use strict';
+/* Tablet against tablet. Each child picks five cards from the Top 100 saved on this tablet, the tablets join with a
+   four-digit number, and both run the same battle: every press is sent as a numbered action with a dice seed, and each
+   side plays it in the same order. After every action the two compare a fingerprint; if they ever differ, the
+   tablet that made the room wins. The engine files (rules, effects, arena, panel) are the MacBook game's own. */
+(()=>{
+const NAMES={nora:'Nora',lucas:'Lucas',milo:'Milo',tester:'Tester'},PER=9,TEAM=5;
+const root=document.createElement('div');root.id='duel';document.body.append(root);
+const wait=document.createElement('div');wait.id='duelWait';wait.hidden=true;document.body.append(wait);
+const query=new URLSearchParams(location.search);
+const zh=(t,en)=>'<span class="zh">'+t+'</span>'+(en?'<span class="en">'+en+'</span>':'');
+const recall=k=>{try{return JSON.parse(localStorage.getItem('card-duel:'+k))}catch{return null}},keep=(k,v)=>{try{localStorage.setItem('card-duel:'+k,JSON.stringify(v))}catch{}};
+let screen='',kid='',binder=null,facts=new Map(),page=0,look=null,team=[],urls=new Map(),note='',step=0,mode='family';
+let side=-1,mine=null,theirs=null,ready=false,game=null;   // game: {id,n,acts,queue,sums}
+
+/* ---------- pictures ---------- */
+const url=(key,blob)=>{if(!urls.has(key))urls.set(key,URL.createObjectURL(blob));return urls.get(key)};
+const cuts=new Map(),blank='data:image/gif;base64,R0lGODlhAQABAAAAACwAAAAAAQABAAA=';
+window.cutoutURL=k=>cuts.get(k)||blank;
+const toData=b=>new Promise((ok,no)=>{const r=new FileReader();r.onload=()=>ok(r.result);r.onerror=()=>no(r.error);r.readAsDataURL(b)});
+const toBlob=async d=>{const [head,body]=d.split(','),type=head.match(/^data:(image\/(?:webp|png));base64$/)?.[1];if(!type)throw Error('picture');return new Blob([Uint8Array.from(atob(body),c=>c.charCodeAt(0))],{type})};
+async function small(blob){const im=new Image(),u=URL.createObjectURL(blob);try{im.src=u;await im.decode();const c=document.createElement('canvas');c.width=300;c.height=Math.round(300*im.naturalHeight/im.naturalWidth);c.getContext('2d').drawImage(im,0,0,c.width,c.height);return c.toDataURL('image/jpeg',.8)}finally{URL.revokeObjectURL(u)}}
+
+/* ---------- screens ---------- */
+const go=(name,t='')=>{screen=name;note=t;draw()};
+const top=(back,title,right='')=>'<header><button class="back" data-d="'+back+'" aria-label="返回 Back">◀</button><h1>'+title+'</h1>'+right+'</header>';
+const PLAN={
+ home:()=>top('arcade',zh('卡牌對戰','Card Duel'))+'<div class="center"><p class="big">'+zh('你是誰？','Who is playing?')+'</p><div class="who">'+kidsHere.map(k=>'<button data-kid="'+k+'">'+esc(NAMES[k]||k)+'</button>').join('')+'</div></div>',
+ empty:()=>top('arcade',zh('卡牌對戰','Card Duel'))+'<div class="center"><p class="big">'+zh('這台平板還沒有儲存最愛100','No Top 100 is saved on this tablet yet')+'</p><p>'+zh('請先開 MacBook，到卡包商店同步卡冊，再回來。','With the MacBook on, open the card store and save your binder first.')+'</p><button class="main" data-d="reload">'+zh('再看一次','Check again')+'</button></div>',
+ facts:()=>top('kids',zh('戰鬥資料','Battle data'))+'<div class="center"><p class="big">'+zh('還需要卡片的招式資料','The cards need their battle numbers')+'</p><p>'+zh('請把 MacBook 打開，連同一個 Wi-Fi，按下面的按鈕。只要做一次，有新卡再做。','Turn the MacBook on, same Wi-Fi, then press the button. Once now, and again after new cards.')+'</p><a class="main" href="'+Store.MAC+'/?battle=1">'+zh('從 MacBook 取得','Get from the MacBook')+'</a></div>',
+ receive:()=>top('arcade',zh('接收戰鬥資料','Receiving battle data'))+'<div class="center"><p class="big" id="recv">'+zh('接收中…','Receiving…')+'</p></div>',
+ pick:pickScreen,
+ link:()=>top('pick',zh('找對手','Find the other player'))+'<div class="center linkup"><section><h2>'+zh('開房間','Make a room')+'</h2><div class="modes">'+Object.entries(Rules.MODES).map(([k,m])=>'<button data-m="'+k+'" aria-pressed="'+(k===mode)+'"><b>'+m.label+'</b><small>'+m.note+'</small></button>').join('')+'</div><button class="main" data-d="host">'+zh('開房間','Make a room')+'</button></section><section><h2>'+zh('加入房間','Join a room')+'</h2><div class="code" aria-label="房間號碼">'+[0,1,2,3].map(i=>'<b>'+(digits[i]||'·')+'</b>').join('')+'</div><div class="keys">'+[1,2,3,4,5,6,7,8,9,'⌫',0].map(n=>'<button data-key="'+n+'">'+n+'</button>').join('')+'</div></section></div>'+say2(),
+ room:()=>top('unlink',zh('房間','Room'))+'<div class="center"><p class="big">'+zh('告訴對手這個號碼','Tell the other player this number')+'</p><div class="code huge">'+(CBNet.code?[...CBNet.code].map(c=>'<b>'+c+'</b>').join(''):'<b>…</b>')+'</div><p>'+zh('等對手加入…','Waiting…')+'</p></div>'+say2(),
+ meet:()=>top('unlink',zh('準備對戰','Getting ready'))+'<div class="center"><div class="versus">'+[side?theirs:mine,side?mine:theirs].map(d=>'<div><b>'+esc(d?.name||'？')+'</b><div class="five">'+(d?d.cards.map(c=>'<img src="'+esc(c.photo)+'" alt="'+esc(c.name)+'">').join(''):'<i>…</i>')+'</div></div>').join('<strong>VS</strong>')+'</div><p class="big">'+zh('交換卡片中…','Swapping cards…')+'</p></div>'+say2()
+};
+const say2=()=>'<p class="note" role="status">'+esc(note)+'</p>';
+let kidsHere=[],digits='';
+function draw(){root.hidden=screen==='battle';root.dataset.screen=screen;if(screen!=='battle')root.innerHTML=PLAN[screen]();else root.innerHTML=''}
+const slots=()=>binder?.slots||[],pages=()=>Math.max(1,Math.ceil(slots().length/PER));
+const fact=k=>facts.get(k),stats=k=>fact(k)?.stats||null,label=k=>{const st=stats(k);return st&&(st.nameZh||st.nameOriginal)||binder.cards[k]?.name||''};
+const fights=k=>{const t=stats(k)?.supertype;return !t||/^pok/i.test(t)};
+function pickScreen(){
+ const list=slots().slice(page*PER,(page+1)*PER),k=look,c=k&&binder.cards[k],n=team.indexOf(k),o=c&&Rules.official(stats(k));
+ const grid=Array.from({length:PER},(_,i)=>{const key=list[i],x=key&&binder.cards[key];if(!x)return '<span class="slot none"></span>';const t=team.indexOf(key);
+  return '<button class="slot'+(key===look?' on':'')+(t>=0?' in':'')+(fights(key)?'':' no')+'" data-look="'+esc(key)+'" aria-label="'+esc(label(key))+'"><img src="'+url(key,x.image)+'" alt="">'+(t>=0?'<i>'+(t+1)+'</i>':'')+'</button>'}).join('');
+ const act=!c?'':!fights(k)?'<button class="main" disabled>'+zh('這張不能上場','Not a Pokémon card')+'</button>':n>=0?'<button class="main drop" data-d="toggle">'+zh('不選這張','Take it out')+'</button>':team.length>=TEAM?'<button class="main" disabled>'+zh('已經選滿五張','Team is full')+'</button>':'<button class="main" data-d="toggle">'+zh('選這張上場','Pick this card')+'</button>';
+ return top('kids',esc(NAMES[kid]||kid)+' '+zh('選五張卡','Pick five cards'),'<button class="main go" data-d="link"'+(team.length===TEAM?'':' disabled')+'>'+zh('好了','Ready')+' '+team.length+' / 5</button>')+
+ '<div class="book"><section class="leaf"><div class="grid">'+grid+'</div><nav><button data-d="prev"'+(page?'':' disabled')+' aria-label="上一頁 Previous">◀</button><span>'+(page+1)+' / '+pages()+'</span><button data-d="next"'+(page<pages()-1?'':' disabled')+' aria-label="下一頁 Next">▶</button></nav></section>'+
+ '<section class="large">'+(c?'<div class="pic"><img src="'+url(k,c.image)+'" alt="'+esc(label(k))+'"></div><p class="name"><b>'+esc(label(k))+'</b><small>'+(o?'HP '+o.hp:'練習數值')+(n===0?'・先鋒':n>0?'・第 '+(n+1)+' 隻':'')+'</small></p>'+act:'<p class="big">'+zh('點一張卡，看大圖','Tap a card to see it big')+'</p>')+'</section></div>'
+}
+const ACT={
+ arcade(){location.href='../../'+(kid?'?kid='+encodeURIComponent(kid):'')},reload(){boot()},kids(){if(CBNet.live){Wire.send({t:'quit'});setTimeout(leave,250)}if(kidsHere.length>1&&(!query.get('kid')||query.get('kid')==='tester'))go('home');else ACT.arcade()},
+ prev(){page--;look=null;draw()},next(){page++;look=null;draw()},
+ toggle(){const i=team.indexOf(look);if(i>=0)team.splice(i,1);else if(team.length<TEAM&&fights(look))team.push(look);keep('team:'+kid,team);draw()},
+ pick(){go('pick')},link(){if(team.length!==TEAM)return;if(CBNet.live){introduce();return look2()}digits='';go('link')},
+ host(){side=0;meet();CBNet.host();go('room')},unlink(){leave();digits='';go('link')},
+ back(){const r=recall('game');side=r.side;meet();CBNet.back(r.code,side===0);go('meet','回到剛才的對戰…')},
+ stay(){wait.hidden=true;if(!CBNet.live)CBNet.back(CBNet.code,side===0)},quit(){Wire.send({t:'quit'});setTimeout(()=>{leave();home()},250)}
+};
+function home(){wait.hidden=true;game=null;mine=theirs=null;ready=false;s=fresh();document.querySelector('.camera').classList.remove('stageLive');render();go('pick')}
+function leave(){CBNet.leave();Wire.forget();mine=theirs=null;ready=false;keep('game',null)}
+document.addEventListener('click',e=>{
+ const b=e.target.closest('#duel button,#duelWait button');if(!b)return;const d=b.dataset;e.stopPropagation();
+ if(d.d)ACT[d.d]();
+ else if(d.kid)enter(d.kid);
+ else if(d.look){look=d.look;draw()}
+ else if(d.m){mode=d.m;draw()}
+ else if(d.key){if(d.key==='⌫')digits=digits.slice(0,-1);else if(digits.length<4)digits+=d.key;note='';draw();if(digits.length===4){side=1;meet();CBNet.join(digits);go('meet','找房間 '+digits+'…')}}
+},true);
+
+/* ---------- start ---------- */
+async function boot(){
+ const nonce=query.get('sync');
+ if(nonce){go('receive');try{const n=await Store.receive(nonce,t=>{$('recv').textContent=t});$('recv').textContent='✓ 完成！收到 '+n+' 張卡的資料。Done!'}catch(e){$('recv').textContent=e.message}return}
+ try{kidsHere=(await Store.kids()).filter(k=>NAMES[k])}catch(e){kidsHere=[];note=e.message}
+ if(!kidsHere.length)return go('empty');
+ const rules=await Store.rules();if(!rules)return go('facts');window.CardRules=rules;
+ const k=(query.get('kid')||'').toLowerCase();
+ if(kidsHere.includes(k))return enter(k);if(k&&k!=='tester')return go('empty');if(kidsHere.length===1)return enter(kidsHere[0]);go('home')
+}
+async function enter(k){
+ kid=k;binder=await Store.binder(k);if(!binder)return go('empty');for(const u of urls.values())URL.revokeObjectURL(u);urls=new Map();facts=new Map();
+ await Promise.all([...new Set(slots().filter(Boolean))].map(async key=>{const c=await Store.card(key);if(c)facts.set(key,c)}));
+ team=(recall('team:'+kid)||[]).filter(x=>slots().includes(x)&&fights(x)).slice(0,TEAM);page=0;look=team[0]||slots().find(Boolean)||null;if(look)page=Math.max(0,Math.floor(slots().indexOf(look)/PER));
+ const r=recall('game');go('pick');
+ if(r&&r.kid===kid&&Date.now()-r.at<36e5){wait.innerHTML='<div><p class="big">'+zh('回到剛才的對戰？','Go back to the battle?')+'</p><button class="main" data-d="back">'+zh('回去','Yes')+'</button><button data-d="forget">'+zh('不要','No')+'</button></div>';wait.hidden=false}
+}
+ACT.forget=()=>{wait.hidden=true;keep('game',null)};
+
+/* ---------- joining and swapping teams ---------- */
+async function deck(){
+ return {kid,name:NAMES[kid]||kid,cards:await Promise.all(team.map(async k=>{const f=fact(k);return {key:k,name:label(k),photo:await small(binder.cards[k].image),stats:f?.stats||null,motion:f?.motion||null,cut:f?.cut?{facing:f.facing,h:f.h}:null}}))}
+}
+function safe(d){ // the other tablet's team: right shape, pictures only as pictures
+ return !!d&&typeof d.name==='string'&&Array.isArray(d.cards)&&d.cards.length===TEAM&&new Set(d.cards.map(c=>c.key)).size===TEAM&&d.cards.every(c=>typeof c.key==='string'&&typeof c.name==='string'&&/^data:image\/jpeg;base64,[A-Za-z0-9+/=]+$/.test(c.photo)&&c.photo.length<2e5)
+}
+function meet(){Wire.forget();mine=theirs=null;ready=false;wait.hidden=true;for(const k of cuts.values())URL.revokeObjectURL(k);cuts.clear()}
+async function introduce(){if(!mine)mine=await deck();Wire.send({t:'deck',d:mine,game:game?.id||null,rules:hash(JSON.stringify(CardRules))});if(screen!=='battle')go('meet')}
+/* Look through the other team, and ask for the characters this tablet does not hold. */
+async function look2(){
+ if(!theirs||!mine&&screen==='pick'&&!game)return;const d=theirs;lacking=1;const need=await wanted(d);if(d!==theirs)return;lacking=need.length;if(need.length)Wire.send({t:'need',keys:need});
+ if(!mine)mine=await deck();for(const c of mine.cards){const f=fact(c.key);if(f?.cut&&!cuts.has(c.key))cuts.set(c.key,URL.createObjectURL(f.cut))}
+ if(!game&&screen!=='battle')go('meet');maybeStart()
+}
+const hash=t=>{let h=2166136261;for(let i=0;i<t.length;i++)h=Math.imul(h^t.charCodeAt(i),16777619);return h>>>0};
+async function wanted(d){ // cutouts of the other team that this tablet does not hold
+ const need=[];for(const c of d.cards){if(!c.cut||cuts.has(c.key))continue;const own=await Store.card(c.key);if(own?.cut&&own.h===c.cut.h)cuts.set(c.key,URL.createObjectURL(own.cut));else need.push(c.key)}return need
+}
+let lacking=0,theyReady=false,theirRules=0;
+function maybeStart(){
+ if(!mine||!theirs||lacking||game||pendingCopy)return;if(!ready){ready=true;Wire.send({t:'ready'})}
+ if(side===0&&theyReady){const m={t:'start',id:Math.random().toString(36).slice(2,10),mode,first:Math.random()<.5?0:1,field:Math.floor(Math.random()*Fields.FIELDS.length)};if(theirRules!==hash(JSON.stringify(CardRules)))m.rules=CardRules;Wire.send(m);start(m)}
+}
+function build(d,i,m){const cs=d.cards.map((c,n)=>({id:m.id+'-'+i+'-'+n,name:c.name,damage:0,energy:[],status:[],...Rules.build(c.stats,m.mode),photo:c.photo,binderKey:c.key,...(c.cut?{cutout:true,facing:c.cut.facing==='left'?-1:1}:{})}));
+ return {...emptyPlayer(names2()[i]),active:cs[0],bench:cs.slice(1),drawn:true}}
+const both=()=>side?[theirs,mine]:[mine,theirs],names2=()=>{const [a,b]=both().map(d=>String(d.name).slice(0,18));return a===b?[a,b+'二']:[a,b]};
+function rigs(){for(const d of both())for(const c of d.cards)if(c.motion)window.Rigs[c.key]=c.motion}
+function stage(m){rigs();$('fieldMode').value='world';$('fieldPick').value='fixed';Fields.choose(m.field%Fields.FIELDS.length);screen='battle';draw();window.speechSynthesis?.cancel()}
+function start(m){
+ if(m.rules)window.CardRules=m.rules;
+ game={id:m.id,meta:m,n:0,acts:[],queue:[],sums:new Map()};talker=m.first;stage(m);
+ const next=fresh();Object.assign(next,{mode:Rules.MODES[m.mode]?m.mode:'family',setup:6,first:m.first,turn:m.first});next.players=both().map((d,i)=>build(d,i,m));s=next;
+ update('對戰開始！'+s.players.map(p=>p.name+' 派出 '+p.active.name+'！').join('')+s.players[s.turn].name+' 先攻。第一回合先充能，再結束回合。');saveGame();
+ // Two tablets playing the same music a moment apart sound bad: only the one that made the room starts with music.
+ if(side===1&&!recall('music')){keep('music',1);if($('stageMusic').getAttribute('aria-pressed')==='true')$('stageMusic').click()}
+}
+const saveGame=()=>keep('game',{kid,side,code:CBNet.code,at:Date.now()});
+
+/* ---------- the shared battle ---------- */
+let dice=0,talker=0;
+window.Dice=()=>{dice=dice+0x6D2B79F5|0;let t=Math.imul(dice^dice>>>15,1|dice);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296};
+// Both tablets lie in one room, so only the one whose player is acting talks.
+window.Quiet=()=>!!game&&talker!==side;
+const KINDS={act:['attach','end'],move:1,swap:1,ability:1,promote:1,ask:1};
+/* whose press the game is waiting for: 0, 1, or -1 for nobody */
+function actor(){if(!game||s.winner)return -1;const a=window.Asking();if(a)return a.coins?-1:a.side;const gone=s.players.findIndex(p=>!p.active);return gone>=0?gone:s.turn}
+const idle=()=>!window.CardArena.isBusy()&&(!window.Asking()||!window.Asking().coins);
+const kindOf=d=>Object.keys(KINDS).find(k=>d[k]!==undefined&&(k!=='act'||KINDS.act.includes(d.act)));
+let replay=false;
+document.addEventListener('click',e=>{
+ if(!game||replay)return;const b=e.target.closest('button');if(!b||b.closest('#duel,#duelWait'))return;
+ if(b.id==='stageExit'){stopIt(e);wait.innerHTML='<div><p class="big">'+zh('離開這場對戰？','Leave this battle?')+'</p><button data-d="hideWait">'+zh('繼續玩','Keep playing')+'</button><button class="main drop" data-d="quit">'+zh('離開','Leave')+'</button></div>';wait.hidden=false;return}
+ if(b.dataset.act==='again'){stopIt(e);Wire.send({t:'again'});again();return}
+ const k=kindOf(b.dataset);if(!k)return;
+ if(k==='move'&&Rules.why(s,s.players[s.turn].active?.moves[+b.dataset.move]||{}))return; // cannot be used: the game says why, on this tablet only
+ stopIt(e);if(!CBNet.live||actor()!==side||!idle()||game.queue.length)return;
+ const a={n:game.acts.length,k,v:b.dataset[k],seed:Math.random()*2**31|0,by:side};Wire.send({t:'act',a});take(a)
+},true);
+ACT.hideWait=()=>{wait.hidden=true};
+const stopIt=e=>{e.preventDefault();e.stopImmediatePropagation()};
+function take(a){if(a.n!==game.acts.length)return;game.acts.push(a);game.queue.push(a);pump()}
+/* Play the next action once the last one, with its animation, is over. */
+function pump(){
+ if(!game||!game.queue.length||document.hidden)return;const a=game.queue[0];
+ if(!idle()||(a.k==='ask')!==!!window.Asking()||actor()!==a.by)return stuck();
+ since=0;settle();game.queue.shift();if(a.k!=='ask'){dice=a.seed;talker=a.by}
+ const b=document.createElement('button');b.dataset[a.k]=a.v;b.hidden=true;document.body.append(b);replay=true;try{b.click()}finally{replay=false;b.remove()}
+ game.n=a.n+1;pending=true
+}
+// Two sides can only disagree on whose move it is if they drifted apart; ask for the other's copy.
+let since=0,pending=false;
+function stuck(){if(!idle())return since=0;since||=Date.now();if(Date.now()-since>4000){since=0;if(side===0)give();else Wire.send({t:'where',id:game.id,n:-1})}}
+const plain=(k,v)=>['photo','log','said'].includes(k)?undefined:v;
+const print=()=>hash(JSON.stringify(s,plain));
+/* The action is completely over: remember the fingerprint and tell the other tablet. */
+function settle(){if(!pending||!idle()||window.Asking())return;pending=false;const h=print();game.sums.set(game.n,h);game.still={n:game.n,s:JSON.stringify(s,plain)};Wire.send({t:'sum',id:game.id,n:game.n,h});check(game.n)}
+function check(n){const a=game.sums.get(n),b=game.other?.get(n);if(a===undefined||b===undefined)return;if(a!==b){console.warn('duel: copies differ after action',n);if(side===0)give()}}
+function give(){settle();const st=game.still||{n:0,s:null};Wire.send({t:'copy',meta:game.meta,n:st.n,s:st.s,acts:game.acts})}
+function accept(m){ // the other tablet's copy of the battle, and the actions since then
+ const kept=JSON.parse(m.s||'null'),photo=new Map(both().flatMap((d,i)=>d.cards.map((c,n)=>[m.meta.id+'-'+i+'-'+n,c.photo])));
+ start(m.meta);if(kept){kept.log=[];kept.said='';for(const p of kept.players)for(const c of [p.active,...p.bench])if(c)c.photo=photo.get(c.id);s=kept;talker=s.turn;$('skipCinema').click();render()}
+ game.acts=m.acts.slice(0,m.n);game.n=m.n;game.still={n:m.n,s:m.s};for(const a of m.acts.slice(m.n))take(a)
+}
+function again(){if(!game||!s.winner)return;game=null;keep('game',null);theyReady=false;ready=false;home2()}
+function home2(){s=fresh();document.querySelector('.camera').classList.remove('stageLive');mine=theirs=null;render();go('pick','')}
+/* A long card on a small screen: draw the panel smaller instead of making a child scroll for the buttons. */
+function fit(){const hud=$('battleHUD'),panel=hud.querySelector('.cardPanel');if(!panel||panel.dataset.fit===innerWidth+'x'+innerHeight||!hud.clientHeight)return;panel.style.zoom=1;let z=1;while(z>.62&&hud.scrollHeight>hud.clientHeight+1)panel.style.zoom=z=Math.round((z-.04)*100)/100;panel.dataset.fit=innerWidth+'x'+innerHeight}
+setInterval(()=>{if(pendingCopy&&mine&&theirs&&!lacking&&!CardArena.isBusy()){const c=pendingCopy;pendingCopy=null;accept(c)}if(!game)return;pump();settle();fit();
+ const off=!CBNet.live;if(off&&wait.hidden){wait.innerHTML='<div><p class="big">'+zh('正在重新連線…','Reconnecting…')+'</p><p>'+zh('請把兩台平板都打開，靠近 Wi-Fi。','Keep both tablets awake and on Wi-Fi.')+'</p>'+(gaveUp?'<button class="main" data-d="retry">'+zh('再試一次','Try again')+'</button>':'')+'<button data-d="quit">'+zh('離開','Leave')+'</button></div>';wait.hidden=false;wait.dataset.off='1'}
+ else if(!off&&wait.dataset.off){wait.hidden=true;delete wait.dataset.off}
+},120);
+let gaveUp=false,pendingCopy=null;
+ACT.retry=()=>{gaveUp=false;wait.hidden=true;CBNet.back(CBNet.code,side===0)};
+document.addEventListener('visibilitychange',()=>{if(!document.hidden&&game&&!CBNet.live&&gaveUp)ACT.retry()});
+
+/* ---------- messages ---------- */
+Wire.on=async(kind,m)=>{
+ if(kind==='room')return screen==='room'&&draw();
+ if(kind==='waiting'||kind==='linking')return;
+ if(kind==='noroom'){if(game)return gaveUp=true,wait.hidden=true;digits='';leave();return go('link','找不到這個房間，請再看一次號碼。')}
+ if(kind==='net'){if(game)return gaveUp=true,wait.hidden=true;leave();return go('link',m?.off?'這台平板沒有網路。':'連不上網路，請再試一次。')}
+ if(kind==='lost'){if(game){gaveUp=!m?.bye;wait.hidden=true;if(m?.bye)setTimeout(()=>game&&!CBNet.live&&CBNet.back(CBNet.code,side===0),1500);return}leave();return screen==='pick'?0:go('link','對手離線了。')}
+ if(kind==='fresh'){theyReady=false;ready=false;lacking=1;if(game)Wire.send({t:'where',id:game.id,n:game.n});if(screen!=='pick'||game)await introduce();return}
+ if(kind!=='msg')return;
+ if(m.t==='deck'){
+  if(!safe(m.d))return;theirs=m.d;theirRules=m.rules;if(screen==='pick'&&!game)return;
+  if(game&&!m.game)give();await look2()
+ }
+ else if(m.t==='need'){for(const k of m.keys.slice(0,TEAM)){const f=team.includes(k)&&fact(k);Wire.send({t:'cut',key:k,d:f?.cut?await toData(f.cut):null})}}
+ else if(m.t==='cut'){if(theirs?.cards.some(c=>c.key===m.key)){try{if(m.d)cuts.set(m.key,URL.createObjectURL(await toBlob(m.d)))}catch{}lacking=Math.max(0,lacking-1);maybeStart()}}
+ else if(m.t==='ready'){theyReady=true;maybeStart()}
+ else if(m.t==='start'&&side===1&&!game&&mine&&theirs)start(m);
+ else if(m.t==='act'){if(game&&m.a&&m.a.by===1-side&&KINDS[m.a.k])take(m.a)}
+ else if(m.t==='sum'){if(game?.id===m.id){(game.other||=new Map()).set(m.n,m.h);check(m.n)}}
+ else if(m.t==='where'){if(game?.id===m.id&&(m.n<0||m.n<game.n)&&(m.n>=0||side===0))give()}
+ else if(m.t==='copy'){if(!game||game.id!==m.meta.id||m.acts.length>game.acts.length||side===1)pendingCopy=m}
+ else if(m.t==='again')again();
+ else if(m.t==='quit'){const on=!!game;leave();if(on){home();note=''}go('pick');wait.innerHTML='<div><p class="big">'+zh('對手離開了','The other player left')+'</p><button class="main" data-d="hideWait">'+zh('好','OK')+'</button></div>';wait.hidden=false}
+};
+
+/* ---------- the panel while the other player acts ---------- */
+window.DuelPanel=(st,ask)=>{
+ if(!game||st.winner||ask?.coins)return null;const who=actor();if(who===side||who<0)return null;
+ const me=st.players[side],row=c=>c?'<li><b>'+esc(c.name)+'</b><span>HP '+remaining(c)+' / '+c.hp+'・能量 '+c.energy.length+(c.status.length?'・'+esc(c.status.join('・')):'')+'</span></li>':'';
+ return '<section class="cardPanel waiting"><div class="cpTurn"><span>'+esc(st.players[who].name)+' 的回合</span><span>'+Rules.mode(st).label+'</span></div><div class="cpTitle"><b>等 '+esc(st.players[who].name)+' 出招…</b></div><p class="cpNote">你的隊伍</p><ul>'+row(me.active)+me.bench.map(row).join('')+'</ul></section>'
+};
+// Nothing of a tablet battle goes into the MacBook game's own save, and there is no undo between two players.
+persist=()=>{};snapshot=()=>{};
+addEventListener('beforeunload',()=>{if(game)saveGame()});
+document.body.dataset.binder='true';document.body.dataset.phase='battle';
+window.__test={state:()=>({screen,kid,page,look,team:[...team],side,code:CBNet.code,live:CBNet.live,relay:CBNet.relay,game:game&&{id:game.id,n:game.n,acts:game.acts.length,queue:game.queue.length},actor:actor(),idle:idle(),print:game?print():0,winner:s.winner,busy:CardArena.isBusy()}),solve:()=>{const st=s;if(actor()!==side||!idle())return null;const a=window.Asking();if(a)return '[data-ask]:not([disabled])';if(st.players.some(p=>!p.active))return '[data-promote]';const p=st.players[st.turn],can=p.active.moves.map((x,i)=>[Rules.why(st,x)?-1:Number(x.damage)||0,i]).filter(x=>x[0]>=0).sort((a,b)=>b[0]-a[0]),m=can.length?can[0][1]:-1;if(!p.attached)return '[data-act=attach]';return m>=0?'[data-move="'+m+'"]':'[data-act=end]'}};
+boot()
+})();

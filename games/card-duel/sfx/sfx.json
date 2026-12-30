@@ -1,0 +1,518 @@
+{
+ "version": 1,
+ "note": "sync = seconds from the start of the file to the key moment. hit = <type>-hit starts when <type>-cast reaches its sync.",
+ "types": {
+  "無色": "normal",
+  "火": "fire",
+  "水": "water",
+  "雷": "electric",
+  "草": "grass",
+  "冰": "ice",
+  "鬥": "fighting",
+  "毒": "poison",
+  "地": "ground",
+  "風": "flying",
+  "超": "psychic",
+  "蟲": "bug",
+  "岩": "rock",
+  "幽靈": "ghost",
+  "龍": "dragon",
+  "惡": "dark",
+  "鋼": "steel",
+  "妖精": "fairy",
+  "無": "normal",
+  "療": "heal"
+ },
+ "sounds": {
+  "summon": {
+   "file": "summon.mp3",
+   "sync": 1.6,
+   "duration": 3.55,
+   "loudness": -13.0,
+   "use": "Card glows, creature bursts out at sync"
+  },
+  "land": {
+   "file": "land.mp3",
+   "sync": 0,
+   "duration": 1.45,
+   "loudness": -14.0,
+   "use": "Creature lands on the field"
+  },
+  "damage-light": {
+   "file": "damage-light.mp3",
+   "sync": 0,
+   "duration": 0.95,
+   "loudness": -17.0,
+   "use": "Small damage"
+  },
+  "damage-heavy": {
+   "file": "damage-heavy.mp3",
+   "sync": 0,
+   "duration": 1.85,
+   "loudness": -13.0,
+   "use": "Big damage; layer over any hit"
+  },
+  "damage-weakness": {
+   "file": "damage-weakness.mp3",
+   "sync": 0,
+   "duration": 1.85,
+   "loudness": -13.0,
+   "use": "Weakness bonus; bright accent"
+  },
+  "dodge": {
+   "file": "dodge.mp3",
+   "sync": 0.2,
+   "duration": 1.15,
+   "loudness": -17.0,
+   "use": "Quick sidestep; attack passes at sync"
+  },
+  "knockout": {
+   "file": "knockout.mp3",
+   "sync": 0.85,
+   "duration": 2.95,
+   "loudness": -13.0,
+   "use": "Falls, then hits the ground at sync"
+  },
+  "knockout-final": {
+   "file": "knockout-final.mp3",
+   "sync": 1.0,
+   "duration": 3.95,
+   "loudness": -12.5,
+   "use": "Match-winning blow at sync"
+  },
+  "energy-attach": {
+   "file": "energy-attach.mp3",
+   "sync": 0.3,
+   "duration": 1.45,
+   "loudness": -18.0,
+   "use": "Energy snaps on at sync"
+  },
+  "switch": {
+   "file": "switch.mp3",
+   "sync": 0.85,
+   "duration": 1.65,
+   "loudness": -17.0,
+   "use": "Old fighter leaves, new one arrives at sync"
+  },
+  "heal": {
+   "file": "heal.mp3",
+   "sync": 0.52,
+   "duration": 2.25,
+   "loudness": -18.0,
+   "use": "HP goes up at sync"
+  },
+  "blocked": {
+   "file": "blocked.mp3",
+   "sync": 0,
+   "duration": 1.05,
+   "loudness": -20.0,
+   "use": "Move not available"
+  },
+  "shape-ray": {
+   "file": "shape-ray.mp3",
+   "sync": 0.55,
+   "duration": 1.25,
+   "loudness": -20.0,
+   "use": "Beam body"
+  },
+  "shape-burst": {
+   "file": "shape-burst.mp3",
+   "sync": 0.55,
+   "duration": 1.25,
+   "loudness": -20.0,
+   "use": "Projectile flight"
+  },
+  "shape-ring": {
+   "file": "shape-ring.mp3",
+   "sync": 0.55,
+   "duration": 1.35,
+   "loudness": -20.0,
+   "use": "Spinning ring"
+  },
+  "shape-slash": {
+   "file": "shape-slash.mp3",
+   "sync": 0.55,
+   "duration": 1.15,
+   "loudness": -19.0,
+   "use": "Fast swipe"
+  },
+  "fighting-charge": {
+   "file": "fighting-charge.mp3",
+   "sync": 1.2,
+   "duration": 1.5,
+   "loudness": -18.0,
+   "use": "Power builds; release at sync"
+  },
+  "fighting-cast": {
+   "file": "fighting-cast.mp3",
+   "sync": 0.55,
+   "duration": 1.1,
+   "loudness": -16.5,
+   "use": "Attack travels; start the hit at sync"
+  },
+  "fighting-hit": {
+   "file": "fighting-hit.mp3",
+   "sync": 0,
+   "duration": 1.7,
+   "loudness": -14.0,
+   "use": "Collision at sync"
+  },
+  "poison-charge": {
+   "file": "poison-charge.mp3",
+   "sync": 1.2,
+   "duration": 1.5,
+   "loudness": -18.0,
+   "use": "Power builds; release at sync"
+  },
+  "poison-cast": {
+   "file": "poison-cast.mp3",
+   "sync": 0.55,
+   "duration": 1.1,
+   "loudness": -16.5,
+   "use": "Attack travels; start the hit at sync"
+  },
+  "poison-hit": {
+   "file": "poison-hit.mp3",
+   "sync": 0,
+   "duration": 1.7,
+   "loudness": -14.0,
+   "use": "Collision at sync"
+  },
+  "ground-charge": {
+   "file": "ground-charge.mp3",
+   "sync": 1.2,
+   "duration": 1.5,
+   "loudness": -18.0,
+   "use": "Power builds; release at sync"
+  },
+  "ground-cast": {
+   "file": "ground-cast.mp3",
+   "sync": 0.55,
+   "duration": 1.1,
+   "loudness": -16.5,
+   "use": "Attack travels; start the hit at sync"
+  },
+  "ground-hit": {
+   "file": "ground-hit.mp3",
+   "sync": 0,
+   "duration": 1.7,
+   "loudness": -14.0,
+   "use": "Collision at sync"
+  },
+  "flying-charge": {
+   "file": "flying-charge.mp3",
+   "sync": 1.2,
+   "duration": 1.5,
+   "loudness": -18.0,
+   "use": "Power builds; release at sync"
+  },
+  "flying-cast": {
+   "file": "flying-cast.mp3",
+   "sync": 0.55,
+   "duration": 1.1,
+   "loudness": -16.5,
+   "use": "Attack travels; start the hit at sync"
+  },
+  "flying-hit": {
+   "file": "flying-hit.mp3",
+   "sync": 0,
+   "duration": 1.7,
+   "loudness": -14.0,
+   "use": "Collision at sync"
+  },
+  "psychic-charge": {
+   "file": "psychic-charge.mp3",
+   "sync": 1.2,
+   "duration": 1.5,
+   "loudness": -18.0,
+   "use": "Power builds; release at sync"
+  },
+  "psychic-cast": {
+   "file": "psychic-cast.mp3",
+   "sync": 0.55,
+   "duration": 1.1,
+   "loudness": -16.5,
+   "use": "Attack travels; start the hit at sync"
+  },
+  "psychic-hit": {
+   "file": "psychic-hit.mp3",
+   "sync": 0,
+   "duration": 1.7,
+   "loudness": -14.0,
+   "use": "Collision at sync"
+  },
+  "bug-charge": {
+   "file": "bug-charge.mp3",
+   "sync": 1.2,
+   "duration": 1.5,
+   "loudness": -18.0,
+   "use": "Power builds; release at sync"
+  },
+  "bug-cast": {
+   "file": "bug-cast.mp3",
+   "sync": 0.55,
+   "duration": 1.1,
+   "loudness": -16.5,
+   "use": "Attack travels; start the hit at sync"
+  },
+  "bug-hit": {
+   "file": "bug-hit.mp3",
+   "sync": 0,
+   "duration": 1.7,
+   "loudness": -14.0,
+   "use": "Collision at sync"
+  },
+  "normal-charge": {
+   "file": "normal-charge.mp3",
+   "sync": 1.2,
+   "duration": 1.5,
+   "loudness": -18.0,
+   "use": "Power builds; release at sync"
+  },
+  "normal-cast": {
+   "file": "normal-cast.mp3",
+   "sync": 0.55,
+   "duration": 1.1,
+   "loudness": -16.5,
+   "use": "Attack travels; start the hit at sync"
+  },
+  "normal-hit": {
+   "file": "normal-hit.mp3",
+   "sync": 0,
+   "duration": 1.7,
+   "loudness": -14.0,
+   "use": "Collision at sync"
+  },
+  "fire-charge": {
+   "file": "fire-charge.mp3",
+   "sync": 1.2,
+   "duration": 1.5,
+   "loudness": -18.0,
+   "use": "Power builds; release at sync"
+  },
+  "fire-cast": {
+   "file": "fire-cast.mp3",
+   "sync": 0.55,
+   "duration": 1.1,
+   "loudness": -16.5,
+   "use": "Attack travels; start the hit at sync"
+  },
+  "fire-hit": {
+   "file": "fire-hit.mp3",
+   "sync": 0,
+   "duration": 1.7,
+   "loudness": -14.0,
+   "use": "Collision at sync"
+  },
+  "water-charge": {
+   "file": "water-charge.mp3",
+   "sync": 1.2,
+   "duration": 1.5,
+   "loudness": -18.0,
+   "use": "Power builds; release at sync"
+  },
+  "water-cast": {
+   "file": "water-cast.mp3",
+   "sync": 0.55,
+   "duration": 1.1,
+   "loudness": -16.5,
+   "use": "Attack travels; start the hit at sync"
+  },
+  "water-hit": {
+   "file": "water-hit.mp3",
+   "sync": 0,
+   "duration": 1.7,
+   "loudness": -14.0,
+   "use": "Collision at sync"
+  },
+  "electric-charge": {
+   "file": "electric-charge.mp3",
+   "sync": 1.2,
+   "duration": 1.5,
+   "loudness": -18.0,
+   "use": "Power builds; release at sync"
+  },
+  "electric-cast": {
+   "file": "electric-cast.mp3",
+   "sync": 0.55,
+   "duration": 1.1,
+   "loudness": -16.5,
+   "use": "Attack travels; start the hit at sync"
+  },
+  "electric-hit": {
+   "file": "electric-hit.mp3",
+   "sync": 0,
+   "duration": 1.7,
+   "loudness": -14.0,
+   "use": "Collision at sync"
+  },
+  "grass-charge": {
+   "file": "grass-charge.mp3",
+   "sync": 1.2,
+   "duration": 1.5,
+   "loudness": -18.0,
+   "use": "Power builds; release at sync"
+  },
+  "grass-cast": {
+   "file": "grass-cast.mp3",
+   "sync": 0.55,
+   "duration": 1.1,
+   "loudness": -16.5,
+   "use": "Attack travels; start the hit at sync"
+  },
+  "grass-hit": {
+   "file": "grass-hit.mp3",
+   "sync": 0,
+   "duration": 1.7,
+   "loudness": -14.0,
+   "use": "Collision at sync"
+  },
+  "ice-charge": {
+   "file": "ice-charge.mp3",
+   "sync": 1.2,
+   "duration": 1.5,
+   "loudness": -18.0,
+   "use": "Power builds; release at sync"
+  },
+  "ice-cast": {
+   "file": "ice-cast.mp3",
+   "sync": 0.55,
+   "duration": 1.1,
+   "loudness": -16.5,
+   "use": "Attack travels; start the hit at sync"
+  },
+  "ice-hit": {
+   "file": "ice-hit.mp3",
+   "sync": 0,
+   "duration": 1.7,
+   "loudness": -14.0,
+   "use": "Collision at sync"
+  },
+  "rock-charge": {
+   "file": "rock-charge.mp3",
+   "sync": 1.2,
+   "duration": 1.5,
+   "loudness": -18.0,
+   "use": "Power builds; release at sync"
+  },
+  "rock-cast": {
+   "file": "rock-cast.mp3",
+   "sync": 0.55,
+   "duration": 1.1,
+   "loudness": -16.5,
+   "use": "Attack travels; start the hit at sync"
+  },
+  "rock-hit": {
+   "file": "rock-hit.mp3",
+   "sync": 0,
+   "duration": 1.7,
+   "loudness": -14.0,
+   "use": "Collision at sync"
+  },
+  "ghost-charge": {
+   "file": "ghost-charge.mp3",
+   "sync": 1.2,
+   "duration": 1.5,
+   "loudness": -18.0,
+   "use": "Power builds; release at sync"
+  },
+  "ghost-cast": {
+   "file": "ghost-cast.mp3",
+   "sync": 0.55,
+   "duration": 1.1,
+   "loudness": -16.5,
+   "use": "Attack travels; start the hit at sync"
+  },
+  "ghost-hit": {
+   "file": "ghost-hit.mp3",
+   "sync": 0,
+   "duration": 1.7,
+   "loudness": -14.0,
+   "use": "Collision at sync"
+  },
+  "dragon-charge": {
+   "file": "dragon-charge.mp3",
+   "sync": 1.2,
+   "duration": 1.5,
+   "loudness": -18.0,
+   "use": "Power builds; release at sync"
+  },
+  "dragon-cast": {
+   "file": "dragon-cast.mp3",
+   "sync": 0.55,
+   "duration": 1.1,
+   "loudness": -16.5,
+   "use": "Attack travels; start the hit at sync"
+  },
+  "dragon-hit": {
+   "file": "dragon-hit.mp3",
+   "sync": 0,
+   "duration": 1.7,
+   "loudness": -14.0,
+   "use": "Collision at sync"
+  },
+  "dark-charge": {
+   "file": "dark-charge.mp3",
+   "sync": 1.2,
+   "duration": 1.5,
+   "loudness": -18.0,
+   "use": "Power builds; release at sync"
+  },
+  "dark-cast": {
+   "file": "dark-cast.mp3",
+   "sync": 0.55,
+   "duration": 1.1,
+   "loudness": -16.5,
+   "use": "Attack travels; start the hit at sync"
+  },
+  "dark-hit": {
+   "file": "dark-hit.mp3",
+   "sync": 0,
+   "duration": 1.7,
+   "loudness": -14.0,
+   "use": "Collision at sync"
+  },
+  "steel-charge": {
+   "file": "steel-charge.mp3",
+   "sync": 1.2,
+   "duration": 1.5,
+   "loudness": -18.0,
+   "use": "Power builds; release at sync"
+  },
+  "steel-cast": {
+   "file": "steel-cast.mp3",
+   "sync": 0.55,
+   "duration": 1.1,
+   "loudness": -16.5,
+   "use": "Attack travels; start the hit at sync"
+  },
+  "steel-hit": {
+   "file": "steel-hit.mp3",
+   "sync": 0,
+   "duration": 1.7,
+   "loudness": -14.0,
+   "use": "Collision at sync"
+  },
+  "fairy-charge": {
+   "file": "fairy-charge.mp3",
+   "sync": 1.2,
+   "duration": 1.5,
+   "loudness": -18.0,
+   "use": "Power builds; release at sync"
+  },
+  "fairy-cast": {
+   "file": "fairy-cast.mp3",
+   "sync": 0.55,
+   "duration": 1.1,
+   "loudness": -16.5,
+   "use": "Attack travels; start the hit at sync"
+  },
+  "fairy-hit": {
+   "file": "fairy-hit.mp3",
+   "sync": 0,
+   "duration": 1.7,
+   "loudness": -14.0,
+   "use": "Collision at sync"
+  }
+ }
+}

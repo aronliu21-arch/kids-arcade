@@ -27,6 +27,7 @@ for p in sorted((root / "games/lab/dance-studio").rglob("*")):
 for p in sorted((root / "games/lab/atlas-quest").rglob("*")):
     if p.is_file() and p.suffix.lower() in (".webp", ".js", ".css", ".mp3", ".wav"):
         files.append(p.relative_to(root).as_posix())
+files.extend(str(p.relative_to(root)) for p in sorted((root / "games/card-duel").glob("*.*")) if p.suffix in (".js", ".css"))  # code only: battles need internet, so pictures and music are not saved ahead
 files.append("games/lab/capy-forest/capy-model.js")
 files.append("games/lab/capy-forest/net.js")
 files.append("games/lab/capy-forest/duo.js")

@@ -1,0 +1,68 @@
+/* Tablet against tablet: choosing a team, joining, and the battle on an iPad. Nothing scrolls. */
+html,body{overflow:hidden;overscroll-behavior:none;height:100%;background:#0b1730}
+body>header,main>aside,.stage>:not(.camera),.coach,.cameraControls,#stageUndo,#stageVoice,#score small{display:none!important}
+button{touch-action:manipulation;-webkit-tap-highlight-color:transparent}
+#duel,#duelWait{position:fixed;inset:0;z-index:1100;color:#fff;font-family:-apple-system,"PingFang TC",system-ui,sans-serif;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+#duel[hidden],#duelWait[hidden]{display:none}
+#duel{display:flex;flex-direction:column;gap:8px;padding:max(8px,env(safe-area-inset-top)) max(12px,env(safe-area-inset-right)) max(8px,env(safe-area-inset-bottom)) max(12px,env(safe-area-inset-left));background:radial-gradient(ellipse at 50% 0,#274a78,#0b1730 62%)}
+#duel button,#duel a,#duelWait button{min-height:52px;min-width:52px;border:2px solid #4d6f97;border-radius:14px;background:#1c3a60;color:#fff;font:600 19px/1.2 inherit;font-family:inherit;padding:8px 16px;text-decoration:none;box-sizing:border-box}
+#duel button:disabled{opacity:.42}
+#duel .main,#duelWait .main{background:#ffd65e;border-color:#fff1b8;color:#1d2b3d;font-weight:800;font-size:22px;display:inline-grid;place-items:center}
+#duel .main.drop,#duelWait .main.drop{background:#a8325e;border-color:#f3a5c1;color:#fff}
+#duel header{display:flex;align-items:center;gap:12px;flex:none;background:none;border:0;padding:0;min-height:0;position:static}
+#duel h1{flex:1;margin:0;font-size:clamp(20px,3vw,30px);line-height:1.15}#duel .en{display:block;font-size:.62em;font-weight:500;opacity:.82}#duel h1 .en,#duel .go .en{display:inline;margin-left:.5em}#duelWait .en{display:block;font-size:.65em;opacity:.8}
+.center{flex:1;min-height:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:18px;text-align:center}.center p{margin:0;font-size:19px}.center .big,#duelWait .big{font-size:clamp(24px,3.4vw,36px);font-weight:800;margin:0}
+.who{display:flex;gap:18px;flex-wrap:wrap;justify-content:center}#duel .who button{font-size:32px;padding:26px 44px}
+.note{flex:none;min-height:26px;margin:0;text-align:center;font-size:19px;color:#ffe08a}
+/* one binder page, and the card that was tapped */
+.book{flex:1;min-height:0;display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.leaf,.large{min-width:0;min-height:0;display:flex;flex-direction:column;gap:8px;border-radius:18px;padding:10px;background:#0d2342d9;border:1px solid #42618a}
+.grid{flex:1;min-height:0;display:grid;grid-template:repeat(3,minmax(0,1fr))/repeat(3,minmax(0,1fr));gap:8px}
+#duel .slot{position:relative;min-height:0;min-width:0;padding:3px;border-radius:10px;background:#16305280;border:3px solid transparent;overflow:hidden}#duel .slot.none{border:1px dashed #45628a;background:none}
+.slot img{position:absolute;inset:3px;width:calc(100% - 6px);height:calc(100% - 6px);object-fit:contain}#duel .slot.on{border-color:#7fe3ff;background:#23507d}#duel .slot.in{background:#ffd65e66;border-color:#ffd65e}#duel .slot.in.on{box-shadow:0 0 0 3px #7fe3ff}.slot.no img{opacity:.35}
+.slot i{position:absolute;top:4px;right:4px;width:34px;height:34px;display:grid;place-items:center;border-radius:50%;background:#ffd65e;color:#1d2b3d;font:800 20px/1 system-ui;box-shadow:0 1px 5px #0009}
+.leaf nav{flex:none;display:flex;align-items:center;justify-content:space-between;font-size:20px;font-weight:700}#duel .leaf nav button{min-width:84px}
+.large{align-items:center}.pic{flex:1;min-height:0;width:100%;position:relative}.pic img{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;filter:drop-shadow(0 8px 20px #000a)}
+.large .name{flex:none;margin:0;display:flex;gap:12px;align-items:baseline;justify-content:center;font-size:24px}.large .name small{font-size:17px;color:#bfe0f5}#duel .large .main{width:100%;flex:none}#duel .large .main .en{display:inline;margin-left:.6em}
+@media(orientation:portrait){.book{grid-template:minmax(0,1fr) minmax(0,1fr)/1fr}.grid{width:auto}}
+/* joining */
+.linkup{flex-direction:row;align-items:stretch;gap:20px}.linkup section{flex:1;max-width:520px;min-width:0;display:flex;flex-direction:column;gap:12px;justify-content:center;padding:14px;border-radius:18px;background:#0d2342d9;border:1px solid #42618a}.linkup h2{margin:0;font-size:25px}
+.modes{display:flex;flex-direction:column;gap:8px}#duel .modes button{text-align:left}.modes small{display:block;font-weight:500;font-size:15px}#duel .modes [aria-pressed=true]{border-color:#ffd65e;background:#38563f}
+.code{display:flex;gap:10px;justify-content:center}.code b{width:56px;height:64px;display:grid;place-items:center;border-radius:12px;background:#fff;color:#14315a;font-size:40px}.code.huge b{width:clamp(70px,13vw,130px);height:clamp(84px,15vw,150px);font-size:clamp(56px,11vw,110px)}
+.keys{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}#duel .keys button{font-size:26px}#duel .keys button:nth-child(10){order:1}
+.versus{display:flex;align-items:center;justify-content:center;gap:18px;width:100%}.versus>div{flex:1;min-width:0}.versus b{font-size:28px}.versus strong{font-size:44px;color:#ffd65e}.five{display:flex;gap:5px;margin-top:8px;justify-content:center}.five img{min-width:0;flex:1;max-width:120px;border-radius:5px}
+@media(orientation:portrait){.linkup{flex-direction:column;align-items:center}.linkup section{flex:none;width:100%}.versus{flex-direction:column}.versus>div{flex:none}.five img{flex:none;width:17vw;max-width:130px}}
+#duelWait{z-index:1200;display:grid;place-items:center;background:#040b1acc}#duelWait>div{display:flex;flex-direction:column;gap:14px;align-items:stretch;text-align:center;padding:26px 34px;border-radius:22px;background:#14315a;border:3px solid #ffd65e;max-width:min(560px,90vw)}#duelWait p{margin:0;font-size:18px}
+/* the battle */
+.cardPanel.waiting ul{list-style:none;margin:0;padding:0;display:grid;gap:5px}.cardPanel.waiting li{display:flex;justify-content:space-between;gap:10px;padding:7px 10px;border-radius:9px;background:#fff8;font-size:16px}.cardPanel.waiting li:first-child{outline:2px solid #1f7a52}
+#kaVer{position:fixed;left:max(10px,env(safe-area-inset-left));bottom:max(8px,env(safe-area-inset-bottom));z-index:1101;font:700 clamp(15px,2.2vmin,20px)/1 system-ui;color:#000;background:#ffffffd9;border-radius:99px;padding:6px 12px;display:none}
+body:has(#duel[data-screen=home],#duel[data-screen=empty],#duel[data-screen=facts],#duel[data-screen=link]) #kaVer{display:block}
+/* Held upright: the arena on top, the card panel under it */
+@media(orientation:portrait){
+.camera.stageLive #arena{height:46dvh!important;inset:0 0 auto 0!important}
+.camera.stageLive #battleHUD:not([hidden]){width:min(96vw,720px)!important;top:calc(46dvh + 8px);bottom:auto!important;max-height:calc(54dvh - 16px)!important}
+.camera.stageLive #arenaNotice{display:none}
+}
+#stageExit,#stageMusic{min-height:48px}
+/* Phones: the panel is laid out smaller, and beside the arena when the phone lies on its side */
+@media(max-width:560px) and (orientation:portrait){
+.camera.stageLive #arena{height:36dvh!important}
+.camera.stageLive #battleHUD:not([hidden]){top:calc(36dvh + 4px);max-height:calc(64dvh - 8px)!important}
+.cardPanel{gap:4px;padding:6px 10px;border-width:3px}.cardPanel button{min-height:48px;padding:4px 8px}.cardPanel .moveRow{padding:3px 6px;gap:6px}.moveRow .what small,.abilityRow small,.cpFoot{font-size:11.5px;line-height:1.2}
+}
+@media(max-height:480px) and (orientation:landscape){
+.camera.stageLive #arena{width:56vw!important;inset:0 auto 0 0!important}
+.camera.stageLive #battleHUD:not([hidden]){left:auto!important;right:6px!important;transform:none!important;width:43vw!important;bottom:4px!important;max-height:calc(100dvh - 58px)!important}
+.cardPanel{gap:2px;padding:4px 8px;border-width:3px}.cardPanel button{min-height:44px;padding:2px 6px;font-size:14px}.cardPanel .moveRow{padding:2px 5px;gap:5px}.moveRow .what b{font-size:14px}.moveRow .what small,.abilityRow small,.cpFoot{font-size:10.5px;line-height:1.15}.cardPanel.waiting li{padding:3px 8px;font-size:13px}
+#stageExit,#stageMusic{min-height:44px;top:4px!important}
+}
+@media(max-width:560px) and (orientation:portrait){
+#score{transform:scale(.72);transform-origin:0 0}
+#stageExit,#stageMusic{top:auto!important;bottom:calc(64dvh + 4px);font-size:13px;padding:4px 10px;min-height:48px}
+#stageExit{right:6px!important}#stageMusic{right:auto!important;left:6px}
+}
+@media(max-width:560px),(max-height:480px){
+#duel h1 .en{display:none}#duel button{min-height:48px;padding:4px 10px;font-size:16px}#duel .main{font-size:18px}.linkup{gap:6px}.linkup section{gap:5px;padding:6px 10px}.linkup h2{font-size:17px}.linkup h2 .en{display:inline!important;margin-left:.5em}.modes{gap:5px}.modes small{font-size:12px}.code b{width:40px;height:38px;font-size:26px}.keys{gap:4px}#duel .keys button{font-size:20px;padding:0}.note:empty{display:none}.large .name{font-size:18px}.leaf,.large{padding:5px;gap:4px}
+}
+@media(max-height:480px) and (orientation:landscape){.keys{grid-template-columns:repeat(6,1fr)}#duel .keys button:nth-child(10){order:0}}
+#duel[data-screen=link] .linkup{padding-bottom:34px;box-sizing:border-box}

@@ -1,0 +1,12 @@
+# Session log: Claude - Card Duel - 2026-12-30
+
+- **AI / model / tool:** Claude Code
+- **User request (their words, short):** can they each play on their iPad to battle each other; only with the cards in their Top 100 binder, already saved on the tablet
+- **Games touched (folder + version before -> after):** `games/card-duel/` new -> v0.1; arcade menu v2.26 -> v2.27
+- **What I changed:** new game folder (generated, see its README), one menu line (Tester), offline list (code files only), docs
+- **What I tested and how:** two simulated tablets in headless Chrome, whole battles at six screen sizes, reload in the middle, rematch, direct and relayed link; the saved binder was compared before and after and did not change
+- **What I could NOT test:** real iPads, real touch and sound, the Home Screen app, Safari
+- **Commit(s) / link:** this commit
+- **Decisions the user made (also copied to DECISIONS.md):** see Card Duel there
+- **Open items / next steps:** first real play on two iPads; zhuyin; then move it to Nora and Lucas if the parent agrees
+- **Traps found for the next AI:** the repo is public, so never add card names, texts, pictures or lists to this folder; card data comes from the Mac

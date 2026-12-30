@@ -1,5 +1,11 @@
 # Change log (newest first; one entry per change, written by whichever AI made it)
 
+## 2026-12-30 · Card Duel v0.1 (new, Tester) · Arcade menu v2.27 · Claude
+- New game `games/card-duel/`: two tablets battle each other, joined by a four-digit number. Each kid picks five cards from the Top 100 saved on that tablet: a 3x3 binder page on one half, the tapped card large on the other half with a button to pick it or take it out.
+- Two rule sets: 家庭對戰 and 原始數值對戰. Both tablets play the same battle; a reload or a dropped link comes back to it.
+- Battle numbers, effect rules and moving characters come from the parent's Mac, straight to the tablet. None of them, and no card names, texts, pictures or card lists, are in this repo.
+- Tested with two simulated tablets in Chrome at 1280x800, 1180x820, 1024x768, 820x1180, 393x660 and 750x340: whole battles, reload, rematch, direct and relayed link. Not tested on real iPads.
+
 ## 2026-12-29 · Card Pack Opener v1.8 · ChatGPT
 - Added an online card battle link and five-card selection mode to the saved offline Top 100 binder; read-only handoff to the battle game with explicit selection. No collection or balance changes. Full Mac-local binder integration remains separate.
 

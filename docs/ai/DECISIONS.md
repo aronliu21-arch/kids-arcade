@@ -296,3 +296,10 @@ Add a dated line under the right game when the user decides something. Do not fi
 - 2026-12-26: Play music as a preview when a song is selected.
 
 - 2026-12-29: Card Pack Opener connects to the separate card battle game; each trainer chooses five cards from their binder. Camera/scanning is shelved.
+
+## Card Duel (`games/card-duel/`, Tester)
+- 2026-12-30: the kids play at home, each on their own tablet, and can only battle with the cards in their own Top 100 binder, already saved on the tablet.
+- 2026-12-30: picking a team shows one binder page (3x3) on half the screen; the other half shows the card enlarged, to select or deselect it.
+- 2026-12-30: keep the damage printed on the cards; stronger attacks need more energy, and energy is used up (家庭對戰). No limit on ex/V cards for now.
+- 2026-12-30: call out each Pokémon's Chinese name with one voice; endings such as ex, V and VSTAR stay English.
+- 2026-12-30: published under Tester first.
