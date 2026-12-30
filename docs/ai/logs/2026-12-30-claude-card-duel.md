@@ -15,3 +15,8 @@
 - **User request:** five places on top showing picked and empty; scoreboard on their own side; music and exit in the middle; bigger battle words
 - **Tested:** 30 whole battles on two simulated tablets, five screen sizes, one at normal speed; saved binder unchanged
 - **Not tested:** real iPads
+
+## Later the same day: v0.2 -> v0.3, menu v2.28 -> v2.29
+- **User request:** voice only; a press on the attack instructs them what to say
+- **Tested:** whole battles with a stand-in microphone at six sizes, and one without
+- **Not tested:** real voices, Safari's recognizer, real iPads

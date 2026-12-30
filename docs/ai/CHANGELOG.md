@@ -1,5 +1,11 @@
 # Change log (newest first; one entry per change, written by whichever AI made it)
 
+## 2026-12-30 · Card Duel v0.3 (Tester) · Arcade menu v2.29 · Claude
+- Every battle action can be said: 充能, 換人 and a name, the attack's name, 特性, 結束回合. A press shows the words large and says them; saying them does it. After three misses, or where the browser cannot listen, a press does it.
+- Only the tablet whose turn it is listens, and only after both tablets have stopped talking. Words are compared by sound (`talk.js`).
+- The browser's own speech recognition is used, as in Voice Blaster. On an iPad it needs a Safari tab, not the Home Screen app, and what is said is probably sent to Apple to be recognized.
+- Tested with a stand-in microphone in Chrome, whole battles at 1194x834, 1180x820, 1024x768, 820x1180, 750x340 and 393x660, and without a microphone. Not tested with real voices or on real iPads.
+
 ## 2026-12-30 · Card Duel v0.2 (Tester) · Arcade menu v2.28 · Claude
 - Picking a team: five places in the top bar show the picked cards and the empty places; tap one to see that card large. The first is marked 先鋒.
 - Battle: each kid's name and knock-out stars sit on their own side, and the side whose turn it is lights up. Music and leaving are in the top middle. The battle panel's words are bigger.

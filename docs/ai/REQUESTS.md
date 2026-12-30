@@ -340,3 +340,4 @@ Append one line per request: `date | AI | game | request | outcome/version`. Dat
 - 2026-12-29 | Card Pack Opener | Connect binder to battle, five cards per trainer; shelve camera/scanning. | v1.8: saved offline Top 100 connection.
 - 2026-12-30 | Card Duel | Each kid battles on their own iPad with only the cards in their saved Top 100; 3x3 binder page beside the enlarged card. | Built v0.1 (Tester)
 - 2026-12-30 | Card Duel | Five places on top while picking; scoreboard on each side; music and exit in the middle; bigger battle words. | Built v0.2 (Tester)
+- 2026-12-30 | Card Duel | Voice only: a press on an attack tells them what to say. | Built v0.3 (Tester), tapping is the backup

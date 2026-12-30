@@ -8,7 +8,7 @@ Regenerate with `python3 tools/gen-game-registry.py`. Profiles: nora, lucas, mil
 | Lucas's BabalyNotes | `games/babalynotes-lucas/` | lucas | v1.6 (2026-12-28) | single file |
 | Nora's BabalyNotes | `games/babalynotes-nora/` | nora | v1.6 (2026-12-28) | single file |
 | Time Expert | `games/calendar-quest/` | nora, lucas, milo | v1.4 (2026-11-28) | src/ + build.py (edit src/, then rebuild) |
-| Card Duel | `games/card-duel/` | tester | v0.2 (2026-12-30) | single file |
+| Card Duel | `games/card-duel/` | tester | v0.3 (2026-12-30) | single file |
 | Card Pack Opener | `games/card-pack/` | nora, lucas, milo, tester | v1.8 (2026-12-29) | single file |
 | Lucas's Card Quest | `games/card-quest/` | lucas | v1.3 (2026-12-26) | src/ + build.py (edit src/, then rebuild) |
 | Nora's Card Shop | `games/card-quest/` | nora | v1.3 (2026-12-26) | src/ + build.py (edit src/, then rebuild) |
@@ -56,4 +56,4 @@ Regenerate with `python3 tools/gen-game-registry.py`. Profiles: nora, lucas, mil
 | Doodle Dash | external: https://aronliu21-arch.github.io/drawing-game-/ | nora, lucas | - | separate repo |
 | Math Quest | external: https://aronliu21-arch.github.io/math-quest/ | nora, lucas, milo | - | separate repo |
 
-Arcade menu version: v2.28 (2026-12-30)
+Arcade menu version: v2.29 (2026-12-30)

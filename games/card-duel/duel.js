@@ -139,16 +139,36 @@ const KINDS={act:['attach','end'],move:1,swap:1,ability:1,promote:1,ask:1};
 function actor(){if(!game||s.winner)return -1;const a=window.Asking();if(a)return a.coins?-1:a.side;const gone=s.players.findIndex(p=>!p.active);return gone>=0?gone:s.turn}
 const idle=()=>!window.CardArena.isBusy()&&(!window.Asking()||!window.Asking().coins);
 const kindOf=d=>Object.keys(KINDS).find(k=>d[k]!==undefined&&(k!=='act'||KINDS.act.includes(d.act)));
-let replay=false;
+let replay=false,spoken=false;
+/* The battle buttons that can be pressed or said right now. */
+const bare=n=>String(n).replace(/\s*(ex|gx|v|vmax|vstar|legend|δ|★|c|g)$/i,'').trim()||String(n);
+function sayable(){
+ const out=[];for(const b of document.querySelectorAll('#battleHUD button')){
+  const d=b.dataset,name=(b.querySelector('b')?.textContent||b.textContent).trim();if(b.disabled)continue;
+  const add=(k,say,strict)=>out.push({sel:'#battleHUD [data-'+k+'="'+d[k]+'"]',say,strict,kind:k==='act'?d.act:k,name});
+  if(d.act==='attach')add('act',['充能','我要充能']);else if(d.act==='bench')add('act',['換人','我要換人']);else if(d.act==='end')add('act',['結束回合','結束這回合'],true);else if(d.act==='back')add('act',['返回招式','返回']);
+  else if(d.move!==undefined)add('move',[bare(name)]);else if(d.swap!==undefined)add('swap',[bare(name)]);else if(d.promote!==undefined)add('promote',[bare(name)]);
+  else if(d.ability!==undefined)add('ability',['特性']);else if(d.ask!==undefined)add('ask',[bare(name)])
+ }return out
+}
+const talking=()=>!!(window.speechSynthesis&&(speechSynthesis.speaking||speechSynthesis.pending));
+// The other tablet may still be saying what happened; its words must not play this tablet's turn.
+const theirsDone=()=>!game.by||game.by-1===side||game.heard>=game.n||Date.now()-(game.over||0)>9000;
+const canSay=()=>!!game&&!document.hidden&&wait.hidden&&CBNet.live&&actor()===side&&idle()&&!game.queue.length&&(!pending||!!window.Asking())&&!!document.querySelector('#battleHUD button');
 document.addEventListener('click',e=>{
  if(!game||replay)return;const b=e.target.closest('button');if(!b||b.closest('#duel,#duelWait'))return;
  if(b.id==='stageExit'){stopIt(e);wait.innerHTML='<div><p class="big">'+zh('離開這場對戰？','Leave this battle?')+'</p><button data-d="hideWait">'+zh('繼續玩','Keep playing')+'</button><button class="main drop" data-d="quit">'+zh('離開','Leave')+'</button></div>';wait.hidden=false;return}
  if(b.dataset.act==='again'){stopIt(e);Wire.send({t:'again'});again();return}
- const k=kindOf(b.dataset);if(!k)return;
+ const k=kindOf(b.dataset),view=['bench','back'].includes(b.dataset.act);if(!k&&!view)return;
  if(k==='move'&&Rules.why(s,s.players[s.turn].active?.moves[+b.dataset.move]||{}))return; // cannot be used: the game says why, on this tablet only
+ if(!spoken&&canSay()&&b.closest('#battleHUD')){const o=sayable().find(x=>document.querySelector(x.sel)===b);if(o&&Talk.press(o)){stopIt(e);return}}
+ if(view)return;
  stopIt(e);if(!CBNet.live||actor()!==side||!idle()||game.queue.length)return;
  const a={n:game.acts.length,k,v:b.dataset[k],seed:Math.random()*2**31|0,by:side};Wire.send({t:'act',a});take(a)
 },true);
+Talk.start({ready:canSay,options:sayable,talking:()=>talking()||!theirsDone(),
+ press(sel){const b=document.querySelector(sel);if(!b)return;spoken=true;try{b.click()}finally{spoken=false}},
+ say(o){const was=talker;talker=side;window.refereeSpeak(o.kind==='ability'?'要用特性，請說：特性！':'請說：'+o.say[0]+'！');talker=was}});
 ACT.hideWait=()=>{wait.hidden=true};
 const stopIt=e=>{e.preventDefault();e.stopImmediatePropagation()};
 function take(a){if(a.n!==game.acts.length)return;game.acts.push(a);game.queue.push(a);pump()}
@@ -156,7 +176,7 @@ function take(a){if(a.n!==game.acts.length)return;game.acts.push(a);game.queue.p
 function pump(){
  if(!game||!game.queue.length||document.hidden)return;const a=game.queue[0];
  if(!idle()||(a.k==='ask')!==!!window.Asking()||actor()!==a.by)return stuck();
- since=0;settle();game.queue.shift();if(a.k!=='ask'){dice=a.seed;talker=a.by}
+ since=0;settle();game.queue.shift();game.by=a.by+1;if(a.k!=='ask'){dice=a.seed;talker=a.by}
  const b=document.createElement('button');b.dataset[a.k]=a.v;b.hidden=true;document.body.append(b);replay=true;try{b.click()}finally{replay=false;b.remove()}
  game.n=a.n+1;pending=true
 }
@@ -166,7 +186,7 @@ function stuck(){if(!idle())return since=0;since||=Date.now();if(Date.now()-sinc
 const plain=(k,v)=>['photo','log','said'].includes(k)?undefined:v;
 const print=()=>hash(JSON.stringify(s,plain));
 /* The action is completely over: remember the fingerprint and tell the other tablet. */
-function settle(){if(!pending||!idle()||window.Asking())return;pending=false;const h=print();game.sums.set(game.n,h);game.still={n:game.n,s:JSON.stringify(s,plain)};Wire.send({t:'sum',id:game.id,n:game.n,h});check(game.n)}
+function settle(){if(!pending||!idle()||window.Asking())return;pending=false;game.over=Date.now();const h=print();game.sums.set(game.n,h);game.still={n:game.n,s:JSON.stringify(s,plain)};Wire.send({t:'sum',id:game.id,n:game.n,h});check(game.n)}
 function check(n){const a=game.sums.get(n),b=game.other?.get(n);if(a===undefined||b===undefined)return;if(a!==b){console.warn('duel: copies differ after action',n);if(side===0)give()}}
 function give(){settle();const st=game.still||{n:0,s:null};Wire.send({t:'copy',meta:game.meta,n:st.n,s:st.s,acts:game.acts})}
 function accept(m){ // the other tablet's copy of the battle, and the actions since then
@@ -183,6 +203,7 @@ function score(){const live=!!game&&s.setup>=6,who=live?actor():-1;board.forEach
 /* The panel is drawn as large as fits, so a six-year-old can read it, and a long card never needs scrolling for the buttons. */
 function fit(){const hud=$('battleHUD'),panel=hud.querySelector('.cardPanel');if(!panel||panel.dataset.fit===innerWidth+'x'+innerHeight||!hud.clientHeight)return;let z=panel.style.zoom=Math.min(innerWidth,innerHeight)<560?1.1:innerHeight>innerWidth?1.6:panel.matches('.waiting')?1:1.35;while(z>.62&&hud.scrollHeight>hud.clientHeight+1)panel.style.zoom=z=Math.round((z-.04)*100)/100;panel.dataset.fit=innerWidth+'x'+innerHeight}
 setInterval(()=>{if(pendingCopy&&mine&&theirs&&!lacking&&!CardArena.isBusy()){const c=pendingCopy;pendingCopy=null;accept(c)}score();if(!game)return;pump();settle();fit();
+ if(talker===side&&idle()&&!pending&&game.said!==game.n){if(talking())game.calm=0;else if((game.calm=(game.calm||0)+1)>3){game.said=game.n;Wire.send({t:'said',n:game.n})}}
  const off=!CBNet.live;if(off&&wait.hidden){wait.innerHTML='<div><p class="big">'+zh('正在重新連線…','Reconnecting…')+'</p><p>'+zh('請把兩台平板都打開，靠近 Wi-Fi。','Keep both tablets awake and on Wi-Fi.')+'</p>'+(gaveUp?'<button class="main" data-d="retry">'+zh('再試一次','Try again')+'</button>':'')+'<button data-d="quit">'+zh('離開','Leave')+'</button></div>';wait.hidden=false;wait.dataset.off='1'}
  else if(!off&&wait.dataset.off){wait.hidden=true;delete wait.dataset.off}
 },120);
@@ -208,6 +229,7 @@ Wire.on=async(kind,m)=>{
  else if(m.t==='ready'){theyReady=true;maybeStart()}
  else if(m.t==='start'&&side===1&&!game&&mine&&theirs)start(m);
  else if(m.t==='act'){if(game&&m.a&&m.a.by===1-side&&KINDS[m.a.k])take(m.a)}
+ else if(m.t==='said'){if(game)game.heard=m.n}
  else if(m.t==='sum'){if(game?.id===m.id){(game.other||=new Map()).set(m.n,m.h);check(m.n)}}
  else if(m.t==='where'){if(game?.id===m.id&&(m.n<0||m.n<game.n)&&(m.n>=0||side===0))give()}
  else if(m.t==='copy'){if(!game||game.id!==m.meta.id||m.acts.length>game.acts.length||side===1)pendingCopy=m}
@@ -225,6 +247,6 @@ window.DuelPanel=(st,ask)=>{
 persist=()=>{};snapshot=()=>{};
 addEventListener('beforeunload',()=>{if(game)saveGame()});
 document.body.dataset.binder='true';document.body.dataset.phase='battle';
-window.__test={look:()=>s.players.map(p=>[p.prizes,p.bench.length,p.active&&{n:p.active.name,hp:p.active.hp,d:p.active.damage,e:p.active.energy.length,m:p.active.moves.map(m=>[m.name,m.damage,Rules.why(s,m)])}]),state:()=>({screen,kid,page,look,team:[...team],side,code:CBNet.code,live:CBNet.live,relay:CBNet.relay,game:game&&{id:game.id,n:game.n,acts:game.acts.length,queue:game.queue.length},actor:actor(),idle:idle(),print:game?print():0,winner:s.winner,busy:CardArena.isBusy()}),solve:()=>{const st=s;if(actor()!==side||!idle())return null;const a=window.Asking();if(a)return '[data-ask]:not([disabled])';if(st.players.some(p=>!p.active))return '[data-promote]';const p=st.players[st.turn],can=p.active.moves.map((x,i)=>[Rules.why(st,x)?-1:Number(x.damage)||0,i]).filter(x=>x[0]>=0).sort((a,b)=>b[0]-a[0]),m=can.length?can[0][1]:-1;if(!p.attached)return '[data-act=attach]';return m>=0?'[data-move="'+m+'"]':'[data-act=end]'}};
+window.__test={sayable,why:()=>({hidden:document.hidden,wait:wait.hidden,actor:actor(),idle:idle(),pending,queue:game?.queue.length,buttons:document.querySelectorAll('#battleHUD button').length,talking:talking(),theirs:theirsDone(),by:game?.by,heard:game?.heard,n:game?.n,over:game?.over&&Date.now()-game.over,solve:__test.solve(),ear:Talk.state(),panel:document.querySelector('#battleHUD').innerText.slice(0,300)}),look:()=>s.players.map(p=>[p.prizes,p.bench.length,p.active&&{n:p.active.name,hp:p.active.hp,d:p.active.damage,e:p.active.energy.length,m:p.active.moves.map(m=>[m.name,m.damage,Rules.why(s,m)])}]),state:()=>({screen,kid,page,look,team:[...team],side,code:CBNet.code,live:CBNet.live,relay:CBNet.relay,game:game&&{id:game.id,n:game.n,acts:game.acts.length,queue:game.queue.length},actor:actor(),idle:idle(),print:game?print():0,winner:s.winner,busy:CardArena.isBusy()}),solve:()=>{const st=s;if(actor()!==side||!idle())return null;const a=window.Asking();if(a)return '[data-ask]:not([disabled])';if(st.players.some(p=>!p.active))return '[data-promote]';const p=st.players[st.turn],foe=st.players[1-st.turn].active,can=p.active.moves.map((x,i)=>[Rules.why(st,x)||game.acts.length>80&&!Rules.damage(Number(x.damage)||0,p.active,foe)?-1:Number(x.damage)||0,i]).filter(x=>x[0]>=0).sort((a,b)=>b[0]-a[0]),m=can.length?can[0][1]:-1;if(!p.attached)return '[data-act=attach]';return m>=0?'[data-move="'+m+'"]':'[data-act=end]'}};
 boot()
 })();
