@@ -52,7 +52,7 @@ function pickScreen(){
  const act=!c?'':!fights(k)?'<button class="main" disabled>'+zh('這張不能上場','Not a Pokémon card')+'</button>':n>=0?'<button class="main drop" data-d="toggle">'+zh('不選這張','Take it out')+'</button>':team.length>=TEAM?'<button class="main" disabled>'+zh('已經選滿五張','Team is full')+'</button>':'<button class="main" data-d="toggle">'+zh('選這張上場','Pick this card')+'</button>';
  // The team so far, on every page. A tap shows that card large, so it can be taken out without finding its page.
  const tray='<div class="tray" role="group" aria-label="已選 '+team.length+' 張，還有 '+(TEAM-team.length)+' 個空位">'+Array.from({length:TEAM},(_,i)=>{const key=team[i],tag=i?i+1:'先鋒';return key?'<button class="pickd'+(key===look?' on':'')+'" data-look="'+esc(key)+'" aria-label="'+tag+' '+esc(label(key))+'"><img src="'+url(key,binder.cards[key].image)+'" alt=""><i>'+tag+'</i></button>':'<span class="pickd empty"><i>'+tag+'</i></span>'}).join('')+'</div>';
- return top('kids',esc(NAMES[kid]||kid)+' '+zh('選五張卡','Pick five cards'),tray+'<button class="main go" data-d="link"'+(team.length===TEAM?'':' disabled')+'>'+zh('好了','Ready')+' '+team.length+' / 5</button>')+
+ return top('kids',esc(NAMES[kid]||kid)+' '+zh('選五張卡','Pick five cards'),(CBNet.live||!cast()?'':'<button class="learn'+(recall('lesson:'+kid)?'':' new')+'" data-d="lesson">🎓 '+zh('教學','Lesson')+'</button>')+tray+'<button class="main go" data-d="link"'+(team.length===TEAM?'':' disabled')+'>'+zh('好了','Ready')+' '+team.length+' / 5</button>')+
  '<div class="book"><section class="leaf"><div class="grid">'+grid+'</div><nav><button data-d="prev"'+(page?'':' disabled')+' aria-label="上一頁 Previous">◀</button><span>'+(page+1)+' / '+pages()+'</span>'+(binder.copied?'<button class="copied" data-copy="'+kid+'">🔄 '+when(binder.copied)+' 複製<small>'+(Clips.count?'有新卡？按這裡更新 Update':'🔊 有新聲音，按這裡更新 Update')+'</small></button>':Clips.count?'':'<button class="copied voices" data-copy="">🔊 取得新聲音<small>MacBook 要開著 Get the voices</small></button>')+'<button data-d="next"'+(page<pages()-1?'':' disabled')+' aria-label="下一頁 Next">▶</button></nav></section>'+
  '<section class="large">'+(c?'<div class="pic"><img src="'+url(k,c.image)+'" alt="'+esc(label(k))+'"></div><p class="name"><b>'+esc(label(k))+'</b><small>'+(o?'HP '+o.hp:'練習數值')+(n===0?'・先鋒':n>0?'・第 '+(n+1)+' 隻':'')+'</small></p>'+act:'<p class="big">'+zh('點一張卡，看大圖','Tap a card to see it big')+'</p>')+'</section></div>'
 }
@@ -142,15 +142,17 @@ function start(m){
  if(!watching)showWatchers();
  if(side===1&&!recall('music')){keep('music',1);if($('stageMusic').getAttribute('aria-pressed')==='true')$('stageMusic').click()}
 }
-const saveGame=()=>watching||keep('game',{kid,side,code:CBNet.code,at:Date.now()});
+const online=()=>!!game?.solo||CBNet.live;
+const saveGame=()=>watching||game?.solo||keep('game',{kid,side,code:CBNet.code,at:Date.now()});
 
 /* ---------- the shared battle ---------- */
 let dice=0,talker=0;
 window.Dice=()=>{dice=dice+0x6D2B79F5|0;let t=Math.imul(dice^dice>>>15,1|dice);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296};
 // Both tablets lie in one room, so only the one whose player is acting talks.
 // "Your turn" is said by the tablet of the child it is for.
-Clips.others=()=>!!game&&actor()>=0&&actor()!==side;
-window.Quiet=()=>watching||!!game&&talker!==side;
+Clips.others=()=>!!game&&(!!game.solo||actor()>=0&&actor()!==side);
+Clips.brief=()=>!!game?.solo;
+window.Quiet=()=>watching||!!game&&!game.solo&&talker!==side;
 const KINDS={act:['attach','end'],move:1,swap:1,ability:1,promote:1,ask:1};
 /* whose press the game is waiting for: 0, 1, or -1 for nobody */
 function actor(){if(!game||s.winner)return -1;const a=window.Asking();if(a)return a.coins?-1:a.side;const gone=s.players.findIndex(p=>!p.active);return gone>=0?gone:s.turn}
@@ -166,23 +168,25 @@ function sayable(){
   if(d.act==='attach')add('act',['充能','我要充能']);else if(d.act==='bench')add('act',['換人','我要換人']);else if(d.act==='end')add('act',['結束回合','結束這回合'],true);else if(d.act==='back')add('act',['返回招式','返回']);
   else if(d.move!==undefined)add('move',[bare(name)]);else if(d.swap!==undefined)add('swap',[bare(name)]);else if(d.promote!==undefined)add('promote',[bare(name)]);
   else if(d.ability!==undefined)add('ability',['特性']);else if(d.ask!==undefined)add('ask',[bare(name)])
- }return out
+ }return game?.solo?out.filter(o=>o.sel===game.want):out
 }
 const talking=()=>Clips.on||!!(window.speechSynthesis&&(speechSynthesis.speaking||speechSynthesis.pending));
 // The other tablet may still be saying what happened; its words must not play this tablet's turn.
-const theirsDone=()=>!game.by||game.by-1===side||game.heard>=game.n||Date.now()-(game.over||0)>12000;
-const canSay=()=>!!game&&!document.hidden&&wait.hidden&&CBNet.live&&actor()===side&&idle()&&!game.queue.length&&(!pending||!!window.Asking())&&!!document.querySelector('#battleHUD button');
+const theirsDone=()=>game.solo||!game.by||game.by-1===side||game.heard>=game.n||Date.now()-(game.over||0)>12000;
+const canSay=()=>!!game&&!document.hidden&&wait.hidden&&online()&&(!game.solo||!!game.want)&&actor()===side&&idle()&&!game.queue.length&&(!pending||!!window.Asking())&&!!document.querySelector('#battleHUD button');
 document.addEventListener('click',e=>{
  if(!game||replay)return;const b=e.target.closest('button');if(!b||b.closest('#duel,#duelWait'))return;
  if(watching&&b.id==='stageExit'){stopIt(e);return unwatch()}
  if(watching&&!['stageMusic','skipCinema'].includes(b.id)){if(b.closest('#battleHUD'))stopIt(e);return}
+ if(game.solo&&b.id==='stageExit'){stopIt(e);return endLesson()}
+ if(game.solo&&b.closest('#battleHUD')&&!b.matches(game.want||'x')){stopIt(e);return}
  if(b.id==='stageExit'){stopIt(e);wait.innerHTML='<div><p class="big">'+zh('離開這場對戰？','Leave this battle?')+'</p><button data-d="hideWait">'+zh('繼續玩','Keep playing')+'</button><button class="main drop" data-d="quit">'+zh('離開','Leave')+'</button></div>';wait.hidden=false;return}
  if(b.dataset.act==='again'){stopIt(e);Wire.send({t:'again'});again();return}
  const k=kindOf(b.dataset),view=['bench','back'].includes(b.dataset.act);if(!k&&!view)return;
  if(k==='move'&&Rules.why(s,s.players[s.turn].active?.moves[+b.dataset.move]||{}))return; // cannot be used: the game says why, on this tablet only
  if(!spoken&&canSay()&&b.closest('#battleHUD')){const o=sayable().find(x=>document.querySelector(x.sel)===b);if(o&&Talk.press(o)){stopIt(e);return}}
  if(view)return;
- stopIt(e);if(!CBNet.live||actor()!==side||!idle()||game.queue.length)return;
+ stopIt(e);if(!online()||actor()!==side||!idle()||game.queue.length)return;
  const a={n:game.acts.length,k,v:b.dataset[k],seed:Math.random()*2**31|0,by:side};Wire.send({t:'act',a});take(a)
 },true);
 Talk.start({ready:canSay,options:sayable,talking:()=>talking()||!theirsDone(),
@@ -230,7 +234,8 @@ setInterval(()=>{if(pendingCopy&&mine&&theirs&&!lacking&&!CardArena.isBusy()){co
  if(!watching&&talker===side&&idle()&&!pending&&game.said!==game.n){if(talking())game.calm=0;else if((game.calm=(game.calm||0)+1)>3){game.said=game.n;Wire.send({t:'said',n:game.n,turn:Clips.left})}}
  if(!watching&&game.greet===game.n&&game.greeted!==game.n&&actor()===side&&idle()&&!pending&&!document.hidden){if(!talking()){game.greeted=game.n;if(s.players[side].active)tell('輪到 '+s.players[side].name+'！','turn_start');else tell('請將一張備戰寶可夢移到戰鬥區。','choose_next')}}
  if(watching)return watchTick();
- const off=!CBNet.live;if(off&&wait.hidden){wait.innerHTML='<div><p class="big">'+zh('正在重新連線…','Reconnecting…')+'</p><p>'+zh('請把兩台平板都打開，靠近 Wi-Fi。','Keep both tablets awake and on Wi-Fi.')+'</p>'+(gaveUp?'<button class="main" data-d="retry">'+zh('再試一次','Try again')+'</button>':'')+'<button data-d="quit">'+zh('離開','Leave')+'</button></div>';wait.hidden=false;wait.dataset.off='1'}
+ if(game.solo)light();
+ const off=!online();if(off&&wait.hidden){wait.innerHTML='<div><p class="big">'+zh('正在重新連線…','Reconnecting…')+'</p><p>'+zh('請把兩台平板都打開，靠近 Wi-Fi。','Keep both tablets awake and on Wi-Fi.')+'</p>'+(gaveUp?'<button class="main" data-d="retry">'+zh('再試一次','Try again')+'</button>':'')+'<button data-d="quit">'+zh('離開','Leave')+'</button></div>';wait.hidden=false;wait.dataset.off='1'}
  else if(!off&&wait.dataset.off){wait.hidden=true;delete wait.dataset.off}
 },120);
 let gaveUp=false,pendingCopy=null;
@@ -312,6 +317,53 @@ function watchPanel(st){
  return '<section class="cardPanel waiting watch"><div class="cpTitle"><b>'+(who<0?'':'輪到 '+esc(st.players[who].name))+'</b></div><div class="two">'+st.players.map((p,i)=>'<div class="'+(i===who?'now':'')+'"><h3>'+esc(p.name)+'</h3><ul>'+[p.active,...p.bench].filter(Boolean).map(row).join('')+'</ul></div>').join('')+'</div></section>'
 }
 
+/* ---------- the lesson ----------
+   About a minute against the coach, on this tablet alone, all of it spoken: 充能, 結束回合, 換人, a name, an attack.
+   The words of each step come up by themselves, and the microphone opens. The battle's own backup stays: a press after
+   three misses, or where the browser cannot listen.
+   Three of the child's own cards play with their printed numbers; the chosen team and the binder are only read.
+   The other card starts nearly beaten and two stars are already lit, so that one attack wins. */
+const LINES={lesson_energy:'歡迎來到戰鬥教室！先來充能吧！',lesson_end:'第一回合不能攻擊，先結束回合吧！',lesson_foe:'對手要攻擊了！',lesson_switch:'受傷了！換一隻上場吧！',lesson_name:'想換誰，就說牠的名字！',lesson_attack:'大聲說出招式的名字！',lesson_done:'太棒了！你學會了！去找對手吧！'};
+const coach=document.createElement('div');coach.id='coach2';coach.hidden=true;document.querySelector('.camera').append(coach);
+let casting=null,lessonRun=0;
+/* Cards with a one-energy attack that has no extra rules; a moving character and a recorded attack come first. */
+function cast(){
+ if(casting?.kid===kid)return casting.three;const list=[];
+ for(const k of new Set(slots().filter(Boolean))){const f=fact(k);if(!f?.stats||!fights(k)||!Rules.official(f.stats))continue;const c=Rules.build(f.stats,'family'),i=c.moves.findIndex(m=>m.cost===1&&m.damage>=20&&!m.rules&&!m.blocked);
+  if(i<0||c.prize>1||c.official.abilities.some(a=>a.k)||list.some(x=>label(x.k)===label(k)))continue;list.push({k,c,i,n:(f.cut?4:0)+(c.moves[i].extra?0:2)+(Clips.pick('say_attack','',c.moves[i].name)?.a?1:0)})}
+ list.sort((a,b)=>b.n-a.n);const hit=(a,b)=>Rules.damage(a.c.moves[a.i].damage,a.c,b.c);let three=null;
+ // star: attacks and wins. foe: hits first. early: is hit, then goes back to the bench for the one energy it has.
+ for(const star of list){for(const foe of list){if(foe===star||!hit(star,foe))continue;const early=list.find(x=>x!==star&&x!==foe&&x.c.retreat<=1&&hit(foe,x)>0&&hit(foe,x)<x.c.hp);if(early){three=[early,star,foe];break}}if(three)break}
+ casting={kid,three};return three
+}
+async function lesson(){
+ const three=cast();if(!three||CBNet.live)return;const run=++lessonRun,on=()=>run===lessonRun&&!!game?.solo;meet();side=0;
+ const one=async({k})=>{const f=fact(k);if(f.cut)cuts.set(k,URL.createObjectURL(f.cut));return {key:k,name:label(k),photo:await small(binder.cards[k].image),stats:f.stats,motion:f.motion||null,cut:f.cut?{facing:f.facing,h:f.h}:null}};
+ const [a,b,c]=await Promise.all(three.map(one));if(run!==lessonRun||screen!=='pick')return;mine={name:NAMES[kid]||kid,cards:[a,b]};theirs={name:'教練',cards:[c]};
+ const m={id:'lesson'+Date.now(),mode:'family',field:Math.random()*Fields.FIELDS.length|0};game={id:m.id,meta:m,n:0,acts:[],queue:[],sums:new Map(),solo:true,want:''};talker=0;stage(m);
+ const next=fresh();Object.assign(next,{mode:'family',setup:6,first:0,turn:0,tutorial:true});next.players=both().map((d,i)=>build(d,i,m));
+ const star=next.players[0].bench[0],foe=next.players[1].active,my=three[1].i,his=three[2].i;next.players[0].prizes=4;star.energy=['萬用'];foe.energy=['萬用'];foe.damage=foe.hp-Math.min(foe.hp,Rules.damage(star.moves[my].damage,star,foe));s=next;render();setTimeout(()=>{if(on())$('skipCinema').click()},1500);
+ const until=async(f,times=3)=>{let calm=0;while(on()&&calm<times){await new Promise(ok=>setTimeout(ok,80));calm=on()&&f()?calm+1:0}if(!on())throw 0};
+ const quiet=()=>until(()=>idle()&&!pending&&!game.queue.length&&!talking()&&!document.hidden);
+ const show=async(step,event)=>{await quiet();coach.innerHTML='<small>🎓 '+step+' / 5</small><b>'+esc(LINES[event])+'</b>'+(Talk.state().tapping?'<small>👆 '+zh('現在聽不到，點亮亮的按鈕','Tap the glowing button')+'</small>':'');coach.hidden=false;tell(LINES[event],event);await new Promise(ok=>setTimeout(ok,150));await quiet()};
+ // The words to say come up by themselves; the step is over when the game has done it.
+ const speak=async(sel,done)=>{const n=game.n;game.want='#battleHUD '+sel;const o=sayable()[0];if(o)Talk.press(o);await until(done||(()=>game.n>n),1);game.want='';light()};
+ try{
+  await show(1,'lesson_energy');await speak('[data-act="attach"]');
+  await show(2,'lesson_end');await speak('[data-act="end"]');
+  await show(3,'lesson_foe');take({n:game.acts.length,k:'move',v:his,seed:Math.random()*2**31|0,by:1});await until(()=>game.n===game.acts.length);
+  await show(3,'lesson_switch');await speak('[data-act="bench"]',()=>!!document.querySelector('#battleHUD [data-swap]'));
+  await show(4,'lesson_name');await speak('[data-swap="0"]');
+  await show(5,'lesson_attack');await speak('[data-move="'+my+'"]');
+  keep('lesson:'+kid,1);await show(5,'lesson_done');coach.insertAdjacentHTML('beforeend','<button class="main" data-l="end">'+zh('去選卡','Pick cards')+'</button><button data-l="more">'+zh('再練一次','Once more')+'</button>')
+ }catch(e){if(e)console.error('duel: lesson',e)}
+}
+function endLesson(){lessonRun++;coach.hidden=true;Clips.stop();window.speechSynthesis?.cancel();$('skipCinema').click();home()}
+/* The button that comes next glows. */
+function light(){const want=game.want&&wait.hidden?document.querySelector(game.want):null;for(const e of document.querySelectorAll('#battleHUD .lit'))if(e!==want)e.classList.remove('lit');want?.classList.add('lit')}
+coach.addEventListener('click',e=>{const d=e.target.closest('button')?.dataset.l;if(!d)return;e.stopPropagation();endLesson();if(d==='more')lesson()});
+ACT.lesson=lesson;
+
 /* ---------- the panel while the other player acts ---------- */
 window.DuelPanel=(st,ask)=>{
  if(!game||st.winner||ask?.coins)return null;if(watching)return watchPanel(st);const who=actor();if(who===side||who<0)return null;
@@ -322,6 +374,6 @@ window.DuelPanel=(st,ask)=>{
 persist=()=>{};snapshot=()=>{};
 addEventListener('beforeunload',()=>{if(game)saveGame()});
 document.body.dataset.binder='true';document.body.dataset.phase='battle';
-window.__test={sayable,watching:()=>({watching,watchers,live:CBWatch.live,lacking,copy:!!pendingCopy,said:caption.textContent}),why:()=>({side,hidden:document.hidden,wait:wait.hidden,actor:actor(),idle:idle(),pending,queue:game?.queue.length,buttons:document.querySelectorAll('#battleHUD button').length,talking:talking(),theirs:theirsDone(),by:game?.by,heard:game?.heard,n:game?.n,left:Clips.left,said:game?.said,greet:game?.greet,greeted:game?.greeted,talker,over:game?.over&&Date.now()-game.over,solve:__test.solve(),ear:Talk.state(),panel:document.querySelector('#battleHUD').innerText.slice(0,300)}),look:()=>s.players.map(p=>[p.prizes,p.bench.length,p.active&&{n:p.active.name,hp:p.active.hp,d:p.active.damage,e:p.active.energy.length,m:p.active.moves.map(m=>[m.name,m.damage,Rules.why(s,m)])}]),state:()=>({screen,kid,page,look,team:[...team],side,code:CBNet.code,live:CBNet.live,relay:CBNet.relay,game:game&&{id:game.id,n:game.n,acts:game.acts.length,queue:game.queue.length},actor:actor(),idle:idle(),print:game?print():0,winner:s.winner,busy:CardArena.isBusy()}),solve:()=>{const st=s;if(actor()!==side||!idle())return null;const a=window.Asking();if(a)return '[data-ask]:not([disabled])';if(st.players.some(p=>!p.active))return '[data-promote]';const p=st.players[st.turn],foe=st.players[1-st.turn].active,can=p.active.moves.map((x,i)=>[Rules.why(st,x)||game.acts.length>80&&!Rules.damage(Number(x.damage)||0,p.active,foe)?-1:Number(x.damage)||0,i]).filter(x=>x[0]>=0).sort((a,b)=>b[0]-a[0]),m=can.length?can[0][1]:-1;if(!p.attached)return '[data-act=attach]';return m>=0?'[data-move="'+m+'"]':'[data-act=end]'}};
+window.__test={sayable,want:()=>game?.want,watching:()=>({watching,watchers,live:CBWatch.live,lacking,copy:!!pendingCopy,said:caption.textContent}),why:()=>({side,hidden:document.hidden,wait:wait.hidden,actor:actor(),idle:idle(),pending,queue:game?.queue.length,buttons:document.querySelectorAll('#battleHUD button').length,talking:talking(),theirs:theirsDone(),by:game?.by,heard:game?.heard,n:game?.n,left:Clips.left,said:game?.said,greet:game?.greet,greeted:game?.greeted,talker,over:game?.over&&Date.now()-game.over,solve:__test.solve(),ear:Talk.state(),panel:document.querySelector('#battleHUD').innerText.slice(0,300)}),look:()=>s.players.map(p=>[p.prizes,p.bench.length,p.active&&{n:p.active.name,hp:p.active.hp,d:p.active.damage,e:p.active.energy.length,m:p.active.moves.map(m=>[m.name,m.damage,Rules.why(s,m)])}]),state:()=>({screen,kid,page,look,team:[...team],side,code:CBNet.code,live:CBNet.live,relay:CBNet.relay,game:game&&{id:game.id,n:game.n,acts:game.acts.length,queue:game.queue.length},actor:actor(),idle:idle(),print:game?print():0,winner:s.winner,busy:CardArena.isBusy()}),solve:()=>{const st=s;if(actor()!==side||!idle())return null;const a=window.Asking();if(a)return '[data-ask]:not([disabled])';if(st.players.some(p=>!p.active))return '[data-promote]';const p=st.players[st.turn],foe=st.players[1-st.turn].active,can=p.active.moves.map((x,i)=>[Rules.why(st,x)||game.acts.length>80&&!Rules.damage(Number(x.damage)||0,p.active,foe)?-1:Number(x.damage)||0,i]).filter(x=>x[0]>=0).sort((a,b)=>b[0]-a[0]),m=can.length?can[0][1]:-1;if(!p.attached)return '[data-act=attach]';return m>=0?'[data-move="'+m+'"]':'[data-act=end]'}};
 boot()
 })();

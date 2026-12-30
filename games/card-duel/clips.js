@@ -41,6 +41,7 @@ const SAID=[
  [/^(?:睡著了|麻痺了|這回合不能|這招|這種招式|還差 \d|先選一隻寶可夢|先攻的第一回合不能攻擊|沒有備戰寶可夢可以拿能量)/,()=>['turn_blocked']],
  [/^(?:正面|[1-9]\d* 個正面)$/,()=>['coin_heads']],[/^0 個正面$/,()=>['coin_tails']],[/^反面$/,()=>['coin_tails']]];
 const low=(name,left)=>{const c=window.refereeState?.().players.flatMap(p=>[p.active,...p.bench]).find(c=>c&&bare(c.name)===bare(name)&&c.hp-c.damage===left);return !!c&&left>0&&left<=c.hp*.3};
+const BRIEF=['attack','energy','switch_in','victory'];
 const YOURS=['turn_start','choose_next'];
 function plan(text){
  const bits=[];
@@ -78,8 +79,8 @@ function start(steps,tts,cut){
 function lead(card,attack){if(window.GameAudio?.context()?.state!=='running')return 0;const r=pick('attack',card,attack);return r?.seconds?Math.max(0,until-performance.now())/1000+r.seconds:0}
 
 const warm=(card,attacks)=>{const ctx=window.GameAudio?.context();if(load&&ctx)for(const a of attacks){const r=pick('attack',card,a);if(r)sound(ctx,r).catch(()=>decoded.delete(r.id))}};
-const me={warm,use,pick,plan,stop,lead,left:false,others:null,get on(){return busy},get count(){return rows.length},
- play:(text,tts)=>{me.left=false;return !!rows.length&&start(plan(text),tts)},
+const me={warm,use,pick,plan,stop,lead,left:false,others:null,brief:null,get on(){return busy},get count(){return rows.length},
+ play:(text,tts)=>{me.left=false;if(!rows.length)return false;const all=plan(text),few=me.brief?.()&&all.some(x=>x.clip)?all.filter(x=>BRIEF.includes(x.clip?.event)):all;return !few.length&&!!all.length||start(few,tts)},
  event:(name,card,attack,tts)=>{me.left=false;const r=rows.length&&pick(name,card,attack);return !!r&&start([{clip:r}],tts,true)}};
 return me
 })();

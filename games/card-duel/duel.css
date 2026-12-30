@@ -112,7 +112,7 @@ body:has(#duel[data-screen=home],#duel[data-screen=empty],#duel[data-screen=fact
 .watching .side{zoom:1.35}@media(min-height:1000px){.watching .side{zoom:1.9}.watching .camera.stageLive #watchBar{zoom:1.25}.watching .camera.stageLive #stageExit{top:76px}}
 .watching #watchSaid.long{font-size:clamp(18px,3vh,42px)!important}.watching.won #battleHUD{visibility:hidden}
 /* What the recorded narrator is saying: on the scenery, never over the panel */
-#clipSaid{position:absolute;z-index:11;left:10px;top:132px;box-sizing:border-box;max-width:calc(30vw - 24px);margin:0;padding:.4em .8em;border-radius:.7em;background:#071427d9;color:#fff;font:800 clamp(16px,2vw,28px)/1.35 -apple-system,"PingFang TC",system-ui,sans-serif;pointer-events:none}
+#clipSaid,#coach2{position:absolute;z-index:11;left:10px;top:132px;box-sizing:border-box;max-width:calc(30vw - 24px);margin:0;padding:.4em .8em;border-radius:.7em;background:#071427d9;color:#fff;font:800 clamp(16px,2vw,28px)/1.35 -apple-system,"PingFang TC",system-ui,sans-serif;pointer-events:none}
 #clipSaid[hidden]{display:none}
 @media(orientation:portrait){#clipSaid{left:50%;top:calc(46dvh - 2px);transform:translate(-50%,-100%);width:max-content;max-width:94vw;text-align:center}}
 @media(max-width:560px) and (orientation:portrait){#clipSaid{top:calc(36dvh - 46px)}}
@@ -124,3 +124,13 @@ body:has(#duel[data-screen=home],#duel[data-screen=empty],#duel[data-screen=fact
 
 /* The battle page sits behind the game: it must never make the document taller than the screen. */
 body>main{height:100dvh;min-height:0;overflow:hidden;box-sizing:border-box}
+
+/* The lesson: the coach's words stand where the narrator's do, and the next button glows */
+#coach2{z-index:13;display:grid;gap:8px;justify-items:start;border:3px solid #ffd65e;background:#08182df2;pointer-events:auto}#coach2[hidden]{display:none}body:has(#coach2:not([hidden])) #clipSaid{display:none}
+.camera:not(.stageLive) #coach2{display:none}#coach2 small{font-size:16px;color:#ffe9b0}#coach2 button{min-height:46px;padding:6px 14px;border-radius:12px;border:2px solid #4d6f97;background:#1c3a60;color:#fff;font:700 16px/1.2 -apple-system,"PingFang TC",system-ui,sans-serif}#coach2 .en{margin-left:.5em;font-weight:500;opacity:.85}#coach2 .main{background:#ffd65e;color:#1d2b3d;font-size:22px;min-height:60px}
+#battleHUD .lit{outline:5px solid #ff9d00;outline-offset:2px;animation:lit .7s ease-in-out infinite alternate}@keyframes lit{to{outline-color:#ffe27a;box-shadow:0 0 22px 6px #ffb300}}
+#duel .learn{flex:none;padding:6px 12px;font-size:18px}#duel .learn.new{border-color:#ffd65e;box-shadow:0 0 14px #ffd65e88}
+@media(orientation:portrait){#coach2{left:50%;top:calc(46dvh - 2px);transform:translate(-50%,-100%);width:max-content;max-width:94vw;justify-items:center;text-align:center}}
+@media(max-width:560px) and (orientation:portrait){#coach2{top:calc(36dvh - 46px);font-size:15px;gap:3px;padding:4px 10px}#coach2 button{min-height:44px;padding:2px 10px;font-size:14px}}
+@media(max-height:480px) and (orientation:landscape){#coach2{top:auto;bottom:6px;max-width:calc(55vw - 20px);font-size:15px;gap:3px;padding:4px 10px}#coach2 button{min-height:44px;padding:2px 10px;font-size:14px}}
+@media(max-width:560px),(max-height:480px){#duel .learn .en{display:none}#duel .learn{font-size:15px;padding:4px 8px}}

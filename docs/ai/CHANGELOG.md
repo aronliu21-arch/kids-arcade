@@ -1,5 +1,9 @@
 # Change log (newest first; one entry per change, written by whichever AI made it)
 
+## 2026-12-30 · Card Duel v0.9 (Tester) · Arcade menu v2.35 · Claude
+- New 教學 button on the card page: a lesson of about a minute for one child on one iPad, against a coach. Every step is spoken (charge, end turn, switch, a name, an attack); tapping stays as the backup after three misses or without a microphone.
+- It plays with three of the child's own cards and only reads the binder and the team.
+
 ## 2026-12-30 · Card Duel v0.8 (Tester) · Arcade menu v2.34 · Claude
 - The page behind the game is never taller than the screen (it was 356 px at 750x340).
 - The arcade's Playwright check starts the full Chromium instead of the cut-down headless one, which crashed on the speech check.

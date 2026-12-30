@@ -1,6 +1,7 @@
 # Handoff (latest chat state; a new chat told "continue <game>" reads this first)
 
-## Card Duel — games/card-duel/ — v0.8 (2026-12-30)
+## Card Duel — games/card-duel/ — v0.9 (2026-12-30)
+- v0.9 adds the spoken lesson (`lesson()` in duel.js, checked by tests/lesson.py on the Mac). Its seven coach lines are read by the device voice until recordings with the events lesson_* arrive.
 - Both fixes for the red Playwright runs are in: the page height (Mac source, rebuilt) and the full Chromium in tools/playwright/run.cjs. The chromium and webkit jobs were green on c2ddd11.
 - The folder is generated on the parent's Mac: change the Mac source and rebuild; a hand edit here is lost.
 - Next: the parent tries it on two real iPads.
