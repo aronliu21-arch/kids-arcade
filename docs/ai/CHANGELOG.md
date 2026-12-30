@@ -1,5 +1,10 @@
 # Change log (newest first; one entry per change, written by whichever AI made it)
 
+## 2026-12-30 · Card Duel v0.6 (Tester) · Arcade menu v2.32 · Claude
+- Copying the Top 100 from the Mac is one press now: Card Duel opens the store page, which hands the list over and closes itself. The Mac refreshes the lists by itself after a kid changes theirs.
+- A copied Top 100 shows when it was copied, with an update button, under the binder page. A binder saved on the tablet itself shows neither and still comes first.
+- Tested in Chrome with simulated tablets at 1180x820, 820x1180, 393x660 and 750x340: copy, a changed list, a whole battle. Not tested on real iPads.
+
 ## 2026-12-30 · Card Duel v0.5 (Tester) · Arcade menu v2.31 · Claude
 - A browser without a saved Top 100 (Safari, when the binder was saved from the Home Screen icon) can copy one from the parent's Mac on the home Wi-Fi. The copy lives in Card Duel's own storage (`card-duel-v1`); the saved binder is only read, and always comes first when there is one.
 - Ready for recorded narrator lines (`clips.js`): when the Mac has handed them over, they play instead of the device's voice, with a caption. None are in this repo, and none exist yet.

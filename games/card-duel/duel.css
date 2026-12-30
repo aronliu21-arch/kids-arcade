@@ -117,3 +117,7 @@ body:has(#duel[data-screen=home],#duel[data-screen=empty],#duel[data-screen=fact
 @media(orientation:portrait){#clipSaid{left:50%;top:calc(46dvh - 2px);transform:translate(-50%,-100%);width:max-content;max-width:94vw;text-align:center}}
 @media(max-width:560px) and (orientation:portrait){#clipSaid{top:calc(36dvh - 46px)}}
 @media(max-height:480px) and (orientation:landscape){#clipSaid{top:auto;bottom:8px;max-width:calc(55vw - 20px)}}
+#duel .copied{min-height:0;padding:5px 12px;font-size:15px;line-height:1.2;background:#0f2a4b}#duel .copied small{display:block;font-size:12px;color:#bfe0f5}
+@media(max-width:560px),(max-height:480px){#duel .copied{min-height:40px;font-size:13px;padding:3px 8px}#duel .copied small{display:none}}
+.leaf nav span,#duel .copied{white-space:nowrap}
+@media(max-height:480px){#duel[data-screen=empty] p:not(.big){display:none}#duel[data-screen=empty] .center{gap:6px}#duel[data-screen=empty] .who button{min-height:52px;padding:6px 26px}}

@@ -30,3 +30,9 @@
 - **User request:** yes to a button that copies the Top 100 from the MacBook
 - **Tested:** empty browsers copying a list and then playing a whole battle, three sizes; a real saved binder stays first and unchanged
 - **Not tested:** real iPads, Safari itself
+
+## Later the same day: v0.5 -> v0.6, menu v2.31 -> v2.32
+- **User request:** make the copied Top 100 update by itself when a kid changes it
+- **Tested:** made-up changes on the Mac side, then one press on a simulated tablet, four sizes
+- **Not tested:** real iPads, Safari itself
+- **Trap:** a web page from https cannot fetch from the Mac's http address, so the press cannot be avoided
