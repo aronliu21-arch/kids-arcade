@@ -3,6 +3,8 @@
 ## Active work (claim a game before you start; remove your line when you push)
 Format: `YYYY-MM-DD | AI | game folder | what | expected done`
 
+2026-12-29 | ChatGPT | games/card-pack/ | Offline binder battle deck bridge | 2026-12-29
+
 
 If a game is claimed by another AI today, do something else or ask the user. Two AIs editing the same game at the same time is the main cause of lost work.
 
