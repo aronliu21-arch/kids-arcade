@@ -99,3 +99,15 @@ body:has(#duel[data-screen=home],#duel[data-screen=empty],#duel[data-screen=fact
 #talk .dots{display:flex;gap:9px}#talk .dots i{width:14px;height:14px;border-radius:50%;background:#6ff0a8}#talk .dots i.x{background:#56697f}
 @media(max-height:480px){#talk.ask{padding:8px 14px;gap:3px}#talk em{font-size:14px}#talk b{font-size:32px}.camera.stageLive #talkChip:not([hidden]){left:78vw;top:52px;min-height:36px;font-size:13px;padding:3px 10px}}
 @media(max-width:560px) and (orientation:portrait){.camera.stageLive #talkChip:not([hidden]){top:calc(36dvh - 40px);min-height:36px;font-size:14px;padding:4px 12px}}
+
+/* the watching screen: no controls of the battle, everything large enough for a TV across the room */
+#watchBar,#watchSaid{display:none}
+.watching .camera.stageLive #watchBar{display:flex;gap:10px;position:absolute;z-index:12;top:10px;left:50%;transform:translateX(-50%)}
+#watchBar button{min-height:44px;padding:6px 14px;border-radius:12px;border:2px solid #45607f;background:#08182ddd;color:#fff;font:700 16px/1.2 system-ui,"PingFang TC";white-space:nowrap}
+.watching .camera.stageLive #stageMusic{display:none}.watching .camera.stageLive #stageExit{left:50%;right:auto;top:66px;transform:translateX(-50%);min-height:36px;padding:3px 14px;opacity:.75}
+.watching .camera.stageLive #watchSaid{display:block;position:absolute;z-index:11;left:0;right:0;bottom:0;margin:0;padding:1.2vh 3vw 1.6vh;background:linear-gradient(transparent,#030d1cf0 22%);color:#fff;text-align:center;font:800 clamp(24px,4.4vh,60px)/1.3 -apple-system,"PingFang TC",system-ui,sans-serif;min-height:1.3em}
+.watching .camera.stageLive #battleHUD:not([hidden]){pointer-events:none;width:calc(44vw/var(--ui,1))!important;bottom:calc(8.6vh + 8px)!important}.watching #battleHUD [data-act=again]{display:none}
+.watch .cpTitle{justify-content:center;text-align:center}.watch .cpTitle b{font-size:clamp(20px,3.4vh,44px)}.watch .two{display:grid;grid-template-columns:1fr 1fr;gap:1vw}.watch .two>div{border-radius:12px;padding:.8vh .6vw;border:3px solid transparent}.watch .two .now{border-color:#2fae74;background:#e2f7ea}
+.watch h3{margin:0 0 .5vh;font-size:clamp(17px,2.6vh,34px)}.watch .two li{flex-wrap:wrap;gap:0 8px;padding:.5vh .5vw!important;font-size:clamp(14px,2vh,26px)}.watch li b{font-size:1.05em}.watch li i{font-style:normal;color:#b7791f;letter-spacing:.05em}
+.watching .side{zoom:1.35}@media(min-height:1000px){.watching .side{zoom:1.9}.watching .camera.stageLive #watchBar{zoom:1.25}.watching .camera.stageLive #stageExit{top:76px}}
+.watching #watchSaid.long{font-size:clamp(18px,3vh,42px)!important}.watching.won #battleHUD{visibility:hidden}

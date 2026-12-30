@@ -11,12 +11,13 @@ const query=new URLSearchParams(location.search);
 const zh=(t,en)=>'<span class="zh">'+t+'</span>'+(en?'<span class="en">'+en+'</span>':'');
 const recall=k=>{try{return JSON.parse(localStorage.getItem('card-duel:'+k))}catch{return null}},keep=(k,v)=>{try{localStorage.setItem('card-duel:'+k,JSON.stringify(v))}catch{}};
 let screen='',kid='',binder=null,facts=new Map(),page=0,look=null,team=[],urls=new Map(),note='',step=0,mode='family';
-let side=-1,mine=null,theirs=null,ready=false,game=null;   // game: {id,n,acts,queue,sums}
+let watching=false,side=-1,mine=null,theirs=null,ready=false,game=null;   // game: {id,n,acts,queue,sums}
 
 /* ---------- pictures ---------- */
 const url=(key,blob)=>{if(!urls.has(key))urls.set(key,URL.createObjectURL(blob));return urls.get(key)};
 const cuts=new Map(),blank='data:image/gif;base64,R0lGODlhAQABAAAAACwAAAAAAQABAAA=';
-window.cutoutURL=k=>cuts.get(k)||blank;
+// A character that has not arrived is shown as its card, never as an empty (black) picture.
+window.cutoutURL=k=>cuts.get(k)||[mine,theirs].flatMap(d=>d?.cards||[]).find(c=>c.key===k)?.photo||blank;
 const toData=b=>new Promise((ok,no)=>{const r=new FileReader();r.onload=()=>ok(r.result);r.onerror=()=>no(r.error);r.readAsDataURL(b)});
 const toBlob=async d=>{const [head,body]=d.split(','),type=head.match(/^data:(image\/(?:webp|png));base64$/)?.[1];if(!type)throw Error('picture');return new Blob([Uint8Array.from(atob(body),c=>c.charCodeAt(0))],{type})};
 async function small(blob){const im=new Image(),u=URL.createObjectURL(blob);try{im.src=u;await im.decode();const c=document.createElement('canvas');c.width=300;c.height=Math.round(300*im.naturalHeight/im.naturalWidth);c.getContext('2d').drawImage(im,0,0,c.width,c.height);return c.toDataURL('image/jpeg',.8)}finally{URL.revokeObjectURL(u)}}
@@ -24,13 +25,16 @@ async function small(blob){const im=new Image(),u=URL.createObjectURL(blob);try{
 /* ---------- screens ---------- */
 const go=(name,t='')=>{screen=name;note=t;draw()};
 const top=(back,title,right='')=>'<header><button class="back" data-d="'+back+'" aria-label="返回 Back">◀</button><h1>'+title+'</h1>'+right+'</header>';
+const SEE='<button data-d="watch">👀 '+zh('觀戰','Watch')+'</button>';
+const keypad=()=>'<div class="code" aria-label="房間號碼">'+[0,1,2,3].map(i=>'<b>'+(digits[i]||'·')+'</b>').join('')+'</div><div class="keys">'+[1,2,3,4,5,6,7,8,9,'⌫',0].map(n=>'<button data-key="'+n+'">'+n+'</button>').join('')+'</div>';
 const PLAN={
- home:()=>top('arcade',zh('卡牌對戰','Card Duel'))+'<div class="center"><p class="big">'+zh('你是誰？','Who is playing?')+'</p><div class="who">'+kidsHere.map(k=>'<button data-kid="'+k+'">'+esc(NAMES[k]||k)+'</button>').join('')+'</div></div>',
- empty:()=>top('arcade',zh('卡牌對戰','Card Duel'))+'<div class="center"><p class="big">'+zh('這台平板還沒有儲存最愛100','No Top 100 is saved on this tablet yet')+'</p><p>'+zh('請先開 MacBook，到卡包商店同步卡冊，再回來。','With the MacBook on, open the card store and save your binder first.')+'</p><button class="main" data-d="reload">'+zh('再看一次','Check again')+'</button></div>',
- facts:()=>top('kids',zh('戰鬥資料','Battle data'))+'<div class="center"><p class="big">'+zh('還需要卡片的招式資料','The cards need their battle numbers')+'</p><p>'+zh('請把 MacBook 打開，連同一個 Wi-Fi，按下面的按鈕。只要做一次，有新卡再做。','Turn the MacBook on, same Wi-Fi, then press the button. Once now, and again after new cards.')+'</p><a class="main" href="'+Store.MAC+'/?battle=1">'+zh('從 MacBook 取得','Get from the MacBook')+'</a></div>',
+ home:()=>top('arcade',zh('卡牌對戰','Card Duel'),SEE)+'<div class="center"><p class="big">'+zh('你是誰？','Who is playing?')+'</p><div class="who">'+kidsHere.map(k=>'<button data-kid="'+k+'">'+esc(NAMES[k]||k)+'</button>').join('')+'</div></div>',
+ empty:()=>top('arcade',zh('卡牌對戰','Card Duel'),SEE)+'<div class="center"><p class="big">'+zh('這台平板還沒有儲存最愛100','No Top 100 is saved on this tablet yet')+'</p><p>'+zh('卡冊存在平常開遊戲的地方。請從平常的圖示打開，或請爸爸幫忙。','Your binder is saved where you usually open the arcade. Open it from the usual icon, or ask Dad for help.')+'</p><button class="main" data-d="reload">'+zh('再看一次','Check again')+'</button></div>',
+ facts:()=>top('kids',zh('戰鬥資料','Battle data'),SEE)+'<div class="center"><p class="big">'+zh('還需要卡片的招式資料','The cards need their battle numbers')+'</p><p>'+zh('請把 MacBook 打開，連同一個 Wi-Fi，按下面的按鈕。只要做一次，有新卡再做。','Turn the MacBook on, same Wi-Fi, then press the button. Once now, and again after new cards.')+'</p><a class="main" href="'+Store.MAC+'/?battle=1">'+zh('從 MacBook 取得','Get from the MacBook')+'</a></div>',
  receive:()=>top('arcade',zh('接收戰鬥資料','Receiving battle data'))+'<div class="center"><p class="big" id="recv">'+zh('接收中…','Receiving…')+'</p></div>',
  pick:pickScreen,
- link:()=>top('pick',zh('找對手','Find the other player'))+'<div class="center linkup"><section><h2>'+zh('開房間','Make a room')+'</h2><div class="modes">'+Object.entries(Rules.MODES).map(([k,m])=>'<button data-m="'+k+'" aria-pressed="'+(k===mode)+'"><b>'+m.label+'</b><small>'+m.note+'</small></button>').join('')+'</div><button class="main" data-d="host">'+zh('開房間','Make a room')+'</button></section><section><h2>'+zh('加入房間','Join a room')+'</h2><div class="code" aria-label="房間號碼">'+[0,1,2,3].map(i=>'<b>'+(digits[i]||'·')+'</b>').join('')+'</div><div class="keys">'+[1,2,3,4,5,6,7,8,9,'⌫',0].map(n=>'<button data-key="'+n+'">'+n+'</button>').join('')+'</div></section></div>'+say2(),
+ watch:()=>top('unwatch',zh('觀戰','Watch a battle'))+'<div class="center linkup"><section><h2>'+zh('房間號碼','Room number')+'</h2>'+keypad()+'</section></div>'+say2(),
+ link:()=>top('pick',zh('找對手','Find the other player'),SEE)+'<div class="center linkup"><section><h2>'+zh('開房間','Make a room')+'</h2><div class="modes">'+Object.entries(Rules.MODES).map(([k,m])=>'<button data-m="'+k+'" aria-pressed="'+(k===mode)+'"><b>'+m.label+'</b><small>'+m.note+'</small></button>').join('')+'</div><button class="main" data-d="host">'+zh('開房間','Make a room')+'</button></section><section><h2>'+zh('加入房間','Join a room')+'</h2>'+keypad()+'</section></div>'+say2(),
  room:()=>top('unlink',zh('房間','Room'))+'<div class="center"><p class="big">'+zh('告訴對手這個號碼','Tell the other player this number')+'</p><div class="code huge">'+(CBNet.code?[...CBNet.code].map(c=>'<b>'+c+'</b>').join(''):'<b>…</b>')+'</div><p>'+zh('等對手加入…','Waiting…')+'</p></div>'+say2(),
  meet:()=>top('unlink',zh('準備對戰','Getting ready'))+'<div class="center"><div class="versus">'+[side?theirs:mine,side?mine:theirs].map(d=>'<div><b>'+esc(d?.name||'？')+'</b><div class="five">'+(d?d.cards.map(c=>'<img src="'+esc(c.photo)+'" alt="'+esc(c.name)+'">').join(''):'<i>…</i>')+'</div></div>').join('<strong>VS</strong>')+'</div><p class="big">'+zh('交換卡片中…','Swapping cards…')+'</p></div>'+say2()
 };
@@ -61,18 +65,19 @@ const ACT={
  stay(){wait.hidden=true;if(!CBNet.live)CBNet.back(CBNet.code,side===0)},quit(){Wire.send({t:'quit'});setTimeout(()=>{leave();home()},250)}
 };
 function home(){wait.hidden=true;game=null;mine=theirs=null;ready=false;s=fresh();document.querySelector('.camera').classList.remove('stageLive');render();go('pick')}
-function leave(){CBNet.leave();Wire.forget();mine=theirs=null;ready=false;keep('game',null)}
+function leave(){if(watchers||CBWatch.isHost){tellWatchers({t:'quit'});setTimeout(()=>{if(!game||watching)CBWatch.leave()},400);watchers=false}CBNet.leave();Wire.forget();mine=theirs=null;ready=false;keep('game',null)}
 document.addEventListener('click',e=>{
  const b=e.target.closest('#duel button,#duelWait button');if(!b)return;const d=b.dataset;e.stopPropagation();
  if(d.d)ACT[d.d]();
  else if(d.kid)enter(d.kid);
  else if(d.look){look=d.look;draw()}
  else if(d.m){mode=d.m;draw()}
- else if(d.key){if(d.key==='⌫')digits=digits.slice(0,-1);else if(digits.length<4)digits+=d.key;note='';draw();if(digits.length===4){side=1;meet();CBNet.join(digits);go('meet','找房間 '+digits+'…')}}
+ else if(d.key){if(d.key==='⌫')digits=digits.slice(0,-1);else if(digits.length<4)digits+=d.key;note='';draw();if(digits.length===4){if(screen==='watch')return look3();side=1;meet();CBNet.join(digits);go('meet','找房間 '+digits+'…')}}
 },true);
 
 /* ---------- start ---------- */
 async function boot(){
+ if(query.get('watch')){digits=/^\d{4}$/.test(query.get('watch'))?query.get('watch'):'';go('watch');if(digits)look3();return}
  const nonce=query.get('sync');
  if(nonce){go('receive');try{const n=await Store.receive(nonce,t=>{$('recv').textContent=t});$('recv').textContent='✓ 完成！收到 '+n+' 張卡的資料。Done!'}catch(e){$('recv').textContent=e.message}return}
  try{kidsHere=(await Store.kids()).filter(k=>NAMES[k])}catch(e){kidsHere=[];note=e.message}
@@ -111,7 +116,7 @@ async function wanted(d){ // cutouts of the other team that this tablet does not
 }
 let lacking=0,theyReady=false,theirRules=0;
 function maybeStart(){
- if(!mine||!theirs||lacking||game||pendingCopy)return;if(!ready){ready=true;Wire.send({t:'ready'})}
+ if(watching||!mine||!theirs||lacking||game||pendingCopy)return;if(!ready){ready=true;Wire.send({t:'ready'})}
  if(side===0&&theyReady){const m={t:'start',id:Math.random().toString(36).slice(2,10),mode,first:Math.random()<.5?0:1,field:Math.floor(Math.random()*Fields.FIELDS.length)};if(theirRules!==hash(JSON.stringify(CardRules)))m.rules=CardRules;Wire.send(m);start(m)}
 }
 function build(d,i,m){const cs=d.cards.map((c,n)=>({id:m.id+'-'+i+'-'+n,name:c.name,damage:0,energy:[],status:[],...Rules.build(c.stats,m.mode),photo:c.photo,binderKey:c.key,...(c.cut?{cutout:true,facing:c.cut.facing==='left'?-1:1}:{})}));
@@ -125,15 +130,16 @@ function start(m){
  const next=fresh();Object.assign(next,{mode:Rules.MODES[m.mode]?m.mode:'family',setup:6,first:m.first,turn:m.first});next.players=both().map((d,i)=>build(d,i,m));s=next;
  update('對戰開始！'+s.players.map(p=>p.name+' 派出 '+p.active.name+'！').join('')+s.players[s.turn].name+' 先攻。第一回合先充能，再結束回合。');saveGame();
  // Two tablets playing the same music a moment apart sound bad: only the one that made the room starts with music.
+ if(!watching)showWatchers();
  if(side===1&&!recall('music')){keep('music',1);if($('stageMusic').getAttribute('aria-pressed')==='true')$('stageMusic').click()}
 }
-const saveGame=()=>keep('game',{kid,side,code:CBNet.code,at:Date.now()});
+const saveGame=()=>watching||keep('game',{kid,side,code:CBNet.code,at:Date.now()});
 
 /* ---------- the shared battle ---------- */
 let dice=0,talker=0;
 window.Dice=()=>{dice=dice+0x6D2B79F5|0;let t=Math.imul(dice^dice>>>15,1|dice);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296};
 // Both tablets lie in one room, so only the one whose player is acting talks.
-window.Quiet=()=>!!game&&talker!==side;
+window.Quiet=()=>watching||!!game&&talker!==side;
 const KINDS={act:['attach','end'],move:1,swap:1,ability:1,promote:1,ask:1};
 /* whose press the game is waiting for: 0, 1, or -1 for nobody */
 function actor(){if(!game||s.winner)return -1;const a=window.Asking();if(a)return a.coins?-1:a.side;const gone=s.players.findIndex(p=>!p.active);return gone>=0?gone:s.turn}
@@ -157,6 +163,8 @@ const theirsDone=()=>!game.by||game.by-1===side||game.heard>=game.n||Date.now()-
 const canSay=()=>!!game&&!document.hidden&&wait.hidden&&CBNet.live&&actor()===side&&idle()&&!game.queue.length&&(!pending||!!window.Asking())&&!!document.querySelector('#battleHUD button');
 document.addEventListener('click',e=>{
  if(!game||replay)return;const b=e.target.closest('button');if(!b||b.closest('#duel,#duelWait'))return;
+ if(watching&&b.id==='stageExit'){stopIt(e);return unwatch()}
+ if(watching&&!['stageMusic','skipCinema'].includes(b.id)){if(b.closest('#battleHUD'))stopIt(e);return}
  if(b.id==='stageExit'){stopIt(e);wait.innerHTML='<div><p class="big">'+zh('離開這場對戰？','Leave this battle?')+'</p><button data-d="hideWait">'+zh('繼續玩','Keep playing')+'</button><button class="main drop" data-d="quit">'+zh('離開','Leave')+'</button></div>';wait.hidden=false;return}
  if(b.dataset.act==='again'){stopIt(e);Wire.send({t:'again'});again();return}
  const k=kindOf(b.dataset),view=['bench','back'].includes(b.dataset.act);if(!k&&!view)return;
@@ -171,7 +179,7 @@ Talk.start({ready:canSay,options:sayable,talking:()=>talking()||!theirsDone(),
  say(o){const was=talker;talker=side;window.refereeSpeak(o.kind==='ability'?'要用特性，請說：特性！':'請說：'+o.say[0]+'！');talker=was}});
 ACT.hideWait=()=>{wait.hidden=true};
 const stopIt=e=>{e.preventDefault();e.stopImmediatePropagation()};
-function take(a){if(a.n!==game.acts.length)return;game.acts.push(a);game.queue.push(a);pump()}
+function take(a){if(a.n!==game.acts.length)return;game.acts.push(a);game.queue.push(a);tellWatchers({t:'act',a});pump()}
 /* Play the next action once the last one, with its animation, is over. */
 function pump(){
  if(!game||!game.queue.length||document.hidden)return;const a=game.queue[0];
@@ -182,43 +190,45 @@ function pump(){
 }
 // Two sides can only disagree on whose move it is if they drifted apart; ask for the other's copy.
 let since=0,pending=false;
-function stuck(){if(!idle())return since=0;since||=Date.now();if(Date.now()-since>4000){since=0;if(side===0)give();else Wire.send({t:'where',id:game.id,n:-1})}}
+function stuck(){if(!idle())return since=0;since||=Date.now();if(Date.now()-since>4000){since=0;if(watching)return askAgain();if(side===0)give();else Wire.send({t:'where',id:game.id,n:-1})}}
 const plain=(k,v)=>['photo','log','said'].includes(k)?undefined:v;
 const print=()=>hash(JSON.stringify(s,plain));
 /* The action is completely over: remember the fingerprint and tell the other tablet. */
-function settle(){if(!pending||!idle()||window.Asking())return;pending=false;game.over=Date.now();const h=print();game.sums.set(game.n,h);game.still={n:game.n,s:JSON.stringify(s,plain)};Wire.send({t:'sum',id:game.id,n:game.n,h});check(game.n)}
-function check(n){const a=game.sums.get(n),b=game.other?.get(n);if(a===undefined||b===undefined)return;if(a!==b){console.warn('duel: copies differ after action',n);if(side===0)give()}}
+function settle(){if(!pending||!idle()||window.Asking())return;pending=false;game.over=Date.now();const h=print();game.sums.set(game.n,h);game.still={n:game.n,s:JSON.stringify(s,plain)};if(!watching)Wire.send({t:'sum',id:game.id,n:game.n,h});tellWatchers({t:'sum',id:game.id,n:game.n,h});check(game.n)}
+function check(n){const a=game.sums.get(n),b=game.other?.get(n);if(a===undefined||b===undefined)return;if(a!==b){console.warn('duel: copies differ after action',n);if(watching)askAgain();else if(side===0)give()}}
 function give(){settle();const st=game.still||{n:0,s:null};Wire.send({t:'copy',meta:game.meta,n:st.n,s:st.s,acts:game.acts})}
 function accept(m){ // the other tablet's copy of the battle, and the actions since then
  const kept=JSON.parse(m.s||'null'),photo=new Map(both().flatMap((d,i)=>d.cards.map((c,n)=>[m.meta.id+'-'+i+'-'+n,c.photo])));
  start(m.meta);if(kept){kept.log=[];kept.said='';for(const p of kept.players)for(const c of [p.active,...p.bench])if(c)c.photo=photo.get(c.id);s=kept;talker=s.turn;$('skipCinema').click();render()}
  game.acts=m.acts.slice(0,m.n);game.n=m.n;game.still={n:m.n,s:m.s};for(const a of m.acts.slice(m.n))take(a)
 }
-function again(){if(!game||!s.winner)return;game=null;keep('game',null);theyReady=false;ready=false;home2()}
+function again(){if(!game||!s.winner)return;tellWatchers({t:'again'});game=null;keep('game',null);theyReady=false;ready=false;home2()}
 function home2(){s=fresh();document.querySelector('.camera').classList.remove('stageLive');mine=theirs=null;render();go('pick','')}
 /* Each child's name and knockouts over their own Pokémon; whose turn it is glows. */
 const board=[0,1].map(i=>{const e=document.createElement('div');e.className='side side'+i;document.querySelector('.camera').append(e);return e});
 function score(){const live=!!game&&s.setup>=6,who=live?actor():-1;board.forEach((e,i)=>{const p=s.players[i],ko=p?Math.min(3,6-p.prizes):0,k=live&&p?[p.name,ko,who===i].join('|'):'';if(e.dataset.k===k)return;e.dataset.k=k;e.hidden=!k;if(!k)return;
- e.classList.toggle('now',who===i);e.innerHTML='<b>'+esc(p.name)+'</b><span class="ko" role="img" aria-label="擊倒 '+ko+' / 3"><small>擊倒</small>'+[0,1,2].map(n=>'<i class="'+(n<ko?'on':'')+'">★</i>').join('')+'</span>'+(who===i?'<em>'+(i===side?'換你了！':'出招中')+'</em>':'')})}
+ e.classList.toggle('now',who===i);e.innerHTML='<b>'+esc(p.name)+'</b><span class="ko" role="img" aria-label="擊倒 '+ko+' / 3"><small>擊倒</small>'+[0,1,2].map(n=>'<i class="'+(n<ko?'on':'')+'">★</i>').join('')+'</span>'+(who===i?'<em>'+(i===side&&!watching?'換你了！':'出招中')+'</em>':'')})}
 /* The panel is drawn as large as fits, so a six-year-old can read it, and a long card never needs scrolling for the buttons. */
-function fit(){const hud=$('battleHUD'),panel=hud.querySelector('.cardPanel');if(!panel||panel.dataset.fit===innerWidth+'x'+innerHeight||!hud.clientHeight)return;let z=panel.style.zoom=Math.min(innerWidth,innerHeight)<560?1.1:innerHeight>innerWidth?1.6:panel.matches('.waiting')?1:1.35;while(z>.62&&hud.scrollHeight>hud.clientHeight+1)panel.style.zoom=z=Math.round((z-.04)*100)/100;panel.dataset.fit=innerWidth+'x'+innerHeight}
+function fit(){if(watching)return;const hud=$('battleHUD'),panel=hud.querySelector('.cardPanel');if(!panel||panel.dataset.fit===innerWidth+'x'+innerHeight||!hud.clientHeight)return;let z=panel.style.zoom=Math.min(innerWidth,innerHeight)<560?1.1:innerHeight>innerWidth?1.6:panel.matches('.waiting')?1:1.35;while(z>.62&&hud.scrollHeight>hud.clientHeight+1)panel.style.zoom=z=Math.round((z-.04)*100)/100;panel.dataset.fit=innerWidth+'x'+innerHeight}
 setInterval(()=>{if(pendingCopy&&mine&&theirs&&!lacking&&!CardArena.isBusy()){const c=pendingCopy;pendingCopy=null;accept(c)}score();if(!game)return;pump();settle();fit();
- if(talker===side&&idle()&&!pending&&game.said!==game.n){if(talking())game.calm=0;else if((game.calm=(game.calm||0)+1)>3){game.said=game.n;Wire.send({t:'said',n:game.n})}}
+ if(!watching&&talker===side&&idle()&&!pending&&game.said!==game.n){if(talking())game.calm=0;else if((game.calm=(game.calm||0)+1)>3){game.said=game.n;Wire.send({t:'said',n:game.n})}}
+ if(watching)return watchTick();
  const off=!CBNet.live;if(off&&wait.hidden){wait.innerHTML='<div><p class="big">'+zh('正在重新連線…','Reconnecting…')+'</p><p>'+zh('請把兩台平板都打開，靠近 Wi-Fi。','Keep both tablets awake and on Wi-Fi.')+'</p>'+(gaveUp?'<button class="main" data-d="retry">'+zh('再試一次','Try again')+'</button>':'')+'<button data-d="quit">'+zh('離開','Leave')+'</button></div>';wait.hidden=false;wait.dataset.off='1'}
  else if(!off&&wait.dataset.off){wait.hidden=true;delete wait.dataset.off}
 },120);
 let gaveUp=false,pendingCopy=null;
 ACT.retry=()=>{gaveUp=false;wait.hidden=true;CBNet.back(CBNet.code,side===0)};
 document.addEventListener('visibilitychange',()=>{if(!document.hidden&&game&&!CBNet.live&&gaveUp)ACT.retry()});
+document.addEventListener('keydown',e=>{if(watching&&e.key==='Escape')e.stopImmediatePropagation();if(!['watch','link'].includes(screen)||!wait.hidden)return;const k=e.key==='Backspace'?'⌫':e.key;root.querySelector('[data-key="'+CSS.escape(k)+'"]')?.click()},true);
 
 /* ---------- messages ---------- */
 Wire.on=async(kind,m)=>{
- if(kind==='room')return screen==='room'&&draw();
+ if(kind==='room'){openWatch();return screen==='room'&&draw()}
  if(kind==='waiting'||kind==='linking')return;
  if(kind==='noroom'){if(game)return gaveUp=true,wait.hidden=true;digits='';leave();return go('link','找不到這個房間，請再看一次號碼。')}
  if(kind==='net'){if(game)return gaveUp=true,wait.hidden=true;leave();return go('link',m?.off?'這台平板沒有網路。':'連不上網路，請再試一次。')}
  if(kind==='lost'){if(game){gaveUp=!m?.bye;wait.hidden=true;if(m?.bye)setTimeout(()=>game&&!CBNet.live&&CBNet.back(CBNet.code,side===0),1500);return}leave();return screen==='pick'?0:go('link','對手離線了。')}
- if(kind==='fresh'){theyReady=false;ready=false;lacking=1;if(game)Wire.send({t:'where',id:game.id,n:game.n});if(screen!=='pick'||game)await introduce();return}
+ if(kind==='fresh'){openWatch();theyReady=false;ready=false;lacking=1;if(game)Wire.send({t:'where',id:game.id,n:game.n});if(screen!=='pick'||game)await introduce();return}
  if(kind!=='msg')return;
  if(m.t==='deck'){
   if(!safe(m.d))return;theirs=m.d;theirRules=m.rules;if(screen==='pick'&&!game)return;
@@ -237,9 +247,57 @@ Wire.on=async(kind,m)=>{
  else if(m.t==='quit'){const on=!!game;leave();if(on){home();note=''}go('pick');wait.innerHTML='<div><p class="big">'+zh('對手離開了','The other player left')+'</p><button class="main" data-d="hideWait">'+zh('好','OK')+'</button></div>';wait.hidden=false}
 };
 
+/* ---------- watching ----------
+   Another screen (the MacBook, or a TV it casts to) can follow by room number. The tablet that made the room keeps a second,
+   separate line open for it, so nothing the watcher does, or does not do, can touch the battle. */
+let watchers=false;
+const tellWatchers=o=>{if(watchers&&!watching&&side===0)Watch.send(o)};
+function openWatch(){if(side===0&&!watching&&CBNet.code&&!(CBWatch.isHost&&CBWatch.code===CBNet.code))CBWatch.back(CBNet.code,true)}
+function showWatchers(){if(watching||side!==0)return;openWatch();setTimeout(()=>{if(!watchers||!mine||!theirs)return;const st=game?.still||{n:0,s:null};Watch.send({t:'watch',decks:both(),rules:CardRules,game:game&&{meta:game.meta,n:st.n,s:st.s,acts:game.acts}})})}
+Watch.on=async(kind,m)=>{
+ if(!watching){ // the tablet that is playing
+  if(kind==='fresh'){watchers=true;showWatchers()}
+  else if(kind==='lost'){watchers=false;setTimeout(()=>{if(!watching&&side===0&&CBNet.live&&!CBWatch.live)CBWatch.back(CBNet.code,true)},3000)}
+  else if(kind==='msg'&&m.t==='need'&&Array.isArray(m.keys))for(const k of m.keys.slice(0,TEAM*2)){let d=null;try{if(cuts.has(k))d=await toData(await (await fetch(cuts.get(k))).blob())}catch{}if(watchers)Watch.send({t:'cut',key:k,d})}
+  else if(kind==='msg'&&m.t==='where')showWatchers();
+  return
+ }
+ if(kind==='noroom'||kind==='lost'||kind==='net'){if(kind!=='lost'&&!game)go('see',kind==='net'?'連不上網路，再試一次…':'還沒找到房間 '+digits+'，再找一次…');return void setTimeout(()=>{if(watching&&!CBWatch.live)rejoin()},kind==='lost'?1200:2500)}
+ if(kind!=='msg')return;
+ if(m.t==='watch'){
+  if(!Array.isArray(m.decks)||m.decks.length!==2||!m.decks.every(safe)||!m.rules?.attacks)return;asked=0;
+  window.CardRules=m.rules;[mine,theirs]=m.decks;const need=[...new Set(m.decks.flatMap(d=>d.cards).filter(c=>c.cut&&!cuts.has(c.key)).map(c=>c.key))];lacking=need.length;if(lacking){Watch.send({t:'need',keys:need});clearTimeout(slowCut);slowCut=setTimeout(()=>{lacking=0},20000)}
+  if(m.game)pendingCopy=m.game;if(!game)go('see',m.game?'準備中…':'等兩位訓練家準備好…')
+ }
+ else if(m.t==='cut'){if(lacking&&[mine,theirs].some(d=>d?.cards.some(c=>c.key===m.key))){try{if(m.d)cuts.set(m.key,URL.createObjectURL(await toBlob(m.d)))}catch{}lacking=Math.max(0,lacking-1)}}
+ else if(m.t==='act'){const a=m.a;if(pendingCopy){if(a.n===pendingCopy.acts.length)pendingCopy.acts.push(a)}else if(game&&KINDS[a?.k]){if(a.n>game.acts.length||game.queue.length>5)askAgain();else take(a)}}
+ else if(m.t==='sum'){if(game?.id===m.id){(game.other||=new Map()).set(m.n,m.h);check(m.n)}}
+ else if(m.t==='again'){game=pendingCopy=null;clearStage();go('see','等下一場對戰…')}
+ else if(m.t==='quit'){game=pendingCopy=null;clearStage();go('see','對戰結束了，等下一場…')}
+};
+let slowCut=0,asked=0,muted=false;
+PLAN.see=()=>top('unwatch',zh('觀戰','Watching'))+'<div class="center"><div class="code huge">'+[...digits].map(c=>'<b>'+c+'</b>').join('')+'</div><p class="big" role="status">'+esc(note)+'</p></div>';
+const clearStage=()=>{s=fresh();document.querySelector('.camera').classList.remove('stageLive');render()};
+const rejoin=()=>{Watch.forget();CBWatch.back(digits,false)};
+function askAgain(){if(Date.now()-asked<4000)return;asked=Date.now();Watch.send({t:'where'})}
+function look3(){watching=true;side=0;document.body.classList.add('watching');meet();Watch.forget();CBWatch.join(digits);go('see','找房間 '+digits+'…')}
+function unwatch(){watching=false;side=-1;game=pendingCopy=null;mine=theirs=null;digits='';document.body.classList.remove('watching');delete wait.dataset.off;wait.hidden=true;CBWatch.leave();Watch.forget();clearStage();boot()}
+ACT.unwatch=unwatch;ACT.watch=()=>{digits='';go('watch')};
+function watchTick(){const off=!CBWatch.live,w=$('watchBar');const who=actor(),line=off?'正在重新連線…':s.winner?'🏆 '+s.winner+' 獲勝！':s.said||(who<0?'':'輪到 '+s.players[who].name);if(caption.textContent!==line){caption.textContent=line;caption.classList.toggle('long',line.length>34)}document.body.classList.toggle('won',!!s.winner);w.querySelector('[data-w=full]').hidden=!document.documentElement.requestFullscreen}
+const caption=document.createElement('p');caption.id='watchSaid';document.querySelector('.camera').append(caption);
+const bar2=document.createElement('div');bar2.id='watchBar';bar2.innerHTML='<button data-w="mute" aria-pressed="false">🔊 聲音：開</button><button data-w="full">⛶ 全螢幕</button>';document.querySelector('.camera').append(bar2);
+const sound=GameAudio.context;GameAudio.context=()=>watching&&muted?null:sound();
+bar2.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;e.stopPropagation();
+ if(b.dataset.w==='full')return document.fullscreenElement?document.exitFullscreen():document.documentElement.requestFullscreen().catch(()=>{});
+ muted=!muted;b.setAttribute('aria-pressed',muted);b.textContent=muted?'🔇 聲音：關':'🔊 聲音：開';if(($('stageMusic').getAttribute('aria-pressed')==='true')===muted)$('stageMusic').click()});
+function watchPanel(st){
+ const who=actor(),row=c=>'<li><b>'+esc(c.name)+'</b><span>HP '+remaining(c)+' / '+c.hp+(c.status.length?'・'+esc(c.status.join('・')):'')+'</span><i>'+'★'.repeat(Math.min(8,c.energy.length))+'</i></li>';
+ return '<section class="cardPanel waiting watch"><div class="cpTitle"><b>'+(who<0?'':'輪到 '+esc(st.players[who].name))+'</b></div><div class="two">'+st.players.map((p,i)=>'<div class="'+(i===who?'now':'')+'"><h3>'+esc(p.name)+'</h3><ul>'+[p.active,...p.bench].filter(Boolean).map(row).join('')+'</ul></div>').join('')+'</div></section>'
+}
+
 /* ---------- the panel while the other player acts ---------- */
 window.DuelPanel=(st,ask)=>{
- if(!game||st.winner||ask?.coins)return null;const who=actor();if(who===side||who<0)return null;
+ if(!game||st.winner||ask?.coins)return null;if(watching)return watchPanel(st);const who=actor();if(who===side||who<0)return null;
  const me=st.players[side],row=c=>c?'<li><b>'+esc(c.name)+'</b><span>HP '+remaining(c)+' / '+c.hp+'・能量 '+c.energy.length+(c.status.length?'・'+esc(c.status.join('・')):'')+'</span></li>':'';
  return '<section class="cardPanel waiting"><div class="cpTurn"><span>'+esc(st.players[who].name)+' 的回合</span><span>'+Rules.mode(st).label+'</span></div><div class="cpTitle"><b>等 '+esc(st.players[who].name)+' 出招…</b></div><p class="cpNote">你的隊伍</p><ul>'+row(me.active)+me.bench.map(row).join('')+'</ul></section>'
 };
@@ -247,6 +305,6 @@ window.DuelPanel=(st,ask)=>{
 persist=()=>{};snapshot=()=>{};
 addEventListener('beforeunload',()=>{if(game)saveGame()});
 document.body.dataset.binder='true';document.body.dataset.phase='battle';
-window.__test={sayable,why:()=>({hidden:document.hidden,wait:wait.hidden,actor:actor(),idle:idle(),pending,queue:game?.queue.length,buttons:document.querySelectorAll('#battleHUD button').length,talking:talking(),theirs:theirsDone(),by:game?.by,heard:game?.heard,n:game?.n,over:game?.over&&Date.now()-game.over,solve:__test.solve(),ear:Talk.state(),panel:document.querySelector('#battleHUD').innerText.slice(0,300)}),look:()=>s.players.map(p=>[p.prizes,p.bench.length,p.active&&{n:p.active.name,hp:p.active.hp,d:p.active.damage,e:p.active.energy.length,m:p.active.moves.map(m=>[m.name,m.damage,Rules.why(s,m)])}]),state:()=>({screen,kid,page,look,team:[...team],side,code:CBNet.code,live:CBNet.live,relay:CBNet.relay,game:game&&{id:game.id,n:game.n,acts:game.acts.length,queue:game.queue.length},actor:actor(),idle:idle(),print:game?print():0,winner:s.winner,busy:CardArena.isBusy()}),solve:()=>{const st=s;if(actor()!==side||!idle())return null;const a=window.Asking();if(a)return '[data-ask]:not([disabled])';if(st.players.some(p=>!p.active))return '[data-promote]';const p=st.players[st.turn],foe=st.players[1-st.turn].active,can=p.active.moves.map((x,i)=>[Rules.why(st,x)||game.acts.length>80&&!Rules.damage(Number(x.damage)||0,p.active,foe)?-1:Number(x.damage)||0,i]).filter(x=>x[0]>=0).sort((a,b)=>b[0]-a[0]),m=can.length?can[0][1]:-1;if(!p.attached)return '[data-act=attach]';return m>=0?'[data-move="'+m+'"]':'[data-act=end]'}};
+window.__test={sayable,watching:()=>({watching,watchers,live:CBWatch.live,lacking,copy:!!pendingCopy,said:caption.textContent}),why:()=>({hidden:document.hidden,wait:wait.hidden,actor:actor(),idle:idle(),pending,queue:game?.queue.length,buttons:document.querySelectorAll('#battleHUD button').length,talking:talking(),theirs:theirsDone(),by:game?.by,heard:game?.heard,n:game?.n,over:game?.over&&Date.now()-game.over,solve:__test.solve(),ear:Talk.state(),panel:document.querySelector('#battleHUD').innerText.slice(0,300)}),look:()=>s.players.map(p=>[p.prizes,p.bench.length,p.active&&{n:p.active.name,hp:p.active.hp,d:p.active.damage,e:p.active.energy.length,m:p.active.moves.map(m=>[m.name,m.damage,Rules.why(s,m)])}]),state:()=>({screen,kid,page,look,team:[...team],side,code:CBNet.code,live:CBNet.live,relay:CBNet.relay,game:game&&{id:game.id,n:game.n,acts:game.acts.length,queue:game.queue.length},actor:actor(),idle:idle(),print:game?print():0,winner:s.winner,busy:CardArena.isBusy()}),solve:()=>{const st=s;if(actor()!==side||!idle())return null;const a=window.Asking();if(a)return '[data-ask]:not([disabled])';if(st.players.some(p=>!p.active))return '[data-promote]';const p=st.players[st.turn],foe=st.players[1-st.turn].active,can=p.active.moves.map((x,i)=>[Rules.why(st,x)||game.acts.length>80&&!Rules.damage(Number(x.damage)||0,p.active,foe)?-1:Number(x.damage)||0,i]).filter(x=>x[0]>=0).sort((a,b)=>b[0]-a[0]),m=can.length?can[0][1]:-1;if(!p.attached)return '[data-act=attach]';return m>=0?'[data-move="'+m+'"]':'[data-act=end]'}};
 boot()
 })();

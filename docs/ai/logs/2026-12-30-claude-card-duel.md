@@ -20,3 +20,8 @@
 - **User request:** voice only; a press on the attack instructs them what to say
 - **Tested:** whole battles with a stand-in microphone at six sizes, and one without
 - **Not tested:** real voices, Safari's recognizer, real iPads
+
+## Later the same day: v0.3 -> v0.4, menu v2.29 -> v2.30
+- **User request:** the MacBook only watches the battle, on its own screen or cast to a TV
+- **Tested:** two simulated tablets and a watching screen, direct and relayed, one battle at normal speed
+- **Not tested:** real iPads, a real TV

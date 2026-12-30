@@ -1,5 +1,12 @@
 # Change log (newest first; one entry per change, written by whichever AI made it)
 
+## 2026-12-30 · Card Duel v0.4 (Tester) · Arcade menu v2.30 · Claude
+- A third screen can watch: open Card Duel, press 👀 觀戰 and type the battle's four digits (or `?watch=1234`). It shows the battle live and large with captions, has a mute and a full-screen button, and nothing on it can change the battle.
+- It can join late, leave, or reload; the battle does not notice. It uses a second, separate link (`watch.js`). It never talks or listens.
+- A tablet without a saved binder now says to open the game from the usual icon: an iPad keeps Home Screen and Safari data apart.
+- A moving character that has not arrived is shown as its card instead of a black square.
+- Tested in Chrome with two simulated tablets and one watching screen at 1920x1080: whole battles over a direct and a relayed link, one at normal speed, with reloads, a late return and a second battle. Not tested on real iPads or a real TV.
+
 ## 2026-12-30 · Card Duel v0.3 (Tester) · Arcade menu v2.29 · Claude
 - Every battle action can be said: 充能, 換人 and a name, the attack's name, 特性, 結束回合. A press shows the words large and says them; saying them does it. After three misses, or where the browser cannot listen, a press does it.
 - Only the tablet whose turn it is listens, and only after both tablets have stopped talking. Words are compared by sound (`talk.js`).
