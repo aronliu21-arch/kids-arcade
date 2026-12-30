@@ -20,7 +20,7 @@ async function play(name,delay=0,gain=.8){
 }
 async function attack(a){
  if(!a)return;await ready;if(!list)return;
- const [,kind,shape]=a.preset,type=list.types[kind]||'normal',hit=a.duration*HIT/1000-(performance.now()-a.start)/1000;
+ const [,kind,shape]=a.preset,type=list.types[kind]||'normal',hit=a.duration*HIT/1000-(performance.now()-Math.max(a.start,a.hold||0))/1000;
  if(type==='heal')return play('heal',hit);
  const release=hit-list.sounds[type+'-cast'].sync;
  play(type+'-charge',release);play(type+'-cast',hit);if(list.sounds['shape-'+shape])play('shape-'+shape,hit,.5);

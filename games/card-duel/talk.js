@@ -120,6 +120,8 @@ function tick(){
  // The music goes down while the microphone is open (music.js looks at this label).
  $('mic').textContent=rec?'停止聆聽':'語音指令';draw(true)
 }
+// The microphone closes the moment a line starts, not at the next tick.
+addEventListener('narrator',e=>{if(e.detail&&rec)hush()});
 return {start(a){api=a;document.querySelector('.camera').append(box,chip);setInterval(tick,140)},press,score,choose,syllables,
  state:()=>({on:!!rec,ask:ask&&{...ask},dead,tapFirst,given,tapping:tapping(),local})}
 })();

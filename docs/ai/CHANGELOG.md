@@ -1,5 +1,10 @@
 # Change log (newest first; one entry per change, written by whichever AI made it)
 
+## 2026-12-30 · Card Duel v0.7 (Tester) · Arcade menu v2.33 · Claude
+- Plays the family's recorded narrator lines once a tablet has copied them from the Mac (they are never in this repo). Lines never overlap, a general line is not said twice running, and the microphone stays closed while a line plays.
+- An attack waits just long enough for its hit to land as its call ends. "Your turn" is said by the tablet of the child it is for.
+- The copy button says when new voices are waiting; a tablet with real saved binders gets its own button for the voices.
+
 ## 2026-12-30 · Card Duel v0.6 (Tester) · Arcade menu v2.32 · Claude
 - Copying the Top 100 from the Mac is one press now: Card Duel opens the store page, which hands the list over and closes itself. The Mac refreshes the lists by itself after a kid changes theirs.
 - A copied Top 100 shows when it was copied, with an update button, under the binder page. A binder saved on the tablet itself shows neither and still comes first.

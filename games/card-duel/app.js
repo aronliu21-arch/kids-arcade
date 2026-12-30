@@ -47,7 +47,7 @@ pickNarrator();window.speechSynthesis?.addEventListener?.('voiceschanged',pickNa
 const dice=()=>(window.Dice||Math.random)();
 function readAloud(t){return new Promise(ok=>{if(!window.speechSynthesis)return ok();if(!narrator)pickNarrator();const u=new SpeechSynthesisUtterance(spoken(t));u.lang='zh-TW';u.rate=.95;u.pitch=.95;if(narrator)u.voice=narrator;const end=()=>{clearTimeout(late);ok()},late=setTimeout(end,3000+t.length*400);u.onend=u.onerror=end;speechSynthesis.speak(u)})}
 function hush(){window.Clips?.stop();window.speechSynthesis?.cancel()}
-function speak(t,event,card,attack){if(!voice||window.Quiet?.())return;hush();if(event?window.Clips?.event(event,card,attack,t,readAloud):window.Clips?.play(t,readAloud))return;readAloud(t)}
+function speak(t,event,card,attack){if(!voice||window.Quiet?.())return;if(event?window.Clips?.event(event,card,attack,readAloud):window.Clips?.play(t,readAloud))return;hush();readAloud(t)}
 function say(t,record=true){s.said=t;$('narration').textContent=t;if(record){s.log.unshift(t);s.log=s.log.slice(0,35)}speak(t);persist()}
 function remaining(c){return Math.max(0,c.hp-c.damage)}
 const staging=()=>s.family&&s.setup===1
@@ -158,7 +158,7 @@ async function resolveAttack(m){
  const plan=step.value,shown=plan.hit+plan.hits.reduce((n,h)=>n+(h.c===def?h.n:0),0);let result='';
  const impact=()=>{
   const lines=Effects.apply(s,plan);
-  result=plan.hit?(plan.weak?'打中弱點！':'命中！')+'造成 '+plan.hit+' 點傷害！':'';
+  result=plan.hit?(plan.weak?'打中弱點！':plan.resisted?'有抵抗！':'命中！')+'造成 '+plan.hit+' 點傷害！':'';
   result+=lines.join('');if(shown&&!plan.failed)result+=def.name+' 剩下 '+remaining(def)+' 點生命。';
   result||='招式沒有造成傷害。';$('narration').textContent=result;render()
  },finish=()=>{
@@ -180,7 +180,7 @@ async function runAbility(c,a){
  let t=Abilities.apply(s,step.value).join('')+sweep();if(a.ends)t+=turnEnd();
  update(t);s.log[0]=call+t;persist()
 }
-function animate(a,move,d,def,impact,finish,weak=false){let e=move.fx!==''&&move.fx!==undefined?effects[+move.fx]:fxFor(move.name,a.type),color=colors[e[1]]||'#fff',fx=$('fx');fx.innerHTML='';let seed=effects.findIndex(x=>x[0]===e[0])*7+[...move.name].reduce((n,c)=>n+c.codePointAt(0),0)%97+1;if(window.CardArena?.attack({a,def,move,damage:d,preset:e,seed,side:s.turn,bench:!s.players[1-s.turn].active||def!==s.players[1-s.turn].active,impact,finish,weak,knockout:def.damage+d>=def.hp,final:s.players[s.turn].prizes-def.prize<=(s.family?3:0)||!s.players[1-s.turn].bench.length})){window.CardArena.sound(e[1],seed);return}impact();finish()}
+function animate(a,move,d,def,impact,finish,weak=false){let e=move.fx!==''&&move.fx!==undefined?effects[+move.fx]:fxFor(move.name,a.type),color=colors[e[1]]||'#fff',fx=$('fx');fx.innerHTML='';let seed=effects.findIndex(x=>x[0]===e[0])*7+[...move.name].reduce((n,c)=>n+c.codePointAt(0),0)%97+1;if(window.CardArena?.attack({lead:voice&&window.Clips?.lead(a.name,move.name)||0,a,def,move,damage:d,preset:e,seed,side:s.turn,bench:!s.players[1-s.turn].active||def!==s.players[1-s.turn].active,impact,finish,weak,knockout:def.damage+d>=def.hp,final:s.players[s.turn].prizes-def.prize<=(s.family?3:0)||!s.players[1-s.turn].bench.length})){window.CardArena.sound(e[1],seed);return}impact();finish()}
 $('attackForm').onsubmit=e=>{e.preventDefault();let a=s.players[s.turn].active,opp=s.players[1-s.turn],j=+$('target').value,def=j<0?opp.active:opp.bench[j],d=calc(+$('base').value,+$('bonus').value,+$('after').value,a,def,$('ignore').checked||j>=0);let m=attackMove,cond=s.family?'無':$('condition').value;
 $('attackDialog').close();snapshot();let call=a.name+'，使用'+m.name+'！';say(call,false);
 let result='';animate(a,m,d,def,()=>{def.damage+=d;if(cond!=='無'&&j<0){if(['睡眠','麻痺','混亂'].includes(cond))def.status=def.status.filter(x=>!['睡眠','麻痺','混亂'].includes(x));if(!def.status.includes(cond))def.status.push(cond)}

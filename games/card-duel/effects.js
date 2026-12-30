@@ -71,6 +71,7 @@ function* resolve(s,m){
   if(n<=0)return 0;
   let x=Rules.damage(n,a,{...d,weak:ignore.weakness?'無':d.weak,resist:ignore.resistance?'無':d.resist});
   if(!ignore.weakness&&a.type!=='無'&&a.type===d.weak)plan.weak=true;
+  if(!ignore.resistance&&a.type!=='無'&&a.type===d.resist&&!plan.weak)plan.resisted=true;
   if(ignore.effects)return x;
   x+=(mark(s,d,'increase')?.v||0)-(mark(s,d,'reduce')?.v||0);x=Math.max(0,x);
   if(abil.wards(s,a,d)){plan.lines.push(d.name+' 的特性擋住了傷害！');return 0}
