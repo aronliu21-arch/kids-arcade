@@ -200,6 +200,7 @@
 "games/card-duel/arena-core.js",
 "games/card-duel/arena.js",
 "games/card-duel/cinematic.js",
+"games/card-duel/clips.js",
 "games/card-duel/duel.css",
 "games/card-duel/duel.js",
 "games/card-duel/effects.js",

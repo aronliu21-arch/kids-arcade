@@ -25,3 +25,8 @@
 - **User request:** the MacBook only watches the battle, on its own screen or cast to a TV
 - **Tested:** two simulated tablets and a watching screen, direct and relayed, one battle at normal speed
 - **Not tested:** real iPads, a real TV
+
+## Later the same day: v0.4 -> v0.5, menu v2.30 -> v2.31
+- **User request:** yes to a button that copies the Top 100 from the MacBook
+- **Tested:** empty browsers copying a list and then playing a whole battle, three sizes; a real saved binder stays first and unchanged
+- **Not tested:** real iPads, Safari itself

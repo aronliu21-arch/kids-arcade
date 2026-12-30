@@ -29,7 +29,7 @@ const SEE='<button data-d="watch">👀 '+zh('觀戰','Watch')+'</button>';
 const keypad=()=>'<div class="code" aria-label="房間號碼">'+[0,1,2,3].map(i=>'<b>'+(digits[i]||'·')+'</b>').join('')+'</div><div class="keys">'+[1,2,3,4,5,6,7,8,9,'⌫',0].map(n=>'<button data-key="'+n+'">'+n+'</button>').join('')+'</div>';
 const PLAN={
  home:()=>top('arcade',zh('卡牌對戰','Card Duel'),SEE)+'<div class="center"><p class="big">'+zh('你是誰？','Who is playing?')+'</p><div class="who">'+kidsHere.map(k=>'<button data-kid="'+k+'">'+esc(NAMES[k]||k)+'</button>').join('')+'</div></div>',
- empty:()=>top('arcade',zh('卡牌對戰','Card Duel'),SEE)+'<div class="center"><p class="big">'+zh('這台平板還沒有儲存最愛100','No Top 100 is saved on this tablet yet')+'</p><p>'+zh('卡冊存在平常開遊戲的地方。請從平常的圖示打開，或請爸爸幫忙。','Your binder is saved where you usually open the arcade. Open it from the usual icon, or ask Dad for help.')+'</p><button class="main" data-d="reload">'+zh('再看一次','Check again')+'</button></div>',
+ empty:()=>top('arcade',zh('卡牌對戰','Card Duel'),SEE)+'<div class="center"><p class="big">'+zh('這台平板還沒有儲存最愛100','No Top 100 is saved on this tablet yet')+'</p><p>'+zh('卡冊存在平常開遊戲的地方。請從平常的圖示打開，或在 MacBook 開著時複製一份。','Your binder is saved where you usually open the arcade. Open it from the usual icon, or copy it while the MacBook is on.')+'</p><a class="main" href="'+Store.MAC+'/?battle=1">'+zh('從 MacBook 複製最愛100','Copy the Top 100 from the MacBook')+'</a><button data-d="reload">'+zh('再看一次','Check again')+'</button></div>',
  facts:()=>top('kids',zh('戰鬥資料','Battle data'),SEE)+'<div class="center"><p class="big">'+zh('還需要卡片的招式資料','The cards need their battle numbers')+'</p><p>'+zh('請把 MacBook 打開，連同一個 Wi-Fi，按下面的按鈕。只要做一次，有新卡再做。','Turn the MacBook on, same Wi-Fi, then press the button. Once now, and again after new cards.')+'</p><a class="main" href="'+Store.MAC+'/?battle=1">'+zh('從 MacBook 取得','Get from the MacBook')+'</a></div>',
  receive:()=>top('arcade',zh('接收戰鬥資料','Receiving battle data'))+'<div class="center"><p class="big" id="recv">'+zh('接收中…','Receiving…')+'</p></div>',
  pick:pickScreen,
@@ -79,10 +79,10 @@ document.addEventListener('click',e=>{
 async function boot(){
  if(query.get('watch')){digits=/^\d{4}$/.test(query.get('watch'))?query.get('watch'):'';go('watch');if(digits)look3();return}
  const nonce=query.get('sync');
- if(nonce){go('receive');try{const n=await Store.receive(nonce,t=>{$('recv').textContent=t});$('recv').textContent='✓ 完成！收到 '+n+' 張卡的資料。Done!'}catch(e){$('recv').textContent=e.message}return}
+ if(nonce){go('receive');try{const n=await Store.receive(nonce,t=>{$('recv').textContent=t},NAMES[query.get('top')]?query.get('top'):null);$('recv').textContent='✓ 完成！收到 '+n+' 張卡的資料。Done!'}catch(e){$('recv').textContent=e.message}return}
  try{kidsHere=(await Store.kids()).filter(k=>NAMES[k])}catch(e){kidsHere=[];note=e.message}
  if(!kidsHere.length)return go('empty');
- const rules=await Store.rules();if(!rules)return go('facts');window.CardRules=rules;
+ const rules=await Store.rules();if(!rules)return go('facts');window.CardRules=rules;Clips.use(await Store.voice(),Store.clip);
  const k=(query.get('kid')||'').toLowerCase();
  if(kidsHere.includes(k))return enter(k);if(k&&k!=='tester')return go('empty');if(kidsHere.length===1)return enter(kidsHere[0]);go('home')
 }
@@ -123,7 +123,7 @@ function build(d,i,m){const cs=d.cards.map((c,n)=>({id:m.id+'-'+i+'-'+n,name:c.n
  return {...emptyPlayer(names2()[i]),active:cs[0],bench:cs.slice(1),drawn:true}}
 const both=()=>side?[theirs,mine]:[mine,theirs],names2=()=>{const [a,b]=both().map(d=>String(d.name).slice(0,18));return a===b?[a,b+'二']:[a,b]};
 function rigs(){for(const d of both())for(const c of d.cards)if(c.motion)window.Rigs[c.key]=c.motion}
-function stage(m){rigs();$('fieldMode').value='world';$('fieldPick').value='fixed';Fields.choose(m.field%Fields.FIELDS.length);screen='battle';draw();window.speechSynthesis?.cancel()}
+function stage(m){rigs();$('fieldMode').value='world';$('fieldPick').value='fixed';Fields.choose(m.field%Fields.FIELDS.length);screen='battle';draw();Clips.stop();window.speechSynthesis?.cancel()}
 function start(m){
  if(m.rules)window.CardRules=m.rules;
  game={id:m.id,meta:m,n:0,acts:[],queue:[],sums:new Map()};talker=m.first;stage(m);
@@ -157,7 +157,7 @@ function sayable(){
   else if(d.ability!==undefined)add('ability',['特性']);else if(d.ask!==undefined)add('ask',[bare(name)])
  }return out
 }
-const talking=()=>!!(window.speechSynthesis&&(speechSynthesis.speaking||speechSynthesis.pending));
+const talking=()=>Clips.on||!!(window.speechSynthesis&&(speechSynthesis.speaking||speechSynthesis.pending));
 // The other tablet may still be saying what happened; its words must not play this tablet's turn.
 const theirsDone=()=>!game.by||game.by-1===side||game.heard>=game.n||Date.now()-(game.over||0)>9000;
 const canSay=()=>!!game&&!document.hidden&&wait.hidden&&CBNet.live&&actor()===side&&idle()&&!game.queue.length&&(!pending||!!window.Asking())&&!!document.querySelector('#battleHUD button');
@@ -176,7 +176,12 @@ document.addEventListener('click',e=>{
 },true);
 Talk.start({ready:canSay,options:sayable,talking:()=>talking()||!theirsDone(),
  press(sel){const b=document.querySelector(sel);if(!b)return;spoken=true;try{b.click()}finally{spoken=false}},
- say(o){const was=talker;talker=side;window.refereeSpeak(o.kind==='ability'?'要用特性，請說：特性！':'請說：'+o.say[0]+'！');talker=was}});
+ say(o){const [event,card,attack]=({act:[{充能:'say_energy',換人:'say_switch',結束回合:'say_end_turn'}[o.say[0]]||'none'],move:['say_attack','',o.say[0]],swap:['say_card',o.say[0]],promote:['say_card',o.say[0]],ability:['say_ability']})[o.kind]||['none'];
+  tell(o.kind==='ability'?'要用特性，請說：特性！':'請說：'+o.say[0]+'！',event,card,attack)},
+ event(name){if(Clips.pick(name))tell('',name)}});
+function tell(...x){const was=talker;talker=side;window.refereeSpeak(...x);talker=was}
+const clipSaid=document.createElement('p');clipSaid.id='clipSaid';clipSaid.hidden=true;document.querySelector('.camera').append(clipSaid);
+addEventListener('narrator',e=>{clipSaid.textContent=e.detail;clipSaid.hidden=!e.detail||watching});
 ACT.hideWait=()=>{wait.hidden=true};
 const stopIt=e=>{e.preventDefault();e.stopImmediatePropagation()};
 function take(a){if(a.n!==game.acts.length)return;game.acts.push(a);game.queue.push(a);tellWatchers({t:'act',a});pump()}

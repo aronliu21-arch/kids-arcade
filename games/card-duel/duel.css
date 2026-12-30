@@ -111,3 +111,9 @@ body:has(#duel[data-screen=home],#duel[data-screen=empty],#duel[data-screen=fact
 .watch h3{margin:0 0 .5vh;font-size:clamp(17px,2.6vh,34px)}.watch .two li{flex-wrap:wrap;gap:0 8px;padding:.5vh .5vw!important;font-size:clamp(14px,2vh,26px)}.watch li b{font-size:1.05em}.watch li i{font-style:normal;color:#b7791f;letter-spacing:.05em}
 .watching .side{zoom:1.35}@media(min-height:1000px){.watching .side{zoom:1.9}.watching .camera.stageLive #watchBar{zoom:1.25}.watching .camera.stageLive #stageExit{top:76px}}
 .watching #watchSaid.long{font-size:clamp(18px,3vh,42px)!important}.watching.won #battleHUD{visibility:hidden}
+/* What the recorded narrator is saying: on the scenery, never over the panel */
+#clipSaid{position:absolute;z-index:11;left:10px;top:132px;box-sizing:border-box;max-width:calc(30vw - 24px);margin:0;padding:.4em .8em;border-radius:.7em;background:#071427d9;color:#fff;font:800 clamp(16px,2vw,28px)/1.35 -apple-system,"PingFang TC",system-ui,sans-serif;pointer-events:none}
+#clipSaid[hidden]{display:none}
+@media(orientation:portrait){#clipSaid{left:50%;top:calc(46dvh - 2px);transform:translate(-50%,-100%);width:max-content;max-width:94vw;text-align:center}}
+@media(max-width:560px) and (orientation:portrait){#clipSaid{top:calc(36dvh - 46px)}}
+@media(max-height:480px) and (orientation:landscape){#clipSaid{top:auto;bottom:8px;max-width:calc(55vw - 20px)}}

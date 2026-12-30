@@ -342,3 +342,4 @@ Append one line per request: `date | AI | game | request | outcome/version`. Dat
 - 2026-12-30 | Card Duel | Five places on top while picking; scoreboard on each side; music and exit in the middle; bigger battle words. | Built v0.2 (Tester)
 - 2026-12-30 | Card Duel | Voice only: a press on an attack tells them what to say. | Built v0.3 (Tester), tapping is the backup
 - 2026-12-30 | Card Duel | Watch the kids' battle from the MacBook, or cast it to the TV. | Built v0.4 (Tester)
+- 2026-12-30 | Card Duel | Copy the Top 100 from the MacBook so voice works in Safari. | Built v0.5 (Tester)

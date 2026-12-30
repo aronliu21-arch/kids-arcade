@@ -49,7 +49,7 @@ async function switchTo(n){
 function tick(){
  if(!ctx)return
  const scene=CardArena.scene(),n=enabled?choose():''
- const v=!enabled||document.hidden?0:(slider.value/100)*(window.speechSynthesis?.speaking||window.speechSynthesis?.pending||$('mic').textContent.includes('停止')?0.18:0.68)
+ const v=!enabled||document.hidden?0:(slider.value/100)*(window.Clips?.on||window.speechSynthesis?.speaking||window.speechSynthesis?.pending||$('mic').textContent.includes('停止')?0.18:0.68)
  if(level!==v){bus.gain.setTargetAtTime(v,ctx.currentTime,v<level?.045:.35);level=v}
  if((n!==wanted||scene==='victory'&&lastScene!==scene)&&Date.now()>retry)switchTo(n)
  lastScene=scene

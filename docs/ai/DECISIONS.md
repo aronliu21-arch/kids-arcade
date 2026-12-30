@@ -306,3 +306,4 @@ Add a dated line under the right game when the user decides something. Do not fi
 - 2026-12-30: five places on top while picking show which cards are picked and how many are empty; the scoreboard sits on each kid's own side; music and exit are in the middle.
 - 2026-12-30: every battle action is said out loud, a press shows the words to say, and tapping is the backup.
 - 2026-12-30: the MacBook is for watching only, on its own screen or cast to a TV. It never controls a battle.
+- 2026-12-30: the parent agreed to a read-only copy of each kid's Top 100 from the Mac, so that voice works in Safari.

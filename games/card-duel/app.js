@@ -45,7 +45,9 @@ let narrator=null;
 function pickNarrator(){const all=window.speechSynthesis?.getVoices()||[],tw=all.filter(v=>v.lang.replace('_','-')==='zh-TW');narrator=tw.find(v=>/premium|高級|高品質|高音質/i.test(v.name))||tw.find(v=>/enhanced|增強/i.test(v.name))||tw.find(v=>/mei-?jia|美佳/i.test(v.name))||tw[0]||all.find(v=>/^(zh|cmn)/i.test(v.lang)&&!/HK|yue|MO$/i.test(v.lang))||null}
 pickNarrator();window.speechSynthesis?.addEventListener?.('voiceschanged',pickNarrator);
 const dice=()=>(window.Dice||Math.random)();
-function speak(t){if(!voice||window.Quiet?.()||!window.speechSynthesis)return;speechSynthesis.cancel();if(!narrator)pickNarrator();const u=new SpeechSynthesisUtterance(spoken(t));u.lang='zh-TW';u.rate=.95;u.pitch=.95;if(narrator)u.voice=narrator;speechSynthesis.speak(u)}
+function readAloud(t){return new Promise(ok=>{if(!window.speechSynthesis)return ok();if(!narrator)pickNarrator();const u=new SpeechSynthesisUtterance(spoken(t));u.lang='zh-TW';u.rate=.95;u.pitch=.95;if(narrator)u.voice=narrator;const end=()=>{clearTimeout(late);ok()},late=setTimeout(end,3000+t.length*400);u.onend=u.onerror=end;speechSynthesis.speak(u)})}
+function hush(){window.Clips?.stop();window.speechSynthesis?.cancel()}
+function speak(t,event,card,attack){if(!voice||window.Quiet?.())return;hush();if(event?window.Clips?.event(event,card,attack,t,readAloud):window.Clips?.play(t,readAloud))return;readAloud(t)}
 function say(t,record=true){s.said=t;$('narration').textContent=t;if(record){s.log.unshift(t);s.log=s.log.slice(0,35)}speak(t);persist()}
 function remaining(c){return Math.max(0,c.hp-c.damage)}
 const staging=()=>s.family&&s.setup===1
@@ -195,7 +197,7 @@ if(b.id==='evolve'){if(p.turns===0)return say('第一個回合通常不能進化
 if(b.id==='retreatBtn'){if(!c||!p.bench.length)return say('需要戰鬥區與備戰寶可夢才能撤退。',false);if(c.status.some(x=>['睡眠','麻痺'].includes(x)))return say('睡眠或麻痺不能撤退。',false);if(c.energy.length<c.retreat)return say('撤退能量不足。',false);let j=prompt('請輸入備戰區位置（1 到 '+p.bench.length+'）','1');if(j===null||!p.bench[+j-1])return;snapshot();c.energy.splice(0,c.retreat);c.status=[];p.active=p.bench.splice(+j-1,1)[0];p.bench.push(c);p.retreated=true;update(p.active.name+' 換上戰鬥區！')}
 if(d.swap!==undefined){if(s.setup<6||s.winner||!c||p.retreated||c.energy.length<c.retreat||!p.bench[+d.swap]||Effects.stuck(s,c))return;snapshot();window.Sfx?.play('switch');Effects.lose(p,c,c.retreat);Effects.clear(c);const j=+d.swap,next=p.bench[j];p.bench[j]=c;p.active=next;p.retreated=true;update(c.name+'，回來休息！'+next.name+'，上場！'+sweep())}
 if(act==='end'){if(s.setup<6||s.winner||s.players.some(p=>!p.active))return;snapshot();update(p.name+' 結束回合'+turnEnd())}});
-$('next').onclick=next;$('repeat').onclick=()=>speak(s.said||(s.family?familySteps:steps)[s.setup]);$('voice').onclick=()=>{voice=!voice;$('voice').textContent='語音：'+(voice?'開':'關');if(!voice)speechSynthesis.cancel();else speak(s.said||(s.family?familySteps:steps)[s.setup])};$('undo').onclick=$('stageUndo').onclick=()=>{
+$('next').onclick=next;$('repeat').onclick=()=>speak(s.said||(s.family?familySteps:steps)[s.setup]);$('voice').onclick=()=>{voice=!voice;$('voice').textContent='語音：'+(voice?'開':'關');if(!voice)hush();else speak(s.said||(s.family?familySteps:steps)[s.setup])};$('undo').onclick=$('stageUndo').onclick=()=>{
  if(window.CardArena?.isBusy())return;
  if(!history.length||s.setup>=6&&JSON.parse(history.at(-1)).setup<6)return say('已經是第一步了，不能再復原。',false);
  s=JSON.parse(history.pop());render();say('已復原上一步。',false)};$('reset').onclick=()=>{if(confirm('確定開始新對戰？')){snapshot();endStream();document.querySelector('.camera').classList.remove('stageLive','fullFallback');s=fresh();update(welcome)}};window.refereeSpeak=speak;window.refereeState=()=>s;window.refereeCapture=capture;window.refereeSay=say;window.refereeReading=()=>reading;window.refereeEffects=()=>effects;render();if(!s.said)$('narration').textContent=welcome;

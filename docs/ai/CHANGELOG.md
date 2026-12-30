@@ -1,5 +1,10 @@
 # Change log (newest first; one entry per change, written by whichever AI made it)
 
+## 2026-12-30 · Card Duel v0.5 (Tester) · Arcade menu v2.31 · Claude
+- A browser without a saved Top 100 (Safari, when the binder was saved from the Home Screen icon) can copy one from the parent's Mac on the home Wi-Fi. The copy lives in Card Duel's own storage (`card-duel-v1`); the saved binder is only read, and always comes first when there is one.
+- Ready for recorded narrator lines (`clips.js`): when the Mac has handed them over, they play instead of the device's voice, with a caption. None are in this repo, and none exist yet.
+- Tested in Chrome with simulated tablets at 1180x820, 820x1180 and 393x660: copy, then a whole battle. Not tested on real iPads.
+
 ## 2026-12-30 · Card Duel v0.4 (Tester) · Arcade menu v2.30 · Claude
 - A third screen can watch: open Card Duel, press 👀 觀戰 and type the battle's four digits (or `?watch=1234`). It shows the battle live and large with captions, has a mute and a full-screen button, and nothing on it can change the battle.
 - It can join late, leave, or reload; the battle does not notice. It uses a second, separate link (`watch.js`). It never talks or listens.
