@@ -142,7 +142,8 @@ async function run() {
   target=(process.env.INPUT_GAME||req.game||'').trim().replace(/\/$/,'');
   assert(/^games\/(?:lab\/)?[a-z0-9][a-z0-9-]*$/.test(target),'Invalid game folder');
   assert(fs.existsSync(path.join(target,'index.html')),'Game index.html not found');
-  const browser=await playwright[engine].launch({headless:true});
+  // The full browser: Playwright's cut-down headless Chromium crashes on SpeechRecognition.available().
+  const browser=await playwright[engine].launch({headless:true,...(engine==='chromium'?{channel:'chromium'}:{})});
   try {
     for(const d of sizes) {
       const ctx=await browser.newContext({viewport:{width:d.width,height:d.height},hasTouch:d.touch,isMobile:d.touch,deviceScaleFactor:1,serviceWorkers:'block',locale:'zh-TW'});

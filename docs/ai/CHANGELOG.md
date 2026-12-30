@@ -1,5 +1,9 @@
 # Change log (newest first; one entry per change, written by whichever AI made it)
 
+## 2026-12-30 · Card Duel v0.8 (Tester) · Arcade menu v2.34 · Claude
+- The page behind the game is never taller than the screen (it was 356 px at 750x340).
+- The arcade's Playwright check starts the full Chromium instead of the cut-down headless one, which crashed on the speech check.
+
 ## 2026-12-30 · Card Duel v0.7 (Tester) · Arcade menu v2.33 · Claude
 - Plays the family's recorded narrator lines once a tablet has copied them from the Mac (they are never in this repo). Lines never overlap, a general line is not said twice running, and the microphone stays closed while a line plays.
 - An attack waits just long enough for its hit to land as its call ends. "Your turn" is said by the tablet of the child it is for.

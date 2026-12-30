@@ -343,5 +343,6 @@ Append one line per request: `date | AI | game | request | outcome/version`. Dat
 - 2026-12-30 | Card Duel | Voice only: a press on an attack tells them what to say. | Built v0.3 (Tester), tapping is the backup
 - 2026-12-30 | Card Duel | Watch the kids' battle from the MacBook, or cast it to the TV. | Built v0.4 (Tester)
 - 2026-12-30 | Card Duel | Copy the Top 100 from the MacBook so voice works in Safari. | Built v0.5 (Tester)
+- 2026-12-30 | Card Duel | Do both fixes in HANDOFF.md and get both GitHub tests green. | Built v0.8 (Tester)
 - 2026-12-30 | Card Duel | Use the recorded narrator folder: match lines to events, vary them, time attack calls to the animation, no overlaps. | Built v0.7 (Tester)
 - 2026-12-30 | Card Duel | Refresh the copied Top 100 by itself when a kid changes it. | Built v0.6 (Tester); the Mac side is automatic, the iPad needs one press

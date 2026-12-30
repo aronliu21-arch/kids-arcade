@@ -121,3 +121,6 @@ body:has(#duel[data-screen=home],#duel[data-screen=empty],#duel[data-screen=fact
 @media(max-width:560px),(max-height:480px){#duel .copied{min-height:40px;font-size:13px;padding:3px 8px}#duel .copied small{display:none}}
 .leaf nav span,#duel .copied{white-space:nowrap}
 @media(max-height:480px){#duel[data-screen=empty] p:not(.big){display:none}#duel[data-screen=empty] .center{gap:6px}#duel[data-screen=empty] .who button{min-height:52px;padding:6px 26px}}
+
+/* The battle page sits behind the game: it must never make the document taller than the screen. */
+body>main{height:100dvh;min-height:0;overflow:hidden;box-sizing:border-box}
