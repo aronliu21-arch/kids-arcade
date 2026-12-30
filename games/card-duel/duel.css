@@ -1,6 +1,6 @@
 /* Tablet against tablet: choosing a team, joining, and the battle on an iPad. Nothing scrolls. */
 html,body{overflow:hidden;overscroll-behavior:none;height:100%;background:#0b1730}
-body>header,main>aside,.stage>:not(.camera),.coach,.cameraControls,#stageUndo,#stageVoice,#score small{display:none!important}
+body>header,main>aside,.stage>:not(.camera),.coach,.cameraControls,#stageUndo,#stageVoice,#score{display:none!important}
 button{touch-action:manipulation;-webkit-tap-highlight-color:transparent}
 #duel,#duelWait{position:fixed;inset:0;z-index:1100;color:#fff;font-family:-apple-system,"PingFang TC",system-ui,sans-serif;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
 #duel[hidden],#duelWait[hidden]{display:none}
@@ -57,12 +57,33 @@ body:has(#duel[data-screen=home],#duel[data-screen=empty],#duel[data-screen=fact
 #stageExit,#stageMusic{min-height:44px;top:4px!important}
 }
 @media(max-width:560px) and (orientation:portrait){
-#score{transform:scale(.72);transform-origin:0 0}
-#stageExit,#stageMusic{top:auto!important;bottom:calc(64dvh + 4px);font-size:13px;padding:4px 10px;min-height:48px}
-#stageExit{right:6px!important}#stageMusic{right:auto!important;left:6px}
 }
 @media(max-width:560px),(max-height:480px){
 #duel h1 .en{display:none}#duel button{min-height:48px;padding:4px 10px;font-size:16px}#duel .main{font-size:18px}.linkup{gap:6px}.linkup section{gap:5px;padding:6px 10px}.linkup h2{font-size:17px}.linkup h2 .en{display:inline!important;margin-left:.5em}.modes{gap:5px}.modes small{font-size:12px}.code b{width:40px;height:38px;font-size:26px}.keys{gap:4px}#duel .keys button{font-size:20px;padding:0}.note:empty{display:none}.large .name{font-size:18px}.leaf,.large{padding:5px;gap:4px}
 }
 @media(max-height:480px) and (orientation:landscape){.keys{grid-template-columns:repeat(6,1fr)}#duel .keys button:nth-child(10){order:0}}
 #duel[data-screen=link] .linkup{padding-bottom:34px;box-sizing:border-box}
+
+/* the five chosen cards, beside the title on every binder page */
+.tray{display:flex;gap:8px;flex:none}.tray .pickd{position:relative;box-sizing:border-box;width:66px;height:92px;border-radius:8px;overflow:hidden;flex:none}
+#duel .tray button{min-width:0;min-height:0;padding:0;border:3px solid #ffd65e;background:#0d2342}#duel .tray button.on{border-color:#7fe3ff}.tray .empty{border:3px dashed #6d8fb8;background:#0d234280;display:grid;place-items:center}
+.tray img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}.tray i{font:800 15px/1 system-ui;color:#1d2b3d;background:#ffd65e;border-radius:6px;padding:3px 6px}.tray button i{position:absolute;left:0;right:0;bottom:0;border-radius:0;text-align:center}.tray .empty i{background:none;color:#a9c6e6;font-size:20px}
+#duel[data-screen=pick] h1{min-width:0}
+@media(max-width:900px){#duel[data-screen=pick] h1{font-size:20px}#duel[data-screen=pick] h1 .en{display:block;margin:0}.tray{gap:6px}.tray .pickd{width:60px;height:84px}}
+@media(max-width:560px){#duel[data-screen=pick] header{flex-wrap:wrap;gap:6px}.tray{order:9;width:100%;justify-content:center}.tray .pickd{width:52px;height:68px}}
+@media(max-height:480px) and (orientation:landscape){.tray .pickd{width:50px;height:56px}#duel[data-screen=pick]{gap:4px}#duel[data-screen=pick] .go .en{display:none}}
+
+/* each child's name and knockouts over their own Pokémon; music and leaving in the middle */
+.side{display:none}.camera.stageLive .side:not([hidden]){position:absolute;top:max(8px,env(safe-area-inset-top));z-index:10;display:grid;gap:2px;padding:7px 16px;border-radius:16px;background:#08182de8;border:3px solid #45607f;color:#fff;font-family:-apple-system,"PingFang TC",system-ui,sans-serif;white-space:nowrap}
+.side0{left:max(10px,env(safe-area-inset-left))}.side1{right:max(10px,env(safe-area-inset-right));justify-items:end}
+.side b{font-size:24px;line-height:1.1;max-width:9em;overflow:hidden;text-overflow:ellipsis}.side .ko{display:flex;align-items:center;gap:3px}.side small{font-size:15px;font-weight:700;color:#ffe9b0;margin-right:5px}.side i{font-style:normal;font-size:26px;line-height:1;color:#56697f}.side i.on{color:#ffd23c;text-shadow:0 0 8px #ffb300}
+.side em{position:absolute;top:calc(100% - 2px);font:800 17px/1 inherit;font-family:inherit;font-style:normal;color:#10301f;background:#6ff0a8;padding:5px 12px;border-radius:0 0 12px 12px}.side0 em{left:14px}.side1 em{right:14px}
+.camera.stageLive .side.now{background:#12573d;border-color:#6ff0a8;box-shadow:0 0 18px #6ff0a8b0}
+.camera.stageLive #stageMusic{right:calc(50% + 5px);top:max(10px,env(safe-area-inset-top))}.camera.stageLive #stageExit{right:auto;left:calc(50% + 5px);top:max(10px,env(safe-area-inset-top))}
+@media(max-width:560px),(max-height:480px){.camera.stageLive .side:not([hidden]){padding:4px 9px;border-radius:12px;border-width:2px}.side b{font-size:16px}.side small{font-size:12px;margin-right:2px}.side i{font-size:17px}.side em{font-size:12.5px;padding:3px 8px}
+.camera.stageLive :is(#stageMusic,#stageExit){font-size:12.5px;padding:4px 7px;min-height:44px}}
+@media(max-height:480px) and (orientation:landscape){.camera.stageLive .side1{right:calc(44vw + 8px)}.camera.stageLive #stageMusic{right:calc(22vw + 5px)}.camera.stageLive #stageExit{left:calc(78vw + 5px)}}
+/* bigger battle text: a wider panel, drawn larger by fit() */
+@media(min-width:900px) and (orientation:landscape){.camera.stageLive #battleHUD:not([hidden]){width:clamp(410px,40vw,760px);max-height:calc(100dvh - 84px)}.camera.stageLive #battleHUD:has(.waiting):not([hidden]){width:clamp(330px,33vw,640px)}}
+.cardPanel .cpFoot,.cardPanel .cpNote{color:#2b3640}
+@media(max-width:560px) and (orientation:portrait){.side em{display:none}.camera.stageLive #arena{top:46px!important;height:calc(36dvh - 46px)!important}}

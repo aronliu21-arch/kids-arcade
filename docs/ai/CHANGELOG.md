@@ -1,5 +1,10 @@
 # Change log (newest first; one entry per change, written by whichever AI made it)
 
+## 2026-12-30 · Card Duel v0.2 (Tester) · Arcade menu v2.28 · Claude
+- Picking a team: five places in the top bar show the picked cards and the empty places; tap one to see that card large. The first is marked 先鋒.
+- Battle: each kid's name and knock-out stars sit on their own side, and the side whose turn it is lights up. Music and leaving are in the top middle. The battle panel's words are bigger.
+- Tested with two simulated tablets in Chrome at 1180x820, 820x1180, 1024x768, 750x340 and 393x660: 30 whole battles, with a reload and a rematch in each. Not tested on real iPads.
+
 ## 2026-12-30 · Card Duel v0.1 (new, Tester) · Arcade menu v2.27 · Claude
 - New game `games/card-duel/`: two tablets battle each other, joined by a four-digit number. Each kid picks five cards from the Top 100 saved on that tablet: a 3x3 binder page on one half, the tapped card large on the other half with a button to pick it or take it out.
 - Two rule sets: 家庭對戰 and 原始數值對戰. Both tablets play the same battle; a reload or a dropped link comes back to it.

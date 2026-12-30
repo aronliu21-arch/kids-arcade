@@ -10,3 +10,8 @@
 - **Decisions the user made (also copied to DECISIONS.md):** see Card Duel there
 - **Open items / next steps:** first real play on two iPads; zhuyin; then move it to Nora and Lucas if the parent agrees
 - **Traps found for the next AI:** the repo is public, so never add card names, texts, pictures or lists to this folder; card data comes from the Mac
+
+## Later the same day: v0.1 -> v0.2, menu v2.27 -> v2.28
+- **User request:** five places on top showing picked and empty; scoreboard on their own side; music and exit in the middle; bigger battle words
+- **Tested:** 30 whole battles on two simulated tablets, five screen sizes, one at normal speed; saved binder unchanged
+- **Not tested:** real iPads
