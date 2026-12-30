@@ -1,12 +1,11 @@
 # Handoff (latest chat state; a new chat told "continue <game>" reads this first)
 
-## Card Duel — games/card-duel/ — v0.7 (2026-12-30): two fixes for the red Playwright runs, NOT done yet
-- Every push since v0.1 is red. The folder is generated on the parent's Mac, so fix 1 belongs in the Mac source, then rebuild; a hand edit here would be lost.
-- Fix 1 (the game, both engines): at 750x340 `main` is 356 px tall, invisible behind the game. Add to the duel.css source: `body>main{height:100dvh;min-height:0;overflow:hidden;box-sizing:border-box}`. Tried on a copy of v0.7 in full Chrome: 40 PASS, 0 FAIL.
-- Fix 2 (the test tool, chromium only, since v0.3): `SpeechRecognition.available({processLocally:true})` in talk.js crashes Playwright's cut-down headless browser. Full Chrome and WebKit do not crash. Proposed: launch chromium with `channel:'chromium'` in tools/playwright/run.cjs (full browser). Not yet tried on GitHub; the parent has not been asked to approve anything beyond fix 1.
-- After pushing: read both the chromium and webkit jobs; both should be green.
+## Card Duel — games/card-duel/ — v0.8 (2026-12-30)
+- Both fixes for the red Playwright runs are in: the page height (Mac source, rebuilt) and the full Chromium in tools/playwright/run.cjs. The chromium and webkit jobs were green on c2ddd11.
+- The folder is generated on the parent's Mac: change the Mac source and rebuild; a hand edit here is lost.
+- Next: the parent tries it on two real iPads.
 
-Saved 2026-12-30 14:55 PST
+Saved 2026-12-30 15:10 PST
 
 ## Nora's Dance Studio — games/lab/dance-studio/ — v1.2 (2026-12-26)
 - New, on Tester. No build step: js/data.js (poses, moves, songs), eye.js (camera check, delay finder), coach.js (3D coach), music.js (studio beat, family song files, beat finder), game.js (screens and lessons). vendor/coach3d.js is three.js + three-vrm bundled.
