@@ -1,5 +1,8 @@
 # Change log (newest first; one entry per change, written by whichever AI made it)
 
+## 2026-12-29 · Card Pack Opener v1.8 · ChatGPT
+- Added an online card battle link and five-card selection mode to the saved offline Top 100 binder; read-only handoff to the battle game with explicit selection. No collection or balance changes. Full Mac-local binder integration remains separate.
+
 Format: `YYYY-MM-DD | AI | game (folder) | version | what changed | tested how`
 Entries before 2026-12-08 are a rough reconstruction from Claude chat summaries; the current versions are in GAMES.md and the exact history is in `git log`.
 

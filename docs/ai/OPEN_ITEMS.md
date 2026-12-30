@@ -3,8 +3,6 @@
 ## Active work (claim a game before you start; remove your line when you push)
 Format: `YYYY-MM-DD | AI | game folder | what | expected done`
 
-2026-12-29 | ChatGPT | games/card-pack/ | Offline binder battle deck bridge | 2026-12-29
-
 
 If a game is claimed by another AI today, do something else or ask the user. Two AIs editing the same game at the same time is the main cause of lost work.
 
@@ -82,3 +80,5 @@ If a game is claimed by another AI today, do something else or ask the user. Two
 - Spell Battle v5.35 / TV Party v4.18: check on the real MacBook + TV which camera size shows in the corner and that knees are still visible. If it says 640x480, read the reason in the Spell Battle test report ("Mode:" line).
 
 - BabalyNotes v1.2: real iPad touch, voice, microphone and Home Screen use not tested yet.
+
+- Card Pack Opener v1.8: verify actual same-browser saved Top 100 decks and cross-origin handoff on Mac; full local store binder requires a separate Mac-server integration. No writes to binder or wallet.

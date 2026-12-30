@@ -294,3 +294,5 @@ Add a dated line under the right game when the user decides something. Do not fi
 - 2026-12-26: Teach a few moves first, then dance just those moves with the song to practice, before moving on to the next moves.
 - 2026-12-26: No YouTube video in the app. The trainer does the moves as animations to show them.
 - 2026-12-26: Play music as a preview when a song is selected.
+
+- 2026-12-29: Card Pack Opener connects to the separate card battle game; each trainer chooses five cards from their binder. Camera/scanning is shelved.

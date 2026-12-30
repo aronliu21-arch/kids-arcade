@@ -8,7 +8,7 @@ Regenerate with `python3 tools/gen-game-registry.py`. Profiles: nora, lucas, mil
 | Lucas's BabalyNotes | `games/babalynotes-lucas/` | lucas | v1.6 (2026-12-28) | single file |
 | Nora's BabalyNotes | `games/babalynotes-nora/` | nora | v1.6 (2026-12-28) | single file |
 | Time Expert | `games/calendar-quest/` | nora, lucas, milo | v1.4 (2026-11-28) | src/ + build.py (edit src/, then rebuild) |
-| Card Pack Opener | `games/card-pack/` | nora, lucas, milo, tester | v1.7 (2026-12-04) | single file |
+| Card Pack Opener | `games/card-pack/` | nora, lucas, milo, tester | v1.8 (2026-12-29) | single file |
 | Lucas's Card Quest | `games/card-quest/` | lucas | v1.3 (2026-12-26) | src/ + build.py (edit src/, then rebuild) |
 | Nora's Card Shop | `games/card-quest/` | nora | v1.3 (2026-12-26) | src/ + build.py (edit src/, then rebuild) |
 | Dragon Heart Quest | `games/dragon-heart/` | nora, lucas, milo | v1.2 (2026-11-25) | single file |

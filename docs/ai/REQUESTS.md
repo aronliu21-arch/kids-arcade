@@ -336,3 +336,5 @@ Append one line per request: `date | AI | game | request | outcome/version`. Dat
 | 2026-12-27 | Claude | Whole arcade | Each right question earns a card-pack dollar; wrong the first time earns none; same in all games that earn | tracker.js first-try-pay-4, menu v2.18, Doodle Dash v1.3 |
 - 2026-12-27 · Whole arcade (iPad and Mac, opening Card Pack Opener): GitHub Pages showed "Rate limit exceeded"; asked to fix it (offline download throttling, v2.23).
 | 2026-12-27 | Claude | Capybara Blossom Forest | When playing together they sometimes have difficulty finding each other | Built v1.23 |
+
+- 2026-12-29 | Card Pack Opener | Connect binder to battle, five cards per trainer; shelve camera/scanning. | v1.8: saved offline Top 100 connection.
