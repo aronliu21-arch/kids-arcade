@@ -63,14 +63,14 @@ function clip(ctx,r,mine){return new Promise(async(ok,no)=>{try{
 function stop(){run++;until=0;busy=false;try{node?.stop()}catch{}node=null;dispatchEvent(new CustomEvent('narrator',{detail:''}))}
 
 function start(steps,tts,cut){
- const ctx=window.GameAudio?.context();if(!load||!ctx||ctx.state!=='running'||!steps.some(x=>x.clip))return false;
+ let ctx=window.GameAudio?.context();if(!load||!ctx&&!window.GameAudio?.state?.()||document.hidden||!steps.some(x=>x.clip))return false;
  if(cut)stop();else run++;window.speechSynthesis?.cancel();
  me.left=steps.some(x=>x.yours);steps=steps.filter(x=>!x.yours);
  for(const e of ['low_hp','hit','heal','status'])if(steps.filter(x=>x.clip).length>3)steps=steps.filter(x=>x.clip?.event!==e);
  const mine=run;busy=true;
- for(const x of steps)if(x.clip)sound(ctx,x.clip).catch(()=>{});
- (async()=>{await playing;for(const x of steps){if(run!==mine)return;
-  if(x.clip)try{await(playing=clip(ctx,x.clip,mine))}catch{playing=null;if(run===mine)await tts(x.clip.text||'')}
+ if(ctx)for(const x of steps)if(x.clip)sound(ctx,x.clip).catch(()=>{});
+ (async()=>{await playing;if(!ctx)ctx=await window.GameAudio.wake(2500);for(const x of steps){if(run!==mine)return;
+  if(x.clip&&!ctx)await tts(x.clip.text||'');else if(x.clip)try{await(playing=clip(ctx,x.clip,mine))}catch{playing=null;if(run===mine)await tts(x.clip.text||'')}
   else{dispatchEvent(new CustomEvent('narrator',{detail:''}));await tts(x.say)}}
   await new Promise(ok=>setTimeout(ok,250));if(run===mine)stop()})();
  return true

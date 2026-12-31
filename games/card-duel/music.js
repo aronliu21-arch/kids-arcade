@@ -49,7 +49,7 @@ async function switchTo(n){
 function tick(){
  if(!ctx)return
  const scene=CardArena.scene(),n=enabled?choose():''
- const v=!enabled||document.hidden?0:(low=>low?Math.min(slider.value/100,.48)*.18:slider.value/100*.68)(window.Clips?.on||window.speechSynthesis?.speaking||window.speechSynthesis?.pending||$('mic').textContent.includes('停止')) // while someone speaks or the game listens it is low, however loud it is set
+ const v=!enabled||document.hidden?0:(low=>window.Talk?.ios&&$('mic').textContent.includes('停止')?0:low?Math.min(slider.value/100,.48)*.18:slider.value/100*.68)(window.Clips?.on||window.speechSynthesis?.speaking||window.speechSynthesis?.pending||$('mic').textContent.includes('停止')) // while someone speaks or the game listens it is low, however loud it is set
  if(level!==v){bus.gain.setTargetAtTime(v,ctx.currentTime,v<level?.045:.35);level=v}
  if((n!==wanted||scene==='victory'&&lastScene!==scene)&&Date.now()>retry)switchTo(n)
  lastScene=scene
@@ -61,7 +61,8 @@ function unlock(){
 }
 for(const e of ['pointerdown','keydown'])document.addEventListener(e,unlock,true)
 buttons.forEach(b=>b.onclick=()=>{enabled=!enabled;if(enabled&&!+slider.value)slider.value=48;save();unlock();tick()})
-window.GameAudio={context:()=>ctx?.state==='running'&&!document.hidden?ctx:null,dip(delay){if(!ctx)return;const t=ctx.currentTime+Math.max(0,delay),g=duck.gain;g.cancelScheduledValues(t);g.setTargetAtTime(.45,t,.015);g.setTargetAtTime(1,t+.3,.12)}}
+const again=()=>{if(ctx&&ctx.state!=='running'&&!document.hidden)ctx.resume().catch(()=>{})};setInterval(again,1000);
+window.GameAudio={state:()=>ctx?.state||'',async wake(ms){const end=Date.now()+ms;again();while(ctx&&ctx.state!=='running'&&Date.now()<end)await new Promise(ok=>setTimeout(ok,80));return ctx?.state==='running'&&!document.hidden?ctx:null},context:()=>ctx?.state==='running'&&!document.hidden?ctx:null,dip(delay){if(!ctx)return;const t=ctx.currentTime+Math.max(0,delay),g=duck.gain;g.cancelScheduledValues(t);g.setTargetAtTime(.45,t,.015);g.setTargetAtTime(1,t+.3,.12)}}
 function save(){label();try{localStorage.setItem('level11',slider.value);localStorage.setItem('music11',enabled?'on':'off')}catch{}}
 slider.oninput=()=>{enabled=+slider.value>0;save();unlock();tick()}
 document.addEventListener('visibilitychange',tick);label();setInterval(tick,100)

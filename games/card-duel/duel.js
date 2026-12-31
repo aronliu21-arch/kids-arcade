@@ -224,7 +224,10 @@ document.addEventListener('click',e=>{
  stopIt(e);if(!online()||actor()!==side||!idle()||game.queue.length)return;
  const a={n:game.acts.length,k,v:b.dataset[k],seed:Math.random()*2**31|0,by:side};Wire.send({t:'act',a});take(a)
 },true);
-Talk.start({ready:canSay,turn:()=>!!game&&actor()===side,options:sayable,talking:()=>talking()||!theirsDone(),
+Talk.start({playing:()=>!!game,
+ // The microphone is let go after a battle, and iPadOS can leave it deaf until the page is left: start afresh on the card page. Everything is saved.
+ released:()=>{if(screen==='pick')location.reload()},
+ ready:canSay,turn:()=>!!game&&actor()===side,options:sayable,talking:()=>talking()||!theirsDone(),
  press(sel){const b=document.querySelector(sel);if(!b)return;spoken=true;try{b.click()}finally{spoken=false}},
  say(o,asked){if(o.kind==='cheer'&&!Clips.pick('say_cheer')){if(coaching||asked)window.Sfx?.play('energy-attach');return} // no recording yet: a sound, and the word on the screen
   const [event,card,attack]=({act:[{充能:'say_energy',換人:'say_switch',結束回合:'say_end_turn',加油:'say_cheer'}[o.say[0]]||'none'],attach:['say_energy'],end:['say_end_turn'],ask:['say_card',o.say[0]],move:['say_attack','',o.say[0]],swap:['say_card',o.say[0]],promote:['say_card',o.say[0]],ability:['say_ability']})[o.kind]||['none'];
@@ -241,7 +244,7 @@ const MUSIC=[0,20,48,72,100],near=(list,v)=>list.reduce((a,x,i)=>Math.abs(x-v)<M
 const steps={music:()=>$('stageMusic').getAttribute('aria-pressed')==='true'?near(MUSIC,+$('musicLevel').value):0,voice:()=>near(LOUD,Levels.voice),sfx:()=>near(LOUD,Levels.sfx)};
 const ROWS=[['music','🎵 音樂','Music'],['voice','🗣️ 旁白','Narrator'],['sfx','💥 音效','Effects']];
 function drawSound(){sounds.innerHTML='<h2>🔊 '+zh('聲音','Sound')+'</h2>'+ROWS.map(([k,t,en])=>{const at=steps[k]();return '<div class="row"><b>'+zh(t,en)+'</b><span role="group" aria-label="'+t+'">'+LOUD.map((x,i)=>'<button type="button" data-loud="'+k+','+i+'" aria-pressed="'+(i===at)+'" class="'+(i&&i<=at?'on':'')+'" aria-label="'+(i?i+' / 4':'關 Off')+'">'+(i?'<i style="height:'+(8+i*7)+'px"></i>':'🔇')+'</button>').join('')+'</span></div>'}).join('')+
- '<div class="row"><b>'+zh('💬 提示','Coaching')+'</b><button type="button" id="stageCoach" aria-pressed="'+coaching+'">'+(coaching?'開 On':'關 Off')+'</button></div><button type="button" class="main" data-loud="close">'+zh('好了','Done')+'</button>'}
+ '<div class="row"><b>'+zh('💬 提示','Coaching')+'</b><button type="button" id="stageCoach" aria-pressed="'+coaching+'">'+(coaching?'開 On':'關 Off')+'</button></div>'+(Clips.count?'':'<p>🔊 '+zh('錄音還沒存到這台平板：回到選卡片，按「取得新聲音」。','The recordings are not on this tablet yet.')+'</p>')+'<code>'+esc(Talk.diag())+'</code><button type="button" class="main" data-loud="close">'+zh('好了','Done')+'</button>'}
 function soundOpen(){return !sounds.hidden&&!!game}
 function setLoud(k,i){
  if(k==='music'){const m=$('musicLevel');keep('music',1);m.value=MUSIC[i];m.oninput();return}

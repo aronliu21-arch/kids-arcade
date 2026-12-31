@@ -175,3 +175,6 @@ z-y[data-t="˙"]::before{right:calc((.38em/var(--z) + .5em)/2 - .25em);top:calc(
 .hostRow{display:flex;flex-direction:column;gap:12px}@media(max-height:480px) and (orientation:landscape){.hostRow{flex-direction:row;gap:6px}#duel .hostRow button{flex:1;padding:4px 6px}#duel[data-screen=link] .hostRow .scene .en{display:none}}
 #duel label.main{cursor:pointer;padding:16px 28px;border-radius:14px;border:2px solid #fff1b8}.recvEnd{display:grid;gap:14px;justify-items:center}.recvEnd code{font-size:22px;letter-spacing:.04em}
 @media(max-height:480px){.recvEnd{gap:6px}#duel .recvEnd .main{padding:8px 20px;font-size:18px}.recvEnd p{font-size:15px}}
+#soundPanel code{display:block;font-size:14px;overflow-wrap:anywhere;opacity:.9}#soundPanel p{margin:0;font-size:17px}
+@media(max-height:480px){#soundPanel code{font-size:11px}#soundPanel p{font-size:13px}}
+#talkChip code{display:block;font-size:12px;font-weight:600;max-width:46vw;overflow-wrap:anywhere;opacity:.92}

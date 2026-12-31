@@ -5,6 +5,13 @@
 - The lessons file is always checked for a newer copy, so an old saved copy cannot mix with a new version.
 - Tested: all 1,289 readings drawn pixel for pixel like the font's own; every question in Chromium; sample screens in WebKitGTK. The fault itself did not show in WebKitGTK, so the fix still needs a look on the real iPad.
 
+## 2026-12-31 · Card Duel v0.21 · Arcade menu v2.49 · Claude
+- Listening on iPadOS 27: on a real iPad words arrive but a session never ends by itself. The game no longer waits for that. One session stays open and only its new words count; if that brings nothing, it moves to the next of five ways by itself.
+- The voice test tries all five ways, never waits for an end, and keeps the first that works on that iPad.
+- iPads ignore the browser's voice until it first speaks inside a tap; the first tap now does that, so spoken instructions play without a recording too.
+- More forgiving: after pressing, the first try takes a rough match and the second takes any words (結束回合 stays stricter). Tapping works after two misses.
+- Where listening fails, the chip shows a short code to photograph.
+
 ## 2026-12-31 · Card Duel v0.20 · Arcade menu v2.47 · Claude
 - Copying cards and recordings from the Mac failed on a real iPad (waiting screen, then nothing). The copy no longer opens the store page in a second tab that has to answer the game many times. The store page opens in the same tab, gets everything ready while it is in front, and one press opens the game and hands over one parcel.
 - When it fails the game says so in plain words with a short code (C1 pages not connected, C2 no answer, C3 tab closed, C4 could not save, C5 wrong file) and offers a file instead.
