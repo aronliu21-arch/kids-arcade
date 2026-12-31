@@ -69,7 +69,7 @@ function listen(){
  const finish=()=>{if(rec!==r)return;hush();if(said.length)heard(said,true)};
  r.lang=local||'zh-TW';if(local)r.processLocally=true;r.interimResults=true;r.maxAlternatives=5;r.continuous=!!local;
  r.again=()=>{said=[];alive(12000)};
- r.onstart=()=>{opened=begun=r.live=true;stuck=0;if(failed){failed=given=0;deaf=false}if(rec===r)alive(12000)}; // a quiet child is not a broken microphone
+ r.onstart=()=>{opened=begun=r.live=true;stuck=0;if(failed){failed=given=0;deaf=false;if(ask?.misses>=3){ask.misses=0;ask.since=Date.now()}}if(rec===r)alive(12000)}; // a quiet child is not a broken microphone
  r.onresult=e=>{
   const parts=[...e.results],all=parts.map(x=>x[0].transcript).join('');r.line=all;
   if(rec!==r)return;works=true;deaf=false;stuck=quick=0;alive(8000);
@@ -121,7 +121,7 @@ function press(o){
 box.addEventListener('click',e=>{
  const b=e.target.closest('button');if(!b||!ask)return;e.stopPropagation();const o=find(ask.sel);
  if(b.dataset.t==='do'){given++;ask=null;hush();if(o)api.press(o.sel)}
- else if(b.dataset.t==='again'){if(o){tapFirst=false;hush();ask.since=Date.now();api.say(o)}}
+ else if(b.dataset.t==='again'){if(o){tapFirst=false;hush();ask.since=Date.now();api.say(o,true)}}
  else{ask=null;note='';hush()}
 });
 chip.addEventListener('click',e=>{e.stopPropagation();tapFirst=false;given=0;if(['blocked','network','nomic'].includes(dead)){dead='';told=0;stuck=0}failed=0;hush(true);deaf=false;finger=true;if(!dead&&api.ready()&&!api.talking()&&local!==null)open()});
@@ -129,7 +129,7 @@ function draw(on){
  const w=!on?'':tapping()?'👆 用點的':tapFirst?'🎤 點我，開麥克風':rec&&(rec.live||!failed)?'🎤 請說…':'🎤 等一下…';
  chip.hidden=!on;if(chip.textContent!==w)chip.textContent=w;chip.classList.toggle('live',!!rec);
  if(on&&dead&&!told)told=Date.now()+8000;
- const free=ask&&ask.misses>=3,t=!on?'':ask?'<small>'+(free?'沒關係，點一下就好':'說出來')+'</small><b>'+esc(ask.word)+'</b>'+
+ const free=ask&&ask.misses>=3,t=!on?'':ask?'<small>'+(free?'沒關係，點一下就好':'說出來')+'</small><b>'+Zhuyin.html(ask.word)+'</b>'+
   (free?'<button data-t="do" class="do">就用這個 ✓</button>':'<span class="dots" aria-label="還有 '+(3-ask.misses)+' 次">'+[0,1,2].map(i=>'<i class="'+(i<ask.misses?'x':'')+'"></i>').join('')+'</span>')+
   '<em>'+esc(note||(rec&&(rec.live||!failed)?'我在聽…':'　'))+'</em><div><button data-t="again">🔊 再聽一次</button><button data-t="no">✕ 不要</button></div>'
   :Date.now()<until?'<em>'+esc(note)+'</em>':dead&&Date.now()<told?'<em>'+WHY[dead]+'</em>':'';

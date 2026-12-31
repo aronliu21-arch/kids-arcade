@@ -1,5 +1,10 @@
 # Change log (newest first; one entry per change, written by whichever AI made it)
 
+## 2026-12-30 · Card Duel v0.13 (Tester) · Arcade menu v2.39 · Claude
+- New button 提示：開/關 between the music and leaving: turns off only the spoken instructions (請說…, the lesson's lines, "say it again"). They stay on the screen, and the narrator still calls Pokémon and attacks. Each tablet keeps its own setting. 再聽一次 still speaks when pressed. Listening does not depend on it: the short sound before each session on iPadOS 27 is separate.
+- Correction to v0.12: on the simulated iPadOS 27, voice did not come back during the same visit after a failed microphone start (the test for it had not played the lesson). Now the page restarts by itself when such a lesson ends, and the next lesson works by voice. During a battle, tapping works; reopening the page keeps the battle.
+- Zhuyin to the right of each character, tone mark beside it, on the words the children say: the commands, attacks, Pokémon on the bench, and the large word to say. The readings of names come with the card data from the Mac (`zy`), never in this repository. A name without a known reading shows no zhuyin.
+
 ## 2026-12-30 · Card Duel v0.12 (Tester) · Arcade menu v2.38 · Claude
 - Voice: when the microphone does not start (seen once on a real iPad, fine 24 minutes later), a tap works at once, and each new turn tries the microphone again by itself. Nothing is remembered against the device. A sound or phrase that never finishes can no longer hold voice up.
 - Voice: near sounds are accepted (a real iPad heard 衝難 for 充能): vowels one step apart, or the same sound with more or less breath. A guess must be well ahead of the next best. Checked against every attack name in both Top 100s.

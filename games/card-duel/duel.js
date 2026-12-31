@@ -99,7 +99,7 @@ async function copyTop(k){
 }
 async function enter(k){
  kid=k;binder=await Store.binder(k);if(!binder)return go('empty');for(const u of urls.values())URL.revokeObjectURL(u);urls=new Map();facts=new Map();
- await Promise.all([...new Set(slots().filter(Boolean))].map(async key=>{const c=await Store.card(key);if(c)facts.set(key,c)}));
+ await Promise.all([...new Set(slots().filter(Boolean))].map(async key=>{const c=await Store.card(key);if(c){facts.set(key,c);Zhuyin.learn(c.stats)}}));
  team=(recall('team:'+kid)||[]).filter(x=>slots().includes(x)&&fights(x)).slice(0,TEAM);page=0;look=team[0]||slots().find(Boolean)||null;if(look)page=Math.max(0,Math.floor(slots().indexOf(look)/PER));
  const r=recall('game');go('pick');
  if(r&&r.kid===kid&&Date.now()-r.at<36e5){wait.innerHTML='<div><p class="big">'+zh('回到剛才的對戰？','Go back to the battle?')+'</p><button class="main" data-d="back">'+zh('回去','Yes')+'</button><button data-d="forget">'+zh('不要','No')+'</button></div>';wait.hidden=false}
@@ -130,7 +130,7 @@ function maybeStart(){
  if(watching||!mine||!theirs||lacking||game||pendingCopy)return;if(!ready){ready=true;Wire.send({t:'ready'})}
  if(side===0&&theyReady){const m={t:'start',id:Math.random().toString(36).slice(2,10),mode,first:Math.random()<.5?0:1,field:Math.floor(Math.random()*Fields.FIELDS.length)};if(theirRules!==hash(JSON.stringify(CardRules)))m.rules=CardRules;Wire.send(m);start(m)}
 }
-function build(d,i,m){const cs=d.cards.map((c,n)=>({id:m.id+'-'+i+'-'+n,name:c.name,damage:0,energy:[],status:[],...Rules.build(c.stats,m.mode),photo:c.photo,binderKey:c.key,...(c.cut?{cutout:true,facing:c.cut.facing==='left'?-1:1}:{})}));
+function build(d,i,m){for(const c of d.cards)Zhuyin.learn(c.stats);const cs=d.cards.map((c,n)=>({id:m.id+'-'+i+'-'+n,name:c.name,damage:0,energy:[],status:[],...Rules.build(c.stats,m.mode),photo:c.photo,binderKey:c.key,...(c.cut?{cutout:true,facing:c.cut.facing==='left'?-1:1}:{})}));
  return {...emptyPlayer(names2()[i]),active:cs[0],bench:cs.slice(1),drawn:true}}
 const both=()=>side?[theirs,mine]:[mine,theirs],names2=()=>{const [a,b]=both().map(d=>String(d.name).slice(0,18));return a===b?[a,b+'二']:[a,b]};
 function rigs(){for(const d of both())for(const c of d.cards)if(c.motion)window.Rigs[c.key]=c.motion}
@@ -196,9 +196,17 @@ document.addEventListener('click',e=>{
 },true);
 Talk.start({ready:canSay,turn:()=>!!game&&actor()===side,options:sayable,talking:()=>talking()||!theirsDone(),
  press(sel){const b=document.querySelector(sel);if(!b)return;spoken=true;try{b.click()}finally{spoken=false}},
- say(o){const [event,card,attack]=({act:[{充能:'say_energy',換人:'say_switch',結束回合:'say_end_turn'}[o.say[0]]||'none'],attach:['say_energy'],end:['say_end_turn'],ask:['say_card',o.say[0]],move:['say_attack','',o.say[0]],swap:['say_card',o.say[0]],promote:['say_card',o.say[0]],ability:['say_ability']})[o.kind]||['none'];
-  tell(o.kind==='ability'?'要用特性，請說：特性！':'請說：'+o.say[0]+'！',event,card,attack)},
- event(name){if(Clips.pick(name))tell('',name)}});
+ say(o,asked){const [event,card,attack]=({act:[{充能:'say_energy',換人:'say_switch',結束回合:'say_end_turn'}[o.say[0]]||'none'],attach:['say_energy'],end:['say_end_turn'],ask:['say_card',o.say[0]],move:['say_attack','',o.say[0]],swap:['say_card',o.say[0]],promote:['say_card',o.say[0]],ability:['say_ability']})[o.kind]||['none'];
+  coachSay(asked,o.kind==='ability'?'要用特性，請說：特性！':'請說：'+o.say[0]+'！',event,card,attack)},
+ event(name){if(Clips.pick(name))coachSay(false,'',name)}});
+/* The spoken instructions. Off: they stay on the screen, and the narrator still calls Pokémon and attacks. Each tablet keeps its own setting.
+   asked: the child pressed 再聽一次, so it is said anyway. Listening does not depend on it: talk.js gives its own short sound first. */
+let coaching=recall('coach')!==false,line='';
+addEventListener('narrator-line',e=>{line=e.detail});
+const coachB=document.createElement('button');coachB.id='stageCoach';coachB.type='button';document.querySelector('.camera').append(coachB);
+const coachLabel=()=>{coachB.textContent='提示：'+(coaching?'開':'關');coachB.title='語音提示 Spoken instructions';coachB.setAttribute('aria-pressed',coaching)};coachLabel();
+coachB.addEventListener('click',e=>{e.stopPropagation();coaching=!coaching;keep('coach',coaching);coachLabel();if(!coaching&&Clips.on&&/^(say_|lesson_|try_|tap_)/.test(line))Clips.stop()});
+const coachSay=(asked,...x)=>{if(coaching||asked)tell(...x)};
 function tell(...x){const was=talker;talker=side;window.refereeSpeak(...x);talker=was}
 const clipSaid=document.createElement('p');clipSaid.id='clipSaid';clipSaid.hidden=true;document.querySelector('.camera').append(clipSaid);
 addEventListener('narrator',e=>{clipSaid.textContent=e.detail;clipSaid.hidden=!e.detail||watching});
@@ -357,7 +365,7 @@ async function lesson(){
  const star=next.players[0].bench[0],foe=next.players[1].active,my=three[1].i,his=three[2].i;next.players[0].prizes=4;star.energy=['萬用'];foe.energy=['萬用'];foe.damage=foe.hp-Math.min(foe.hp,Rules.damage(star.moves[my].damage,star,foe));s=next;render();setTimeout(()=>{if(on())$('skipCinema').click()},1500);
  const until=async(f,times=3)=>{let calm=0;while(on()&&calm<times){await new Promise(ok=>setTimeout(ok,80));calm=on()&&f()?calm+1:0}if(!on())throw 0};
  const quiet=()=>until(()=>idle()&&!pending&&!game.queue.length&&!talking()&&!document.hidden);
- const show=async(step,event)=>{await quiet();coach.innerHTML='<small>🎓 '+step+' / 5</small><b>'+esc(LINES[event])+'</b>'+(Talk.state().tapping?'<small>👆 '+zh('現在聽不到，點亮亮的按鈕','Tap the glowing button')+'</small>':'');coach.hidden=false;tell(LINES[event],event);await new Promise(ok=>setTimeout(ok,150));await quiet()};
+ const show=async(step,event)=>{await quiet();coach.innerHTML='<small>🎓 '+step+' / 5</small><b>'+esc(LINES[event])+'</b>'+(Talk.state().tapping?'<small>👆 '+zh('現在聽不到，點亮亮的按鈕','Tap the glowing button')+'</small>':'');coach.hidden=false;coachSay(false,LINES[event],event);await new Promise(ok=>setTimeout(ok,coaching?150:1800));await quiet()};
  // The words to say come up by themselves; the step is over when the game has done it.
  const speak=async(sel,done)=>{const n=game.n;game.want='#battleHUD '+sel;const o=sayable()[0];if(o)Talk.press(o);await until(done||(()=>game.n>n),1);game.want='';light()};
  try{
@@ -370,10 +378,12 @@ async function lesson(){
   keep('lesson:'+kid,1);await show(5,'lesson_done');coach.insertAdjacentHTML('beforeend','<button class="main" data-l="end">'+zh('去選卡','Pick cards')+'</button><button data-l="more">'+zh('再練一次','Once more')+'</button>')
  }catch(e){if(e)console.error('duel: lesson',e)}
 }
-function endLesson(){lessonRun++;coach.hidden=true;Clips.stop();window.speechSynthesis?.cancel();$('skipCinema').click();home()}
+function endLesson(){lessonRun++;coach.hidden=true;Clips.stop();window.speechSynthesis?.cancel();$('skipCinema').click();home();
+ // iPadOS can leave the microphone deaf until the page is left: start the page afresh, the binder and the team are saved.
+ const v=Talk.state();if(v.careful&&v.deaf){location.reload();return true}}
 /* The button that comes next glows. */
 function light(){const want=game.want&&wait.hidden?document.querySelector(game.want):null;for(const e of document.querySelectorAll('#battleHUD .lit'))if(e!==want)e.classList.remove('lit');want?.classList.add('lit')}
-coach.addEventListener('click',e=>{const d=e.target.closest('button')?.dataset.l;if(!d)return;e.stopPropagation();endLesson();if(d==='more')lesson()});
+coach.addEventListener('click',e=>{const d=e.target.closest('button')?.dataset.l;if(!d)return;e.stopPropagation();if(!endLesson()&&d==='more')lesson()});
 ACT.lesson=lesson;
 
 /* ---------- the panel while the other player acts ---------- */
