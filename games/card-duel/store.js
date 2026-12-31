@@ -28,36 +28,36 @@ const card=k=>read('cards',k),rules=()=>read('meta','rules'),voice=()=>read('met
 /* Narrator recordings already here, by file name, and tidying away the ones no line uses any more. */
 async function clips(){const db=await open(),st=db.transaction('meta').objectStore('meta'),r=IDBKeyRange.bound('clip:','clip:\uffff'),[ks,vs]=await Promise.all([done(st.getAllKeys(r)),done(st.getAll(r))]);return Object.fromEntries(ks.map((k,i)=>[k.slice(5),vs[i].h]))}
 async function dropOldClips(rows){const keep=new Set(rows.map(r=>r.file));for(const f of Object.keys(await clips()))if(!keep.has(f))(await open()).transaction('meta','readwrite').objectStore('meta').delete('clip:'+f)}
-/* Take battle data from the card store page that opened this one. It says which cards it needs and what it has. */
-async function receive(nonce,tell,top,from=window.opener){
- if(!from)throw Error('請從 MacBook 的卡片商店頁面開始。');
- const want=new Set();for(const k of await kids())for(const x of (await binder(k))?.slots||[])if(x)want.add(x);
- if(!want.size&&!top)throw Error('這台平板還沒有儲存最愛100，請先在卡包商店同步卡冊。');
- const old=await have(),heard=await clips();let got=0;
- return new Promise((ok,no)=>{
-  const ready=()=>from.postMessage({type:'cd-ready',nonce,want:[...want],have:old,voice:heard,top:top||null},window.TEST_MAC||MAC);
-  let timer=setTimeout(()=>no(Error('MacBook 沒有回應。請確認它開著，也連同一個 Wi-Fi。')),45000);
-  addEventListener('message',async e=>{
-   if(e.source!==from||e.origin.toLowerCase()!==(window.TEST_MAC||MAC)||e.data?.nonce!==nonce)return;const d=e.data;clearTimeout(timer);
-   timer=setTimeout(()=>no(Error('傳送中斷，請再試一次。')),30000);
-   try{
-    if(d.type==='cd-here')return ready(); // the store page this game opened has loaded
-    if(d.type==='cd-rules'){if(!d.rules?.attacks||!d.rules?.abilities)throw Error('資料錯誤');await write('meta',[['rules',d.rules]])}
-    else if(d.type==='cd-cards'){
-     const rows=d.cards.filter(c=>want.has(c.key)&&(c.cut===null||c.cut instanceof Blob&&c.cut.size<2e6)).map(({key,...v})=>[key,v]);
-     await write('cards',rows);got+=rows.length;tell('已收到 '+got+' / '+d.total+' 張')}
-    else if(d.type==='cd-top'){
-     const t=d.top,ks=t?.slots?.filter(Boolean);if(!top||t?.kid!==top||!ks?.length||ks.length>100||ks.some(k=>typeof k!=='string'||!(t.cards?.[k]?.image instanceof Blob)))throw Error('資料錯誤');
-     await write('meta',[['top:'+top,{kid:top,updated:t.updated,copied:Date.now(),slots:t.slots,cards:t.cards}]]);for(const k of ks)want.add(k);tell('最愛100：'+ks.length+' 張')}
-    else if(d.type==='cd-clips')await write('meta',d.clips.filter(c=>typeof c.file==='string'&&c.blob instanceof Blob&&c.blob.size<3e6).map(c=>['clip:'+c.file,{h:c.h,blob:c.blob}]));
-    else if(d.type==='cd-voice'){if(!Array.isArray(d.rows))throw Error('資料錯誤');await write('meta',[['voice',d.rows]]);await dropOldClips(d.rows)}
-    else if(d.type==='cd-done'){clearTimeout(timer);await write('meta',[['updated',Date.now()]]);from.postMessage({type:'cd-saved',nonce,n:d.n},e.origin);return ok(got)}
-    else return;
-    from.postMessage({type:'cd-saved',nonce,n:d.n},e.origin)
-   }catch(err){clearTimeout(timer);from.postMessage({type:'cd-error',nonce,message:err.message},e.origin);no(err)}
-  });
-  if(from===window.opener)ready()
- })
+/* One parcel from the Mac's card store page (battle-send.js): rules, cards, recordings and perhaps a copied Top 100. Only what is new is written. */
+const fail=(code,text)=>Object.assign(Error(text),{code});
+async function unpack(pack,tell){
+ if(!(pack instanceof Blob)||pack.size>2e8)throw fail('C5','這不是遊戲的檔案。Not the right file.');
+ const buf=await pack.arrayBuffer(),dv=new DataView(buf),text=(a,n)=>new TextDecoder().decode(new Uint8Array(buf,a,n));let d,from;
+ try{if(text(0,6)!=='CDUEL1')throw 0;const n=dv.getUint32(6);d=JSON.parse(text(10,n));from=10+n;if(!d.rules?.attacks||!d.rules?.abilities||!Array.isArray(d.cards))throw 0}catch{throw fail('C5','這不是遊戲的檔案。Not the right file.')}
+ const blob=(r,max)=>{if(!Array.isArray(r)||!(r[1]<=max)||from+r[0]+r[1]>buf.byteLength)throw fail('C5','檔案不完整，請再試一次。The file is not complete.');return new Blob([new Uint8Array(buf,from+r[0],r[1])],{type:r[2]})};
+ try{
+  await write('meta',[['rules',d.rules]]);
+  if(d.top){const t=d.top,ks=t.slots?.filter(Boolean);if(!/^(nora|lucas)$/.test(t.kid)||!ks?.length||ks.length>100)throw fail('C5','資料錯誤');
+   await write('meta',[['top:'+t.kid,{kid:t.kid,updated:t.updated,copied:Date.now(),slots:t.slots,cards:Object.fromEntries(Object.entries(t.cards).map(([k,c])=>[k,{...c,image:blob(c.image,2e6)}]))}]])}
+  const old=await have(),cards=d.cards.filter(c=>old[c.key]!==c.h);
+  for(let i=0;i<cards.length;i+=8){await write('cards',cards.slice(i,i+8).map(({key,...v})=>[key,{...v,cut:v.cut&&blob(v.cut,2e6)}]));tell('🃏 '+Math.min(i+8,cards.length)+' / '+cards.length)}
+  if(d.rows){const heard=await clips(),fresh=d.clips.filter(c=>heard[c.file]!==c.h);
+   for(let i=0;i<fresh.length;i+=40){await write('meta',fresh.slice(i,i+40).map(c=>['clip:'+c.file,{h:c.h,blob:blob(c.blob,3e6)}]));tell('🔊 '+Math.min(i+40,fresh.length)+' / '+fresh.length)}
+   await write('meta',[['voice',d.rows]]);await dropOldClips(d.rows)}
+  await write('meta',[['updated',Date.now()]]);return {cards:d.cards.length,clips:d.rows?d.clips.length:0}
+ }catch(e){throw e.code&&typeof e.code==='string'?e:fail('C4',/quota/i.test(e?.name+e?.message)?'平板沒有空間了。This tablet is full.':'存不進平板。Could not save here. '+(e?.name||''))}
 }
-return {MAC,kids,binder,card,rules,voice,clip,have,receive,updated:()=>read('meta','updated')}
+/* The store page opened this one. Ask for the parcel until it comes; both pages need only one message each. */
+function receive(nonce,tell,store=window.opener){return new Promise((ok,no)=>{
+ const mac=window.TEST_MAC||MAC,since=Date.now();let got=false;if(!store)return no(fail('C1','兩個頁面沒有連上。The two pages are not connected.'));
+ const stop=()=>{clearInterval(t);removeEventListener('message',h)},ask=()=>{
+  if(got)return;if(store.closed){stop();return no(fail('C3','另一個分頁關掉了。The other tab was closed.'))}
+  if(Date.now()-since>40000){stop();return no(fail('C2','MacBook 的頁面沒有回應。The MacBook page did not answer.'))}
+  try{store.postMessage({type:'cd-ready',nonce},mac)}catch{}};
+ const h=async e=>{if(got||e.source!==store||e.origin.toLowerCase()!==mac||e.data?.nonce!==nonce||e.data.type!=='cd-all')return;got=true;stop();
+  const tellStore=m=>{try{store.postMessage({...m,nonce},mac)}catch{}};
+  try{const r=await unpack(e.data.pack,tell);tellStore({type:'cd-saved'});ok(r)}catch(x){tellStore({type:'cd-error',message:(x.code||'')+' '+x.message});no(x)}};
+ addEventListener('message',h);const t=setInterval(ask,1000);ask()
+})}
+return {MAC,kids,binder,card,rules,voice,clip,have,receive,unpack,updated:()=>read('meta','updated')}
 })();

@@ -349,3 +349,4 @@ Append one line per request: `date | AI | game | request | outcome/version`. Dat
 - 2026-12-30 | Card Duel | Refresh the copied Top 100 by itself when a kid changes it. | Built v0.6 (Tester); the Mac side is automatic, the iPad needs one press
 - 2026-12-31 | Card Duel | Put the game on Nora's and Lucas's pages. | Menu v2.45
 - 2026-12-31 | Card Duel | An ending with all ten cards, and a background the host can choose. | Built v0.19
+- 2026-12-31 | Card Duel | From the first real battle: the copy from the Mac hangs, no narrator, voice not understood, unclear whose turn it is. | v0.20 fixes the copy; the rest follows

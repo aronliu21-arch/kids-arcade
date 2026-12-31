@@ -32,8 +32,8 @@ const keypad=()=>'<div class="code" aria-label="房間號碼">'+[0,1,2,3].map(i=
 const PLAN={
  home:()=>top('arcade',zh('卡牌對戰','Card Duel'),SEE)+'<div class="center"><p class="big">'+zh('你是誰？','Who is playing?')+'</p><div class="who">'+kidsHere.map(k=>'<button data-kid="'+k+'">'+esc(NAMES[k]||k)+'</button>').join('')+'</div></div>',
  empty:()=>top('arcade',zh('卡牌對戰','Card Duel'),SEE)+'<div class="center"><p class="big">'+zh('這台平板還沒有儲存最愛100','No Top 100 is saved on this tablet yet')+'</p><p>'+zh('卡冊存在平常開遊戲的地方。請從平常的圖示打開，或在 MacBook 開著時複製一份。','Your binder is saved where you usually open the arcade. Open it from the usual icon, or copy it while the MacBook is on.')+'</p><p class="big">'+zh('從 MacBook 複製最愛100','Copy the Top 100 from the MacBook')+'</p><div class="who">'+(NAMES[kidAsked()]&&kidAsked()!=='tester'?[kidAsked()]:['nora','lucas']).map(k=>'<button class="main" data-copy="'+k+'">'+esc(NAMES[k])+'</button>').join('')+'</div><button data-d="reload">'+zh('再看一次','Check again')+'</button></div>',
- facts:()=>top('kids',zh('戰鬥資料','Battle data'),SEE)+'<div class="center"><p class="big">'+zh('還需要卡片的招式資料','The cards need their battle numbers')+'</p><p>'+zh('請把 MacBook 打開，連同一個 Wi-Fi，按下面的按鈕。只要做一次，有新卡再做。','Turn the MacBook on, same Wi-Fi, then press the button. Once now, and again after new cards.')+'</p><a class="main" href="'+Store.MAC+'/?battle=1">'+zh('從 MacBook 取得','Get from the MacBook')+'</a></div>',
- receive:()=>top('arcade',zh('接收戰鬥資料','Receiving battle data'))+'<div class="center"><p class="big" id="recv">'+zh('接收中…','Receiving…')+'</p></div>',
+ facts:()=>top('kids',zh('戰鬥資料','Battle data'),SEE)+'<div class="center"><p class="big">'+zh('還需要卡片的招式資料','The cards need their battle numbers')+'</p><p>'+zh('請把 MacBook 打開，連同一個 Wi-Fi，按下面的按鈕。只要做一次，有新卡再做。','Turn the MacBook on, same Wi-Fi, then press the button. Once now, and again after new cards.')+'</p><button class="main" data-copy="">'+zh('從 MacBook 取得','Get from the MacBook')+'</button></div>',
+ receive:()=>top('arcade',zh('接收戰鬥資料','Receiving battle data'))+'<div class="center"><p class="big" id="recv">'+zh('正在從 MacBook 拿卡片和聲音…','Getting cards and voices from the MacBook…')+'</p><p id="recvTip">'+zh('先不要關掉任何分頁。','Keep every tab open for now.')+'</p></div>',
  pick:pickScreen,
  watch:()=>top('unwatch',zh('觀戰','Watch a battle'))+'<div class="center linkup"><section><h2>'+zh('房間號碼','Room number')+'</h2>'+keypad()+'</section></div>'+say2(),
  link:()=>top('pick',zh('找對手','Find the other player'),SEE)+'<div class="center linkup"><section><h2>'+zh('開房間','Make a room')+'</h2><div class="modes">'+Object.entries(Rules.MODES).map(([k,m])=>'<button data-m="'+k+'" aria-pressed="'+(k===mode)+'"><b>'+m.label+'</b><small>'+m.note+'</small></button>').join('')+'</div><div class="hostRow">'+sceneButton()+'<button class="main" data-d="host">'+zh('開房間','Make a room')+'</button></div></section><section><h2>'+zh('加入房間','Join a room')+'</h2>'+keypad()+'</section></div>'+say2(),
@@ -92,20 +92,29 @@ async function boot(){
  if(query.get('ear')&&!earRun)return go('ear');
  if(query.get('watch')){digits=/^\d{4}$/.test(query.get('watch'))?query.get('watch'):'';go('watch');if(digits)look3();return}
  const nonce=query.get('sync');
- if(nonce){go('receive');try{const n=await Store.receive(nonce,t=>{$('recv').textContent=t});$('recv').textContent='✓ 完成！收到 '+n+' 張卡的資料。Done!'}catch(e){$('recv').textContent=e.message}return}
+ if(nonce||query.get('file')){Store.kids().then(x=>{kidsHere=x.filter(k=>NAMES[k])}).catch(()=>{});go('receive');if(!nonce)return recvEnd();try{recvEnd(await Store.receive(nonce,t=>{$('recv').textContent=t}))}catch(e){recvEnd(null,e)}return}
  try{kidsHere=(await Store.kids()).filter(k=>NAMES[k])}catch(e){kidsHere=[];note=e.message}
  if(!kidsHere.length)return go('empty');
  const rules=await Store.rules();if(!rules)return go('facts');window.CardRules=rules;Clips.use(await Store.voice(),Store.clip);
  const k=(query.get('kid')||'').toLowerCase();
  if(kidsHere.includes(k))return enter(k);if(k&&k!=='tester')return go('empty');if(kidsHere.length===1)return enter(kidsHere[0]);go('home')
 }
-/* Only where the pack opener has no binder: open the Mac's card store page, which hands over this child's Top 100 and closes itself. */
+/* Off to the Mac's card store page, in this same tab like the pack opener's own button; it comes back with ?sync. k: also copy that child's Top 100 (no binder here).
+   After the # are the cards of the binder on this tablet, so the page knows which ones to get. The part after # is never sent over the network. */
 async function copyTop(k){
- const nonce=Array.from(crypto.getRandomValues(new Uint32Array(4))).join('-'),w=window.open((window.TEST_MAC||Store.MAC)+'/?battle=1&top='+k+'&give='+nonce,'_blank');
- go('receive');const say=(t,again)=>{$('recv').textContent=t;if(again&&!document.querySelector('#duel .center button'))$('recv').insertAdjacentHTML('afterend','<button class="main" data-copy="'+k+'">'+zh('再試一次','Try again')+'</button><button data-d="reload">'+zh('返回','Back')+'</button>')};
- if(!w)return say('請允許開新分頁，再按一次。Please allow the new tab.',true);
- try{await Store.receive(nonce,t=>say(t),k,w);say('✓ 完成！Done!');setTimeout(()=>location.reload(),900)}catch(e){say(e.message,true)}
+ const want=new Set();for(const x of kidsHere)for(const c of (await Store.binder(x).catch(()=>null))?.slots||[])if(c)want.add(c);
+ location.href=(window.TEST_MAC||Store.MAC)+'/?battle=1'+(k?'&top='+k:'')+(kid||kidAsked()?'&kid='+(kid||kidAsked()):'')+'#'+encodeURIComponent([...want].join('\n'))
 }
+/* The end of a copy: play, or the reason with a short code for a photo, and the ways that are left. Without either: choose the saved file. */
+function recvEnd(done,e){
+ const k=kidAsked(),name=NAMES[k]&&k!=='tester'?NAMES[k]:'',tip=$('recvTip'),play='<button class="main" data-d="played">'+zh('開始玩','Play')+'</button>',pick='<label class="main fileIn">'+zh('選檔案','Choose the file')+'<input type="file" hidden></label>';
+ if(done){$('recv').textContent='✓ '+done.cards+' 張卡 · 🔊 '+done.clips;tip.outerHTML='<div class="who">'+play+'</div>';return}
+ const ua=navigator.userAgent,home=navigator.standalone===true,code=e?(e.code||'C9')+' · v'+(/Version\/([\d.]+)/.exec(ua)?.[1]||'?')+' · '+(home?'ICON':'TAB')+' · '+(window.opener?'O1':'O0'):'';
+ $('recv').textContent=e?'⚠ '+e.message:'選剛才存的 card-duel 檔案 Choose the card-duel file';
+ tip.outerHTML='<div class="recvEnd">'+(e?'<p>'+zh((name?name+' 的':'')+'卡片或聲音還沒有存到這台平板。','Not saved on this tablet yet.')+'</p><div class="who"><button class="main" data-copy="'+(kidsHere.length?'':k)+'">'+zh('再試一次','Try again')+'</button>'+pick+'</div><p>'+zh('也可以打開「卡包開開」，連上 MacBook，它會自己存卡片。','Or open Card Pack Opener with the MacBook on: it saves the cards by itself.')+'</p><p><code>'+esc(code)+'</code></p>':'<div class="who">'+pick+'</div>')+'</div>';
+ $('duel').querySelector('.fileIn input').onchange=async ev=>{const f=ev.target.files[0];if(!f)return;go('receive');try{recvEnd(await Store.unpack(f,t=>{$('recv').textContent=t}))}catch(x){recvEnd(null,x)}}
+}
+ACT.played=()=>{const k=kidAsked();location.replace(location.pathname+(NAMES[k]?'?kid='+k:''))};
 async function enter(k){
  kid=k;binder=await Store.binder(k);if(!binder)return go('empty');for(const u of urls.values())URL.revokeObjectURL(u);urls=new Map();facts=new Map();
  await Promise.all([...new Set(slots().filter(Boolean))].map(async key=>{const c=await Store.card(key);if(c){facts.set(key,c);Zhuyin.learn(c.stats)}}));

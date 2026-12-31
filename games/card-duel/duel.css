@@ -173,3 +173,5 @@ z-y[data-t="˙"]::before{right:calc((.38em/var(--z) + .5em)/2 - .25em);top:calc(
 .camera.stageLive.won #coach2{left:50%;top:auto;bottom:max(10px,env(safe-area-inset-bottom));transform:translateX(-50%);max-width:96vw;width:max-content;display:flex;align-items:center;gap:12px}.camera.won #coach2 small,.camera.won #coach2[hidden]{display:none!important}
 @media(max-height:480px) and (orientation:landscape){.camera.stageLive.won .side1{right:10px}.camera.stageLive.won #stageSound{right:calc(50% + 5px)}.camera.stageLive.won #stageExit{left:calc(50% + 5px)}}
 .hostRow{display:flex;flex-direction:column;gap:12px}@media(max-height:480px) and (orientation:landscape){.hostRow{flex-direction:row;gap:6px}#duel .hostRow button{flex:1;padding:4px 6px}#duel[data-screen=link] .hostRow .scene .en{display:none}}
+#duel label.main{cursor:pointer;padding:16px 28px;border-radius:14px;border:2px solid #fff1b8}.recvEnd{display:grid;gap:14px;justify-items:center}.recvEnd code{font-size:22px;letter-spacing:.04em}
+@media(max-height:480px){.recvEnd{gap:6px}#duel .recvEnd .main{padding:8px 20px;font-size:18px}.recvEnd p{font-size:15px}}

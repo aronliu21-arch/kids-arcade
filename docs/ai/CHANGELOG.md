@@ -1,5 +1,9 @@
 # Change log (newest first; one entry per change, written by whichever AI made it)
 
+## 2026-12-31 · Card Duel v0.20 · Arcade menu v2.47 · Claude
+- Copying cards and recordings from the Mac failed on a real iPad (waiting screen, then nothing). The copy no longer opens the store page in a second tab that has to answer the game many times. The store page opens in the same tab, gets everything ready while it is in front, and one press opens the game and hands over one parcel.
+- When it fails the game says so in plain words with a short code (C1 pages not connected, C2 no answer, C3 tab closed, C4 could not save, C5 wrong file) and offers a file instead.
+
 ## 2026-12-31 · Card Duel v0.19 · Arcade menu v2.46 · Claude
 - New ending, the same on both tablets and the watching screen: all ten Pokémon stand on their own sides, the knocked-out ones get up, and one by one they turn back into their cards. The winner's last fighter is last, bigger and glowing. 冠軍誕生！ and confetti on the winner's side, 打得好！精彩的對戰！ on the other. It can be skipped; the cards stay until the next battle.
 - The child who makes the room can choose the battle's background. Every battle starts at 隨機 (random). The opening tells everyone which one it is.
