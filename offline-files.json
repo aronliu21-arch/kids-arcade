@@ -206,6 +206,7 @@
 "games/card-duel/effects.js",
 "games/card-duel/entrance.js",
 "games/card-duel/fields.js",
+"games/card-duel/finale.js",
 "games/card-duel/index.html",
 "games/card-duel/motion.js",
 "games/card-duel/music.js",
