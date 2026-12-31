@@ -1,5 +1,10 @@
 # Change log (newest first; one entry per change, written by whichever AI made it)
 
+## 2026-12-30 · Card Duel v0.11 (Tester) · Arcade menu v2.37 · Claude
+- A Pokémon now comes out of its card: the card flies in and flips, glows in its type color, the character grows out of the artwork as the narrator calls it, and the card breaks into sparkles (2.2 s the first time, about half a second when it returns). A card without a character lands and glows. The opening title is 2 s shorter to make room.
+- Energy is shown as large icons under each HP bar, on both sides: a new one pops in, used ones shrink away, an empty ring means none.
+- Checked: whole battles by voice and by tapping, original mode on a small screen, watching, the lesson, narrator overlaps, simulated iPadOS 27.
+
 ## 2026-12-30 · Card Duel v0.10 (Tester) · Arcade menu v2.36 · Claude
 - Voice on iPadOS 27 (WebKit bug 321436): on iPad/iPhone from version 27, no listening session is cut any more, a short phrase comes before each one, and the device voice waits until the last session has ended. After one silent try the button to tap is shown at once.
 - Voice is now tried from the Home Screen icon too; tapping takes over if it fails.

@@ -58,7 +58,7 @@ const sound=(ctx,r)=>{if(!decoded.has(r.id)){if(decoded.size>30)decoded.delete(d
 function clip(ctx,r,mine){return new Promise(async(ok,no)=>{try{
  const b=await sound(ctx,r);if(run!==mine)return ok();
  const n=ctx.createBufferSource();n.buffer=b;n.connect(ctx.destination);const end=()=>{clearTimeout(t);if(node===n)node=null;ok()},t=setTimeout(end,b.duration*1000+1500);n.onended=end;node=n;n.start();until=performance.now()+b.duration*1000;last.set(r.event,r.id);
- dispatchEvent(new CustomEvent('narrator',{detail:r.text||''}))
+ dispatchEvent(new CustomEvent('narrator',{detail:r.text||''}));dispatchEvent(new CustomEvent('narrator-line',{detail:r.event}))
 }catch(e){decoded.delete(r.id);no(e)}})}
 function stop(){run++;until=0;busy=false;try{node?.stop()}catch{}node=null;dispatchEvent(new CustomEvent('narrator',{detail:''}))}
 
