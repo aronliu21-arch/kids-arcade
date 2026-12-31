@@ -179,6 +179,9 @@ function tick(){
 }
 // The microphone closes the moment a line starts, not at the next tick.
 addEventListener('narrator',e=>{if(e.detail&&rec)hush()});
+/* Leaving for another app or tab lets go of the microphone at once: an iPad can turn down or cut the sound of other apps while a page listens. */
+let testing=null;const letGo=()=>{hush(true);if(testing)try{testing.abort()}catch{}};
+document.addEventListener('visibilitychange',()=>{if(document.hidden)letGo()});addEventListener('pagehide',letGo);
 /* ---------- the voice test, for a grown-up, once on each iPad ----------
    The same word seven times, each time after what happens in a battle: a sound, the iPad's voice, or a new session made in one of the ways.
    It never waits for a session to end. The first way that brought words is kept for the battles on this iPad. */
@@ -186,7 +189,7 @@ const TRIES=['first','keep','voice','stop','phrase','sound','abort'];
 async function ear(tell,stopped){
  if(!SR)return {got:[],error:'none',code:'NO-VOICE'};
  const got={},nap=ms=>new Promise(ok=>setTimeout(ok,ms));let r=null,error='',end='',fin=0;
- const start=()=>new Promise(ok=>{r=new SR();const me=r;me.line='';me.lang='zh-TW';me.interimResults=true;me.maxAlternatives=5;
+ const start=()=>new Promise(ok=>{r=testing=new SR();const me=r;me.line='';me.lang='zh-TW';me.interimResults=true;me.maxAlternatives=5;
   me.onstart=()=>{me.live=true;ok()};me.onresult=e=>{me.news=true;me.line=[...e.results].map(x=>x[0].transcript).join('');if([...e.results].at(-1).isFinal)fin=1};
   me.onerror=e=>{error=e.error||'error'};me.onend=()=>{me.over=true;if(!me.cut&&!end)end='e'+Math.round((Date.now()-me.began)/1000);ok()};me.began=Date.now();
   try{me.start()}catch(e){error=e.name;me.over=true;ok()}setTimeout(ok,5000)});
@@ -201,7 +204,7 @@ async function ear(tell,stopped){
   while(Date.now()-t0<8000&&!stopped()){await nap(100);const now=!r.news?'':r.line.length>base.length?r.line.slice(base.length):r.line;if(now.trim()){if(now!==text){text=now;same=Date.now();tell(i,'heard',text)}else if(Date.now()-same>1200)break}else if(r.over)break}
   got[w]=text;tell(i,text?'ok':'no',text||error);await nap(900);if(/not-allowed|capture/.test(error)&&!text&&w==='first')break
  }
- await close('stop');
+ await close('stop');try{r?.abort()}catch{}testing=null;
  // Two in a row with one session still open is the best sign; a new session must have worked on its own.
  const best=got.keep?'keep':WAYS.find(w=>w!=='keep'&&got[w])||'';
  try{if(best){localStorage.setItem('card-duel:way',best);way=best;proved=true}}catch{}

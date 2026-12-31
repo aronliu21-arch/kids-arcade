@@ -4,7 +4,7 @@
    side plays it in the same order. After every action the two compare a fingerprint; if they ever differ, the
    tablet that made the room wins. The engine files (rules, effects, arena, panel) are the MacBook game's own. */
 (()=>{
-const NAMES={nora:'Nora',lucas:'Lucas',milo:'Milo',tester:'Tester'},PER=9,TEAM=5;
+const NAMES={nora:'幼晴',lucas:'陸晨',milo:'Milo',tester:'Tester'},PER=9,TEAM=5;
 const root=document.createElement('div');root.id='duel';document.body.append(root);
 const wait=document.createElement('div');wait.id='duelWait';wait.hidden=true;document.body.append(wait);
 const query=new URLSearchParams(location.search);
@@ -307,7 +307,7 @@ function chime(notes){const c=window.GameAudio?.context(),v=window.Levels?.sfx??
 // A press at the wrong time is answered: a gentle shake, and whom to wait for.
 document.querySelector('.camera').addEventListener('pointerdown',e=>{
  if(!game||watching||game.solo||s.winner||e.target.closest('#stageSound,#stageExit,#soundPanel,#duelWait,#duel,#skipCinema'))return;const who=actor();if(who<0||who===side)return;
- notYet.innerHTML='<b>'+Zhuyin.html('還沒換你')+'</b><span>'+Zhuyin.html('等')+' '+esc(s.players[who].name)+'！</span>';notYet.hidden=false;clearTimeout(notYet.t);notYet.t=setTimeout(()=>notYet.hidden=true,1700);
+ notYet.innerHTML='<b>'+Zhuyin.html('還沒換你')+'</b><span>'+Zhuyin.html('等')+' '+Zhuyin.html(s.players[who].name)+'！</span>';notYet.hidden=false;clearTimeout(notYet.t);notYet.t=setTimeout(()=>notYet.hidden=true,1700);
  const p=document.querySelector('#battleHUD .waitSign');for(const x of [notYet,p])if(x){x.classList.remove('shake');void x.offsetWidth;x.classList.add('shake')}chime([300,240])
 },true);
 // For the arena: whose Pokémon gets the 你 mark, and how far down the name boxes reach, as a share of its height.
@@ -461,7 +461,7 @@ ACT.lesson=lesson;
 window.DuelPanel=(st,ask)=>{
  if(!game||st.winner||ask?.coins)return null;if(watching)return watchPanel(st);const who=actor();if(who===side||who<0)return null;
  const me=st.players[side],foe=st.players[who],pic=c=>'<img src="'+esc(c.photo)+'" alt="">',row=c=>c?'<li>'+pic(c)+'<b>'+esc(c.name)+'</b><meter min="0" max="'+c.hp+'" value="'+remaining(c)+'"></meter><span>HP '+remaining(c)+(c.status.length?'・'+esc(c.status.join('・')):'')+'</span></li>':'';
- return '<section class="cardPanel waiting waitSign"><div class="waitFor">'+(foe.active?pic(foe.active):'')+'<div><b>⏳ '+Zhuyin.html('等')+' '+esc(foe.name)+'</b>'+(foe.active?'<span>'+esc(foe.active.name)+'</span>':'')+'</div></div>'+gritNote(me)+'<p class="cpNote">'+esc(me.name)+' 的隊伍</p><ul>'+row(me.active)+me.bench.map(row).join('')+'</ul></section>'
+ return '<section class="cardPanel waiting waitSign"><div class="waitFor">'+(foe.active?pic(foe.active):'')+'<div><b>⏳ '+Zhuyin.html('等')+' '+Zhuyin.html(foe.name)+'</b>'+(foe.active?'<span>'+esc(foe.active.name)+'</span>':'')+'</div></div>'+gritNote(me)+'<p class="cpNote">'+esc(me.name)+' 的隊伍</p><ul>'+row(me.active)+me.bench.map(row).join('')+'</ul></section>'
 };
 // Nothing of a tablet battle goes into the MacBook game's own save, and there is no undo between two players.
 persist=()=>{};snapshot=()=>{};

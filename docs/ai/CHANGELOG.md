@@ -5,6 +5,11 @@
 - The lessons file is always checked for a newer copy, so an old saved copy cannot mix with a new version.
 - Tested: all 1,289 readings drawn pixel for pixel like the font's own; every question in Chromium; sample screens in WebKitGTK. The fault itself did not show in WebKitGTK, so the fix still needs a look on the real iPad.
 
+## 2026-12-31 · Card Duel v0.23 · Arcade menu v2.51 · Claude
+- The two players are shown and called by their Chinese first names in Card Duel only.
+- Card Duel lets go of the microphone at once when the page is left for another app or tab, and listens again on return.
+- The voice test passed on both real iPads (iPadOS 27.3.1): all five ways of listening work.
+
 ## 2026-12-31 · Card Duel v0.22 · Arcade menu v2.50 · Claude
 - Whose turn it is: a big 換你了！ with a chime and a glowing panel; on the other tablet a dim screen, a waiting sign with the other child's name and Pokémon, the own team as pictures, and nothing to press.
 - A press at the wrong time gets a gentle shake and 還沒換你. A 你 mark sits on the child's own Pokémon and name, and a small label says whose tablet it is.
