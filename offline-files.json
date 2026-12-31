@@ -224,6 +224,7 @@
 "games/card-duel/training.js",
 "games/card-duel/watch.js",
 "games/card-duel/wire.js",
+"games/card-duel/zhuyin.js",
 "games/card-pack/",
 "games/card-pack/index.html",
 "games/card-pack/offline.html",
