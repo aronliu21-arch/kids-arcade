@@ -158,3 +158,5 @@ z-y[data-t="˙"]::before{right:calc((.38em/var(--z) + .5em)/2 - .25em);top:calc(
 @media(max-height:480px){#soundPanel h2{display:none}}
 .watching .camera.stageLive :is(#stageSound,#soundPanel){display:none!important}
 @media(max-width:560px),(max-height:480px){.cheerRow{gap:6px;font-size:14px}.cheerRow.on{padding:2px 8px}.cardPanel .cheerRow.on small,.cardPanel .cheerRow small.house{font-size:11px}.cheerRow.used{font-size:11px}.moveRow .plus{font-size:11.5px;padding:1px 6px}.moveRow>strong{gap:1px;font-size:22px}}
+/* On a short screen the turn sign stands beside the name, so it never covers the Pokémon's name below. */
+@media(max-height:480px) and (orientation:landscape){.side em{top:6px;white-space:nowrap}.side0 em{left:100%;border-radius:0 12px 12px 0}.side1 em{right:100%;border-radius:12px 0 0 12px}}

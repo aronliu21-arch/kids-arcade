@@ -86,7 +86,10 @@ const FIELDS=[
   rays(.2,-.05,.4,'#fff6c8',5,.12),flock('bird',12,[.08,.42],'#35507a',{size:6,speed:.028}),drift(26,['#ffb7dd','#ffffff','#c8f06a'],{shape:'leaf',size:3,fall:.04,wind:.05})]},
  {name:'冠軍殿堂',key:'champ',dim:.17,theme:'stadium',matter:['paper',['#ffd84a','#ff6f8f','#5ac8ff','#7ae08a','#ffffff']],flare:[[.5,.33,.14],[.015,.1,.16],[.985,.1,.16]],air:[
   rays(.0,.06,.75,'#fff3c8',3,.16),rays(1,.06,-.75,'#fff3c8',3,.16),lamps([[.015,.1,.09],[.985,.1,.09]],'#fff6d8',{speed:.5,a:.5}),lamps([[.5,.33,.07]],'#ffe27a',{speed:1.2,a:.34}),glints([0,.25,1,.18],14,'#ffffff',{flat:1,size:7,a:.9}),
-  drift(30,['#ffd84a','#ff6f8f','#5ac8ff','#ffffff'],{shape:'leaf',size:2.6,fall:.06,wind:.012,sway:.03})]}
+  drift(30,['#ffd84a','#ff6f8f','#5ac8ff','#ffffff'],{shape:'leaf',size:2.6,fall:.06,wind:.012,sway:.03})]},
+ {name:'星光體育場',key:'stadium',at:[.187,.768],dim:.12,theme:'stadium',matter:['paper',['#ffd84a','#ff6f8f','#5ac8ff','#c79bff','#ffffff']],flare:[[.095,.07,.14],[.3,.17,.1],[.7,.17,.1],[.905,.07,.14]],air:[
+  rays(.095,.08,.5,'#a8e4ff',3,.1),rays(.905,.08,-.5,'#a8e4ff',3,.1),lamps([[.095,.075,.08],[.905,.075,.08]],'#7fd8ff',{speed:.5,a:.4}),lamps([[.303,.172,.05],[.7,.172,.05]],'#ffc070',{speed:.6,a:.4}),
+  glints([0,.31,.32,.25],16,'#ffffff',{flat:1,size:4,a:.8}),glints([.68,.31,.32,.25],16,'#ffffff',{flat:1,size:4,a:.8}),glints([.3,.46,.4,.1],10,'#ffffff',{flat:1,size:4,a:.8}),drift(22,['#ffd84a','#ff6f8f','#5ac8ff','#ffffff'],{shape:'leaf',size:2.4,fall:.05,wind:.01,sway:.03})]}
 ];
 
 const atlas=new Image();atlas.src='data:,';
@@ -135,5 +138,5 @@ function paint(c,w,h,t,i=id){
  if(alpha===1){for(const a of !big&&f.was||f.air)a(c,w,h,t);react(c,f,w,h)}
  c.globalAlpha=alpha*(f.dim||0);c.fillStyle='#0a1c3c';c.fillRect(0,0,w,h);c.globalAlpha=alpha;const shade=c.createLinearGradient(0,0,0,h);shade.addColorStop(0,'#03132955');shade.addColorStop(.3,'#03132900');shade.addColorStop(.8,'#05122b00');shade.addColorStop(1,'#05122b90');c.fillStyle=shade;c.fillRect(0,0,w,h);
  c.restore()}
-return {paint,world,random,choose,hit,FIELDS,get name(){return FIELDS[id].name},get theme(){return FIELDS[id].theme},get id(){return id},atlas}
+return {paint,world,random,choose,hit,FIELDS,get name(){return FIELDS[id].name},get theme(){return FIELDS[id].theme},get at(){return FIELDS[id].at||[.18,.8]},get id(){return id},atlas}
 })();

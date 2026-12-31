@@ -1,5 +1,10 @@
 # Change log (newest first; one entry per change, written by whichever AI made it)
 
+## 2026-12-30 · Card Duel v0.18 (Tester) · Arcade menu v2.44 · Claude
+- An eleventh battlefield, 星光體育場: a night stadium, original art supplied by Aron. The Pokémon stand on its two platforms. It is picked at random like the others.
+- The two stadium fields (星光體育場 and 冠軍殿堂) now play the stadium music.
+- On short screens the turn sign stands beside the player's name, so it no longer covers the Pokémon's name.
+
 ## 2026-12-30 · Card Duel v0.17 (Tester) · Arcade menu v2.43 · Claude
 - House rule in the family mode: a Pokémon whose HP depends on its energy is never knocked out by using that energy up (attacking, or paying to switch out). It stays with 10 HP, shown on the field and in the panel. The extra HP is still lost, and the damage left out comes back when the HP does, so nothing is healed.
 - Fixed: 加油 (v0.16) also appeared in 原始數值對戰. It is in 家庭對戰 only.
