@@ -347,3 +347,4 @@ Append one line per request: `date | AI | game | request | outcome/version`. Dat
 - 2026-12-30 | Card Duel | A one-minute lesson; the kids speak every step instead of tapping. | Built v0.9 (Tester)
 - 2026-12-30 | Card Duel | Use the recorded narrator folder: match lines to events, vary them, time attack calls to the animation, no overlaps. | Built v0.7 (Tester)
 - 2026-12-30 | Card Duel | Refresh the copied Top 100 by itself when a kid changes it. | Built v0.6 (Tester); the Mac side is automatic, the iPad needs one press
+- 2026-12-31 | Card Duel | Put the game on Nora's and Lucas's pages. | Menu v2.45

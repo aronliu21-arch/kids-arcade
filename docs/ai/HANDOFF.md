@@ -1,6 +1,7 @@
 # Handoff (latest chat state; a new chat told "continue <game>" reads this first)
 
 ## Card Duel — games/card-duel/ — v0.18 (2026-12-30)
+- 2026-12-31: on Nora's and Lucas's pages (menu v2.45).
 - v0.18: a field may set `at:[x,y]` (where the Pokémon stand, as fractions of the picture); the default is [.18,.8].
 - v0.17: ask `Rules.house(s)` for the family mode; `s.family` is true in both modes. `Effects.spend` pays energy, `c.owed` is the damage held back, `c.grit` shows the sign until that player's next turn.
 - v0.16: `Rules.V` is sent with each team. Raise it with every change to rules, effects, abilities or the kinds of actions, or two tablets on different versions drift apart. `player.cheer`: 'on' this turn, then 'used'. Narrator events `say_cheer` and `cheer` have no recording yet: a sound plays instead.

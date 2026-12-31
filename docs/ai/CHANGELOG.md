@@ -1,5 +1,9 @@
 # Change log (newest first; one entry per change, written by whichever AI made it)
 
+## 2026-12-31 · Card Duel for Nora and Lucas · Arcade menu v2.45 · Claude
+- Card Duel (still v0.18) is on Nora's and Lucas's pages, beside Card Pack Opener, and stays under Tester. Milo's page is unchanged.
+- It does not load tracker.js, so it records no play time or answers, and it never touches tokens, the wallet or a collection.
+
 ## 2026-12-30 · Card Duel v0.18 (Tester) · Arcade menu v2.44 · Claude
 - An eleventh battlefield, 星光體育場: a night stadium, original art supplied by Aron. The Pokémon stand on its two platforms. It is picked at random like the others.
 - The two stadium fields (星光體育場 and 冠軍殿堂) now play the stadium music.
