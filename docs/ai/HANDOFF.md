@@ -1,6 +1,7 @@
 # Handoff (latest chat state; a new chat told "continue <game>" reads this first)
 
-## Card Duel — games/card-duel/ — v0.11 (2026-12-30)
+## Card Duel — games/card-duel/ — v0.12 (2026-12-30)
+- v0.12: voice test passed on a real iPad (iPadOS 27.2.1), in Safari and from the Home Screen icon (`F1 S11 Q11 C11`). A failed microphone start is temporary (`failed` in talk.js).
 - v0.11: `entrance.js` draws how a Pokémon comes out and the energy icons; `narrator-line` events from clips.js time the opening.
 - v0.10: voice for iPadOS 27 follows WebKit bug 321436 (talk.js, `careful`). Waiting for the voice test's code from a real iPad, in Safari and from the icon.
 - v0.9 adds the spoken lesson (`lesson()` in duel.js, checked by tests/lesson.py on the Mac). Its seven coach lines are read by the device voice until recordings with the events lesson_* arrive.

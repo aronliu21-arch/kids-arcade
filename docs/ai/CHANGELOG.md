@@ -1,5 +1,11 @@
 # Change log (newest first; one entry per change, written by whichever AI made it)
 
+## 2026-12-30 · Card Duel v0.12 (Tester) · Arcade menu v2.38 · Claude
+- Voice: when the microphone does not start (seen once on a real iPad, fine 24 minutes later), a tap works at once, and each new turn tries the microphone again by itself. Nothing is remembered against the device. A sound or phrase that never finishes can no longer hold voice up.
+- Voice: near sounds are accepted (a real iPad heard 衝難 for 充能): vowels one step apart, or the same sound with more or less breath. A guess must be well ahead of the next best. Checked against every attack name in both Top 100s.
+- Fixed: an answer to a question (coins, a choice) played from the timer was fingerprinted before it took effect, so two tablets could disagree and one attack could be lost. Proven by forcing that timing: 2 of 4 battles before, 0 of 4 after.
+- Energy icons are twice as big; more than fit side by side overlap like coins. In landscape the narrator's and the lesson's words moved to the bottom left, off the left Pokémon's name, HP and energy.
+
 ## 2026-12-30 · Card Duel v0.11 (Tester) · Arcade menu v2.37 · Claude
 - A Pokémon now comes out of its card: the card flies in and flips, glows in its type color, the character grows out of the artwork as the narrator calls it, and the card breaks into sparkles (2.2 s the first time, about half a second when it returns). A card without a character lands and glows. The opening title is 2 s shorter to make room.
 - Energy is shown as large icons under each HP bar, on both sides: a new one pops in, used ones shrink away, an empty ring means none.

@@ -83,11 +83,11 @@ function portrait(c,warm=false){if(!warm&&mode==='portrait'&&c&&!c.binderKey){co
 const bars=new Map();
 function label(card,pos,W,H){
  if(!card)return;
- const real=Math.max(0,card.hp-card.damage),was=bars.get(identity(card))??real,hp=Math.abs(was-real)<1?real:was+(real-was)*.09,k=A.clamp(H/800,1,3),w=Math.min(W*.3,Math.max(148,pos.size*1.2),320*k),x=A.clamp(pos.x,w/2+3,W-w/2-3),y=Math.max(3,pos.y-pos.size*1.36-(window.Entrance?90:53)*k);
+ const real=Math.max(0,card.hp-card.damage),was=bars.get(identity(card))??real,hp=Math.abs(was-real)<1?real:was+(real-was)*.09,k=A.clamp(H/800,1,3),w=Math.min(W*.3,Math.max(148,pos.size*1.2),320*k),x=A.clamp(pos.x,w/2+3,W-w/2-3),y=Math.max(3,pos.y-pos.size*1.36-53*k-(window.Entrance&&state.family?Entrance.coin(k,w,H)+5*k:window.Entrance?37*k:0));
  ctx.save();ctx.fillStyle='rgba(5,19,36,.92)';ctx.strokeStyle=A.palette[card.type]||'#9ed3ec';ctx.beginPath();ctx.roundRect(x-w/2,y,w,49*k,10);ctx.fill();ctx.stroke();
  ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillStyle='#fff';ctx.font='bold '+17*k+'px "PingFang TC",sans-serif';ctx.fillText(card.name,x,y+13*k,w-14);
  ctx.font='bold '+14*k+'px sans-serif';ctx.fillStyle='#dcf4ff';ctx.fillText('HP  '+Math.round(hp)+' / '+card.hp+(card.status?.length?'　'+card.status.join('・'):''),x,y+30*k,w-12);
- bars.set(identity(card),hp);ctx.fillStyle='#34506a';ctx.fillRect(x-w*.44,y+40*k,w*.88,5*k);ctx.fillStyle=hp<=card.hp*.3?'#ff6060':'#55e8b7';ctx.fillRect(x-w*.44,y+40*k,w*.88*A.clamp(hp/card.hp,0,1),5*k);if(window.Entrance&&state.family)Entrance.energy(ctx,identity(card),card.energy?.length||0,x,y+53*k,k,w);ctx.restore()
+ bars.set(identity(card),hp);ctx.fillStyle='#34506a';ctx.fillRect(x-w*.44,y+40*k,w*.88,5*k);ctx.fillStyle=hp<=card.hp*.3?'#ff6060':'#55e8b7';ctx.fillRect(x-w*.44,y+40*k,w*.88*A.clamp(hp/card.hp,0,1),5*k);if(window.Entrance&&state.family)Entrance.energy(ctx,identity(card),card.energy?.length||0,x,y+53*k,k,w,W,H);ctx.restore()
 }
 function outline(pos,color){if(!pos.anchored||!pos.box)return;const r=pos.box;ctx.save();ctx.strokeStyle=color;ctx.lineWidth=2;ctx.setLineDash([5,4]);ctx.strokeRect(r.x,r.y,r.w,r.h);ctx.restore()}
 function grid(W,H,t){const horizon=H*.40;ctx.save();ctx.strokeStyle='rgba(86,176,210,.13)';ctx.lineWidth=1;for(let i=-8;i<=8;i++){ctx.beginPath();ctx.moveTo(W/2+i*W*.024,horizon);ctx.lineTo(W/2+i*W*.19,H);ctx.stroke()}for(let i=0;i<11;i++){let p=(i/11)**2,y=horizon+(H-horizon)*p;ctx.beginPath();ctx.moveTo(0,y);ctx.lineTo(W,y);ctx.stroke()}ctx.restore();ctx.textAlign='center';ctx.font='bold 12px "PingFang TC", "Noto Sans CJK TC", sans-serif';ctx.fillStyle='rgba(190,233,248,.32)';ctx.fillText('實境戰鬥場',W*.5,H*.92)}

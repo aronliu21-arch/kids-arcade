@@ -41,15 +41,17 @@ function draw(ctx,e,c,photo,cut,pos,left,W,body){
 }
 
 const held=new Map();
-function energy(ctx,id,n,x,y,k,W1){
+const coin=(k,W1,H)=>Math.min(64*k,W1*.4,H*.12);
+function energy(ctx,id,n,x,y,k,W1,W,H){
  const now=performance.now();let h=held.get(id);if(!h){if(held.size>40)held.clear();held.set(id,h={n,from:n,t:-1e9})}if(h.n!==n){h.from=h.n;h.n=n;h.t=now}
- const p=Math.min(1,(now-h.t)/420),many=Math.max(n,p<1?h.from:0),show=Math.min(6,many),d=Math.min(32*k,W1*.24),gap=d*1.1,x0=x-(Math.max(1,show)-1)*gap/2;ctx.save();ctx.textAlign='center';ctx.textBaseline='middle';
- const disc=(X,z,full)=>{ctx.save();ctx.translate(X,y+d/2);ctx.scale(z,z);ctx.beginPath();ctx.arc(0,0,d/2,0,7);ctx.fillStyle=full?'#ffd23c':'rgba(5,19,36,.7)';ctx.fill();ctx.lineWidth=2.2*k;ctx.strokeStyle=full?'#7a4a00':'#9db4c9';if(!full)ctx.setLineDash([4*k,3*k]);ctx.stroke();ctx.setLineDash([]);
+ const p=Math.min(1,(now-h.t)/420),many=Math.max(n,p<1?h.from:0),show=Math.min(6,many),d=coin(k,W1,H),more=n>6?d*.9:0,room=W1-d-more,gap=Math.min(d*1.08,room/Math.max(1,show-1)),wide=(Math.max(1,show)-1)*gap,x0=Math.max(d/2+4,Math.min(W-wide-d/2-more-4,x-(wide+more)/2)); // many of them overlap like coins, and never leave the picture
+ ctx.save();ctx.textAlign='center';ctx.textBaseline='middle';
+ const disc=(X,z,full)=>{ctx.save();ctx.translate(X,y+d/2);ctx.scale(z,z);ctx.beginPath();ctx.arc(0,0,d/2,0,7);ctx.fillStyle=full?'#ffd23c':'rgba(5,19,36,.7)';ctx.fill();ctx.lineWidth=Math.max(2.2*k,d*.05);ctx.strokeStyle=full?'#7a4a00':'#9db4c9';if(!full)ctx.setLineDash([4*k,3*k]);ctx.stroke();ctx.setLineDash([]);
   ctx.beginPath();for(const [a,b] of [[.1,-.36],[-.24,.06],[-.03,.06],[-.1,.36],[.24,-.08],[.03,-.08]])ctx.lineTo(a*d,b*d);ctx.closePath();ctx.fillStyle=full?'#3b2300':'#9db4c9';ctx.fill();ctx.restore()};
  if(!show)disc(x,1,false);
  for(let i=0;i<show;i++){const fresh=i>=h.from&&i<n,used=i>=n;const z=fresh?(p<.6?p/.6*1.45:1.45-.45*(p-.6)/.4):used?1-p:1;if(z>.02)disc(x0+i*gap,z,true)}
- if(n>6){ctx.font='bold '+17*k+'px sans-serif';ctx.lineWidth=4*k;ctx.strokeStyle='#071222';ctx.fillStyle='#fff';ctx.textAlign='left';ctx.strokeText('×'+n,x0+6*gap-d*.4,y+d/2);ctx.fillText('×'+n,x0+6*gap-d*.4,y+d/2)}
+ if(n>6){ctx.font='bold '+d*.55+'px sans-serif';ctx.lineWidth=d*.12;ctx.strokeStyle='#071222';ctx.fillStyle='#fff';ctx.textAlign='left';ctx.strokeText('×'+n,x0+wide+d*.55,y+d/2);ctx.fillText('×'+n,x0+wide+d*.55,y+d/2)}
  ctx.restore()
 }
-return {sync,clear,at,busy,draw,energy,FIRST}
+return {sync,clear,at,busy,draw,energy,coin,FIRST}
 })();

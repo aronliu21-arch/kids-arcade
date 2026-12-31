@@ -12,18 +12,24 @@ const home=ios&&(navigator.standalone===true||matchMedia('(display-mode: standal
    session end by itself. The voice test (ear() below) finds out on this iPad whether a silent phrase or a sound is enough. */
 const version=+(/Version\/(\d+)/.exec(navigator.userAgent)?.[1]||99),careful=ios&&version>26;
 const WAYS=['clip','quiet','spoken'];let way='spoken';try{const w=localStorage.getItem('card-duel:ear');if(WAYS.includes(w))way=w}catch{}
-/* Resolves once the phrase is over (or could not be said). */
-function prime(w){return new Promise(ok=>{
- const ctx=w==='clip'&&window.GameAudio?.context();
- if(ctx?.state==='running'){const o=ctx.createOscillator(),g=ctx.createGain();g.gain.value=.06;o.frequency.value=880;o.connect(g).connect(ctx.destination);o.onended=ok;o.start();return void o.stop(ctx.currentTime+.18)}
- if(!window.speechSynthesis)return ok();const u=new SpeechSynthesisUtterance(w==='quiet'?'嗯':'請說');u.lang='zh-TW';u.rate=1.15;u.volume=w==='quiet'?0:1;
- const end=()=>{clearTimeout(late);ok()},late=setTimeout(()=>{speechSynthesis.cancel();ok()},4000);u.onend=u.onerror=end;speechSynthesis.speak(u)})}
+/* Resolves once the phrase is over: true, or false when it could not be said. Never waits longer than 4 seconds:
+   iPadOS can leave a phrase unfinished, and stops WebAudio while the microphone is in use. */
+function prime(w){return new Promise(done=>{
+ const ctx=w==='clip'&&window.GameAudio?.context(),clip=ctx?.state==='running';let late=0;
+ const end=ok=>{clearTimeout(late);done(ok)};late=setTimeout(()=>{if(!clip)try{speechSynthesis.cancel()}catch{}end(false)},clip?1200:4000);
+ try{
+  if(clip){const o=ctx.createOscillator(),g=ctx.createGain();g.gain.value=.06;o.frequency.value=880;o.connect(g).connect(ctx.destination);o.onended=()=>end(true);o.start();o.stop(ctx.currentTime+.18);return}
+  const u=new SpeechSynthesisUtterance(w==='quiet'?'嗯':'請說');u.lang='zh-TW';u.rate=1.15;u.volume=w==='quiet'?0:1;u.onend=()=>end(true);u.onerror=()=>end(false);speechSynthesis.speak(u)
+ }catch{end(false)}})}
 
 /* ---------- matching ---------- */
 const syllables=t=>{const out=[];for(const w of String(t).toLowerCase().match(/[a-z]+|\d|[\u3400-\u9fff]/g)||[]){const p=/[a-z\d]/.test(w)?w:Pinyin.get(w);if(p)out.push(p)}return out};
 // Sounds that are easily swapped in Taiwanese Mandarin count as the same.
 const split=p=>{let [,i,f]=/^(zh|ch|sh|[bpmfdtnlgkhjqxrzcsyw]?)(.*)$/.exec(p);i={zh:'z',ch:'c',sh:'s',n:'l',r:'l'}[i]||i;return [i,f.replace(/ng$/,'n')]};
-const near=(a,b)=>{if(a===b)return 1;const [i,f]=split(a),[j,g]=split(b);return i===j&&f===g?.95:i===j?.5:f===g?.45:0};
+// A small child's 充能 can come back as 衝難 or 中能: vowels one step apart, and the same sound with more or less breath.
+const pair=l=>new Set(l.split(' ').flatMap(x=>{const [a,b]=x.split('/');return [a+b,b+a]}));
+const VOWELS=pair('en/an en/in an/ian on/en on/uan e/o e/uo o/uo ei/ai ei/e ao/ou ie/ian ie/e ue/ie un/on un/en uan/an uan/uen iu/ou ui/ei ia/a ua/a ian/in'),BREATH=pair('b/p d/t g/k j/q z/c x/s q/c j/z h/f');
+const near=(a,b)=>{if(a===b)return 1;const [i,f]=split(a),[j,g]=split(b);return i===j&&f===g?.95:i===j?VOWELS.has(f+g)?.75:.5:f===g?BREATH.has(i+j)?.7:.45:0};
 function likeness(heard,want){ // how well `want` is contained in `heard`; extra words around it are free
  if(!want.length)return 0;let row=Array(heard.length+1).fill(0);
  for(const w of want){const next=[row[0]+.8];for(let j=1;j<=heard.length;j++)next[j]=Math.min(row[j-1]+1-near(heard[j-1],w),row[j]+.8,next[j-1]+.7);row=next}
@@ -43,11 +49,11 @@ function score(text,o,asked){
 function choose(texts,options){
  const list=[];for(const t of texts)for(const o of options){const s=score(t,o);if(s)list.push([s,o])}
  list.sort((a,b)=>b[0]-a[0]);const a=list[0],other=a&&list.find(x=>x[1]!==a[1]);
- return a&&(!other||a[0]-other[0]>.0005)?a[1]:null
+ return a&&(!other||a[0]-other[0]>(a[0]<.94?.08:.0005))?a[1]:null // a guess must also be well ahead of the next best
 }
 
 /* ---------- the ear: start, notice when it stops by itself, start again ---------- */
-let rec=null,wake=0,quiet=0,quick=0,stuck=0,works=false,ghost=null,priming=false,deaf=false,dead=SR?'':'none',tapFirst=false,finger=false,local=null;
+let rec=null,wake=0,quiet=0,quick=0,stuck=0,works=false,ghost=null,priming=false,deaf=false,begun=false,failed=0,mine=false,dead=SR?'':'none',tapFirst=false,finger=false,local=null;
 // Chrome can listen without sending anything out; use that where it is already installed. Safari has no such switch.
 (async()=>{let l='';try{if(SR&&'processLocally' in SR.prototype&&SR.available)for(const x of ['zh-TW','zh-CN'])if(!l&&await SR.available({langs:[x],processLocally:true})==='available')l=x}catch{}local=l})();
 // A careful session is never cut: it goes on unheard (the ghost) until it ends by itself, or is listened to again.
@@ -59,11 +65,11 @@ function open(){
 }
 function listen(){
  const r=rec=new SR(),began=Date.now();let err='',said=[],opened=false;r.line=r.base='';
- const alive=ms=>{clearTimeout(wake);wake=setTimeout(()=>{if(rec!==r)return;hush();if(!opened&&++stuck>3){stuck=0;tapFirst=true}},ms)};
+ const alive=ms=>{clearTimeout(wake);wake=setTimeout(()=>{if(rec!==r)return;if(opened)return hush();hush(true);if(careful||++stuck>1){stuck=0;failed++;tapFirst=deaf=true;if(ask)ask.misses=3}},ms)};
  const finish=()=>{if(rec!==r)return;hush();if(said.length)heard(said,true)};
  r.lang=local||'zh-TW';if(local)r.processLocally=true;r.interimResults=true;r.maxAlternatives=5;r.continuous=!!local;
  r.again=()=>{said=[];alive(12000)};
- r.onstart=()=>{opened=true;stuck=0;if(rec===r)alive(12000)}; // a quiet child is not a broken microphone
+ r.onstart=()=>{opened=begun=r.live=true;stuck=0;if(failed){failed=given=0;deaf=false}if(rec===r)alive(12000)}; // a quiet child is not a broken microphone
  r.onresult=e=>{
   const parts=[...e.results],all=parts.map(x=>x[0].transcript).join('');r.line=all;
   if(rec!==r)return;works=true;deaf=false;stuck=quick=0;alive(8000);
@@ -84,7 +90,7 @@ function listen(){
   if(err==='network'||err==='language-not-supported'){dead='network';return}
   if(Date.now()-began<700&&++quick>=3){quick=0;tapFirst=true}
  };
- alive(5000);try{r.start()}catch{hush();tapFirst=true}
+ alive(begun?5000:careful?8000:12000);try{r.start()}catch{hush();tapFirst=true}
 }
 
 /* ---------- the game's side. api: {ready(), options(), press(selector), say(option), talking()} ---------- */
@@ -118,19 +124,22 @@ box.addEventListener('click',e=>{
  else if(b.dataset.t==='again'){if(o){tapFirst=false;hush();ask.since=Date.now();api.say(o)}}
  else{ask=null;note='';hush()}
 });
-chip.addEventListener('click',e=>{e.stopPropagation();tapFirst=false;given=0;if(['blocked','network','nomic'].includes(dead)){dead='';told=0}hush(true);deaf=false;finger=true;if(!dead&&api.ready()&&!api.talking()&&local!==null)open()});
+chip.addEventListener('click',e=>{e.stopPropagation();tapFirst=false;given=0;if(['blocked','network','nomic'].includes(dead)){dead='';told=0;stuck=0}failed=0;hush(true);deaf=false;finger=true;if(!dead&&api.ready()&&!api.talking()&&local!==null)open()});
 function draw(on){
- const w=!on?'':tapping()?'👆 用點的':tapFirst?'🎤 點我，開麥克風':rec?'🎤 請說…':'🎤 等一下…';
+ const w=!on?'':tapping()?'👆 用點的':tapFirst?'🎤 點我，開麥克風':rec&&(rec.live||!failed)?'🎤 請說…':'🎤 等一下…';
  chip.hidden=!on;if(chip.textContent!==w)chip.textContent=w;chip.classList.toggle('live',!!rec);
  if(on&&dead&&!told)told=Date.now()+8000;
  const free=ask&&ask.misses>=3,t=!on?'':ask?'<small>'+(free?'沒關係，點一下就好':'說出來')+'</small><b>'+esc(ask.word)+'</b>'+
   (free?'<button data-t="do" class="do">就用這個 ✓</button>':'<span class="dots" aria-label="還有 '+(3-ask.misses)+' 次">'+[0,1,2].map(i=>'<i class="'+(i<ask.misses?'x':'')+'"></i>').join('')+'</span>')+
-  '<em>'+esc(note||(rec?'我在聽…':'　'))+'</em><div><button data-t="again">🔊 再聽一次</button><button data-t="no">✕ 不要</button></div>'
+  '<em>'+esc(note||(rec&&(rec.live||!failed)?'我在聽…':'　'))+'</em><div><button data-t="again">🔊 再聽一次</button><button data-t="no">✕ 不要</button></div>'
   :Date.now()<until?'<em>'+esc(note)+'</em>':dead&&Date.now()<told?'<em>'+WHY[dead]+'</em>':'';
  if(t!==shown){shown=t;box.innerHTML=t;box.classList.toggle('ask',!!ask)}box.hidden=!t
 }
 function tick(){
- const on=api.ready();if(!on){ask=null;note='';if(rec)hush();$('mic').textContent='語音指令';return draw(false)}
+ const on=api.ready();if(!api.turn())mine=false;
+ // The same iPad can fail to open the microphone once and be fine later: each new turn tries again by itself, while a tap still works at once.
+ else if(!mine){mine=true;if(failed&&failed<6){tapFirst=false;given=0}}
+ if(!on){ask=null;note='';if(rec)hush();$('mic').textContent='語音指令';return draw(false)}
  if(ask&&!find(ask.sel))ask=null;
  if(api.talking()){if(rec)hush();if(ask)ask.since=Date.now()}
  else{

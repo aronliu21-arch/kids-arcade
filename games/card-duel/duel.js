@@ -158,7 +158,9 @@ window.Quiet=()=>watching||!!game&&!game.solo&&talker!==side;
 const KINDS={act:['attach','end'],move:1,swap:1,ability:1,promote:1,ask:1};
 /* whose press the game is waiting for: 0, 1, or -1 for nobody */
 function actor(){if(!game||s.winner)return -1;const a=window.Asking();if(a)return a.coins?-1:a.side;const gone=s.players.findIndex(p=>!p.active);return gone>=0?gone:s.turn}
-const idle=()=>!window.CardArena.isBusy()&&(!window.Asking()||!window.Asking().coins);
+// An answer (coins, a choice) takes effect just after its press, so the action is not over within the same step.
+let mulling=false;
+const idle=()=>!mulling&&!window.CardArena.isBusy()&&(!window.Asking()||!window.Asking().coins);
 const kindOf=d=>Object.keys(KINDS).find(k=>d[k]!==undefined&&(k!=='act'||KINDS.act.includes(d.act)));
 let replay=false,spoken=false;
 /* The battle buttons that can be pressed or said right now. */
@@ -192,7 +194,7 @@ document.addEventListener('click',e=>{
  stopIt(e);if(!online()||actor()!==side||!idle()||game.queue.length)return;
  const a={n:game.acts.length,k,v:b.dataset[k],seed:Math.random()*2**31|0,by:side};Wire.send({t:'act',a});take(a)
 },true);
-Talk.start({ready:canSay,options:sayable,talking:()=>talking()||!theirsDone(),
+Talk.start({ready:canSay,turn:()=>!!game&&actor()===side,options:sayable,talking:()=>talking()||!theirsDone(),
  press(sel){const b=document.querySelector(sel);if(!b)return;spoken=true;try{b.click()}finally{spoken=false}},
  say(o){const [event,card,attack]=({act:[{充能:'say_energy',換人:'say_switch',結束回合:'say_end_turn'}[o.say[0]]||'none'],attach:['say_energy'],end:['say_end_turn'],ask:['say_card',o.say[0]],move:['say_attack','',o.say[0]],swap:['say_card',o.say[0]],promote:['say_card',o.say[0]],ability:['say_ability']})[o.kind]||['none'];
   tell(o.kind==='ability'?'要用特性，請說：特性！':'請說：'+o.say[0]+'！',event,card,attack)},
@@ -208,6 +210,7 @@ function pump(){
  if(!game||!game.queue.length||document.hidden)return;const a=game.queue[0];
  if(!idle()||(a.k==='ask')!==!!window.Asking()||actor()!==a.by)return stuck();
  since=0;settle();game.queue.shift();game.by=a.by+1;if(a.k!=='ask'){dice=a.seed;talker=a.by}
+ if(a.k==='ask'){mulling=true;setTimeout(()=>{mulling=false})}
  const b=document.createElement('button');b.dataset[a.k]=a.v;b.hidden=true;document.body.append(b);replay=true;try{b.click()}finally{replay=false;b.remove()}
  game.n=a.n+1;pending=true
 }

@@ -135,3 +135,5 @@ body>main{height:100dvh;min-height:0;overflow:hidden;box-sizing:border-box}
 @media(max-height:480px) and (orientation:landscape){#coach2{top:auto;bottom:6px;max-width:calc(55vw - 20px);font-size:15px;gap:3px;padding:4px 10px}#coach2 button{min-height:44px;padding:2px 10px;font-size:14px}}
 @media(max-width:560px),(max-height:480px){#duel .learn .en{display:none}#duel .learn{font-size:15px;padding:4px 8px}}
 #earSay code{display:block;margin-top:.5em;font-size:clamp(18px,3vw,30px);color:#ffe08a}#earGot{font-size:28px!important;letter-spacing:.1em}
+/* Beside the panel the words stand at the bottom left, so they never cover the name, HP and energy of the left Pokémon. */
+@media(orientation:landscape){#clipSaid,#coach2{top:auto;bottom:max(12px,env(safe-area-inset-bottom))}}
