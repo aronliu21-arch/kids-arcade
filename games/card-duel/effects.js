@@ -15,6 +15,15 @@ const lose=(p,c,n)=>{const k=Math.min(n,c.energy.length);c.energy.splice(0,k);p.
 const clear=c=>{c.status=[];c.marks=[];delete c.poison};
 const onceKey=m=>/VSTAR/i.test(m.desc)?'vstar':'gx';
 
+const flat=r=>(r||[]).flatMap(e=>[e,...flat(e.do),...flat(e.else)]);
+const hurts=m=>m.damage>0||flat(m.rules).some(e=>['bonus','bonus_per','damage_per','set_damage'].includes(e.op));
+const weakText=c=>c.weakAdd?'＋'+c.weakAdd:'×'+c.mult;
+
+function weakHit(s,m){
+ const a=s.players[s.turn].active,d=s.players[1-s.turn].active;
+ if(!a||!d||a.type==='無'||a.type!==d.weak||!hurts(m)||flat(m.rules).some(e=>e.op==='ignore'&&e.weakness||e.op==='choose_target')||mark(s,d,'prevent')||root.Abilities.wards(s,a,d))return '';
+ return weakText(d)
+}
 
 function blocked(s,m){
  const p=s.players[s.turn],c=p.active,st=c.status||[];
@@ -148,9 +157,10 @@ function* resolve(s,m){
  let n=base>0||bonus>0?base+bonus:0;
  if(n>0&&boost?.v.name===m.name)n+=boost.v.n;
  if(n>0)n+=abil.bonus(a);
+ let cheer=me.cheer==='on'?Rules.CHEER:0;if(n>0&&cheer){n+=cheer;cheer=0;plan.cheer=true}
  if(n>0)n-=mark(s,a,'weaken')?.v||0;
  plan.hit=toActive(Math.max(0,n));
- for(const h of plan.hits)if(h.active){plan.hit+=toActive(h.active);delete h.active}
+ for(const h of plan.hits)if(h.active){if(cheer){h.active+=cheer;cheer=0;plan.cheer=true}plan.hit+=toActive(h.active);delete h.active}
  if(plan.hit>0&&mark(s,d,'thorns'))plan.hits.push({c:a,n:mark(s,d,'thorns').v,mark:true});
  plan.hits=plan.hits.filter(h=>h.n>0&&!abil.shelters(s,a,h,ignore.effects&&h.c===d));
  return plan
@@ -160,6 +170,7 @@ function* resolve(s,m){
 function apply(s,plan){
  const me=s.players[plan.side],foe=s.players[1-plan.side],a=me.active,d=foe.active,lines=[...plan.lines],sum=new Map(),got=new Map();
  if(plan.paid)lose(me,a,plan.paid);
+ if(me.cheer==='on')me.cheer='used';
  if(plan.hit>0)d.marks=[...(d.marks||[]).filter(m=>m.at>=tick(s)),{k:'took',v:plan.hit,at:tick(s)+1}];
  d.damage+=plan.hit;
  for(const h of plan.hits){h.c.damage+=h.n;sum.set(h.c,(sum.get(h.c)||0)+h.n)}
@@ -198,5 +209,5 @@ function checkup(s,i,flip){
  if(i===s.turn&&c.status.includes('麻痺')){c.status=c.status.filter(x=>x!=='麻痺');lines.push(c.name+' 不再麻痺')}
  return lines
 }
-root.Effects={can,resolve,apply,switches,checkup,blocked,stuck,clear,mark,tick,lose};
+root.Effects={hurts,weakHit,weakText,can,resolve,apply,switches,checkup,blocked,stuck,clear,mark,tick,lose};
 })(globalThis);

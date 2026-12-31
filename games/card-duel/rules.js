@@ -64,5 +64,16 @@ function why(s,m){
  if(need>0)return '還差 '+need+' 個能量，'+(p.attached?'下一回合再充能。':'先按「充能」！');
  return '';
 }
-root.Rules={MODES,PRACTICE,mode,official,build,damage,why,zhType,isBig,overLimit};
+
+const CHEER=20;
+function whyCheer(s){
+ const p=s.players[s.turn];if(!s.family||s.tutorial)return '沒有';
+ if(p.cheer)return p.cheer==='on'?'加油中':'用過了';
+ if(s.winner||s.players.some(x=>!x.active))return '先選一隻寶可夢上場';
+ if(s.turn===s.first&&p.turns===0)return '下一回合才能攻擊，到時再喊';
+ return p.active.moves.some(m=>root.Effects.hurts(m)&&!why(s,m))?'':p.attached?'能量還不夠攻擊，先別喊':'先充能，可以攻擊時再喊'
+}
+
+const V=2;
+root.Rules={V,CHEER,whyCheer,MODES,PRACTICE,mode,official,build,damage,why,zhType,isBig,overLimit};
 })(globalThis);

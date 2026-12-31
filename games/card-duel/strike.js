@@ -184,8 +184,8 @@ function words(c,a,W,H,at){
   c.font='900 '+Math.min(H*.085,W*.8/Math.max(4,a.move.name.length))+'px '+F;c.lineWidth=H*.012;c.strokeStyle='#07121c';c.fillStyle='#fff';c.strokeText(a.move.name,W/2+slide,y,W*.86);c.fillText(a.move.name,W/2+slide,y,W*.86)}
  if(t>0){const life=a.duration*(1-HIT)/1000,fade=1-ease((t-life+.35)/.3),pop=1+.9*Math.exp(-t*13),size=H*(a.damage?.1+.07*power(a):.065)*pop,x=cl(at.x,W*.16,W*.84),y=Math.max(H*.3,at.y-H*.05*(1-Math.exp(-t*4)));
   c.globalAlpha=fade;c.font='900 '+size+'px '+F;c.lineWidth=size*.16;c.strokeStyle='#170b06';c.fillStyle=a.damage?col[2]:'#a9ffcf';const msg=a.damage?'−'+a.damage:'招式發動！';c.strokeText(msg,x,y);c.fillText(msg,x,y);
-  const sub=(s,o,f)=>{c.font='900 '+H*.06+'px '+F;c.lineWidth=H*.012;c.fillStyle=f;c.strokeText(s,x,y+o);c.fillText(s,x,y+o)};
-  if(a.weak&&a.damage)sub('弱點！',-H*.125,'#ff7b5c');if(a.knockout&&t>FALL)sub('擊倒！',H*.12,'#ff9c73')}
+  const sub=(s,o,f,k=.06)=>{c.font='900 '+H*k+'px '+F;c.lineWidth=H*.012;c.fillStyle=f;c.strokeText(s,x,y+o);c.fillText(s,x,y+o)};
+  if(a.damage){const up=-size*.5-H*.065;if(a.weak)sub('弱點 '+a.weak,up,'#ff7b5c',.095);if(a.cheer)sub('加油 '+a.cheer,up-(a.weak?H*.1:0),'#ffe066',.075)}if(a.knockout&&t>FALL)sub('擊倒！',H*.12,'#ff9c73')}
  c.restore()
 }
 function warm(){if(!init()||warm.done)return;warm.done=true;const c=document.createElement('canvas');c.width=c.height=64;draw(c.getContext('2d'),{kind:'火',family:'beam',seed:1,damage:50,start:performance.now()-2500,duration:3900,move:{name:''}},{x:10,y:30},{x:50,y:30},18,64,64)?.top()}

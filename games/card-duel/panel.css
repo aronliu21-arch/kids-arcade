@@ -70,3 +70,9 @@ dialog{max-height:calc(92dvh/var(--ui))}
 /* The big copy of a card while choosing a team */
 #cardZoom{position:fixed;z-index:60;pointer-events:none;text-align:center}#cardZoom[hidden]{display:none}#cardZoom img{display:block;border-radius:4.5%/3.2%;box-shadow:0 0 0 3px #ffd65e,0 18px 50px #000c}#cardZoom b{display:inline-block;margin-top:9px;padding:3px 16px;border-radius:99px;background:#08182d;border:1px solid #e9c65b;color:#fff;font-size:19px;line-height:1.4;white-space:nowrap}
 .cloudCard,.binderWizard .cardSlot{-webkit-touch-callout:none;-webkit-user-select:none;user-select:none}
+
+/* 加油, and what an attack gets on top of its printed number */
+.moveRow>strong{display:flex;flex-direction:column;align-items:center;gap:3px}.moveRow .plus{font-style:normal;font-size:15px;font-weight:900;line-height:1.15;white-space:nowrap;padding:3px 8px;border-radius:9px;background:#e0341d;color:#fff;box-shadow:0 0 0 2px #ffd65e}.moveRow .plus.cheer{background:#ffd65e;color:#5b3200;box-shadow:0 0 0 2px #d98a00}
+.moveRow:not(.off) .plus.weak{animation:plusPop 1.1s ease-in-out infinite}@keyframes plusPop{50%{transform:scale(1.09)}}@media(prefers-reduced-motion:reduce){.moveRow .plus{animation:none!important}}
+.cheerRow{display:flex;align-items:center;gap:10px;font-weight:800}.cardPanel .cheerRow button{flex:none;border:2px solid #d98a00;background:#ffd65e;color:#4a2900;white-space:nowrap}.cardPanel .cheerRow button:disabled{opacity:1;border-color:#c9bd9d;background:#e9e2cf;color:#7a7363}
+.cheerRow.on{justify-content:space-between;padding:7px 12px;border-radius:10px;background:#ffd65e;color:#4a2900}.cardPanel .cheerRow.on small{color:#7a3d00;font-size:14px;font-weight:700}.cheerRow.used{color:#6d675a;font-size:14px;font-weight:600}

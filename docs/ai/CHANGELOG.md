@@ -1,5 +1,10 @@
 # Change log (newest first; one entry per change, written by whichever AI made it)
 
+## 2026-12-30 · Card Duel v0.16 (Tester) · Arcade menu v2.42 · Claude
+- 加油 (family mode only, marked as a house rule): once a battle a child says 加油 and this turn's attack does +20, on top of a weakness hit. It is spent when accepted, also when the attack does no damage or the turn just ends. It can only be said once an attack that does damage is ready; until then the button says why.
+- Weakness mark beside the damage before an attack (弱點 +20 in the family mode, the card's own ×2 or +N in the other), and large when it lands.
+- Two tablets with different battle rules no longer start a battle: each says which one to open again.
+
 ## 2026-12-30 · Card Duel v0.15 (Tester) · Arcade menu v2.41 · Claude
 - One 🔊 聲音 button in the battle replaces 音樂 and 提示. Its panel sets music, narrator and effects in five steps from off to loud, and the spoken instructions on or off. Kept on each tablet; music or instructions already turned off stay off.
 - All levels are WebAudio gains, because iPadOS ignores the volume of plain audio elements. The music stays low while the game listens or someone speaks, however loud it is set. A narrator at 0 still takes its time, so the turn order does not change.

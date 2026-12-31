@@ -157,3 +157,4 @@ z-y[data-t="˙"]::before{right:calc((.38em/var(--z) + .5em)/2 - .25em);top:calc(
 @media(max-width:560px),(max-height:480px){.camera.stageLive #soundPanel:not([hidden]){gap:7px;padding:8px 12px}#soundPanel h2{font-size:18px}#soundPanel .row{gap:8px}#soundPanel .row b{font-size:16px}#soundPanel .row b .en{display:none}#soundPanel .row span[role]{gap:4px}#soundPanel button{min-width:48px;min-height:46px;font-size:17px}#soundPanel .main{min-height:46px}}
 @media(max-height:480px){#soundPanel h2{display:none}}
 .watching .camera.stageLive :is(#stageSound,#soundPanel){display:none!important}
+@media(max-width:560px),(max-height:480px){.cheerRow{gap:6px;font-size:14px}.cheerRow.on{padding:2px 8px}.cardPanel .cheerRow.on small,.cardPanel .cheerRow small.house{font-size:11px}.cheerRow.used{font-size:11px}.moveRow .plus{font-size:11.5px;padding:1px 6px}.moveRow>strong{gap:1px;font-size:22px}}

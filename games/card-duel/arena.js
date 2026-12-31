@@ -60,7 +60,15 @@ function smudge(ctx,color,x,y,rx,ry,a){
  if(!soft.has(color)){const s=document.createElement('canvas');s.width=s.height=64;const g=s.getContext('2d'),r=g.createRadialGradient(32,32,0,32,32,32);r.addColorStop(0,color);r.addColorStop(.45,color+'b0');r.addColorStop(1,color+'00');g.fillStyle=r;g.fillRect(0,0,64,64);soft.set(color,s)}
  ctx.save();ctx.globalAlpha*=a;ctx.drawImage(soft.get(color),x-rx,y-ry,rx*2,ry*2);ctx.restore()
 }
+const cheered=c=>state?.players?.some(p=>p.cheer==='on'&&p.active&&identity(p.active)===identity(c));
 function duelSprite(ctx,c,img,x,y,size,t,mode,pose,right){
+ if(!cheered(c))return drawSprite(ctx,c,img,x,y,size,t,mode,pose,right);
+ const beat=.5+.5*Math.sin(t*5);smudge(ctx,'#ffc21f',x,y-size*.5,size*(1.5+.12*beat),size*(1.45+.12*beat),1);smudge(ctx,'#fff3b0',x,y-size*.45,size*1.05,size*1.1,.7+.3*beat);
+ drawSprite(ctx,c,img,x,y,size,t,mode,pose,right);
+ for(let i=0;i<9;i++){const q=(t*.55+i*.37)%1;smudge(ctx,'#ffe680',x+size*.62*Math.sin(i*2.4+t*.6),y-size*1.15*q,size*.05,size*.05,1-q)}
+ ctx.save();ctx.textAlign='center';ctx.textBaseline='middle';ctx.lineJoin='round';ctx.font='900 '+size*.2+'px "PingFang TC","Noto Sans CJK TC",sans-serif';ctx.lineWidth=size*.045;ctx.strokeStyle='#5b2c00';ctx.fillStyle='#ffe066';const s='加油 ＋'+Rules.CHEER;ctx.strokeText(s,x,y+size*.13);ctx.fillText(s,x,y+size*.13);ctx.restore()
+}
+function drawSprite(ctx,c,img,x,y,size,t,mode,pose,right){
 const cut=mode==='portrait'&&window.cut18?.(c,img);
 if(cut){const body=Motion.get(identity(c),c,cut);
 const col=A.palette[c.type]||'#9df6ff',scale=Math.min(size*1.18/cut.height,size*1.48/cut.width),bounce=body?0:Math.sin(t*3.8),hit=animation?.def===c?Math.max(0,1-Math.abs((performance.now()-animation.start)/animation.duration-.6)*10):0;

@@ -40,7 +40,13 @@ function moveRow(s,m,i){
  if(m.extra)notes.push('<small class="printed">遊戲加的招式，卡面上沒有</small>');
  if(!m.rules&&m.text&&m.text!==String(m.damage))notes.push('<small class="printed">卡面傷害 '+esc(m.text)+'</small>');
  if(reason)notes.push('<small class="reason">'+esc(reason)+'</small>');
- return '<button class="moveRow'+(reason?' off':'')+'" data-move="'+i+'"'+(reason?' aria-disabled="true"':'')+'><span class="cost" aria-label="需要 '+m.cost+' 個能量">'+(dots(m.cost,m.costs)||'<small>免費</small>')+'</span><span class="what"><span><b>'+zy(m.name)+'</b>'+ours(m.nameOurs)+'</span>'+notes.join('')+'</span><strong>'+esc(m.rules?m.text:m.damage||'')+'</strong></button>';
+ return '<button class="moveRow'+(reason?' off':'')+'" data-move="'+i+'"'+(reason?' aria-disabled="true"':'')+'><span class="cost" aria-label="需要 '+m.cost+' 個能量">'+(dots(m.cost,m.costs)||'<small>免費</small>')+'</span><span class="what"><span><b>'+zy(m.name)+'</b>'+ours(m.nameOurs)+'</span>'+notes.join('')+'</span><strong>'+esc(m.rules?m.text:m.damage||'')+plus(s,m)+'</strong></button>';
+}
+function plus(s,m){const w=Effects.weakHit(s,m),c=s.players[s.turn].cheer==='on'&&Effects.hurts(m)&&!Rules.why(s,m);return (w?'<em class="plus weak">弱點 '+w+'</em>':'')+(c?'<em class="plus cheer">加油 ＋'+Rules.CHEER+'</em>':'')}
+function cheerRow(s,p){
+ if(!s.family||s.tutorial)return '';if(p.cheer==='used')return '<div class="cheerRow used">📣 加油：這場用過了</div>';
+ if(p.cheer==='on')return '<div class="cheerRow on">📣 加油中！現在攻擊 ＋'+Rules.CHEER+'<small>結束回合就沒有了</small></div>';
+ const why=Rules.whyCheer(s);return '<div class="cheerRow"><button data-act="cheer" '+(why?'disabled':'')+'>📣 <b>'+zy('加油')+'</b> ＋'+Rules.CHEER+'</button><small class="house"><i>家庭版</i>'+(why||'一場一次，只加在這回合的攻擊')+'</small></div>'
 }
 function bench(p,attr){
  return '<div class="benchPick">'+p.bench.map((c,j)=>'<button '+attr(j)+'>'+(picture(c)?'<img src="'+esc(picture(c))+'" alt="">':'')+'<b>'+zy(c.name)+'</b><small>'+esc(c.type)+'・HP '+remaining(c)+'・能量 '+c.energy.length+'</small></button>').join('')+'</div>';
@@ -68,7 +74,7 @@ function html(s){
  const canAttack=c.moves.some(m=>!Rules.why(s,m)),powers=foe?Abilities.usable(s):[];
  return '<section class="cardPanel" style="--type:'+(DOT[c.type]||DOT.無色)+'">'+head+
  '<p class="cpNote">'+(c.lesson?'<span class="tag practice">教學用的練習卡</span>':c.practice?'<span class="tag practice">練習數值</span> 這張卡還沒有核對過的資料':'<span class="tag printed">卡面數值</span>')+(c.prize>1?' <span class="tag big">擊倒算 '+c.prize+' 隻</span>':'')+statusTags(c)+'</p>'+(foe?.status?.length?'<p class="cpNote">對手 '+esc(foe.name)+statusTags(foe)+'</p>':'')+
- '<div class="cpEnergy"><span>能量</span><span class="have">'+(c.energy.length?dots(c.energy.length):'<small>還沒有</small>')+'</span><button class="'+(p.attached?'':'primary glow')+'" data-act="attach" '+(p.attached?'disabled':'')+'>'+(p.attached?'已充能':zy('充能')+' ＋1')+'</button></div>'+
+ '<div class="cpEnergy"><span>能量</span><span class="have">'+(c.energy.length?dots(c.energy.length):'<small>還沒有</small>')+'</span><button class="'+(p.attached?'':'primary glow')+'" data-act="attach" '+(p.attached?'disabled':'')+'>'+(p.attached?'已充能':zy('充能')+' ＋1')+'</button></div>'+cheerRow(s,p)+
  (c.official?.abilities||[]).map(a=>{const i=powers.findIndex(u=>u.c===c&&u.a===a);return ability(a,powers[i],i)}).join('')+benchAbilities(powers,c)+'<div class="cpMoves">'+c.moves.map((m,i)=>moveRow(s,m,i)).join('')+'</div>'+
  '<div class="cpFoot"><span>'+weakness(c)+'</span><span>抵抗 '+(c.resist==='無'?'—':esc(c.resist)+' −'+c.resistN)+'</span><span>換人 '+(c.retreat?c.retreat+' 能量':'免費')+'</span>'+(marked(c)?'<span>'+OURS+'＝我們自己的翻譯，不是官方中文</span>':'')+'</div>'+
  buttons('<button data-act="bench" '+(swapWhy?'disabled':'')+'>'+(swapWhy||zy('換人'))+'</button>','<button data-act="end" class="'+(p.attached&&!canAttack?'primary glow':'')+'">'+zy('結束回合')+'</button>')+'</section>';
