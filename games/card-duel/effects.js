@@ -12,6 +12,12 @@ const tick=s=>s.players[0].turns+s.players[1].turns;
 const mark=(s,c,k)=>c?.marks?.find(m=>m.k===k&&m.at===tick(s));
 const left=c=>Math.max(0,c.hp-c.damage);
 const lose=(p,c,n)=>{const k=Math.min(n,c.energy.length);c.energy.splice(0,k);p.spent=(p.spent||0)+k;return k};
+
+function spend(s,p,c,n){
+ root.Abilities.tune(s);const was=c.hp,k=lose(p,c,n);if(!Rules.house(s))return k;
+ root.Abilities.tune(s);if(c.hp<was&&c.damage<was&&c.damage>=c.hp){c.owed=(c.owed||0)+c.damage-(c.hp-10);c.damage=c.hp-10;c.grit=true}
+ return k
+}
 const clear=c=>{c.status=[];c.marks=[];delete c.poison};
 const onceKey=m=>/VSTAR/i.test(m.desc)?'vstar':'gx';
 
@@ -169,7 +175,7 @@ function* resolve(s,m){
 
 function apply(s,plan){
  const me=s.players[plan.side],foe=s.players[1-plan.side],a=me.active,d=foe.active,lines=[...plan.lines],sum=new Map(),got=new Map();
- if(plan.paid)lose(me,a,plan.paid);
+ if(plan.paid)spend(s,me,a,plan.paid);
  if(me.cheer==='on')me.cheer='used';
  if(plan.hit>0)d.marks=[...(d.marks||[]).filter(m=>m.at>=tick(s)),{k:'took',v:plan.hit,at:tick(s)+1}];
  d.damage+=plan.hit;
@@ -177,7 +183,7 @@ function apply(s,plan){
  for(const [c,n] of sum)lines.push(c.name+(c===d?' 再':' 也')+'受到 '+n+' 點傷害！');
  for(const x of plan.acts){
   if(x.k==='heal')for(const c of x.c){const n=x.n==='all'?c.damage:Math.min(c.damage,x.n);if(n>0&&left(c)>0){c.damage-=n;lines.push(c.name+' 恢復 '+n+' 點 HP！')}}
-  if(x.k==='discard'){const n=lose([d,...foe.bench].includes(x.c)?foe:me,x.c,x.n);if(n){lines.push(x.c.name+' 失去 '+n+' 個能量！')}}
+  if(x.k==='discard'){const n=x.c===a?spend(s,me,a,x.n):lose([d,...foe.bench].includes(x.c)?foe:me,x.c,x.n);if(n){lines.push(x.c.name+' 失去 '+n+' 個能量！')}}
   if(x.k==='status'&&left(x.c)>0&&x.v.length){
    x.c.status??=[];for(const v of x.v){if(LIMITS.includes(v))x.c.status=x.c.status.filter(y=>!LIMITS.includes(y));if(!x.c.status.includes(v))x.c.status.push(v)}
    if(x.v.includes('中毒'))delete x.c.poison;lines.push(x.c.name+' '+x.v.join('、')+'了！')}
@@ -209,5 +215,5 @@ function checkup(s,i,flip){
  if(i===s.turn&&c.status.includes('麻痺')){c.status=c.status.filter(x=>x!=='麻痺');lines.push(c.name+' 不再麻痺')}
  return lines
 }
-root.Effects={hurts,weakHit,weakText,can,resolve,apply,switches,checkup,blocked,stuck,clear,mark,tick,lose};
+root.Effects={hurts,weakHit,weakText,can,resolve,apply,switches,checkup,blocked,stuck,clear,mark,tick,lose,spend};
 })(globalThis);

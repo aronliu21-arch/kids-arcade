@@ -65,15 +65,15 @@ function why(s,m){
  return '';
 }
 
-const CHEER=20;
+const CHEER=20,house=s=>mode(s)===MODES.family; // s.family is true in both modes: it only means "played with a binder"
 function whyCheer(s){
- const p=s.players[s.turn];if(!s.family||s.tutorial)return '沒有';
+ const p=s.players[s.turn];if(!house(s)||s.tutorial)return '沒有';
  if(p.cheer)return p.cheer==='on'?'加油中':'用過了';
  if(s.winner||s.players.some(x=>!x.active))return '先選一隻寶可夢上場';
  if(s.turn===s.first&&p.turns===0)return '下一回合才能攻擊，到時再喊';
  return p.active.moves.some(m=>root.Effects.hurts(m)&&!why(s,m))?'':p.attached?'能量還不夠攻擊，先別喊':'先充能，可以攻擊時再喊'
 }
 
-const V=2;
-root.Rules={V,CHEER,whyCheer,MODES,PRACTICE,mode,official,build,damage,why,zhType,isBig,overLimit};
+const V=3;
+root.Rules={V,CHEER,house,whyCheer,MODES,PRACTICE,mode,official,build,damage,why,zhType,isBig,overLimit};
 })(globalThis);

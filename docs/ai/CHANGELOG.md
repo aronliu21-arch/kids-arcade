@@ -1,5 +1,9 @@
 # Change log (newest first; one entry per change, written by whichever AI made it)
 
+## 2026-12-30 · Card Duel v0.17 (Tester) · Arcade menu v2.43 · Claude
+- House rule in the family mode: a Pokémon whose HP depends on its energy is never knocked out by using that energy up (attacking, or paying to switch out). It stays with 10 HP, shown on the field and in the panel. The extra HP is still lost, and the damage left out comes back when the HP does, so nothing is healed.
+- Fixed: 加油 (v0.16) also appeared in 原始數值對戰. It is in 家庭對戰 only.
+
 ## 2026-12-30 · Card Duel v0.16 (Tester) · Arcade menu v2.42 · Claude
 - 加油 (family mode only, marked as a house rule): once a battle a child says 加油 and this turn's attack does +20, on top of a weakness hit. It is spent when accepted, also when the attack does no damage or the turn just ends. It can only be said once an attack that does damage is ready; until then the button says why.
 - Weakness mark beside the damage before an attack (弱點 +20 in the family mode, the card's own ×2 or +N in the other), and large when it lands.

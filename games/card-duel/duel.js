@@ -414,7 +414,7 @@ ACT.lesson=lesson;
 window.DuelPanel=(st,ask)=>{
  if(!game||st.winner||ask?.coins)return null;if(watching)return watchPanel(st);const who=actor();if(who===side||who<0)return null;
  const me=st.players[side],row=c=>c?'<li><b>'+esc(c.name)+'</b><span>HP '+remaining(c)+' / '+c.hp+'・能量 '+c.energy.length+(c.status.length?'・'+esc(c.status.join('・')):'')+'</span></li>':'';
- return '<section class="cardPanel waiting"><div class="cpTurn"><span>'+esc(st.players[who].name)+' 的回合</span><span>'+Rules.mode(st).label+'</span></div><div class="cpTitle"><b>等 '+esc(st.players[who].name)+' 出招…</b></div><p class="cpNote">你的隊伍</p><ul>'+row(me.active)+me.bench.map(row).join('')+'</ul></section>'
+ return '<section class="cardPanel waiting"><div class="cpTurn"><span>'+esc(st.players[who].name)+' 的回合</span><span>'+Rules.mode(st).label+'</span></div><div class="cpTitle"><b>等 '+esc(st.players[who].name)+' 出招…</b></div>'+gritNote(me)+'<p class="cpNote">你的隊伍</p><ul>'+row(me.active)+me.bench.map(row).join('')+'</ul></section>'
 };
 // Nothing of a tablet battle goes into the MacBook game's own save, and there is no undo between two players.
 persist=()=>{};snapshot=()=>{};

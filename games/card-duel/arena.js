@@ -62,12 +62,13 @@ function smudge(ctx,color,x,y,rx,ry,a){
 }
 const cheered=c=>state?.players?.some(p=>p.cheer==='on'&&p.active&&identity(p.active)===identity(c));
 function duelSprite(ctx,c,img,x,y,size,t,mode,pose,right){
- if(!cheered(c))return drawSprite(ctx,c,img,x,y,size,t,mode,pose,right);
+ if(!cheered(c)){drawSprite(ctx,c,img,x,y,size,t,mode,pose,right);if(c.grit){sign(ctx,'撐住了！剩 '+Math.max(0,c.hp-c.damage)+' HP',x,y+size*.13,size*.17,'#9dffcb','#063a24');sign(ctx,'家庭版規則',x,y+size*.27,size*.09,'#fff','#063a24')}return}
  const beat=.5+.5*Math.sin(t*5);smudge(ctx,'#ffc21f',x,y-size*.5,size*(1.5+.12*beat),size*(1.45+.12*beat),1);smudge(ctx,'#fff3b0',x,y-size*.45,size*1.05,size*1.1,.7+.3*beat);
  drawSprite(ctx,c,img,x,y,size,t,mode,pose,right);
  for(let i=0;i<9;i++){const q=(t*.55+i*.37)%1;smudge(ctx,'#ffe680',x+size*.62*Math.sin(i*2.4+t*.6),y-size*1.15*q,size*.05,size*.05,1-q)}
- ctx.save();ctx.textAlign='center';ctx.textBaseline='middle';ctx.lineJoin='round';ctx.font='900 '+size*.2+'px "PingFang TC","Noto Sans CJK TC",sans-serif';ctx.lineWidth=size*.045;ctx.strokeStyle='#5b2c00';ctx.fillStyle='#ffe066';const s='加油 ＋'+Rules.CHEER;ctx.strokeText(s,x,y+size*.13);ctx.fillText(s,x,y+size*.13);ctx.restore()
+ sign(ctx,'加油 ＋'+Rules.CHEER,x,y+size*.13,size*.2,'#ffe066','#5b2c00')
 }
+function sign(ctx,s,x,y,px,fill,line){ctx.save();ctx.textAlign='center';ctx.textBaseline='middle';ctx.lineJoin='round';ctx.font='900 '+px+'px "PingFang TC","Noto Sans CJK TC",sans-serif';ctx.lineWidth=px*.22;ctx.strokeStyle=line;ctx.fillStyle=fill;ctx.strokeText(s,x,y);ctx.fillText(s,x,y);ctx.restore()}
 function drawSprite(ctx,c,img,x,y,size,t,mode,pose,right){
 const cut=mode==='portrait'&&window.cut18?.(c,img);
 if(cut){const body=Motion.get(identity(c),c,cut);

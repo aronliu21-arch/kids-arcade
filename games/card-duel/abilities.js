@@ -14,6 +14,7 @@ function tune(s){
    if(has(c,'metalskin'))hp+=20*n;
    if(grass&&c.type==='草'&&!has(c,'tune'))hp+=40;
    if(has(c,'freeretreat')&&n||has(c,'fastflight')&&team(foe).some(isGX))retreat=0;
+   if(c.owed){const back=c.damage?Math.min(c.owed,Math.max(0,hp-c.hp)):0;c.damage+=back;c.owed-=back;if(!c.owed||!c.damage)delete c.owed}
    c.hp=hp;c.retreat=retreat}})
 }
 const bonus=a=>has(a,'adrenaline')&&a.energy.length?100:0;
