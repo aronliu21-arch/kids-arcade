@@ -1,7 +1,7 @@
 'use strict';
 
 window.Clips=(()=>{
-let rows=[],load=null,run=0,busy=false,node=null,playing=null,until=0;const last=new Map(),decoded=new Map();
+let volume=1,rows=[],load=null,run=0,busy=false,node=null,vol=null,playing=null,until=0;const last=new Map(),decoded=new Map();
 const bare=t=>String(t||'').replace(/[\sδ★·・]/g,'').toLowerCase();
 function use(list,get){rows=(list||[]).map(r=>({...r,c:bare(r.card),a:bare(r.attack)}));load=get;decoded.clear()}
 
@@ -57,7 +57,7 @@ function plan(text){
 const sound=(ctx,r)=>{if(!decoded.has(r.id)){if(decoded.size>30)decoded.delete(decoded.keys().next().value);decoded.set(r.id,load(r).then(b=>b.arrayBuffer()).then(b=>ctx.decodeAudioData(b)))}return decoded.get(r.id)};
 function clip(ctx,r,mine){return new Promise(async(ok,no)=>{try{
  const b=await sound(ctx,r);if(run!==mine)return ok();
- const n=ctx.createBufferSource();n.buffer=b;n.connect(ctx.destination);const end=()=>{clearTimeout(t);if(node===n)node=null;ok()},t=setTimeout(end,b.duration*1000+1500);n.onended=end;node=n;n.start();until=performance.now()+b.duration*1000;last.set(r.event,r.id);
+ const n=ctx.createBufferSource();const g=vol=ctx.createGain();g.gain.value=volume;n.buffer=b;n.connect(g).connect(ctx.destination);const end=()=>{clearTimeout(t);if(node===n)node=null;ok()},t=setTimeout(end,b.duration*1000+1500);n.onended=end;node=n;n.start();until=performance.now()+b.duration*1000;last.set(r.event,r.id);
  dispatchEvent(new CustomEvent('narrator',{detail:r.text||''}));dispatchEvent(new CustomEvent('narrator-line',{detail:r.event}))
 }catch(e){decoded.delete(r.id);no(e)}})}
 function stop(){run++;until=0;busy=false;try{node?.stop()}catch{}node=null;dispatchEvent(new CustomEvent('narrator',{detail:''}))}
@@ -79,7 +79,7 @@ function start(steps,tts,cut){
 function lead(card,attack){if(window.GameAudio?.context()?.state!=='running')return 0;const r=pick('attack',card,attack);return r?.seconds?Math.max(0,until-performance.now())/1000+r.seconds:0}
 
 const warm=(card,attacks)=>{const ctx=window.GameAudio?.context();if(load&&ctx)for(const a of attacks){const r=pick('attack',card,a);if(r)sound(ctx,r).catch(()=>decoded.delete(r.id))}};
-const me={warm,use,pick,plan,stop,lead,left:false,others:null,brief:null,get on(){return busy},get count(){return rows.length},
+const me={get volume(){return volume},set volume(v){volume=v;if(vol)vol.gain.value=v},warm,use,pick,plan,stop,lead,left:false,others:null,brief:null,get on(){return busy},get count(){return rows.length},
  play:(text,tts)=>{me.left=false;if(!rows.length)return false;const all=plan(text),few=me.brief?.()&&all.some(x=>x.clip)?all.filter(x=>BRIEF.includes(x.clip?.event)):all;return !few.length&&!!all.length||start(few,tts)},
  event:(name,card,attack,tts)=>{me.left=false;const r=rows.length&&pick(name,card,attack);return !!r&&start([{clip:r}],tts,true)}};
 return me

@@ -136,7 +136,7 @@ function build(d,i,m){for(const c of d.cards)Zhuyin.learn(c.stats);const cs=d.ca
  return {...emptyPlayer(names2()[i]),active:cs[0],bench:cs.slice(1),drawn:true}}
 const both=()=>side?[theirs,mine]:[mine,theirs],names2=()=>{const [a,b]=both().map(d=>String(d.name).slice(0,18));return a===b?[a,b+'二']:[a,b]};
 function rigs(){for(const d of both())for(const c of d.cards)if(c.motion)window.Rigs[c.key]=c.motion}
-function stage(m){rigs();$('fieldMode').value='world';$('fieldPick').value='fixed';Fields.choose(m.field%Fields.FIELDS.length);screen='battle';draw();Clips.stop();window.speechSynthesis?.cancel()}
+function stage(m){rigs();$('fieldMode').value='world';$('fieldPick').value='fixed';Fields.choose(m.field%Fields.FIELDS.length);screen='battle';draw();sounds.hidden=true;Clips.stop();window.speechSynthesis?.cancel()}
 function start(m){
  if(m.rules)window.CardRules=m.rules;
  game={id:m.id,meta:m,n:0,acts:[],queue:[],sums:new Map()};talker=m.first;stage(m);
@@ -176,8 +176,12 @@ function sayable(){
   else if(d.ability!==undefined)add('ability',['特性']);else if(d.ask!==undefined)add('ask',[bare(name)])
  }return game?.solo?out.filter(o=>o.sel===game.want):out
 }
-const say0=readAloud;readAloud=t=>Talk.careful?Talk.clear().then(()=>say0(t)):say0(t);
-const talking=()=>Clips.on||!!Talk.state().clearing||!!(window.speechSynthesis&&(speechSynthesis.speaking||speechSynthesis.pending));
+/* How loud each kind of sound is, 0 to 1; the narrator's and the effects' steps are kept on this tablet. */
+const LOUD=[0,.15,.35,.6,1],loud=k=>LOUD[recall('loud:'+k)??4]??1;
+window.Levels={voice:loud('voice'),sfx:loud('sfx')};Clips.volume=Levels.voice;
+const say1=readAloud,say0=t=>Levels.voice?say1(t):Promise.resolve();readAloud=t=>Talk.careful?Talk.clear().then(()=>say0(t)):say0(t);
+const talking=()=>soundOpen()||talkingNow();
+const talkingNow=()=>Clips.on||!!Talk.state().clearing||!!(window.speechSynthesis&&(speechSynthesis.speaking||speechSynthesis.pending));
 // The other tablet may still be saying what happened; its words must not play this tablet's turn.
 const theirsDone=()=>game.solo||!game.by||game.by-1===side||game.heard>=game.n||Date.now()-(game.over||0)>12000;
 const canSay=()=>!!game&&!document.hidden&&wait.hidden&&online()&&(!game.solo||!!game.want)&&actor()===side&&idle()&&!game.queue.length&&(!pending||!!window.Asking())&&!!document.querySelector('#battleHUD button');
@@ -205,9 +209,23 @@ Talk.start({ready:canSay,turn:()=>!!game&&actor()===side,options:sayable,talking
    asked: the child pressed 再聽一次, so it is said anyway. Listening does not depend on it: talk.js gives its own short sound first. */
 let coaching=recall('coach')!==false,line='';
 addEventListener('narrator-line',e=>{line=e.detail});
-const coachB=document.createElement('button');coachB.id='stageCoach';coachB.type='button';document.querySelector('.camera').append(coachB);
-const coachLabel=()=>{coachB.textContent='提示：'+(coaching?'開':'關');coachB.title='語音提示 Spoken instructions';coachB.setAttribute('aria-pressed',coaching)};coachLabel();
-coachB.addEventListener('click',e=>{e.stopPropagation();coaching=!coaching;keep('coach',coaching);coachLabel();if(!coaching&&Clips.on&&/^(say_|lesson_|try_|tap_)/.test(line))Clips.stop()});
+/* 🔊 聲音: music, narrator and battle sounds in five steps, and the instructions on or off. Everything goes through WebAudio gains,
+   because iPadOS ignores the volume of a plain audio element. While it is open the game does not listen (soundOpen is part of talking). */
+const soundB=document.createElement('button'),sounds=document.createElement('div');soundB.id='stageSound';soundB.type='button';soundB.textContent='🔊 聲音';soundB.title='聲音 Sound';sounds.id='soundPanel';sounds.hidden=true;sounds.setAttribute('role','dialog');sounds.setAttribute('aria-label','聲音 Sound');document.querySelector('.camera').append(soundB,sounds);
+const MUSIC=[0,20,48,72,100],near=(list,v)=>list.reduce((a,x,i)=>Math.abs(x-v)<Math.abs(list[a]-v)?i:a,0);
+const steps={music:()=>$('stageMusic').getAttribute('aria-pressed')==='true'?near(MUSIC,+$('musicLevel').value):0,voice:()=>near(LOUD,Levels.voice),sfx:()=>near(LOUD,Levels.sfx)};
+const ROWS=[['music','🎵 音樂','Music'],['voice','🗣️ 旁白','Narrator'],['sfx','💥 音效','Effects']];
+function drawSound(){sounds.innerHTML='<h2>🔊 '+zh('聲音','Sound')+'</h2>'+ROWS.map(([k,t,en])=>{const at=steps[k]();return '<div class="row"><b>'+zh(t,en)+'</b><span role="group" aria-label="'+t+'">'+LOUD.map((x,i)=>'<button type="button" data-loud="'+k+','+i+'" aria-pressed="'+(i===at)+'" class="'+(i&&i<=at?'on':'')+'" aria-label="'+(i?i+' / 4':'關 Off')+'">'+(i?'<i style="height:'+(8+i*7)+'px"></i>':'🔇')+'</button>').join('')+'</span></div>'}).join('')+
+ '<div class="row"><b>'+zh('💬 提示','Coaching')+'</b><button type="button" id="stageCoach" aria-pressed="'+coaching+'">'+(coaching?'開 On':'關 Off')+'</button></div><button type="button" class="main" data-loud="close">'+zh('好了','Done')+'</button>'}
+function soundOpen(){return !sounds.hidden&&!!game}
+function setLoud(k,i){
+ if(k==='music'){const m=$('musicLevel');keep('music',1);m.value=MUSIC[i];m.oninput();return}
+ Levels[k]=LOUD[i];keep('loud:'+k,i);if(k==='sfx')return void window.Sfx?.play('damage-light');
+ Clips.volume=Levels.voice;if(i&&!talkingNow()&&!Clips.event('hit','','',readAloud))readAloud('命中！')
+}
+soundB.addEventListener('click',e=>{e.stopPropagation();sounds.hidden=!sounds.hidden;if(!sounds.hidden)drawSound()});
+sounds.addEventListener('click',e=>{e.stopPropagation();const b=e.target.closest('button');if(!b)return;if(b.id==='stageCoach')flipCoach();else if(b.dataset.loud==='close'){sounds.hidden=true;return}else{const [k,i]=b.dataset.loud.split(',');setLoud(k,+i)}drawSound()});
+function flipCoach(){coaching=!coaching;keep('coach',coaching);if(!coaching&&Clips.on&&/^(say_|lesson_|try_|tap_)/.test(line))Clips.stop()}
 const coachSay=(asked,...x)=>{if(coaching||asked)tell(...x)};
 function tell(...x){const was=talker;talker=side;window.refereeSpeak(...x);talker=was}
 const clipSaid=document.createElement('p');clipSaid.id='clipSaid';clipSaid.hidden=true;document.querySelector('.camera').append(clipSaid);

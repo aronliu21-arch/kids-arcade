@@ -45,7 +45,7 @@ let narrator=null;
 function pickNarrator(){const all=window.speechSynthesis?.getVoices()||[],tw=all.filter(v=>v.lang.replace('_','-')==='zh-TW');narrator=tw.find(v=>/premium|高級|高品質|高音質/i.test(v.name))||tw.find(v=>/enhanced|增強/i.test(v.name))||tw.find(v=>/mei-?jia|美佳/i.test(v.name))||tw[0]||all.find(v=>/^(zh|cmn)/i.test(v.lang)&&!/HK|yue|MO$/i.test(v.lang))||null}
 pickNarrator();window.speechSynthesis?.addEventListener?.('voiceschanged',pickNarrator);
 const dice=()=>(window.Dice||Math.random)();
-function readAloud(t){return new Promise(ok=>{if(!window.speechSynthesis)return ok();if(!narrator)pickNarrator();const u=new SpeechSynthesisUtterance(spoken(t));u.lang='zh-TW';u.rate=.95;u.pitch=.95;if(narrator)u.voice=narrator;const end=()=>{clearTimeout(late);ok()},late=setTimeout(end,3000+t.length*400);u.onend=u.onerror=end;speechSynthesis.speak(u)})}
+function readAloud(t){return new Promise(ok=>{if(!window.speechSynthesis)return ok();if(!narrator)pickNarrator();const u=new SpeechSynthesisUtterance(spoken(t));u.lang='zh-TW';u.rate=.95;u.pitch=.95;u.volume=window.Levels?.voice??1;if(narrator)u.voice=narrator;const end=()=>{clearTimeout(late);ok()},late=setTimeout(end,3000+t.length*400);u.onend=u.onerror=end;speechSynthesis.speak(u)})}
 function hush(){window.Clips?.stop();window.speechSynthesis?.cancel()}
 function speak(t,event,card,attack){if(!voice||window.Quiet?.())return;if(event?window.Clips?.event(event,card,attack,readAloud):window.Clips?.play(t,readAloud))return;hush();readAloud(t)}
 function say(t,record=true){s.said=t;$('narration').textContent=t;if(record){s.log.unshift(t);s.log=s.log.slice(0,35)}speak(t);persist()}

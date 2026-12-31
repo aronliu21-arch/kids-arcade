@@ -1,6 +1,7 @@
 # Handoff (latest chat state; a new chat told "continue <game>" reads this first)
 
-## Card Duel — games/card-duel/ — v0.14 (2026-12-30)
+## Card Duel — games/card-duel/ — v0.15 (2026-12-30)
+- v0.15: sound levels are in `window.Levels` and `Clips.volume` (duel.js); the music's own switch `#stageMusic` is hidden but still drives music.js.
 - v0.13: `zhuyin.js` draws zhuyin from CSS attributes, so the text of a button stays exactly its words (voice matching reads it). Spoken instructions go through `coachSay()` in duel.js.
 - v0.12: voice test passed on a real iPad (iPadOS 27.2.1), in Safari and from the Home Screen icon (`F1 S11 Q11 C11`). A failed microphone start is temporary (`failed` in talk.js).
 - v0.11: `entrance.js` draws how a Pokémon comes out and the energy icons; `narrator-line` events from clips.js time the opening.

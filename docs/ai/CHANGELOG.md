@@ -1,5 +1,10 @@
 # Change log (newest first; one entry per change, written by whichever AI made it)
 
+## 2026-12-30 · Card Duel v0.15 (Tester) · Arcade menu v2.41 · Claude
+- One 🔊 聲音 button in the battle replaces 音樂 and 提示. Its panel sets music, narrator and effects in five steps from off to loud, and the spoken instructions on or off. Kept on each tablet; music or instructions already turned off stay off.
+- All levels are WebAudio gains, because iPadOS ignores the volume of plain audio elements. The music stays low while the game listens or someone speaks, however loud it is set. A narrator at 0 still takes its time, so the turn order does not change.
+- While the panel is open the game does not listen; the question on the screen waits.
+
 ## 2026-12-30 · Card Duel v0.14 (Tester) · Arcade menu v2.40 · Claude
 - The card page shows an update button (取得注音 / 有注音了) while a tablet's saved cards have no zhuyin yet. Before, a tablet with its own binder and the voices had no button to fetch it.
 

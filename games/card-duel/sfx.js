@@ -10,12 +10,12 @@ function load(ctx,name){
  return cache.get(name)
 }
 async function play(name,delay=0,gain=.8){
- const ctx=window.GameAudio?.context();if(!ctx)return;
+ const ctx=window.GameAudio?.context(),loud=window.Levels?.sfx??1;if(!ctx||!loud)return;
  const at=ctx.currentTime+delay;
  try{
   await ready;const buf=await load(ctx,name),begin=at-list.sounds[name].sync,when=Math.max(ctx.currentTime,begin),skip=delay?when-begin:0;
   if(skip>=buf.duration)return;
-  const n=ctx.createBufferSource(),g=ctx.createGain();n.buffer=buf;g.gain.value=gain;n.connect(g).connect(ctx.destination);n.start(when,skip)
+  const n=ctx.createBufferSource(),g=ctx.createGain();n.buffer=buf;g.gain.value=gain*loud;n.connect(g).connect(ctx.destination);n.start(when,skip)
  }catch{}
 }
 async function attack(a){

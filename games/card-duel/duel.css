@@ -43,7 +43,7 @@ body:has(#duel[data-screen=home],#duel[data-screen=empty],#duel[data-screen=fact
 .camera.stageLive #battleHUD:not([hidden]){width:min(96vw,720px)!important;top:calc(46dvh + 8px);bottom:auto!important;max-height:calc(54dvh - 16px)!important}
 .camera.stageLive #arenaNotice{display:none}
 }
-#stageExit,#stageMusic{min-height:48px}
+#stageExit,#stageSound{min-height:48px}
 /* Phones: the panel is laid out smaller, and beside the arena when the phone lies on its side */
 @media(max-width:560px) and (orientation:portrait){
 .camera.stageLive #arena{height:36dvh!important}
@@ -54,7 +54,7 @@ body:has(#duel[data-screen=home],#duel[data-screen=empty],#duel[data-screen=fact
 .camera.stageLive #arena{width:56vw!important;inset:0 auto 0 0!important}
 .camera.stageLive #battleHUD:not([hidden]){left:auto!important;right:6px!important;transform:none!important;width:43vw!important;bottom:4px!important;max-height:calc(100dvh - 58px)!important}
 .cardPanel{gap:2px;padding:4px 8px;border-width:3px}.cardPanel button{min-height:44px;padding:2px 6px;font-size:14px}.cardPanel .moveRow{padding:2px 5px;gap:5px}.moveRow .what b{font-size:14px}.moveRow .what small,.abilityRow small,.cpFoot{font-size:10.5px;line-height:1.15}.cardPanel.waiting li{padding:3px 8px;font-size:13px}
-#stageExit,#stageMusic{min-height:44px;top:4px!important}
+#stageExit,#stageSound{min-height:44px;top:4px!important}
 }
 @media(max-width:560px) and (orientation:portrait){
 }
@@ -79,10 +79,10 @@ body:has(#duel[data-screen=home],#duel[data-screen=empty],#duel[data-screen=fact
 .side b{font-size:24px;line-height:1.1;max-width:9em;overflow:hidden;text-overflow:ellipsis}.side .ko{display:flex;align-items:center;gap:3px}.side small{font-size:15px;font-weight:700;color:#ffe9b0;margin-right:5px}.side i{font-style:normal;font-size:26px;line-height:1;color:#56697f}.side i.on{color:#ffd23c;text-shadow:0 0 8px #ffb300}
 .side em{position:absolute;top:calc(100% - 2px);font:800 17px/1 inherit;font-family:inherit;font-style:normal;color:#10301f;background:#6ff0a8;padding:5px 12px;border-radius:0 0 12px 12px}.side0 em{left:14px}.side1 em{right:14px}
 .camera.stageLive .side.now{background:#12573d;border-color:#6ff0a8;box-shadow:0 0 18px #6ff0a8b0}
-.camera.stageLive #stageMusic{right:calc(50% + 5px);top:max(10px,env(safe-area-inset-top))}.camera.stageLive #stageExit{right:auto;left:calc(50% + 5px);top:max(10px,env(safe-area-inset-top))}
+.camera.stageLive #stageSound{right:calc(50% + 5px);top:max(10px,env(safe-area-inset-top))}.camera.stageLive #stageExit{right:auto;left:calc(50% + 5px);top:max(10px,env(safe-area-inset-top))}
 @media(max-width:560px),(max-height:480px){.camera.stageLive .side:not([hidden]){padding:4px 9px;border-radius:12px;border-width:2px}.side b{font-size:16px}.side small{font-size:12px;margin-right:2px}.side i{font-size:17px}.side em{font-size:12.5px;padding:3px 8px}
-.camera.stageLive :is(#stageMusic,#stageExit){font-size:12.5px;padding:4px 7px;min-height:44px}}
-@media(max-height:480px) and (orientation:landscape){.camera.stageLive .side1{right:calc(44vw + 8px)}.camera.stageLive #stageMusic{right:calc(22vw + 5px)}.camera.stageLive #stageExit{left:calc(78vw + 5px)}}
+.camera.stageLive :is(#stageSound,#stageExit){font-size:12.5px;padding:4px 7px;min-height:44px}}
+@media(max-height:480px) and (orientation:landscape){.camera.stageLive .side1{right:calc(44vw + 8px)}.camera.stageLive #stageSound{right:calc(22vw + 5px)}.camera.stageLive #stageExit{left:calc(78vw + 5px)}}
 /* bigger battle text: a wider panel, drawn larger by fit() */
 @media(min-width:900px) and (orientation:landscape){.camera.stageLive #battleHUD:not([hidden]){width:clamp(410px,40vw,760px);max-height:calc(100dvh - 84px)}.camera.stageLive #battleHUD:has(.waiting):not([hidden]){width:clamp(330px,33vw,640px)}}
 .cardPanel .cpFoot,.cardPanel .cpNote{color:#2b3640}
@@ -104,7 +104,7 @@ body:has(#duel[data-screen=home],#duel[data-screen=empty],#duel[data-screen=fact
 #watchBar,#watchSaid{display:none}
 .watching .camera.stageLive #watchBar{display:flex;gap:10px;position:absolute;z-index:12;top:10px;left:50%;transform:translateX(-50%)}
 #watchBar button{min-height:44px;padding:6px 14px;border-radius:12px;border:2px solid #45607f;background:#08182ddd;color:#fff;font:700 16px/1.2 system-ui,"PingFang TC";white-space:nowrap}
-.watching .camera.stageLive #stageMusic{display:none}.watching .camera.stageLive #stageExit{left:50%;right:auto;top:66px;transform:translateX(-50%);min-height:36px;padding:3px 14px;opacity:.75}
+.watching .camera.stageLive #stageSound{display:none}.watching .camera.stageLive #stageExit{left:50%;right:auto;top:66px;transform:translateX(-50%);min-height:36px;padding:3px 14px;opacity:.75}
 .watching .camera.stageLive #watchSaid{display:block;position:absolute;z-index:11;left:0;right:0;bottom:0;margin:0;padding:1.2vh 3vw 1.6vh;background:linear-gradient(transparent,#030d1cf0 22%);color:#fff;text-align:center;font:800 clamp(24px,4.4vh,60px)/1.3 -apple-system,"PingFang TC",system-ui,sans-serif;min-height:1.3em}
 .watching .camera.stageLive #battleHUD:not([hidden]){pointer-events:none;width:calc(44vw/var(--ui,1))!important;bottom:calc(8.6vh + 8px)!important}.watching #battleHUD [data-act=again]{display:none}
 .watch .cpTitle{justify-content:center;text-align:center}.watch .cpTitle b{font-size:clamp(20px,3.4vh,44px)}.watch .two{display:grid;grid-template-columns:1fr 1fr;gap:1vw}.watch .two>div{border-radius:12px;padding:.8vh .6vw;border:3px solid transparent}.watch .two .now{border-color:#2fae74;background:#e2f7ea}
@@ -148,10 +148,12 @@ z-y[data-t="˙"]::before{right:calc((.38em/var(--z) + .5em)/2 - .25em);top:calc(
 .moveRow .what b,#talk b,.benchPick b{text-wrap:balance}.cardPanel .moveRow .what b:has(z-y){font-size:24px}
 @media(min-width:561px) and (min-height:481px){.cardPanel .cpButtons button:has(z-y),.cardPanel .cpEnergy button:has(z-y){font-size:20px;padding-left:6px;padding-right:6px}.cardPanel .cpButtons:has([data-act=end]){grid-template-columns:2fr 3fr}.cardPanel .cpButtons button[data-act=bench]:disabled{font-size:16px;padding:4px}}
 #talk.ask{width:max-content}
-/* spoken instructions on or off, between the music and leaving */
-#stageCoach{display:none}.camera.stageLive #stageCoach{display:block;position:absolute;z-index:12;top:max(10px,env(safe-area-inset-top));left:50%;transform:translateX(-50%);width:104px;padding-left:0;padding-right:0;min-height:48px;background:#08182ddd;white-space:nowrap}.camera.stageLive #stageCoach[aria-pressed=false]{color:#ffd65e;border-color:#ffd65e}
-.camera.stageLive #stageMusic{right:calc(50% + 57px)}.camera.stageLive #stageExit{left:calc(50% + 57px)}
-@media(max-width:560px),(max-height:480px){.camera.stageLive #stageCoach{font-size:12.5px;width:70px;min-height:44px}.camera.stageLive #stageMusic{right:calc(50% + 39px)}.camera.stageLive #stageExit{left:calc(50% + 39px)}}
-@media(max-width:560px) and (orientation:portrait){.camera.stageLive #stageCoach{left:8px;transform:none;top:calc(36dvh - 40px);min-height:36px}.camera.stageLive #stageMusic{right:calc(50% + 5px)}.camera.stageLive #stageExit{left:calc(50% + 5px)}}
-@media(max-height:480px) and (orientation:landscape){.camera.stageLive #stageCoach{left:78vw;top:4px}.camera.stageLive #stageMusic{right:calc(22vw + 39px)}.camera.stageLive #stageExit{left:calc(78vw + 39px)}}
-.watching .camera.stageLive #stageCoach{display:none}
+/* 🔊 聲音, and its panel. The music's own switch stays behind it. */
+.camera.stageLive #stageMusic{display:none}#stageSound,#soundPanel{display:none}.camera.stageLive #stageSound{display:block;position:absolute;z-index:12;background:#08182ddd;white-space:nowrap}
+.camera.stageLive #soundPanel:not([hidden]){display:grid;gap:12px;position:absolute;z-index:30;left:50%;top:50%;transform:translate(-50%,-50%);box-sizing:border-box;width:max-content;max-width:96vw;max-height:96dvh;overflow:auto;padding:16px 22px;border-radius:20px;border:4px solid #ffd65e;background:#0d2342;color:#fff;box-shadow:0 14px 40px #000b;font-family:-apple-system,"PingFang TC",system-ui,sans-serif}
+#soundPanel h2{margin:0;font-size:25px;text-align:center}#soundPanel .en{margin-left:.5em;font-weight:500;font-size:.66em;opacity:.85}#soundPanel .row{display:flex;align-items:center;justify-content:space-between;gap:18px}#soundPanel .row b{font-size:23px;white-space:nowrap}#soundPanel .row span[role]{display:flex;gap:7px}
+#soundPanel button{min-width:56px;min-height:54px;padding:4px;border-radius:12px;border:3px solid #4d6f97;background:#1c3a60;color:#fff;font-weight:700;font-size:22px;line-height:1.2;font-family:inherit}#soundPanel span button{display:grid;place-items:center}#soundPanel i{display:block;width:16px;border-radius:4px;background:#56697f}#soundPanel .on i{background:#6ff0a8}#soundPanel [aria-pressed=true]{border-color:#ffd65e;background:#38563f}
+#soundPanel #stageCoach{min-width:150px}#soundPanel .main{background:#ffd65e;color:#1d2b3d;border-color:#ffd65e;min-height:58px;font-size:25px}
+@media(max-width:560px),(max-height:480px){.camera.stageLive #soundPanel:not([hidden]){gap:7px;padding:8px 12px}#soundPanel h2{font-size:18px}#soundPanel .row{gap:8px}#soundPanel .row b{font-size:16px}#soundPanel .row b .en{display:none}#soundPanel .row span[role]{gap:4px}#soundPanel button{min-width:48px;min-height:46px;font-size:17px}#soundPanel .main{min-height:46px}}
+@media(max-height:480px){#soundPanel h2{display:none}}
+.watching .camera.stageLive :is(#stageSound,#soundPanel){display:none!important}
