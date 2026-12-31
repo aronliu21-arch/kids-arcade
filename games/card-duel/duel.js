@@ -292,7 +292,27 @@ function home2(){s=fresh();document.querySelector('.camera').classList.remove('s
 /* Each child's name and knockouts over their own Pokémon; whose turn it is glows. */
 const board=[0,1].map(i=>{const e=document.createElement('div');e.className='side side'+i;document.querySelector('.camera').append(e);return e});
 function score(){document.querySelector('.camera').classList.toggle('won',!!game&&!!s.winner);const live=!!game&&s.setup>=6,who=live?actor():-1;board.forEach((e,i)=>{const p=s.players[i],ko=p?Math.min(3,6-p.prizes):0,k=live&&p?[p.name,ko,who===i].join('|'):'';if(e.dataset.k===k)return;e.dataset.k=k;e.hidden=!k;if(!k)return;
- e.classList.toggle('now',who===i);e.innerHTML='<b>'+esc(p.name)+'</b><span class="ko" role="img" aria-label="擊倒 '+ko+' / 3"><small>擊倒</small>'+[0,1,2].map(n=>'<i class="'+(n<ko?'on':'')+'">★</i>').join('')+'</span>'+(who===i?'<em>'+(i===side&&!watching?'換你了！':'出招中')+'</em>':'')})}
+ e.classList.toggle('now',who===i);e.innerHTML='<b>'+esc(p.name)+'</b><span class="ko" role="img" aria-label="擊倒 '+ko+' / 3"><small>擊倒</small>'+[0,1,2].map(n=>'<i class="'+(n<ko?'on':'')+'">★</i>').join('')+'</span>'+(i===side&&!watching?'<u>你</u>':'')+(who===i&&i!==side?'<em>出招中</em>':'')});
+ // Whose turn it is, in one look: the own screen is bright, the other one is dim and has nothing to press.
+ const cam=document.querySelector('.camera'),on=live&&!watching&&!s.winner&&who>=0,mineNow=on&&who===side;
+ cam.classList.toggle('mineTurn',mineNow);cam.classList.toggle('theirTurn',on&&!mineNow);cam.classList.toggle('acting',!!game&&!idle());
+ whose.hidden=!on;if(on&&whose.textContent!==s.players[side].name+' 的平板')whose.textContent=s.players[side].name+' 的平板';
+ if(!on||!mineNow){if(on)hadTurn=false;yours.hidden=true}
+ else if(!hadTurn&&idle()&&!document.hidden){hadTurn=true;if(!game.solo&&s.players[side].active){yours.innerHTML='<b>'+Zhuyin.html('換你了！')+'</b>';yours.hidden=false;clearTimeout(yours.t);yours.t=setTimeout(()=>yours.hidden=true,1900);chime([660,880,1320])}}
+}
+let hadTurn=false;
+const yours=document.createElement('div');yours.id='yours';yours.hidden=true;const whose=document.createElement('p');whose.id='whose';whose.hidden=true;const notYet=document.createElement('div');notYet.id='notYet';notYet.setAttribute('role','status');notYet.hidden=true;
+document.querySelector('.camera').append(yours,whose,notYet);
+function chime(notes){const c=window.GameAudio?.context(),v=window.Levels?.sfx??1;if(!c||!v)return;notes.forEach((f,i)=>{const o=c.createOscillator(),g=c.createGain(),t=c.currentTime+i*.13;o.type='triangle';o.frequency.value=f;g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(.22*v,t+.02);g.gain.exponentialRampToValueAtTime(.001,t+.5);o.connect(g).connect(c.destination);o.start(t);o.stop(t+.55)})}
+// A press at the wrong time is answered: a gentle shake, and whom to wait for.
+document.querySelector('.camera').addEventListener('pointerdown',e=>{
+ if(!game||watching||game.solo||s.winner||e.target.closest('#stageSound,#stageExit,#soundPanel,#duelWait,#duel,#skipCinema'))return;const who=actor();if(who<0||who===side)return;
+ notYet.innerHTML='<b>'+Zhuyin.html('還沒換你')+'</b><span>'+Zhuyin.html('等')+' '+esc(s.players[who].name)+'！</span>';notYet.hidden=false;clearTimeout(notYet.t);notYet.t=setTimeout(()=>notYet.hidden=true,1700);
+ const p=document.querySelector('#battleHUD .waitSign');for(const x of [notYet,p])if(x){x.classList.remove('shake');void x.offsetWidth;x.classList.add('shake')}chime([300,240])
+},true);
+// For the arena: whose Pokémon gets the 你 mark, and how far down the name boxes reach, as a share of its height.
+window.DuelMine=()=>game&&!watching&&s.setup>=6?s.players[side]?.active:null;
+window.PlateTop=right=>{const e=game&&board[right?1:0];if(!e||e.hidden)return 0;const a=$('arena').getBoundingClientRect(),r=e.getBoundingClientRect(),tag=e.querySelector('em')?.offsetHeight||0;return a.height?(r.bottom+tag+5-a.top)/a.height:0};
 /* The panel is drawn as large as fits, so a six-year-old can read it, and a long card never needs scrolling for the buttons. */
 function fit(){if(watching)return;const hud=$('battleHUD'),panel=hud.querySelector('.cardPanel');if(!panel||panel.dataset.fit===innerWidth+'x'+innerHeight||!hud.clientHeight)return;let z=panel.style.zoom=Math.min(innerWidth,innerHeight)<560?1.1:innerHeight>innerWidth?1.6:panel.matches('.waiting')?1:1.35;while(z>(innerHeight<480?.5:.62)&&hud.scrollHeight>hud.clientHeight+1)panel.style.zoom=z=Math.round((z-.04)*100)/100;panel.dataset.fit=innerWidth+'x'+innerHeight}
 setInterval(()=>{if(pendingCopy&&mine&&theirs&&!lacking&&!CardArena.isBusy()){const c=pendingCopy;pendingCopy=null;accept(c)}score();if(!game)return;const up=s.players[side]?.active;if(up&&!watching&&game.warm!==up.id){game.warm=up.id;Clips.warm(up.name,up.moves.map(m=>m.name))}pump();settle();fit();
@@ -440,8 +460,8 @@ ACT.lesson=lesson;
 /* ---------- the panel while the other player acts ---------- */
 window.DuelPanel=(st,ask)=>{
  if(!game||st.winner||ask?.coins)return null;if(watching)return watchPanel(st);const who=actor();if(who===side||who<0)return null;
- const me=st.players[side],row=c=>c?'<li><b>'+esc(c.name)+'</b><span>HP '+remaining(c)+' / '+c.hp+'・能量 '+c.energy.length+(c.status.length?'・'+esc(c.status.join('・')):'')+'</span></li>':'';
- return '<section class="cardPanel waiting"><div class="cpTurn"><span>'+esc(st.players[who].name)+' 的回合</span><span>'+Rules.mode(st).label+'</span></div><div class="cpTitle"><b>等 '+esc(st.players[who].name)+' 出招…</b></div>'+gritNote(me)+'<p class="cpNote">你的隊伍</p><ul>'+row(me.active)+me.bench.map(row).join('')+'</ul></section>'
+ const me=st.players[side],foe=st.players[who],pic=c=>'<img src="'+esc(c.photo)+'" alt="">',row=c=>c?'<li>'+pic(c)+'<b>'+esc(c.name)+'</b><meter min="0" max="'+c.hp+'" value="'+remaining(c)+'"></meter><span>HP '+remaining(c)+(c.status.length?'・'+esc(c.status.join('・')):'')+'</span></li>':'';
+ return '<section class="cardPanel waiting waitSign"><div class="waitFor">'+(foe.active?pic(foe.active):'')+'<div><b>⏳ '+Zhuyin.html('等')+' '+esc(foe.name)+'</b>'+(foe.active?'<span>'+esc(foe.active.name)+'</span>':'')+'</div></div>'+gritNote(me)+'<p class="cpNote">'+esc(me.name)+' 的隊伍</p><ul>'+row(me.active)+me.bench.map(row).join('')+'</ul></section>'
 };
 // Nothing of a tablet battle goes into the MacBook game's own save, and there is no undo between two players.
 persist=()=>{};snapshot=()=>{};

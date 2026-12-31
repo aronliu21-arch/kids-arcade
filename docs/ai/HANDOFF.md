@@ -1,6 +1,7 @@
 # Handoff (latest chat state; a new chat told "continue <game>" reads this first)
 
-## Card Duel — games/card-duel/ — v0.21 (2026-12-31)
+## Card Duel — games/card-duel/ — v0.22 (2026-12-31)
+- v0.22: turn signs live in `score()` in `duel.js`; `PlateTop` keeps the arena's name plates under the name boxes.
 - v0.21: `talk.js` has five ways of listening (`WAYS`), the working one is kept in `card-duel:way`. `Talk.diag()` is the code on the chip and in the sound panel. Only simulated so far; the real iPad's answer is still needed.
 - v0.20: `Store.receive` asks its opener for one `cd-all` message holding a packed Blob, `Store.unpack` reads it (also from a chosen file, `?file=1`). The store page's side is `battle-send.js` on the Mac. Not yet proven on a real iPad.
 - v0.19: `finale.js` draws the end from `window.Teams()` (both teams as they started, not part of the shared state). `picked` in the start message says the host chose the background. Narrator event `good_battle` has no recording yet.

@@ -5,6 +5,11 @@
 - The lessons file is always checked for a newer copy, so an old saved copy cannot mix with a new version.
 - Tested: all 1,289 readings drawn pixel for pixel like the font's own; every question in Chromium; sample screens in WebKitGTK. The fault itself did not show in WebKitGTK, so the fix still needs a look on the real iPad.
 
+## 2026-12-31 · Card Duel v0.22 · Arcade menu v2.50 · Claude
+- Whose turn it is: a big 換你了！ with a chime and a glowing panel; on the other tablet a dim screen, a waiting sign with the other child's name and Pokémon, the own team as pictures, and nothing to press.
+- A press at the wrong time gets a gentle shake and 還沒換你. A 你 mark sits on the child's own Pokémon and name, and a small label says whose tablet it is.
+- Held upright, the name boxes no longer cover a Pokémon's name and HP.
+
 ## 2026-12-31 · Card Duel v0.21 · Arcade menu v2.49 · Claude
 - Listening on iPadOS 27: on a real iPad words arrive but a session never ends by itself. The game no longer waits for that. One session stays open and only its new words count; if that brings nothing, it moves to the next of five ways by itself.
 - The voice test tries all five ways, never waits for an end, and keeps the first that works on that iPad.

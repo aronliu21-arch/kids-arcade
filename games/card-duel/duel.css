@@ -178,3 +178,23 @@ z-y[data-t="˙"]::before{right:calc((.38em/var(--z) + .5em)/2 - .25em);top:calc(
 #soundPanel code{display:block;font-size:14px;overflow-wrap:anywhere;opacity:.9}#soundPanel p{margin:0;font-size:17px}
 @media(max-height:480px){#soundPanel code{font-size:11px}#soundPanel p{font-size:13px}}
 #talkChip code{display:block;font-size:12px;font-weight:600;max-width:46vw;overflow-wrap:anywhere;opacity:.92}
+
+/* whose turn it is */
+.side u{position:absolute;top:-3px;text-decoration:none;font:900 20px/1 inherit;font-family:inherit;color:#3a1c00;background:#ffd65e;border-radius:99px;padding:5px 9px}.side0 u{right:-12px}.side1 u{left:-12px}
+.camera.stageLive.mineTurn #battleHUD .cardPanel{border-color:#ffd65e;animation:myTurn 1.2s ease-in-out infinite alternate}@keyframes myTurn{from{box-shadow:0 0 0 3px #ffd65e55,0 0 18px #ffd65e66}to{box-shadow:0 0 0 7px #ffd65e99,0 0 40px #ffd65ecc}}
+.camera.stageLive.theirTurn:not(.acting)::after{content:"";position:absolute;inset:0;background:#030b18;opacity:.5;z-index:4;pointer-events:none}
+.camera.stageLive.theirTurn :is(#battleHUD,.side,#stageSound,#stageExit){z-index:10}
+#yours{position:absolute;left:50%;top:38%;transform:translate(-50%,-50%);z-index:30;pointer-events:none;padding:18px 44px;border-radius:28px;background:#ffd65e;color:#3a1c00;border:6px solid #fff;box-shadow:0 12px 60px #000a;font:900 clamp(44px,10vmin,104px)/1.2 -apple-system,"PingFang TC",system-ui,sans-serif;white-space:nowrap;animation:yours 1.9s ease both}#yours[hidden],#notYet[hidden],#whose[hidden]{display:none}
+@keyframes yours{0%{opacity:0;scale:.5}14%{opacity:1;scale:1.08}22%,80%{opacity:1;scale:1}100%{opacity:0;scale:1}}
+#notYet{position:absolute;left:50%;top:44%;transform:translate(-50%,-50%);z-index:31;pointer-events:none;display:grid;justify-items:center;padding:14px 30px;border-radius:22px;background:#24405fF5;border:4px solid #a9c6e6;color:#fff;font:800 clamp(26px,5.4vmin,54px)/1.3 -apple-system,"PingFang TC",system-ui,sans-serif;white-space:nowrap}
+.shake{animation:shake .5s ease!important}@keyframes shake{20%,60%{margin-left:-7px}40%,80%{margin-left:7px}}
+#whose{display:none}.camera.stageLive #whose:not([hidden]){display:block;position:absolute;left:max(10px,env(safe-area-inset-left));bottom:max(10px,env(safe-area-inset-bottom));z-index:9;margin:0;padding:5px 12px;border-radius:99px;background:#08182dcc;color:#fff;font:700 15px/1.2 -apple-system,"PingFang TC",system-ui,sans-serif;pointer-events:none}
+@media(orientation:portrait){.camera.stageLive #whose:not([hidden]){bottom:auto;top:calc(46dvh - 38px)}}@media(max-width:560px) and (orientation:portrait){.camera.stageLive #whose:not([hidden]){top:calc(36dvh - 32px);font-size:12px}}
+.waitSign{background:#1c3350!important;border-color:#4d6f97!important;color:#dcecff!important}.cardPanel.waitSign .cpNote{color:#a9c6e6;margin:2px 0}
+.waitFor{display:flex;align-items:center;gap:14px}.waitFor img{width:64px;height:88px;object-fit:cover;border-radius:8px}.waitFor b{display:block;font-size:26px;line-height:1.3}.waitFor span{font-size:18px}.waitFor b span{font-size:inherit}
+.cardPanel.waitSign ul{grid-template-columns:repeat(5,1fr);gap:6px}.cardPanel.waitSign li,.cardPanel.waitSign li:first-child{display:grid;justify-items:center;gap:2px;padding:0;background:none;outline:none;font-size:12px;text-align:center;align-content:start;min-width:0}
+.cardPanel.waitSign li img{width:100%;max-width:62px;aspect-ratio:63/88;object-fit:cover;border-radius:6px}.cardPanel.waitSign li b{font-size:11.5px;line-height:1.2;overflow:hidden;max-width:100%;text-overflow:ellipsis;white-space:nowrap}.cardPanel.waitSign li meter{width:100%;max-width:62px;height:8px}
+@media(max-height:480px){.waitFor img{width:36px;height:50px}.waitFor b{font-size:18px}.waitFor span{font-size:13px}.cardPanel.waitSign li img{max-width:40px}.side u{font-size:14px;padding:3px 6px}}
+@media(max-width:560px) and (orientation:portrait){.side u{font-size:14px;padding:3px 6px}}
+@media(max-width:560px),(max-height:480px){#yours{font-size:34px;padding:10px 24px;border-width:4px}#notYet{font-size:22px;padding:10px 18px}.side0 u{right:4px;top:3px}.side1 u{left:4px;top:3px}.side1:has(u){padding-left:30px!important}.side0:has(u){padding-right:30px!important}.cardPanel.waitSign ul{gap:3px;grid-template-columns:repeat(5,minmax(0,1fr))}}
+@media(max-width:560px) and (orientation:portrait){.side0:has(u),.side1:has(u){padding:4px 9px!important}.side0 u{right:3px;top:2px;font-size:12px;padding:2px 5px}.side1 u{left:3px;top:2px;font-size:12px;padding:2px 5px}}
