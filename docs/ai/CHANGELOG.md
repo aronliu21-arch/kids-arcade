@@ -1,5 +1,10 @@
 # Change log (newest first; one entry per change, written by whichever AI made it)
 
+## 2026-12-31 · BabalyNotes v1.7 (both) · Arcade menu v2.48 · Claude
+- Fixed zhuyin missing on the iPad for characters that need their second or third reading (photos from the parent). The font keeps those readings behind variation selectors, which the iPad dropped. `font/readings.woff2` now holds each of them as a character of its own.
+- The lessons file is always checked for a newer copy, so an old saved copy cannot mix with a new version.
+- Tested: all 1,289 readings drawn pixel for pixel like the font's own; every question in Chromium; sample screens in WebKitGTK. The fault itself did not show in WebKitGTK, so the fix still needs a look on the real iPad.
+
 ## 2026-12-31 · Card Duel v0.20 · Arcade menu v2.47 · Claude
 - Copying cards and recordings from the Mac failed on a real iPad (waiting screen, then nothing). The copy no longer opens the store page in a second tab that has to answer the game many times. The store page opens in the same tab, gets everything ready while it is in front, and one press opens the game and hands over one parcel.
 - When it fails the game says so in plain words with a short code (C1 pages not connected, C2 no answer, C3 tab closed, C4 could not save, C5 wrong file) and offers a file instead.

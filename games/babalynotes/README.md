@@ -12,6 +12,7 @@ A manga-style review game with six stages, one game per child. This folder holds
 - New lessons are packs inside the locked file, one per class. `over()` decides whether a pack is a Preview or part of the stages, from its class date. `PREVIEW_PAY` and `DAILY` are at the top of app.js.
 - The explanation (`explain()`) is read once a question is finished, never after a first miss.
 - Every Chinese character needs zhuyin. `zhuyin.js` marks text the screens did not; characters missing from the font go in the hand-set list in the locked source.
+- Never put variation selectors (U+E01E0 and up) on screen: the iPad drops them and the character loses its zhuyin. Pass text through `Zh.plain()`.
 - `font/`: Bpmf Huninn and Bangers, unmodified web files, both SIL Open Font License (licence texts beside them).
 - No repeats: a stage serves only unseen questions, then says it is finished and repeats only if the child asks. Missed questions come back only in the boss.
 - The Baba page gets single words, characters and question numbers, never lesson sentences.

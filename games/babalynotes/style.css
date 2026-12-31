@@ -6,7 +6,7 @@ p,h1,h2{margin:0}
 #stage{position:absolute;left:0;top:0;width:1180px;height:820px;overflow:hidden;transform-origin:0 0}
 .abs,.scene,.top,.ask,.act,.fb,.modal{position:absolute}
 .scene{inset:0}
-.zh{white-space:nowrap;font-family:'OFP Patch 2','Bpmf Huninn',sans-serif;letter-spacing:0}.zh.auto{white-space:inherit}
+.zh{white-space:nowrap;font-family:'BN Readings','Bpmf Huninn',sans-serif;letter-spacing:0}.zh.auto{white-space:inherit}
 .byhand{display:inline-block;position:relative;padding-right:.5em}.byhand i{position:absolute;right:.1em;top:50%;transform:translateY(-50%);font:400 .27em/1 'Bpmf Huninn',sans-serif}.byhand b{position:absolute;left:100%;bottom:.45em;font-weight:400}
 .top{display:flex;align-items:center;gap:14px;z-index:3}
 .top .back{height:56px;padding:0 20px;font-size:21px;white-space:nowrap}
@@ -44,7 +44,7 @@ p,h1,h2{margin:0}
 
 /* ---------- B manga ---------- */
 .B{font-family:Bangers,sans-serif;letter-spacing:.03em;color:#111;background:#fff}
-.B .zh{font-family:'OFP Patch 2','Bpmf Huninn',sans-serif;letter-spacing:0}.B .k{font-weight:900;letter-spacing:0}
+.B .zh{font-family:'BN Readings','Bpmf Huninn',sans-serif;letter-spacing:0}.B .k{font-weight:900;letter-spacing:0}
 .B .en{font-size:22px}
 .B .top{left:36px;top:36px}.B .top .back{background:#fff;border:5px solid #111}.B .top .t{background:#111;color:#fff;padding:11px 18px}
 .B .opt,.B .cue,.B .btn{border:5px solid #111;background:#fff;box-shadow:7px 7px 0 #111}
@@ -120,7 +120,7 @@ p,h1,h2{margin:0}
 .bar{grid-column:1/-1;height:12px;border:2px solid #111;background:#fff;display:block}.bar i{display:block;height:100%;background:#ffd400}
 #report ul{list-style:none;margin:0;padding:0;flex:1;min-height:0}
 #report li{height:74px;border-top:2px solid #111;display:grid;grid-template-columns:minmax(0,1fr) auto;column-gap:12px;align-content:center}
-#report li .zh{font:400 27px/1.25 'OFP Patch 2','Bpmf Huninn',sans-serif}#report li .zh.long{font-size:17px;line-height:1.3;white-space:normal}
+#report li .zh{font:400 27px/1.25 'BN Readings','Bpmf Huninn',sans-serif}#report li .zh.long{font-size:17px;line-height:1.3;white-space:normal}
 #report li .e{grid-row:2;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 #report li .tag{grid-column:2;grid-row:1/3;align-self:center;text-align:right;font-size:13px}#report li .tag b{font-size:16px}
 #report li.none{display:block;padding-top:12px;height:auto}

@@ -139,7 +139,7 @@
     },
     write(w) {
       const f = S.done ? fb('寫得很好！', `${w.p} means “${w.e}”.`, nextBtn()) : S.phase ? fb('不看字，自己寫！', 'Now write it from memory. Miss twice and a hint shows.', listen) : fb('用手指寫寫看！', 'First, trace it one stroke at a time.', listen);
-      return `<div class="ask"><p class="zh big">${S.phase && !S.done ? '？' : z(w.c)}</p><p class="zh" style="font-size:42px;line-height:1.4">${S.phase && !S.done ? z(w.p).replaceAll(w.c, '□') : z(w.p)}</p><p class="en">${w.e}</p><div class="btns">${btn('demo', '看筆順 Show me')}${btn('again', '重寫 Again')}</div></div><div class="act"><div id="pad" class="pad"></div></div>${f}`;
+      return `<div class="ask"><p class="zh big">${S.phase && !S.done ? '？' : z(w.c)}</p><p class="zh" style="font-size:42px;line-height:1.4">${S.phase && !S.done ? zs([...w.p]).map((h, i) => [...w.p][i] === w.c ? '□' : h).join('') : z(w.p)}</p><p class="en">${w.e}</p><div class="btns">${btn('demo', '看筆順 Show me')}${btn('again', '重寫 Again')}</div></div><div class="act"><div id="pad" class="pad"></div></div>${f}`;
     },
     train(t) {
       const cars = t.w.map((_, i) => { const w = S.placed[i]; return w === undefined ? `<button class="car empty" disabled aria-label="Empty car">${i + 1}</button>` : `<button class="car zh${S.done ? ' ok' : ''}" data-back="${i}">${S.carz[w]}</button>`; }).join('');

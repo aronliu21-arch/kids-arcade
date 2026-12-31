@@ -4,7 +4,7 @@
   const $ = s => document.querySelector(s), KEY = 'babalynotes.key', raw = s => Uint8Array.from(atob(s), c => c.charCodeAt(0));
   const kid = document.documentElement.dataset.kid;
   const script = src => new Promise((yes, no) => { const e = document.createElement('script'); e.src = src; e.onload = yes; e.onerror = () => no(new Error('load')); document.body.append(e); });
-  const box = fetch('lessons.json').then(r => { if (!r.ok) throw new Error('load'); return r.json(); });
+  const box = fetch('lessons.json?v=' + $('#kaVer').dataset.v, { cache: 'no-cache' }).then(r => { if (!r.ok) throw new Error('load'); return r.json(); });
   box.catch(() => {});
   async function open(bytes) {
     const b = await box, k = await crypto.subtle.importKey('raw', bytes, 'AES-GCM', false, ['decrypt']);
