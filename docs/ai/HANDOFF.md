@@ -1,6 +1,7 @@
 # Handoff (latest chat state; a new chat told "continue <game>" reads this first)
 
-## Card Duel — games/card-duel/ — v0.9 (2026-12-30)
+## Card Duel — games/card-duel/ — v0.10 (2026-12-30)
+- v0.10: voice for iPadOS 27 follows WebKit bug 321436 (talk.js, `careful`). Waiting for the voice test's code from a real iPad, in Safari and from the icon.
 - v0.9 adds the spoken lesson (`lesson()` in duel.js, checked by tests/lesson.py on the Mac). Its seven coach lines are read by the device voice until recordings with the events lesson_* arrive.
 - Both fixes for the red Playwright runs are in: the page height (Mac source, rebuilt) and the full Chromium in tools/playwright/run.cjs. The chromium and webkit jobs were green on c2ddd11.
 - The folder is generated on the parent's Mac: change the Mac source and rebuild; a hand edit here is lost.

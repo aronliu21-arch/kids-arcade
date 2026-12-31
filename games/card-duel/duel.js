@@ -25,7 +25,7 @@ async function small(blob){const im=new Image(),u=URL.createObjectURL(blob);try{
 /* ---------- screens ---------- */
 const go=(name,t='')=>{screen=name;note=t;draw()};
 const top=(back,title,right='')=>'<header><button class="back" data-d="'+back+'" aria-label="返回 Back">◀</button><h1>'+title+'</h1>'+right+'</header>';
-const SEE='<button data-d="watch">👀 '+zh('觀戰','Watch')+'</button>';
+const SEE='<button data-d="watch">👀 '+zh('觀戰','Watch')+'</button><button data-d="ear">🎤 '+zh('測試','Voice test')+'</button>';
 const keypad=()=>'<div class="code" aria-label="房間號碼">'+[0,1,2,3].map(i=>'<b>'+(digits[i]||'·')+'</b>').join('')+'</div><div class="keys">'+[1,2,3,4,5,6,7,8,9,'⌫',0].map(n=>'<button data-key="'+n+'">'+n+'</button>').join('')+'</div>';
 const PLAN={
  home:()=>top('arcade',zh('卡牌對戰','Card Duel'),SEE)+'<div class="center"><p class="big">'+zh('你是誰？','Who is playing?')+'</p><div class="who">'+kidsHere.map(k=>'<button data-kid="'+k+'">'+esc(NAMES[k]||k)+'</button>').join('')+'</div></div>',
@@ -38,6 +38,7 @@ const PLAN={
  room:()=>top('unlink',zh('房間','Room'))+'<div class="center"><p class="big">'+zh('告訴對手這個號碼','Tell the other player this number')+'</p><div class="code huge">'+(CBNet.code?[...CBNet.code].map(c=>'<b>'+c+'</b>').join(''):'<b>…</b>')+'</div><p>'+zh('等對手加入…','Waiting…')+'</p></div>'+say2(),
  meet:()=>top('unlink',zh('準備對戰','Getting ready'))+'<div class="center"><div class="versus">'+[side?theirs:mine,side?mine:theirs].map(d=>'<div><b>'+esc(d?.name||'？')+'</b><div class="five">'+(d?d.cards.map(c=>'<img src="'+esc(c.photo)+'" alt="'+esc(c.name)+'">').join(''):'<i>…</i>')+'</div></div>').join('<strong>VS</strong>')+'</div><p class="big">'+zh('交換卡片中…','Swapping cards…')+'</p></div>'+say2()
 };
+PLAN.ear=()=>top('earOut',zh('聲音測試','Voice test'))+'<div class="center"><p class="big" id="earSay">'+zh('按開始。每次看到「請說」，就大聲說：充能','Press Start. Each time 請說 shows, say 充能 (chōng néng) out loud')+'</p><p id="earGot"></p><button class="main" data-d="earGo">'+zh('開始','Start')+'</button></div>';
 const say2=()=>'<p class="note" role="status">'+esc(note)+'</p>';
 let kidsHere=[],digits='';
 function draw(){root.hidden=screen==='battle';root.dataset.screen=screen;if(screen!=='battle')root.innerHTML=PLAN[screen]();else root.innerHTML=''}
@@ -79,6 +80,7 @@ document.addEventListener('click',e=>{
 
 /* ---------- start ---------- */
 async function boot(){
+ if(query.get('ear')&&!earRun)return go('ear');
  if(query.get('watch')){digits=/^\d{4}$/.test(query.get('watch'))?query.get('watch'):'';go('watch');if(digits)look3();return}
  const nonce=query.get('sync');
  if(nonce){go('receive');try{const n=await Store.receive(nonce,t=>{$('recv').textContent=t});$('recv').textContent='✓ 完成！收到 '+n+' 張卡的資料。Done!'}catch(e){$('recv').textContent=e.message}return}
@@ -170,7 +172,8 @@ function sayable(){
   else if(d.ability!==undefined)add('ability',['特性']);else if(d.ask!==undefined)add('ask',[bare(name)])
  }return game?.solo?out.filter(o=>o.sel===game.want):out
 }
-const talking=()=>Clips.on||!!(window.speechSynthesis&&(speechSynthesis.speaking||speechSynthesis.pending));
+const say0=readAloud;readAloud=t=>Talk.careful?Talk.clear().then(()=>say0(t)):say0(t);
+const talking=()=>Clips.on||!!Talk.state().clearing||!!(window.speechSynthesis&&(speechSynthesis.speaking||speechSynthesis.pending));
 // The other tablet may still be saying what happened; its words must not play this tablet's turn.
 const theirsDone=()=>game.solo||!game.by||game.by-1===side||game.heard>=game.n||Date.now()-(game.over||0)>12000;
 const canSay=()=>!!game&&!document.hidden&&wait.hidden&&online()&&(!game.solo||!!game.want)&&actor()===side&&idle()&&!game.queue.length&&(!pending||!!window.Asking())&&!!document.querySelector('#battleHUD button');
@@ -304,6 +307,12 @@ const rejoin=()=>{Watch.forget();CBWatch.back(digits,false)};
 function askAgain(){if(Date.now()-asked<4000)return;asked=Date.now();Watch.send({t:'where'})}
 function look3(){watching=true;side=0;document.body.classList.add('watching');meet();Watch.forget();CBWatch.join(digits);go('see','找房間 '+digits+'…')}
 function unwatch(){watching=false;side=-1;game=pendingCopy=null;mine=theirs=null;digits='';document.body.classList.remove('watching');delete wait.dataset.off;wait.hidden=true;CBWatch.leave();Watch.forget();clearStage();boot()}
+let earRun=0;
+ACT.ear=()=>go('ear');ACT.earOut=()=>{earRun++;boot()};
+ACT.earGo=async()=>{const run=++earRun,marks=Talk.TRIES.map(()=>'・');root.querySelector('[data-d=earGo]').hidden=true;GameAudio.context();
+ const show=(big,small)=>{if(run!==earRun||screen!=='ear')return;$('earSay').innerHTML=big;$('earGot').textContent=marks.join(' ')+(small?'　'+small:'')};
+ const x=await Talk.ear((i,what,text)=>{if(what==='ok'||what==='no')marks[i]=what==='ok'?'✓':'✕';show(what==='say'?'🎤 '+zh('請說：充能','Say it now'):what==='wait'?zh('等一下…','Wait…'):what==='no'?zh('沒有聽到','Nothing heard'):'✓ '+esc(text),(i+1)+' / '+marks.length)},()=>run!==earRun);
+ if(!x||run!==earRun)return;show((x.best?'✓ '+zh('可以用說的！','Voice works here'):zh('這裡要用點的','Voice did not work here'))+'<code>'+esc(x.code)+'</code>');$('earGot').insertAdjacentHTML('afterend','<p>'+zh('請拍下這個畫面，傳給 Claude','Please send Claude a photo of this screen')+'</p>')};
 ACT.unwatch=unwatch;ACT.watch=()=>{digits='';go('watch')};
 function watchTick(){const off=!CBWatch.live,w=$('watchBar');const who=actor(),line=off?'正在重新連線…':s.winner?'🏆 '+s.winner+' 獲勝！':s.said||(who<0?'':'輪到 '+s.players[who].name);if(caption.textContent!==line){caption.textContent=line;caption.classList.toggle('long',line.length>34)}document.body.classList.toggle('won',!!s.winner);w.querySelector('[data-w=full]').hidden=!document.documentElement.requestFullscreen}
 const caption=document.createElement('p');caption.id='watchSaid';document.querySelector('.camera').append(caption);

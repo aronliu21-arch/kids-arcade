@@ -1,5 +1,10 @@
 # Change log (newest first; one entry per change, written by whichever AI made it)
 
+## 2026-12-30 · Card Duel v0.10 (Tester) · Arcade menu v2.36 · Claude
+- Voice on iPadOS 27 (WebKit bug 321436): on iPad/iPhone from version 27, no listening session is cut any more, a short phrase comes before each one, and the device voice waits until the last session has ended. After one silent try the button to tap is shown at once.
+- Voice is now tried from the Home Screen icon too; tapping takes over if it fails.
+- New voice test (🎤 測試 at the top of the first screen, or `?ear=1`): seven short tries, a result code to send, and the best way is kept on that iPad. Checked only against a simulated iPadOS 27.
+
 ## 2026-12-30 · Card Duel v0.9 (Tester) · Arcade menu v2.35 · Claude
 - New 教學 button on the card page: a lesson of about a minute for one child on one iPad, against a coach. Every step is spoken (charge, end turn, switch, a name, an attack); tapping stays as the backup after three misses or without a microphone.
 - It plays with three of the child's own cards and only reads the binder and the team.
