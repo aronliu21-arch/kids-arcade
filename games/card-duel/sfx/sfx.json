@@ -513,6 +513,20 @@
    "duration": 1.7,
    "loudness": -14.0,
    "use": "Collision at sync"
+  },
+  "card-flip": {
+   "file": "card-flip.wav",
+   "sync": 0.2,
+   "duration": 0.34,
+   "loudness": -14.0,
+   "use": "The end: a character is back in its card"
+  },
+  "finale-glow": {
+   "file": "finale-glow.wav",
+   "sync": 0.5,
+   "duration": 1.9,
+   "loudness": -14.0,
+   "use": "The end: the winning card lands and glows"
   }
  }
 }

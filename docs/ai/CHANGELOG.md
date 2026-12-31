@@ -1,5 +1,10 @@
 # Change log (newest first; one entry per change, written by whichever AI made it)
 
+## 2026-12-31 · Card Duel v0.19 · Arcade menu v2.46 · Claude
+- New ending, the same on both tablets and the watching screen: all ten Pokémon stand on their own sides, the knocked-out ones get up, and one by one they turn back into their cards. The winner's last fighter is last, bigger and glowing. 冠軍誕生！ and confetti on the winner's side, 打得好！精彩的對戰！ on the other. It can be skipped; the cards stay until the next battle.
+- The child who makes the room can choose the battle's background. Every battle starts at 隨機 (random). The opening tells everyone which one it is.
+- Two new sounds, made for this game: a card flip and a glow.
+
 ## 2026-12-31 · Card Duel for Nora and Lucas · Arcade menu v2.45 · Claude
 - Card Duel (still v0.18) is on Nora's and Lucas's pages, beside Card Pack Opener, and stays under Tester. Milo's page is unchanged.
 - It does not load tracker.js, so it records no play time or answers, and it never touches tokens, the wallet or a collection.

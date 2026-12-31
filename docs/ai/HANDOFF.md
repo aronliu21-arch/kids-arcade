@@ -1,6 +1,7 @@
 # Handoff (latest chat state; a new chat told "continue <game>" reads this first)
 
-## Card Duel — games/card-duel/ — v0.18 (2026-12-30)
+## Card Duel — games/card-duel/ — v0.19 (2026-12-31)
+- v0.19: `finale.js` draws the end from `window.Teams()` (both teams as they started, not part of the shared state). `picked` in the start message says the host chose the background. Narrator event `good_battle` has no recording yet.
 - 2026-12-31: on Nora's and Lucas's pages (menu v2.45).
 - v0.18: a field may set `at:[x,y]` (where the Pokémon stand, as fractions of the picture); the default is [.18,.8].
 - v0.17: ask `Rules.house(s)` for the family mode; `s.family` is true in both modes. `Effects.spend` pays energy, `c.owed` is the damage held back, `c.grit` shows the sign until that player's next turn.
