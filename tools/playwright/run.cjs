@@ -11,6 +11,7 @@ fs.mkdirSync(out, {recursive:true});
 const rows = [];
 let target = '';
 const sizes = [
+  {name:'P1',width:393,height:660,touch:true},{name:'P2',width:393,height:660,touch:true},
   {name:'MacBook',width:1280,height:800,touch:false},
   {name:'iPad landscape',width:1180,height:820,touch:true},
   {name:'iPad portrait',width:820,height:1180,touch:true},
@@ -82,7 +83,10 @@ async function dino(page,ctx,d) {
   const glow=page.locator('#stage .glow').first();
   const glowBox=await glow.boundingBox();assert(glowBox,'Glowing first egg missing');
   const [gx,gy]=center(glowBox);
+  await page.evaluate(()=>{window.__ev=[];for(const t of ['pointerdown','pointerup','pointercancel','touchstart','touchend','mousedown','click'])addEventListener(t,e=>__ev.push(t+':'+(e.target.className?.baseVal??e.target.className??e.target.tagName)+'@'+Math.round(performance.now())),true);});
+  const st=await page.evaluate(([x,y])=>{const e=document.elementFromPoint(x,y);return e.outerHTML.slice(0,90)+' | '+e.parentElement.id+' | box '+JSON.stringify(window.__test.hint?.())},[gx,gy]);
   if(d.touch)await page.touchscreen.tap(gx,gy);else await page.mouse.click(gx,gy);
+  await page.waitForTimeout(1500);console.log('DIAG',name,gx,gy,st,await page.evaluate(()=>JSON.stringify([__ev,__test.state().screen,__test.state().cur])));
   await screen(page,'dig');
   check(name,'First egg opens ㄅ lesson',await page.evaluate(()=>window.__test.state().cur==='ㄅ'));
   await layout(page,name,'dig');
