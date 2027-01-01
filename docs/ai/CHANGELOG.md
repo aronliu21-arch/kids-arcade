@@ -1,5 +1,10 @@
 # Change log (newest first; one entry per change, written by whichever AI made it)
 
+## 2027-01-01 · BabalyNotes v1.8 (both) · Arcade menu v2.52 · Claude
+- Writing Studio: every round starts with the child's own Chinese name. The first time it is traced over gray lines, after that written from memory. Show me and hints still work. It earns points, never dollars, and is not kept in the scores.
+- The names are inside the locked lessons file. Never write them in this repo.
+- Tested in headless Chromium with drawn strokes, both games. Not tested on a real iPad.
+
 ## 2026-12-31 · BabalyNotes v1.7 (both) · Arcade menu v2.48 · Claude
 - Fixed zhuyin missing on the iPad for characters that need their second or third reading (photos from the parent). The font keeps those readings behind variation selectors, which the iPad dropped. `font/readings.woff2` now holds each of them as a character of its own.
 - The lessons file is always checked for a newer copy, so an old saved copy cannot mix with a new version.

@@ -13,7 +13,7 @@
     await shared('art.js');
     const e = document.createElement('script'); e.textContent = text; document.body.append(e);
     await shared('report.js'); await shared('app.js');
-    $('#lock').remove(); Zh.warm(JSON.stringify(LESSONS)); Strokes.warm(new Set([LESSONS[kid], ...(LESSONS[kid].packs || [])].flatMap(l => l.write.map(w => w.c))));
+    $('#lock').remove(); Zh.warm(JSON.stringify(LESSONS)); Strokes.warm(new Set([LESSONS[kid], ...(LESSONS[kid].packs || [])].flatMap(l => l.write.map(w => w.c)).concat(LESSONS[kid].me ? [...LESSONS[kid].me.n] : []).sort()));
   }
   async function derive(words) {
     const b = await box, k = await crypto.subtle.importKey('raw', new TextEncoder().encode(words), 'PBKDF2', false, ['deriveBits']);

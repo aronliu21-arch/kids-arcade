@@ -161,3 +161,6 @@ p,h1,h2{margin:0}
 .B .why{display:flex;align-items:center;justify-content:center;height:100%;border:5px solid #111;background:#fff;font-size:31px;padding:0 24px;text-align:center}.B .why .zh{white-space:normal;line-height:1.35}.B .why.en{font-size:28px}
 .opt.two{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px}.opt.two .en{font-size:20px}
 .cash.big{font-size:56px}
+
+/* ---------- own name ---------- */
+.myname{display:flex;font-size:80px;line-height:1.25;white-space:nowrap}.myname span{border-bottom:8px solid transparent;padding-right:.02em}.myname .now{border-color:#ffd400}.myname .wait{opacity:.4}.myname.n4{font-size:62px}.B.write .myname+.en{margin-top:10px}

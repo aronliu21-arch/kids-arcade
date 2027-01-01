@@ -124,10 +124,12 @@
     const right = S.screen === 'boss'
       ? `<div class="pipbox"><div class="hp" aria-label="Boss health">${S.items.map((_, i) => `<i class="${S.log[i] !== undefined ? 'x' : ''}"></i>`).join('')}</div></div>`
       : n > 1 ? `<div class="pipbox"><div class="pips">${S.items.map((_, i) => `<i class="${S.log[i] === true ? 'y' : S.log[i] === false ? 'n' : ''}"></i>`).join('')}</div></div>` : '';
-    return `<div class="top"><button class="back" data-act="home">◀ Back</button><div class="t">${zh(s.zh)}<small>${s.en}</small></div></div>${S.kind === 'write' || S.kind === 'lab' ? `<div class="hud" style="right:auto;left:${S.kind === 'lab' ? 60 : 56}px;top:${S.kind === 'lab' ? 414 : 560}px">${right}</div>` : `<div class="hud">${right}</div>`}`;
+    return `<div class="top"><button class="back" data-act="home">◀ Back</button><div class="t">${zh(s.zh)}<small>${s.en}</small></div></div>${S.kind === 'write' || S.kind === 'name' || S.kind === 'lab' ? `<div class="hud" style="right:auto;left:${S.kind === 'lab' ? 60 : 56}px;top:${S.kind === 'lab' ? 414 : 560}px">${right}</div>` : `<div class="hud">${right}</div>`}`;
   }
 
   const heardFb = (m, e) => fb(m, e, listen + (S.heard ? nextBtn() : ''));
+
+  const nameZh = w => [...w.n].map((c, i) => w.r ? Zh.plain(glyph(c, w.r[i])) : zs([...w.n])[i]);
 
   /* ---- question types ---- */
   const Q = {
@@ -140,6 +142,12 @@
     write(w) {
       const f = S.done ? fb('寫得很好！', `${w.p} means “${w.e}”.`, nextBtn()) : S.phase ? fb('不看字，自己寫！', 'Now write it from memory. Miss twice and a hint shows.', listen) : fb('用手指寫寫看！', 'First, trace it one stroke at a time.', listen);
       return `<div class="ask"><p class="zh big">${S.phase && !S.done ? '？' : z(w.c)}</p><p class="zh" style="font-size:42px;line-height:1.4">${S.phase && !S.done ? zs([...w.p]).map((h, i) => [...w.p][i] === w.c ? '□' : h).join('') : z(w.p)}</p><p class="en">${w.e}</p><div class="btns">${btn('demo', '看筆順 Show me')}${btn('again', '重寫 Again')}</div></div><div class="act"><div id="pad" class="pad"></div></div>${f}`;
+    },
+    // The child's own name, once in every writing round. Never scored as a question, never paid.
+    name(w) {
+      const cs = [...w.n], show = cs.map((c, i) => `<span class="${S.done ? '' : i === S.nth ? 'now' : i > S.nth ? 'wait' : ''}">${S.done || S.guide || i < S.nth ? nameZh(w)[i] : '？'}</span>`).join('');
+      const f = S.done ? fb('名字寫好了！', 'That is your name!', nextBtn()) : S.guide ? fb('先寫自己的名字！', 'First, write your name. Follow the gray lines.', listen) : fb('先寫自己的名字！', 'First, write your name from memory. Miss twice and a hint shows.', listen);
+      return `<div class="ask"><p class="zh myname n${cs.length}">${show}</p><p class="en">My name</p><div class="btns">${btn('demo', '看筆順 Show me')}${btn('again', '重寫 Again')}</div></div><div class="act"><div id="pad" class="pad"></div></div>${f}`;
     },
     train(t) {
       const cars = t.w.map((_, i) => { const w = S.placed[i]; return w === undefined ? `<button class="car empty" disabled aria-label="Empty car">${i + 1}</button>` : `<button class="car zh${S.done ? ' ok' : ''}" data-back="${i}">${S.carz[w]}</button>`; }).join('');
@@ -231,7 +239,7 @@
     const boss = S.screen === 'boss', k = S.kind;
     const face = boss ? svg(400, 400, BOSS, at(50, 94, 370, 370)) : img(kid().face, S.kid === 'nora' ? at(34, 66, 392) : at(70, 62, 350));
     const halo = `<span style="${at(-40, 0, 620, 500)}background:radial-gradient(closest-side,#fff 66%,transparent)"></span>`;
-    if (k === 'write') return `<div class="scene">${panel(20, 20, 1140, 654, [[0, 0], [1140, 0], [1140, 590], [0, 654]], rays('74%', '44%'), `<span style="${at(0, 0, 520, 654)}background:#fff;clip-path:polygon(0 0,520px 0,440px 100%,0 100%)"></span>`)}${boss ? svg(400, 400, BOSS, at(330, 480, 180, 180)) : ''}</div>`;
+    if (k === 'write' || k === 'name') return `<div class="scene">${panel(20, 20, 1140, 654, [[0, 0], [1140, 0], [1140, 590], [0, 654]], rays('74%', '44%'), `<span style="${at(0, 0, 520, 654)}background:#fff;clip-path:polygon(0 0,520px 0,440px 100%,0 100%)"></span>`)}${boss ? svg(400, 400, BOSS, at(330, 480, 180, 180)) : ''}</div>`;
     if (k === 'train') return `<div class="scene">${panel(20, 20, 1140, 480, [[0, 0], [1140, 0], [1140, 420], [0, 480]], '#fff', `<span style="${at(0, 0, 1140, 250)}background:${dots}"></span><span style="${at(0, 250, 1140, 160)}background:#fff"></span><span style="${at(0, 396, 1140, 12)}background:#111"></span><span style="${at(0, 408, 1140, 20)}background:repeating-linear-gradient(90deg,#111 0 22px,#fff 22px 54px)"></span>${svg(1140, 250, '<path d="M0 250 180 90l90 90 150-140 190 210zM560 250l190-150 90 70 130-110 190 190z" fill="#fff" stroke="#111" stroke-width="6"/>', at(0, 0))}`)}${boss ? svg(400, 400, BOSS, at(900, 100, 150, 150)) : ''}</div>`;
     if (k === 'lab') return `<div class="scene">${panel(20, 20, 1140, 480, [[0, 0], [1140, 0], [1140, 440], [0, 480]], dots, `<span style="${at(0, 0, 560, 480)}background:#fff;clip-path:polygon(0 0,560px 0,500px 100%,0 100%)"></span>`)}${boss ? svg(400, 400, BOSS, at(400, 350, 140, 140)) : ''}</div>`;
     const tall = k === 'speak' ? 392 : 390;
@@ -292,10 +300,10 @@
   function render() {
     const play = S.screen !== 'who' && S.screen !== 'home';
     S.kind = play ? item().kind : '';
-    stage.className = `B ${{ meet: 'read meet', line: 'read line', guess: 'read guess' }[S.kind] || (play ? S.kind : S.screen)}`;
+    stage.className = `B ${{ meet: 'read meet', line: 'read line', guess: 'read guess', name: 'write name' }[S.kind] || (play ? S.kind : S.screen)}`;
     stage.innerHTML = (S.screen === 'who' ? who() : S.screen === 'home' ? home() : scene() + top() + Q[S.kind](item().d)) + (S.modal ? modal() : '');
     Zh.mark(stage);
-    if (S.kind === 'write' && !S.modal) startPad();
+    if ((S.kind === 'write' || S.kind === 'name') && !S.modal) startPad();
     squeeze(); Report.draw();
   }
   // Shrink long Chinese text, one size per row, until every piece fits its box.
@@ -313,10 +321,10 @@
 
   /* ---- writing pad ---- */
   function startPad() {
-    const el = $('#pad'), size = el.clientWidth, w = item().d;
+    const el = $('#pad'), size = el.clientWidth, it = item(), mine = it.kind === 'name', w = mine ? { c: [...it.d.n][S.nth] } : it.d;
     writer = HanziWriter.create(el, w.c, {
       width: size, height: size, padding: 26, charDataLoader: (c, yes, no) => { Strokes.get(c).then(yes, no); },
-      onLoadCharDataError: () => { if (item().d === w) { const p = $('.write .fb .m'); if (p) p.innerHTML = '需要網路才能寫這個字。<span class="en">Connect to Wi-Fi once to load this character. Tap Back to play another stage.</span>'; } }, showOutline: !S.phase || S.done, showCharacter: S.done,
+      onLoadCharDataError: () => { if (item() === it) { const p = $('.write .fb .m'); if (p) p.innerHTML = '需要網路才能寫這個字。<span class="en">Connect to Wi-Fi once to load this character. Tap Back to play another stage.</span>'; } }, showOutline: mine ? S.guide || S.done : !S.phase || S.done, showCharacter: S.done,
       strokeColor: '#111', drawingColor: '#111', drawingWidth: 26, outlineColor: '#d8d8d8', highlightColor: '#ffb400', strokeAnimationSpeed: 1.2, delayBetweenStrokes: 160,
     });
     const node = el.querySelector('svg'), g = document.createElementNS('http://www.w3.org/2000/svg', 'path');
@@ -328,6 +336,10 @@
   }
   function quiz() {
     const it = item();
+    if (it.kind === 'name') return writer.quiz({
+      leniency: 1.3, showHintAfterMisses: 2, onMistake: () => { if (++S.slip === 3) S.help = true; bad(); }, onCorrectStroke: () => beep([660]),
+      onComplete: () => { good(); setTimeout(() => { if (item() !== it || S.done) return; S.slip = 0; if (S.nth < [...it.d.n].length - 1) { S.nth++; return render(); } S.done = true; S.log[S.i] = true; S.pts += S.help ? 1 : 2; retain('name', recall('name', 0) + 1); render(); teach(it); }, 650); },
+    });
     writer.quiz({
       leniency: 1.3, showHintAfterMisses: 2,
       onMistake: () => { if (S.phase && ++S.slip === 3) seal(it, true); bad(); },
@@ -344,7 +356,7 @@
   function stopClock() { clearInterval(clock); S.run = false; }
   function fresh() {
     const it = item();
-    Object.assign(S, { heard: false, guess: -1, paid: false, tries: 0, picked: [], take: null, kept: false, asking: false, live: false, done: false, right: false, phase: 0, slip: 0, placed: [], cues: [], left: TALK, run: false });
+    Object.assign(S, { nth: 0, help: false, guide: !recall('name', 0), heard: false, guess: -1, paid: false, tries: 0, picked: [], take: null, kept: false, asking: false, live: false, done: false, right: false, phase: 0, slip: 0, placed: [], cues: [], left: TALK, run: false });
     if (it.kind === 'read' || it.kind === 'lab') S.opts = shuffle([it.d.a, ...it.d.o]);
     if (it.kind === 'train') do S.cars = shuffle(it.d.w); while (S.cars.join() === it.d.w.join());
     if (it.kind === 'train') { const read = zs(it.d.w); S.carz = S.cars.map(c => read[it.d.w.indexOf(c)]); }
@@ -363,6 +375,7 @@
     } else {
       items = choose(screen, ROUND[screen]);
       if (!items.length) { S.screen = 'home'; S.empty = screen; S.modal = 'empty'; return render(); }
+      if (screen === 'write' && KIDS[ONE].me) items.unshift({ kind: 'name', d: KIDS[ONE].me, id: 'name' });
     }
     Object.assign(S, { screen, items, i: 0, pts: 0, log: [] }); fresh(); render(); say(spoken(item()));
   }
@@ -409,11 +422,11 @@
   // The explanation, read once the question is finished. Never after a first miss: that would give away the second try.
   const explain = it => ({
     read: () => [[`${it.d.s.replace('▢', it.d.a)} ${it.d.a}的意思是：${it.d.w}`]],
-    write: () => [[it.d.p], [it.d.e, 'en-US']],
+    write: () => [[it.d.p], [it.d.e, 'en-US']], name: () => [[it.d.n]],
     train: () => [[(S.right ? '' : '正確的句子是：') + it.d.w.join('')]],
     lab: () => [[S.phase ? it.d.w : (S.right ? '你猜對了！' : `原來是「${it.d.a}」。`) + '為什麼？大聲說說看！']],
   })[it.kind]();
-  const spoken = it => ({ meet: () => it.d.w ? `${it.d.t}。${it.d.w}${it.d.t}。` : `${it.d.t}。${it.d.t}的${it.d.c}。${it.d.t}。`, line: () => `${it.d.w.join('')}${it.d.w.join('')}`, guess: () => it.d.q + it.d.o.map(o => o[0]).join('，') + '。', read: () => it.d.s.replace('▢', '，什麼，'), write: () => it.d.p, train: () => '把車廂排成一句話。' + S.cars.map(w => w.replace(/[，。！？、；：]+$/, '')).join('，'), lab: () => it.d.q.join(''), say: () => '用這個詞說一句話：' + it.d, speak: () => it.d.t + '。' + it.d.c.map(c => c[0]).join('') })[it.kind]();
+  const spoken = it => ({ meet: () => it.d.w ? `${it.d.t}。${it.d.w}${it.d.t}。` : `${it.d.t}。${it.d.t}的${it.d.c}。${it.d.t}。`, line: () => `${it.d.w.join('')}${it.d.w.join('')}`, guess: () => it.d.q + it.d.o.map(o => o[0]).join('，') + '。', read: () => it.d.s.replace('▢', '，什麼，'), write: () => it.d.p, name: () => '寫自己的名字。' + it.d.n + '。', train: () => '把車廂排成一句話。' + S.cars.map(w => w.replace(/[，。！？、；：]+$/, '')).join('，'), lab: () => it.d.q.join(''), say: () => '用這個詞說一句話：' + it.d, speak: () => it.d.t + '。' + it.d.c.map(c => c[0]).join('') })[it.kind]();
   const acts = {
     home: () => open('home'), who: () => open('who'), chain: () => open(nextStage(S.modal === 'result' ? S.screen : S.empty).id), lap: () => { again(S.empty); open(S.empty); },
     close: () => { S.modal = null; render(); },
@@ -426,8 +439,8 @@
       hush(); Mic.quiet();
       if (S.screen === 'preview') { S.log[S.i] = true; if (S.i === S.items.length - 1) return endPreview(); S.i++; seenPre[S.pack.id] = { i: S.i }; retain('preview', seenPre); fresh(); render(); return present(item()); }
       if (S.screen === 'speak' && S.i === S.items.length - 1) { S.screen = 'home'; S.empty = 'speak'; S.modal = 'adult'; } else if (S.i < S.items.length - 1) { S.i++; fresh(); render(); return say(spoken(item())); } else S.modal = 'result'; render(); },
-    demo: () => { if (S.done) return; const it = item(); if (S.phase) { S.slip = 9; seal(it, true); } writer.cancelQuiz(); writer.animateCharacter({ onComplete: () => setTimeout(() => { if (item() === it && !S.done) { writer.hideCharacter(); quiz(); } }, 500) }); },
-    again: () => { if (S.done) return; S.phase = S.screen === 'boss' ? 1 : 0; render(); },
+    demo: () => { if (S.done) return; const it = item(); if (it.kind === 'name') S.help = true; else if (S.phase) { S.slip = 9; seal(it, true); } writer.cancelQuiz(); writer.animateCharacter({ onComplete: () => setTimeout(() => { if (item() === it && !S.done) { writer.hideCharacter(); quiz(); } }, 500) }); },
+    again: () => { if (S.done) return; S.nth = 0; S.phase = S.screen === 'boss' ? 1 : 0; render(); },
     talk: async () => {
       if (S.asking || S.run) return;
       const it = item(); hush(); stopClock(); Mic.quiet(); Object.assign(S, { asking: true, left: TALK, done: false }); render();
