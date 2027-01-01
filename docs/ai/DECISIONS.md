@@ -26,6 +26,7 @@ Add a dated line under the right game when the user decides something. Do not fi
 - 2026-12-27: speaking: the child records, then an adult listens and gives the points (built in v1.2: 1 to 3 points, no dollars, recordings never leave the device).
 - 2026-12-27: Mandarin only; never a Cantonese voice.
 - 2026-12-27: questions read themselves aloud; recordings up to 45 seconds; the train drives forward.
+- 2027-01-01: answer choices fill their buttons; squeeze() in app.js picks the size. Do not put a small fixed size back.
 - 2027-01-01: every writing round starts with writing their own name.
 - 2026-12-28: preview before class, review after; 30 minutes a day in total; $25 per finished preview, one a day.
 - 2026-12-28: zhuyin beside every Chinese character everywhere; the explanation is read aloud when a question is finished.

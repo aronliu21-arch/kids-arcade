@@ -164,3 +164,11 @@ p,h1,h2{margin:0}
 
 /* ---------- own name ---------- */
 .myname{display:flex;font-size:80px;line-height:1.25;white-space:nowrap}.myname span{border-bottom:8px solid transparent;padding-right:.02em}.myname .now{border-color:#ffd400}.myname .wait{opacity:.4}.myname.n4{font-size:62px}.B.write .myname+.en{margin-top:10px}
+
+/* ---------- big answer choices: squeeze() in app.js picks the size ---------- */
+.opt{flex:1 1 auto;padding:0 10px}.opt .o{display:inline-block;line-height:1.16;white-space:nowrap;vertical-align:middle}.opt.wrap .o{white-space:normal;word-break:break-all;line-break:strict;width:calc(var(--h)*1.52em);text-align:left}
+.B.read .act,.B.lab .act{top:520px;height:152px}.B.train .act{top:502px;height:172px}
+.cargo{align-items:center}.cargo .opt{height:150px;padding:0 16px}
+.opt.two{gap:0}.opt.two .en{font-size:24px;line-height:1.1}
+.cue{gap:0}.cue .zc{font-size:38px;line-height:1.2}.B .cue .en{font-size:20px;line-height:1.15}
+.opt.no .o{text-decoration:line-through}

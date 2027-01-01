@@ -152,7 +152,7 @@
     train(t) {
       const cars = t.w.map((_, i) => { const w = S.placed[i]; return w === undefined ? `<button class="car empty" disabled aria-label="Empty car">${i + 1}</button>` : `<button class="car zh${S.done ? ' ok' : ''}" data-back="${i}">${S.carz[w]}</button>`; }).join('');
       const f = S.done ? fb(S.right ? '火車出發！' : '正確的句子在這裡。', t.e, nextBtn()) : S.tries ? fb('順序不對，再試一次。', 'Not that order. One more try.', listen) : fb('把車廂排成一句話。', 'Tap the cars in order to build the sentence.', listen);
-      return `<div class="ask"><div class="track${S.done && S.right ? ' go' : ''}">${ENGINE}${cars}</div></div><div class="act"><div class="cargo">${S.cars.map((w, i) => `<button class="opt zh${S.placed.includes(i) || S.done ? ' used' : ''}" data-car="${i}">${S.carz[i]}</button>`).join('')}</div></div>${f}`;
+      return `<div class="ask"><div class="track${S.done && S.right ? ' go' : ''}">${ENGINE}${cars}</div></div><div class="act"><div class="cargo">${S.cars.map((w, i) => `<button class="opt zh${S.placed.includes(i) || S.done ? ' used' : ''}" data-car="${i}">${word(S.carz[i], w)}</button>`).join('')}</div></div>${f}`;
     },
     lab(q) {
       const act = !S.done ? `<div class="opts">${options(q)}</div>` : `<div class="why">${S.phase ? zh(q.w) : zh('為什麼？大聲說說看！')}</div>`;
@@ -171,15 +171,16 @@
     line(t) { return `<div class="ask"><p class="zh gap">${z(t.w.join(''))}</p></div><div class="act"><div class="why en">${t.e}</div></div>${heardFb('聽一聽，再跟著唸。', 'Listen, then read it out loud.')}`; },
     guess(q) {
       const f = S.done ? fb('上課的時候找答案！', 'Look for the answer in class.', nextBtn()) : fb('猜猜看！', 'Guess. There is no wrong answer today.', listen);
-      return `<div class="ask"><p class="zh gap">${z(q.q)}</p><p class="en">${q.e}</p></div><div class="act"><div class="opts">${q.o.map(([c, e], i) => `<button class="opt two${S.guess === i ? ' ok' : ''}" data-guess="${i}"><span class="zh">${z(c)}</span><span class="en">${e}</span></button>`).join('')}</div></div>${f}`;
+      return `<div class="ask"><p class="zh gap">${z(q.q)}</p><p class="en">${q.e}</p></div><div class="act"><div class="opts">${q.o.map(([c, e], i) => `<button class="opt two${S.guess === i ? ' ok' : ''}" data-guess="${i}">${word(z(c), c)}<span class="en">${e}</span></button>`).join('')}</div></div>${f}`;
     },
     // Boss finisher: say a sentence with a word that was missed.
     say(w) {
-      const no = !S.done && !S.run ? `<button class="opt k" style="font-size:30px" data-said="0">還不會 Not yet</button>` : '';
+      const no = !S.done && !S.run ? `<button class="opt k" style="font-size:34px" data-said="0">還不會 Not yet</button>` : '';
       return `<div class="ask"><p class="en">Say a sentence with</p><p class="zh" style="font-size:${w.length > 2 ? 56 : 96}px;line-height:1.4">${z(w)}</p></div><div class="act"><div class="opts mic">${micBtns(listen)}${no}</div></div>${micText('最後一擊！大聲說一句話。', 'Final hit! Record one sentence.')}`;
     },
   };
-  const options = q => S.opts.map(o => `<button class="opt zh${S.done && o === q.a ? ' ok' : S.picked.includes(o) ? ' no' : ''}" data-pick="${o}">${z(o)}</button>`).join('');
+  const word = (h, t) => `<span class="o zh" data-n="${[...t].length}" style="--h:${Math.ceil([...t].length / 2)}">${h}</span>`;
+  const options = q => S.opts.map(o => `<button class="opt zh${S.done && o === q.a ? ' ok' : S.picked.includes(o) ? ' no' : ''}" data-pick="${o}">${word(z(o), o)}</button>`).join('');
 
   /* ---- recording: takes wait on this device (IndexedDB) until a grown-up scores them, and are never uploaded ---- */
   const micBtns = extra => S.done ? (S.take ? btn('play', '▶ 聽錄音 Play') : '') + btn('talk', S.take ? '再錄一次 Redo' : '再說一次 Again')
@@ -309,12 +310,16 @@
   // Shrink long Chinese text, one size per row, until every piece fits its box.
   function squeeze() {
     const wide = e => { const r = document.createRange(); r.selectNodeContents(e); return r.getBoundingClientRect().width; };
-    for (const [box, part, gap] of [['.opts', '.opt', 30], ['.cargo', '.opt', 0], ['.track', '.car', 8], ['.lab .ask', '.zh', 0]]) {
+    // Answer choices grow as large as the row allows. Long ones go on two lines when that makes the row clearly bigger.
+    for (const [box, part, gap, cap] of [['.opts:not(.mic)', '.opt', 14, 76], ['.cargo', '.opt', 0, 66], ['.track', '.car', 8, 44], ['.lab .ask', '.zh', 0, 34]]) {
       const el = $(box), k = stage.getBoundingClientRect().width / 1180;
       if (!el) continue;
-      const parts = [...el.querySelectorAll(part)], bad = () => el.scrollWidth > el.clientWidth + 14 || parts.some(e => wide(e) > e.clientWidth * k - gap * k);
-      parts.forEach(e => { e.style.fontSize = ''; });
-      for (let f = 41; f >= 22 && bad(); f--) parts.forEach(e => { if (f < parseFloat(getComputedStyle(e).fontSize)) e.style.fontSize = f + 'px'; });
+      const parts = [...el.querySelectorAll(part)], choice = part === '.opt', long = choice ? parts.filter(e => e.querySelector('.o').dataset.n > 4) : [];
+      const tall = e => [...e.children].reduce((h, c) => h + c.offsetHeight, 0) > e.clientHeight - 8;
+      const bad = () => el.scrollWidth > el.clientWidth + (choice ? 1 : 14) || parts.some(e => wide(e) > e.clientWidth * k - gap * k || choice && tall(e));
+      const best = two => { long.forEach(e => e.classList.toggle('wrap', two)); for (let f = cap; ; f--) { parts.forEach(e => { e.style.fontSize = f + 'px'; }); if (f <= 22 || !bad()) return f; } };
+      const one = best(false);
+      if (one < 52 && long.length && best(true) < one + 6) best(false);
     }
   }
   document.fonts?.addEventListener?.('loadingdone', () => squeeze());

@@ -1,5 +1,9 @@
 # Change log (newest first; one entry per change, written by whichever AI made it)
 
+## 2027-01-01 · BabalyNotes v1.9 (both) · Arcade menu v2.53 · Claude
+- Answer choices are much bigger in every stage, and the zhuyin grows with them. Each row uses the largest size that fits. Long choices go on two lines. Speaking cards are bigger too.
+- Checked every question in both games in headless Chromium at iPad size. Not tested on a real iPad.
+
 ## 2027-01-01 · BabalyNotes v1.8 (both) · Arcade menu v2.52 · Claude
 - Writing Studio: every round starts with the child's own Chinese name. The first time it is traced over gray lines, after that written from memory. Show me and hints still work. It earns points, never dollars, and is not kept in the scores.
 - The names are inside the locked lessons file. Never write them in this repo.
