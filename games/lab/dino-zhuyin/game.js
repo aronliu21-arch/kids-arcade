@@ -121,12 +121,16 @@ const dPath = p => { // round the corners a little so the shape feels like a pen
 const sym = (s, col, w) => `<svg viewBox="0 0 100 100" width="100%" height="100%" fill="none" stroke="${col || "#23304a"}" stroke-width="${w || 12}" stroke-linecap="round" stroke-linejoin="round">${SYM[s].st.map(p => `<path d="${dPath(p)}"/>`).join("")}</svg>`;
 function bits(x, y, n, cols, spread) { for (let i = 0; i < n; i++) { const b = document.createElement("div"), a = rnd(0, 6.28), r = rnd(.3, 1) * (spread || 120), z = rnd(8, 17); b.className = "bit"; b.style.cssText = `left:${x}px;top:${y}px;width:${z}px;height:${z}px;border-radius:${Math.random() < .5 ? 50 : 20}%;background:${cols[i % cols.length]};--x:${Math.cos(a) * r}px;--y:${Math.sin(a) * r + 30}px;--r:${rnd(-300, 300)}deg;--t:${rnd(.6, 1.2)}s`; stage.appendChild(b); setTimeout(() => b.remove(), 1250); } }
 const PARTY = ["#ffc21a", "#ff5b7f", "#37b24d", "#1c9cf0", "#9b5de5"], SAND = ["#d9a65a", "#efcb87", "#b98238"];
+// Once a finger is down the window follows it, so a card can't get stuck when iOS drops the capture; a new touch always takes over.
 function drag(e, o) { // o.move(x,y) o.end(x,y) o.start()
-  e.classList.add("grab"); let on = null, dx = 0, dy = 0;
-  e.addEventListener("pointerdown", ev => { if (on !== null || e._lock) return; ev.preventDefault(); on = ev.pointerId; try { e.setPointerCapture(on); } catch (x) {} const p = pt(ev); dx = e._x - p[0]; dy = e._y - p[1]; e.classList.remove("back"); e.classList.add("held"); o.start && o.start(); });
-  e.addEventListener("pointermove", ev => { if (ev.pointerId !== on) return; const p = pt(ev); at(e, clamp(p[0] + dx, 0, W), clamp(p[1] + dy, 0, H)); o.move && o.move(e._x, e._y); });
-  const up = ev => { if (ev.pointerId !== on) return; on = null; e.classList.remove("held"); o.end && o.end(e._x, e._y); };
-  e.addEventListener("pointerup", up); e.addEventListener("pointercancel", up);
+  e.classList.add("grab"); let on = null, dx = 0, dy = 0, far = 0, lost = null, p0 = null;
+  const move = ev => { if (ev.pointerId !== on) return; clearTimeout(lost); const p = pt(ev); e._f = p; far = Math.max(far, Math.hypot(p[0] - p0[0], p[1] - p0[1])); at(e, clamp(p[0] + dx, 0, W), clamp(p[1] + dy, 0, H)); o.move && o.move(e._x, e._y); };
+  const off = () => { on = null; clearTimeout(lost); e.classList.remove("held"); removeEventListener("pointermove", move); removeEventListener("pointerup", up); removeEventListener("pointercancel", up); removeEventListener("blur", stop); document.removeEventListener("visibilitychange", stop); };
+  const stop = () => { if (on === null) return; off(); if (!e.isConnected) return; o.end && o.end(e._x, e._y); e._f = null; if (far < 12 && e.classList.contains("glow") && !e._lock) later(() => { if (on === null && e.isConnected && e.classList.contains("glow") && !e._lock && T.solve) T.solve(); }, 260); }; // a tap on the glowing answer carries it there
+  const up = ev => { if (ev.pointerId === on) stop(); };
+  e.addEventListener("pointerdown", ev => { if (e._lock) return; if (on !== null) off(); ev.preventDefault(); on = ev.pointerId; far = 0; p0 = e._f = pt(ev); dx = e._x - p0[0]; dy = e._y - p0[1]; e.classList.remove("back", "pop"); e.classList.add("held");
+    addEventListener("pointermove", move); addEventListener("pointerup", up); addEventListener("pointercancel", up); addEventListener("blur", stop); document.addEventListener("visibilitychange", stop); try { e.setPointerCapture(on); } catch (x) {} o.start && o.start(); });
+  e.addEventListener("lostpointercapture", ev => { if (ev.pointerId === on) { clearTimeout(lost); lost = setTimeout(stop, 400); } });
 }
 // Scene-owned pointer tracking: never leave a stale pointer locked after iOS cancels capture.
 function sceneGesture(o) {
@@ -143,6 +147,7 @@ function sceneGesture(o) {
 }
 const goHome = (e, x, y) => { e.classList.add("back"); at(e, x, y); };
 const near = (a, x, y, r) => Math.hypot(a._x - x, a._y - y) < r;
+const hit = (a, x, y, r) => near(a, x, y, r) || !!a._f && Math.hypot(a._f[0] - x, a._f[1] - y) < r; // the card or the fingertip, when there is only one place to drop
 
 /* A ghost hand shows the gesture when he waits, and the spoken prompt repeats: no reading needed. */
 let idle = null, handT = null, askFn = null, askHand = null, replayFn = null;
@@ -285,7 +290,7 @@ function feed(s, done) {
   const rev = review(s), rounds = rev ? [s, s, rev, s] : [s, s, s]; let r = 0, items = [];
   function next() { items.forEach(e => e.remove()); items = []; const t = rounds[r], n = r === 0 ? 2 : 3, opts = mix([t, ...wrongs(t, n - 1)]); let tryNo = 1, busy = false;
     opts.forEach((o, i) => { const x = land ? W * .06 + Z * .55 + (i % 2) * Z * 1.2 : W * (i + .5) / n, y = land ? (n === 2 ? H * .55 : H * .4 + (i / 2 | 0) * Z * 1.12) : 62 + Z * .62 + (n === 3 && i === 1 ? Z * .45 : 0), e = add("cookie pop", sym(o, "#fff", 14), x, y, Z); e._s = o; items.push(e);
-      drag(e, {start() { KAKit.sfx("pop"); }, end() { if (busy) return; if (!near(e, ...mouth, D * .55) && !near(e, dx, dy, D * .5)) return goHome(e, x, y); const ok = o === t; track(t + " feed", o, t, ok, tryNo, "zhuyin-listen");
+      drag(e, {start() { KAKit.sfx("pop"); }, end() { if (busy) return; if (!hit(e, ...mouth, D * .55) && !hit(e, dx, dy, D * .5)) return goHome(e, x, y); const ok = o === t; track(t + " feed", o, t, ok, tryNo, "zhuyin-listen");
         if (ok) { busy = true; idleOff(); score(tryNo); if (tryNo > 1) db.miss[t] = (db.miss[t] || 0) + 1; else if (db.miss[t]) db.miss[t]--; db.save(); goHome(e, ...mouth); e.style.transition = "translate .2s,scale .35s"; e.style.scale = 0; d.className = "a chew"; bits(...mouth, 14, ["#b5712f", "#e0a55b", "#6b3d17"], 80); KAKit.sfx("ding"); r++; reward([{s: t}], r < rounds.length ? next : done, 700); }
         else { goHome(e, x, y); anim(d, "no"); KAKit.sfx("buzz"); tryNo++; const right = items.find(q => q._s === t); if (tryNo > 2) right.classList.add("glow"); talk({s: o}, 150, tryNo > 2 ? "亮亮的才是" : "我要吃", {s: t}); } }}); });
     d.className = "a call"; const first = r === 0; const prompt = () => talk({s: t}, ...(first ? ["餵恐龍!"] : [])); ask(prompt, () => { const q = items.find(z => z._s === t); return tryNo > 1 || r === 0 ? [[q._x, q._y], mouth] : [[items[0]._x, items[0]._y], [items[0]._x, items[0]._y - 12]]; }, () => talk({s: t}));
@@ -324,7 +329,7 @@ function cave(s, done) {
     // Highlight the actual recording, not a fixed animation. Both choices look identical until spoken.
     const spoken = e => ({w: e._w, onPlay: on => e.classList.toggle("word-speaking", on)});
     opts.forEach((o, i) => { const x = land ? W * .03 + Z * .55 + i * Z * 1.12 : W * (.27 + i * .46), y = land ? H * .58 : 66 + Z * .55, e = add("card pop", `<img src="art/${o}.webp" style="position:absolute;left:19%;top:5%;width:62%;height:62%"><div style="position:absolute;left:0;right:0;bottom:3%;text-align:center;font-size:${Z * .17}px;white-space:nowrap">${zh(WORDS[o][0])}<div class="en" style="line-height:1">${WORDS[o][1]}</div></div>`, x, y, Z); e._w = o; items.push(e);
-      drag(e, {end() { if (busy) return; if (near(e, x, y, 16)) { goHome(e, x, y); talk(spoken(e)); return; } if (!near(e, cx, cy + C * .1, C * .6)) return goHome(e, x, y); const ok = o === good; track(s + " " + good, o, good, ok, tryNo, "zhuyin-word");
+      drag(e, {end() { if (busy) return; if (near(e, x, y, 16)) { goHome(e, x, y); talk(spoken(e)); return; } if (!hit(e, cx, cy + C * .1, C * .6)) return goHome(e, x, y); const ok = o === good; track(s + " " + good, o, good, ok, tryNo, "zhuyin-word");
         if (ok) { busy = true; idleOff(); score(tryNo); KAKit.sfx("ding"); goHome(e, cx, cy + C * .24); e.style.transition = "translate .3s,scale .4s"; e.style.scale = .35; bits(cx, cy, 14, PARTY, 100); r++; reward([{w: good}, 80, {s}], r < yes.length ? next : done, 750); }
         else { tryNo++; goHome(e, x, y); anim(cv, "no"); KAKit.sfx("buzz"); if (tryNo > 2) items.find(q => q._w === good).classList.add("glow"); talk(spoken(e), 100, "裡面沒有", {s}, 150, spoken(items.find(q => q._w === good))); } }}); });
     ask(() => talk(...(r ? [] : ["誰的名字裡,有這個聲音?"]), {s}, 150, spoken(items[0]), 180, spoken(items[1])), () => { const q = tryNo > 1 || r === 0 ? items.find(z => z._w === good) : items[0]; return tryNo > 1 || r === 0 ? [[q._x, q._y], [cx, cy + C * .2]] : [[q._x, q._y], [q._x, q._y - 12]]; }); T.solve = () => { if (!busy) fake(items.find(z => z._w === good), [cx, cy + C * .15]); }; }
@@ -375,7 +380,7 @@ function train(i, done) {
     const join = (e, s) => { hooked.push(e); e.onpointerdown = () => { anim(e, "hop"); playSym(s); }; }; join(add("", carH(S[0]), X(1), yy, C, 0, tr), S[0]); let k = 1;
     const hookOne = () => { const b = S[k], last = k === n - 1, x3 = X(k + 1), wrong = last && bad, slot = add("", `<div style="width:100%;height:100%;border:4px dashed #fff;border-radius:22%"></div>`, x3, yy, C * .82); slot.style.pointerEvents = "none";
       let tryNo = 1, busy = false; const opts = wrong ? mix([b, bad]) : [b], cars = opts.map((o, q) => { const x = land ? W - C * .7 : W * (opts.length === 1 ? .5 : .28 + q * .44), y0 = land ? (opts.length === 1 ? yy : H * (.36 + q * .435)) : H - C * .62, e = add("pop", carH(o), x, y0, C); e._s = o;
-        drag(e, {start() { playSym(o); }, async end() { if (busy) return; if (!near(e, x3, yy, C * .8)) return goHome(e, x, y0); const ok = o === b; track(sy, o, b, ok, tryNo, "zhuyin-blend");
+        drag(e, {start() { playSym(o); }, async end() { if (busy) return; if (!hit(e, x3, yy, C * .8)) return goHome(e, x, y0); const ok = o === b; track(sy, o, b, ok, tryNo, "zhuyin-blend");
           if (ok) { busy = true; idleOff(); score(tryNo); slot.remove(); goHome(e, x3, yy); e._lock = 1; e.classList.remove("glow"); KAKit.sfx("ding"); later(() => { tr.appendChild(e); }, 380); cars.forEach(q => q !== e && q.remove()); join(e, b);
             if (!last) { k++; talk({s: b}); later(hookOne, 420); return; }
             const reveal = () => { const Z = land ? Math.min(H * .5, W * .2) : Math.min(W * .5, H * .3), c = add("card pop", `<img src="art/${pic}.webp" style="position:absolute;left:4%;top:24%;width:36%;height:auto"><div style="position:absolute;right:4%;top:0;bottom:0;display:grid;place-items:center;font-size:${Z * .54}px">${zh(ch)}</div>`, land ? W * .83 : W / 2, land ? yy : H - Z * .62, Z * 1.55, Z); c.style.zIndex = 9; bits(c._x, c._y, 16, PARTY, 120); };

@@ -1,5 +1,11 @@
 # Change log (newest first; one entry per change, written by whichever AI made it)
 
+## 2027-01-01 · Dino Zhuyin Eggs v2.2 · Claude
+- iPad: in "Give the word its tone mark" the glowing correct card did not follow the finger after two misses, so the question could not be finished. Two likely causes, both removed: a drag stayed locked when iOS dropped the touch without an up/cancel event, and the glow animated `scale` on the same element that was being moved.
+- Every drag game: the window follows the finger while it is down, a new touch takes over a stale one, a lost capture recovers by itself, and the glow pulses on the content inside the card.
+- A tap on a glowing answer now carries it to its place. Games with one drop place also count the fingertip, and in the tone game the whole word card accepts the mark. The dashed box stays visible while the word is spoken.
+- Tested in Chromium with touch events at three sizes (v2.1 fails on a dropped touch, v2.2 passes), two misses then glow in eight games, and full plays. Not tested on a real iPad.
+
 ## 2027-01-01 · Dino Zhuyin Eggs v2.1 · Claude
 - Parrot/robot step recorded nothing on the iPad although the microphone icon was on, and asked for a louder voice. Likely cause: WebKit bug 218815 (iOS/iPadOS 27): a speechSynthesis sentence mutes an open microphone for good. All spoken sentences in this step now finish before the microphone opens; "louder" is no longer spoken.
 - A microphone that is muted or gives only zeros is opened again (up to twice, the second time with a new audio context) instead of counting as a quiet child. If it stays silent, the friend copies the correct sound.

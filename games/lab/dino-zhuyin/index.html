@@ -57,7 +57,7 @@ img{pointer-events:none;-webkit-user-drag:none;display:block}
 @keyframes sjump{45%{transform:translateY(-34%) scale(.96,1.05)}85%{transform:scale(1.08,.9)}}@keyframes sspin{to{transform:rotate(360deg)}}@keyframes ssquash{50%{transform:scale(1.18,.66)}}@keyframes sshake{25%{transform:rotate(-9deg)}75%{transform:rotate(9deg)}}@keyframes spull{50%{transform:rotate(16deg) translateX(9%)}}@keyframes sdrop{to{transform:translateY(120%);opacity:0}}@keyframes shug{50%{transform:scale(1.16) rotate(5deg)}}
 .story-text{display:flex;align-items:center;justify-content:center;touch-action:manipulation;overflow:hidden}.story-text .line{padding:4px 8px;text-align:center;line-height:1.4}.wrap{display:inline-block;white-space:nowrap}.tk{display:inline-block;border-radius:.2em;transform-origin:50% 100%}.tk.on{background:#ffe27a;transform:scale(1.1)}.tk .zy{font-size:.42em}.tkhop{animation:sjump .5s}.gap .hole{display:inline-block;border:4px dashed #ff7a1a;border-radius:12px;vertical-align:middle}.chip{display:grid;place-items:center;background:#fff4c6;border:4px solid #ffc21a}.chip .big{font-size:58px;line-height:1}.chip .big .zy{font-size:.5em;margin:0}.chip .big.z3 .zy{font-size:.36em}.night #stars{color:#fff}
 .wob{animation:wob .45s}.no{animation:no .45s}.hop{animation:hop .55s}.pop{animation:pop .5s cubic-bezier(.3,1.7,.5,1)}
-.glow{animation:glow .8s ease-in-out infinite;filter:drop-shadow(0 0 10px #ffc400) drop-shadow(0 0 4px #fff)}.idle img{animation:idle 1.8s ease-in-out infinite;transform-origin:50% 100%}
+.glow{animation:glow .8s ease-in-out infinite;filter:drop-shadow(0 0 10px #ffc400) drop-shadow(0 0 4px #fff)}.grab.glow{animation:none}.grab.glow>*{animation:glow .8s ease-in-out infinite}.grab.glow.card{filter:none;box-shadow:0 0 0 5px #ffc400,0 0 22px #ffc400}.idle img{animation:idle 1.8s ease-in-out infinite;transform-origin:50% 100%}
 .call img{animation:call 1s ease-in-out infinite;transform-origin:50% 100%}
 .chew img{animation:chew .22s 5;transform-origin:50% 100%}
 .flip{scale:-1 1}
@@ -75,7 +75,7 @@ img{pointer-events:none;-webkit-user-drag:none;display:block}
 .tag{position:absolute;border-radius:14px;background:#fff;padding:2px}
 #turn{position:fixed;left:50%;bottom:4px;transform:translateX(-50%);z-index:50;font-size:13px;background:#fffd;border-radius:99px;padding:3px 12px;display:none;white-space:nowrap}
 @media (orientation:landscape) and (max-height:430px){#turn.ok{display:block}#top{height:50px}.cap{font-size:20px}.cap .en{display:inline;margin-left:8px;font-size:13px}.go{min-height:52px;font-size:22px}}
-@media (prefers-reduced-motion:reduce){.idle img,.call img,.glow,.float,.bob,.actor>img,.callme>img,#air img,.flake,.peek{animation:none}.peek{display:none}.glow{outline:6px solid #ffc400;border-radius:30%}}
+@media (prefers-reduced-motion:reduce){.idle img,.call img,.glow,.float,.bob,.actor>img,.callme>img,#air img,.flake,.peek,.grab.glow>*{animation:none}.peek{display:none}.glow{outline:6px solid #ffc400;border-radius:30%}}
 </style>
 </head>
 <body>
@@ -95,12 +95,12 @@ img{pointer-events:none;-webkit-user-drag:none;display:block}
 <script src="../../../kit.js"></script>
 <script src="../../../voice.js"></script>
 <script src="../../../tracker.js" data-game="dino-zhuyin"></script>
-<script src="data.js?v=22"></script>
-<script src="say.js?v=22"></script>
-<script src="more.js?v=22"></script>
-<script src="story.js?v=22"></script>
-<script src="game.js?v=22"></script>
-<div id="kaVer" data-v="2.1" data-d="2027-01-01">v2.1 · 2027-01-01</div>
+<script src="data.js?v=23"></script>
+<script src="say.js?v=23"></script>
+<script src="more.js?v=23"></script>
+<script src="story.js?v=23"></script>
+<script src="game.js?v=23"></script>
+<div id="kaVer" data-v="2.2" data-d="2027-01-01">v2.2 · 2027-01-01</div>
 </body>
 </html>
 
