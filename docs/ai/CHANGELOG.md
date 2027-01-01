@@ -1,5 +1,9 @@
 # Change log (newest first; one entry per change, written by whichever AI made it)
 
+## 2027-01-01 · BabalyNotes v1.10 (both) · Arcade menu v2.54 · Claude
+- Order Up: the empty gap is now the same width in every question. It used to match the length of the right answer.
+- Checked every question in both games in headless Chromium at iPad size. Not tested on a real iPad.
+
 ## 2027-01-01 · BabalyNotes v1.9 (both) · Arcade menu v2.53 · Claude
 - Answer choices are much bigger in every stage, and the zhuyin grows with them. Each row uses the largest size that fits. Long choices go on two lines. Speaking cards are bigger too.
 - Checked every question in both games in headless Chromium at iPad size. Not tested on a real iPad.

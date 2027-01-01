@@ -6,3 +6,4 @@
 - **What I tested and how:** headless Chromium at iPad size, every question in both games
 - **What I could NOT test:** a real iPad
 - **Traps found for the next AI:** some zhuyin characters are private code points, so the browser only breaks lines between them with `word-break:break-all`
+- **Later the same day, v1.10:** one fixed width for the empty gap in `Q.read`

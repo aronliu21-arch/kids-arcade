@@ -134,8 +134,9 @@
   /* ---- question types ---- */
   const Q = {
     read(q) {
+      // The empty gap is always the same width, so its size never gives the answer away.
       const [a, b] = q.s.split('▢'), [p, w, r] = zs([a, q.a, b]), long = q.s.length > 24 ? ' long' : '';
-      const ask = `<p class="zh gap${long}">${p}<span class="blank${S.done ? ' full' : ''}" style="min-width:${q.a.length * 1.28 + .5}em">${S.done ? w : ''}</span>${r}</p>`;
+      const ask = `<p class="zh gap${long}">${p}<span class="blank${S.done ? ' full' : ''}" style="min-width:${S.done ? q.a.length * 1.28 + .5 : 5.6}em">${S.done ? w : ''}</span>${r}</p>`;
       const f = S.done ? fb(`${q.a}：${q.w}`, q.e, nextBtn()) : S.tries ? fb(`提示：${q.w}`, 'Almost! Read the hint and try once more.', listen) : fb('哪一個放得進去？', 'Which one fits the gap?', listen);
       return `<div class="ask"><div>${ask}</div></div><div class="act"><div class="opts">${options(q)}</div></div>${f}`;
     },
