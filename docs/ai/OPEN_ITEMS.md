@@ -83,3 +83,4 @@ If a game is claimed by another AI today, do something else or ask the user. Two
 - BabalyNotes v1.2: real iPad touch, voice, microphone and Home Screen use not tested yet.
 
 - Card Pack Opener v1.8: verify actual same-browser saved Top 100 decks and cross-origin handoff on Mac; full local store binder requires a separate Mac-server integration. No writes to binder or wallet.
+- Dino Zhuyin Eggs v2.1: parent to check on the iPad (Home Screen) that the parrot and robot repeat the child, and that the sound is loud enough while the microphone is open.

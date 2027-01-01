@@ -1,5 +1,12 @@
 # Change log (newest first; one entry per change, written by whichever AI made it)
 
+## 2027-01-01 · Dino Zhuyin Eggs v2.1 · Claude
+- Parrot/robot step recorded nothing on the iPad although the microphone icon was on, and asked for a louder voice. Likely cause: WebKit bug 218815 (iOS/iPadOS 27): a speechSynthesis sentence mutes an open microphone for good. All spoken sentences in this step now finish before the microphone opens; "louder" is no longer spoken.
+- A microphone that is muted or gives only zeros is opened again (up to twice, the second time with a new audio context) instead of counting as a quiet child. If it stays silent, the friend copies the correct sound.
+- The instruction and first model sound play with the microphone closed (an open one lowers the volume); later sounds are lifted with a limiter on touch devices with audioSession. Lower voice threshold for quiet tablet microphones.
+- Listen page shows one line about what the microphone did last time.
+- Tested in Chromium with a simulated iPadOS 27 mute (v2.0 fails the same way, v2.1 records 3 of 3), mute during the turn, zeros, silence and a normal microphone; four sizes; no page errors. Not tested on a real iPad.
+
 ## 2027-01-01 · BabalyNotes v1.10 (both) · Arcade menu v2.54 · Claude
 - Order Up: the empty gap is now the same width in every question. It used to match the length of the right answer.
 - Checked every question in both games in headless Chromium at iPad size. Not tested on a real iPad.

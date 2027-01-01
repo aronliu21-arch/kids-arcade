@@ -32,10 +32,17 @@ function waitAudio(tk, ms, start) {
     if (start) try { start(end); } catch (e) { end(false); }
   });
 }
+// An iPhone or iPad turns the page's sound down while the microphone is open. Lift it back, with a limiter so nothing crackles.
+let boost = false, lift = null;
+function louder(a) {
+  if (!navigator.audioSession || navigator.maxTouchPoints < 2) return a.destination;
+  if (!lift || lift.context !== a) { lift = a.createGain(); lift.gain.value = 2.5; const c = a.createDynamicsCompressor(); c.threshold.value = -6; c.knee.value = 4; c.ratio.value = 20; c.attack.value = .002; c.release.value = .12; lift.connect(c).connect(a.destination); }
+  return lift;
+}
 function playBuffer(a, b, tk, rate = 1, onPlay) {
   if (tk !== line || !a || !b) return Promise.resolve(false);
   return waitAudio(tk, b.duration * 1000 / rate + 300, end => {
-    const node = a.createBufferSource(); src = node; node.buffer = b; node.playbackRate.value = rate; node.connect(a.destination);
+    const node = a.createBufferSource(); src = node; node.buffer = b; node.playbackRate.value = rate; node.connect(boost ? louder(a) : a.destination);
     node.onended = () => { if (src === node) src = null; end(true); }; node.start(); if (onPlay) onPlay(true);
   });
 }
