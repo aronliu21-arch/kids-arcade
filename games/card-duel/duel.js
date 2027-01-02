@@ -294,8 +294,8 @@ function again(){if(!game||!s.winner)return;tellWatchers({t:'again'});game=null;
 function home2(){s=fresh();document.querySelector('.camera').classList.remove('stageLive');mine=theirs=null;render();go('pick','')}
 /* Each child's name and knockouts over their own Pokémon; whose turn it is glows. */
 const board=[0,1].map(i=>{const e=document.createElement('div');e.className='side side'+i;document.querySelector('.camera').append(e);return e});
-function score(){document.querySelector('.camera').classList.toggle('won',!!game&&!!s.winner);const live=!!game&&s.setup>=6,who=live?actor():-1;board.forEach((e,i)=>{const p=s.players[i],ko=p?Math.min(3,6-p.prizes):0,k=live&&p?[p.name,ko,who===i].join('|'):'';if(e.dataset.k===k)return;e.dataset.k=k;e.hidden=!k;if(!k)return;
- e.classList.toggle('now',who===i);e.innerHTML='<b>'+esc(p.name)+'</b><span class="ko" role="img" aria-label="擊倒 '+ko+' / 3"><small>擊倒</small>'+[0,1,2].map(n=>'<i class="'+(n<ko?'on':'')+'">★</i>').join('')+'</span>'+(i===side&&!watching?'<u>你</u>':'')+(who===i&&i!==side?'<em>出招中</em>':'')});
+function score(){document.querySelector('.camera').classList.toggle('won',!!game&&!!s.winner);const live=!!game&&s.setup>=6,who=live?actor():-1;board.forEach((e,i)=>{const p=s.players[i],goal=Rules.goal(s),ko=p?Math.min(goal,6-p.prizes):0,k=live&&p?[p.name,ko,goal,who===i].join('|'):'';if(e.dataset.k===k)return;e.dataset.k=k;e.hidden=!k;if(!k)return;
+ e.classList.toggle('now',who===i);e.innerHTML='<b>'+esc(p.name)+'</b><span class="ko" role="img" aria-label="擊倒 '+ko+' / '+goal+'"><small>擊倒</small>'+Array.from({length:goal},(_,n)=>n).map(n=>'<i class="'+(n<ko?'on':'')+'">★</i>').join('')+'</span>'+(i===side&&!watching?'<u>你</u>':'')+(who===i&&i!==side?'<em>出招中</em>':'')});
  // Whose turn it is, in one look: the own screen is bright, the other one is dim and has nothing to press.
  const cam=document.querySelector('.camera'),on=live&&!watching&&!s.winner&&who>=0,mineNow=on&&who===side;
  cam.classList.toggle('mineTurn',mineNow);cam.classList.toggle('theirTurn',on&&!mineNow);cam.classList.toggle('acting',!!game&&!idle());
@@ -417,7 +417,7 @@ function watchPanel(st){
    The words of each step come up by themselves, and the microphone opens. The battle's own backup stays: a press after
    three misses, or where the browser cannot listen.
    Three of the child's own cards play with their printed numbers; the chosen team and the binder are only read.
-   The other card starts nearly beaten and two stars are already lit, so that one attack wins. */
+   The other card starts nearly beaten and all stars but one are already lit, so that one attack wins. */
 const LINES={lesson_energy:'歡迎來到戰鬥教室！先來充能吧！',lesson_end:'第一回合不能攻擊，先結束回合吧！',lesson_foe:'對手要攻擊了！',lesson_switch:'受傷了！換一隻上場吧！',lesson_name:'想換誰，就說牠的名字！',lesson_attack:'大聲說出招式的名字！',lesson_done:'太棒了！你學會了！去找對手吧！'};
 const coach=document.createElement('div');coach.id='coach2';coach.hidden=true;document.querySelector('.camera').append(coach);
 let casting=null,lessonRun=0;
@@ -437,7 +437,7 @@ async function lesson(){
  const [a,b,c]=await Promise.all(three.map(one));if(run!==lessonRun||screen!=='pick')return;mine={name:NAMES[kid]||kid,cards:[a,b]};theirs={name:'教練',cards:[c]};
  const m={id:'lesson'+Date.now(),mode:'family',field:Math.random()*Fields.FIELDS.length|0};game={id:m.id,meta:m,n:0,acts:[],queue:[],sums:new Map(),solo:true,want:''};talker=0;stage(m);
  const next=fresh();Object.assign(next,{mode:'family',setup:6,first:0,turn:0,tutorial:true});next.players=both().map((d,i)=>build(d,i,m));
- const star=next.players[0].bench[0],foe=next.players[1].active,my=three[1].i,his=three[2].i;next.players[0].prizes=4;star.energy=['萬用'];foe.energy=['萬用'];foe.damage=foe.hp-Math.min(foe.hp,Rules.damage(star.moves[my].damage,star,foe));game.teams=teamsOf(next);s=next;render();setTimeout(()=>{if(on())$('skipCinema').click()},1500);
+ const star=next.players[0].bench[0],foe=next.players[1].active,my=three[1].i,his=three[2].i;next.players[0].prizes=7-Rules.goal(next);star.energy=['萬用'];foe.energy=['萬用'];foe.damage=foe.hp-Math.min(foe.hp,Rules.damage(star.moves[my].damage,star,foe));game.teams=teamsOf(next);s=next;render();setTimeout(()=>{if(on())$('skipCinema').click()},1500);
  const until=async(f,times=3)=>{let calm=0;while(on()&&calm<times){await new Promise(ok=>setTimeout(ok,80));calm=on()&&f()?calm+1:0}if(!on())throw 0};
  const quiet=()=>until(()=>idle()&&!pending&&!game.queue.length&&!talking()&&!document.hidden);
  const show=async(step,event)=>{await quiet();coach.innerHTML='<small>🎓 '+step+' / 5</small><b>'+esc(LINES[event])+'</b>'+(Talk.state().tapping?'<small>👆 '+zh('現在聽不到，點亮亮的按鈕','Tap the glowing button')+'</small>':'');coach.hidden=false;coachSay(false,LINES[event],event);await new Promise(ok=>setTimeout(ok,coaching?150:1800));await quiet()};

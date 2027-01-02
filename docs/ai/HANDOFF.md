@@ -1,6 +1,7 @@
 # Handoff (latest chat state; a new chat told "continue <game>" reads this first)
 
-## Card Duel — games/card-duel/ — v0.24 (2027-01-01)
+## Card Duel — games/card-duel/ — v0.25 (2027-01-01)
+- v0.25: the stars that win are `stars` in `MODES` (`rules.js`, read by `Rules.goal`); the clues are `clues()` in `panel.js`.
 - v0.24: `DuelMenu` in `duel.js` draws the list of what can be said; `sayable()` gives the words (`or` is the number), `tellChoices()` reads them out.
 - v0.23: player names are `NAMES` in `duel.js`; the ids `nora` and `lucas` stay.
 - v0.22: turn signs live in `score()` in `duel.js`; `PlateTop` keeps the arena's name plates under the name boxes.

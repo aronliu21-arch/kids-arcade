@@ -37,6 +37,11 @@
 - The lessons file is always checked for a newer copy, so an old saved copy cannot mix with a new version.
 - Tested: all 1,289 readings drawn pixel for pixel like the font's own; every question in Chromium; sample screens in WebKitGTK. The fault itself did not show in WebKitGTK, so the fix still needs a look on the real iPad.
 
+## 2027-01-01 · Card Duel v0.25 · Arcade menu v2.57 · Claude
+- 家庭對戰: five stars win, and every Pokémon counts as one star, ex and V types too. No team limit. 原始數值對戰 still needs three.
+- The choosing screen shows the opponent and, for each Pokémon, whether it hits harder, gets hit harder or resists, and how soon it can attack. The clues ask the same rules that work out the damage.
+- `Rules.V` is 4: two tablets on different versions ask to be reopened and do not start a battle.
+
 ## 2027-01-01 · Card Duel v0.24 · Arcade menu v2.55 · Claude
 - On a child's turn the panel lists only what can be said at that moment, each with its exact words and 注音. The narrator reads the list out before the microphone opens. A button shows the whole card.
 - Nothing says a bare 請說 any more: the chip reads 我在聽, and the lesson brings its words back if they were closed.

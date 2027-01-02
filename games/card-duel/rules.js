@@ -2,8 +2,8 @@
 
 (root=>{
 const MODES={
- family:{label:'家庭對戰',note:'卡面數值，能量用掉就沒了，弱點 +20',spendEnergy:true,weakBonus:20,bigKO:2},
- original:{label:'原始數值對戰',note:'卡面數值，能量會保留，弱點照卡面',spendEnergy:false,weakBonus:0,bigKO:1}
+ family:{label:'家庭對戰',note:'卡面數值，能量用掉就沒了，弱點 +20，擊倒 5 隻獲勝',spendEnergy:true,weakBonus:20,bigKO:1,stars:5},
+ original:{label:'原始數值對戰',note:'卡面數值，能量會保留，弱點照卡面，擊倒 3 隻獲勝',spendEnergy:false,weakBonus:0,bigKO:1,stars:3}
 };
 const PRACTICE={hp:110,quick:{damage:30,cost:1},strong:{damage:70,cost:2}};
 const EXTRA={name:'基本攻擊',damage:20,cost:1};
@@ -65,6 +65,7 @@ function why(s,m){
  return '';
 }
 
+const goal=s=>mode(s).stars; // knockouts that win; a player's prizes start at 6 and go down by one for each
 const CHEER=20,house=s=>mode(s)===MODES.family; // s.family is true in both modes: it only means "played with a binder"
 function whyCheer(s){
  const p=s.players[s.turn];if(!house(s)||s.tutorial)return '沒有';
@@ -74,6 +75,6 @@ function whyCheer(s){
  return p.active.moves.some(m=>root.Effects.hurts(m)&&!why(s,m))?'':p.attached?'能量還不夠攻擊，先別喊':'先充能，可以攻擊時再喊'
 }
 
-const V=3;
-root.Rules={V,CHEER,house,whyCheer,MODES,PRACTICE,mode,official,build,damage,why,zhType,isBig,overLimit};
+const V=4;
+root.Rules={V,goal,CHEER,house,whyCheer,MODES,PRACTICE,mode,official,build,damage,why,zhType,isBig,overLimit};
 })(globalThis);

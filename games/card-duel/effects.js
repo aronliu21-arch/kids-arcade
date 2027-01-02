@@ -215,5 +215,7 @@ function checkup(s,i,flip){
  if(i===s.turn&&c.status.includes('麻痺')){c.status=c.status.filter(x=>x!=='麻痺');lines.push(c.name+' 不再麻痺')}
  return lines
 }
-root.Effects={hurts,weakHit,weakText,can,resolve,apply,switches,checkup,blocked,stuck,clear,mark,tick,lose,spend};
+const pierces=m=>flat(m.rules).some(e=>e.op==='ignore'&&e.resistance||e.op==='choose_target');
+const attacks=m=>hurts(m)||flat(m.rules).some(e=>['counters','target_damage','spread_damage','volley','ko_lowest'].includes(e.op)&&e.side!=='own');
+root.Effects={pierces,attacks,hurts,weakHit,weakText,can,resolve,apply,switches,checkup,blocked,stuck,clear,mark,tick,lose,spend};
 })(globalThis);

@@ -33,7 +33,7 @@ const SAID=[
  [/^(.+) 剩下 (\d+) 點生命$/,(m,low)=>low(m[1],+m[2])?['low_hp',m[1],'',true]:['',,,true]],
  [/^(.+) 被擊倒$/,m=>['knockout',m[1]]],
  [/^這隻算 \d+ 次擊倒$/,()=>['',,,true]],
- [/^.+ 的擊倒數是 (\d+)$/,m=>+m[1]===2?['last_knockout_needed','','',true]:['',,,true]],
+ [/^.+ 的擊倒數是 (\d+)$/,m=>+m[1]===(window.refereeState?Rules.goal(window.refereeState()):3)-1?['last_knockout_needed','','',true]:['',,,true]],
  [/贏得這場精彩對戰$/,()=>['victory']],
  [/^請將一張備戰寶可夢移到戰鬥區$/,()=>['choose_next']],
  [/恢復 \d+ 點 HP$/,()=>['heal']],

@@ -15,9 +15,9 @@ function cue(){
  const s=window.refereeState(),scene=CardArena.scene()
  if(scene==='victory'||s.winner)return 'win'
  if(scene==='opening')return CardArena.sceneTime()<3100?'intro':Fields.theme
- if($('lessonDialog').open||document.querySelector('.tutPick[open]')||s.tutorial&&s.players.every(p=>p.prizes>4))return 'tutorial'
+ if($('lessonDialog').open||document.querySelector('.tutPick[open]')||s.tutorial&&s.players.every(p=>p.prizes>7-Rules.goal(s)))return 'tutorial'
  if(s.setup<6)return s.setup?'select':'menu'
- if(s.players.some(p=>p.prizes<=4))return 'final'
+ if(s.players.some(p=>p.prizes<=7-Rules.goal(s)))return 'final'
  if(s.players.some(p=>p.active&&remaining(p.active)<=p.active.hp*.25))return 'lowhp'
  return Fields.theme
 }

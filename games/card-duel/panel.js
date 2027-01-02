@@ -49,7 +49,22 @@ function cheerRow(s,p){
  if(p.cheer==='on')return '<div class="cheerRow on">📣 加油中！現在攻擊 ＋'+Rules.CHEER+'<small>結束回合就沒有了</small></div>';
  const why=Rules.whyCheer(s);return '<div class="cheerRow"><button data-act="cheer" '+(why?'disabled':'')+'>📣 <b>'+zy('加油')+'</b> ＋'+Rules.CHEER+'</button><small class="house"><i>家庭版</i>'+(why||'一場一次，只加在這回合的攻擊')+'</small></div>'
 }
+
+function clues(s,side,c){
+ const foe=s.players[1-side].active,out=[];if(!foe)return out;
+ const at=(turn,a,d)=>({...s,turn,players:s.players.map((p,i)=>({...p,active:i===turn?a:d}))}),open=x=>x.moves.filter(m=>!m.blocked),mine=at(side,c,foe),theirs=at(1-side,foe,c);
+ const more=open(c).map(m=>Effects.weakHit(mine,m)).find(Boolean),less=open(foe).map(m=>Effects.weakHit(theirs,m)).find(Boolean);
+ if(more)out.push(['good','💥 打牠會更痛 '+more]);if(less)out.push(['bad','⚠️ 小心，會被打痛 '+less]);
+ if(!less&&foe.type!=='無'&&foe.type===c.resist&&open(foe).some(m=>Effects.hurts(m)&&!Effects.pierces(m)))out.push(['safe','🛡 比較不怕牠 −'+c.resistN]);
+ const need=Math.min(...open(c).filter(m=>Effects.attacks(m)).map(m=>m.cost-c.energy.length)),own=s.turn===side,ready=own?!!s.players[1-side].active&&open(c).some(m=>Effects.attacks(m)&&!Rules.why(mine,m)):true;
+ if(need<=0)out.push(['go',ready&&!(own&&!s.players[side].active)?'⚡ 可以馬上攻擊':'⚡ 能量夠了']);else if(need<99)out.push(['wait',need===1&&!s.players[side].attached?'⚡ 充能 1 次就能攻擊':'⚡ 還差 '+need+' 個能量']);
+ return out
+}
+window.benchClues=clues;
 function bench(p,attr){
+ const s=window.refereeState(),side=s.players.indexOf(p),foe=s.players[1-side]?.active;
+ if(window.TABLET)return (foe?'<div class="foeBar">'+(picture(foe)?'<img src="'+esc(picture(foe))+'" alt="">':'')+'<span>對手</span><b>'+esc(foe.name)+'</b><span>'+esc(foe.type)+'・HP '+remaining(foe)+'</span><span>弱點 '+(foe.weak==='無'?'—':esc(foe.weak))+'</span></div>':'')+
+  '<div class="benchPick clued">'+p.bench.map((c,j)=>'<button '+attr(j)+'>'+(picture(c)?'<img src="'+esc(picture(c))+'" alt="">':'')+'<span class="who"><b>'+zy(c.name)+'</b><small>'+esc(c.type)+'・HP '+remaining(c)+'・能量 '+c.energy.length+'</small></span><span class="clues">'+clues(s,side,c).map(([k,t])=>'<i class="'+k+'">'+esc(t)+'</i>').join('')+'</span></button>').join('')+'</div>';
  return '<div class="benchPick">'+p.bench.map((c,j)=>'<button '+attr(j)+'>'+(picture(c)?'<img src="'+esc(picture(c))+'" alt="">':'')+'<b>'+zy(c.name)+'</b><small>'+esc(c.type)+'・HP '+remaining(c)+'・能量 '+c.energy.length+'</small></button>').join('')+'</div>';
 }
 const statusTags=c=>(c.status||[]).map(x=>' <span class="tag status">'+esc(x)+'</span>').join('');
@@ -86,9 +101,9 @@ document.addEventListener('click',e=>{
  const b=e.target.closest('[data-ask]');if(!b||!ask||ask.coins)return;
  ask.picked.push(+b.dataset.ask);if(ask.picked.length>=ask.n)answer(ask.picked);else render()
 });
-const stars=p=>{const n=Math.min(3,6-p.prizes);return '<span class="stars" aria-label="擊倒 '+n+' 隻">'+[0,1,2].map(i=>'<i class="'+(i<n?'on':'')+'">★</i>').join('')+'</span>'};
+const stars=p=>{const goal=Rules.goal(window.refereeState()),n=Math.min(goal,6-p.prizes);return '<span class="stars" aria-label="擊倒 '+n+' 隻">'+Array.from({length:goal},(_,i)=>i).map(i=>'<i class="'+(i<n?'on':'')+'">★</i>').join('')+'</span>'};
 window.battleHUD=s=>{if(s.family&&s.setup>=6)Abilities.tune(s);const root=$('battleHUD'),live=s.setup>=6,score=$('score');score.hidden=!live;
- if(live)score.innerHTML='<b class="'+(s.turn===0&&!s.winner?'now':'')+'">'+esc(s.players[0].name)+'</b>'+stars(s.players[0])+'<small>先擊倒三隻</small>'+stars(s.players[1])+'<b class="'+(s.turn===1&&!s.winner?'now':'')+'">'+esc(s.players[1].name)+'</b>';root.hidden=!live;root.innerHTML=live?html(s):''};
+ if(live)score.innerHTML='<b class="'+(s.turn===0&&!s.winner?'now':'')+'">'+esc(s.players[0].name)+'</b>'+stars(s.players[0])+'<small>先擊倒 '+Rules.goal(s)+' 隻</small>'+stars(s.players[1])+'<b class="'+(s.turn===1&&!s.winner?'now':'')+'">'+esc(s.players[1].name)+'</b>';root.hidden=!live;root.innerHTML=live?html(s):''};
 document.addEventListener('click',e=>{
  if(!e.target.closest('.useAbility'))e.target.closest('.abilityRow')?.classList.toggle('open');
  const act=e.target.closest('button')?.dataset.act;
