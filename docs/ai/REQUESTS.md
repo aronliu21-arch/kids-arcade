@@ -360,3 +360,4 @@ Append one line per request: `date | AI | game | request | outcome/version`. Dat
 - 2026-12-31 | Card Duel | Put the game on Nora's and Lucas's pages. | Menu v2.45
 - 2026-12-31 | Card Duel | An ending with all ten cards, and a background the host can choose. | Built v0.19
 - 2026-12-31 | Card Duel | From the first real battle: the copy from the Mac hangs, no narrator, voice not understood, unclear whose turn it is. | v0.20 fixes the copy; the rest follows
+- 2027-01-02 | BabalyNotes | Load next week's previews for both children; one session a night that prepares them for the next day. | v1.12

@@ -1,5 +1,11 @@
 # Change log (newest first; one entry per change, written by whichever AI made it)
 
+## 2027-01-02 · BabalyNotes v1.12 (both) · Arcade menu v2.62 · Claude
+- First lessons of the new quarter are loaded for both children (encrypted), four previews each.
+- One preview a night: a lesson opens the day before its class. If it was missed it stays open on the class day until 4 PM. Until then the stage map shows when the next one opens.
+- Some zhuyin readings corrected.
+- Tested in headless Chromium: the whole week night by night, pay once per lesson, every new card and question fits, older suites. Not tested on a real iPad.
+
 ## 2027-01-01 · Capybara Blossom Forest v1.26 · Arcade menu v2.61 · Claude
 - All seven mini-games, the treasure hunt and the secret cave work for three. Everybody free is asked; one may say no or leave and the other two go on.
 - 猜拳: one beats two, two beat one. 圈叉: 4 by 4, still three in a row. 一起抓: two catch the small ones, the big one needs all three, and it tires if somebody wanders. 夜市: one serves, one fries, one makes tea, and they change jobs. 跳舞: an easy choice where any button counts.

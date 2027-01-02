@@ -30,6 +30,7 @@ Add a dated line under the right game when the user decides something. Do not fi
 - 2027-01-01: the empty gap is one fixed width, so it never gives away the answer (Claude's choice, easy to undo).
 - 2027-01-01: answer choices fill their buttons; squeeze() in app.js picks the size. Do not put a small fixed size back.
 - 2027-01-01: every writing round starts with writing their own name.
+- 2027-01-02: one preview session a night, for the next day's class.
 - 2026-12-28: preview before class, review after; 30 minutes a day in total; $25 per finished preview, one a day.
 - 2026-12-28: zhuyin beside every Chinese character everywhere; the explanation is read aloud when a question is finished.
 - Manga look; the same six stages for both children with different content.
