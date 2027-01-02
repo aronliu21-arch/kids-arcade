@@ -56,12 +56,12 @@ window.CapyForest={v:1,THREE:THREE,scene:scene,cam:cam,kid:KID,shared:shared,gro
 /* ---------- treehouse materials lying around: everything found goes into one shared pile ---------- */
 var MATS={wood:["木頭","Wood","🪵"],flower:["花","Flowers","🌸"],lamp:["燈籠","Lanterns","🏮"]},HOUSE=[14.5,14.5],matN=[],matI={},matD=1;
 /* what is left = everything ever found minus the price of every part that stands. If both children built the same part while apart, it is paid for once. */
-function have(k){var c={wood:4,flower:5,lamp:6}[k],n=shared.count(k);PARTS.forEach(function(p){if(paid(p[0]))n-=p[c]});return Math.max(0,n)}
+function have(k){var c={wood:4,flower:5,lamp:6}[k],n=shared.count(k);PARTS.forEach(function(p){if(paid(p[0]))n-=p[c]});return Math.max(0,n+xtra(k))}
 function earn(k,n,why){if(!MATS[k])return;shared.add(k,n);if(why!=="quiet")bagPop()}
 function hash(a,b){var h=(a*374761393+b*668265263+parseInt(new Date().getDate(),10)*97)|0;h=Math.imul(h^(h>>>13),1274126177);return ((h^(h>>>16))>>>0)/4294967296}
 /* the same spot on both tablets: it depends only on the day, the item and how often it was picked */
 function matAt(i,n){for(var t=0;t<30;t++){var a=hash(i*31+t*7,n*13+1)*6.2832,r=5+Math.sqrt(hash(i*17+t*3,n*29+5))*25,x=Math.cos(a)*r,z=Math.sin(a)*r;
-  if(landY(x,z)<0||hillY(x,z)>.02||Math.hypot(x-HOUSE[0],z-HOUSE[1])<4.6||Math.hypot(x+5.2,z+3.2)<3||Math.hypot(x+14,z+14)<4.5||Math.hypot(x+13,z-13)<4||SOLID0.some(function(o){return Math.hypot(x-o[0],z-o[1])<o[2]+.9}))continue;return [x,z]}return [x,z]}
+  if(landY(x,z)<0||hillY(x,z)>.02||Math.hypot(x-HOUSE[0],z-HOUSE[1])<4.6||Math.hypot(x+5.2,z+3.2)<3||Math.hypot(x+14,z+14)<4.5||Math.hypot(x+13,z-13)<4||SITES.some(function(o){return Math.hypot(x-o[0],z-o[1])<5})||SOLID0.some(function(o){return Math.hypot(x-o[0],z-o[1])<o[2]+.9}))continue;return [x,z]}return [x,z]}
 /* small round things need few faces */
 G.o=new THREE.SphereGeometry(1,8,6);G.d=new THREE.CylinderGeometry(1,1,1,8);
 function low(q){var c=q.slice();if(c[0]==="s"&&c[5]<.35)c[0]="o";if(c[0]==="c"&&c[5]<.2)c[0]="d";return c}
@@ -99,7 +99,7 @@ function can(p){return !paid(p[0])&&(!p[7]||done(p[7]))&&have("wood")>=p[4]&&hav
 function shade(p){return p[8][(shared.get("col."+p[0])|0)%4]}
 /* clearings: the treehouse, the night market corner and the cave corner */
 var CLEAR=[[HOUSE[0],HOUSE[1],5.6],[-13,13,4.4],[-14,-14,4.8]];
-function clearOf(x,z){return CLEAR.some(function(c){return Math.hypot(x-c[0],z-c[1])<c[2]})}
+function clearOf(x,z){return CLEAR.ring&&Math.abs(Math.hypot(x,z)-CLEAR.ring)<1.25||CLEAR.some(function(c){return Math.hypot(x-c[0],z-c[1])<c[2]})}
 function clearAll(){trees.slice().forEach(function(g){if(g.parent===scene&&clearOf(g.position.x,g.position.z)){scene.remove(g);trees.splice(trees.indexOf(g),1);for(var i=SOLID.length-1;i>=0;i--)if(Math.hypot(SOLID[i][0]-g.position.x,SOLID[i][1]-g.position.z)<.1)SOLID.splice(i,1)}});
 (function(){var o=new THREE.Matrix4().makeScale(.0001,.0001,.0001);for(var i=0;i<520;i++){var c=BC[i%26];if(clearOf(c[0],c[1]))bush.setMatrixAt(i,o)}bush.instanceMatrix.needsUpdate=true})();
  scene.children.slice().forEach(function(o){if(o.isMesh&&!o.isInstancedMesh&&!o.material.transparent&&(o.geometry===G.c||o.geometry===G.s||/Icosa/.test(o.geometry.type))&&o.position.y<1&&clearOf(o.position.x,o.position.z))scene.remove(o)})}

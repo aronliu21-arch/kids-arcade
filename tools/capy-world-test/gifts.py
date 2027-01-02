@@ -53,7 +53,7 @@ with sync_playwright() as p:
     # carrying is visible, three at most, goods go to the shared pile once
     L.evaluate("document.getElementById('mgift').click();document.querySelector('[data-g=\"4\"]').click()");go(1);ck("the friend sees the box being carried",A.evaluate("__test.hat()[1]")==9)
     L.evaluate("__test.go(22,2);__test.hint('g_hide')");go(1);ck("not in the pond",len(G(L))==0 and L.evaluate("__test.hat()[0]")==9);L.evaluate("__test.hint('g_no')")
-    for i,w in enumerate((5,6,7)):hide(L,w,-7+i*3,10)
+    for i,w in enumerate((5,6,7)):hide(L,w,-3+i*3,10)
     L.evaluate("document.getElementById('mgift').click()");ck("three at most",len(G(L))==3 and L.evaluate("document.querySelectorAll('#gift .no').length")==8);L.evaluate("document.querySelector('#gift .gx').click()")
     # Lucas leaves, Nora finds them alone, and Lucas hears about it another day
     L.close();del P["lucas"];go(1);A=load("nora");go(1);w0=n(A,"wood")

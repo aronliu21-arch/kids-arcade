@@ -71,7 +71,7 @@ function seatTwo(id){ox=oy=oz=0;if(!st.act||!st.act.two)return;var q=st.act.two=
  if(id==="z_sled")oy=landY(st.x+ox,st.z+oz)-landY(st.x,st.z);
  if(id==="z_man"||id==="z_shake"){var T=id==="z_man"?[-1.2,-22.4]:OTREE;st.h=Math.atan2(T[0]-st.x-ox,T[1]-st.z-oz)}}
 /* on one boat, sled, swing or jelly the friend is drawn exactly in the other seat, whatever the internet delay */
-function lockSeat(){var id=st.act&&st.act.id;if(!id||!/boat|sled|swing|jump/.test(id))return;var my=st.act.two|0,used=[my],k=[ox,oy,oz];
+function lockSeat(){mates.forEach(function(m){var T=m.to&&TOY[m.toy];if(T&&T.seat&&RIDE[m.toy].t>0){var q=T.seat(m.two|0);m.x=q[0];m.y=q[1];m.z=q[2];m.h=q[3]}});var id=st.act&&st.act.id;if(!id||!/boat|sled|swing|jump/.test(id))return;var my=st.act.two|0,used=[my],k=[ox,oy,oz];
  mates.forEach(function(m){if(m.toy!==id)return;var s=m.two;if(used.indexOf(s)>=0)s=[0,1,2].filter(function(i){return used.indexOf(i)<0})[0];used.push(s);st.act.two=s;seatTwo(id);m.x=st.x+ox;m.y=st.y+oy;m.z=st.z+oz;m.h=st.h});
  st.act.two=my;ox=k[0];oy=k[1];oz=k[2]}
 /* start a toy; friends who stand close join in. On a toy that is in use I take the free place. */

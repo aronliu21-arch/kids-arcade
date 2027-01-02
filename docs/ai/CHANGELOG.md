@@ -1,5 +1,11 @@
 # Change log (newest first; one entry per change, written by whichever AI made it)
 
+## 2027-01-01 · Capybara Blossom Forest v1.25 · Arcade menu v2.60 · Claude
+- Five new things to build together, none of them a house: a railway around the forest (12 pieces of track, 1 wood each, then ride the train), a hot-air balloon (6 flowers and 1 lantern, then everybody presses Pump 24 times, then fly), a Ferris wheel (carry six colored cars to it, 1 flower each), a music fountain (jump on five bubbles until the water comes out, then play in it) and a giant radish (plant, water 4 times, pull 3 times together; a new one can be planted each time).
+- Each is on the map, works alone or with two or three players, is saved with the shared treehouse save and has one short spoken tip. Train and balloon colors can be changed.
+- The tips stay quiet while a child holds a gift or is near one to find. Hidden gifts cannot go under the parked train.
+- Tested in headless Chromium with one and three pages, map at four sizes, and the older tests. Not tested on a real iPad or iPhone, real touch or sound.
+
 ## 2027-01-01 · Capybara Blossom Forest v1.24 · Arcade menu v2.59 · Claude
 - Three players can share a room (two tablets and a phone). The number stays valid, so a third child can join later and come back; it is shown on the map's Together button. When one of three leaves, the other two play on.
 - net.js: the host has two seats, passes messages between the guests, and stamps who sent them. Things for two (boop, riding, seesaw, mini-games, treasure hunt, cave) happen with the nearest free friend; toys and hide and seek work for all three.

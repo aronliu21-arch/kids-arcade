@@ -260,6 +260,8 @@ Add a dated line under the right game when the user decides something. Do not fi
 - (2027-01-01) Milo moves around on his own, with an option to follow the others.
 - (2027-01-01) More spoken instructions for Milo during play, in Mandarin.
 - (2027-01-01) Claude's choice: six big buttons for Milo, Follow stops when he steers, instructions go quiet after four ideas until he plays again.
+- (2027-01-01) Nora wants more things to build: five more for now, and different things, not just tree houses.
+- (2027-01-01) Claude's choice: the five are a train, a balloon, a Ferris wheel, a music fountain and a giant radish, each built in its own way. Nora did not name them; anything she names comes next.
 
 ## Nora's Magic Town (`games/lab/magic-town/`, Tester)
 - 2026-12-24: buying asks a change-making question; free coin loops get limits; places should do something visible; people should look closer to the paper-cutout art.
