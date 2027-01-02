@@ -66,10 +66,10 @@
   const DAILY = 30; // minutes a day, preview and review together. Shown on the stage map; it never stops the game
   const recall = (k, or) => { try { return JSON.parse(localStorage.getItem(`babalynotes.${ONE}.${k}`)) || or; } catch (e) { return or; } }, retain = (k, v) => { try { localStorage.setItem(`babalynotes.${ONE}.${k}`, JSON.stringify(v)); } catch (e) {} };
   let seenPre = recall('preview', {}); // pack id -> { i: next card, done: time finished }
-  // One lesson a night, for the next day's class: a lesson opens the day before its class. Missed last night, it stays open on the class day until the afternoon; from then on only tomorrow's counts.
-  const EVENING = 16, waiting = () => PACKS.filter(p => !over(p) && !(seenPre[p.id] || {}).done);
+  // One lesson a night, for the next day's class: a lesson opens the day before its class. Missed last night, it stays open on the class day until the class begins; from then on only tomorrow's counts.
+  const waiting = () => PACKS.filter(p => !over(p) && !(seenPre[p.id] || {}).done);
   const daysTo = p => { const n = new Date(); n.setHours(12, 0, 0, 0); return Math.round((dayOf(p) - n) / 864e5); };
-  const toPreview = () => waiting().filter(p => daysTo(p) === 1 || daysTo(p) === 0 && new Date().getHours() < EVENING);
+  const toPreview = () => waiting().filter(p => daysTo(p) === 1 || daysTo(p) === 0 && new Date().getHours() < p.starts);
   const opensNext = () => { const p = waiting().find(p => daysTo(p) > 1); return p && new Date(dayOf(p) - 864e5); }; // the evening the next lesson opens
   const cardsOf = p => [
     ...[...p.read.map(d => ({ t: d.a, w: d.w, e: d.e })), ...p.write.map(d => ({ t: d.p, w: '', e: d.e, c: d.c }))].slice(0, 10).map(d => ({ kind: 'meet', d })),

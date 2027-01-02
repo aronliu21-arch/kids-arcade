@@ -1,5 +1,9 @@
 # Change log (newest first; one entry per change, written by whichever AI made it)
 
+## 2027-01-02 · BabalyNotes v1.13 (both) · Arcade menu v2.63 · Claude
+- A missed preview now closes when that child's own class begins, instead of at 4 PM for both.
+- Tested in headless Chromium an hour before and at the start of class. Not tested on a real iPad.
+
 ## 2027-01-02 · BabalyNotes v1.12 (both) · Arcade menu v2.62 · Claude
 - First lessons of the new quarter are loaded for both children (encrypted), four previews each.
 - One preview a night: a lesson opens the day before its class. If it was missed it stays open on the class day until 4 PM. Until then the stage map shows when the next one opens.
