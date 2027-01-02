@@ -1,5 +1,11 @@
 # Change log (newest first; one entry per change, written by whichever AI made it)
 
+## 2027-01-01 · Capybara Blossom Forest v1.24 · Arcade menu v2.59 · Claude
+- Three players can share a room (two tablets and a phone). The number stays valid, so a third child can join later and come back; it is shown on the map's Together button. When one of three leaves, the other two play on.
+- net.js: the host has two seats, passes messages between the guests, and stamps who sent them. Things for two (boop, riding, seesaw, mini-games, treasure hunt, cave) happen with the nearest free friend; toys and hide and seek work for all three.
+- Milo: on his page. Six big buttons, no Change button, no task list, and a Follow button that walks behind a friend and stops as soon as he steers. Spoken Mandarin instructions say what a new button does and give an idea when he stops, with a pointing hand.
+- Tested in headless Chromium with three real pages, direct and through local copies of the meeting services (some blocked on purpose), plus the older two-player tests. Not tested on a real iPad or iPhone, real touch or sound.
+
 ## 2027-01-02 · BabalyNotes v1.11 (both) · Arcade menu v2.58 · Claude
 - Sentence Train: a finished train stays still until the sentence has been read aloud, then about two seconds more, and only then drives off. With no voice it waits for a slow reading time. Next still works right away.
 - Tested in headless Chromium with a working voice, no voice, a failing voice and no Mandarin voice. Not tested on a real iPad.

@@ -95,7 +95,7 @@ function hints(){var h=[];
   /* with a friend: what this place offers comes first (up to four), then what two can do anywhere */
   if(dh.length){var any=function(q){return q[0]==="q_map"},top2=function(q){return q[0]==="w_snow"||q[0]==="d_splash"||q[0]==="games"};
    dh=dh.filter(top2).concat(h.filter(any),dh.filter(function(q){return !top2(q)}));h=h.filter(function(q){return !any(q)&&!/^v_/.test(q[0])}).slice(0,4).concat(dh)}}
- h=h.slice(0,mate?7:h[0]&&h[0][0]==="v_hi"?6:3);var key=h.map(function(q){return q[0]}).join();if(key===hintKey)return;hintKey=key;
+ if(EASY)h=h.filter(function(q){return !/^(q_map|h_plan|v_nap|v_bye|stash|carry)$/.test(q[0])});h=h.slice(0,EASY?3:mate?7:h[0]&&h[0][0]==="v_hi"?6:3);var key=h.map(function(q){return q[0]}).join();if(key===hintKey)return;hintKey=key;
  var box=$("hint");box.innerHTML="";h.forEach(function(q){var b=document.createElement("button");b.dataset.h=q[0];b.innerHTML=pic(q[0])+"<span>"+zy(q[1])+"<small>"+q[2]+"</small></span>";b.onclick=function(){doHint(q[0])};box.appendChild(b)});
  [].forEach.call($("bar").children,function(b){b.classList.toggle("near",h.some(function(q){return q[0]===b.dataset.id}))})}
 var WITH=[["v_hi","打招呼","Say hi","",null,3.5,"你好！","Hello!"],["v_share","分享","Share food","",null,5,"分你吃","Some for you!"],["v_play","一起玩","Play","",null,6,"一起玩球","Play with me!"],["v_soak","一起泡","Soak","",null,8,"一起泡溫泉","Warm together!"],["v_nap","一起睡","Nap","",null,8,"一起睡覺","Nap time!"]];

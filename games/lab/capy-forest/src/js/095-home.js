@@ -37,18 +37,18 @@ function tgGet(m){var ch={},d,k,a,b;
 var roomBack=null,lastOut=[0,1,0],lost=0;
 function setRoom(r){if(r&&!room)roomBack=lastOut.slice();room=r||null;st.go=null;mark2.visible=false;if(!r&&roomBack){st.x=roomBack[0];st.z=roomBack[1];st.h=roomBack[2]+Math.PI;st.yaw=st.h+Math.PI;st.y=landY(st.x,st.z);camT.set(st.x,st.y+.8,st.z);roomBack=null}hintKey=null}
 /* ---------- plug-in points for other files (quest.js and friends) ---------- */
-var plugStep=[],plugHint=[],plugDo={},plugMsg={},plugJoin=[],plugLeave=[],hadMate=false,tgWait=40;
+var plugStep=[],plugHint=[],plugDo={},plugMsg={},plugJoin=[],plugLeave=[],hadMate=false,newMate=false,tgWait=40;
 function safe(f,a,b){try{return f(a,b)}catch(e){if(window.console)console.error(e)}}
 function plugHints(){var h=[];plugHint.forEach(function(f){var q=safe(f);if(Array.isArray(q))h=h.concat(q)});h.forEach(function(q){if(q[3])PIC[q[0]]=q[3]});return h}
 function plugFrame(dt,now){var fr=Math.hypot(st.x,st.z);if(room&&fr<40){room=null;roomBack=null}
  if(!room&&fr<40){lastOut=[st.x,st.z,st.h];lost=0}else if(!room&&(lost+=dt)>3){/* outside the world with no room around: go back to the last good place */roomBack=lastOut.slice();lost=0;setRoom(null)}
- if((tgWait-=dt)<0){tgWait=40;if(mate&&NET.live)tgAll(false)}var on=!!(mate&&NET.live);if(on!==hadMate){hadMate=on;if(on){tgAll(true);matHello()}(on?plugJoin:plugLeave).forEach(function(f){safe(f)})}plugStep.forEach(function(f){safe(f,dt,now)});tgFlush()}
+ if((tgWait-=dt)<0){tgWait=40;if(mate&&NET.live)tgAll(false)}var on=!!(mate&&NET.live);if(on&&newMate){newMate=false;tgAll(true);matHello()}if(on!==hadMate){hadMate=on;(on?plugJoin:plugLeave).forEach(function(f){safe(f)})}plugStep.forEach(function(f){safe(f,dt,now)});tgFlush()}
 window.CapyForest={v:1,THREE:THREE,scene:scene,cam:cam,kid:KID,shared:shared,group:function(x,z,y){return grp(x,y||0,z)},model:function(l,m,p){return model(l,m,p)},glow:glowM,
  solid:function(x,z,r){var o=[x,z,r];SOLID.push(o);return function(){var i=SOLID.indexOf(o);if(i>=0)SOLID.splice(i,1)}},
  me:function(){return {x:st.x,y:st.y+jy,z:st.z,h:st.h,busy:busy()||!!st.act||playing()||!st.started,zone:mood.z.id,act:st.act&&st.act.id}},
  mate:function(){return mate?{x:mate.x,y:mate.y,z:mate.z,h:mate.h,busy:!!mate.busy,who:mate.who,zone:where(mate.x,mate.z).id}:null},
- isHost:function(){return !!NET.isHost},live:function(){return !!(mate&&NET.live)},step:function(f){plugStep.push(f)},hint:function(f){plugHint.push(f)},onHint:function(id,f){plugDo[id]=f},
- send:function(o){if(mate&&NET.live)NET.send({t:"x",o:o})},on:function(k,f){plugMsg[k]=f},onJoin:function(f){plugJoin.push(f);if(hadMate)safe(f)},onLeave:function(f){plugLeave.push(f)},
+ isHost:lead,keep:function(f){locks.push(f)},want:function(f){if(tied())return;var m=mates.filter(f)[0];if(m)mate=m},live:function(){return !!(mate&&NET.live)},step:function(f){plugStep.push(f)},hint:function(f){plugHint.push(f)},onHint:function(id,f){plugDo[id]=f},
+ send:function(o){if(mate&&NET.live)toMate({t:"x",o:o})},on:function(k,f){plugMsg[k]=f},onJoin:function(f){plugJoin.push(f);if(hadMate)safe(f)},onLeave:function(f){plugLeave.push(f)},
  say:say,zy:zy,zh:function(o){for(var k in o)if(!ZY[k])ZY[k]=o[k]},sfx:function(n){KAKit.sfx(n)},note:note,puff:puff,hop:function(x,z,a,b){hopTo(x,z,[a===undefined?x:a,b===undefined?z+1:b])},stop:stop,earn:function(k,n){earn(k,n,"")},ground:landY,save:save,mine:mem.mine=mem.mine||{},room:setRoom,view:function(y,p,d){st.yaw=y;st.pitch=p;if(d)st.dist=Math.max(NEAR,Math.min(14,d));camT.set(st.x,st.y+.8,st.z)},
  finds:function(){return FINDS.map(function(f){return [f[0],f[1],f[2],mem.finds[f[0]]||0]})},give:function(id){if(!FINDS.some(function(f){return f[0]===id}))return;mem.finds[id]=(mem.finds[id]||0)+1;save();mark("find")},
  place:function(o){PLACES.push(o)},mark:function(id){if(TASKS.some(function(t){return t[0]===id}))mark(id)}};
@@ -138,9 +138,9 @@ var HOMEFUN={z_ham:1,z_tea:1};TWO.z_tea=[0,0];OWNY.z_tea=1;PIC.z_ham="🔨";PIC.
 var TOY={},ALONE={};
 function homeBegin(id){if(TOY[id]){TOY[id].b();return}st.h=id==="z_ham"?Math.atan2(HW(-3.1,2.2)[0]-st.x,HW(-3.1,2.2)[1]-st.z):HA}
 function homeEnd(id){if(TOY[id]){st.y=landY(st.x,st.z);if(TOY[id].e)TOY[id].e();return}var p=id==="z_tea"&&done("slide")&&st.t>=12.6?HW(6.3,1.6):null;st.y=0;if(p){st.x=p[0];st.z=p[1]}}
-function homePose(id,t,dt,now){if(TOY[id]){TOY[id].p(t,dt,now);return}var w,u,p,two=st.act.two;if(id==="z_tea"&&two)t=Math.max(0,t-.9);
+function homePose(id,t,dt,now){if(TOY[id]){TOY[id].p(t,dt,now);return}var w,u,p,two=st.act.two;if(id==="z_tea"&&two)t=Math.max(0,t-.9*two);
  if(id==="z_ham"){w=Math.abs(Math.sin(t*6));body.rotation.x=-.28;legs[0].rotation.x=-2+w*1.3;legs[1].rotation.x=-1.6+w*.9;head.rotation.x=.25-w*.15;var n=Math.floor(t*6/3.1416);if(n!==st.act.k){st.act.k=n;note(rnd(170,210),.08,.09,"square");p=HW(-3.1,2.2);for(u=0;u<5;u++)puff(u%2?"#ffe27a":"#e8c79a",p[0],.8,p[1],rnd(-1.4,1.4),rnd(.8,2.2),rnd(-1.4,1.4),.06,.6,6)}}
- else{var A=HW(-1.7,4.3),B=HW(-1.7,3),C=HW(two?1.2:-1.2,1.05),S0=HW(2.6,1.6),S1=HW(6.3,1.6),sl=done("slide");
+ else{var A=HW(-1.7,4.3),B=HW(-1.7,3),C=HW(two===2?0:two?1.2:-1.2,1.05),S0=HW(2.6,1.6),S1=HW(6.3,1.6),sl=done("slide");
   if(t<1.6){u=t/1.6;st.x=mix(A[0],B[0],u);st.z=mix(A[1],B[1],u);st.y=PY*ease2(u);st.h=HA+Math.PI;body.rotation.x=-.6*Math.sin(u*3.14);legs.forEach(function(l,i){l.rotation.x=Math.sin(t*12+(i%3?0:3.14))*.6})}
   else if(t<2.4){u=ease2((t-1.6)/.8);st.x=mix(B[0],C[0],u);st.z=mix(B[1],C[1],u);st.y=PY+.06;st.h=HA+Math.PI*(1-u);body.rotation.x=0}
   else if(t<10){st.x=C[0];st.z=C[1];st.y=PY+.06;st.h=HA;body.position.y=-.25;legs.forEach(function(l,i){l.rotation.x=i<2?-1.3:1.3});eyes.forEach(function(e){e.scale.y=t%2.6<.9?.15:1});head.rotation.z=Math.sin(t*1.6)*.1;head.rotation.x=t%2.6<.9?-.2:.05;if(Math.random()<dt*2.5)puff(Math.random()<.5?"#ff8fc2":"#ffd34d",st.x+rnd(-.4,.4),st.y+1.6,st.z+rnd(-.4,.4),0,.7,0,.09,1.4,0);if(done("bell")&&Math.floor(t)!==st.act.k){st.act.k=Math.floor(t);if(st.act.k%3===0)note(1175,.9,.05)}}

@@ -40,7 +40,7 @@ Saved 2026-12-26 19:20 PST
 
 Saved 2026-12-26 16:05 PST
 
-## Nora's Capybara Blossom Forest — games/lab/capy-forest/ — v1.23 (2026-12-27)
+## Nora's Capybara Blossom Forest — games/lab/capy-forest/ — v1.24 (2027-01-01)
 - On Nora's Game Development shelf and in Tester. A capybara version of the hamster sandbox at hamster.manacell.com; cute, blue and light pink, cherry blossom forest, Chinese + English, iPad and phone.
 - v1.1: closer camera, 6 buttons (5 actions + Change), spot hints, tunnel, bridge/treehouse/slide, carry and stash, 26 daily tasks, gems, soft fur.
 - v1.2: realistic pass done (soft shadows, textures, layered fur, blur, blossom trees and bushes, rippling spring).
@@ -56,6 +56,7 @@ Saved 2026-12-26 16:05 PST
 - v1.17: surprise gifts and hats in src/js/097-gifts.js. Test: tools/capy-world-test/gifts.py.
 - v1.19: night market and photo booth, PLAY.market and PLAY.photo in duo.js, the forest corner in src/js/098-market.js. duo.js messages reserve the keys s, n, t, g and the types inv, yes, no, bye: a game must not reuse them.
 - v1.20: fixes from testing all the v1.15 to v1.19 pieces together. Run tools/capy-world-test/mixed.py after touching hints() or rooms.
+- v1.24: three players. mates[] = the others, mate = the one I am with; toMate() sends to that one only, NET.send() to everybody. Milo = EASY (src/js/0995-find.js Follow, 0996-coach.js spoken instructions). Tests: tools/capy-world-test/three-players.py and milo.py, tools/capy-duo-test/join-three.py.
 - v1.21: order of the pink buttons is decided in hints() in 06-face.js. Test: tools/capy-world-test/buttons.py.
 - v1.22: a more real look exists behind ?look=real (src/js/099-real.js), waiting for the user's choice after trying it on an iPad.
 - v1.23: while two play, bCoop is the go-to-friend button (src/js/0995-find.js); leaving moved to the map's 一起玩 button.
