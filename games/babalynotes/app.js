@@ -95,11 +95,24 @@
   const say = (t, onEnd) => {
     if (S.asking || S.run) return; // never over a recording
     if (noMandarin()) { if (!S.modal && !S.toldVoice) { S.toldVoice = true; S.modal = 'voice'; render(); } return; }
-    clearTimeout(later); try { if (Array.isArray(t)) KAVoice.sayParts(t); else KAVoice.say(t, onEnd ? { onEnd } : undefined); } catch (e) {}
+    clearTimeout(later); try { if (Array.isArray(t)) KAVoice.sayParts(t, onEnd ? { onEnd } : undefined); else KAVoice.say(t, onEnd ? { onEnd } : undefined); } catch (e) { onEnd?.(false); }
   };
   // Read the explanation once the right or wrong sound has finished. Anything else that speaks, or leaving, cancels it.
   let later = 0;
   const teach = it => { hush(); later = setTimeout(() => { if (item() === it) say(explain(it)); }, 500); };
+  // The finished train waits until the sentence has been read aloud, then a moment more for the child, and only then drives off.
+  // With no voice, or a voice that fails, it waits for a slow reading time instead.
+  function teachTrain(it) {
+    hush(); const t0 = Date.now(), n = it.d.w.join('').length, here = () => item() === it && S.done && S.right && !S.gone && $('.track');
+    const go = () => { if (!here()) return; if (S.modal === 'voice') return void setTimeout(go, 2500); S.gone = true; $('.track').classList.add('go'); };
+    const at = ms => setTimeout(go, Math.max(0, t0 + ms - Date.now()));
+    later = setTimeout(() => {
+      if (!here()) return;
+      if (noMandarin()) { say(explain(it)); return void at(3000 + n * 400); }
+      say(explain(it), ok => at(ok ? Math.max(Date.now() - t0 + 1500, 1000 + n * 300) : 3000 + n * 400));
+    }, 500);
+    at(20000 + n * 1000);
+  }
   const hush = () => { clearTimeout(later); try { KAVoice.stop(); } catch (e) {} };
   function beep(notes) {
     try {
@@ -153,7 +166,7 @@
     train(t) {
       const cars = t.w.map((_, i) => { const w = S.placed[i]; return w === undefined ? `<button class="car empty" disabled aria-label="Empty car">${i + 1}</button>` : `<button class="car zh${S.done ? ' ok' : ''}" data-back="${i}">${S.carz[w]}</button>`; }).join('');
       const f = S.done ? fb(S.right ? '火車出發！' : '正確的句子在這裡。', t.e, nextBtn()) : S.tries ? fb('順序不對，再試一次。', 'Not that order. One more try.', listen) : fb('把車廂排成一句話。', 'Tap the cars in order to build the sentence.', listen);
-      return `<div class="ask"><div class="track${S.done && S.right ? ' go' : ''}">${ENGINE}${cars}</div></div><div class="act"><div class="cargo">${S.cars.map((w, i) => `<button class="opt zh${S.placed.includes(i) || S.done ? ' used' : ''}" data-car="${i}">${word(S.carz[i], w)}</button>`).join('')}</div></div>${f}`;
+      return `<div class="ask"><div class="track${S.gone ? ' go' : ''}">${ENGINE}${cars}</div></div><div class="act"><div class="cargo">${S.cars.map((w, i) => `<button class="opt zh${S.placed.includes(i) || S.done ? ' used' : ''}" data-car="${i}">${word(S.carz[i], w)}</button>`).join('')}</div></div>${f}`;
     },
     lab(q) {
       const act = !S.done ? `<div class="opts">${options(q)}</div>` : `<div class="why">${S.phase ? zh(q.w) : zh('為什麼？大聲說說看！')}</div>`;
@@ -362,7 +375,7 @@
   function stopClock() { clearInterval(clock); S.run = false; }
   function fresh() {
     const it = item();
-    Object.assign(S, { nth: 0, help: false, guide: !recall('name', 0), heard: false, guess: -1, paid: false, tries: 0, picked: [], take: null, kept: false, asking: false, live: false, done: false, right: false, phase: 0, slip: 0, placed: [], cues: [], left: TALK, run: false });
+    Object.assign(S, { gone: false, nth: 0, help: false, guide: !recall('name', 0), heard: false, guess: -1, paid: false, tries: 0, picked: [], take: null, kept: false, asking: false, live: false, done: false, right: false, phase: 0, slip: 0, placed: [], cues: [], left: TALK, run: false });
     if (it.kind === 'read' || it.kind === 'lab') S.opts = shuffle([it.d.a, ...it.d.o]);
     if (it.kind === 'train') do S.cars = shuffle(it.d.w); while (S.cars.join() === it.d.w.join());
     if (it.kind === 'train') { const read = zs(it.d.w); S.carz = S.cars.map(c => read[it.d.w.indexOf(c)]); }
@@ -418,7 +431,7 @@
     const it = item(), W = it.d.w; S.placed.push(i); beep([440]);
     if (S.placed.length === W.length) {
       const ok = S.placed.every((c, k) => S.cars[c] === W[k]); S.tries++; tell(it, ok ? 'Right order' : 'Wrong order', ok, S.tries);
-      if (ok || S.tries === 2) { settle(ok); mark(it, ok && S.tries === 1); S.placed = W.map(w => S.cars.indexOf(w)); render(); teach(it); return; }
+      if (ok || S.tries === 2) { settle(ok); mark(it, ok && S.tries === 1); S.placed = W.map(w => S.cars.indexOf(w)); render(); if (ok) teachTrain(it); else teach(it); return; }
       bad(); render(); $('.track').classList.add('shake'); S.lock = setTimeout(() => { if (item() === it && !S.done) { S.placed = []; render(); } }, 700); return;
     }
     render();

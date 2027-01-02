@@ -332,6 +332,7 @@ Append one line per request: `date | AI | game | request | outcome/version`. Dat
 | 2026-12-26 | Claude | Nora's Dance Studio | No YouTube video in the app, the trainer shows the moves as animations; play a music preview when a song is selected | Built v1.2 |
 - 2026-12-27 · BabalyNotes: separate games for Nora and Lucas, each in their own profile, password protected; $1 per first-try right answer; no repeated questions (v1.0).
 - 2026-12-27 · BabalyNotes: the train goes backwards; auto read the questions; recording 45 seconds (v1.4).
+- 2027-01-02 · BabalyNotes: let the finished train stay longer so the whole sentence is read before it drives away (v1.11).
 - 2027-01-01 · BabalyNotes: answer options text is too small (v1.9).
 - 2027-01-01 · BabalyNotes: write their own name once in every round of writing practice (v1.8).
 - 2026-12-31 · BabalyNotes: some characters still have no zhuyin on the iPad (v1.7).

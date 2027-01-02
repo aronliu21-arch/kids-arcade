@@ -1,5 +1,9 @@
 # Change log (newest first; one entry per change, written by whichever AI made it)
 
+## 2027-01-02 · BabalyNotes v1.11 (both) · Arcade menu v2.58 · Claude
+- Sentence Train: a finished train stays still until the sentence has been read aloud, then about two seconds more, and only then drives off. With no voice it waits for a slow reading time. Next still works right away.
+- Tested in headless Chromium with a working voice, no voice, a failing voice and no Mandarin voice. Not tested on a real iPad.
+
 ## 2027-01-02 · Dino Zhuyin Eggs v2.3 · Arcade menu v2.56 · Claude
 - Dino Zhuyin Eggs is on Milo's page (first in 練習變大師) with its own egg picture, and stays on the Tester page.
 - The first time it opens from Milo's page, stars, hatched eggs, lesson position, microphone choice and voice takes earned under Tester on that device move over (stars: the higher number; eggs: both). Once per device.
