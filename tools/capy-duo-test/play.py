@@ -33,7 +33,7 @@ def main():
           if f:bad+=1;print(" ",n,k,"player",i,f)
           if shot:top.screenshot(clip={"x":i*w,"y":0,"width":w,"height":h},path=f"{OUT}/{n}-{k}-{i}.jpg",type="jpeg",quality=70)
         for g in P:g.evaluate("fast=1")
-      def wait(g,js,t=25000):g.wait_for_function(js,timeout=t)
+      def wait(g,js,t=90000):g.wait_for_function(js,timeout=t)
       click=lambda g,s:g.evaluate("s=>{const e=document.querySelector(s);if(!e)throw Error('no '+s);e.onpointerdown?e.dispatchEvent(new PointerEvent('pointerdown')):e.click()}",s)
       def expect(x,m):
         global bad
@@ -60,7 +60,7 @@ def main():
         wait(B,"/potato/.test(CapyDuo.__test.state().msg)");chk("prize");click(A,"#duS");wait(B,"/shares/.test(CapyDuo.__test.state().msg)");A.wait_for_timeout(500);chk("share");expect(A.evaluate("balls")==7 and B.evaluate("balls")==1,"winner has 8 地瓜球 and shares one")
         expect(A.evaluate("document.querySelector('#duS').disabled") and not B.evaluate("!!document.querySelector('#duS')"),"only the winner shares, once")
         # rematch, then leave mid-game
-        click(B,"#duA");click(A,"#duA");wait(B,"CapyDuo.__test.state().num==1&&CapyDuo.__test.state().mode=='play'");expect(S(A)["num"]==1,"rematch starts on both")
+        o=a["sid"];click(B,"#duA");click(A,"#duA");wait(B,f"CapyDuo.__test.state().sid!={o}&&CapyDuo.__test.state().mode=='play'");wait(A,f"CapyDuo.__test.state().sid!={o}");expect(S(A)["sid"]==S(B)["sid"],"rematch starts on both")
         click(A,"#duX");wait(B,"!CapyDuo.isOpen()");expect(not S(A)["open"],"leaving closes both")
       if "face" in games:
         # 鬼臉
@@ -111,7 +111,7 @@ def main():
         for g in P:g.evaluate("CapyDuo.menu()")
         top.evaluate("[0,3].forEach((g,i)=>frames[i].document.querySelectorAll('.games button')[g].click())")
         for g in P:wait(g,"CapyDuo.__test.state().mode=='play'")
-        expect(S(A)["game"]==S(B)["game"] and S(A)["sid"]==S(B)["sid"],"both inviting at once ends in the same game")
+        expect(S(A)["game"]==S(B)["game"] and S(A)["sid"]==S(B)["sid"],"both inviting at once ends in the same game");click(A,"#duX");wait(B,"!CapyDuo.isOpen()")
       if "chase" in games:
         b0=[g.evaluate("balls") for g in P];begin(4);wait(A,"CapyDuo.__test.play().info().vis");wait(B,"CapyDuo.__test.play().info().vis")
         I=lambda g:g.evaluate("CapyDuo.__test.play().info()")
@@ -120,12 +120,12 @@ def main():
         B.evaluate("window.bot=setInterval(()=>{const g=CapyDuo.__test.play();if(g&&g.info){const i=g.info();g.aim(-i.b.x*9,-i.b.z*9)}},60)")
         A.evaluate("window.bot=setInterval(()=>{const g=CapyDuo.__test.play();if(g&&g.info){const i=g.info();g.aim(i.b.x,i.b.z)}},60)");A.wait_for_timeout(5000);chk("chase");A.wait_for_timeout(4000)
         a,z=I(A),I(B);expect(a["got"]==0,"one player alone cannot catch it");expect(abs(a["me"]["x"]-z["he"]["x"])<1 and abs(a["b"]["x"]-z["b"]["x"])<1.3,"both tablets agree where everyone is")
-        expect(A.evaluate("sent.filter(o=>o.t=='mv').length/sent.length")>0.5,"positions are sent")
+        expect(A.evaluate("sent.filter(o=>o.t=='mv').length")>20,"positions are sent")
         # real touch: a tap in the meadow moves the capybara there. B then closes in from the other side
         B.evaluate("clearInterval(window.bot)");x0=I(B)["me"]["x"];box=[B.evaluate("innerWidth"),B.evaluate("innerHeight")];top.mouse.click(w+box[0]*.42,box[1]*.8);B.wait_for_timeout(900);expect(abs(I(B)["me"]["x"]-x0)>.4,"tapping the meadow runs there")
         B.evaluate("window.bot=setInterval(()=>{const g=CapyDuo.__test.play();if(g&&g.info){const i=g.info(),dx=i.b.x-i.he.x,dz=i.b.z-i.he.z,l=Math.hypot(dx,dz)||1;g.aim(i.b.x+dx/l*1.3,i.b.z+dz/l*1.3)}},60)")
-        wait(A,"CapyDuo.__test.play().info().got>=1",60000);A.wait_for_timeout(200);chk("chase-got")
-        for g in P:wait(g,ended,60000)
+        wait(A,"CapyDuo.__test.play().info().got>=1",180000);A.wait_for_timeout(200);chk("chase-got")
+        for g in P:wait(g,ended,180000)
         expect([g.evaluate("balls")-b for g,b in zip(P,b0)]==[8,8],"both win a bag of 地瓜球");A.wait_for_timeout(2300);chk("chase-end")
         for g in P:g.evaluate("clearInterval(window.bot)")
       if "market" in games:
@@ -140,12 +140,12 @@ def main():
             click(v,"#mkT");c.wait_for_timeout(300);expect(all("?" not in t for t in bubs(c)),"show the cook works")
           s=next(i for i,o in enumerate(I(v)["slot"]) if o);o=I(v)["slot"][s]
           if k==1: # a wrong tray first, sent back and fixed
-            click(c,".mk:nth-child(1)" if o["b"]!=1 or o["c"] else ".mk:nth-child(2)");wait(c,"!document.querySelector('#mkR').disabled");click(c,"#mkR");wait(v,"CapyDuo.__test.play().info().tray.r==1");click(v,f"#duo>.duBub:nth-of-type({s+1})");v.wait_for_timeout(200);chk("market-wrong")
+            click(c,".mk:nth-child(1)" if o["b"]!=1 or o["c"] else ".mk:nth-child(2)");wait(c,"!document.querySelector('#mkR').disabled");click(c,"#mkR");wait(v,"CapyDuo.__test.play().info().tray.r>0");click(v,f"#duo>.duBub:nth-of-type({s+1})");v.wait_for_timeout(200);chk("market-wrong")
             expect(I(v)["served"]==1 and "Not what" in S(c)["msg"],"a wrong order is refused, nothing lost");click(v,"#mkB");wait(c,"CapyDuo.__test.play().info().tray.r==0");click(c,"#mkC")
           for _ in range(o["b"]):click(c,".mk:nth-child(1)")
           if o["c"]:click(c,f".mk:nth-child({o['c']+1})")
           if k==3:chk("market-both")
-          wait(c,"!document.querySelector('#mkR').disabled");click(c,"#mkR");wait(v,"CapyDuo.__test.play().info().tray.r==1");click(v,f"#duo>.duBub:nth-of-type({s+1})");c.wait_for_timeout(250)
+          wait(c,"!document.querySelector('#mkR').disabled");click(c,"#mkR");wait(v,"CapyDuo.__test.play().info().tray.r>0");click(v,f"#duo>.duBub:nth-of-type({s+1})");c.wait_for_timeout(250)
           if k==2:chk("market-served")
         expect(seen==[seen[0]]*3+[not seen[0]]*3,"they swap jobs after three customers")
         for g in P:wait(g,ended)

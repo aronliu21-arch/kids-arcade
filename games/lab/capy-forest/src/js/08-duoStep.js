@@ -12,15 +12,15 @@ function duoStep(dt,now){
  lockSeat();
  mates.forEach(function(m){if(!m.to)return;showPose(m,m.p);m.g.position.set(m.x,m.y,m.z);m.g.rotation.y=m.h;m.tag.position.y=2.15+(m.orange.visible?.3:0);m.tag.visible=!hs;
   m.g.visible=!m.bush;m.bm.visible=m.bush;if(m.bush)m.bm.position.set(m.x,m.y,m.z)})}
-/* my pose for everybody; also now and then during a mini-game, so a third player sees that I am busy. e = with whom + 1 */
+/* my pose for everybody; also now and then during a mini-game, so a third player sees that I am busy. e = with whom + 1, 99 = in a mini-game */
 function poseOut(dt){if(!NET.live||!st.started)return;sendT-=dt;if(sendT>0)return;sendT=playing()?.5:NET.relay?.25:.075;
- NET.send({t:"s",p:packPose(),f:{c:mem.color,h:wearing(),o:orange.visible?1:0,w:KID,b:myBush.visible?1:0,y:busy()||st.act||playing()?1:0,e:hs?0:playing()&&duoReady?duoWith+1:tied()?mate.n+1:0,q:seat,r:riding?1:0,a:st.act&&st.act.id.indexOf("z_")===0?st.act.id:0,t:Math.round(st.t*100)/100,v:st.act&&st.act.two|0}})}
+ NET.send({t:"s",p:packPose(),f:{c:mem.color,h:wearing(),o:orange.visible?1:0,w:KID,b:myBush.visible?1:0,y:busy()||st.act||playing()?1:0,e:hs?0:playing()?99:tied()?mate.n+1:0,q:seat,r:riding?1:0,a:st.act&&st.act.id.indexOf("z_")===0?st.act.id:0,t:Math.round(st.t*100)/100,v:st.act&&st.act.two|0}})}
 /* one player left (n), or everybody (no n) */
 function mateGone(n){if(n===undefined){mates.slice().forEach(function(m){mateGone(m.n)});return}var m=byN(n);if(!m)return;
- if(duoReady&&duoWith===n){duoReady=false;duoWith=-1;try{CapyDuo.left()}catch(e){}}
  if(hs){var i=hs.left.indexOf(n);if(i>=0)hs.left.splice(i,1);if(hs.me==="seek"?!hs.left.length:m===mate){hs=null;$("hsover").classList.add("hide");$("hsbar").classList.add("hide");myBush.visible=false}}
  if(m===mate){if(riding){riding=false;st.y=0;reset()}carrying=false;if(st.act&&st.act.id.indexOf("d_")===0)stop();if(mates.length>1)plugLeave.forEach(function(f){safe(f)})}
- if(fol===m)fol=null;m.g.visible=m.bm.visible=false;m.to=null;m.bush=false;m.named=0;mates.splice(mates.indexOf(m),1);if(m===mate)mate=mates[0]||null;hintKey=null;coopBtn()}
+ if(fol===m)fol=null;m.g.visible=m.bm.visible=false;m.to=null;m.bush=false;m.named=0;mates.splice(mates.indexOf(m),1);if(m===mate)mate=mates[0]||null;hintKey=null;coopBtn();
+ if(duoReady){if(!mates.length)duoReady=false;try{CapyDuo.left(n)}catch(e){}}plugGone.forEach(function(f){safe(f,n)})}
 
 /* ---------- jump: tap again in the air for a flip ---------- */
 var jy=0,jv=0,jn=0;

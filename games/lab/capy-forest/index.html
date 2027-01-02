@@ -195,7 +195,7 @@ body.duo-on :is(#bFollow,#bCoopB){display:none!important}
   <button id="bCoop2"></button>
   <button id="voice">聲音 Voice</button>
 </div>
-<div id="kaVer" data-v="1.25" data-d="2027-01-01">v1.25 · 2027-01-01</div>
+<div id="kaVer" data-v="1.26" data-d="2027-01-01">v1.26 · 2027-01-01</div>
 <script src="../character-forest/three.min.js"></script>
 <script src="capy-model.js"></script>
 <script src="friends-model.js"></script>
@@ -785,7 +785,7 @@ function pose(dt,now){var id=st.act.id,t=st.t,fx=Math.sin(st.h),fz=Math.cos(st.h
 /* ---------- two or three players: the other capybaras, and things only two can do ----------
    mates = everybody else in the room (n = player number, 0 is the host). mate = the one I am with: the nearest one who is free,
    or the one I am doing something with (held). Everything for two players uses mate and sends only to them (toMate). */
-var NAMES={nora:["Nora","#7048e8"],lucas:["Lucas","#f76707"],milo:["Milo","#2f9e44"],friend:["朋友","#1c7ed6"]},NET=window.CapyNet,mates=[],mate=null,pool={},locks=[],duoWith=-1,fol=null,seat=0,riding=false,carrying=false,hs=null,seeT=.3,seeA=.3,seeN=0,wob=0,sendT=0,stillT=0;
+var NAMES={nora:["Nora","#7048e8"],lucas:["Lucas","#f76707"],milo:["Milo","#2f9e44"],friend:["朋友","#1c7ed6"]},NET=window.CapyNet,mates=[],mate=null,pool={},locks=[],fol=null,seat=0,riding=false,carrying=false,hs=null,seeT=.3,seeA=.3,seeN=0,wob=0,sendT=0,stillT=0;
 var see=grp(7.2,0,7.6),plank=grp(0,.8,0,see);SOLID.push([7.2,7.6,.35]);
 (function(){M("n","#8fc3ff",see,0,.4,0,.55,.8,.55);M("b","#ff9fd0",plank,0,.04,0,5.4,.1,.8);[-1,1].forEach(function(d){M("b","#ffe27a",plank,d*2.15,.11,0,1,.06,.84);M("c","#a9d2ff",plank,d*1.35,.36,0,.05,.6,.05);M("c","#a9d2ff",plank,d*1.35,.66,0,.05,.8,.05).rotation.x=1.5708})})();
 function bushy(){var f=new THREE.InstancedMesh(bloomG,bloomM.clone(),64);for(var k=0;k<64;k++){dum.position.set(rnd(-.75,.75),rnd(.1,1.25),rnd(-.75,.75));dum.rotation.set(rnd(-1,.3),rnd(0,6.3),rnd(-1,1));var q=rnd(.5,.75);dum.scale.set(q,q,q);dum.updateMatrix();f.setMatrixAt(k,dum.matrix);f.setColorAt(k,tint.set(["#ffffff","#ffd9ea","#ffc3df","#e6eaff"][k%4]))}f.frustumCulled=false;f.visible=false;scene.add(f);return f}
@@ -861,18 +861,20 @@ function duoHints(){if(seat)return mate&&mate.seat===-seat?(seeT*seat<0?[["push"
 function duoHint(id){if(id==="see"){if(!mate){say("要兩個人","The seesaw needs two players!");return true}var on=mates.filter(function(m){return m.seat});if(on.length>1){say("等一下","Wait for your turn!");return true}var s=on[0]?-on[0].seat:(st.x>7.2?1:-1);sit(s);return true}
  if(id==="push"){pushOff();return true}if(id==="off"){getOff();return true}
  if(!mate)return id.indexOf("d_")===0||id==="stack"||id==="hs";
- if(id==="games"){if(window.CapyDuo&&!busy()){stop();duoInit();if(duoWith===mate.n)CapyDuo.menu()}return true}
+ if(id==="games"){if(window.CapyDuo&&!busy()){stop();duoInit();CapyDuo.menu()}return true}
  if(id==="stack"){if(!mate.busy&&!busy()){stop();riding=true;toMate({t:"up"});KAKit.sfx("pop");say("疊高高","Up on top!")}return true}
  if(id==="hs"){if(!mate.busy&&!busy()){var L=mates.filter(function(m){return !m.busy&&!m.away&&gap(m)<12}).map(function(m){return m.n});hsStart("seek",L);hsAll("go")}return true}
  if(id.indexOf("d_")===0){if(!busy())duoStart(id,true);return true}return false}
 /* messages from the other tablet: only known kinds, only numbers */
 function playing(){return !!(window.CapyDuo&&CapyDuo.isOpen())}
-/* the mini-games are always for two: me and duoWith */
+/* the mini-games take everybody in the room: a player's number is the slot in duo.js. It asks who() for the list each time. */
 var duoReady=false;
-function duoInit(){if(!window.CapyDuo||!mate||duoReady&&(duoWith===mate.n||playing()))return;duoReady=true;duoWith=mate.n;var mineC=COATS[mem.color],hisC=COATS[mate.color]||COATS[0],nm=function(w){var n=NAMES[w]||NAMES.friend;return {zh:n[0],en:n[0]==="朋友"?"Friend":n[0],color:n[1]}},h=lead(),to=mate.n;
- CapyDuo.init({R:R,me:h?0:1,coats:h?[mineC,hisC]:[hisC,mineC],names:h?[nm(KID),nm(mate.who)]:[nm(mate.who),nm(KID)],send:function(o){NET.send(o,to)},speak:function(t){try{if(!KAKit.muted())KAVoice.sayParts([[t,"zh-TW"]])}catch(e){}},note:note,onPrize:function(n){mem.balls=Math.max(0,(mem.balls||0)+(n|0));save();if(n>0){earn("wood",2);earn("flower",1);earn("lamp",1)}hintKey=null},onClose:function(){size();last=performance.now()}})}
+function duoInit(){if(!window.CapyDuo||!mate||playing())return;duoReady=true;var my=NET.me|0,co=[],na=[],nm=function(w){var n=NAMES[w]||NAMES.friend;return {zh:n[0]==="朋友"?n[0]:"朋友",en:n[0]==="朋友"?"Friend":n[0],color:n[1]}};
+ co[my]=COATS[mem.color];na[my]=nm(KID);mates.forEach(function(m){co[m.n]=COATS[m.color]||COATS[0];na[m.n]=nm(m.who)});
+ CapyDuo.init({R:R,me:my,coats:co,names:na,who:function(){return [my].concat(mates.map(function(m){return m.n}))},send:function(o){NET.send(o)},speak:function(t){try{if(!KAKit.muted())KAVoice.sayParts([[t,"zh-TW"]])}catch(e){}},note:note,onPrize:function(n){mem.balls=Math.max(0,(mem.balls||0)+(n|0));save();if(n>0){earn("wood",2);earn("flower",1);earn("lamp",1)}hintKey=null},onClose:function(){size();last=performance.now()}})}
 function duoMsg(m,n){n=n|0;var a=byN(n);if(m.t==="tg"){tgGet(m);return}
- if(m.duo){if(!a||!window.CapyDuo)return;if(m.t==="inv"){if(a!==mate&&tied()||playing()&&duoWith!==n){NET.send({duo:1,t:"no",s:m.s,n:0},n);return}mate=a;duoInit();if(EASY)setTimeout(function(){if(playing()&&document.querySelector("#duPan .pink"))coSay("想玩，就按粉紅色的按鈕","Want to play? Tap the pink button")},2800)}if(duoReady&&duoWith===n)CapyDuo.receive(m);return}
+ if(m.duo){if(!a||!window.CapyDuo)return;m.u=n;if(m.t==="inv"&&!playing()){if(hs||locks.some(function(f){return f()})||a!==mate&&tied()){NET.send({duo:1,t:"no",s:m.s,n:0,u:NET.me|0},n);return}duoInit();if(EASY)setTimeout(function(){if(playing()&&CapyDuo.asking())coSay("想玩，就按粉紅色的按鈕","Want to play? Tap the pink button")},2800)}if(duoReady)CapyDuo.receive(m);return}
+ if(m.t==="xa"){if(a&&m.o&&plugMsg[m.o.k])safe(plugMsg[m.o.k],m.o,n);return}
  if(m.t==="s"){if(!Array.isArray(m.p)||m.p.length!==25||!m.p.every(function(v){return typeof v==="number"&&isFinite(v)&&Math.abs(v)<100}))return;
   var fresh=!a;if(fresh){a=pool[n]||(pool[n]=makeMate(n));a.p=m.p.slice();a.x=a.p[0];a.y=a.p[1];a.z=a.p[2];a.h=a.p[3];a.seat=0;a.named=0;a.at=0;a.lag=.08;a.fGo=a.fCame=-9;a.fFix=0;a.g.visible=true;mates.push(a);mates.sort(function(x,y){return x.n-y.n});newMate=true;if(!mate)mate=a;$("cpanel").classList.add("hide");coopBtn();KAKit.sfx("win")}
   var t=performance.now()/1000;if(a.at)a.lag+=(Math.min(.5,t-a.at)-a.lag)*.1;a.at=t;
@@ -902,15 +904,15 @@ function duoStep(dt,now){
  lockSeat();
  mates.forEach(function(m){if(!m.to)return;showPose(m,m.p);m.g.position.set(m.x,m.y,m.z);m.g.rotation.y=m.h;m.tag.position.y=2.15+(m.orange.visible?.3:0);m.tag.visible=!hs;
   m.g.visible=!m.bush;m.bm.visible=m.bush;if(m.bush)m.bm.position.set(m.x,m.y,m.z)})}
-/* my pose for everybody; also now and then during a mini-game, so a third player sees that I am busy. e = with whom + 1 */
+/* my pose for everybody; also now and then during a mini-game, so a third player sees that I am busy. e = with whom + 1, 99 = in a mini-game */
 function poseOut(dt){if(!NET.live||!st.started)return;sendT-=dt;if(sendT>0)return;sendT=playing()?.5:NET.relay?.25:.075;
- NET.send({t:"s",p:packPose(),f:{c:mem.color,h:wearing(),o:orange.visible?1:0,w:KID,b:myBush.visible?1:0,y:busy()||st.act||playing()?1:0,e:hs?0:playing()&&duoReady?duoWith+1:tied()?mate.n+1:0,q:seat,r:riding?1:0,a:st.act&&st.act.id.indexOf("z_")===0?st.act.id:0,t:Math.round(st.t*100)/100,v:st.act&&st.act.two|0}})}
+ NET.send({t:"s",p:packPose(),f:{c:mem.color,h:wearing(),o:orange.visible?1:0,w:KID,b:myBush.visible?1:0,y:busy()||st.act||playing()?1:0,e:hs?0:playing()?99:tied()?mate.n+1:0,q:seat,r:riding?1:0,a:st.act&&st.act.id.indexOf("z_")===0?st.act.id:0,t:Math.round(st.t*100)/100,v:st.act&&st.act.two|0}})}
 /* one player left (n), or everybody (no n) */
 function mateGone(n){if(n===undefined){mates.slice().forEach(function(m){mateGone(m.n)});return}var m=byN(n);if(!m)return;
- if(duoReady&&duoWith===n){duoReady=false;duoWith=-1;try{CapyDuo.left()}catch(e){}}
  if(hs){var i=hs.left.indexOf(n);if(i>=0)hs.left.splice(i,1);if(hs.me==="seek"?!hs.left.length:m===mate){hs=null;$("hsover").classList.add("hide");$("hsbar").classList.add("hide");myBush.visible=false}}
  if(m===mate){if(riding){riding=false;st.y=0;reset()}carrying=false;if(st.act&&st.act.id.indexOf("d_")===0)stop();if(mates.length>1)plugLeave.forEach(function(f){safe(f)})}
- if(fol===m)fol=null;m.g.visible=m.bm.visible=false;m.to=null;m.bush=false;m.named=0;mates.splice(mates.indexOf(m),1);if(m===mate)mate=mates[0]||null;hintKey=null;coopBtn()}
+ if(fol===m)fol=null;m.g.visible=m.bm.visible=false;m.to=null;m.bush=false;m.named=0;mates.splice(mates.indexOf(m),1);if(m===mate)mate=mates[0]||null;hintKey=null;coopBtn();
+ if(duoReady){if(!mates.length)duoReady=false;try{CapyDuo.left(n)}catch(e){}}plugGone.forEach(function(f){safe(f,n)})}
 
 /* ---------- jump: tap again in the air for a flip ---------- */
 var jy=0,jv=0,jn=0;
@@ -1167,7 +1169,7 @@ function tgGet(m){var ch={},d,k,a,b;
 var roomBack=null,lastOut=[0,1,0],lost=0;
 function setRoom(r){if(r&&!room)roomBack=lastOut.slice();room=r||null;st.go=null;mark2.visible=false;if(!r&&roomBack){st.x=roomBack[0];st.z=roomBack[1];st.h=roomBack[2]+Math.PI;st.yaw=st.h+Math.PI;st.y=landY(st.x,st.z);camT.set(st.x,st.y+.8,st.z);roomBack=null}hintKey=null}
 /* ---------- plug-in points for other files (quest.js and friends) ---------- */
-var plugStep=[],plugHint=[],plugDo={},plugMsg={},plugJoin=[],plugLeave=[],hadMate=false,newMate=false,tgWait=40;
+var plugStep=[],plugHint=[],plugDo={},plugMsg={},plugJoin=[],plugLeave=[],plugGone=[],hadMate=false,newMate=false,tgWait=40;
 function safe(f,a,b){try{return f(a,b)}catch(e){if(window.console)console.error(e)}}
 function plugHints(){var h=[];plugHint.forEach(function(f){var q=safe(f);if(Array.isArray(q))h=h.concat(q)});h.forEach(function(q){if(q[3])PIC[q[0]]=q[3]});return h}
 function plugFrame(dt,now){var fr=Math.hypot(st.x,st.z);if(room&&fr<40){room=null;roomBack=null}
@@ -1179,6 +1181,8 @@ window.CapyForest={v:1,THREE:THREE,scene:scene,cam:cam,kid:KID,shared:shared,gro
  mate:function(){return mate?{x:mate.x,y:mate.y,z:mate.z,h:mate.h,busy:!!mate.busy,who:mate.who,zone:where(mate.x,mate.z).id}:null},
  isHost:lead,keep:function(f){locks.push(f)},want:function(f){if(tied())return;var m=mates.filter(f)[0];if(m)mate=m},live:function(){return !!(mate&&NET.live)},step:function(f){plugStep.push(f)},hint:function(f){plugHint.push(f)},onHint:function(id,f){plugDo[id]=f},
  send:function(o){if(mate&&NET.live)toMate({t:"x",o:o})},on:function(k,f){plugMsg[k]=f},onJoin:function(f){plugJoin.push(f);if(hadMate)safe(f)},onLeave:function(f){plugLeave.push(f)},
+ /* everybody in the room: n = player number, mates() = the others, sendAll / sendTo reach them whoever mate is, on(k,f) gets f(o,n), onGone(f) gets f(n) */
+ n:function(){return NET.me|0},mates:function(){return mates.map(function(m){return {n:m.n,x:m.x,y:m.y,z:m.z,h:m.h,busy:!!m.busy,who:m.who}})},sendAll:function(o){if(mates.length&&NET.live)NET.send({t:"xa",o:o})},sendTo:function(o,n){if(NET.live)NET.send({t:"xa",o:o},n)},onGone:function(f){plugGone.push(f)},
  say:say,zy:zy,zh:function(o){for(var k in o)if(!ZY[k])ZY[k]=o[k]},sfx:function(n){KAKit.sfx(n)},note:note,puff:puff,hop:function(x,z,a,b){hopTo(x,z,[a===undefined?x:a,b===undefined?z+1:b])},stop:stop,earn:function(k,n){earn(k,n,"")},ground:landY,save:save,mine:mem.mine=mem.mine||{},room:setRoom,view:function(y,p,d){st.yaw=y;st.pitch=p;if(d)st.dist=Math.max(NEAR,Math.min(14,d));camT.set(st.x,st.y+.8,st.z)},
  finds:function(){return FINDS.map(function(f){return [f[0],f[1],f[2],mem.finds[f[0]]||0]})},give:function(id){if(!FINDS.some(function(f){return f[0]===id}))return;mem.finds[id]=(mem.finds[id]||0)+1;save();mark("find")},
  place:function(o){PLACES.push(o)},mark:function(id){if(TASKS.some(function(t){return t[0]===id}))mark(id)}};
@@ -1440,7 +1444,7 @@ var SHOP=MW(-1.75,1.9),BOOTH=MW(1.75,1.7);
  model(N.map(low),new THREE.MeshLambertMaterial({vertexColors:true,emissive:"#5a2a10"}),mkG)})();
 PLACES.push({x:MKT[0],z:MKT[1],zh:"夜市",en:"Night market",emoji:"🏮",hop:MW(0,3.4)});
 plugHint.push(function(){var h=[];if(near(SHOP[0],SHOP[1],1.9))h.push(["m_shop","夜市","Night market","🧋"]);if(near(BOOTH[0],BOOTH[1],1.9))h.push(["m_photo","拍照","Photo booth","📸"],["m_album","相簿","Album","🖼️"]);return h});
-function mkGame(id){return function(){if(busy())return;if(!mate||!NET.live||!window.CapyDuo){say("找朋友一起玩","This one needs two players. Tap Together first.");return}if(mate.busy){say("朋友在忙","Your friend is busy.");return}stop();duoInit();if(duoWith===mate.n)CapyDuo.invite(id)}}
+function mkGame(id){return function(){if(busy())return;if(!mate||!NET.live||!window.CapyDuo){say("找朋友一起玩","This one needs two players. Tap Together first.");return}if(mates.every(function(m){return m.busy})){say("朋友在忙","Your friend is busy.");return}stop();duoInit();CapyDuo.invite(id)}}
 plugDo.m_shop=mkGame("market");plugDo.m_photo=mkGame("photo");plugDo.m_album=function(){if(window.CapyDuo){stop();CapyDuo.album()}};
 plugStep.push(function(){mkG.visible=!room&&Math.hypot(cam.position.x-MKT[0],cam.position.z-MKT[1])<46});
 /* ---------- five more things to build together, each built in its own way ----------

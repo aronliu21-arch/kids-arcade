@@ -1,7 +1,7 @@
 /* ---------- two or three players: the other capybaras, and things only two can do ----------
    mates = everybody else in the room (n = player number, 0 is the host). mate = the one I am with: the nearest one who is free,
    or the one I am doing something with (held). Everything for two players uses mate and sends only to them (toMate). */
-var NAMES={nora:["Nora","#7048e8"],lucas:["Lucas","#f76707"],milo:["Milo","#2f9e44"],friend:["朋友","#1c7ed6"]},NET=window.CapyNet,mates=[],mate=null,pool={},locks=[],duoWith=-1,fol=null,seat=0,riding=false,carrying=false,hs=null,seeT=.3,seeA=.3,seeN=0,wob=0,sendT=0,stillT=0;
+var NAMES={nora:["Nora","#7048e8"],lucas:["Lucas","#f76707"],milo:["Milo","#2f9e44"],friend:["朋友","#1c7ed6"]},NET=window.CapyNet,mates=[],mate=null,pool={},locks=[],fol=null,seat=0,riding=false,carrying=false,hs=null,seeT=.3,seeA=.3,seeN=0,wob=0,sendT=0,stillT=0;
 var see=grp(7.2,0,7.6),plank=grp(0,.8,0,see);SOLID.push([7.2,7.6,.35]);
 (function(){M("n","#8fc3ff",see,0,.4,0,.55,.8,.55);M("b","#ff9fd0",plank,0,.04,0,5.4,.1,.8);[-1,1].forEach(function(d){M("b","#ffe27a",plank,d*2.15,.11,0,1,.06,.84);M("c","#a9d2ff",plank,d*1.35,.36,0,.05,.6,.05);M("c","#a9d2ff",plank,d*1.35,.66,0,.05,.8,.05).rotation.x=1.5708})})();
 function bushy(){var f=new THREE.InstancedMesh(bloomG,bloomM.clone(),64);for(var k=0;k<64;k++){dum.position.set(rnd(-.75,.75),rnd(.1,1.25),rnd(-.75,.75));dum.rotation.set(rnd(-1,.3),rnd(0,6.3),rnd(-1,1));var q=rnd(.5,.75);dum.scale.set(q,q,q);dum.updateMatrix();f.setMatrixAt(k,dum.matrix);f.setColorAt(k,tint.set(["#ffffff","#ffd9ea","#ffc3df","#e6eaff"][k%4]))}f.frustumCulled=false;f.visible=false;scene.add(f);return f}
@@ -77,18 +77,20 @@ function duoHints(){if(seat)return mate&&mate.seat===-seat?(seeT*seat<0?[["push"
 function duoHint(id){if(id==="see"){if(!mate){say("要兩個人","The seesaw needs two players!");return true}var on=mates.filter(function(m){return m.seat});if(on.length>1){say("等一下","Wait for your turn!");return true}var s=on[0]?-on[0].seat:(st.x>7.2?1:-1);sit(s);return true}
  if(id==="push"){pushOff();return true}if(id==="off"){getOff();return true}
  if(!mate)return id.indexOf("d_")===0||id==="stack"||id==="hs";
- if(id==="games"){if(window.CapyDuo&&!busy()){stop();duoInit();if(duoWith===mate.n)CapyDuo.menu()}return true}
+ if(id==="games"){if(window.CapyDuo&&!busy()){stop();duoInit();CapyDuo.menu()}return true}
  if(id==="stack"){if(!mate.busy&&!busy()){stop();riding=true;toMate({t:"up"});KAKit.sfx("pop");say("疊高高","Up on top!")}return true}
  if(id==="hs"){if(!mate.busy&&!busy()){var L=mates.filter(function(m){return !m.busy&&!m.away&&gap(m)<12}).map(function(m){return m.n});hsStart("seek",L);hsAll("go")}return true}
  if(id.indexOf("d_")===0){if(!busy())duoStart(id,true);return true}return false}
 /* messages from the other tablet: only known kinds, only numbers */
 function playing(){return !!(window.CapyDuo&&CapyDuo.isOpen())}
-/* the mini-games are always for two: me and duoWith */
+/* the mini-games take everybody in the room: a player's number is the slot in duo.js. It asks who() for the list each time. */
 var duoReady=false;
-function duoInit(){if(!window.CapyDuo||!mate||duoReady&&(duoWith===mate.n||playing()))return;duoReady=true;duoWith=mate.n;var mineC=COATS[mem.color],hisC=COATS[mate.color]||COATS[0],nm=function(w){var n=NAMES[w]||NAMES.friend;return {zh:n[0],en:n[0]==="朋友"?"Friend":n[0],color:n[1]}},h=lead(),to=mate.n;
- CapyDuo.init({R:R,me:h?0:1,coats:h?[mineC,hisC]:[hisC,mineC],names:h?[nm(KID),nm(mate.who)]:[nm(mate.who),nm(KID)],send:function(o){NET.send(o,to)},speak:function(t){try{if(!KAKit.muted())KAVoice.sayParts([[t,"zh-TW"]])}catch(e){}},note:note,onPrize:function(n){mem.balls=Math.max(0,(mem.balls||0)+(n|0));save();if(n>0){earn("wood",2);earn("flower",1);earn("lamp",1)}hintKey=null},onClose:function(){size();last=performance.now()}})}
+function duoInit(){if(!window.CapyDuo||!mate||playing())return;duoReady=true;var my=NET.me|0,co=[],na=[],nm=function(w){var n=NAMES[w]||NAMES.friend;return {zh:n[0]==="朋友"?n[0]:"朋友",en:n[0]==="朋友"?"Friend":n[0],color:n[1]}};
+ co[my]=COATS[mem.color];na[my]=nm(KID);mates.forEach(function(m){co[m.n]=COATS[m.color]||COATS[0];na[m.n]=nm(m.who)});
+ CapyDuo.init({R:R,me:my,coats:co,names:na,who:function(){return [my].concat(mates.map(function(m){return m.n}))},send:function(o){NET.send(o)},speak:function(t){try{if(!KAKit.muted())KAVoice.sayParts([[t,"zh-TW"]])}catch(e){}},note:note,onPrize:function(n){mem.balls=Math.max(0,(mem.balls||0)+(n|0));save();if(n>0){earn("wood",2);earn("flower",1);earn("lamp",1)}hintKey=null},onClose:function(){size();last=performance.now()}})}
 function duoMsg(m,n){n=n|0;var a=byN(n);if(m.t==="tg"){tgGet(m);return}
- if(m.duo){if(!a||!window.CapyDuo)return;if(m.t==="inv"){if(a!==mate&&tied()||playing()&&duoWith!==n){NET.send({duo:1,t:"no",s:m.s,n:0},n);return}mate=a;duoInit();if(EASY)setTimeout(function(){if(playing()&&document.querySelector("#duPan .pink"))coSay("想玩，就按粉紅色的按鈕","Want to play? Tap the pink button")},2800)}if(duoReady&&duoWith===n)CapyDuo.receive(m);return}
+ if(m.duo){if(!a||!window.CapyDuo)return;m.u=n;if(m.t==="inv"&&!playing()){if(hs||locks.some(function(f){return f()})||a!==mate&&tied()){NET.send({duo:1,t:"no",s:m.s,n:0,u:NET.me|0},n);return}duoInit();if(EASY)setTimeout(function(){if(playing()&&CapyDuo.asking())coSay("想玩，就按粉紅色的按鈕","Want to play? Tap the pink button")},2800)}if(duoReady)CapyDuo.receive(m);return}
+ if(m.t==="xa"){if(a&&m.o&&plugMsg[m.o.k])safe(plugMsg[m.o.k],m.o,n);return}
  if(m.t==="s"){if(!Array.isArray(m.p)||m.p.length!==25||!m.p.every(function(v){return typeof v==="number"&&isFinite(v)&&Math.abs(v)<100}))return;
   var fresh=!a;if(fresh){a=pool[n]||(pool[n]=makeMate(n));a.p=m.p.slice();a.x=a.p[0];a.y=a.p[1];a.z=a.p[2];a.h=a.p[3];a.seat=0;a.named=0;a.at=0;a.lag=.08;a.fGo=a.fCame=-9;a.fFix=0;a.g.visible=true;mates.push(a);mates.sort(function(x,y){return x.n-y.n});newMate=true;if(!mate)mate=a;$("cpanel").classList.add("hide");coopBtn();KAKit.sfx("win")}
   var t=performance.now()/1000;if(a.at)a.lag+=(Math.min(.5,t-a.at)-a.lag)*.1;a.at=t;

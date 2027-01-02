@@ -1,5 +1,12 @@
 # Change log (newest first; one entry per change, written by whichever AI made it)
 
+## 2027-01-01 · Capybara Blossom Forest v1.26 · Arcade menu v2.61 · Claude
+- All seven mini-games, the treasure hunt and the secret cave work for three. Everybody free is asked; one may say no or leave and the other two go on.
+- 猜拳: one beats two, two beat one. 圈叉: 4 by 4, still three in a row. 一起抓: two catch the small ones, the big one needs all three, and it tires if somebody wanders. 夜市: one serves, one fries, one makes tea, and they change jobs. 跳舞: an easy choice where any button counts.
+- Treasure hunt: one has the map, the other two share the clues, any two can dig. Cave: any two on the stones open it, everybody near goes in, and a child left outside can come in through one stone.
+- duo.js passes player numbers (slots) instead of "me and friend"; window.CapyForest has F.n, F.mates, F.sendAll, F.sendTo, F.onGone.
+- Tested with two and three simulated players, muted, at four sizes. Not tested on real iPads or a phone, real touch or sound.
+
 ## 2027-01-01 · Capybara Blossom Forest v1.25 · Arcade menu v2.60 · Claude
 - Five new things to build together, none of them a house: a railway around the forest (12 pieces of track, 1 wood each, then ride the train), a hot-air balloon (6 flowers and 1 lantern, then everybody presses Pump 24 times, then fly), a Ferris wheel (carry six colored cars to it, 1 flower each), a music fountain (jump on five bubbles until the water comes out, then play in it) and a giant radish (plant, water 4 times, pull 3 times together; a new one can be planted each time).
 - Each is on the map, works alone or with two or three players, is saved with the shared treehouse save and has one short spoken tip. Train and balloon colors can be changed.

@@ -72,9 +72,9 @@ with sync_playwright() as p:
     at(nora=(0,2),lucas=(2.5,2),milo=(-2.5,2));N.evaluate("__test.hint('hs')");go(1);ck("hide and seek: two hide",[D(g)["hs"] for g in (N,L,M)]==["seek:count","hide:count","hide:count"],[D(g)["hs"] for g in (N,L,M)])
     L.evaluate("__test.go(9,-8)");M.evaluate("__test.go(-9,8)");go(16);N.evaluate("__test.go(9,-7)");go(1);ck("found Lucas, Milo still hides",D(L)["hs"] is None and D(M)["hs"]=="hide:seek" and D(N)["hs"]=="seek:seek",[D(g)["hs"] for g in (N,L,M)])
     N.evaluate("__test.go(-9,7)");go(1);ck("found both: over",all(D(g)["hs"] is None for g in P.values()))
-    # a mini-game for two, the third goes on
+    # everybody is asked; the third says no and goes on
     at(nora=(0,2),lucas=(2.5,2),milo=(9,-8));N.evaluate("__test.hint('games');CapyDuo.invite('rps')");N.evaluate("document.querySelector('#duo .games button').click()");go(1);L.wait_for_timeout(300)
-    L.evaluate("document.querySelector('#duPan .pink').click()");go(.5)
+    M.evaluate("document.querySelectorAll('#duPan .row button')[1].click()");L.evaluate("document.querySelector('#duPan .pink').click()");go(.5)
     for g in P.values():g.evaluate("__test.run(.1)")
     ck("game opens for two only",[D(g)["play"] for g in (N,L,M)]==[True,True,False],[D(g)["play"] for g in (N,L,M)])
     for g in (N,L):g.evaluate("window.__p=1")
@@ -89,11 +89,11 @@ with sync_playwright() as p:
     for g in (N,L):g.evaluate("__test.pause()")
     go(1);ck("back in the forest",not D(N)["play"] and not D(L)["play"])
     # treasure hunt stays with its two players when the third is closer
-    at(nora=(0,2),lucas=(2.5,2),milo=(9,-8));N.evaluate("CapyQuest.start(true)");go(1);hq=lambda g:g.evaluate("CapyQuest.state().hunt");ck("hunt for two",hq(N) and hq(L) and not hq(M))
+    at(nora=(0,2),lucas=(2.5,2),milo=(9,-8));N.evaluate(f"CapyQuest.start({sorted([num['nora'],num['lucas']])},{num['nora']})");go(1);hq=lambda g:g.evaluate("CapyQuest.state().hunt");ck("hunt for two",hq(N) and hq(L) and not hq(M))
     s=hq(N);sp=N.evaluate(f"CapyQuest.SP[{s['t']}]");at(nora=(sp[2],sp[3]),lucas=(sp[2]+1,sp[3]),milo=(sp[2]+.4,sp[3]+.3));ck("dig button although Milo is closer","q_dig" in hints(N),hints(N));N.evaluate("__test.hint('q_dig')") if False else N.evaluate("[...document.querySelectorAll('#hint button')].filter(b=>b.dataset.h==='q_dig')[0].click()");go(6);ck("treasure found by both",hq(N)["over"] and hq(L)["over"],(hq(N),hq(L)))
     for g in (N,L):g.evaluate("document.getElementById('qdone').click()")
-    # cave door: Milo in the middle does not block it
-    st=N.evaluate("CapyQuest.ST");mid=[(st[0][0]+st[1][0])/2,(st[0][1]+st[1][1])/2];at(milo=(mid[0]+.3,mid[1]+.3),nora=st[0],lucas=st[1]);go(3);cv=lambda g:g.evaluate("CapyQuest.state().cave");N.wait_for_timeout(600);go(2);ck("two enter the cave",cv(N)["in"] and cv(L)["in"] and not cv(M)["in"],[cv(g) for g in P.values()])
+    # cave door: Milo in the middle does not block it, and goes in too
+    st=N.evaluate("CapyQuest.ST");mid=[(st[0][0]+st[1][0])/2,(st[0][1]+st[1][1])/2];at(milo=(mid[0]+.3,mid[1]+.3),nora=st[0],lucas=st[1]);go(3);cv=lambda g:g.evaluate("CapyQuest.state().cave");N.wait_for_timeout(600);go(2);ck("all three enter the cave",cv(N)["in"] and cv(L)["in"] and cv(M)["in"],[cv(g) for g in P.values()])
     # one leaves: the others go on
     M.evaluate("CapyNet.leave()");go(1);N.wait_for_timeout(600);go(1);ck("Milo leaves, the two play on",D(N)["who"]==["lucas"] and D(L)["who"]==["nora"] and cv(N)["in"] and cv(L)["in"],(D(N)["who"],D(L)["who"],cv(N)))
     M=load("milo");M.evaluate(f"CapyNet.join('{code}')");ck("Milo joins again with the same number",until(lambda:all(D(g)["n"]==2 for g in P.values())),[D(g)["n"] for g in P.values()])

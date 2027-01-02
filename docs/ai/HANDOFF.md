@@ -40,7 +40,7 @@ Saved 2026-12-26 19:20 PST
 
 Saved 2026-12-26 16:05 PST
 
-## Nora's Capybara Blossom Forest — games/lab/capy-forest/ — v1.25 (2027-01-01)
+## Nora's Capybara Blossom Forest — games/lab/capy-forest/ — v1.26 (2027-01-01)
 - On Nora's Game Development shelf and in Tester. A capybara version of the hamster sandbox at hamster.manacell.com; cute, blue and light pink, cherry blossom forest, Chinese + English, iPad and phone.
 - v1.1: closer camera, 6 buttons (5 actions + Change), spot hints, tunnel, bridge/treehouse/slide, carry and stash, 26 daily tasks, gems, soft fur.
 - v1.2: realistic pass done (soft shadows, textures, layered fur, blur, blossom trees and bushes, rippling spring).
@@ -58,6 +58,7 @@ Saved 2026-12-26 16:05 PST
 - v1.20: fixes from testing all the v1.15 to v1.19 pieces together. Run tools/capy-world-test/mixed.py after touching hints() or rooms.
 - v1.25: five builds in src/js/0985-builds.js (train, balloon, Ferris wheel, fountain, radish). Places are SITES in 01-part.js; keep trees, treasures and materials off them. Shared counters bt.* ba.* fw.* jf.* gp/gw/gu.* xc.*. Test: tools/capy-world-test/builds.py alone|three|map.
 - v1.24: three players. mates[] = the others, mate = the one I am with; toMate() sends to that one only, NET.send() to everybody. Milo = EASY (src/js/0995-find.js Follow, 0996-coach.js spoken instructions). Tests: tools/capy-world-test/three-players.py and milo.py, tools/capy-duo-test/join-three.py.
+- v1.26: mini-games and quests for three. duo.js: pl = the slots playing, i=0 is always me on screen, slot(i)/loc(u) convert, every message carries the sender in u. quest.js: H.ps / C.ps = who takes part, lowest(ps) decides. Tests: tools/capy-duo-test/three.py, tools/capy-quest-test/three.js hunt|cave.
 - v1.21: order of the pink buttons is decided in hints() in 06-face.js. Test: tools/capy-world-test/buttons.py.
 - v1.22: a more real look exists behind ?look=real (src/js/099-real.js), waiting for the user's choice after trying it on an iPad.
 - v1.23: while two play, bCoop is the go-to-friend button (src/js/0995-find.js); leaving moved to the map's 一起玩 button.

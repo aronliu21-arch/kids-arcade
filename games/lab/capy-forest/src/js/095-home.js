@@ -37,7 +37,7 @@ function tgGet(m){var ch={},d,k,a,b;
 var roomBack=null,lastOut=[0,1,0],lost=0;
 function setRoom(r){if(r&&!room)roomBack=lastOut.slice();room=r||null;st.go=null;mark2.visible=false;if(!r&&roomBack){st.x=roomBack[0];st.z=roomBack[1];st.h=roomBack[2]+Math.PI;st.yaw=st.h+Math.PI;st.y=landY(st.x,st.z);camT.set(st.x,st.y+.8,st.z);roomBack=null}hintKey=null}
 /* ---------- plug-in points for other files (quest.js and friends) ---------- */
-var plugStep=[],plugHint=[],plugDo={},plugMsg={},plugJoin=[],plugLeave=[],hadMate=false,newMate=false,tgWait=40;
+var plugStep=[],plugHint=[],plugDo={},plugMsg={},plugJoin=[],plugLeave=[],plugGone=[],hadMate=false,newMate=false,tgWait=40;
 function safe(f,a,b){try{return f(a,b)}catch(e){if(window.console)console.error(e)}}
 function plugHints(){var h=[];plugHint.forEach(function(f){var q=safe(f);if(Array.isArray(q))h=h.concat(q)});h.forEach(function(q){if(q[3])PIC[q[0]]=q[3]});return h}
 function plugFrame(dt,now){var fr=Math.hypot(st.x,st.z);if(room&&fr<40){room=null;roomBack=null}
@@ -49,6 +49,8 @@ window.CapyForest={v:1,THREE:THREE,scene:scene,cam:cam,kid:KID,shared:shared,gro
  mate:function(){return mate?{x:mate.x,y:mate.y,z:mate.z,h:mate.h,busy:!!mate.busy,who:mate.who,zone:where(mate.x,mate.z).id}:null},
  isHost:lead,keep:function(f){locks.push(f)},want:function(f){if(tied())return;var m=mates.filter(f)[0];if(m)mate=m},live:function(){return !!(mate&&NET.live)},step:function(f){plugStep.push(f)},hint:function(f){plugHint.push(f)},onHint:function(id,f){plugDo[id]=f},
  send:function(o){if(mate&&NET.live)toMate({t:"x",o:o})},on:function(k,f){plugMsg[k]=f},onJoin:function(f){plugJoin.push(f);if(hadMate)safe(f)},onLeave:function(f){plugLeave.push(f)},
+ /* everybody in the room: n = player number, mates() = the others, sendAll / sendTo reach them whoever mate is, on(k,f) gets f(o,n), onGone(f) gets f(n) */
+ n:function(){return NET.me|0},mates:function(){return mates.map(function(m){return {n:m.n,x:m.x,y:m.y,z:m.z,h:m.h,busy:!!m.busy,who:m.who}})},sendAll:function(o){if(mates.length&&NET.live)NET.send({t:"xa",o:o})},sendTo:function(o,n){if(NET.live)NET.send({t:"xa",o:o},n)},onGone:function(f){plugGone.push(f)},
  say:say,zy:zy,zh:function(o){for(var k in o)if(!ZY[k])ZY[k]=o[k]},sfx:function(n){KAKit.sfx(n)},note:note,puff:puff,hop:function(x,z,a,b){hopTo(x,z,[a===undefined?x:a,b===undefined?z+1:b])},stop:stop,earn:function(k,n){earn(k,n,"")},ground:landY,save:save,mine:mem.mine=mem.mine||{},room:setRoom,view:function(y,p,d){st.yaw=y;st.pitch=p;if(d)st.dist=Math.max(NEAR,Math.min(14,d));camT.set(st.x,st.y+.8,st.z)},
  finds:function(){return FINDS.map(function(f){return [f[0],f[1],f[2],mem.finds[f[0]]||0]})},give:function(id){if(!FINDS.some(function(f){return f[0]===id}))return;mem.finds[id]=(mem.finds[id]||0)+1;save();mark("find")},
  place:function(o){PLACES.push(o)},mark:function(id){if(TASKS.some(function(t){return t[0]===id}))mark(id)}};
