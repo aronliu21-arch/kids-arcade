@@ -1,6 +1,7 @@
 # Handoff (latest chat state; a new chat told "continue <game>" reads this first)
 
-## Card Duel — games/card-duel/ — v0.23 (2026-12-31)
+## Card Duel — games/card-duel/ — v0.24 (2027-01-01)
+- v0.24: `DuelMenu` in `duel.js` draws the list of what can be said; `sayable()` gives the words (`or` is the number), `tellChoices()` reads them out.
 - v0.23: player names are `NAMES` in `duel.js`; the ids `nora` and `lucas` stay.
 - v0.22: turn signs live in `score()` in `duel.js`; `PlateTop` keeps the arena's name plates under the name boxes.
 - v0.21: `talk.js` has five ways of listening (`WAYS`), the working one is kept in `card-duel:way`. `Talk.diag()` is the code on the chip and in the sound panel. Only simulated so far; the real iPad's answer is still needed.

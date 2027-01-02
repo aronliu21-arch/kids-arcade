@@ -31,12 +31,12 @@ function phrase(w){return new Promise(done=>{
  const end=ok=>{clearTimeout(late);clearTimeout(slow);done(ok)};late=setTimeout(()=>{if(!clip)try{speechSynthesis.cancel()}catch{}end(false)},clip?1200:4000);
  try{
   if(clip){const o=ctx.createOscillator(),g=ctx.createGain();g.gain.value=.06;o.frequency.value=880;o.connect(g).connect(ctx.destination);o.onended=()=>end(true);o.start();o.stop(ctx.currentTime+.18);return}
-  const u=new SpeechSynthesisUtterance(w==='quiet'?'嗯':'請說');u.lang='zh-TW';u.rate=1.15;u.volume=w==='quiet'?0:1;u.onstart=()=>{voiced=true;clearTimeout(slow)};u.onend=()=>end(true);u.onerror=()=>end(false);speechSynthesis.speak(u);
+  const u=new SpeechSynthesisUtterance(w==='quiet'?'嗯':'我在聽喔');u.lang='zh-TW';u.rate=1.15;u.volume=w==='quiet'?0:1;u.onstart=()=>{voiced=true;clearTimeout(slow)};u.onend=()=>end(true);u.onerror=()=>end(false);speechSynthesis.speak(u);
   slow=setTimeout(()=>{if(!speechSynthesis.speaking){try{speechSynthesis.cancel()}catch{}end(false)}},1200) // ignored: do not leave the child waiting
  }catch{end(false)}})}
 
 /* ---------- matching ---------- */
-const syllables=t=>{const out=[];for(const w of String(t).toLowerCase().match(/[a-z]+|\d|[\u3400-\u9fff]/g)||[]){const p=/[a-z\d]/.test(w)?w:Pinyin.get(w);if(p)out.push(p)}return out};
+const syllables=t=>{const out=[];for(const w of String(t).toLowerCase().match(/[a-z]+|\d|[\u3400-\u9fff]/g)||[]){const p=/[a-z]/.test(w)?w:Pinyin.get(/\d/.test(w)?'零一二三四五六七八九'[w]:w);if(p)out.push(p)}return out};
 // Sounds that are easily swapped in Taiwanese Mandarin count as the same.
 const split=p=>{let [,i,f]=/^(zh|ch|sh|[bpmfdtnlgkhjqxrzcsyw]?)(.*)$/.exec(p);i={zh:'z',ch:'c',sh:'s',n:'l',r:'l'}[i]||i;return [i,f.replace(/ng$/,'n')]};
 // A small child's 充能 can come back as 衝難 or 中能: vowels one step apart, and the same sound with more or less breath.
@@ -140,7 +140,7 @@ function act(o){given=0;ask=null;note='';hush();api.press(o.sel)}
 function press(o){
  if(tapping())return false;
  if(ask?.sel===o.sel&&(ask.misses>=MAX||tapFirst)){given++;ask=null;hush();return false}
- tapFirst=false;if(ask?.sel!==o.sel)ask={sel:o.sel,word:o.say[0],misses:deaf?MAX:0,since:Date.now()};
+ tapFirst=false;if(ask?.sel!==o.sel)ask={sel:o.sel,word:o.say[0],or:o.or,misses:deaf?MAX:0,since:Date.now()};
  ask.since=Date.now();note='';hush();
  // This iPad only opens the microphone from a finger: do it inside this tap, and listen once the words were read out.
  if(careful&&/not-allowed/.test(tally.err)&&!rec&&!ghost&&!priming){listen();if(way==='keep')hush()}
@@ -154,10 +154,10 @@ box.addEventListener('click',e=>{
 });
 chip.addEventListener('click',e=>{e.stopPropagation();tapFirst=false;given=0;if(['blocked','network','nomic'].includes(dead)){dead='';told=0;stuck=0}failed=0;hush(true);deaf=false;finger=true;if(!dead&&api.ready()&&!api.talking()&&local!==null)open(/not-allowed/.test(tally.err))});
 function draw(on){
- const w=!on?'':tapping()?'👆 用點的':tapFirst?'🎤 點我，開麥克風':rec&&(rec.live||!failed)?'🎤 請說…':'🎤 等一下…';
+ const w=!on?'':tapping()?'👆 用點的':tapFirst?'🎤 點我，開麥克風':rec&&(rec.live||!failed)?'🎤 我在聽…':'🎤 等一下…';
  const code=on&&ios&&(tapping()||deaf||tapFirst)?diag():'',all=w+code;chip.hidden=!on;if(chip.dataset.t!==all){chip.dataset.t=all;chip.textContent=w;if(code){const c=document.createElement('code');c.textContent=code;chip.append(c)}}chip.classList.toggle('live',!!rec);
  if(on&&dead&&!told)told=Date.now()+8000;
- const free=ask&&ask.misses>=MAX,t=!on?'':ask?'<small>'+(free?'沒關係，點一下就好':'說出來')+'</small><b>'+Zhuyin.html(ask.word)+'</b>'+
+ const free=ask&&ask.misses>=MAX,t=!on?'':ask?'<small>'+(free?'沒關係，點一下就好':'說出來')+'</small><b>'+Zhuyin.html(ask.word)+'</b>'+(ask.or?'<span class="or">或 '+Zhuyin.html(ask.or)+'</span>':'')+
   (free?'<button data-t="do" class="do">就用這個 ✓</button>':'<span class="dots" aria-label="還有 '+(MAX-ask.misses)+' 次">'+[0,1].map(i=>'<i class="'+(i<ask.misses?'x':'')+'"></i>').join('')+'</span>')+
   '<em>'+esc(note||(rec&&(rec.live||!failed)?'我在聽…':'　'))+'</em><div><button data-t="again">🔊 再聽一次</button><button data-t="no">✕ 不要</button></div>'
   :Date.now()<until?'<em>'+esc(note)+'</em>':dead&&Date.now()<told?'<em>'+WHY[dead]+'</em>':'';

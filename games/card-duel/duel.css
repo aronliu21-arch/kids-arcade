@@ -198,3 +198,12 @@ z-y[data-t="˙"]::before{right:calc((.38em/var(--z) + .5em)/2 - .25em);top:calc(
 @media(max-width:560px) and (orientation:portrait){.side u{font-size:14px;padding:3px 6px}}
 @media(max-width:560px),(max-height:480px){#yours{font-size:34px;padding:10px 24px;border-width:4px}#notYet{font-size:22px;padding:10px 18px}.side0 u{right:4px;top:3px}.side1 u{left:4px;top:3px}.side1:has(u){padding-left:30px!important}.side0:has(u){padding-right:30px!important}.cardPanel.waitSign ul{gap:3px;grid-template-columns:repeat(5,minmax(0,1fr))}}
 @media(max-width:560px) and (orientation:portrait){.side0:has(u),.side1:has(u){padding:4px 9px!important}.side0 u{right:3px;top:2px;font-size:12px;padding:2px 5px}.side1 u{left:3px;top:2px;font-size:12px;padding:2px 5px}}
+
+/* what the child can say now */
+.sayHead{display:flex;align-items:center;gap:8px;margin-top:2px}.sayHead b{flex:1;font-size:18px;white-space:nowrap;color:#8d1f2f}.cardPanel .peek{min-height:44px;padding:4px 9px;font-size:14px;white-space:nowrap;border-radius:12px;background:#fff8}
+.sayRows{display:grid;gap:7px}.cardPanel .sayRow{display:grid;grid-template-columns:auto 1fr auto;align-items:center;gap:10px;text-align:left;padding:7px 12px;border:3px solid #1f8a70;border-radius:14px;background:#fffdf5;color:#14202c}
+.sayRow i{font-style:normal;font-size:24px}.sayRow span{display:flex;flex-wrap:wrap;align-items:center;gap:2px 14px}.sayRow span b{font-size:26px;line-height:1.2}.sayRow span small{font-size:17px;color:#5b3d8a;font-weight:700}.sayRow strong{font-size:22px}.sayRow strong small{font-size:13px;font-weight:600;color:#45505c}
+.sayMenu .cpEnergy .have{color:#c98a00;font-size:20px;letter-spacing:2px}.cardPanel .later{font-size:13px;margin:0}
+.benchPick{counter-reset:nth}.benchPick::before{content:'🎤 說名字，或說幾號';grid-column:1/-1;font-size:19px;font-weight:800;color:#8d1f2f}.benchPick button{counter-increment:nth;position:relative}.benchPick button::after{content:counter(nth) '號';position:absolute;left:2px;top:2px;padding:2px 9px;border-radius:99px;background:#5b3d8a;color:#fff;font-size:20px;font-weight:800}
+#talk .or{font-size:clamp(24px,3.6vmin,40px);color:#d9c6ff;font-weight:700}
+@media(max-height:480px){.sayRows{gap:3px;grid-template-columns:1fr 1fr}.cardPanel .sayRow{padding:2px 8px;border-width:2px;gap:6px}.sayRow span b{font-size:19px}.sayRow i{font-size:17px}.sayRow span small{font-size:13px}.sayHead b{font-size:16px}.cardPanel .peek{min-height:34px;font-size:13px}#talk .or{font-size:18px}}

@@ -191,13 +191,16 @@ const kindOf=d=>Object.keys(KINDS).find(k=>d[k]!==undefined&&(k!=='act'||KINDS.a
 let replay=false,spoken=false;
 /* The battle buttons that can be pressed or said right now. */
 const bare=n=>String(n).replace(/\s*(ex|gx|v|vmax|vstar|legend|δ|★|c|g)$/i,'').trim()||String(n);
+const NUM='一二三四五';
 function sayable(){
  const out=[];for(const b of document.querySelectorAll('#battleHUD button')){
   const d=b.dataset,name=(b.querySelector('b')?.textContent||b.textContent).trim();if(b.disabled)continue;
-  const add=(k,say,strict)=>out.push({sel:'#battleHUD [data-'+k+'="'+d[k]+'"]',say,strict,kind:k==='act'?d.act:k,name});
+  const add=(k,say,strict,or)=>out.push({sel:'#battleHUD [data-'+k+'="'+d[k]+'"]',say:or?[...say,or]:say,or,strict,kind:k==='act'?d.act:k,name});
+  // A number does as well as a hard name: the place in the row of cards, or the attack's place on the card.
+  const nth=b.closest('.benchPick')?NUM[[...b.parentNode.children].indexOf(b)]:'',card=nth&&nth+'號';
   if(d.act==='attach')add('act',['充能','我要充能']);else if(d.act==='cheer')add('act',['加油','我要加油']);else if(d.act==='bench')add('act',['換人','我要換人']);else if(d.act==='end')add('act',['結束回合','結束這回合'],true);else if(d.act==='back')add('act',['返回招式','返回']);
-  else if(d.move!==undefined)add('move',[bare(name)]);else if(d.swap!==undefined)add('swap',[bare(name)]);else if(d.promote!==undefined)add('promote',[bare(name)]);
-  else if(d.ability!==undefined)add('ability',['特性']);else if(d.ask!==undefined)add('ask',[bare(name)])
+  else if(d.move!==undefined)add('move',[bare(name)],false,NUM[d.move]&&'招式'+NUM[d.move]);else if(d.swap!==undefined)add('swap',[bare(name)],false,card);else if(d.promote!==undefined)add('promote',[bare(name)],false,card);
+  else if(d.ability!==undefined)add('ability',['特性']);else if(d.ask!==undefined)add('ask',[bare(name)],false,card)
  }return game?.solo?out.filter(o=>o.sel===game.want):out
 }
 /* How loud each kind of sound is, 0 to 1; the narrator's and the effects' steps are kept on this tablet. */
@@ -227,10 +230,10 @@ document.addEventListener('click',e=>{
 Talk.start({playing:()=>!!game,
  // The microphone is let go after a battle, and iPadOS can leave it deaf until the page is left: start afresh on the card page. Everything is saved.
  released:()=>{if(screen==='pick')location.reload()},
- ready:canSay,turn:()=>!!game&&actor()===side,options:sayable,talking:()=>talking()||!theirsDone(),
+ ready:canSay,turn:()=>!!game&&actor()===side,options:sayable,talking:()=>talking()||!theirsDone()||owed(),
  press(sel){const b=document.querySelector(sel);if(!b)return;spoken=true;try{b.click()}finally{spoken=false}},
  say(o,asked){if(o.kind==='cheer'&&!Clips.pick('say_cheer')){if(coaching||asked)window.Sfx?.play('energy-attach');return} // no recording yet: a sound, and the word on the screen
-  const [event,card,attack]=({act:[{充能:'say_energy',換人:'say_switch',結束回合:'say_end_turn',加油:'say_cheer'}[o.say[0]]||'none'],attach:['say_energy'],end:['say_end_turn'],ask:['say_card',o.say[0]],move:['say_attack','',o.say[0]],swap:['say_card',o.say[0]],promote:['say_card',o.say[0]],ability:['say_ability']})[o.kind]||['none'];
+  const [event,card,attack]=lineOf(o);
   coachSay(asked,o.kind==='ability'?'要用特性，請說：特性！':'請說：'+o.say[0]+'！',event,card,attack)},
  event(name){if(Clips.pick(name))coachSay(false,'',name)}});
 /* The spoken instructions. Off: they stay on the screen, and the narrator still calls Pokémon and attacks. Each tablet keeps its own setting.
@@ -318,6 +321,7 @@ function fit(){if(watching)return;const hud=$('battleHUD'),panel=hud.querySelect
 setInterval(()=>{if(pendingCopy&&mine&&theirs&&!lacking&&!CardArena.isBusy()){const c=pendingCopy;pendingCopy=null;accept(c)}score();if(!game)return;const up=s.players[side]?.active;if(up&&!watching&&game.warm!==up.id){game.warm=up.id;Clips.warm(up.name,up.moves.map(m=>m.name))}pump();settle();fit();
  if(!watching&&talker===side&&idle()&&!pending&&game.said!==game.n){if(talking())game.calm=0;else if((game.calm=(game.calm||0)+1)>3){game.said=game.n;Wire.send({t:'said',n:game.n,turn:Clips.left})}}
  if(!watching&&game.greet===game.n&&game.greeted!==game.n&&actor()===side&&idle()&&!pending&&!document.hidden){if(!talking()){game.greeted=game.n;if(s.players[side].active)tell('輪到 '+s.players[side].name+'！','turn_start');else tell('請將一張備戰寶可夢移到戰鬥區。','choose_next')}}
+ if(!owed()||talking()||!theirsDone()||game.greet===game.n&&game.greeted!==game.n)calmed=0;else if(++calmed>2)tellChoices();
  if(watching)return watchTick();
  if(game.solo)light();
  const off=!online();if(off&&wait.hidden){wait.innerHTML='<div><p class="big">'+zh('正在重新連線…','Reconnecting…')+'</p><p>'+zh('請把兩台平板都打開，靠近 Wi-Fi。','Keep both tablets awake and on Wi-Fi.')+'</p>'+(gaveUp?'<button class="main" data-d="retry">'+zh('再試一次','Try again')+'</button>':'')+'<button data-d="quit">'+zh('離開','Leave')+'</button></div>';wait.hidden=false;wait.dataset.off='1'}
@@ -359,12 +363,12 @@ Wire.on=async(kind,m)=>{
    separate line open for it, so nothing the watcher does, or does not do, can touch the battle. */
 let watchers=false;
 const tellWatchers=o=>{if(watchers&&!watching&&side===0)Watch.send(o)};
-function openWatch(){if(side===0&&!watching&&CBNet.code&&!(CBWatch.isHost&&CBWatch.code===CBNet.code))CBWatch.back(CBNet.code,true)}
+function openWatch(){if(side===0&&!watching&&CBNet.code&&!(CBWatch.isHost&&CBWatch.code===CBNet.code&&CBWatch.info()))CBWatch.back(CBNet.code,true)}
 function showWatchers(){if(watching||side!==0)return;openWatch();setTimeout(()=>{if(!watchers||!mine||!theirs)return;const st=game?.still||{n:0,s:null};Watch.send({t:'watch',v:Rules.V,decks:both(),rules:CardRules,game:game&&{meta:game.meta,n:st.n,s:st.s,acts:game.acts}})})}
 Watch.on=async(kind,m)=>{
  if(!watching){ // the tablet that is playing
   if(kind==='fresh'){watchers=true;showWatchers()}
-  else if(kind==='lost'){watchers=false;setTimeout(()=>{if(!watching&&side===0&&CBNet.live&&!CBWatch.live)CBWatch.back(CBNet.code,true)},3000)}
+  else if(kind==='lost'){watchers=false;setTimeout(()=>{if(!watching&&side===0&&CBNet.code&&(CBNet.live||game||screen==='room'||theirs)&&!CBWatch.live)CBWatch.back(CBNet.code,true)},3000)}
   else if(kind==='msg'&&m.t==='need'&&Array.isArray(m.keys))for(const k of m.keys.slice(0,TEAM*2)){let d=null;try{if(cuts.has(k))d=await toData(await (await fetch(cuts.get(k))).blob())}catch{}if(watchers)Watch.send({t:'cut',key:k,d})}
   else if(kind==='msg'&&m.t==='where')showWatchers();
   return
@@ -438,7 +442,10 @@ async function lesson(){
  const quiet=()=>until(()=>idle()&&!pending&&!game.queue.length&&!talking()&&!document.hidden);
  const show=async(step,event)=>{await quiet();coach.innerHTML='<small>🎓 '+step+' / 5</small><b>'+esc(LINES[event])+'</b>'+(Talk.state().tapping?'<small>👆 '+zh('現在聽不到，點亮亮的按鈕','Tap the glowing button')+'</small>':'');coach.hidden=false;coachSay(false,LINES[event],event);await new Promise(ok=>setTimeout(ok,coaching?150:1800));await quiet()};
  // The words to say come up by themselves; the step is over when the game has done it.
- const speak=async(sel,done)=>{const n=game.n;game.want='#battleHUD '+sel;const o=sayable()[0];if(o)Talk.press(o);await until(done||(()=>game.n>n),1);game.want='';light()};
+ const speak=async(sel,done)=>{const n=game.n;game.want='#battleHUD '+sel;const o=sayable()[0];if(o)Talk.press(o);let gone=0;
+  // The words never leave the screen before they are said, also after ✕.
+  const back=()=>{const v=Talk.state();if(v.ask||v.tapping||talking()||!canSay())gone=0;else if(++gone>6){gone=0;const x=sayable()[0];if(x)Talk.press(x)}};
+  await until(()=>{if((done||(()=>game.n>n))())return true;back();return false},1);game.want='';light()};
  try{
   await show(1,'lesson_energy');await speak('[data-act="attach"]');
   await show(2,'lesson_end');await speak('[data-act="end"]');
@@ -456,6 +463,33 @@ function endLesson(){lessonRun++;coach.hidden=true;Clips.stop();window.speechSyn
 function light(){const want=game.want&&wait.hidden?document.querySelector(game.want):null;for(const e of document.querySelectorAll('#battleHUD .lit'))if(e!==want)e.classList.remove('lit');want?.classList.add('lit')}
 coach.addEventListener('click',e=>{const d=e.target.closest('button')?.dataset.l;if(!d)return;e.stopPropagation();if(!endLesson()&&d==='more')lesson()});
 ACT.lesson=lesson;
+
+/* ---------- what the child can say now ----------
+   In place of the full card: only what is possible at this moment, each with its exact words. 🃏 shows the whole card for this turn. */
+let fullCard='';const turnKey=st=>game.id+':'+st.turn+':'+st.players[st.turn].turns;
+window.DuelFold=()=>game&&!game.solo&&!watching?'<button class="peek" data-menu="list">🎤 '+Zhuyin.html('你可以說')+'…</button>':'';
+window.DuelMenu=(st,powers,swapWhy,head)=>{
+ if(!game||game.solo||watching||fullCard===turnKey(st))return null;const p=st.players[st.turn],c=p.active,rows=[],later=[];
+ const row=(attr,icon,word,side='',or='')=>rows.push('<button class="sayRow" '+attr+'><i>'+icon+'</i><span><b>'+Zhuyin.html(word)+'</b>'+(or?'<small>或 '+Zhuyin.html(or)+'</small>':'')+'</span><strong>'+side+'</strong></button>');
+ if(!p.attached)row('data-act="attach"','⚡','充能','＋1');
+ if(Rules.house(st)&&!p.cheer&&!Rules.whyCheer(st))row('data-act="cheer"','📣','加油','＋'+Rules.CHEER);
+ c.moves.forEach((m,i)=>{const why=Rules.why(st,m);if(why)later.push(esc(m.name)+'：'+esc(why));else row('data-move="'+i+'"','⚔️',m.name,esc(m.rules?m.text:m.damage||''),NUM[i]?'招式'+NUM[i]:'')});
+ powers.forEach((u,i)=>{if(!u.why)row('data-ability="'+i+'"','✨','特性','<small>'+esc((u.c===c?'':u.c.name+'：')+u.a.name)+'</small>')});
+ if(!swapWhy)row('data-act="bench"','🔄','換人',c.retreat?'<small>用 '+c.retreat+' 能量</small>':'');
+ row('data-act="end"','✅','結束回合');
+ return '<section class="cardPanel sayMenu">'+head+'<div class="cpEnergy"><span>能量</span><span class="have">'+(c.energy.length?'★'.repeat(c.energy.length):'<small>還沒有</small>')+'</span>'+(c.status.length?'<span class="tag status">'+esc(c.status.join('・'))+'</span>':'')+(p.cheer==='on'?'<span class="tag">📣 ＋'+Rules.CHEER+'</span>':'')+'</div>'+gritNote(p)+
+  '<div class="sayHead"><b>🎤 '+Zhuyin.html('你可以說')+'：</b><button class="peek" data-menu="hear" aria-label="再聽一次">🔊</button><button class="peek" data-menu="full">🃏 看卡片</button></div><div class="sayRows">'+rows.join('')+'</div>'+(later.length?'<p class="cpNote later">'+later.join('<br>')+'</p>':'')+'</section>'
+};
+document.addEventListener('click',e=>{const k=e.target.closest('[data-menu]')?.dataset.menu;if(!k||!game)return;if(k==='hear')return tellChoices(true);fullCard=k==='full'?turnKey(s):'';render()});
+/* The words are read out once for each choice, before the microphone opens. One 請說, then only the words. */
+let calmed=0;
+const lineOf=o=>['ask','swap','promote'].includes(o.kind)&&Clips.pick('say_card',o.name)?['say_card',o.name]:({act:[{充能:'say_energy',換人:'say_switch',結束回合:'say_end_turn',加油:'say_cheer'}[o.say[0]]||'none'],attach:['say_energy'],end:['say_end_turn'],bench:['say_switch'],ask:['say_card',o.say[0]],move:['say_attack','',o.say[0]],swap:['say_card',o.say[0]],promote:['say_card',o.say[0]],ability:['say_ability']})[o.kind]||['none'];
+const choices=()=>sayable().filter(o=>o.kind!=='back'&&!document.querySelector(o.sel)?.matches('[aria-disabled=true]'));
+const choiceKey=()=>game.n+'|'+choices().map(o=>o.sel+o.say[0]).join();
+const owed=()=>coaching&&Levels.voice>0&&!!game&&!game.solo&&!watching&&!Talk.state().ask&&canSay()&&game.told!==choiceKey();
+function tellChoices(asked){const list=choices();game.told=choiceKey();if(!list.length)return;
+ const steps=list.map(o=>{const r=Clips.pick(...lineOf(o));return r?{clip:r}:o.kind==='cheer'?null:{say:o.say[0]+'。'}}).filter(Boolean);
+ if(!Clips.list(steps,readAloud))coachSay(asked,'你可以說：'+list.map(o=>o.say[0]).join('、')+'。')}
 
 /* ---------- the panel while the other player acts ---------- */
 window.DuelPanel=(st,ask)=>{

@@ -73,12 +73,13 @@ function html(s){
  if(view==='bench')return '<section class="cardPanel">'+head+'<p class="cpNote">換誰上場？'+(c.retreat?'換人會用掉 '+c.retreat+' 個能量。':'換人免費。')+'換完還可以攻擊。</p>'+bench(p,j=>'data-swap="'+j+'"')+buttons('<button data-act="back">'+zy('返回招式')+'</button>')+'</section>';
  const foe=s.players[1-s.turn].active,held=Effects.stuck(s,c),swapWhy=held||(p.retreated?'這回合換過了':!p.bench.length?'沒有備戰寶可夢':c.energy.length<c.retreat?'換人要 '+c.retreat+' 個能量':'');
  const canAttack=c.moves.some(m=>!Rules.why(s,m)),powers=foe?Abilities.usable(s):[];
+ const menu=window.DuelMenu?.(s,powers,swapWhy,head);if(menu)return menu;
  return '<section class="cardPanel" style="--type:'+(DOT[c.type]||DOT.無色)+'">'+head+
  '<p class="cpNote">'+(c.lesson?'<span class="tag practice">教學用的練習卡</span>':c.practice?'<span class="tag practice">練習數值</span> 這張卡還沒有核對過的資料':'<span class="tag printed">卡面數值</span>')+(c.prize>1?' <span class="tag big">擊倒算 '+c.prize+' 隻</span>':'')+statusTags(c)+'</p>'+(foe?.status?.length?'<p class="cpNote">對手 '+esc(foe.name)+statusTags(foe)+'</p>':'')+
  '<div class="cpEnergy"><span>能量</span><span class="have">'+(c.energy.length?dots(c.energy.length):'<small>還沒有</small>')+'</span><button class="'+(p.attached?'':'primary glow')+'" data-act="attach" '+(p.attached?'disabled':'')+'>'+(p.attached?'已充能':zy('充能')+' ＋1')+'</button></div>'+grit(p)+cheerRow(s,p)+
  (c.official?.abilities||[]).map(a=>{const i=powers.findIndex(u=>u.c===c&&u.a===a);return ability(a,powers[i],i)}).join('')+benchAbilities(powers,c)+'<div class="cpMoves">'+c.moves.map((m,i)=>moveRow(s,m,i)).join('')+'</div>'+
  '<div class="cpFoot"><span>'+weakness(c)+'</span><span>抵抗 '+(c.resist==='無'?'—':esc(c.resist)+' −'+c.resistN)+'</span><span>換人 '+(c.retreat?c.retreat+' 能量':'免費')+'</span>'+(marked(c)?'<span>'+OURS+'＝我們自己的翻譯，不是官方中文</span>':'')+'</div>'+
- buttons('<button data-act="bench" '+(swapWhy?'disabled':'')+'>'+(swapWhy||zy('換人'))+'</button>','<button data-act="end" class="'+(p.attached&&!canAttack?'primary glow':'')+'">'+zy('結束回合')+'</button>')+'</section>';
+ (window.DuelFold?.()||'')+buttons('<button data-act="bench" '+(swapWhy?'disabled':'')+'>'+(swapWhy||zy('換人'))+'</button>','<button data-act="end" class="'+(p.attached&&!canAttack?'primary glow':'')+'">'+zy('結束回合')+'</button>')+'</section>';
 }
 window.battlePanel=html;window.Asking=()=>ask;
 document.addEventListener('click',e=>{

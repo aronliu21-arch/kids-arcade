@@ -55,10 +55,14 @@ function plan(text){
  return out
 }
 const sound=(ctx,r)=>{if(!decoded.has(r.id)){if(decoded.size>30)decoded.delete(decoded.keys().next().value);decoded.set(r.id,load(r).then(b=>b.arrayBuffer()).then(b=>ctx.decodeAudioData(b)))}return decoded.get(r.id)};
-function clip(ctx,r,mine){return new Promise(async(ok,no)=>{try{
+
+function pause(b){const d=b.getChannelData(0),n=b.sampleRate*.02|0,e=[];let top=0;for(let i=0;i+n<=d.length&&i<n*70;i+=n){let x=0;for(let j=i;j<i+n;j++)x+=d[j]*d[j];e.push(Math.sqrt(x/n));top=Math.max(top,e.at(-1))}
+ let best=[0,0],from=-1;for(let i=25;i<e.length;i++){if(e[i]<top*.07){if(from<0)from=i;if(i-from+1>best[0])best=[i-from+1,i]}else from=-1}
+ return best[0]>=3&&best[1]<e.length-5?Math.max(0,best[1]*.02-.02):0}
+function clip(ctx,r,mine,rest){return new Promise(async(ok,no)=>{try{
  const b=await sound(ctx,r);if(run!==mine)return ok();
- const n=ctx.createBufferSource();const g=vol=ctx.createGain();g.gain.value=volume;n.buffer=b;n.connect(g).connect(ctx.destination);const end=()=>{clearTimeout(t);if(node===n)node=null;ok()},t=setTimeout(end,b.duration*1000+1500);n.onended=end;node=n;n.start();until=performance.now()+b.duration*1000;last.set(r.event,r.id);
- dispatchEvent(new CustomEvent('narrator',{detail:r.text||''}));dispatchEvent(new CustomEvent('narrator-line',{detail:r.event}))
+ const n=ctx.createBufferSource();const g=vol=ctx.createGain();g.gain.value=volume;n.buffer=b;n.connect(g).connect(ctx.destination);const skip=rest?pause(b):0,ms=(b.duration-skip)*1000,end=()=>{clearTimeout(t);if(node===n)node=null;ok()},t=setTimeout(end,ms+1500);n.onended=end;node=n;n.start(0,skip);until=performance.now()+ms;last.set(r.event,r.id);
+ dispatchEvent(new CustomEvent('narrator',{detail:rest?String(r.text||'').replace(/^請說，/,''):r.text||''}));dispatchEvent(new CustomEvent('narrator-line',{detail:r.event}))
 }catch(e){decoded.delete(r.id);no(e)}})}
 function stop(){run++;until=0;busy=false;try{node?.stop()}catch{}node=null;dispatchEvent(new CustomEvent('narrator',{detail:''}))}
 
@@ -70,7 +74,7 @@ function start(steps,tts,cut){
  const mine=run;busy=true;
  if(ctx)for(const x of steps)if(x.clip)sound(ctx,x.clip).catch(()=>{});
  (async()=>{await playing;if(!ctx)ctx=await window.GameAudio.wake(2500);for(const x of steps){if(run!==mine)return;
-  if(x.clip&&!ctx)await tts(x.clip.text||'');else if(x.clip)try{await(playing=clip(ctx,x.clip,mine))}catch{playing=null;if(run===mine)await tts(x.clip.text||'')}
+  if(x.clip&&!ctx)await tts(x.clip.text||'');else if(x.clip)try{await(playing=clip(ctx,x.clip,mine,x.rest))}catch{playing=null;if(run===mine)await tts(x.clip.text||'')}
   else{dispatchEvent(new CustomEvent('narrator',{detail:''}));await tts(x.say)}}
   await new Promise(ok=>setTimeout(ok,250));if(run===mine)stop()})();
  return true
@@ -81,6 +85,7 @@ function lead(card,attack){if(window.GameAudio?.context()?.state!=='running')ret
 const warm=(card,attacks)=>{const ctx=window.GameAudio?.context();if(load&&ctx)for(const a of attacks){const r=pick('attack',card,a);if(r)sound(ctx,r).catch(()=>decoded.delete(r.id))}};
 const me={get volume(){return volume},set volume(v){volume=v;if(vol)vol.gain.value=v},warm,use,pick,plan,stop,lead,left:false,others:null,brief:null,get on(){return busy},get count(){return rows.length},
  play:(text,tts)=>{me.left=false;if(!rows.length)return false;const all=plan(text),few=me.brief?.()&&all.some(x=>x.clip)?all.filter(x=>BRIEF.includes(x.clip?.event)):all;return !few.length&&!!all.length||start(few,tts)},
+ pause,list:(steps,tts)=>{me.left=false;let n=0;return start(steps.map(x=>x.clip&&n++?{...x,rest:true}:x),tts,true)},
  event:(name,card,attack,tts)=>{me.left=false;const r=rows.length&&pick(name,card,attack);return !!r&&start([{clip:r}],tts,true)}};
 return me
 })();

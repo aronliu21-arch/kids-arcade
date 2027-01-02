@@ -31,6 +31,12 @@
 - The lessons file is always checked for a newer copy, so an old saved copy cannot mix with a new version.
 - Tested: all 1,289 readings drawn pixel for pixel like the font's own; every question in Chromium; sample screens in WebKitGTK. The fault itself did not show in WebKitGTK, so the fix still needs a look on the real iPad.
 
+## 2027-01-01 · Card Duel v0.24 · Arcade menu v2.55 · Claude
+- On a child's turn the panel lists only what can be said at that moment, each with its exact words and 注音. The narrator reads the list out before the microphone opens. A button shows the whole card.
+- Nothing says a bare 請說 any more: the chip reads 我在聽, and the lesson brings its words back if they were closed.
+- Numbers work as well as names: 一號 to 五號 for a Pokémon to choose, 招式一 to 招式四 for an attack. Digits from the speech service count too.
+- Watching works when the second player joins late. The watching line closed for good after about 70 seconds without a battle.
+
 ## 2026-12-31 · Card Duel v0.23 · Arcade menu v2.51 · Claude
 - The two players are shown and called by their Chinese first names in Card Duel only.
 - Card Duel lets go of the microphone at once when the page is left for another app or tab, and listens again on return.
