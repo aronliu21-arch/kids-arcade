@@ -1,5 +1,11 @@
 # Change log (newest first; one entry per change, written by whichever AI made it)
 
+## 2027-01-02 · Dino Zhuyin Eggs v2.3 · Arcade menu v2.56 · Claude
+- Dino Zhuyin Eggs is on Milo's page (first in 練習變大師) with its own egg picture, and stays on the Tester page.
+- The first time it opens from Milo's page, stars, hatched eggs, lesson position, microphone choice and voice takes earned under Tester on that device move over (stars: the higher number; eggs: both). Once per device.
+- The menu's visible version text now matches its version number (it had stayed at v2.54).
+- Tested in Chromium at four sizes: tile, link, carry-over, second opening, fresh device; one full egg played as Milo. Not tested on a real iPad.
+
 ## 2027-01-01 · Dino Zhuyin Eggs v2.2 · Claude
 - iPad: in "Give the word its tone mark" the glowing correct card did not follow the finger after two misses, so the question could not be finished. Two likely causes, both removed: a drag stayed locked when iOS dropped the touch without an up/cancel event, and the glow animated `scale` on the same element that was being moved.
 - Every drag game: the window follows the finger while it is down, a new touch takes over a stale one, a lost capture recovers by itself, and the glow pulses on the content inside the card.

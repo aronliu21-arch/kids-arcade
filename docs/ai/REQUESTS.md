@@ -1,5 +1,6 @@
 # Request history (what the parent asked for, oldest first)
 - 2027-01-01 · Dino Zhuyin Eggs: iPad not recording when teaching the robot or parrot though the mic icon is on; asks for louder; "teach" voice very quiet (v2.1).
+- 2027-01-02 · Dino Zhuyin Eggs: add the game to Milo's profile (v2.3).
 - 2027-01-01 · Dino Zhuyin Eggs: cannot select the correct answer, with an iPad screen recording (v2.2).
 - 2026-12-26 · Spell Battle, TV Party: the camera picture is very low resolution on the TV (v5.35, v4.18).
 - 2026-12-26 · Dino Zhuyin Eggs: build out all the zhuyin and tones, more variety in learning and games, short stories using learned zhuyin, cute animations (v2.0).

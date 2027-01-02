@@ -266,7 +266,8 @@ Add a dated line under the right game when the user decides something. Do not fi
 - 2026-12-24 (Nora, handwritten): pets share one big room (replaces one room each); animals hide in bushes that do not move.
 - 2026-12-24: Repair missing English narration; keep voice available without depending on the device.
 
-## Dino Zhuyin Eggs (`games/lab/dino-zhuyin/`, Tester)
+## Dino Zhuyin Eggs (`games/lab/dino-zhuyin/`, Milo and Tester)
+- 2027-01-02: Parent asked to add it to Milo's profile.
 - 2026-12-26: Teach all of zhuyin, then the tones. Vary the learning and games so it does not feel repetitive. Add short stories using the zhuyin already learned. Cute animations.
 - 2026-12-26: Milo plays alone, so every lesson, game and story must work without reading or an adult.
 - 2026-12-26: Parent reported 去孵蛋 takes about ten seconds to react. Explicit navigation must respond immediately, not block on speech completion.

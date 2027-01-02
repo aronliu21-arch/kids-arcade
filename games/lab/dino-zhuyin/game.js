@@ -10,6 +10,9 @@ const Q = new URLSearchParams(location.search);
 let KID = "milo"; try { KID = (Q.get("kid") || sessionStorage.getItem("ka-kid") || "milo").toLowerCase(); } catch (e) {}
 const KEY = "dino-zhuyin-v1-" + KID;
 const db = KAKit.store(KEY, {stars: 0, done: {}, step: {}, miss: {}});
+// The game lived on the Tester page until 2027-01-02. Once per device, Milo's own page takes over what was earned there.
+if (KID === "milo" && !db.moved) { try { const o = JSON.parse(localStorage.getItem("dino-zhuyin-v1-tester") || "null"); if (o) { db.stars = Math.max(db.stars, o.stars || 0); for (const f of ["done", "step", "miss"]) db[f] = Object.assign({}, o[f], db[f]); if (!db.mic && o.mic) db.mic = o.mic; }
+  db.moved = 1; db.save(); VO.run("readwrite", s => { const q = s.index("who").openCursor("tester"); q.onsuccess = () => { const c = q.result; if (c) { c.update(Object.assign(c.value, {who: "milo"})); c.continue(); } }; return q; }).catch(() => {}); } catch (e) {} }
 
 /* ---------- text ---------- */
 const TONES = "ˊˇˋ˙";
