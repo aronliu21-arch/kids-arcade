@@ -192,7 +192,7 @@ function chestWin(){var L=F.finds(),i=(C.code[0]*16+C.code[1]*4+C.code[2]+(F.min
 F.on("q_cave",function(o){var a=o.a,n=o.n|0;
  if(a==="in"){if(!C.in&&Array.isArray(o.c)&&o.c.length===3&&o.c.every(function(c){return !!COL[c]})){enter(o.c,o.s===1)}return}
  if(!C.in)return;if(a==="step"||a==="bad"){if(C.gate===0&&PADS[n])stepped(n,a==="step")}else if(a==="jump"){C.jf=C.t;count()}else if(a==="n")lit(n);else if(a==="g3"){if(C.gate<3)gateUp(3)}else if(a==="chest")openChest();else if(a==="out"){leave(false);F.say("出去了","Back to the forest!")}});
-function outside(dt){if(C.back>0)C.back-=dt;else if(Math.hypot(F.me().x,F.me().z)>40)home();var me=F.me(),m=F.mate(),a=[0,1].map(function(k){return dist(me.x,me.z,ST[k][0],ST[k][1])<.95}),b=[0,1].map(function(k){return !!m&&dist(m.x,m.z,ST[k][0],ST[k][1])<1.05}),near=dist(me.x,me.z,MX,MZ)<7;
+function outside(dt){/* of three players, the one on a stone is the one who counts */F.want(function(m){return ST.some(function(s){return dist(m.x,m.z,s[0],s[1])<1.05})});if(C.back>0)C.back-=dt;else if(Math.hypot(F.me().x,F.me().z)>40)home();var me=F.me(),m=F.mate(),a=[0,1].map(function(k){return dist(me.x,me.z,ST[k][0],ST[k][1])<.95}),b=[0,1].map(function(k){return !!m&&dist(m.x,m.z,ST[k][0],ST[k][1])<1.05}),near=dist(me.x,me.z,MX,MZ)<7;
  stone.forEach(function(s,k){var on=a[k]||b[k];s.m.position.y=on?.03:.07;s.m.material.emissiveIntensity+=((on?.95:.15)-s.m.material.emissiveIntensity)*Math.min(1,dt*6);s.s.visible=near&&!on;s.s.position.y=.9+Math.sin(performance.now()/300+k)*.08});
  if(C.off>0&&C.off-dt>0)C.off-=dt;else if(!a[0]&&!a[1])C.off=0; /* step off the stones before the door opens again */
  var both=(a[0]&&b[1]||a[1]&&b[0])&&!C.off&&!me.busy;
@@ -233,6 +233,7 @@ F.onHint("q_wait",function(){F.say("等朋友","Call your friend over!")});
 F.onHint("q_quit",function(){F.send({k:"q_hend"});hunt0()});
 F.onHint("q_out",function(){leave(true)});
 F.onHint("q_chest",function(){F.send({k:"q_cave",a:"chest"});openChest()});
+F.keep(function(){return !!H||C.in});
 F.step(function(dt,now){if(H){if(H.dig)digStep(dt);if(H&&!H.over){if(H.map&&!fold)drawMap(now);marks.forEach(function(q){if(q.g.visible)q.g.scale.setScalar(1+Math.sin(now*4+q.i)*.08)});if(H.show&&Math.random()<dt*14){var s=SP[H.t];F.puff("#ffd34d",s[2]+rnd(-.4,.4),rnd(.1,2.4),s[3]+rnd(-.4,.4),0,1.4,0,.09,1.2,0)}}}
  if(C.in)inside(dt,now);else outside(dt)});
 F.onLeave(function(){if(H&&!H.over)hunt0();if(C.in){leave(false)}});

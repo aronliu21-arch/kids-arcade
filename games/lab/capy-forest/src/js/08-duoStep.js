@@ -3,15 +3,24 @@ function duoStep(dt,now){
  if(hs)hsStep(dt);
  seeA+=(seeT-seeA)*Math.min(1,dt*3.2);plank.rotation.z=seeA;
  if(wob>0){wob-=dt;body.rotation.z=wob>0?Math.sin(wob*34)*.2:0}
- if(NET.live&&st.started){sendT-=dt;if(sendT<=0){sendT=NET.relay?.25:.075;NET.send({t:"s",p:packPose(),f:{c:mem.color,h:wearing(),o:orange.visible?1:0,w:KID,b:bushed?1:0,y:busy()||st.act?1:0,q:seat,r:riding?1:0,a:st.act&&st.act.id.indexOf("z_")===0?st.act.id:0,t:Math.round(st.t*100)/100}})}}
- if(!mate||!mate.to)return;var p=mate.p,q=mate.to,k=Math.min(1,dt*(NET.relay?5:13)),i;if(Math.hypot(p[0]-q[0],p[2]-q[2])>5)mate.p=p=q.slice();
- for(i=0;i<25;i++)p[i]+=(i===3?Math.atan2(Math.sin(q[3]-p[3]),Math.cos(q[3]-p[3])):q[i]-p[i])*k;
- mate.x=p[0];mate.y=p[1];mate.z=p[2];mate.h=p[3];
- if(carrying){mate.x=st.x-Math.sin(st.h)*.12;mate.z=st.z-Math.cos(st.h)*.12;mate.y=st.y+jy+1.2+(jn===2?0:body.position.y);mate.h=st.h}
- else if(mate.seat){var e=seePos(mate.seat);mate.x=e[0];mate.y=e[1]-.12;mate.z=e[2]}
- lockSeat();showPose(mate,p);mate.g.position.set(mate.x,mate.y,mate.z);mate.g.rotation.y=mate.h;mate.tag.position.y=2.15+(mate.orange.visible?.3:0);mate.tag.visible=!hs;
- mate.g.visible=!mate.bush;mateBush.visible=mate.bush;if(mate.bush)mateBush.position.set(mate.x,mate.y,mate.z)}
-function mateGone(){if(duoReady){duoReady=false;try{CapyDuo.left()}catch(e){}}if(riding){riding=false;st.y=0;reset()}carrying=false;if(st.act&&st.act.id.indexOf("d_")===0)stop();if(hs){hs=null;$("hsover").classList.add("hide");$("hsbar").classList.add("hide");myBush.visible=false}if(mate){mate.g.visible=false;mateBush.visible=false;mate.named=0;mate=null}hintKey=null;coopBtn()}
+ poseOut(dt);pickMate();
+ mates.forEach(function(m){if(!m.to)return;var p=m.p,q=m.to,k=Math.min(1,dt*(m.lag>.16?5:13)),i;if(Math.hypot(p[0]-q[0],p[2]-q[2])>5)m.p=p=q.slice();
+  for(i=0;i<25;i++)p[i]+=(i===3?Math.atan2(Math.sin(q[3]-p[3]),Math.cos(q[3]-p[3])):q[i]-p[i])*k;
+  m.x=p[0];m.y=p[1];m.z=p[2];m.h=p[3];
+  if(m===mate&&carrying){m.x=st.x-Math.sin(st.h)*.12;m.z=st.z-Math.cos(st.h)*.12;m.y=st.y+jy+1.2+(jn===2?0:body.position.y);m.h=st.h}
+  else if(m.seat){var e=seePos(m.seat);m.x=e[0];m.y=e[1]-.12;m.z=e[2]}});
+ lockSeat();
+ mates.forEach(function(m){if(!m.to)return;showPose(m,m.p);m.g.position.set(m.x,m.y,m.z);m.g.rotation.y=m.h;m.tag.position.y=2.15+(m.orange.visible?.3:0);m.tag.visible=!hs;
+  m.g.visible=!m.bush;m.bm.visible=m.bush;if(m.bush)m.bm.position.set(m.x,m.y,m.z)})}
+/* my pose for everybody; also now and then during a mini-game, so a third player sees that I am busy. e = with whom + 1 */
+function poseOut(dt){if(!NET.live||!st.started)return;sendT-=dt;if(sendT>0)return;sendT=playing()?.5:NET.relay?.25:.075;
+ NET.send({t:"s",p:packPose(),f:{c:mem.color,h:wearing(),o:orange.visible?1:0,w:KID,b:myBush.visible?1:0,y:busy()||st.act||playing()?1:0,e:hs?0:playing()&&duoReady?duoWith+1:tied()?mate.n+1:0,q:seat,r:riding?1:0,a:st.act&&st.act.id.indexOf("z_")===0?st.act.id:0,t:Math.round(st.t*100)/100,v:st.act&&st.act.two|0}})}
+/* one player left (n), or everybody (no n) */
+function mateGone(n){if(n===undefined){mates.slice().forEach(function(m){mateGone(m.n)});return}var m=byN(n);if(!m)return;
+ if(duoReady&&duoWith===n){duoReady=false;duoWith=-1;try{CapyDuo.left()}catch(e){}}
+ if(hs){var i=hs.left.indexOf(n);if(i>=0)hs.left.splice(i,1);if(hs.me==="seek"?!hs.left.length:m===mate){hs=null;$("hsover").classList.add("hide");$("hsbar").classList.add("hide");myBush.visible=false}}
+ if(m===mate){if(riding){riding=false;st.y=0;reset()}carrying=false;if(st.act&&st.act.id.indexOf("d_")===0)stop();if(mates.length>1)plugLeave.forEach(function(f){safe(f)})}
+ if(fol===m)fol=null;m.g.visible=m.bm.visible=false;m.to=null;m.bush=false;m.named=0;mates.splice(mates.indexOf(m),1);if(m===mate)mate=mates[0]||null;hintKey=null;coopBtn()}
 
 /* ---------- jump: tap again in the air for a flip ---------- */
 var jy=0,jv=0,jn=0;
@@ -28,59 +37,65 @@ var typed="";
 function coopBtn(){$("bCoop").classList.toggle("live",!!mate)}
 function panel(h){$("cbox").innerHTML=h+"<button class='cx'>"+(NET.live||NET.code&&h.indexOf("digits")>0?"✕":"OK 好")+"</button>";$("cpanel").classList.remove("hide");$("cbox").querySelector(".cx").onclick=function(){$("cpanel").classList.add("hide");if(!mate&&!NET.live)NET.leave()}}
 function digits(v){return "<div class='digits'>"+[0,1,2,3].map(function(i){return "<b>"+(v[i]||"")+"</b>"}).join("")+"</div>"}
-function coopMenu(){if(NET.live){panel("<h2>"+zy("一起玩")+"<small>Playing together · "+NET.code+"</small></h2><button class='cb' id='cleave'>"+zy("離開")+"<small>Stop playing together</small></button>");$("cleave").onclick=function(){NET.leave();mateGone();$("cpanel").classList.add("hide");say("再見","Bye bye!")};return}
- panel("<h2>"+zy("一起玩")+"<small>Two tablets, one forest. Both need internet.</small></h2><button class='cb' id='chost'>"+zy("開房間")+"<small>Make a room, get a number</small></button><button class='cb b2' id='cjoin'>"+zy("加入")+"<small>Join: type the number</small></button>");
+function coopMenu(){if(NET.live){panel("<h2>"+zy("一起玩")+"<small>"+(mates.length>1?"Three friends are playing":"One more friend can join with this number")+"</small></h2>"+(mates.length>1?"":digits(NET.code))+"<button class='cb' id='cleave'>"+zy("離開")+"<small>Stop playing together</small></button>");$("cleave").onclick=function(){NET.leave();mateGone();$("cpanel").classList.add("hide");say("再見","Bye bye!")};return}
+ panel("<h2>"+zy("一起玩")+"<small>Up to three players. Everyone needs internet.</small></h2><button class='cb' id='chost'>"+zy("開房間")+"<small>Make a room, get a number</small></button><button class='cb b2' id='cjoin'>"+zy("加入")+"<small>Join: type the number</small></button>");
  $("chost").onclick=function(){roomUp=false;tryN=1;panel("<h2>"+zy("等一下")+"<small>Opening the room…</small></h2>");NET.host()};$("cjoin").onclick=function(){typed="";pad()}}
-function pad(msg){panel("<h2>"+zy("號碼")+"<small>"+(msg||"Type the 4 numbers from the other tablet")+"</small></h2>"+digits(typed)+"<div class='keys'>"+[1,2,3,4,5,6,7,8,9,"⌫",0].map(function(k){return "<button data-k='"+k+"'>"+k+"</button>"}).join("")+"</div>");
+function pad(msg){panel("<h2>"+zy("號碼")+"<small>"+(msg||"Type the 4 numbers from the other screen")+"</small></h2>"+digits(typed)+"<div class='keys'>"+[1,2,3,4,5,6,7,8,9,"⌫",0].map(function(k){return "<button data-k='"+k+"'>"+k+"</button>"}).join("")+"</div>");
  [].forEach.call($("cbox").querySelectorAll("[data-k]"),function(b){b.onclick=function(){var k=b.dataset.k;if(k==="⌫")typed=typed.slice(0,-1);else if(typed.length<4)typed+=k;if(typed.length===4){var c=typed;typed="";NET.join(c)}else pad()}})}
 var roomUp=false,tryN=1,linkT;
 function trouble(step,why,again){panel("<h2>"+zy("沒有連上")+"<small>"+(step?"Step "+step+" of 3. ":"")+why+"</small></h2>"+(again?"<button class='cb' id='cagain'>"+zy("再試一次")+"<small>Try again</small></button>":""));if(again)$("cagain").onclick=again}
 /* which meeting services answered: a grown-up can read this line out or photograph it */
 function svc(s){return "<p class='svc' id='csvc'>"+(s||(NET.info?NET.info():""))+"</p>"}
 setInterval(function(){var e=$("csvc");if(e&&NET.info&&NET.info())e.textContent=NET.info()},700);
-NET.on=function(k,d){clearTimeout(linkT);
- if(k==="room"){roomUp=true;panel("<h2>"+zy("房間號碼")+"<small>Type this on the other tablet</small></h2>"+digits(d)+"<p class='wait'>"+zy("等朋友來")+"<small>Waiting for your friend…</small></p>"+svc())}
+NET.on=function(k,d,f){clearTimeout(linkT);
+ if(k==="room"){roomUp=true;panel("<h2>"+zy("房間號碼")+"<small>Type this on the other tablet or phone</small></h2>"+digits(d)+"<p class='wait'>"+zy("等朋友來")+"<small>Waiting for your friend…</small></p>"+svc())}
  else if(k==="waiting"||k==="linking")panel("<h2>"+zy("連線")+"<small>"+(k==="linking"?"Step 3 of 3. Found your friend! Joining…":tryN>1?"Step 1 of 3. Trying again ("+tryN+" of 3)…":"Step 2 of 3. Looking for the room…")+"</small></h2>"+svc());
  else if(k==="step"){tryN=d.n;if(!(NET.isHost&&roomUp))panel("<h2>"+zy("連線")+"<small>Step 1 of 3. Trying again ("+d.n+" of 3)…</small></h2>"+svc())}
  else if(k==="live"){sendT=0;tryN=1;linkT=setTimeout(function(){if(NET.live&&!mate)trouble(3,"The other tablet was found but is not answering. Keep the game open and awake on both tablets.")},15000);$("cpanel").classList.add("hide");if(!st.started)$("go").click()}
- else if(k==="msg")duoMsg(d);
- else if(k==="noroom")pad("Step 2 of 3. No room with that number. Is it still on the other tablet’s screen?");
+ else if(k==="msg")duoMsg(d,f);
+ else if(k==="gone"){var m=byN(d.n),w=m&&m.who;mateGone(d.n);if(m)say("朋友離開了",w==="friend"?"One friend went home.":NAMES[w][0]+" went home.")}
+ else if(k==="noroom")pad("Step 2 of 3. No room with that number. Is the number right? Three can play at most.");
  else if(k==="net"){tryN=1;var h=NET.isHost,c=NET.code;trouble(d&&d.step||1,d&&d.step?"The tablets found each other but could not link. Try the same Wi-Fi on both.":d&&d.off?"This tablet is offline. Turn on Wi-Fi first.":"None of the free meeting services answered on this tablet. Something here may block them: Screen Time limits, a VPN or this Wi-Fi."+svc(d&&d.why),function(){if(h){roomUp=false;NET.host()}else NET.join(c)})}
  else if(k==="retry"){if(mate){mateGone();say("連線","Connecting again…")}}
  else if(k==="lost"){mateGone();say("朋友離開了",d&&d.bye?"Your friend went home.":"Your friend is not connected.")}};
 $("hszh").innerHTML=zy("數到十五");$("bCoop2").innerHTML=zy("一起玩")+"<small>Together</small>";$("bCoop").innerHTML="<i class='em'>👫</i><span>"+zy("一起玩")+"<small>Together</small></span>";$("bCoop2").onclick=coopMenu;
 
 /* ---------- the new places on two tablets ---------- */
-/* where the second player sits or stands when both use one toy: [sideways, forward] */
+/* where the second player sits or stands when two use one toy: [sideways, forward]. The third one has a place in TRE, or rides on top of the first. */
+var TRE={z_hop:[0,0],z_fish:[-1.5,0],z_man:[-2.2,1.4],z_fire:[-1.7,.3],z_jump:[-1.05,0],z_shake:[-2.4,2.2],z_kite:[-1.9,.3],z_ham:[-1.7,0],z_tea:[0,0]};
 var TWO={z_boat:[0,-1.75],z_hop:[0,0],z_fish:[1.5,0],z_sled:[0,-1.7],z_man:[2.2,1.4],z_skate:[0,0],z_fire:[1.7,.3],z_jump:[1.05,0],z_swing:[2.1,0],z_shake:[2.4,2.2],z_kite:[1.9,.3]};
 var ox=0,oy=0,oz=0,quiet=false,MF=null,balls2=[];
 /* my shown place = where the toy is + the second seat */
-function seatTwo(id){ox=oy=oz=0;if(!st.act||!st.act.two)return;var q=TWO[id];if(id==="z_skate"){ox=2*(RINK[0]-st.x);oz=2*(RINK[1]-st.z);return}
+function seatTwo(id){ox=oy=oz=0;if(!st.act||!st.act.two)return;var q=st.act.two===2?TRE[id]:TWO[id];if(!q){oy=st.act.two===2?1.15*ease2(st.t/.8):0;return}if(id==="z_skate"){ox=2*(RINK[0]-st.x);oz=2*(RINK[1]-st.z);return}
  var u=ease2(st.t/.8),s=Math.sin(st.h),c=Math.cos(st.h);if(id==="z_kite"||id==="z_swing"||id==="z_jump"){s=id==="z_kite"?0:0;c=id==="z_kite"?-1:1}ox=(c*q[0]+s*q[1])*u;oz=(-s*q[0]+c*q[1])*u;
  if(id==="z_sled")oy=landY(st.x+ox,st.z+oz)-landY(st.x,st.z);
  if(id==="z_man"||id==="z_shake"){var T=id==="z_man"?[-1.2,-22.4]:OTREE;st.h=Math.atan2(T[0]-st.x-ox,T[1]-st.z-oz)}}
 /* on one boat, sled, swing or jelly the friend is drawn exactly in the other seat, whatever the internet delay */
-function lockSeat(){var id=st.act&&st.act.id;if(!id||mate.toy!==id||!/boat|sled|swing|jump/.test(id))return;if(st.act.two){mate.x=st.x;mate.y=st.y;mate.z=st.z;mate.h=st.h;return}
- var k=[ox,oy,oz];st.act.two=1;seatTwo(id);st.act.two=0;mate.x=st.x+ox;mate.y=st.y+oy;mate.z=st.z+oz;mate.h=st.h;ox=k[0];oy=k[1];oz=k[2]}
-/* start a toy; a friend who stands close joins in */
-function funStart(id){stop();begin(funOf(id));if(!ALONE[id]&&mate&&!mate.busy&&gap()<4.5)NET.send({t:"fun",id:id})}
+function lockSeat(){var id=st.act&&st.act.id;if(!id||!/boat|sled|swing|jump/.test(id))return;var my=st.act.two|0,used=[my],k=[ox,oy,oz];
+ mates.forEach(function(m){if(m.toy!==id)return;var s=m.two;if(used.indexOf(s)>=0)s=[0,1,2].filter(function(i){return used.indexOf(i)<0})[0];used.push(s);st.act.two=s;seatTwo(id);m.x=st.x+ox;m.y=st.y+oy;m.z=st.z+oz;m.h=st.h});
+ st.act.two=my;ox=k[0];oy=k[1];oz=k[2]}
+/* start a toy; friends who stand close join in. On a toy that is in use I take the free place. */
+function funStart(id){stop();begin(funOf(id));if(ALONE[id]||!TWO[id])return;var u=mates.filter(function(m){return m.toy===id}).map(function(m){return m.two});
+ if(u.length){st.act.two=[0,1,2].filter(function(i){return u.indexOf(i)<0})[0];return}
+ mates.filter(function(m){return !m.busy&&gap(m)<4.5}).sort(function(a,b){return gap(a)-gap(b)}).forEach(function(m,i){toMate({t:"fun",id:id,s:i+1},m)})}
+function toyBy(id){return mates.some(function(m){return m.toy===id})}
 /* the other player uses a toy without me: move that toy here too, silently */
 function asMate(fn){var k=[st,body,head,legs,eyes];st=MF.st;body=MF.b;head=MF.h;legs=MF.l;eyes=MF.e;quiet=true;try{fn()}finally{quiet=false;st=k[0];body=k[1];head=k[2];legs=k[3];eyes=k[4]}}
-function mateFun(dt,now){var id=mate&&mate.toy&&!(st.act&&st.act.id===mate.toy)?mate.toy:null;
+function mateFun(dt,now){var L0=mates.filter(function(m){return m.toy&&!(st.act&&st.act.id===m.toy)}).sort(function(a,b){return a.two-b.two||a.n-b.n}),mate=L0[0]||null,id=mate?mate.toy:null;
  if(!MF&&id){var L=function(){return new THREE.Group()};MF={b:L(),h:L(),l:[L(),L(),L(),L()],e:[],id:null,st:{act:null}}}
  if(!MF)return;
  if(MF.id!==id){if(MF.id&&!(st.act&&st.act.id===MF.id))asMate(function(){funEnd(MF.id)});MF.id=id;if(id){MF.st={x:mate.x,y:0,z:mate.z,h:mate.h,t:0,act:{id:id,a:funOf(id)}};asMate(function(){funBegin(id)})}}
  if(id){MF.st.t+=dt;if(Math.abs(MF.st.t-mate.toyT)>.5)MF.st.t=mate.toyT;mate.toyT+=dt;asMate(function(){funPose(id,MF.st.t,dt,now)})}}
 /* snowballs: whoever is hit decides, so walking away dodges them */
 function throwBall(x,y,z,tx,tz,mine){var d=Math.hypot(tx-x,tz-z),T=Math.max(.45,d/11),m=M("s","#ffffff",scene,x,y,z,.17);balls2.push({m:m,t:0,T:T,a:[x,y,z],b:[tx,.9+landY(tx,tz),tz],mine:mine})}
-function snowThrow(){if(!mate||st.act)return;st.go=null;aim(mate.x,mate.z);throwBall(st.x,st.y+1.2,st.z,mate.x,mate.z,true);slide(500,900,.2,.03);legs[0].rotation.x=-1.6;NET.send({t:"snow",x:Math.round(mate.x*100)/100,z:Math.round(mate.z*100)/100})}
+function snowThrow(){if(!mate||st.act)return;st.go=null;aim(mate.x,mate.z);throwBall(st.x,st.y+1.2,st.z,mate.x,mate.z,true);slide(500,900,.2,.03);legs[0].rotation.x=-1.6;NET.send({t:"snow",n:mate.n,x:Math.round(mate.x*100)/100,z:Math.round(mate.z*100)/100})}
 function ballStep(dt){for(var i=balls2.length-1;i>=0;i--){var b=balls2[i],u;b.t+=dt;u=Math.min(1,b.t/b.T);b.m.position.set(mix(b.a[0],b.b[0],u),mix(b.a[1],b.b[1],u)+Math.sin(u*3.14)*1.1,mix(b.a[2],b.b[2],u));
  if(u>=1){scene.remove(b.m);balls2.splice(i,1);for(var n=0;n<9;n++)puff("#ffffff",b.b[0],b.b[1],b.b[2],rnd(-1.6,1.6),rnd(.4,1.8),rnd(-1.6,1.6),.09,.6,5);note(240,.12,.06);if(!b.mine){if(Math.hypot(st.x-b.b[0],st.z-b.b[2])<1){wob=.7;say("雪球打到你","Snowball! Throw one back!")}else say("躲開了","You dodged it!")}}}}
 /* the other player lit a lantern, rang a stone, found a ghost or a treasure */
-function worldMsg(m){var i=m.i|0;if(m.t==="here"){mateHere();return true}if(m.t==="pals"){palGet(m.p);return true}
+function worldMsg(m,src){var i=m.i|0;if(m.t==="here"){mateHere(src);return true}if(m.t==="pals"){palGet(m.p);return true}
  if(m.t==="x"){if(m.o&&typeof m.o==="object"&&plugMsg[m.o.k])safe(plugMsg[m.o.k],m.o);return true}if(m.t==="mat"){matTake(i,true);return true}
- if(m.t==="fun"){var f=funOf(m.id);if(f&&!busy()&&!st.act&&gap()<7&&!playing()){stop();begin(f);st.act.two=1}return true}
- if(m.t==="snow"){if(typeof m.x==="number"&&typeof m.z==="number"&&Math.abs(m.x)<40&&Math.abs(m.z)<40)throwBall(mate.x,mate.y+1.2,mate.z,m.x,m.z,false);return true}
+ if(m.t==="fun"){var f=funOf(m.id);if(f&&!busy()&&!st.act&&gap(src)<7&&!playing()){stop();begin(f);st.act.two=m.s===2?2:1}return true}
+ if(m.t==="snow"){if(typeof m.x==="number"&&typeof m.z==="number"&&Math.abs(m.x)<40&&Math.abs(m.z)<40)throwBall(src.x,src.y+1.2,src.z,m.x,m.z,m.n!==undefined&&m.n!==(NET.me|0));return true}
  if(m.t==="lamp"){if(lampM[i])lampOn(i);return true}if(m.t==="tone"){if(stones[i])ring(i);return true}
  if(m.t==="boo"){if(ghosts[i]&&!ghosts[i].found)boo(i);return true}if(m.t==="find"){if(finds[i]&&finds[i].g.visible)take(i,true);return true}
  return false}
@@ -104,7 +119,7 @@ function funEnd(id){var f=funOf(id);if(HOMEFUN[id]){st.x=f[8];st.z=f[9];homeEnd(
 function funPose(id,t,dt,now){var k,u,a,w=Math.sin(t*9);if(HOMEFUN[id]){homePose(id,t,dt,now);return}
  if(id==="z_boat"){u=ease2((t-.8)/9.2);a=3.1416+u*6.2832;var bx=22+Math.cos(a)*3.8,bz=2+Math.sin(a)*3.8,on=ease2(t/.8)*(1-ease2((t-10.2)/.8));boat.position.set(bx,.1+Math.sin(now*2)*.04,bz);boat.rotation.y=Math.atan2(-Math.sin(a),Math.cos(a));boat.rotation.z=Math.sin(now*1.7)*.05;
   st.x=mix(16.2,bx,on);st.z=mix(2,bz,on);st.y=on*.32+Math.sin(on*3.14)*.5;if(on>.9)st.h=boat.rotation.y;body.position.y=-.2*on;legs.forEach(function(l,i){l.rotation.x=(i<2?-1.2:1.2)*on});if(on>.9&&Math.random()<dt*8)puff("#e8fbff",bx-Math.sin(st.h)*1.3,.15,bz-Math.cos(st.h)*1.3,rnd(-.4,.4),rnd(.2,.6),rnd(-.4,.4),.07,.8,1.5)}
- if(id==="z_hop"){if(st.act.two)t=Math.max(0,t-.62);var P=[[20.4,8.2]].concat(PADS,[[24.6,8.8]]),s=Math.min(4.999,t*.9);k=Math.floor(s);u=s-k;var j=ease2((u-.25)/.75);st.x=mix(P[k][0],P[k+1][0],j);st.z=mix(P[k][1],P[k+1][1],j);st.y=.14+Math.sin(j*3.1416)*1;st.h=Math.atan2(P[k+1][0]-P[k][0],P[k+1][1]-P[k][1]);body.scale.y=u<.25?.86:1;legs.forEach(function(l,i){l.rotation.x=(i<2?-1:1)*Math.sin(j*3.14)*.9});if(st.act.k!==k){st.act.k=k;note([523,587,659,784,880][k],.25,.06);for(a=0;a<7;a++)puff("#c9f5ff",st.x,.2,st.z,rnd(-1,1),rnd(.8,1.8),rnd(-1,1),.05,.6,5)}}
+ if(id==="z_hop"){if(st.act.two)t=Math.max(0,t-.62*st.act.two);var P=[[20.4,8.2]].concat(PADS,[[24.6,8.8]]),s=Math.min(4.999,t*.9);k=Math.floor(s);u=s-k;var j=ease2((u-.25)/.75);st.x=mix(P[k][0],P[k+1][0],j);st.z=mix(P[k][1],P[k+1][1],j);st.y=.14+Math.sin(j*3.1416)*1;st.h=Math.atan2(P[k+1][0]-P[k][0],P[k+1][1]-P[k][1]);body.scale.y=u<.25?.86:1;legs.forEach(function(l,i){l.rotation.x=(i<2?-1:1)*Math.sin(j*3.14)*.9});if(st.act.k!==k){st.act.k=k;note([523,587,659,784,880][k],.25,.06);for(a=0;a<7;a++)puff("#c9f5ff",st.x,.2,st.z,rnd(-1,1),rnd(.8,1.8),rnd(-1,1),.05,.6,5)}}
  if(id==="z_fish"){head.rotation.x=.35;legs[0].rotation.x=-Math.abs(w)*.9;if(Math.random()<dt*9)puff("#ffcf7a",st.x+.4,.9,st.z+.9,rnd(0,.7),rnd(.8,1.6),rnd(.9,1.8),.05,1.1,4);fish.forEach(function(g,i){var q=((t*.8+i*.27)%1),c=[20.2+i*.75,-1.1+((i*7)%3)*.4];g.position.set(c[0]+q*1.1-.5,-.2+Math.sin(q*3.1416)*1.25,c[1]);g.rotation.set(0,1.57,0);g.rotation.order="YXZ";g.rotation.x=(q-.5)*2.2;if(q<.06&&Math.random()<.4){puff("#e8fbff",g.position.x,.2,c[1],rnd(-.6,.6),rnd(.8,1.6),rnd(-.6,.6),.06,.6,4)}})}
  if(id==="z_sled"){var fx=5.2,fz=-17.6,tx=HILL[0],tz=HILL[1]+.2;if(t<2.4){u=ease2(t/2.4);st.x=mix(fx,tx,u);st.z=mix(fz,tz,u);aim(tx,tz-1);legs.forEach(function(l,i){l.rotation.x=(i===0||i===3?1:-1)*Math.sin(t*13)*.6});st.y=landY(st.x,st.z);body.rotation.x=-Math.sin(Math.min(1,u*1.1)*3.14)*.4;sled.position.set(st.x-Math.sin(st.h)*1.2,landY(st.x,st.z+1.2),st.z+1.2);sled.rotation.set(-body.rotation.x*-1,3.14,0)}
   else{u=Math.max(0,(t-3)/3.1);u=Math.min(1,u);u=u<.55?u*u*1.55:1-Math.pow(1-u,2)*2.62;u=Math.min(1,u);st.x=mix(tx,4.4,u);st.z=mix(tz,-13.8,u);st.h+=(Math.atan2(4.4-tx,-13.8-tz)-st.h)*Math.min(1,dt*9);var y0=landY(st.x,st.z),y1=landY(st.x,st.z+.5),pit=Math.atan2(y0-y1,.5);st.y=y0+.2;body.position.y=-.24;body.rotation.x=pit;legs.forEach(function(l,i){l.rotation.x=i<2?-1.3:1.3});sled.position.set(st.x,y0,st.z);sled.rotation.set(pit,st.h,0);sled.rotation.order="YXZ";if(t>3&&t<6&&!st.act.s){st.act.s=1;slide(900,260,1.6,.04)}if(t>3.1&&t<6)for(k=0;k<2;k++)puff("#ffffff",st.x+rnd(-.5,.5),st.y,st.z-.6,rnd(-1.2,1.2),rnd(.5,1.6),rnd(-1.6,-.4),.09,.7,3)}}

@@ -20,6 +20,6 @@ var SHOP=MW(-1.75,1.9),BOOTH=MW(1.75,1.7);
  model(N.map(low),new THREE.MeshLambertMaterial({vertexColors:true,emissive:"#5a2a10"}),mkG)})();
 PLACES.push({x:MKT[0],z:MKT[1],zh:"夜市",en:"Night market",emoji:"🏮",hop:MW(0,3.4)});
 plugHint.push(function(){var h=[];if(near(SHOP[0],SHOP[1],1.9))h.push(["m_shop","夜市","Night market","🧋"]);if(near(BOOTH[0],BOOTH[1],1.9))h.push(["m_photo","拍照","Photo booth","📸"],["m_album","相簿","Album","🖼️"]);return h});
-function mkGame(id){return function(){if(busy())return;if(!mate||!NET.live||!window.CapyDuo){say("找朋友一起玩","This one needs two players. Tap Together first.");return}stop();duoInit();CapyDuo.invite(id)}}
+function mkGame(id){return function(){if(busy())return;if(!mate||!NET.live||!window.CapyDuo){say("找朋友一起玩","This one needs two players. Tap Together first.");return}if(mate.busy){say("朋友在忙","Your friend is busy.");return}stop();duoInit();if(duoWith===mate.n)CapyDuo.invite(id)}}
 plugDo.m_shop=mkGame("market");plugDo.m_photo=mkGame("photo");plugDo.m_album=function(){if(window.CapyDuo){stop();CapyDuo.album()}};
 plugStep.push(function(){mkG.visible=!room&&Math.hypot(cam.position.x-MKT[0],cam.position.z-MKT[1])<46});

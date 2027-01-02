@@ -60,9 +60,11 @@ var FINDS=[["shell","貝殼","Shell"],["feather","羽毛","Feather"],["clover","
 
 /* ---------- who is playing: each kid keeps their own capybara ---------- */
 var KID="";try{KID=(new URLSearchParams(location.search).get("kid")||sessionStorage.getItem("ka-kid")||"").toLowerCase()}catch(e){}
+/* Milo gets fewer, bigger buttons and a Follow button */
+var EASY=KID==="milo";if(EASY)document.documentElement.classList.add("easy");
 var OWNER={lucas:"Lucas",milo:"Milo"}[KID]||"Nora",KEY="ka-capy-forest"+({lucas:"-lucas",milo:"-milo",tester:"-tester"}[KID]||"");
 /* ---------- save ---------- */
-var mem={done:{},color:KID==="lucas"?2:0},TODAY=new Date().toDateString();
+var mem={done:{},color:KID==="lucas"?2:EASY?3:0},TODAY=new Date().toDateString();
 try{var sv=JSON.parse(localStorage.getItem(KEY));if(sv&&sv.done)mem=sv}catch(e){}
 if(mem.day!==TODAY){mem.day=TODAY;mem.done={};mem.gems={};mem.stash=0;mem.vis={};mem.fd={}}mem.vis=mem.vis||{};mem.fd=mem.fd||{};mem.finds=mem.finds||{};mem.met=mem.met||{};mem.gems=mem.gems||{};mem.stash=mem.stash||0;
 function save(){try{localStorage.setItem(KEY,JSON.stringify(mem))}catch(e){}}

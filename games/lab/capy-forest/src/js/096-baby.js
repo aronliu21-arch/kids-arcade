@@ -24,13 +24,13 @@ dayK=today();
 Object.keys(TG.c).forEach(function(d){Object.keys(TG.c[d]).forEach(function(k){if(/^b[fr]\./.test(k)&&k.slice(3)<dayK)delete TG.c[d][k]})});
 baby.was=cared();
 var bfP=BW(-1.35,1.45),brP=BW(1.45,1.25);
-FUN.push(["z_feed","餵奶","Feed","",null,4.6,"餵寶寶","Milk for the baby!",bfP[0],bfP[1],3.4,function(){return !cared()&&fed()<NEED&&!(mate&&mate.toy==="z_feed")}],
- ["z_rock","搖搖","Rock","",null,4.6,"搖搖寶寶","Rock the baby to sleep.",brP[0],brP[1],3.4,function(){return !cared()&&rocked()<NEED&&!(mate&&mate.toy==="z_rock")}],
+FUN.push(["z_feed","餵奶","Feed","",null,4.6,"餵寶寶","Milk for the baby!",bfP[0],bfP[1],3.4,function(){return !cared()&&fed()<NEED&&!toyBy("z_feed")}],
+ ["z_rock","搖搖","Rock","",null,4.6,"搖搖寶寶","Rock the baby to sleep.",brP[0],brP[1],3.4,function(){return !cared()&&rocked()<NEED&&!toyBy("z_rock")}],
  ["z_cud","抱抱","Cuddle","",null,3.4,"抱抱","Cuddle!",0,0,1.9,function(){return cared()&&!baby.nap}]);
 PIC.z_feed="🍼";PIC.z_rock="🎶";PIC.z_cud="🤗";var cudF=funOf("z_cud");
 ["z_feed","z_rock","z_cud"].forEach(function(k){HOMEFUN[k]=1;ALONE[k]=1});
 /* doing the two jobs at the same moment counts double: that is why it is quicker together */
-function pairUp(o){if(mate&&mate.toy===o&&st.act)st.act.pair=1}
+function pairUp(o){if(toyBy(o)&&st.act)st.act.pair=1}
 function careDone(k,zh,en){var n=st.act&&st.act.pair?2:1;shared.add(k+"."+dayK,n);if(!cared())say(zh,en)}
 TOY.z_feed={b:function(){aim(NEST[0],NEST[1])},p:function(t){pairUp("z_rock");head.rotation.x=.18+Math.sin(t*5)*.05;legs[0].rotation.x=-1.5+Math.sin(t*5)*.08;var n=Math.floor(t*2.5);if(n!==st.act.k){st.act.k=n;note(n%2?300:260,.09,.05)}},
  f:function(){careDone("bf",fed()+1>=NEED?"寶寶吃飽了":"還想吃",fed()+1>=NEED?"The baby is full. Now rock it to sleep!":"The baby wants more!")}};
@@ -38,7 +38,7 @@ var LULL=[659,587,523,587,659,659,659,0,587,587,523,494,523,0];
 TOY.z_rock={b:function(){aim(NEST[0],NEST[1])},p:function(t){pairUp("z_feed");legs[0].rotation.x=legs[1].rotation.x=-1.1+Math.sin(t*2.6)*.35;body.rotation.x=-.12;head.rotation.z=Math.sin(t*2.6)*.12;var n=Math.floor(t*2.6);if(n!==st.act.k){st.act.k=n;var f=LULL[n%14];if(f)note(f/2,.6,.05)}},
  f:function(){careDone("br",rocked()+1>=NEED&&fed()<NEED?"寶寶餓了":"再搖搖",rocked()+1>=NEED&&fed()<NEED?"The baby is still hungry!":"Keep rocking!")}};
 TOY.z_cud={b:function(){aim(baby.x,baby.z)},p:function(t,dt){body.position.y=Math.abs(Math.sin(t*4))*.08;head.rotation.x=.3+Math.sin(t*6)*.12;head.rotation.z=Math.sin(t*3)*.15;eyes.forEach(function(e){e.scale.y=.2});if(Math.random()<dt*7)puff("#ff6f91",(st.x+baby.x)/2+rnd(-.3,.3),1.1,(st.z+baby.z)/2+rnd(-.3,.3),0,.8,0,.08,1.2,0)}};
-function doing(id){return !!(st.act&&st.act.id===id||mate&&mate.toy===id)}
+function doing(id){return !!(st.act&&st.act.id===id||toyBy(id))}
 function rulerDraw(n){if(n===rulerN)return;rulerN=n;if(ruler){bG.remove(ruler);ruler.geometry.dispose()}var L=[["b","#fff6e6",-1.9,1.1,-.9,.34,2.2,.08],["n","#ff8fc2",-1.9,2.4,-.9,.3,.4,.12]];for(var i=0;i<10;i++)L.push(["s",i<n?"#ffb300":"#d8cfe2",-1.9,.25+i*.2,-.84,i<n?.09:.05]);ruler=model(L.map(low),vcM,bG)}
 function babyStep(dt,now){var P=BB,c,n,s,d,k,t;dayT-=dt;if(dayT<0){dayT=5;if(!room)dayK=today()}
  c=cared();n=babyDays();if(c&&shared.get("bd."+dayK)!==1){shared.set("bd."+dayK,1);n=babyDays()}

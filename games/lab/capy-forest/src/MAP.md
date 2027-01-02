@@ -12,4 +12,7 @@ Edit these files, then run `python3 games/.../build.py` (never edit index.html b
 - `js/07-NAMES.js` (13 KB): NAMES, see, bushy, myBush, makeMate, MT, label, dye, packPose, showPose, DUO, duoAct, busy, gap, duoStart, duoPose, seePos, sit, pushOff, bump, slide1, getOff, duoMove, hsStart, hsEnd …
 - `js/08-duoStep.js` (18 KB): duoStep, mateGone, jy, jump, jumpStep, typed, coopBtn, panel, digits, coopMenu, pad, TWO, ox, seatTwo, lockSeat, funStart, asMate, mateFun, throwBall, snowThrow, ballStep, worldMsg, tell, OWNY, funOf …
 - `js/09-mood.js` (13 KB): mood, print1, enter, giggle, worldStep, ring, lampOn, boo, take, tuneN, MAPTO, mapOpen, goPlace, goMate, shots, portrait, page, book, keys, cv, up
+- `js/0995-find.js`: face buttons, arrows and flags for each friend; Milo's Follow button (fol, folMove)
+- `js/0996-coach.js`: Milo's spoken instructions (only when EASY)
+- Three players: mates[] = everybody else, mate = the one I am with (07-NAMES.js); net.js has the room for three
 - `js/10-J.js` (11 KB): J, jmove, jend, follow, move, last, paused, step, shift, size, tool, swap, slots, picker, sound, music

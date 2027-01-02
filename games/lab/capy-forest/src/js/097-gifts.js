@@ -10,7 +10,7 @@ function hatFor(h){var p=grp(0,.4,-.05,h),L={1:[["c","#ffd34d",0,.08,0,.27,.16,.
  for(i=0;i<6;i++){a=i*1.047;L[1].push(["n","#ffd34d",Math.cos(a)*.22,.24,Math.sin(a)*.22,.07,.2,.07])}
  for(i=0;i<9;i++){a=i*.698;L[3].push(["s",["#ff8fc2","#ffffff","#ffd34d"][i%3],Math.cos(a)*.31,.08,Math.sin(a)*.31,.1,.09,.1],["s",i%3===2?"#ff9f2e":"#ffd34d",Math.cos(a)*.31,.15,Math.sin(a)*.31,.045])}
  var M0={};for(i=1;i<5;i++){M0[i]=model(L[i].map(low),vcM,p);M0[i].castShadow=true}M0[9]=grp(0,.02,0,p);boxModel(M0[9],WRAPC[0]);return function(k,hide){for(var j in M0)M0[j].visible=+j===k&&!hide}}
-var myHat=hatFor(head),mateHat=null;
+var myHat=hatFor(head);
 function wearing(){return holding?9:mem.hat}
 function gRead(k){var v=shared.get(k);if(typeof v!=="string")return null;var q=v.split("|"),x=+q[0],z=+q[1];if(q.length<4||!isFinite(x)||!isFinite(z)||Math.hypot(x,z)>LIMIT||!GIFTS[+q[2]])return null;return {k:k,x:x,z:z,w:+q[2],c:WRAPC[(q[3]|0)%4],o:q[4]||"",from:k.split(".")[1],mine:k.indexOf(GME)===0}}
 function gAll(){return shared.keys("g.").map(gRead).filter(Boolean)}
@@ -42,7 +42,7 @@ function giftCard(){var left=3-[0,1,2].filter(function(i){return gRead(GME+i)}).
  [].forEach.call(gCard.querySelectorAll("[data-w]"),function(b){b.onclick=function(){mem.hat=+b.dataset.w;save();KAKit.sfx("pop");giftCard()}});
  gCard.querySelector(".gx").onclick=function(){gCard.classList.add("hide")}}
 $("mgift").innerHTML="<i class='em'>🎁</i><span>"+zy("藏禮物")+"<small>Hide a gift</small></span>";$("mgift").onclick=function(){$("map").classList.add("hide");giftCard()};
-plugStep.push(function(dt,now){myHat(wearing(),orange.visible&&!holding);if(mate){if(!mateHat)mateHat=hatFor(mate.head);mateHat(mate.hat||0,mate.orange.visible&&mate.hat!==9)}
+plugStep.push(function(dt,now){myHat(wearing(),orange.visible&&!holding);mates.forEach(function(m){m.hatF(m.hat||0,m.orange.visible&&m.hat!==9)});
  for(var k in giftG){var B=giftG[k],d=Math.hypot(st.x-B.x,st.z-B.z);B.g.visible=!room;B.g.position.y=landY(B.x,B.z)+Math.abs(Math.sin(now*2.4+B.x))*.07;if(d<9&&!B.mine&&Math.random()<dt*7)puff("#fff3a8",B.x+rnd(-.5,.5),B.g.position.y+rnd(.2,.8),B.z+rnd(-.5,.5),0,.7,0,.05,.9,0);
   if(st.started&&!st.ride&&!st.act&&!playing()&&d<1.15){if(!B.mine){gOpen(k);break}if(!B.said){B.said=1;say("給朋友的","This one is for your friend. Shh!")}}}
  if(!st.started||hs||playing())return;if(gWait>0){gWait-=dt;return}

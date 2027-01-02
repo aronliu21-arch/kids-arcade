@@ -1,4 +1,9 @@
-/* Two tablets, one forest: a room with a 4-digit number.
+/* Up to three devices, one forest: a room with a 4-digit number.
+   The host has two seats (Link 0 and Link 1, each a complete link of its own) and passes messages between the two guests.
+   Seat 1 opens as soon as somebody knocks on seat 0. A guest knocks on both seats and takes the first that answers.
+   Player numbers: 0 the host, 1 and 2 the guests. CapyNet.send(o) goes to everybody, CapyNet.send(o,n) to player n.
+   On the wire: _t = for whom, _f = from whom (stamped by the host). A guest with an older version never says hi3, so it
+   hears nothing about a third player.
    Several free meeting services are tried at the same time, and the first one both tablets can reach is used:
      B  Eclipse's public MQTT broker (port 443)   C  EMQX's   D  HiveMQ's   A  PeerJS (0.peerjs.com), last resort
    The service only passes a few setup messages; then the two devices talk directly (WebRTC). If no direct link
@@ -7,14 +12,18 @@
    our own message shapes. So A only ever gets messages shaped like the PeerJS library's, and is never used for game messages.
    Anyone can listen on a public MQTT broker, so on B, C and D the tablets first swap one-time keys (ECDH) and
    everything after that is encrypted (AES-GCM). Only positions and preset actions are sent: no names, no typing, no voice.
-   CapyNet.host() / join("1234") / send({...}) / leave();  CapyNet.on = function(kind, data)
+   CapyNet.host() / join("1234") / send({...}[,n]) / leave();  CapyNet.on = function(kind, data, from)
+   CapyNet.me is my player number. kind "gone": player data.n left, the others play on
    CapyNet.info() is a short line such as "A✗1006 B✓ C…" that says how each service is doing
    kinds: room, waiting, linking, live, msg, retry, noroom, lost,
      step (still trying: data.n = which try), net (gave up: data.off = this device is offline) */
 (function(){
 "use strict";
+var enc=new TextEncoder(),dec=new TextDecoder(),EC={name:"ECDH",namedCurve:"P-256"},myKey=null,HOLD=12000;
+/* one link between two devices. slot 0 or 1 = which seat of the host; other() = who sits on the host's other seat */
+function Link(slot,other){
 var NS="liukidscapy-",MQ=[["B","wss://mqtt.eclipseprojects.io:443/mqtt"],["C","wss://broker.emqx.io:8084/mqtt"],["D","wss://broker.hivemq.com:8884/mqtt"]];
-var N={on:function(){},live:false,relay:false,isHost:false,code:""},R=[],via=null,att="",pc,dc,peer,queue,mine,got,png,t1,t2,t3,t4,seen,epoch=0,tries=0,ever=false,shown=false,born=0;
+var N={on:function(){},live:false,relay:false,isHost:false,code:""},R=[],via=null,att="",pc,dc,peer,queue,mine,got,png,t1,t2,t3,t4,seen,epoch=0,tries=0,ever=false,shown=false,born=0,held=0;
 function rid(){return Math.random().toString(36).slice(2,12)}
 var TOK=rid();
 function emit(k,d){try{N.on(k,d)}catch(e){if(window.console)console.error(e)}}
@@ -40,12 +49,11 @@ function local(id,ok,msg,down,r){var bc=new BroadcastChannel("capyduo");bc.onmes
  r.send=function(dst,type,p){bc.postMessage(JSON.parse(JSON.stringify({type:type,payload:p,dst:dst,src:id})))};return function(){bc.close()}}
 
 /* a very small MQTT 3.1.1 client: connect, subscribe to one topic, publish (QoS 0), ping */
-var enc=new TextEncoder(),dec=new TextDecoder(),TOP="liukids/capy1/";
+var TOP="liukids/capy1/";
 function str(s){var b=enc.encode(s);return [b.length>>8,b.length&255].concat(Array.from(b))}
 function pack(h,body){var n=body.length,l=[];do{var d=n%128;n=n>>7;l.push(n?d|128:d)}while(n);return new Uint8Array([h].concat(l,Array.from(body)))}
 function b64(u){var s="";new Uint8Array(u).forEach(function(c){s+=String.fromCharCode(c)});return btoa(s)}
 function un64(s){return Uint8Array.from(atob(s),function(c){return c.charCodeAt(0)})}
-var EC={name:"ECDH",namedCurve:"P-256"},myKey=null;
 function keys(){return myKey||(myKey=crypto.subtle.generateKey(EC,false,["deriveBits"]).then(function(k){return crypto.subtle.exportKey("raw",k.publicKey).then(function(p){return {k:k.privateKey,pub:b64(p)}})}))}
 function mqtt(url){return function(id,ok,msg,down,r){if(!window.crypto||!crypto.subtle)throw 0;
  var s=new WebSocket(url,"mqtt"),buf=new Uint8Array(0),hb,know={},box={},chain=Promise.resolve();s.binaryType="arraybuffer";
@@ -86,15 +94,15 @@ function settled(){if(N.live||pc&&peer&&(got||N.isHost)&&via)return;if(N.isHost&
  if(ever||anyUp()||R.some(function(r){return !r.why}))return;
  var n=Math.min.apply(null,R.map(function(r){return r.n}));if(N.isHost&&shown)return;
  if(n>=3&&Date.now()-born>9000){var i=N.info();close();emit("net",{off:navigator.onLine===false,why:i})}else emit("step",{n:Math.min(3,n+1)})}
-function knock(r){if(!got&&mine&&(r.name!=="A"||R.length===1||Date.now()-born>5000))r.send(peer,"OFFER",{sdp:mine.sdp,a:att})}
+function knock(r){if(!got&&mine&&(r.name!=="A"||R.length===1||Date.now()-born>5000))[peer,peer+"b"].forEach(function(d){r.send(d,"OFFER",{sdp:mine.sdp,a:att})})}
 function sig(type,p){if(via&&via.send)via.send(peer,type,p);else if(type==="CANDIDATE")mine.c.push(p)}
 function mk(){var p=new RTCPeerConnection({iceServers:[{urls:"stun:stun.l.google.com:19302"},{urls:"stun:stun1.l.google.com:19302"}]}),me=epoch;queue=[];p.onicecandidate=function(e){if(e.candidate&&me===epoch&&p===pc)sig("CANDIDATE",{c:e.candidate.toJSON()})};p.onconnectionstatechange=function(){if(me===epoch&&p===pc&&(p.connectionState==="failed"||p.connectionState==="closed")&&N.live&&!N.relay)lost()};return p}
 function wire(d){var me=epoch;dc=d;d.onopen=function(){if(me===epoch&&d===dc)live(false)};d.onmessage=function(e){if(me!==epoch)return;try{inn(JSON.parse(e.data))}catch(x){}};d.onclose=function(){if(me===epoch&&d===dc&&N.live&&!N.relay)lost()}}
 function flush(){var q=queue||[];queue=null;q.forEach(function(c){pc.addIceCandidate(c).catch(function(){})})}
-function onSig(m,r){var p=m.payload||{};
- if(m.type==="OFFER"&&N.isHost){if(peer&&peer!==m.src&&N.live)return;if(p.a&&p.a===att&&peer===m.src)return; /* the same knock through another service */
+function onSig(m,r){var p=m.payload||{};if(!N.isHost&&!got&&m.type==="ANSWER"&&m.src===peer+"b")peer=m.src; /* the second seat answered */
+ if(m.type==="OFFER"&&N.isHost){if(peer&&peer!==m.src&&(N.live||Date.now()-held<HOLD)||other()===m.src)return;if(p.a&&p.a===att&&peer===m.src)return; /* the same knock through another service */
   if(N.live&&!p.a)return;var o=pc;pc=dc=null;if(o)try{o.close()}catch(e){}clearTimeout(t2);N.live=N.relay=false;clearInterval(png);
-  peer=m.src;att=p.a||"";via=r;mine={c:[]};emit("linking");var me=epoch,at=att;function plain(){if(me!==epoch||at!==att)return;sig("ANSWER",{});fallback(300)}
+  peer=m.src;held=Date.now();att=p.a||"";via=r;mine={c:[]};emit("linking");var me=epoch,at=att;function plain(){if(me!==epoch||at!==att)return;sig("ANSWER",{});fallback(300)}
   if(window.__duoRelay||!p.sdp)return plain();
   try{pc=mk()}catch(e){return plain()}
   var q=pc;q.ondatachannel=function(e){if(q===pc)wire(e.channel)};q.setRemoteDescription(p.sdp).then(function(){flush();return q.createAnswer()}).then(function(a){return q.setLocalDescription(a)}).then(function(){if(q===pc)sig("ANSWER",{sdp:q.localDescription})}).catch(plain);fallback()}
@@ -112,7 +120,7 @@ function inn(m){seen=Date.now();if(!m||typeof m!=="object"||m.t==="ping")return;
 /* the link dropped (iPad asleep, Wi-Fi gone): both sides try the same number again for about a minute */
 function lost(){close();again()}
 function again(){if(!ever||tries++>14){ever=false;close();emit("lost",{});return}emit("retry");var me=epoch;t3=setTimeout(function(){if(me===epoch){if(N.isHost)host(N.code);else join(N.code)}},N.isHost?1500:3500)}
-function host(code){close();N.isHost=true;N.code=code||String(1000+Math.floor(Math.random()*9000));t3=0;meet(NS+N.code);
+function host(code){close();N.isHost=true;N.code=code||String(1000+Math.floor(Math.random()*9000));t3=0;meet(NS+N.code+(slot?"b":""));
  if(ever){var me=epoch;t1=setTimeout(function lone(){if(me!==epoch||N.live)return;if(tries++>14){ever=false;close();emit("lost",{})}else t1=setTimeout(lone,4500)},4500)}}
 /* knock on every service that is up, every 2.5 s, until the room answers */
 function join(code){close();N.isHost=false;N.code=code;peer=NS+code;att=rid();if(!ever)emit("waiting");var me=epoch,up=0;
@@ -120,9 +128,42 @@ function join(code){close();N.isHost=false;N.code=code;peer=NS+code;att=rid();if
   t4=setInterval(function(){if(got)return;R.forEach(function(r){if(r.up)knock(r)});if(anyUp()&&(up+=2.5)>=10){close();if(ever)again();else emit("noroom")}},2500)}
  mine={c:[]};t1=setTimeout(function(){if(me===epoch&&mine.sdp===undefined){pc=null;start()}},3000);
  try{pc=mk();wire(pc.createDataChannel("capy"));pc.createOffer().then(function(o){return pc.setLocalDescription(o)}).then(function(){if(me===epoch)start(pc.localDescription)}).catch(function(){start()})}catch(e){pc=null;start()}}
-N.host=function(){tries=0;ever=shown=false;host()};N.join=function(c){tries=0;ever=false;join(c)};
+N.host=function(){tries=0;ever=shown=false;host()};
+/* a seat that waits quietly with a number that is already known */
+N.open=function(c){tries=0;ever=false;shown=true;host(c)};N.close=function(){ever=false;close()};
+N.who=function(){return peer&&N.isHost&&(N.live||Date.now()-held<HOLD)?peer:null};N.join=function(c){tries=0;ever=false;join(c)};
 N.send=function(o){try{if(dc&&dc.readyState==="open"&&!N.relay)dc.send(JSON.stringify(o));else if(N.live)sig("CANDIDATE",{g:o})}catch(e){}};
 N.leave=function(){if(N.live)N.send({t:"bye"});ever=false;var d=dc,p=pc,q=R;dc=pc=null;R=[];close();setTimeout(function(){[d,p].concat(q).forEach(function(o){try{o&&o.close()}catch(e){}})},400)};
-addEventListener("pagehide",function(){if(N.live)N.send({t:"bye"})});
-window.CapyNet=N;
+return N}
+
+/* ---- the room: one link for a guest, two for the host ---- */
+var L=[Link(0,function(){return L[1].who()}),Link(1,function(){return L[0].who()})],C={on:function(){},me:0,isHost:false},room3=false,hi=[false,false],last={};
+function up(){return L.filter(function(l){return l.live}).length}
+function emit(k,d,f){try{C.on(k,d,f)}catch(e){if(window.console)console.error(e)}}
+/* to seat i, from player f. Positions are thinned out when they go through a meeting service. */
+function pass(i,o,f){var l=L[i];if(!l.live||f&&!hi[i])return;if(l.relay&&o.t==="s"){var k=i+"-"+f,n=Date.now();if(n-(last[k]||0)<240)return;last[k]=n}
+ if(f){o=Object.assign({},o,{_f:f});delete o._t}l.send(o)}
+function gone(i,d){hi[i]=false;emit("gone",{n:i+1,bye:!!(d&&d.bye)});pass(1-i,{t:"gone",n:i+1},0)}
+function seat(i){if(room3)L[i].open(L[0].code||L[1].code)}
+function shut(){room3=false;hi=[false,false];L.forEach(function(l){l.was=l.again=false;l.close()})}
+L.forEach(function(l,i){l.on=function(k,d){var o=L[1-i];
+ if(!C.isHost){if(i)return;
+  if(k==="live"){C.me=1;l.send({t:"hi3"})}
+  if(k==="msg"){var f=d._f===1||d._f===2?d._f:0;if(!f&&d.t==="you"){C.me=d.n===2?2:1;return}if(!f&&d.t==="gone"){if(d.n===1||d.n===2)emit("gone",{n:d.n});return}if(f===C.me)return;emit("msg",d,f);return}
+  emit(k,d,0);return}
+ if(k==="msg"){if(d.t==="hi3"){hi[i]=true;return}if(d._t===undefined||d._t===0)emit("msg",d,i+1);if(d._t===undefined||d._t===2-i)pass(1-i,d,i+1);return}
+ if(k==="linking"||k==="live"){if(!room3){room3=true;seat(1)}}
+ if(k==="live"){l.was=true;l.again=false;l.send({t:"you",n:i+1});emit("live",d,i+1);return}
+ /* retry: this player dropped out and may come back. lost: said goodbye, or did not come back. The room ends with the last one. */
+ if(k==="retry"){if(l.was){l.was=false;l.again=true;if(o.live)gone(i,d);else{hi[i]=false;emit("retry")}}return}
+ if(k==="lost"){var was=l.was;l.was=l.again=false;if(o.live||o.again){if(was)gone(i,d);seat(i)}else{shut();emit("lost",d)}return}
+ if(!i&&!up())emit(k,d)}});
+C.host=function(){L.forEach(function(l){l.close();l.was=l.again=false});room3=false;hi=[false,false];C.isHost=true;C.me=0;L[0].host()};
+C.join=function(c){shut();C.isHost=false;C.me=1;L[0].join(c)};
+C.send=function(o,to){if(!C.isHost){if(to!==undefined)o=Object.assign({_t:to},o);L[0].send(o)}else if(to===undefined){pass(0,o,0);pass(1,o,0)}else if(to===1||to===2)pass(to-1,o,0)};
+C.leave=function(){room3=false;hi=[false,false];L.forEach(function(l){l.was=l.again=false;l.leave()})};
+C.info=function(){return L[0].info()};
+Object.defineProperties(C,{live:{get:function(){return up()>0}},relay:{get:function(){return L.some(function(l){return l.live&&l.relay})}},code:{get:function(){return L[0].code}}});
+addEventListener("pagehide",function(){L.forEach(function(l){if(l.live)l.send({t:"bye"})})});
+window.CapyNet=C;
 })();

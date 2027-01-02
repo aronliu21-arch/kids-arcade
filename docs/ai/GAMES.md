@@ -8,7 +8,7 @@ Regenerate with `python3 tools/gen-game-registry.py`. Profiles: nora, lucas, mil
 | Lucas's BabalyNotes | `games/babalynotes-lucas/` | lucas | v1.10 (2027-01-01) | single file |
 | Nora's BabalyNotes | `games/babalynotes-nora/` | nora | v1.10 (2027-01-01) | single file |
 | Time Expert | `games/calendar-quest/` | nora, lucas, milo | v1.4 (2026-11-28) | src/ + build.py (edit src/, then rebuild) |
-| Card Duel | `games/card-duel/` | nora, lucas, tester | v0.23 (2026-12-31) | single file |
+| Card Duel | `games/card-duel/` | nora, lucas, tester | v0.24 (2027-01-01) | single file |
 | Card Pack Opener | `games/card-pack/` | nora, lucas, milo, tester | v1.8 (2026-12-29) | single file |
 | Lucas's Card Quest | `games/card-quest/` | lucas | v1.3 (2026-12-26) | src/ + build.py (edit src/, then rebuild) |
 | Nora's Card Shop | `games/card-quest/` | nora | v1.3 (2026-12-26) | src/ + build.py (edit src/, then rebuild) |
@@ -16,7 +16,7 @@ Regenerate with `python3 tools/gen-game-registry.py`. Profiles: nora, lucas, mil
 | Family Zoo | `games/family-zoo/` | nora, milo | v1.4 (2026-12-03) | src/ + build.py (edit src/, then rebuild) |
 | Milo's Animal Workshop | `games/lab/animal-workshop/` | tester | v2.2 (2026-12-22) | single file |
 | Atlas Quest | `games/lab/atlas-quest/` | tester | v0.16 (2026-12-24) | single file |
-| Capybara Blossom Forest | `games/lab/capy-forest/` | nora, lucas, tester | v1.23 (2026-12-27) | src/ + build.py (edit src/, then rebuild) |
+| Capybara Blossom Forest | `games/lab/capy-forest/` | nora, lucas, milo, tester | v1.24 (2027-01-01) | src/ + build.py (edit src/, then rebuild) |
 | Dino Adventure | `games/lab/character-forest/` | tester | v2.4 (2026-12-20) | single file |
 | Christmas Family Party | `games/lab/christmas-family-party/` | tester | - | single file |
 | Nora's Dance Studio | `games/lab/dance-studio/` | tester | v1.2 (2026-12-26) | single file |
@@ -56,4 +56,4 @@ Regenerate with `python3 tools/gen-game-registry.py`. Profiles: nora, lucas, mil
 | Doodle Dash | external: https://aronliu21-arch.github.io/drawing-game-/ | nora, lucas | - | separate repo |
 | Math Quest | external: https://aronliu21-arch.github.io/math-quest/ | nora, lucas, milo | - | separate repo |
 
-Arcade menu version: v2.54 (2027-01-01)
+Arcade menu version: v2.56 (2027-01-01)
